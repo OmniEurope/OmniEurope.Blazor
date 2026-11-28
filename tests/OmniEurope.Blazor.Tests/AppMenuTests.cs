@@ -249,12 +249,9 @@ public sealed class AppMenuTests : OmniBunitContext
     public void The_deployment_moment_is_the_tooltip_of_the_version_reached_by_tab_too()
     {
         var deployedAt = new DateTimeOffset(2026, 11, 27, 18, 20, 0, TimeSpan.Zero);
-        var menu = Render<OmniAppMenu>(parameters => parameters
-            .Add(component => component.AppearanceChanged, _ => { })
-            .Add(component => component.OnThemeOpen, () => { })
+        var menu = RenderOpenFooter(footer => footer
             .Add(component => component.Version, "Boutique v0.4.0")
             .Add(component => component.DeployedAt, deployedAt));
-        menu.Find(".omni-app-menu__trigger").Click();
 
         var local = TimeZoneInfo.ConvertTime(deployedAt, TimeZoneInfo.Local);
         var culture = System.Globalization.CultureInfo.CurrentCulture;
@@ -270,11 +267,7 @@ public sealed class AppMenuTests : OmniBunitContext
     [Fact]
     public void Without_a_deployment_moment_the_version_has_no_tooltip()
     {
-        var menu = Render<OmniAppMenu>(parameters => parameters
-            .Add(component => component.AppearanceChanged, _ => { })
-            .Add(component => component.OnThemeOpen, () => { })
-            .Add(component => component.Version, "Boutique v0.4.0"));
-        menu.Find(".omni-app-menu__trigger").Click();
+        var menu = RenderOpenFooter(footer => footer.Add(component => component.Version, "Boutique v0.4.0"));
 
         Assert.Equal("Boutique v0.4.0", menu.Find(".omni-app-menu__version").TextContent);
         Assert.Empty(menu.FindAll(".omni-app-menu__footer .omni-tooltip"));
@@ -284,12 +277,9 @@ public sealed class AppMenuTests : OmniBunitContext
     [Fact]
     public void A_deployment_moment_without_a_version_shows_nothing()
     {
-        var menu = Render<OmniAppMenu>(parameters => parameters
-            .Add(component => component.AppearanceChanged, _ => { })
-            .Add(component => component.OnThemeOpen, () => { })
+        var menu = RenderOpenFooter(footer => footer
             .Add(component => component.DeployedAt, DateTimeOffset.UnixEpoch)
             .Add(component => component.OnSignOut, () => { }));
-        menu.Find(".omni-app-menu__trigger").Click();
 
         Assert.Empty(menu.FindAll(".omni-app-menu__footer .omni-tooltip"));
         Assert.Empty(menu.FindAll("[role=tooltip]"));
@@ -525,6 +515,16 @@ public sealed class AppMenuTests : OmniBunitContext
         Assert.Equal("var(--omni-focus-ring-inset)", ShippedLookTests.Value(
             ShippedLookTests.Body(".omni-app-menu__language-row:has(> select.omni-app-menu__language:focus-visible)::after"), "box-shadow"));
         Assert.Equal("none", ShippedLookTests.Value(ShippedLookTests.Body(".omni-app-menu__language-row > :is(.omni-icon, .omni-app-menu__label, .omni-app-menu__flag)"), "pointer-events"));
+    }
+
+    /// <summary>Renders the menu with the appearance and theme rows plus <paramref name="footer"/>, then opens it.</summary>
+    private IRenderedComponent<OmniAppMenu> RenderOpenFooter(Action<ComponentParameterCollectionBuilder<OmniAppMenu>> footer)
+    {
+        var menu = Render<OmniAppMenu>(parameters => footer(parameters
+            .Add(component => component.AppearanceChanged, _ => { })
+            .Add(component => component.OnThemeOpen, () => { })));
+        menu.Find(".omni-app-menu__trigger").Click();
+        return menu;
     }
 
     /// <summary>The menu, opened, showing <paramref name="appearance"/> (and <paramref name="preset"/> when given), recording every mode it raises.</summary>

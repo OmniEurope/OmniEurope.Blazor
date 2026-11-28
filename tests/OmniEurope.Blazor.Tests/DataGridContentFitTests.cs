@@ -138,9 +138,7 @@ public sealed class DataGridContentFitTests : OmniBunitContext
 
         protected override void BuildRenderTree(RenderTreeBuilder builder)
         {
-            builder.OpenComponent<OmniDataGrid<Row>>(0);
-            builder.AddComponentParameter(1, nameof(OmniDataGrid<Row>.Items), Rows);
-            builder.AddComponentParameter(2, nameof(OmniDataGrid<Row>.AllowColumnResize), AllowResize);
+            DataGridTestSetup.OpenGrid(builder, Rows, AllowResize);
             builder.AddComponentParameter(3, nameof(OmniDataGrid<Row>.Columns), (RenderFragment)(columns =>
             {
                 DataGridTestSetup.PropertyColumn<Row>(columns, 0, nameof(Row.Name), "Nom", (nameof(OmniDataGridColumn<Row>.Key), "name"), (nameof(OmniDataGridColumn<Row>.Width), Width), (nameof(OmniDataGridColumn<Row>.Truncate), Truncate));

@@ -1,6 +1,3 @@
-using OmniEurope.Blazor.Showcase.Back.Components.Preferences;
-using OmniEurope.Blazor.Showcase.Shared.Components.Preferences;
-
 namespace OmniEurope.Blazor.Showcase.Back.Tests.Integration;
 
 /// <summary>A service that fails on every call with an exception the API does not raise on purpose: a 500.</summary>

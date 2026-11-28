@@ -4,8 +4,6 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
-using OmniEurope.Blazor.Showcase.Back.Components.Preferences;
-using OmniEurope.Blazor.Showcase.Shared.Components.Preferences;
 
 namespace OmniEurope.Blazor.Showcase.Back.Tests.Integration;
 

@@ -28,6 +28,13 @@ internal static class AnalyzerTestHarness
             .GetAnalyzerDiagnosticsAsync();
     }
 
+    /// <summary>A file the analyzer reads as an additional file, held in memory.</summary>
+    private sealed class InMemoryAdditionalText(string path, string text) : AdditionalText
+    {
+        public override string Path { get; } = path;
+        public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(text, Encoding.UTF8);
+    }
+
     private static ImmutableArray<MetadataReference> CreateReferences()
     {
         var paths = ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? string.Empty)
@@ -38,12 +45,6 @@ internal static class AnalyzerTestHarness
                 typeof(AuthorizeAttribute).Assembly.Location
             ])
             .Distinct(StringComparer.OrdinalIgnoreCase);
-        return paths.Select(path => (MetadataReference)MetadataReference.CreateFromFile(path)).ToImmutableArray();
-    }
-
-    private sealed class InMemoryAdditionalText(string path, string text) : AdditionalText
-    {
-        public override string Path { get; } = path;
-        public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(text, Encoding.UTF8);
+        return [.. paths.Select(path => MetadataReference.CreateFromFile(path))];
     }
 }

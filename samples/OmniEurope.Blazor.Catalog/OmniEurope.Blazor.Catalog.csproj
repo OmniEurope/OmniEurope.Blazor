@@ -4,6 +4,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/SampleServerHost.cs" Link="SampleServerHost.cs" />
     <ProjectReference Include="../../src/OmniEurope.Blazor/OmniEurope.Blazor.csproj" />
   </ItemGroup>
 </Project>

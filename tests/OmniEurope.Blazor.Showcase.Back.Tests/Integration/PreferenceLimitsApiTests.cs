@@ -2,10 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using OmniEurope.Blazor.Showcase.Back.Components.Preferences;
 using OmniEurope.Blazor.Showcase.Back.Data;
 using OmniEurope.Blazor.Showcase.Back.Models;
-using OmniEurope.Blazor.Showcase.Shared.Components.Preferences;
 
 namespace OmniEurope.Blazor.Showcase.Back.Tests.Integration;
 

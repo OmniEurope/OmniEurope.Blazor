@@ -17,6 +17,14 @@ public sealed record NamedRow(int Id, string Name);
 /// </summary>
 internal static class DataGridTestSetup
 {
+    /// <summary>Opens a grid over <paramref name="rows"/> in a host's render tree (sequences 0 to 2), its column resizing set to <paramref name="allowResize"/>; the host adds the rest and closes it.</summary>
+    internal static void OpenGrid<TRow>(RenderTreeBuilder builder, IReadOnlyList<TRow> rows, bool allowResize)
+    {
+        builder.OpenComponent<OmniDataGrid<TRow>>(0);
+        builder.AddComponentParameter(1, nameof(OmniDataGrid<TRow>.Items), rows);
+        builder.AddComponentParameter(2, nameof(OmniDataGrid<TRow>.AllowColumnResize), allowResize);
+    }
+
     /// <summary>Three orders, one per city.</summary>
     internal static IReadOnlyList<OrderRow> ThreeOrders { get; } = [new("a", 1, "Lyon"), new("b", 2, "Gand"), new("c", 3, "Bari")];
 

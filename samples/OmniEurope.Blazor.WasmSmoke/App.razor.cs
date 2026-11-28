@@ -1,4 +1,5 @@
 using Microsoft.JSInterop;
+using OmniEurope.Blazor.Samples;
 
 namespace OmniEurope.Blazor.WasmSmoke;
 
@@ -66,11 +67,7 @@ public partial class App
             return;
         }
 
-        await using var module = await JavaScript.InvokeAsync<IJSObjectReference>("import", "./_content/OmniEurope.Blazor/omniInterop.js");
-        await module.InvokeVoidAsync(
-            "setDocumentMetadata",
-            System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,
-            Text["PageTitle"].Value);
+        await SampleDocumentMetadata.ApplyAsync(JavaScript, Text["PageTitle"].Value);
     }
 }
 

@@ -259,7 +259,7 @@ public partial class OmniMediaTile
     protected override Task OnAfterRenderAsync(bool firstRender) =>
         OmniScriptModule.AfterRenderAsync(() => _disposed, ModuleAsync, ApplyScriptAsync);
 
-    /// <summary>The script step of <see cref="OnAfterRenderAsync"/>, once the module is there.</summary>
+    /// <summary>The script step of <see cref="OnAfterRenderAsync"/>: attaches the tile once, then sends the sound, stream and overlay that changed.</summary>
     private async Task ApplyScriptAsync(IJSObjectReference module)
     {
         if (!_attached)

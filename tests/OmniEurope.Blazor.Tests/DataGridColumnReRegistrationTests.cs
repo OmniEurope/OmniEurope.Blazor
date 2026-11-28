@@ -36,6 +36,12 @@ public sealed class DataGridColumnReRegistrationTests : OmniBunitContext
 
     private static readonly RenderFragment<OmniDataGridGroupContext<Row>> GroupFooter = group => builder => builder.AddContent(0, $"G:{group.Key}");
 
+    /// <summary>A case where the column already sums, then <paramref name="formatParameter"/> gains <paramref name="format"/>.</summary>
+    private static Case SummedThenFormatted(string formatParameter, string format, string selector, string shownBefore, string shownAfter) => new(
+        new() { [nameof(OmniDataGridColumn<Row>.Aggregate)] = OmniDataGridAggregate.Sum },
+        new() { [nameof(OmniDataGridColumn<Row>.Aggregate)] = OmniDataGridAggregate.Sum, [formatParameter] = format },
+        selector, shownBefore, shownAfter);
+
     private static readonly Dictionary<string, Case> Cases = new()
     {
         [nameof(OmniDataGridColumn<Row>.Template)] = new(
@@ -62,22 +68,10 @@ public sealed class DataGridColumnReRegistrationTests : OmniBunitContext
             [],
             new() { [nameof(OmniDataGridColumn<Row>.Aggregate)] = OmniDataGridAggregate.Sum },
             "tfoot td[data-omni-col='Amount']", "", "6"),
-        [nameof(OmniDataGridColumn<Row>.AggregateFormat)] = new(
-            new() { [nameof(OmniDataGridColumn<Row>.Aggregate)] = OmniDataGridAggregate.Sum },
-            new()
-            {
-                [nameof(OmniDataGridColumn<Row>.Aggregate)] = OmniDataGridAggregate.Sum,
-                [nameof(OmniDataGridColumn<Row>.AggregateFormat)] = "Total : {0}"
-            },
-            "tfoot td[data-omni-col='Amount']", "6", "Total : 6"),
-        [nameof(OmniDataGridColumn<Row>.GroupAggregateFormat)] = new(
-            new() { [nameof(OmniDataGridColumn<Row>.Aggregate)] = OmniDataGridAggregate.Sum },
-            new()
-            {
-                [nameof(OmniDataGridColumn<Row>.Aggregate)] = OmniDataGridAggregate.Sum,
-                [nameof(OmniDataGridColumn<Row>.GroupAggregateFormat)] = "Sous total : {0}"
-            },
-            "tbody tr.omni-data-grid__group-footer td[data-omni-col='Amount']", "4", "Sous total : 4")
+        [nameof(OmniDataGridColumn<Row>.AggregateFormat)] = SummedThenFormatted(
+            nameof(OmniDataGridColumn<Row>.AggregateFormat), "Total : {0}", "tfoot td[data-omni-col='Amount']", "6", "Total : 6"),
+        [nameof(OmniDataGridColumn<Row>.GroupAggregateFormat)] = SummedThenFormatted(
+            nameof(OmniDataGridColumn<Row>.GroupAggregateFormat), "Sous total : {0}", "tbody tr.omni-data-grid__group-footer td[data-omni-col='Amount']", "4", "Sous total : 4")
     };
 
     public static TheoryData<string> Changes => [.. Cases.Keys];

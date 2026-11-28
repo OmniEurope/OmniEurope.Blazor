@@ -1,9 +1,8 @@
-using OmniEurope.Blazor.Showcase.Back.Components.Preferences;
 using OmniEurope.Blazor.Showcase.Back.Exceptions;
-using OmniEurope.Blazor.Showcase.Shared.Components.Preferences;
 
 namespace OmniEurope.Blazor.Showcase.Back.Tests.Components.Preferences;
 
+/// <summary>Validator and visitor id checks on their own, without the service.</summary>
 public sealed class VisitorPreferenceValidatorTests
 {
     private static readonly DateTimeOffset Now = new(2026, 10, 27, 12, 0, 0, TimeSpan.Zero);

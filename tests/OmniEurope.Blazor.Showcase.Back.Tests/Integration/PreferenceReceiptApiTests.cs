@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
-using OmniEurope.Blazor.Showcase.Shared.Components.Preferences;
 
 namespace OmniEurope.Blazor.Showcase.Back.Tests.Integration;
 

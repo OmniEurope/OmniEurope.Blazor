@@ -1,8 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using OmniEurope.Blazor.Showcase.Back.Components.Preferences;
 using OmniEurope.Blazor.Showcase.Back.Exceptions;
-using OmniEurope.Blazor.Showcase.Shared.Components.Preferences;
 
 namespace OmniEurope.Blazor.Showcase.Back.Tests.Components.Preferences;
 

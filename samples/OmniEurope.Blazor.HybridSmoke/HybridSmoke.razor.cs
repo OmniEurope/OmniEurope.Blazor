@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
 using OmniEurope.Blazor.HybridSmoke.Resources;
+using OmniEurope.Blazor.Samples;
 
 namespace OmniEurope.Blazor.HybridSmoke;
 
@@ -33,11 +34,7 @@ public partial class HybridSmoke
             return;
         }
 
-        await using var module = await JavaScript.InvokeAsync<IJSObjectReference>("import", "./_content/OmniEurope.Blazor/omniInterop.js");
-        await module.InvokeVoidAsync(
-            "setDocumentMetadata",
-            System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,
-            Text["WindowTitle"].Value);
+        await SampleDocumentMetadata.ApplyAsync(JavaScript, Text["WindowTitle"].Value);
 
         if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(SelfTestVariable)))
         {

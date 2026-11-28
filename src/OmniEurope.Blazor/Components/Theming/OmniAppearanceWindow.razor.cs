@@ -174,17 +174,17 @@ public partial class OmniAppearanceWindow : IDisposable, IOmniAppearanceTarget
     /// Decides, from the parameters of the first render, whether the window follows the user's
     /// <see cref="OmniAppearanceState"/> (none of its appearance values or change callbacks written).
     /// </summary>
-    /// <param name="parameters">The parameters given by the renderer.</param>
+    /// <param name="parameters">The parameters the renderer gives the window.</param>
     public override Task SetParametersAsync(ParameterView parameters)
     {
         _link.Decide(SharedAppearance, parameters, InvokeAsync, StateHasChanged);
         return base.SetParametersAsync(parameters);
     }
 
-    /// <summary>Following the state, reads the preference before showing it.</summary>
+    /// <summary>Following the state, reads the preference before the window shows it.</summary>
     protected override Task OnInitializedAsync() => _link.LoadAsync();
 
-    /// <summary>Stops following the state.</summary>
+    /// <summary>Stops the window following the state.</summary>
     public void Dispose() => _link.Dispose();
 
     /// <summary>Keeps the look in force each time the window opens, for Cancel to put it back.</summary>

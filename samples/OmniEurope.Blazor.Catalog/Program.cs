@@ -1,7 +1,6 @@
 using OmniEurope.Blazor.Catalog;
 using OmniEurope.Blazor.Catalog.Components;
-using Microsoft.AspNetCore.Localization;
-using System.Globalization;
+using OmniEurope.Blazor.Samples;
 
 const int MaxCspReportCharacters = 16 * 1024;
 
@@ -11,31 +10,13 @@ builder.Logging.AddSimpleConsole(options => options.SingleLine = true);
 builder.Services.AddOmniEuropeBlazor();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddSingleton<CspViolationStore>();
-builder.Services.Configure<RequestLocalizationOptions>(options =>
-{
-    var supportedCultures = new[] { new CultureInfo("fr"), new CultureInfo("en") };
-    options.DefaultRequestCulture = new RequestCulture("fr");
-    options.SupportedCultures = supportedCultures;
-    options.SupportedUICultures = supportedCultures;
-});
+builder.Services.AddSampleLocalization();
 
 var app = builder.Build();
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHsts();
-}
-app.UseRequestLocalization();
-app.Use(async (context, next) =>
-{
-    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-    context.Response.Headers["Referrer-Policy"] = "no-referrer";
-    context.Response.Headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=()";
-    context.Response.Headers.ContentSecurityPolicy =
-        "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; " +
-        "style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; " +
-        "connect-src 'self'; form-action 'self'; report-uri /csp-report";
-    await next();
-});
+app.UseSampleSecurity(
+    "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; " +
+    "style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; " +
+    "connect-src 'self'; form-action 'self'; report-uri /csp-report");
 app.UseAntiforgery();
 app.MapPost("/csp-report", async (HttpRequest request, CspViolationStore store) =>
 {

@@ -1,4 +1,3 @@
-using OmniEurope.Blazor.Showcase.Back.Components.Preferences;
 using OmniEurope.Blazor.Showcase.Back.Components.Shared;
 using OmniEurope.Blazor.Showcase.Back.Exceptions;
 using OmniEurope.Blazor.Showcase.Back.Models;

@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="OmniEurope.Blazor.Showcase.Back.Components.Preferences" />
+    <Using Include="OmniEurope.Blazor.Showcase.Shared.Components.Preferences" />
   </ItemGroup>
 
   <ItemGroup>

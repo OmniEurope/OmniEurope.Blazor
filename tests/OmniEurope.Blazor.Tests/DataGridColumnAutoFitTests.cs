@@ -189,9 +189,7 @@ public sealed class DataGridColumnAutoFitTests : OmniBunitContext
 
         protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder)
         {
-            builder.OpenComponent<OmniDataGrid<Row>>(0);
-            builder.AddComponentParameter(1, nameof(OmniDataGrid<Row>.Items), Rows);
-            builder.AddComponentParameter(2, nameof(OmniDataGrid<Row>.AllowColumnResize), AllowResize);
+            DataGridTestSetup.OpenGrid(builder, Rows, AllowResize);
             if (GridAutoFit is { } gridAutoFit)
             {
                 builder.AddComponentParameter(3, nameof(OmniDataGrid<Row>.AllowColumnAutoFit), gridAutoFit);
