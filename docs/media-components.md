@@ -166,6 +166,13 @@ sans l'un ni l'autre, le disque montre une icône de personne.
   translucide, lisible sur toute image) et `Initials` (`string?`).
 - `MicrophoneMuted`, `ScreenSharing`, `CameraActive` (`bool`, faux par défaut) : icônes d'état en haut à gauche
   (`OmniIconName.MicrophoneSlash`, `Monitor`, `VideoCamera`), chacune avec son nom accessible localisé.
+- `Status` (`string?`) et `StatusTone` (`OmniTone`, `Info` par défaut) : un état court du flux, écrit par l'application
+  dans sa langue (« Connexion… », « Connexion impossible, nouvel essai »), au milieu de la tuile, par-dessus la vidéo, les
+  initiales et le dessin, dans une pastille remplie de la couleur pleine du ton (celle des badges `Solid`, encre blanche
+  lisible à 4.5:1 dans chaque thème, clair ou sombre). La pastille est `role="status"` et `aria-live="polite"` : un lecteur
+  d'écran l'annonce, et un nouveau texte remplace celui de la même région, ce qui est lu comme une mise à jour. Elle laisse
+  passer le pointeur vers le dessin. `null`, la valeur par défaut, ou un texte vide ne rendent rien de plus qu'avant. Pour
+  la négociation d'un flux qui tarde ou échoue : la tuile reste sinon sur les initiales ou une vidéo noire.
 - `Muted` (`bool`, **vrai par défaut**) : la vidéo se joue sans son, ce qui la laisse démarrer seule (la politique de lecture
   automatique des navigateurs) et évite l'écho de son propre flux. Un hôte le passe à faux pour le flux d'un pair distant ;
   le navigateur peut alors attendre le premier appui ou la première touche pour jouer le son (la tuile le relance alors).

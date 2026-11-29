@@ -37,6 +37,12 @@
   <data name="MediaTileScreenSharingDescription" xml:space="preserve"><value>L’icône d’état du partage d’écran.</value></data>
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Caméra active</value></data>
   <data name="MediaTileCameraActiveDescription" xml:space="preserve"><value>L’icône d’état de la caméra.</value></data>
+  <data name="MediaTileStatus" xml:space="preserve"><value>État de connexion</value></data>
+  <data name="MediaTileStatusDescription" xml:space="preserve"><value>Un état court du flux écrit par l’application, au milieu de chaque tuile et annoncé aux lecteurs d’écran ; sa couleur est StatusTone.</value></data>
+  <data name="MediaTileStatusNone" xml:space="preserve"><value>Aucun</value></data>
+  <data name="MediaTileStatusConnecting" xml:space="preserve"><value>Connexion…</value></data>
+  <data name="MediaTileStatusWeak" xml:space="preserve"><value>Connexion instable</value></data>
+  <data name="MediaTileStatusFailed" xml:space="preserve"><value>Connexion impossible, nouvel essai</value></data>
   <data name="MediaTileDrawing" xml:space="preserve"><value>Calque de dessin</value></data>
   <data name="MediaTileDrawingDescription" xml:space="preserve"><value>Un canevas posé exactement sur l’image que montre la vidéo, bandes exclues en Contain ; ses traits sont de 0 à 1 de l’image, les mêmes à toutes les tailles de tuile.</value></data>
   <data name="MediaTileDrawingToolbar" xml:space="preserve"><value>Barre d’outils du dessin</value></data>

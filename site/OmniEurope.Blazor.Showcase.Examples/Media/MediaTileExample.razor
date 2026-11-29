@@ -3,7 +3,7 @@
    removes (StrokesRemoved: eraser, undo, clear) are removed by Id from the other, so what one draws appears on the other
    whatever its size: a stroke is 0 to 1 of the video picture. The second tile is square, so its picture is placed
    differently, and gives its initials itself. The settings of the page choose the stream, the fit, the sound, the status
-   icons, the full-screen button and the drawing parameters. *@
+   icons, the connection state, the full-screen button and the drawing parameters. *@
 <OmniStack Gap="OmniSpacing.Medium">
     <div class="gallery-media-tiles">
         <OmniMediaTile @ref="_first"
@@ -16,6 +16,8 @@
                        MicrophoneMuted="MicrophoneMuted"
                        ScreenSharing="ScreenSharing"
                        CameraActive="CameraActive"
+                       Status="@Status"
+                       StatusTone="StatusTone"
                        Drawing="Drawing"
                        ShowDrawingToolbar="ShowDrawingToolbar"
                        DrawingReadOnly="DrawingReadOnly"
@@ -42,6 +44,8 @@
                        MicrophoneMuted="MicrophoneMuted"
                        ScreenSharing="ScreenSharing"
                        CameraActive="CameraActive"
+                       Status="@Status"
+                       StatusTone="StatusTone"
                        Drawing="Drawing"
                        ShowDrawingToolbar="ShowDrawingToolbar"
                        DrawingReadOnly="DrawingReadOnly"

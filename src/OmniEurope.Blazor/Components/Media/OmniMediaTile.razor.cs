@@ -95,6 +95,23 @@ public partial class OmniMediaTile
     public bool CameraActive { get; set; }
 
     /// <summary>
+    /// A short state of the stream, written by the application in its own language ("Connecting…", "Connection failed,
+    /// retrying"), shown in the middle of the tile over the video or the initials, on a chip filled with the colour of
+    /// <see cref="StatusTone"/>, and announced politely to screen readers (<c>role="status"</c>). The chip lets the pointer
+    /// through to the drawing. Null, the default, or a blank text shows nothing.
+    /// </summary>
+    [Parameter]
+    public string? Status { get; set; }
+
+    /// <summary>The colour of the <see cref="Status"/> chip; <see cref="OmniTone.Info"/> by default.</summary>
+    [Parameter]
+    public OmniTone StatusTone { get; set; } = OmniTone.Info;
+
+    private bool HasStatus => !string.IsNullOrWhiteSpace(Status);
+
+    private string StatusClass => Css("omni-media-tile__notice-text", $"omni-media-tile__notice-text--{StatusTone.ToString().ToLowerInvariant()}");
+
+    /// <summary>
     /// Whether the video plays without sound. True by default: playback starts without a user gesture and one's own
     /// stream never echoes. A host sets it to false for a remote peer's stream.
     /// </summary>

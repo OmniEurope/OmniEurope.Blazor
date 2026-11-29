@@ -49,6 +49,14 @@ public sealed partial class MediaTileExample : IAsyncDisposable
     [Parameter]
     public bool CameraActive { get; set; }
 
+    /// <summary>The state of the stream shown in the middle of each tile (OmniMediaTile.Status); null shows none.</summary>
+    [Parameter]
+    public string? Status { get; set; }
+
+    /// <summary>The colour of the state of the stream.</summary>
+    [Parameter]
+    public OmniTone StatusTone { get; set; } = OmniTone.Info;
+
     /// <summary>Shows the drawing layer over the picture of each tile.</summary>
     [Parameter]
     public bool Drawing { get; set; } = true;

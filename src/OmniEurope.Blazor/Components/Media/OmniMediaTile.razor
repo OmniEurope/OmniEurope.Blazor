@@ -4,7 +4,7 @@
 
 @* A live video tile. The video is a <video> whose srcObject omni-media-tile.js sets to the MediaStream the application owns;
    over it come the optional drawing layer (an OmniInkCanvas the script lays exactly over the picture, through custom
-   properties), then the chips: status icons at the top start, the action bar at the top end, the name at the bottom start.
+   properties), then the optional state of the stream (Status) in the middle, then the chips: status icons at the top start, the action bar at the top end, the name at the bottom start.
    The chips are over a translucent scrim so they read on any video, and let the pointer through to the drawing except
    for the buttons. The drawing toolbar sits above the stage, never over the picture. *@
 <div @ref="_root"
@@ -94,6 +94,12 @@
                                Tool="CurrentTool"
                                Color="@PenColor"
                                StrokeWidth="PenWidth" />
+            </div>
+        }
+        @if (HasStatus)
+        {
+            <div class="omni-media-tile__notice">
+                <span class="@StatusClass" role="status" aria-live="polite">@Status</span>
             </div>
         }
         @if (MicrophoneMuted || ScreenSharing || CameraActive)

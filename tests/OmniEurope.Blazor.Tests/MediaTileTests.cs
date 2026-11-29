@@ -169,6 +169,81 @@ public sealed class MediaTileTests : OmniBunitContext
         Assert.Equal(expected, Assert.Single(tile.FindAll(".omni-media-tile__badge")).GetAttribute("aria-label"));
     }
 
+    // ----- State of the stream (Status) --------------------------------------------------------------
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void WithoutAStatusText_TheTileDrawsNothingMore(string? status)
+    {
+        var without = RenderTile(parameters => parameters.Add(t => t.Name, "Ada Lovelace"));
+        var with = RenderTile(parameters => parameters.Add(t => t.Name, "Ada Lovelace").Add(t => t.Status, status).Add(t => t.StatusTone, OmniTone.Danger));
+
+        Assert.Empty(with.FindAll(".omni-media-tile__notice"));
+        Assert.Empty(with.FindAll("[role=status]"));
+        // Same markup as a tile that never heard of the parameter (the ids and element references aside, unique per instance).
+        Assert.Equal(StripIds(without.Markup), StripIds(with.Markup));
+    }
+
+    [Fact]
+    public void AStatus_IsShownInTheMiddle_AsAPoliteStatus_InTheInfoToneByDefault()
+    {
+        var tile = RenderTile(parameters => parameters.Add(t => t.Name, "Ada Lovelace").Add(t => t.Status, "Connexion…"));
+
+        var notice = tile.Find(".omni-media-tile__stage > .omni-media-tile__notice");
+        var text = Assert.Single(notice.Children);
+        Assert.Equal("Connexion…", text.TextContent);
+        Assert.Equal("status", text.GetAttribute("role"));
+        Assert.Equal("polite", text.GetAttribute("aria-live"));
+        Assert.Contains("omni-media-tile__notice-text--info", text.ClassList);
+        Assert.False(text.HasAttribute("style"));
+        Assert.Null(notice.GetAttribute("aria-hidden"));
+    }
+
+    [Fact]
+    public void AStatus_IsShownOverTheInitials_OfATileWithoutStream()
+    {
+        var tile = RenderTile(parameters => parameters.Add(t => t.Name, "Ada Lovelace").Add(t => t.Status, "Connexion…"));
+
+        // Drawn after the placeholder in the same stage, so it is painted over it.
+        var stage = tile.Find(".omni-media-tile__stage");
+        var classes = stage.Children.Select(child => child.ClassList.First()).ToArray();
+        Assert.True(Array.IndexOf(classes, "omni-media-tile__notice") > Array.IndexOf(classes, "omni-media-tile__placeholder"));
+    }
+
+    [Theory]
+    [InlineData(OmniTone.Neutral, "neutral")]
+    [InlineData(OmniTone.Accent, "accent")]
+    [InlineData(OmniTone.Info, "info")]
+    [InlineData(OmniTone.Success, "success")]
+    [InlineData(OmniTone.Warning, "warning")]
+    [InlineData(OmniTone.Danger, "danger")]
+    public void StatusTone_ColoursTheStatusChip(OmniTone tone, string expected)
+    {
+        var tile = RenderTile(parameters => parameters.Add(t => t.Status, "Connexion impossible, nouvel essai").Add(t => t.StatusTone, tone));
+
+        Assert.Contains("omni-media-tile__notice-text--" + expected, tile.Find(".omni-media-tile__notice-text").ClassList);
+    }
+
+    [Fact]
+    public void ANewStatusText_ReplacesTheTextAndTheTone_AndNullRemovesIt()
+    {
+        var tile = RenderTile(parameters => parameters.Add(t => t.Status, "Connexion…"));
+
+        tile.Render(parameters => parameters.Add(t => t.Status, "Connexion impossible, nouvel essai").Add(t => t.StatusTone, OmniTone.Warning));
+
+        // The region keeps its place (the browser probe checks it is the same element, which bUnit cannot see).
+        var updated = tile.Find("[role=status]");
+        Assert.Equal("Connexion impossible, nouvel essai", updated.TextContent);
+        Assert.Contains("omni-media-tile__notice-text--warning", updated.ClassList);
+
+        tile.Render(parameters => parameters.Add(t => t.Status, null));
+        Assert.Empty(tile.FindAll(".omni-media-tile__notice"));
+    }
+
+    private static string StripIds(string markup) => System.Text.RegularExpressions.Regex.Replace(markup, " (?:id|blazor:[A-Za-z]+)=\"[^\"]*\"", string.Empty);
+
     // ----- Action bar and full screen ----------------------------------------------------------------
 
     [Fact]

@@ -53,6 +53,16 @@
                 </ChildContent>
             </OmniSettingsTile>
 
+            <OmniSettingsTile Title="@Text["MediaTileStatus"]" Description="@Text["MediaTileStatusDescription"]">
+                <Icon><OmniIcon Name="OmniIconName.Info" /></Icon>
+                <Details>
+                    <OmniSelectBar TValue="OmniTone"
+                                   Options="StatusOptions"
+                                   @bind-Value="StatusChoice"
+                                   Label="@Text["MediaTileStatus"]" />
+                </Details>
+            </OmniSettingsTile>
+
             <OmniSettingsTile Title="@Text["MediaTileDrawing"]" Description="@Text["MediaTileDrawingDescription"]">
                 <Icon><OmniIcon Name="OmniIconName.Edit" /></Icon>
                 <ChildContent>
@@ -94,6 +104,8 @@
                                   MicrophoneMuted="MicrophoneMuted"
                                   ScreenSharing="ScreenSharing"
                                   CameraActive="CameraActive"
+                                  Status="@StatusText"
+                                  StatusTone="StatusChoice"
                                   Drawing="Drawing"
                                   ShowDrawingToolbar="ShowDrawingToolbar"
                                   DrawingReadOnly="DrawingReadOnly"

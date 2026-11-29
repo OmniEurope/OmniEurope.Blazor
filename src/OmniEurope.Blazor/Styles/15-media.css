@@ -97,6 +97,16 @@
 /* DrawingReadOnly: the layer shows the strokes and takes no pointer, so a press reaches the tile below it. The surface
    selector outweighs the OmniMediaStage rule that gives a focusable element of a thumbnail its pointer back. */
 .omni-media-tile__picture--readonly, .omni-media-tile .omni-media-tile__stage .omni-media-tile__picture--readonly .omni-ink-canvas__surface { pointer-events: none; }
+/* Status: the state of the stream in the middle of the tile, over the video, the initials and the drawing, letting the
+   pointer through. The chip is filled with the solid badge colour of its tone, whose white ink reads at 4.5:1 in every
+   theme (ThemeContrastMatrixTests), so it stays legible on a black video, a light placeholder and in both modes. */
+.omni-media-tile__notice { align-items: center; display: flex; inset: 0; justify-content: center; padding: var(--omni-space-sm); pointer-events: none; position: absolute; }
+.omni-media-tile__notice-text { background: var(--omni-badge-solid-fill-info); border-radius: calc(var(--omni-control-height) / 2); box-shadow: 0 0.125rem 0.5rem rgb(0 0 0 / 0.35); color: var(--omni-badge-solid-ink-info); font-size: var(--omni-font-size-sm); font-weight: 600; line-height: 1.3; max-inline-size: 100%; overflow-wrap: anywhere; padding: 0.25rem var(--omni-space-sm); text-align: center; }
+.omni-media-tile__notice-text--neutral { background: var(--omni-badge-solid-fill-neutral); color: var(--omni-badge-solid-ink-neutral); }
+.omni-media-tile__notice-text--accent { background: var(--omni-badge-solid-fill-accent); color: var(--omni-badge-solid-ink-accent); }
+.omni-media-tile__notice-text--success { background: var(--omni-badge-solid-fill-success); color: var(--omni-badge-solid-ink-success); }
+.omni-media-tile__notice-text--warning { background: var(--omni-badge-solid-fill-warning); color: var(--omni-badge-solid-ink-warning); }
+.omni-media-tile__notice-text--danger { background: var(--omni-badge-solid-fill-danger); color: var(--omni-badge-solid-ink-danger); }
 .omni-media-tile__status, .omni-media-tile__actions, .omni-media-tile__name { pointer-events: none; position: absolute; }
 .omni-media-tile__status { align-items: center; display: flex; gap: var(--omni-space-xs); inset-block-start: var(--omni-space-sm); inset-inline-start: var(--omni-space-sm); }
 .omni-media-tile__badge { align-items: center; background: rgb(0 0 0 / 0.6); border-radius: 999px; color: #fff; display: inline-flex; justify-content: center; min-block-size: var(--omni-control-height); min-inline-size: var(--omni-control-height); }

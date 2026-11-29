@@ -3812,6 +3812,8 @@ property public OmniEurope.Blazor.Components.OmniMediaTile.Name : System.String?
 property public OmniEurope.Blazor.Components.OmniMediaTile.ScreenSharing : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.ShowDrawingToolbar : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.ShowFullscreen : System.Boolean {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMediaTile.Status : System.String? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMediaTile.StatusTone : OmniEurope.Blazor.Components.OmniTone {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.Stream : Microsoft.JSInterop.IJSObjectReference? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.StrokeAdded : Microsoft.AspNetCore.Components.EventCallback<OmniEurope.Blazor.Components.OmniInkStroke> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.StrokeColor : System.String {get(public);set(public)} [Parameter]

@@ -22,6 +22,26 @@ public partial class MediaTilePage
 
     private bool CameraActive { get; set; }
 
+    // The connection state: Neutral stands for none here (the page's own choice, not a meaning of OmniTone), and each
+    // other tone carries the text an application would show with it.
+    private OmniTone StatusChoice { get; set; } = OmniTone.Neutral;
+
+    private IReadOnlyList<OmniOption<OmniTone>> StatusOptions =>
+    [
+        new(OmniTone.Neutral, Text["MediaTileStatusNone"]),
+        new(OmniTone.Info, Text["MediaTileStatusConnecting"]),
+        new(OmniTone.Warning, Text["MediaTileStatusWeak"]),
+        new(OmniTone.Danger, Text["MediaTileStatusFailed"])
+    ];
+
+    private string? StatusText => StatusChoice switch
+    {
+        OmniTone.Info => Text["MediaTileStatusConnecting"].Value,
+        OmniTone.Warning => Text["MediaTileStatusWeak"].Value,
+        OmniTone.Danger => Text["MediaTileStatusFailed"].Value,
+        _ => null
+    };
+
     private bool Drawing { get; set; } = true;
 
     private bool ShowDrawingToolbar { get; set; } = true;
