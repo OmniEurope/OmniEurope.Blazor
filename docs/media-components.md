@@ -6,7 +6,7 @@ service : le flux et ce qui le porte restent dans le navigateur, et l'applicatio
 | Composant | Rôle |
 | --- | --- |
 | `OmniMediaTile` | Une vidéo en direct (un `MediaStream` de l'application) avec son nom, ses icônes d'état, les boutons de l'hôte, le plein écran et un calque de dessin posé exactement sur l'image ; export PNG de l'image avec les traits. |
-| `OmniMediaStage` | Scène d'un grand élément principal et d'au plus six vignettes (au-delà, la bande défile) : l'élément principal se change d'un clic ou au clavier, sans recréer les éléments qui jouent un flux. |
+| `OmniMediaStage` | Scène d'un grand élément principal et d'au plus six vignettes (au-delà, la bande défile), ou grille d'éléments de même taille : l'élément principal se change d'un clic ou au clavier, sans recréer les éléments qui jouent un flux. |
 
 ## OmniMediaStage
 
@@ -44,6 +44,13 @@ image, une carte) est le rendu de `ItemTemplate`, qui remplit le cadre 16:9 que 
   valeur, ni quand l'élément principal disparaît de `Items`.
 - `Label` : nom accessible de la scène (groupe). Un texte localisé « Scène média » par défaut.
 - `Id`, `Class` et les attributs supplémentaires vont sur l'élément le plus externe, comme pour les autres composants.
+- `Layout` : `OmniMediaStageLayout`, `Spotlight` par défaut (un grand élément principal et une bande de vignettes) ou
+  `Grid` (tous les éléments à la même taille, voir « Disposition en grille »). Changer de disposition ne change que des
+  classes : aucun élément n'est recréé, et l'élément principal est gardé pour le retour en `Spotlight`.
+- `Columns` : `int?`, colonnes de la grille, de 1 à 6 (hors de cet intervalle : `ArgumentOutOfRangeException`). `null`,
+  le défaut, choisit selon le nombre d'éléments : autant de colonnes que d'éléments jusqu'à trois, deux pour quatre (deux
+  par deux), trois de cinq à neuf, puis quatre, cinq et six. Les rangées suivent du nombre d'éléments. Sans effet en
+  `Spotlight`.
 
 ### Un conteneur plat, des clés stables
 
@@ -94,11 +101,26 @@ Variables CSS (lues avec une valeur de repli, posées sur la scène ou un ancêt
 | `--omni-media-stage-thumb-width` | `9rem` en étroit, `14%` de la scène entre `8rem` et `12rem` en large | Largeur d'une vignette. |
 | `--omni-media-stage-gap` | l'espace petit du thème (`--omni-space-sm`) | Espace entre les éléments. |
 
+### Disposition en grille
+
+Avec `Layout="OmniMediaStageLayout.Grid"`, tous les éléments ont la même taille et se partagent la scène, chacun dans un
+cadre 16:9 : deux côte à côte (2x1), trois (3x1), quatre en deux par deux (2x2), cinq ou six en trois par deux (3x2).
+Un cadre a la largeur de sa colonne, réduite pour que toutes les rangées tiennent dans `--omni-media-stage-main-max-height`
+(`40rem`, le plafond de l'élément principal) ; les cadres sont alors centrés. Au-delà de six rangées (plus de 36
+éléments, ou peu de colonnes imposées), les cadres gardent la largeur de leur colonne. Rien ne défile et il n'y a pas de
+bande de vignettes, à toutes les largeurs.
+
+Aucun élément n'y est principal et aucun n'a de bouton « Afficher en grand » : le contenu reçoit tous ses clics, et
+ses propres contrôles restent dans l'ordre de tabulation. `MainItem` reste défini (la valeur du parent ou le dernier
+choix) et redevient l'élément principal au retour en `Spotlight`. La bascule ne fait qu'ajouter ou retirer des classes
+et les boutons posés à côté des contenus : une `<video>` continue de jouer (sonde `mediastage`).
+
+Un choix qui arrive pendant la grille (un clic parti juste avant la bascule) ne change rien et ne lève rien.
+
 ### Limites
 
 - Les vignettes ne sont pas réordonnées selon qui parle, et la scène ne choisit jamais l'élément principal elle-même :
   c'est le parent, par `MainItem`.
-- Aucune disposition en grille de tous les participants à égalité : c'est une scène à un principal.
 - Le placement des vignettes à droite ou dessous est celui de la largeur de la scène ; il n'y a pas de paramètre pour
   forcer l'une des deux.
 

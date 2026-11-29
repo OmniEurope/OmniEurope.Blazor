@@ -15,6 +15,27 @@
                                 @bind-Value:set="ChooseCount" />
                 </ChildContent>
             </OmniSettingsTile>
+
+            <OmniSettingsTile Title="@Text["MediaStageLayout"]" Description="@Text["MediaStageLayoutDescription"]">
+                <Icon><OmniIcon Name="OmniIconName.Layout" /></Icon>
+                <Details>
+                    <OmniSelectBar TValue="OmniMediaStageLayout"
+                                   Options="LayoutOptions"
+                                   @bind-Value="Layout"
+                                   Label="@Text["MediaStageLayout"]" />
+                </Details>
+            </OmniSettingsTile>
+
+            <OmniSettingsTile Title="@Text["MediaStageColumns"]" Description="@Text["MediaStageColumnsDescription"]">
+                <Icon><OmniIcon Name="OmniIconName.Columns" /></Icon>
+                <Details>
+                    <OmniSelectBar TValue="int"
+                                   Options="ColumnOptions"
+                                   @bind-Value="Columns"
+                                   Disabled="@(Layout != OmniMediaStageLayout.Grid)"
+                                   Label="@Text["MediaStageColumns"]" />
+                </Details>
+            </OmniSettingsTile>
         </OmniSettingsSection>
     </Settings>
     <Preview>
@@ -22,7 +43,7 @@
             <HeaderContent>@Text["MediaStagePreviewTitle"]</HeaderContent>
             <ChildContent>
                 <OmniText Tone="OmniTextTone.Muted">@Text["MediaStagePreviewDescription"]</OmniText>
-                <MediaStageExample Count="(int)Count" />
+                <MediaStageExample Count="(int)Count" Layout="Layout" Columns="@(Columns == 0 ? null : Columns)" />
             </ChildContent>
         </OmniCard>
     </Preview>

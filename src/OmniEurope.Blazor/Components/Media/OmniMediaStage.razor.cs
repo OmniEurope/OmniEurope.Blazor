@@ -1,7 +1,8 @@
 namespace OmniEurope.Blazor.Components;
 
 /// <summary>
-/// A scene of one large main item and a strip of thumbnails, for a video call or a shared screen: the items are
+/// A scene of one large main item and a strip of thumbnails, or of every item at the same size in a grid
+/// (<see cref="Layout"/>), for a video call or a shared screen: the items are
 /// whatever <see cref="ItemTemplate"/> draws (a video tile, a picture, a card), the stage only places them.
 /// </summary>
 /// <remarks>
@@ -30,6 +31,9 @@ namespace OmniEurope.Blazor.Components;
 /// <typeparam name="TItem">The type of the items.</typeparam>
 public partial class OmniMediaStage<TItem>
 {
+    // The style sheet holds a class per row count up to this one (omni-media-stage--rows-N); beyond, rows-many.
+    private const int MaxCappedRows = 6;
+
     private readonly record struct Entry(TItem Item, object Key);
 
     private Entry[] _entries = [];
@@ -90,14 +94,72 @@ public partial class OmniMediaStage<TItem>
     public string? Label { get; set; }
 
     /// <summary>
+    /// How the items are placed: <see cref="OmniMediaStageLayout.Spotlight"/> (the default), one large main item and a
+    /// strip of thumbnails, or <see cref="OmniMediaStageLayout.Grid"/>, every item at the same size. Switching changes
+    /// classes only: every item keeps its element, and a <c>&lt;video&gt;</c> in it keeps playing.
+    /// </summary>
+    [Parameter]
+    public OmniMediaStageLayout Layout { get; set; } = OmniMediaStageLayout.Spotlight;
+
+    /// <summary>
+    /// The number of columns of the <see cref="OmniMediaStageLayout.Grid"/> layout, from 1 to 6; the rows follow from the
+    /// number of items. Null, the default, chooses from the number of items: as many columns as items up to three, two
+    /// for four (two by two), three from five to nine, then four, five and six. Ignored by the spotlight layout.
+    /// </summary>
+    [Parameter]
+    public int? Columns { get; set; }
+
+    private bool IsGrid => Layout == OmniMediaStageLayout.Grid;
+
+    /// <summary>The classes of the root element: the layout, and for the grid its columns and rows.</summary>
+    private string RootClass()
+    {
+        var count = _entries.Length;
+        var state = count == 1 ? "omni-media-stage--single" : count == 0 ? "omni-media-stage--empty" : null;
+        if (!IsGrid)
+        {
+            return Css("omni-media-stage", state);
+        }
+
+        var columns = GridColumns(count);
+        var rows = count == 0 ? 1 : (count + columns - 1) / columns;
+        // Up to six rows the frames shrink to fit the height cap; beyond, they keep the width of their column.
+        var rowsClass = rows <= MaxCappedRows
+            ? "omni-media-stage--rows-" + rows.ToString(CultureInfo.InvariantCulture)
+            : "omni-media-stage--rows-many";
+        return Css(
+            "omni-media-stage",
+            state,
+            "omni-media-stage--grid",
+            "omni-media-stage--columns-" + columns.ToString(CultureInfo.InvariantCulture),
+            rowsClass);
+    }
+
+    private int GridColumns(int count) => Columns ?? count switch
+    {
+        <= 1 => 1,
+        <= 3 => count,
+        4 => 2,
+        <= 9 => 3,
+        <= 16 => 4,
+        <= 25 => 5,
+        _ => 6
+    };
+
+    /// <summary>
     /// Takes the items and the main item. The main item is the one <see cref="MainItem"/> names, taken again only
     /// when the parent gives it a new value; if it is not among the items, the first one.
     /// </summary>
     /// <exception cref="ArgumentNullException"><see cref="ItemTemplate"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="Columns"/> is set and not between 1 and 6.</exception>
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
         ArgumentNullException.ThrowIfNull(ItemTemplate);
+        if (Columns is < 1 or > OmniTileGrid.MaxColumns)
+        {
+            throw new ArgumentOutOfRangeException(nameof(Columns), Columns, "A media stage grid has between 1 and 6 columns.");
+        }
 
         var items = Items ?? [];
         _entries = new Entry[items.Count];
@@ -168,7 +230,7 @@ public partial class OmniMediaStage<TItem>
     /// <param name="index">The position of the chosen item in <see cref="Items"/>.</param>
     internal async Task SelectAsync(int index)
     {
-        if (index == _mainIndex || index < 0 || index >= _entries.Length)
+        if (IsGrid || index == _mainIndex || index < 0 || index >= _entries.Length)
         {
             return;
         }

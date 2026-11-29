@@ -439,6 +439,136 @@ public sealed class MediaStageTests : OmniBunitContext
         Assert.Equal("Ada", MainName(stage));
     }
 
+    // ----- Grid layout -------------------------------------------------------------------------------------
+
+    [Fact]
+    public void TheSpotlight_IsTheDefaultLayout_AndCarriesNoGridClass()
+    {
+        var stage = RenderStage();
+
+        Assert.Equal(OmniMediaStageLayout.Spotlight, stage.Instance.Layout);
+        Assert.DoesNotContain("omni-media-stage--grid", stage.Find(".omni-media-stage").ClassName, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(1, 1, 1)]
+    [InlineData(2, 2, 1)]
+    [InlineData(3, 3, 1)]
+    [InlineData(4, 2, 2)]
+    [InlineData(5, 3, 2)]
+    [InlineData(6, 3, 2)]
+    [InlineData(9, 3, 3)]
+    [InlineData(10, 4, 3)]
+    public void InTheGrid_TheColumnsFollowTheNumberOfItems_AndNoItemIsMainOrHasAButton(int count, int columns, int rows)
+    {
+        var items = Enumerable.Range(1, count).Select(index => $"P{index}").ToArray();
+        var stage = RenderStage(items, parameters => parameters.Add(component => component.Layout, OmniMediaStageLayout.Grid));
+
+        var root = stage.Find(".omni-media-stage");
+        Assert.Contains("omni-media-stage--grid", root.ClassName, StringComparison.Ordinal);
+        Assert.Contains($"omni-media-stage--columns-{columns}", root.ClassList);
+        Assert.Contains($"omni-media-stage--rows-{rows}", root.ClassList);
+        Assert.Equal(count, ItemElements(stage).Count);
+        Assert.Empty(stage.FindAll(".omni-media-stage__item--main"));
+        Assert.Empty(stage.FindAll(".omni-media-stage__select"));
+        Assert.Empty(stage.FindAll(".omni-media-stage__badge"));
+        Assert.All(ItemElements(stage), item => Assert.False(item.HasAttribute("tabindex")));
+        // The content keeps its own controls, in the tab order.
+        Assert.Equal(count, stage.FindAll("button.probe-mute").Count);
+    }
+
+    [Theory]
+    [InlineData(1, 4)]
+    [InlineData(3, 2)]
+    [InlineData(6, 1)]
+    public void Columns_ChoosesTheColumnsOfTheGrid_AndTheRowsFollow(int columns, int rows)
+    {
+        var stage = RenderStage(configure: parameters => parameters
+            .Add(component => component.Layout, OmniMediaStageLayout.Grid)
+            .Add(component => component.Columns, columns));
+
+        var classes = stage.Find(".omni-media-stage").ClassList;
+        Assert.Contains($"omni-media-stage--columns-{columns}", classes);
+        Assert.Contains($"omni-media-stage--rows-{rows}", classes);
+    }
+
+    [Fact]
+    public void BeyondSixRows_TheGridSaysSo_SoThatTheFramesKeepTheWidthOfTheirColumn()
+    {
+        var items = Enumerable.Range(1, 7).Select(index => $"P{index}").ToArray();
+        var stage = RenderStage(items, parameters => parameters
+            .Add(component => component.Layout, OmniMediaStageLayout.Grid)
+            .Add(component => component.Columns, 1));
+
+        Assert.Contains("omni-media-stage--rows-many", stage.Find(".omni-media-stage").ClassList);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(7)]
+    [InlineData(-1)]
+    public void ColumnsOutsideOneToSix_AreRefused(int columns)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => RenderStage(configure: parameters => parameters
+            .Add(component => component.Layout, OmniMediaStageLayout.Grid)
+            .Add(component => component.Columns, columns)));
+    }
+
+    [Fact]
+    public void Columns_IsIgnoredByTheSpotlight()
+    {
+        var stage = RenderStage(configure: parameters => parameters.Add(component => component.Columns, 3));
+
+        Assert.DoesNotContain("omni-media-stage--columns-", stage.Find(".omni-media-stage").ClassName, StringComparison.Ordinal);
+        Assert.Equal("Ada", MainName(stage));
+    }
+
+    [Fact]
+    public async Task SwitchingSpotlightAndGrid_KeepsEveryItemsComponent_AndTheMainItem()
+    {
+        var log = new List<string>();
+        var stage = RenderStage(template: ProbeTemplate(log));
+        await ChooseAsync(stage, "Linus");
+
+        stage.Render(parameters => parameters.Add(component => component.Layout, OmniMediaStageLayout.Grid));
+        Assert.Empty(stage.FindAll(".omni-media-stage__item--main"));
+        Assert.Empty(stage.FindAll(".omni-media-stage__select"));
+
+        stage.Render(parameters => parameters.Add(component => component.Layout, OmniMediaStageLayout.Spotlight));
+        Assert.Equal("Linus", MainName(stage));
+        Assert.Equal(Names.Length - 1, stage.FindAll("button.omni-media-stage__select").Count);
+
+        stage.Render(parameters => parameters.Add(component => component.Layout, OmniMediaStageLayout.Grid));
+        stage.Render(parameters => parameters.Add(component => component.Layout, OmniMediaStageLayout.Spotlight));
+
+        // No item component was disposed or created again, and the items stay children of one element, in their order
+        // (the identity of the DOM elements is the browser probe's).
+        Assert.Equal(["init:Ada", "init:Grace", "init:Linus", "init:Margaret"], log);
+        Assert.Equal(Names, ItemElements(stage).Select(element => element.QuerySelector(".probe")!.TextContent).ToArray());
+        Assert.Single(ItemElements(stage).Select(element => element.ParentElement).Distinct());
+        Assert.Equal(["Linus"], _raised);
+    }
+
+    [Fact]
+    public async Task InTheGrid_AChoiceThatArrivesLate_ChangesAndRaisesNothing()
+    {
+        var stage = RenderStage(configure: parameters => parameters.Add(component => component.Layout, OmniMediaStageLayout.Grid));
+
+        await stage.InvokeAsync(() => stage.Instance.SelectAsync(2));
+
+        Assert.Empty(_raised);
+        stage.Render(parameters => parameters.Add(component => component.Layout, OmniMediaStageLayout.Spotlight));
+        Assert.Equal("Ada", MainName(stage));
+    }
+
+    [Fact]
+    public void TheGridMarkup_HasNoInlineStyle()
+    {
+        var stage = RenderStage(configure: parameters => parameters.Add(component => component.Layout, OmniMediaStageLayout.Grid));
+
+        Assert.DoesNotContain("style=", stage.Markup, StringComparison.OrdinalIgnoreCase);
+    }
+
     // ----- Markup ------------------------------------------------------------------------------------------
 
     [Fact]

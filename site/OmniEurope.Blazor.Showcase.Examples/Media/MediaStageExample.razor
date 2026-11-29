@@ -1,7 +1,9 @@
 @* A call scene: one main participant and up to six thumbnails. Every participant is drawn by ItemTemplate (here a
    coloured placeholder, a video tile would sit there), KeyOf gives each a stable identity so that switching the main
    one moves the elements instead of recreating them, and ItemLabel names the thumbnail buttons. MainItem is bound,
-   so the page can read and set who is on the big screen. *@
+   so the page can read and set who is on the big screen. Layout="OmniMediaStageLayout.Grid" puts every participant at
+   the same size side by side (Columns, or an automatic choice from their number); the main one is kept for the
+   return to the spotlight, and no element is recreated by the switch. *@
 <OmniStack Gap="OmniSpacing.Medium">
     <OmniMediaStage TItem="Participant"
                     Id="media-stage-demo"
@@ -9,6 +11,8 @@
                     KeyOf="participant => participant.Id"
                     ItemLabel="participant => participant.Name"
                     @bind-MainItem="Main"
+                    Layout="Layout"
+                    Columns="Columns"
                     Label="Call">
         <ItemTemplate Context="participant">
             <div class="@($"gallery-media-placeholder gallery-media-placeholder--{participant.Tone}")">

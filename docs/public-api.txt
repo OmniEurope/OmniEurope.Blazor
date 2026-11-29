@@ -979,6 +979,8 @@ field public static OmniEurope.Blazor.Components.OmniMapMarkerKind.Start : OmniE
 field public static OmniEurope.Blazor.Components.OmniMapMarkerKind.Waypoint : OmniEurope.Blazor.Components.OmniMapMarkerKind const = 2
 field public static OmniEurope.Blazor.Components.OmniMediaFit.Contain : OmniEurope.Blazor.Components.OmniMediaFit const = 0
 field public static OmniEurope.Blazor.Components.OmniMediaFit.Cover : OmniEurope.Blazor.Components.OmniMediaFit const = 1
+field public static OmniEurope.Blazor.Components.OmniMediaStageLayout.Grid : OmniEurope.Blazor.Components.OmniMediaStageLayout const = 1
+field public static OmniEurope.Blazor.Components.OmniMediaStageLayout.Spotlight : OmniEurope.Blazor.Components.OmniMediaStageLayout const = 0
 field public static OmniEurope.Blazor.Components.OmniMindMapGroups.Blue : System.String const = "blue"
 field public static OmniEurope.Blazor.Components.OmniMindMapGroups.Gray : System.String const = "gray"
 field public static OmniEurope.Blazor.Components.OmniMindMapGroups.Green : System.String const = "green"
@@ -3786,11 +3788,13 @@ property public OmniEurope.Blazor.Components.OmniMarkdownExportButton<TItem>.Var
 property public OmniEurope.Blazor.Components.OmniMarkers.ColorIndex : System.Int32 {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMarkers.Data : System.Collections.Generic.IReadOnlyList<OmniEurope.Blazor.Components.OmniChartPoint> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMarkers.Radius : System.Double {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMediaStage<TItem>.Columns : System.Int32? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaStage<TItem>.ItemLabel : System.Func<TItem,System.String>? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaStage<TItem>.ItemTemplate : Microsoft.AspNetCore.Components.RenderFragment<TItem>? {get(public);set(public)} [Parameter, EditorRequired]
 property public OmniEurope.Blazor.Components.OmniMediaStage<TItem>.Items : System.Collections.Generic.IReadOnlyList<TItem> {get(public);set(public)} [Parameter, EditorRequired]
 property public OmniEurope.Blazor.Components.OmniMediaStage<TItem>.KeyOf : System.Func<TItem,System.Object>? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaStage<TItem>.Label : System.String? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMediaStage<TItem>.Layout : OmniEurope.Blazor.Components.OmniMediaStageLayout {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaStage<TItem>.MainItem : TItem? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaStage<TItem>.MainItemChanged : Microsoft.AspNetCore.Components.EventCallback<TItem> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.ActionsContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter]
@@ -4907,6 +4911,7 @@ type public OmniEurope.Blazor.Components.OmniMarkdownExportButton<TItem> [class]
 type public OmniEurope.Blazor.Components.OmniMarkers [class] : Microsoft.AspNetCore.Components.ComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public OmniEurope.Blazor.Components.OmniMediaFit [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
 type public OmniEurope.Blazor.Components.OmniMediaStage<TItem> [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget
+type public OmniEurope.Blazor.Components.OmniMediaStageLayout [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
 type public OmniEurope.Blazor.Components.OmniMediaTile [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IAsyncDisposable
 type public OmniEurope.Blazor.Components.OmniMenuItem [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget
 type public OmniEurope.Blazor.Components.OmniMindMap [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IMindMapBridgeHost, OmniEurope.Blazor.Components.IMindMapHost, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IAsyncDisposable

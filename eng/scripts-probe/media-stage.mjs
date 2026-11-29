@@ -213,6 +213,120 @@ export async function mediaStageSteps(session, results) {
   await setCount(7);
   step('large à un élément : le principal prend toute la largeur ; sept participants rétablis');
 
+  // ---- Grid layout ---------------------------------------------------------------------------------------------
+  // A choice of the page's settings, by a real click on the option of its select bar (radiogroup named by its label).
+  const pick = async (group, option) => {
+    const found = await evaluate(`(() => {
+      const bar = document.querySelector('[role=radiogroup][aria-label=${JSON.stringify(group)}]');
+      const button = bar && [...bar.querySelectorAll('[role=radio]')].find(radio => radio.textContent.trim() === ${JSON.stringify(option)});
+      document.querySelectorAll('[data-probe-pick]').forEach(element => element.removeAttribute('data-probe-pick'));
+      if (!button) return false;
+      button.setAttribute('data-probe-pick', '');
+      return true;
+    })()`);
+    check(found, `Scène : l'option « ${option} » du réglage « ${group} » est introuvable.`);
+    await clickOn('[data-probe-pick]');
+    await pause(250);
+  };
+  const isGrid = () => evaluate(`document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--grid')`);
+  // The video goes back into item 3 (the one-item stage removed it with its item), and every item is tagged again.
+  await evaluate(`(() => {
+    const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__item`)})];
+    items.forEach((item, index) => { item.__probeItem = index; item.querySelector('.omni-media-stage__content').__probeContent = index; item.querySelector('.omni-media-stage__content > *').__probeInner = index; });
+    items[3].querySelector('.omni-media-stage__content > *').appendChild(window.__probeVideo);
+    return window.__probeVideo.play();
+  })()`);
+  await waitFor('la vidéo rejouée dans l\'élément 3', '!window.__probeVideo.paused && window.__probeVideo.isConnected');
+  await pause(300);
+  await evaluate('window.__probeEvents.pause = 0; window.__probeEvents.emptied = 0; window.__probeEvents.loadstart = 0;');
+  await clickOn(itemAt(3));
+  await waitFor('la vignette 3 en principal avant la grille', `document.querySelector(${JSON.stringify(`${itemAt(3)}.omni-media-stage__item--main`)}) !== null`);
+  await checkKept('avant la grille', 3, true);
+
+  const gridGeometry = () => evaluate(`(() => {
+    const root = document.querySelector(${JSON.stringify(stage)});
+    const strip = root.querySelector('.omni-media-stage__items');
+    const box = element => { const rect = element.getBoundingClientRect(); return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height }; };
+    const styles = getComputedStyle(strip);
+    return JSON.stringify({
+      root: { ...box(root), scrollWidth: root.scrollWidth, clientWidth: root.clientWidth, scrollHeight: root.scrollHeight, clientHeight: root.clientHeight },
+      strip: { scrollWidth: strip.scrollWidth, clientWidth: strip.clientWidth, scrollHeight: strip.scrollHeight, clientHeight: strip.clientHeight, overflowX: styles.overflowX, overflowY: styles.overflowY },
+      tiles: [...root.querySelectorAll('.omni-media-stage__item')].map(box),
+      mains: root.querySelectorAll('.omni-media-stage__item--main').length,
+      buttons: root.querySelectorAll('.omni-media-stage__select').length
+    });
+  })()`).then(JSON.parse);
+  const assertGrid = (geo, count, columns, where) => {
+    const rows = Math.ceil(count / columns);
+    check(geo.tiles.length === count, `Grille ${where} : ${geo.tiles.length} tuiles, ${count} attendues.`);
+    check(geo.mains === 0 && geo.buttons === 0, `Grille ${where} : ${geo.mains} élément(s) principal(aux) et ${geo.buttons} bouton(s) de vignette.`);
+    const [first] = geo.tiles;
+    check(geo.tiles.every(tile => close(tile.width, first.width, 1) && close(tile.height, first.height, 1)), `Grille ${where} : les tuiles n'ont pas toutes la même taille (${geo.tiles.map(tile => `${Math.round(tile.width)}x${Math.round(tile.height)}`).join(', ')}).`);
+    check(close(first.width / first.height, 16 / 9, 0.05), `Grille ${where} : une tuile de ${first.width} sur ${first.height} px n'est pas en 16:9.`);
+    const lefts = [...new Set(geo.tiles.map(tile => Math.round(tile.left)))];
+    const tops = [...new Set(geo.tiles.map(tile => Math.round(tile.top)))];
+    check(lefts.length === Math.min(columns, count) && tops.length === rows, `Grille ${where} : ${lefts.length} colonne(s) et ${tops.length} rangée(s), ${Math.min(columns, count)} et ${rows} attendues.`);
+    check(geo.tiles.every(tile => tile.left >= geo.root.left - 1 && tile.right <= geo.root.right + 1 && tile.top >= geo.root.top - 1 && tile.bottom <= geo.root.bottom + 1), `Grille ${where} : une tuile déborde de la scène.`);
+    check(geo.strip.scrollWidth <= geo.strip.clientWidth + 1 && geo.strip.scrollHeight <= geo.strip.clientHeight + 1 && geo.strip.overflowX === 'visible' && geo.strip.overflowY === 'visible', `Grille ${where} : la liste défile ou déborde (${JSON.stringify(geo.strip)}).`);
+    check(geo.root.scrollWidth <= geo.root.clientWidth + 6 && geo.root.scrollHeight <= geo.root.clientHeight + 6, `Grille ${where} : la scène déborde (${geo.root.scrollWidth}/${geo.root.clientWidth}, ${geo.root.scrollHeight}/${geo.root.clientHeight}).`);
+    const height = rows * first.height + (rows - 1) * (tops.length > 1 ? (tops[1] - tops[0]) - first.height : 0);
+    check(height <= 40 * 16 + 2, `Grille ${where} : ${Math.round(height)} px de haut, plus que le plafond de 40rem.`);
+    return `${count} -> ${Math.min(columns, count)}x${rows}, tuiles de ${Math.round(first.width)} x ${Math.round(first.height)} px`;
+  };
+
+  await pick('Layout', 'Grid');
+  await waitFor('la disposition en grille', `document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--grid')`);
+  await checkKept('en grille', 3, false);
+  step('bascule Spotlight -> Grid par le réglage de la page : mêmes éléments (marques conservées), la vidéo de l\'élément 3 joue sans pause ni rechargement');
+
+  // Automatic columns: 2 -> 2x1, 3 -> 3x1, 4 -> 2x2, 6 -> 3x2 (wide), then the same at 375 px.
+  const automatic = { 2: 2, 3: 3, 4: 2, 6: 3 };
+  for (const width of [1440, 375]) {
+    await viewport(width, width === 1440 ? 900 : 800);
+    await pause(300);
+    const shapes = [];
+    for (const count of [2, 3, 4, 6]) {
+      await setCount(count);
+      shapes.push(assertGrid(await gridGeometry(), count, automatic[count], `${width} px, ${count} éléments`));
+    }
+    step(`grille automatique à ${width} px : ${shapes.join(' ; ')} ; même taille, 16:9, rien ne déborde ni ne défile`);
+  }
+
+  // Chosen columns, with six items: 2 -> 2x3, 6 -> 6x1.
+  await viewport(1440, 900);
+  await setCount(6);
+  for (const columns of [2, 6]) {
+    await pick('Grid columns', String(columns));
+    await waitFor(`${columns} colonnes`, `document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--columns-${columns}')`);
+    step(`grille de ${columns} colonnes choisies : ${assertGrid(await gridGeometry(), 6, columns, `${columns} colonnes`)}`);
+  }
+  await pick('Grid columns', 'Automatic');
+
+  // Back to the spotlight: the main item chosen before the grid is the main one again, the video still plays.
+  await setCount(7);
+  await evaluate(`(() => {
+    const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__item`)})];
+    items.forEach((item, index) => { item.__probeItem = index; item.querySelector('.omni-media-stage__content').__probeContent = index; item.querySelector('.omni-media-stage__content > *').__probeInner = index; });
+    if (!window.__probeVideo.isConnected) items[3].querySelector('.omni-media-stage__content > *').appendChild(window.__probeVideo);
+    return window.__probeVideo.play();
+  })()`);
+  await pause(300);
+  await evaluate('window.__probeEvents.pause = 0; window.__probeEvents.emptied = 0; window.__probeEvents.loadstart = 0;');
+  await checkKept('en grille à sept', 3, false);
+  await pick('Layout', 'Spotlight');
+  await waitFor('le retour au projecteur', `!document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--grid')`);
+  check(!(await isGrid()) && await mainIndex() === 3, `Scène : après la grille, l'élément principal est le n° ${await mainIndex()}, le n° 3 choisi avant attendu.`);
+  await checkKept('après le retour au projecteur', 3, true);
+  await pick('Layout', 'Grid');
+  await waitFor('la grille de nouveau', `document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--grid')`);
+  await pick('Layout', 'Spotlight');
+  await waitFor('le projecteur de nouveau', `!document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--grid')`);
+  await checkKept('après un second aller-retour', 3, true);
+  check(await evaluate(`document.querySelectorAll(${JSON.stringify(`${stage} [style], ${stage}[style]`)}).length`) === 0, 'Scène : un attribut style est apparu avec la grille.');
+  step('retour Grid -> Spotlight (deux allers-retours) : l\'élément 3 choisi avant la grille redevient principal, mêmes éléments, vidéo jamais interrompue, aucun attribut style');
+  await clickOn('#media-stage-reset');
+  await waitFor('le retour au premier après la grille', `document.querySelector(${JSON.stringify(`${itemAt(0)}.omni-media-stage__item--main`)}) !== null`);
+
   await evaluate('clearInterval(window.__probeTimer)');
   await viewport(1280, 900);
   await pause(200);

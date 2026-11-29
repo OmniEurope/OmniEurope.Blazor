@@ -4,6 +4,10 @@ Les changements notables de ce projet seront documentés ici selon le format Kee
 
 ## [Unreleased]
 
+### Ajouté
+
+- `OmniMediaStage.Layout` (`OmniMediaStageLayout` : `Spotlight` par défaut, le comportement actuel, ou `Grid`) et `OmniMediaStage.Columns` (`int?`, de 1 à 6, `null` = choix selon le nombre d'éléments) : en grille, tous les éléments ont la même taille, chacun dans un cadre 16:9, côte à côte (2x1, 3x1, 2x2, 3x2...), sans bande de vignettes et sans rien qui défile, la hauteur totale plafonnée par `--omni-media-stage-main-max-height`. La bascule ne change que des classes : les clés (`KeyOf`) gardent chaque élément, une `<video>` continue de jouer, et `MainItem` redevient l'élément principal au retour en `Spotlight`. Pour un partage d'écran de plusieurs flux à la même taille.
+
 ## [1.15.3] - 2026-11-28
 
 ### Corrigé

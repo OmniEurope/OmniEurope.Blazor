@@ -5,11 +5,18 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="MediaStageTitle" xml:space="preserve"><value>Scène média</value></data>
-  <data name="MediaStageDescription" xml:space="preserve"><value>Une scène d'appel : un grand élément principal et jusqu'à six vignettes, le principal changeant d'un clic ou au clavier. Chaque élément garde son élément HTML quand le principal change, si bien qu'une vidéo continue de jouer. Large, les vignettes forment une colonne à côté du principal ; étroit, une rangée dessous qui défile de côté.</value></data>
+  <data name="MediaStageDescription" xml:space="preserve"><value>Une scène d'appel : un grand élément principal et jusqu'à six vignettes, le principal changeant d'un clic ou au clavier, ou une grille où tous les éléments ont la même taille. Chaque élément garde son élément HTML quand le principal ou la disposition change, si bien qu'une vidéo continue de jouer. Large, les vignettes forment une colonne à côté du principal ; étroit, une rangée dessous qui défile de côté.</value></data>
   <data name="MediaStageSettingsTitle" xml:space="preserve"><value>Réglages de la scène média</value></data>
   <data name="MediaStageSettingsDescription" xml:space="preserve"><value>Ce que contient la scène.</value></data>
   <data name="MediaStageCount" xml:space="preserve"><value>Participants</value></data>
   <data name="MediaStageCountDescription" xml:space="preserve"><value>De aucun (scène vide) à sept (un principal et six vignettes) ; avec un seul, il n'y a pas de bande de vignettes.</value></data>
+  <data name="MediaStageLayout" xml:space="preserve"><value>Disposition</value></data>
+  <data name="MediaStageLayoutDescription" xml:space="preserve"><value>Projecteur : un grand élément et des vignettes. Grille : tous les éléments à la même taille, côte à côte, sans rien qui défile ; la bascule garde chaque élément.</value></data>
+  <data name="MediaStageLayoutSpotlight" xml:space="preserve"><value>Projecteur</value></data>
+  <data name="MediaStageLayoutGrid" xml:space="preserve"><value>Grille</value></data>
+  <data name="MediaStageColumns" xml:space="preserve"><value>Colonnes de la grille</value></data>
+  <data name="MediaStageColumnsDescription" xml:space="preserve"><value>Automatique : autant que d'éléments jusqu'à trois, deux par deux pour quatre, trois à partir de cinq. Les rangées suivent le nombre d'éléments.</value></data>
+  <data name="MediaStageColumnsAutomatic" xml:space="preserve"><value>Automatique</value></data>
   <data name="MediaStagePreviewTitle" xml:space="preserve"><value>Appel</value></data>
   <data name="MediaStagePreviewDescription" xml:space="preserve"><value>Cliquez une vignette, ou allez au clavier sur son bouton « Afficher en grand » et validez par Entrée, pour en faire l'élément principal. Redimensionnez la fenêtre pour voir la disposition suivre la largeur de la scène.</value></data>
   <data name="MediaTileTitle" xml:space="preserve"><value>Tuile vidéo</value></data>

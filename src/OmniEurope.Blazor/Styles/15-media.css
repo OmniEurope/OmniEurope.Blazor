@@ -41,6 +41,35 @@
   .omni-media-stage__item--main { inline-size: var(--omni-media-stage-main-inline); inset-inline: 0 auto; }
 }
 
+/* Grid layout: the same flat list, every item in an equal 16:9 frame, in --omni-media-stage-grid-columns columns
+   (the omni-media-stage--columns-N class) and as many rows as the items need (omni-media-stage--rows-N). A frame is
+   the width of its column, made smaller so that all the rows fit --omni-media-stage-main-max-height (40rem), the cap of
+   the main item; the frames are then centred. Beyond six rows the frames keep the width of their column. Nothing
+   scrolls and there is no thumbnail strip, at any width. These rules come after the container query on purpose: at
+   the same specificity, the later rule wins. */
+.omni-media-stage--grid { --omni-media-stage-grid-columns: 1; --omni-media-stage-grid-rows: 1; }
+.omni-media-stage--columns-2 { --omni-media-stage-grid-columns: 2; }
+.omni-media-stage--columns-3 { --omni-media-stage-grid-columns: 3; }
+.omni-media-stage--columns-4 { --omni-media-stage-grid-columns: 4; }
+.omni-media-stage--columns-5 { --omni-media-stage-grid-columns: 5; }
+.omni-media-stage--columns-6 { --omni-media-stage-grid-columns: 6; }
+.omni-media-stage--rows-2 { --omni-media-stage-grid-rows: 2; }
+.omni-media-stage--rows-3 { --omni-media-stage-grid-rows: 3; }
+.omni-media-stage--rows-4 { --omni-media-stage-grid-rows: 4; }
+.omni-media-stage--rows-5 { --omni-media-stage-grid-rows: 5; }
+.omni-media-stage--rows-6 { --omni-media-stage-grid-rows: 6; }
+.omni-media-stage--grid > .omni-media-stage__frame { display: block; padding-block-start: 0; }
+.omni-media-stage--grid .omni-media-stage__items {
+  --omni-media-stage-grid-gap: var(--omni-media-stage-gap, var(--omni-space-sm));
+  --omni-media-stage-grid-column: calc((100cqw - (var(--omni-media-stage-grid-columns) - 1) * var(--omni-media-stage-grid-gap)) / var(--omni-media-stage-grid-columns));
+  --omni-media-stage-grid-cap: calc((var(--omni-media-stage-main-max-height, 40rem) - (var(--omni-media-stage-grid-rows) - 1) * var(--omni-media-stage-grid-gap)) / var(--omni-media-stage-grid-rows) * 16 / 9);
+  block-size: auto; display: grid; grid-column: auto; grid-template-columns: repeat(var(--omni-media-stage-grid-columns), min(var(--omni-media-stage-grid-column), var(--omni-media-stage-grid-cap))); justify-content: center; overflow: visible;
+}
+.omni-media-stage--rows-many .omni-media-stage__items { --omni-media-stage-grid-cap: var(--omni-media-stage-grid-column); }
+.omni-media-stage--grid .omni-media-stage__item { aspect-ratio: 16 / 9; block-size: auto; flex: none; inline-size: 100%; }
+.omni-media-stage--grid .omni-media-stage__item > .omni-media-stage__content { pointer-events: auto; }
+.omni-media-stage--grid .omni-media-stage__item:hover { box-shadow: none; }
+
 /* OmniMediaTile: a live video on a dark stage, 16:9 by default (--omni-media-tile-aspect, as a ratio: 4 / 3). The video
    fills the stage and object-fit draws the picture in it (contain keeps all of it, cover fills the stage). The drawing
    layer, an OmniInkCanvas, sits in .omni-media-tile__picture, whose box omni-media-tile.js sets from the picture

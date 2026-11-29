@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using OmniEurope.Blazor.Components;
 
 namespace OmniEurope.Blazor.Showcase.Examples.Media;
 
@@ -19,6 +20,14 @@ public partial class MediaStageExample
     /// <summary>How many participants the stage shows, from 0 to 7: one main item and up to six thumbnails.</summary>
     [Parameter]
     public int Count { get; set; } = 7;
+
+    /// <summary>How the stage places the participants: one large and thumbnails, or all at the same size.</summary>
+    [Parameter]
+    public OmniMediaStageLayout Layout { get; set; } = OmniMediaStageLayout.Spotlight;
+
+    /// <summary>The columns of the grid layout, from 1 to 6; null chooses from the number of participants.</summary>
+    [Parameter]
+    public int? Columns { get; set; }
 
     private Participant? Main { get; set; }
 

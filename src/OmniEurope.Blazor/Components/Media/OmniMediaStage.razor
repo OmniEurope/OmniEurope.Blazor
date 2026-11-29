@@ -7,10 +7,13 @@
    style sheet's: switching the main item changes a class, so the elements, and a <video> inside one, are moved by
    the browser's layout and never recreated. A thumbnail is selected by its own button (a sibling of its content,
    never nested in it): it covers the thumbnail below the content, so a click on the picture reaches it while the
-   interactive controls of the content (their pointer events are restored) keep their own clicks. *@
+   interactive controls of the content (their pointer events are restored) keep their own clicks. The grid layout is
+   the same list with other classes: no item is the main one there (the stage keeps it for the spotlight) and no item
+   has a button, so switching the layout changes classes and adds or removes buttons beside the contents, never a
+   content. *@
 <div @attributes="AdditionalAttributes"
      id="@Id"
-     class="@Css("omni-media-stage", _entries.Length == 1 ? "omni-media-stage--single" : null, _entries.Length == 0 ? "omni-media-stage--empty" : null)"
+     class="@RootClass()"
      role="group"
      aria-label="@LocalizeOr(Label, "MediaStageLabel")">
     <div class="omni-media-stage__frame">
@@ -19,14 +22,14 @@
             {
                 var position = index;
                 var entry = _entries[position];
-                var isMain = position == _mainIndex;
+                var isMain = !IsGrid && position == _mainIndex;
                 <div @key="entry.Key"
                      @ref="_itemElements[ReferenceKey(entry.Key)]"
                      tabindex="@(isMain ? "-1" : null)"
                      class="@(isMain ? "omni-media-stage__item omni-media-stage__item--main" : "omni-media-stage__item")"
                      data-omni-media-stage-item="@position.ToString(CultureInfo.InvariantCulture)">
                     <div class="omni-media-stage__content">@ItemTemplate!(entry.Item)</div>
-                    @if (!isMain)
+                    @if (!isMain && !IsGrid)
                     {
                         <button type="button"
                                 class="omni-media-stage__select"
