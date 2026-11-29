@@ -122,7 +122,7 @@ public partial class OmniMediaStage<TItem>
         }
 
         var columns = GridColumns(count);
-        var rows = count == 0 ? 1 : (count + columns - 1) / columns;
+        var rows = Math.Max(1, (count + columns - 1) / columns);
         // Up to six rows the frames shrink to fit the height cap; beyond, they keep the width of their column.
         var rowsClass = rows <= MaxCappedRows
             ? "omni-media-stage--rows-" + rows.ToString(CultureInfo.InvariantCulture)
@@ -135,16 +135,11 @@ public partial class OmniMediaStage<TItem>
             rowsClass);
     }
 
-    private int GridColumns(int count) => Columns ?? count switch
-    {
-        <= 1 => 1,
-        <= 3 => count,
-        4 => 2,
-        <= 9 => 3,
-        <= 16 => 4,
-        <= 25 => 5,
-        _ => 6
-    };
+    // Automatic columns: up to three tiles side by side, then the smallest square that holds them (2 x 2 for 4,
+    // 3 x 3 up to 9, 4 x 4 up to 16, 5 x 5 up to 25), never more than the grid's six columns.
+    private int GridColumns(int count) => Columns ?? (count <= 3
+        ? Math.Max(count, 1)
+        : Math.Min((int)Math.Ceiling(Math.Sqrt(count)), OmniTileGrid.MaxColumns));
 
     /// <summary>
     /// Takes the items and the main item. The main item is the one <see cref="MainItem"/> names, taken again only

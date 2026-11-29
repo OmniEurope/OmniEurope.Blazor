@@ -455,6 +455,21 @@
       ]
     },
     {
+      "id": "Microsoft.AspNetCore.Components.Gateway",
+      "version": "11.0.0",
+      "license": {
+        "kind": "expression",
+        "value": "MIT",
+        "url": null,
+        "localFile": null,
+        "localFileSha256": null
+      },
+      "lockFiles": [
+        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
+        "site/OmniEurope.Blazor.Showcase/packages.lock.json"
+      ]
+    },
+    {
       "id": "Microsoft.AspNetCore.Components.Web",
       "version": "10.0.15",
       "license": {
@@ -549,21 +564,6 @@
       },
       "lockFiles": [
         "tests/OmniEurope.Blazor.Tests/packages.lock.json"
-      ]
-    },
-    {
-      "id": "Microsoft.AspNetCore.Components.WebAssembly.DevServer",
-      "version": "11.0.0",
-      "license": {
-        "kind": "expression",
-        "value": "MIT",
-        "url": null,
-        "localFile": null,
-        "localFileSha256": null
-      },
-      "lockFiles": [
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json"
       ]
     },
     {

@@ -459,6 +459,11 @@ public sealed class MediaStageTests : OmniBunitContext
     [InlineData(6, 3, 2)]
     [InlineData(9, 3, 3)]
     [InlineData(10, 4, 3)]
+    [InlineData(16, 4, 4)]
+    [InlineData(17, 5, 4)]
+    [InlineData(25, 5, 5)]
+    [InlineData(26, 6, 5)]
+    [InlineData(36, 6, 6)]
     public void InTheGrid_TheColumnsFollowTheNumberOfItems_AndNoItemIsMainOrHasAButton(int count, int columns, int rows)
     {
         var items = Enumerable.Range(1, count).Select(index => $"P{index}").ToArray();

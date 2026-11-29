@@ -6,8 +6,8 @@ namespace OmniEurope.Blazor.Components;
 
 /// <summary>
 /// Named parameter sets for package components, registered once by the host at startup through
-/// <c>AddOmniEuropePreset</c>. A component takes its type's default preset, the one named by
-/// <see cref="OmniComponentBase.PresetName"/>, or none with <c>PresetName="none"</c>; a parameter written
+/// <c>AddOmniEuropePreset</c>. A component takes its type's default preset, the one named by its
+/// <c>PresetName</c> parameter, or none with <c>PresetName="none"</c>; a parameter written
 /// explicitly always wins over the preset. A generic component is matched by its generic type definition,
 /// so <c>typeof(OmniDataGrid&lt;&gt;)</c> covers every grid.
 /// </summary>
@@ -97,7 +97,7 @@ public sealed class OmniPresetRegistry
     /// </summary>
     internal static void ApplyFrom(IServiceProvider services, IComponent component, ParameterView parameters)
     {
-        parameters.TryGetValue<string?>(nameof(OmniComponentBase.PresetName), out var presetName);
+        parameters.TryGetValue<string?>(nameof(IOmniPresetTarget.PresetName), out var presetName);
         if (services.GetService(typeof(OmniPresetRegistry)) is OmniPresetRegistry presets)
             presets.Apply(component, parameters, presetName);
         else if (presetName is not null)

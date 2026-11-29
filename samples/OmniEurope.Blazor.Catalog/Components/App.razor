@@ -7,10 +7,10 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="_content/OmniEurope.Blazor/omnieurope.blazor.css" />
     <link rel="stylesheet" href="app.css" />
-    <HeadOutlet />
+    <HeadOutlet @rendermode="InteractiveServer" />
 </head>
 <body>
-    <Routes />
+    <Routes @rendermode="InteractiveServer" />
     <script src="_framework/blazor.web.js"></script>
 </body>
 </html>

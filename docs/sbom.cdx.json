@@ -617,6 +617,28 @@
     },
     {
       "type": "library",
+      "name": "Microsoft.AspNetCore.Components.Gateway",
+      "version": "11.0.0",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Gateway@11.0.0",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Gateway@11.0.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "omnieurope:license-kind",
+          "value": "expression"
+        },
+        {
+          "name": "omnieurope:lock-files",
+          "value": "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "Microsoft.AspNetCore.Components.Web",
       "version": "10.0.15",
       "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Web@10.0.15",
@@ -744,28 +766,6 @@
         {
           "name": "omnieurope:lock-files",
           "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "Microsoft.AspNetCore.Components.WebAssembly.DevServer",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.DevServer@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.DevServer@11.0.0",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ],
-      "properties": [
-        {
-          "name": "omnieurope:license-kind",
-          "value": "expression"
-        },
-        {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json"
         }
       ]
     },

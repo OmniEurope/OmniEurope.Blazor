@@ -72,10 +72,10 @@
       "status": "latest-stable",
       "source": "https://www.nuget.org/packages/Microsoft.AspNetCore.Components.WebAssembly/"
     },
-    "Microsoft.AspNetCore.Components.WebAssembly.DevServer": {
+    "Microsoft.AspNetCore.Components.Gateway": {
       "version": "11.0.0",
       "status": "latest-stable",
-      "source": "https://www.nuget.org/packages/Microsoft.AspNetCore.Components.WebAssembly.DevServer/"
+      "source": "https://www.nuget.org/packages/Microsoft.AspNetCore.Components.Gateway/"
     },
     "Microsoft.AspNetCore.Components.WebAssembly.Server": {
       "version": "11.0.0",

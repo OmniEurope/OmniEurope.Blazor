@@ -33,13 +33,13 @@ Les textes de licence distribués dans les paquets tiers sont conservés sous `d
 | `Microsoft.AspNetCore.Components.Authorization` | `11.0.0` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.Forms` | `10.0.15` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.Forms` | `11.0.0` | MIT | `expression` | - |
+| `Microsoft.AspNetCore.Components.Gateway` | `11.0.0` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.Web` | `10.0.15` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.Web` | `11.0.0` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebAssembly` | `10.0.13` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebAssembly` | `11.0.0` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebAssembly.Authentication` | `10.0.13` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebAssembly.Authentication` | `11.0.0` | MIT | `expression` | - |
-| `Microsoft.AspNetCore.Components.WebAssembly.DevServer` | `11.0.0` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebAssembly.Server` | `11.0.0` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebView` | `11.0.0` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebView.Maui` | `11.0.10` | MIT | `expression` | - |
