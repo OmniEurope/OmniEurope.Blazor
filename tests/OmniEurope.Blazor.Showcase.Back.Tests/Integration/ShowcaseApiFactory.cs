@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace OmniEurope.Blazor.Showcase.Back.Tests.Integration;
 
@@ -24,5 +25,8 @@ public sealed class ShowcaseApiFactory(PostgresFixture postgres, IReadOnlyDictio
         {
             builder.UseSetting(key, value);
         }
+
+        // The body size limit Kestrel enforces in production, which the test host lacks.
+        builder.ConfigureServices(services => services.AddTransient<IStartupFilter, TestRequestBodySizeLimitStartupFilter>());
     }
 }

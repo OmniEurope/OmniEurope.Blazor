@@ -164,6 +164,19 @@ public sealed class PreferencesApiTests(PostgresFixture postgres) : ShowcaseApiT
     }
 
     [Fact]
+    public async Task Put_OfABodyOverTheRequestSizeLimit_IsPayloadTooLarge_AndStoresNothing()
+    {
+        var visitor = VisitorPreferenceApi.CreateVisitorId();
+        // Past the 128 KiB the endpoint reads at most: refused while it is read, before the value is validated.
+        var tooLarge = "\"" + new string('a', (int)VisitorPreferencesController.MaxRequestBodyBytes) + "\"";
+
+        await ProblemAsync(await PutAsync(visitor, "omni.appearance", tooLarge, Written), HttpStatusCode.RequestEntityTooLarge);
+
+        using var get = Message(HttpMethod.Get, $"{VisitorPreferenceApi.Route}/omni.appearance", visitor);
+        Assert.Equal(HttpStatusCode.NoContent, (await Client.SendAsync(get, Token)).StatusCode);
+    }
+
+    [Fact]
     public async Task Cors_AnswersThePreflightOfTheFrontOrigin_Only()
     {
         using var front = Preflight(ShowcaseApiFactory.FrontOrigin);

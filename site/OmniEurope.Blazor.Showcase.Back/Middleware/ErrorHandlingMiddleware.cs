@@ -50,7 +50,10 @@ public sealed class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorH
         }
         else
         {
-            logger.LogWarning("{Method} {Path} refused with {Status}: {Detail}", context.Request.Method, context.Request.Path, status, detail);
+            // A 4xx is an answer the API gives on purpose (a malformed request, a quota, a rate limit): it is
+            // recorded, not raised as a warning. A full showcase (503) is an operating condition: a warning.
+            var level = status >= StatusCodes.Status500InternalServerError ? LogLevel.Warning : LogLevel.Information;
+            logger.Log(level, "{Method} {Path} refused with {Status}: {Detail}", context.Request.Method, context.Request.Path, status, detail);
         }
 
         if (context.Response.HasStarted)
