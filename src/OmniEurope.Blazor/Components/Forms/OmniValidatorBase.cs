@@ -140,9 +140,11 @@ public abstract class OmniValidatorBase<TValue> : ComponentBase, IDisposable
     {
         try
         {
-            if (ValidationDelay > TimeSpan.Zero)
+            // A later change that superseded this one during the delay leaves the validation to its own run.
+            if (ValidationDelay > TimeSpan.Zero
+                && !await CancellableOperation.RunAsync(token => Task.Delay(ValidationDelay, token), delay.Token))
             {
-                await Task.Delay(ValidationDelay, delay.Token);
+                return;
             }
 
             // A later change may have superseded this one between the end of the delay and the turn of
@@ -154,9 +156,6 @@ public abstract class OmniValidatorBase<TValue> : ComponentBase, IDisposable
                     Validate();
                 }
             });
-        }
-        catch (OperationCanceledException) when (delay.IsCancellationRequested)
-        {
         }
         catch (Exception exception) when (OnValidationFail.HasDelegate)
         {

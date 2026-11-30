@@ -312,10 +312,14 @@ public partial class OmniAutocomplete<TValue>
         var text = query ?? _searchText;
         try
         {
-            await Task.Delay(delay < TimeSpan.Zero ? TimeSpan.Zero : delay, token);
-            // A search that answers with nothing at all lists nothing, as one that answers with an empty list.
-            var results = await Search!(text, token) ?? Array.Empty<OmniOption<TValue>>();
-            if (generation != _searchGeneration)
+            var (completed, results) = await CancellableOperation.RunAsync(async cancel =>
+            {
+                await Task.Delay(delay < TimeSpan.Zero ? TimeSpan.Zero : delay, cancel);
+                // A search that answers with nothing at all lists nothing, as one that answers with an empty list.
+                return await Search!(text, cancel) ?? Array.Empty<OmniOption<TValue>>();
+            }, token);
+            // A search stopped by its token (a newer query, or the field leaving the page) shows nothing.
+            if (!completed || generation != _searchGeneration)
             {
                 return;
             }
@@ -326,9 +330,6 @@ public partial class OmniAutocomplete<TValue>
             _announcement = _results.Count == 1
                 ? Localize("AutocompleteOneResult")
                 : Localize("AutocompleteManyResults", _results.Count);
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
         }
         catch (Exception exception)
         {

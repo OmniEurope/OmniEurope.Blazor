@@ -126,18 +126,17 @@ internal sealed class HtmlEditorProofreading(IHtmlEditorHost owner) : IDisposabl
         var cancellation = _menu = new CancellationTokenSource();
         try
         {
-            var suggestions = await proofreader.SuggestAsync(
-                new OmniHtmlEditorProofreadingText(opened.Text, opened.Language),
-                new OmniHtmlEditorProofreadingIssue(0, opened.Start, opened.Length, opened.Kind, opened.Message),
+            var (completed, suggestions) = await CancellableOperation.RunAsync(
+                token => proofreader.SuggestAsync(
+                    new OmniHtmlEditorProofreadingText(opened.Text, opened.Language),
+                    new OmniHtmlEditorProofreadingIssue(0, opened.Start, opened.Length, opened.Kind, opened.Message),
+                    token),
                 cancellation.Token);
-            if (ReferenceEquals(Issue, opened))
+            // Stopped by the menu closing first: the corrections are no longer wanted.
+            if (completed && ReferenceEquals(Issue, opened))
             {
                 Suggestions = [.. suggestions.Where(suggestion => !string.IsNullOrEmpty(suggestion)).Distinct(StringComparer.Ordinal).Take(MaxSuggestions)];
             }
-        }
-        catch (OperationCanceledException)
-        {
-            // The menu closed first: the corrections are no longer wanted.
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {

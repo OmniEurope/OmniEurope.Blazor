@@ -144,15 +144,13 @@ public partial class OmniDataList<TItem>
 
         try
         {
-            var items = await Load(token);
-            if (generation == _loadGeneration)
+            // A load stopped by its token (a newer load, or the list leaving the page) keeps nothing.
+            var (completed, items) = await CancellableOperation.RunAsync(Load, token);
+            if (completed && generation == _loadGeneration)
             {
                 _items = items;
                 _hasLoaded = true;
             }
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
         }
         catch (Exception exception)
         {

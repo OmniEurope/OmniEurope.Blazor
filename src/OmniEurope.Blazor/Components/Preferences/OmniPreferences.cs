@@ -189,11 +189,8 @@ public sealed class OmniPreferences : IAsyncDisposable, IPreferenceReadsHost
         await _syncGate.WaitAsync(cancellationToken);
         try
         {
-            ran = await _sync!.SyncAsync(cache, changes, cancellationToken);
-        }
-        catch (ObjectDisposedException) when (Superseded(cache))
-        {
-            // A change of user released this opening meanwhile: take the user signed in now, below.
+            // A change of user that released this opening meanwhile reports false: take the user signed in now, below.
+            (_, ran) = await OnOpeningAsync(cache, () => _sync!.SyncAsync(cache, changes, cancellationToken));
         }
         finally
         {
@@ -309,14 +306,10 @@ public sealed class OmniPreferences : IAsyncDisposable, IPreferenceReadsHost
                 return;
             }
 
-            try
+            // A change of user that released this opening reports false: attach it for the user signed in now.
+            if (await OnOpeningAsync(cache, () => cache.AttachBootCopyAsync(key, bootCopy, cancellationToken)))
             {
-                await cache.AttachBootCopyAsync(key, bootCopy, cancellationToken);
                 return;
-            }
-            catch (ObjectDisposedException) when (Superseded(cache))
-            {
-                // A change of user released this opening: attach it for the user signed in now.
             }
         }
     }
@@ -340,13 +333,11 @@ public sealed class OmniPreferences : IAsyncDisposable, IPreferenceReadsHost
         while (true)
         {
             var cache = await OpenAsync(cancellationToken);
-            try
+            // A change of user that released this opening while it was read reports false: read again for the user signed in now.
+            var (current, value) = await OnOpeningAsync(cache, () => _reads.ReadFromAsync(cache, key, cancellationToken));
+            if (current)
             {
-                return await _reads.ReadFromAsync(cache, key, cancellationToken);
-            }
-            catch (ObjectDisposedException) when (Superseded(cache))
-            {
-                // A change of user released this opening while it was read: read again for the user signed in now.
+                return value;
             }
         }
     }
@@ -379,14 +370,19 @@ public sealed class OmniPreferences : IAsyncDisposable, IPreferenceReadsHost
             }
 
             preference = new OmniPreference(key, value, _time.GetUtcNow());
-            try
+            if (cache is null)
             {
-                changed = cache is null ? true : await CacheWriteAsync(cache, preference, cancellationToken);
+                changed = true;
                 break;
             }
-            catch (ObjectDisposedException) when (Superseded(cache))
+
+            // A change of user that released this opening before the value was cached reports false: write it for the
+            // user signed in now.
+            var (current, written) = await OnOpeningAsync(cache, () => CacheWriteAsync(cache, preference, cancellationToken));
+            if (current)
             {
-                // A change of user released this opening before the value was cached: write it for the user signed in now.
+                changed = written;
+                break;
             }
         }
 
@@ -400,17 +396,44 @@ public sealed class OmniPreferences : IAsyncDisposable, IPreferenceReadsHost
             await RaiseAsync(new(key, value, OmniPreferenceChangeOrigin.Local));
         }
 
+        // A change of user that released this opening once the value was cached keeps nothing to raise: the value stays
+        // unconfirmed in the former user's cache, which sends it at that user's next synchronization.
+        if (_store is not null && cache is not { IsVisitor: true }
+            && (await OnOpeningAsync(cache, () => _sync!.PushAsync(cache, preference, cancellationToken))).Value is { } kept)
+        {
+            await RaiseAsync(kept);
+        }
+    }
+
+    /// <summary>Runs <paramref name="operation"/> on <paramref name="cache"/>.</summary>
+    /// <returns>True when it ran; false when a change of user released <paramref name="cache"/> meanwhile (see <see cref="Superseded"/>).</returns>
+    private async Task<bool> OnOpeningAsync(PreferenceCache? cache, Func<Task> operation)
+    {
         try
         {
-            if (_store is not null && cache is not { IsVisitor: true } && await _sync!.PushAsync(cache, preference, cancellationToken) is { } kept)
-            {
-                await RaiseAsync(kept);
-            }
+            await operation();
+            return true;
         }
         catch (ObjectDisposedException) when (Superseded(cache))
         {
-            // A change of user released this opening once the value was cached: it stays unconfirmed in the former user's
-            // cache, which sends it at that user's next synchronization.
+            return false;
+        }
+    }
+
+    /// <summary>Runs <paramref name="operation"/> on <paramref name="cache"/> and keeps its result.</summary>
+    /// <returns>
+    /// <c>Current</c> true and the result when it ran; <c>Current</c> false and the default value when a change of user
+    /// released <paramref name="cache"/> meanwhile (see <see cref="Superseded"/>).
+    /// </returns>
+    private async Task<(bool Current, T Value)> OnOpeningAsync<T>(PreferenceCache? cache, Func<Task<T>> operation)
+    {
+        try
+        {
+            return (true, await operation());
+        }
+        catch (ObjectDisposedException) when (Superseded(cache))
+        {
+            return (false, default!);
         }
     }
 

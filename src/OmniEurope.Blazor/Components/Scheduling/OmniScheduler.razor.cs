@@ -403,13 +403,13 @@ public partial class OmniScheduler
         _error = null;
         try
         {
-            var items = await Load(range.Start, range.End, token);
-            if (generation == _loadGeneration)
+            // A load stopped by its token (a newer range, or the scheduler leaving the page) keeps nothing.
+            var (completed, items) = await CancellableOperation.RunAsync(cancel => Load(range.Start, range.End, cancel), token);
+            if (completed && generation == _loadGeneration)
             {
                 _loadedItems = items;
             }
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception exception) when (generation == _loadGeneration)
         {
             // Shown with a Retry button, and reported: the host logs it or tells the user its own way.
