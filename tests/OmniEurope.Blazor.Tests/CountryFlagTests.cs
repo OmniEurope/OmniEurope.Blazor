@@ -174,6 +174,15 @@ public sealed class CountryFlagTests : OmniBunitContext
         Assert.Equal("Deutschland", OmniCountryFlag.NameOf("DE", "Deutschland", "en", _ => CultureInfo.GetCultureInfo("de")));
     }
 
+    [Theory]
+    [InlineData("German ()")]
+    [InlineData("German (")]
+    [InlineData("German )(")]
+    public void NameOf_uses_the_region_own_name_when_the_parentheses_of_the_culture_name_hold_nothing(string displayName)
+    {
+        Assert.Equal("Deutschland", OmniCountryFlag.NameOf("DE", "Deutschland", "en", _ => new NamedCulture(displayName)));
+    }
+
     [Fact]
     public void NameOf_is_null_when_nothing_names_the_country()
     {
@@ -186,5 +195,11 @@ public sealed class CountryFlagTests : OmniBunitContext
         var flag = Render<OmniCountryFlag>(p => p.Add(c => c.CountryCode, "  "));
 
         Assert.Empty(flag.FindAll(".omni-country-flag"));
+    }
+
+    // A culture whose display name is given, to reach the names no runtime culture has.
+    private sealed class NamedCulture(string displayName) : CultureInfo("en")
+    {
+        public override string DisplayName => displayName;
     }
 }
