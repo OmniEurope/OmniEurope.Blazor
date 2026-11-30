@@ -169,13 +169,13 @@ public partial class OmniTreeItem<TValue> : ITreeNode<TValue>
         _loadError = false;
         try
         {
-            await LoadChildren(cancellation.Token);
-            if (ReferenceEquals(_loadCancellation, cancellation))
+            // A load stopped by its own token (replaced, or the item leaving the page) marks nothing loaded.
+            var completed = await CancellableOperation.RunAsync(LoadChildren, cancellation.Token);
+            if (completed && ReferenceEquals(_loadCancellation, cancellation))
             {
                 _loaded = true;
             }
         }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
         catch (Exception exception) when (ReferenceEquals(_loadCancellation, cancellation))
         {
             _loadError = true;

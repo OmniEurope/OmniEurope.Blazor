@@ -103,8 +103,10 @@ internal sealed class GridVirtualDataSource<TItem> : IAsyncDisposable
                     return changed;
                 }
 
-                var result = await AwaitBlockAsync(block, size, loader, token, generation);
-                if (result is null)
+                // A call stopped by its token (a reset, or the grid leaving the page) stores nothing more.
+                var (completed, result) = await CancellableOperation.RunAsync(
+                    cancel => AwaitBlockAsync(block, size, loader, cancel, generation), token);
+                if (!completed || result is null)
                 {
                     return changed;
                 }
@@ -114,9 +116,6 @@ internal sealed class GridVirtualDataSource<TItem> : IAsyncDisposable
             }
 
             Evict(firstBlock, lastBlock, size);
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
         }
         catch (Exception exception)
         {

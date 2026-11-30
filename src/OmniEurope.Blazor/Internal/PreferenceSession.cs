@@ -95,13 +95,14 @@ internal sealed class PreferenceSession(IJSObjectReference module, string scope,
             return;
         }
 
-        try
+        // Only the end is awaited, not the outcome: a failed opening released what it had started, published nothing,
+        // and raised its failure to the calls that awaited it (OmniPreferences.OpenAsync).
+        Task ended = opening.WaitAsync(cancellationToken);
+        await ended.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+        if (cancellationToken.IsCancellationRequested && !ended.IsCompletedSuccessfully)
         {
-            await opening.WaitAsync(cancellationToken);
-        }
-        catch (Exception) when (!cancellationToken.IsCancellationRequested)
-        {
-            // A failed opening released what it had started, and published nothing.
+            // The caller cancelled: its cancellation, or what ended the wait meanwhile, is raised.
+            await ended;
         }
     }
 

@@ -29,16 +29,14 @@ internal sealed class GridRemoteState<TItem> : IAsyncDisposable
         try
         {
             // WaitAsync: a cancelled load stops being awaited even when the loader ignores its token.
-            var result = await loader(token).WaitAsync(token);
-            if (generation == _generation)
+            // A load stopped by its token (a newer load, a reset, or the grid leaving the page) keeps nothing.
+            var (completed, result) = await CancellableOperation.RunAsync(cancel => loader(cancel).WaitAsync(cancel), token);
+            if (completed && generation == _generation)
             {
                 Items = result.Items;
                 TotalCount = result.TotalCount;
                 HasLoaded = true;
             }
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
         }
         catch (Exception exception)
         {

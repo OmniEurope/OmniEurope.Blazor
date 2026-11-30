@@ -158,16 +158,14 @@ internal sealed class GridExport<TItem>(IGridHost<TItem> grid) : IAsyncDisposabl
         OmniTableExportDocument? delivered = null;
         try
         {
-            var document = await BuildDocumentAsync(token);
-            var file = await exporter.RenderAsync(document, format, token);
-            _module ??= await OmniScriptModule.ImportAsync(grid.JavaScript, OmniModules.DocumentEditor, token);
-            await _module.InvokeVoidAsync("download", token, FileName(document.GeneratedAt, file.Extension), file.ContentType, file.Content.ToArray());
-            Notice = NoticeOf(document);
-            delivered = document;
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            // Cancelled by the reader, or the grid left the page: no file and nothing to report.
+            // Stopped by its token (cancelled by the reader, or the grid left the page): no file and nothing to report.
+            var (completed, document) = await CancellableOperation.RunAsync(
+                cancel => DownloadAsync(exporter, format, cancel), token);
+            if (completed)
+            {
+                Notice = NoticeOf(document);
+                delivered = document;
+            }
         }
         catch (Exception exception)
         {
@@ -189,6 +187,17 @@ internal sealed class GridExport<TItem>(IGridHost<TItem> grid) : IAsyncDisposabl
     }
 
     internal void Cancel() => _cancellation?.Cancel();
+
+    /// <summary>Builds the document, renders it in <paramref name="format"/> and hands the file to the browser.</summary>
+    /// <returns>The document the file was written from.</returns>
+    private async Task<OmniTableExportDocument> DownloadAsync(OmniTableExporter exporter, OmniTableExportFormat format, CancellationToken token)
+    {
+        var document = await BuildDocumentAsync(token);
+        var file = await exporter.RenderAsync(document, format, token);
+        _module ??= await OmniScriptModule.ImportAsync(grid.JavaScript, OmniModules.DocumentEditor, token);
+        await _module.InvokeVoidAsync("download", token, FileName(document.GeneratedAt, file.Extension), file.ContentType, file.Content.ToArray());
+        return document;
+    }
 
     /// <summary>How long the copy button says "Copied" or "Copy failed".</summary>
     internal static readonly TimeSpan CopiedFeedbackDuration = TimeSpan.FromSeconds(2);
