@@ -37,8 +37,9 @@ export function attach(root) {
         event.dataTransfer.effectAllowed = 'move';
         try {
             event.dataTransfer.setData('text/plain', appointment.getAttribute('data-omni-scheduler-appointment') ?? '');
-        } catch {
+        } catch (error) {
             // Some browsers refuse data on a drag they did not start; the drag still works without it.
+            console.debug('[OmniEurope] drag data refused, the drag goes on without it:', error);
         }
 
         stopCarrying();

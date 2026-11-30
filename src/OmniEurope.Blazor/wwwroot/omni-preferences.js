@@ -104,8 +104,9 @@ export function get(key) {
             if (value !== null) {
                 return withoutBoot(value);
             }
-        } catch {
+        } catch (error) {
             // Read refused: the key reads as absent.
+            console.debug('[OmniEurope] preference read refused, it reads as absent:', error);
         }
     }
 
@@ -122,8 +123,9 @@ export function set(key, value) {
                 area.setItem(key, withBoot(value, boot));
                 memory.delete(key);
                 return;
-            } catch {
+            } catch (error) {
                 // The copy made the entry too large for the quota: the entry is written without it below.
+                console.debug('[OmniEurope] preference written without its boot copy:', error);
             }
         }
 
@@ -131,8 +133,9 @@ export function set(key, value) {
             area.setItem(key, value);
             memory.delete(key);
             return;
-        } catch {
+        } catch (error) {
             // Quota reached or storage refused: the entry is kept in memory instead.
+            console.debug('[OmniEurope] preference kept in memory, storage refused:', error);
         }
     }
 
@@ -154,8 +157,9 @@ export function attach(key, boot) {
         if (current !== null) {
             try {
                 area.setItem(key, withBoot(current, copy));
-            } catch {
+            } catch (error) {
                 // Quota reached: the entry stays without the copy.
+                console.debug('[OmniEurope] boot copy not attached, quota reached:', error);
             }
         }
     }
@@ -185,8 +189,9 @@ export function entries(prefix) {
                     found.set(key, withoutBoot(value));
                 }
             }
-        } catch {
+        } catch (error) {
             // Enumeration refused: the memory entries are all there is.
+            console.debug('[OmniEurope] preference enumeration refused, memory entries only:', error);
         }
     }
 

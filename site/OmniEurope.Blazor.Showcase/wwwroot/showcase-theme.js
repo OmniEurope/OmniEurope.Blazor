@@ -102,9 +102,10 @@ window.omniShowcaseTheme = {
 
         try {
             window.localStorage.setItem(storageKey, serialized);
-        } catch {
+        } catch (error) {
             // Private windows and blocked site data are normal; the preview still works, it simply
             // does not survive a reload.
+            console.debug('[OmniEurope] showcase theme not stored, it lasts until the reload:', error);
         }
     },
 

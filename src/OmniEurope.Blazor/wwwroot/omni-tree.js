@@ -21,8 +21,9 @@ export function attachTreeDrag(root) {
         event.dataTransfer.effectAllowed = 'move';
         try {
             event.dataTransfer.setData('text/plain', row.textContent?.trim() ?? '');
-        } catch {
+        } catch (error) {
             // A browser that refuses the data still drags without it.
+            console.debug('[OmniEurope] drag data refused, the drag goes on without it:', error);
         }
     };
     root.addEventListener('dragstart', onDragStart);

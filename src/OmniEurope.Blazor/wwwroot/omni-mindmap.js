@@ -230,8 +230,9 @@ const zoomAt = (canvas, point, factor) => {
 const capture = (canvas, pointerId) => {
     try {
         canvas.setPointerCapture(pointerId);
-    } catch {
+    } catch (error) {
         // A pointer that is already gone cannot be captured; the gesture still ends on its own.
+        console.debug('[OmniEurope] setPointerCapture refused, the gesture ends on its own:', error);
     }
 };
 
@@ -678,8 +679,9 @@ export function measure(canvas) {
             if (box.width > 0 || box.height > 0) {
                 results.push({ key: text.getAttribute('data-omni-measure'), width: box.width, height: box.height });
             }
-        } catch {
+        } catch (error) {
             // getBBox throws on an element that is not rendered; it is measured on a later pass.
+            console.debug('[OmniEurope] a label not rendered yet is measured on a later pass:', error);
         }
     }
 

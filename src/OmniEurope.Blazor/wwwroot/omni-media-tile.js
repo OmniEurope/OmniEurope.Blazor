@@ -200,8 +200,9 @@ export async function toggleFullscreen(root) {
         } else if (root?.requestFullscreen) {
             await root.requestFullscreen();
         }
-    } catch {
+    } catch (error) {
         // Refused by the browser: reported by the returned state.
+        console.debug('[OmniEurope] fullscreen change refused, the returned state reports it:', error);
     }
 
     return document.fullscreenElement === root;

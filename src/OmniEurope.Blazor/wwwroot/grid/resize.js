@@ -47,9 +47,10 @@ export function attachResize(viewport, reference, minimumWidth) {
         };
         try {
             handle.setPointerCapture?.(event.pointerId);
-        } catch {
+        } catch (error) {
             // A pointer that is no longer active cannot be captured; the window listeners below
             // still carry the gesture to its end.
+            console.debug('[OmniEurope] setPointerCapture refused, the window listeners carry the resize:', error);
         }
 
         viewport.classList.add('omni-data-grid__viewport--resizing');

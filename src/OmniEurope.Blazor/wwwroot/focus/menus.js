@@ -331,8 +331,9 @@ function liftSubMenu(submenu) {
 
     try {
         submenu.showPopover();
-    } catch {
+    } catch (error) {
         // Not connected or already shown: it stays where it is.
+        console.debug('[OmniEurope] showPopover refused, the submenu stays as it is:', error);
     }
 }
 

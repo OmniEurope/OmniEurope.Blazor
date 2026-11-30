@@ -219,8 +219,8 @@ try {
   }
 } finally {
   // The next probe of the pass starts in French, as the host's browser does.
-  try { await evaluate(`localStorage.removeItem(${JSON.stringify(CULTURE_KEY)})`); } catch { /* page gone */ }
-  if (THEME_ENTRY !== null) { try { await evaluate(`localStorage.removeItem(${JSON.stringify(THEME_KEY)})`); } catch { /* page gone */ } }
+  try { await evaluate(`localStorage.removeItem(${JSON.stringify(CULTURE_KEY)})`); } catch (error) { console.warn(`Nettoyage : langue enregistrée non effacée : ${error.message}`); }
+  if (THEME_ENTRY !== null) { try { await evaluate(`localStorage.removeItem(${JSON.stringify(THEME_KEY)})`); } catch (error) { console.warn(`Nettoyage : thème enregistré non effacé : ${error.message}`); } }
   await coverage.finish();
   socket.close();
 }

@@ -19,17 +19,21 @@ internal static class GridCellFormat
     /// <returns>The text, never null.</returns>
     internal static string Text(object? value, string? formatString)
     {
-        if (!string.IsNullOrWhiteSpace(formatString))
+        if (string.IsNullOrWhiteSpace(formatString))
         {
-            try
-            {
-                return string.Format(CultureInfo.CurrentCulture, formatString, value);
-            }
-            catch (FormatException)
-            {
-            }
+            return Plain(value);
         }
 
-        return Convert.ToString(value, CultureInfo.CurrentCulture) ?? string.Empty;
+        try
+        {
+            return string.Format(CultureInfo.CurrentCulture, formatString, value);
+        }
+        catch (FormatException)
+        {
+            // The pattern is refused: the value as it is.
+            return Plain(value);
+        }
     }
+
+    private static string Plain(object? value) => Convert.ToString(value, CultureInfo.CurrentCulture) ?? string.Empty;
 }

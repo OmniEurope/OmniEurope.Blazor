@@ -57,8 +57,9 @@ try
     language = ShowcaseLanguages.Resolve(await js.InvokeAsync<string?>("omniShowcaseCulture.load", ShowcaseLanguages.StorageKey));
     await js.InvokeVoidAsync("omniShowcaseCulture.mark", language.Code);
 }
-catch (JSException)
+catch (JSException exception)
 {
+    host.Services.GetRequiredService<ILogger<Program>>().LogWarning(exception, "The culture script failed; the showcase starts in {Language}.", language.Code);
 }
 
 ShowcaseLanguages.Apply(language);

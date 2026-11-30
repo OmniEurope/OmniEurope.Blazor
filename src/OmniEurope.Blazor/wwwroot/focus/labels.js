@@ -64,7 +64,8 @@ function onClick(event) {
     try {
         control.focus({ preventScroll: true });
         control.showPicker();
-    } catch {
+    } catch (error) {
         // Not supported, a cross-origin frame, or no user activation: the native focus remains.
+        console.debug('[OmniEurope] showPicker refused, the native focus remains:', error);
     }
 }

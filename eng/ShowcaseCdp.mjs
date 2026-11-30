@@ -26,17 +26,22 @@ const isPageTarget = candidate => candidate.type === 'page' && candidate.webSock
 export async function findPageTargets(endpoint, { timeout = 20_000, accept = isPageTarget } = {}) {
   const deadline = Date.now() + timeout;
   let found = [];
+  let lastError = null;
   while (Date.now() < deadline) {
     try {
       const targets = await fetch(`${endpoint}/json/list`).then(response => response.json());
       found = targets.filter(accept);
       if (found.length > 0) break;
-    } catch {
-      // The browser may still be starting.
+    } catch (error) {
+      // The browser may still be starting: try again, and name the last refusal if it never answers.
+      lastError = error;
     }
     await new Promise(resolve => setTimeout(resolve, 100));
   }
-  if (found.length === 0) throw new Error(`Aucune cible CDP disponible sur ${endpoint}.`);
+  if (found.length === 0) {
+    const cause = lastError ? ` Dernière erreur : ${lastError.message}` : '';
+    throw new Error(`Aucune cible CDP disponible sur ${endpoint}.${cause}`);
+  }
   return found;
 }
 
@@ -352,7 +357,7 @@ export async function openShowcaseSession(endpoint, probeName) {
     await enable();
     await send('Page.navigate', { url: siteUrl });
     await waitFor('la vitrine', "document.readyState === 'complete'");
-    await evaluate("(() => { try { localStorage.removeItem('omnieurope.showcase.theme'); } catch { } })()");
+    await evaluate("localStorage.removeItem('omnieurope.showcase.theme')");
     await send('Page.navigate', { url: siteUrl });
     await waitFor('le runtime Blazor', "typeof Blazor !== 'undefined' && typeof Blazor.navigateTo === 'function' && document.getElementById('showcase-theme') !== null");
   };

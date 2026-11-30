@@ -427,9 +427,10 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
         {
             await grid.JavaScript.InvokeVoidAsync("localStorage.removeItem", key);
         }
-        catch (JSException)
+        catch (JSException exception)
         {
             // Left in place: the preference now exists, so the entry is never read again.
+            _logger.LogDebug(exception, "The legacy grid state entry {Key} could not be removed; it is never read again.", key);
         }
 
         return state;

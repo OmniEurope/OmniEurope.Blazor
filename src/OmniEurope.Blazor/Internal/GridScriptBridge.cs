@@ -372,10 +372,11 @@ internal sealed class GridScriptBridge<TItem>(IGridHost<TItem> grid) : IGridScri
             {
                 await module.InvokeVoidAsync("attachWheelScope", grid.Viewport, scope);
             }
-            catch (JSException)
+            catch (JSException exception)
             {
                 // A selector the browser refuses selects no ancestor: the scope stays unattached, and is
-                // not asked again on every render.
+                // not asked again on every render. The page's author learns why from the log.
+                grid.Logger.LogWarning(exception, "The grid's WheelScrollScope selector {Scope} is refused by the browser; the wheel scope stays unattached.", scope);
             }
         }
 
@@ -475,8 +476,10 @@ internal sealed class GridScriptBridge<TItem>(IGridHost<TItem> grid) : IGridScri
         {
             await DetachViewportAsync();
         }
-        catch (JSException)
+        catch (JSException exception)
         {
+            // The disposal goes on: the listeners below are still released.
+            grid.Logger.LogDebug(exception, "Detaching the grid viewport failed during its disposal.");
         }
 
         // Every listener is attached once the module is loaded: without a module, nothing is attached.
@@ -492,8 +495,10 @@ internal sealed class GridScriptBridge<TItem>(IGridHost<TItem> grid) : IGridScri
                 object?[] arguments = function == UninstallTooltips ? [] : [grid.Viewport];
                 await module.InvokeVoidAsync(function, arguments);
             }
-            catch (JSException)
+            catch (JSException exception)
             {
+                // One listener that fails to detach does not keep the others attached.
+                grid.Logger.LogDebug(exception, "The grid's script {Function} failed during its disposal.", function);
             }
         }
 

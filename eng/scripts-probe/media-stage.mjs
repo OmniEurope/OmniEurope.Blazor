@@ -200,7 +200,6 @@ export async function mediaStageSteps(session, results) {
   check(close(geo.root.height, geo.main.height, 2), `Scène à un élément : une bande vide reste sous le principal (${geo.root.height} px pour ${geo.main.height}).`);
   step('un seul élément : principal seul, sans bouton ni bande de vignettes');
   await setCount(0);
-  geo = await geometry().catch(() => null);
   const emptyHeight = await evaluate(`document.querySelector(${JSON.stringify(stage)}).getBoundingClientRect().height`);
   check(emptyHeight <= 2, `Scène vide : ${emptyHeight} px de haut.`);
   check(await evaluate(`document.querySelector(${JSON.stringify(stage)}).getAttribute('aria-label')`) === 'Call', 'Scène vide : le nom accessible a disparu.');

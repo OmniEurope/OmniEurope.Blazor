@@ -131,8 +131,9 @@ export async function copyText(text) {
         try {
             await navigator.clipboard.writeText(value);
             return true;
-        } catch {
+        } catch (error) {
             // Refused (no focus, no permission): fall back to the selection below.
+            console.debug('[OmniEurope] clipboard write refused, copying through the selection:', error);
         }
     }
 

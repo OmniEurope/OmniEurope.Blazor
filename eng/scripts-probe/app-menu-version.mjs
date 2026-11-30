@@ -24,7 +24,7 @@ export async function appMenuVersionSteps(session, results) {
       responseCode: 200,
       responseHeaders: [{ name: 'Content-Type', value: 'application/json' }, { name: 'Cache-Control', value: 'no-store' }],
       body: settings
-    }).catch(() => { });
+    }).catch(error => console.warn(`Fetch.fulfillRequest refusé (${params.request.url}) : ${error.message}`));
   });
 
   // Pixels of the screen, from a real screenshot: [r, g, b] at each CSS pixel asked.
@@ -104,7 +104,7 @@ export async function appMenuVersionSteps(session, results) {
     }
   } finally {
     stop();
-    await send('Fetch.disable').catch(() => { });
+    await send('Fetch.disable').catch(error => console.warn(`Nettoyage : Fetch.disable refusé : ${error.message}`));
     // A failed check leaves the menu open: Escape closes it (and does nothing to a closed one), so the restoring
     // of the mode below does not end in an error of its own that would hide the check's message.
     await key('Escape', 'Escape', 27);

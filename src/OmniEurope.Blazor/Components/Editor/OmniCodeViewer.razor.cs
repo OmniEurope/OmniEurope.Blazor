@@ -237,6 +237,22 @@ public partial class OmniCodeViewer : IAsyncDisposable
         : "omni-code-viewer__line";
 
     /// <summary>
+    /// The matches of <paramref name="pattern"/> in <paramref name="line"/>, none when the pattern is too slow for
+    /// the line (its match timeout): that line goes without those links rather than the page frozen.
+    /// </summary>
+    private static List<Match> MatchesWithinTimeout(Regex pattern, string line)
+    {
+        try
+        {
+            return pattern.Matches(line).ToList();
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>
     /// Cuts a line around the links its patterns find: the first group of each match, or the whole
     /// match, the earliest match winning where two overlap.
     /// </summary>
@@ -250,20 +266,13 @@ public partial class OmniCodeViewer : IAsyncDisposable
         var spans = new List<(int Start, int Length, CodeLink Link)>();
         foreach (var (link, pattern) in _patterns)
         {
-            try
+            foreach (var match in MatchesWithinTimeout(pattern, line))
             {
-                foreach (Match match in pattern.Matches(line))
+                var target = match.Groups.Count > 1 && match.Groups[1].Success ? match.Groups[1] : (Group)match;
+                if (target.Length > 0)
                 {
-                    var target = match.Groups.Count > 1 && match.Groups[1].Success ? match.Groups[1] : (Group)match;
-                    if (target.Length > 0)
-                    {
-                        spans.Add((target.Index, target.Length, new CodeLink(link.Name, target.Value, number, link.Tooltip ?? Localize("CodeViewerLinkHint"))));
-                    }
+                    spans.Add((target.Index, target.Length, new CodeLink(link.Name, target.Value, number, link.Tooltip ?? Localize("CodeViewerLinkHint"))));
                 }
-            }
-            catch (RegexMatchTimeoutException)
-            {
-                // A pattern too slow for one line leaves that line without its links, not the page frozen.
             }
         }
 

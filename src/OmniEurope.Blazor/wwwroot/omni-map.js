@@ -270,8 +270,9 @@ function onPointerDown(map, event) {
     map.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, centre, moved: false };
     try {
         map.root.setPointerCapture?.(event.pointerId);
-    } catch {
+    } catch (error) {
         // A pointer already released cannot be captured; the drag still follows it while it is over the map.
+        console.debug('[OmniEurope] setPointerCapture refused, the drag follows the pointer over the map:', error);
     }
 }
 

@@ -496,6 +496,6 @@ export async function editorSteps(session, results) {
   stop();
   stopBrowser();
   check(downloads.some(name => name.endsWith('.html')), `Export HTML sans téléchargement : ${JSON.stringify(downloads)}.`);
-  await send('Browser.setDownloadBehavior', { behavior: 'default' }).catch(() => {});
+  await send('Browser.setDownloadBehavior', { behavior: 'default' }).catch(error => console.warn(`Nettoyage : Browser.setDownloadBehavior refusé : ${error.message}`));
   step(`export ${downloads[0]}`);
 }

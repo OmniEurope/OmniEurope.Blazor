@@ -667,7 +667,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', {
 // in this browser's storage, and the combination must come from the pickers alone.
 await send('Page.navigate', { url: siteUrl });
 await waitFor('la vitrine', "document.readyState === 'complete'", 30_000);
-await evaluate("(() => { try { localStorage.removeItem('omnieurope.showcase.theme'); } catch { } })()");
+await evaluate("localStorage.removeItem('omnieurope.showcase.theme')");
 await send('Page.navigate', { url: siteUrl });
 await waitFor('le runtime Blazor', "typeof Blazor !== 'undefined' && typeof Blazor.navigateTo === 'function' && document.getElementById('showcase-theme') !== null", 30_000);
 await pause(1500);
@@ -754,7 +754,7 @@ const force = async (combo, page, entries, states) => {
   }
   return async () => {
     for (const nodeId of forced) {
-      await send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] }).catch(() => {});
+      await send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] }).catch(error => console.warn(`Nettoyage : CSS.forcePseudoState refusé : ${error.message}`));
     }
   };
 };

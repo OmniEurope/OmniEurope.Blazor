@@ -99,7 +99,7 @@ export async function mapSteps(session, results) {
       responseCode: 200,
       responseHeaders: [{ name: 'Content-Type', value: 'image/png' }, { name: 'Cache-Control', value: 'no-store' }],
       body: fails ? broken : png
-    }).catch(() => { });
+    }).catch(error => console.warn(`Fetch.fulfillRequest refusé (${params.request.url}) : ${error.message}`));
   });
   await send('Fetch.enable', { patterns: [{ urlPattern: `${TILE_HOST}*`, requestStage: 'Request' }] });
 
@@ -413,6 +413,6 @@ export async function mapSteps(session, results) {
     }
   } finally {
     stop();
-    await send('Fetch.disable').catch(() => { });
+    await send('Fetch.disable').catch(error => console.warn(`Nettoyage : Fetch.disable refusé : ${error.message}`));
   }
 }

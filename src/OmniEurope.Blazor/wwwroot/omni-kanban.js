@@ -94,8 +94,9 @@ export function attach(root, dotnet) {
         event.dataTransfer.effectAllowed = 'move';
         try {
             event.dataTransfer.setData('text/plain', card.getAttribute('data-omni-kanban-card') ?? '');
-        } catch {
+        } catch (error) {
             // Some browsers refuse data on a drag they did not start; the drag still works without it.
+            console.debug('[OmniEurope] drag data refused, the drag goes on without it:', error);
         }
     };
 

@@ -190,8 +190,9 @@ export function snapshot(element, key, version, appearance, density, backdropMot
 
     try {
         window.localStorage.setItem(key, JSON.stringify(entry));
-    } catch {
+    } catch (error) {
         // Private windows, a full or blocked storage: the next boot keeps the shipped look.
+        console.debug('[OmniEurope] appearance not stored, the next boot keeps the shipped look:', error);
     }
 
     if (element) {

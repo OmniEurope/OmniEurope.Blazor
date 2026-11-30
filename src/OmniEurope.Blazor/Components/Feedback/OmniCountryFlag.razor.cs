@@ -92,21 +92,21 @@ public partial class OmniCountryFlag
 
     internal static string? NameOf(string regionCode, string regionDisplayName, string language, Func<string, CultureInfo> cultureOf)
     {
+        string display;
         try
         {
-            var display = cultureOf($"{(language.Length == 2 && language != "iv" ? language : "en")}-{regionCode}").DisplayName;
-            var open = display.LastIndexOf('(');
-            var close = display.LastIndexOf(')');
-            if (open >= 0 && close > open + 1)
-            {
-                return display[(open + 1)..close].Trim();
-            }
+            display = cultureOf($"{(language.Length == 2 && language != "iv" ? language : "en")}-{regionCode}").DisplayName;
         }
         catch (CultureNotFoundException)
         {
-            // No such culture on this runtime: the region's own name below.
+            // No such culture on this runtime: the region's own name.
+            return RegionName(regionDisplayName);
         }
 
-        return string.IsNullOrWhiteSpace(regionDisplayName) ? null : regionDisplayName;
+        var open = display.LastIndexOf('(');
+        var close = display.LastIndexOf(')');
+        return open >= 0 && close > open + 1 ? display[(open + 1)..close].Trim() : RegionName(regionDisplayName);
     }
+
+    private static string? RegionName(string regionDisplayName) => string.IsNullOrWhiteSpace(regionDisplayName) ? null : regionDisplayName;
 }
