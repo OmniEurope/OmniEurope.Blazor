@@ -1,4 +1,4 @@
-// kit-model RepositoryScan 2
+// kit-model RepositoryScan 3
 //
 // File enumeration for repository-wide guard tests, with one property the raw
 // Directory.EnumerateFiles does not have: it refuses to return nothing.
@@ -10,6 +10,10 @@
 // Version 2: build output AND nested checkouts are skipped (.git, .worktrees, a tool's worktrees folder). A
 // nested checkout is another branch's code and changes under the scan: a parallel agent deleting a file
 // made two architecture guards throw FileNotFoundException (seen in practice, 2026-10-13).
+//
+// Version 3: the pipeline work directories inside a checkout are skipped too (.pipeline-cache, the NuGet and
+// tool cache a cold nightly writes under the source tree, and .pipeline-artifacts, the CI payload): they hold
+// third-party files that fail the guards on a cold-cache run (seen in practice, 2026-11-26).
 //
 // Copy as is next to the guards that use it (FileSizeAuditTests) and adjust only the namespace. The
 // repository root is the folder holding global.json, found by walking up from the test binary, so no
@@ -67,7 +71,7 @@ internal static class RepositoryScan
                 .ToList()
             : [];
 
-    /// <summary>Build output and nested checkouts (other branches' code), never part of a scan. Judged on the
+    /// <summary>Build output, pipeline work directories and nested checkouts (other branches' code), never part of a scan. Judged on the
     /// path below the scanned directory: the checkout running the scan may itself live under .worktrees.</summary>
     private static bool IsBuildOutput(string file)
     {
@@ -75,6 +79,8 @@ internal static class RepositoryScan
         return file.Contains($"{separator}bin{separator}", StringComparison.OrdinalIgnoreCase)
             || file.Contains($"{separator}obj{separator}", StringComparison.OrdinalIgnoreCase)
             || file.Contains($"{separator}node_modules{separator}", StringComparison.OrdinalIgnoreCase)
+            || file.Contains($"{separator}.pipeline-cache{separator}", StringComparison.OrdinalIgnoreCase)
+            || file.Contains($"{separator}.pipeline-artifacts{separator}", StringComparison.OrdinalIgnoreCase)
             || file.Contains($"{separator}.git{separator}", StringComparison.OrdinalIgnoreCase)
             || file.Contains($"{separator}.worktrees{separator}", StringComparison.OrdinalIgnoreCase)
             || file.Contains($"{separator}worktrees{separator}", StringComparison.OrdinalIgnoreCase);

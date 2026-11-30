@@ -24,7 +24,8 @@
         <OmniText>@(NewTab ? "Target: new tab (target=\"_blank\")." : "Target: same tab.")</OmniText>
     </OmniStack>
     <OmniDataGrid TItem="SampleCase" Id="links-action-grid" Items="Cases" KeyOf="item => item.Number"
-                  Caption="Cases" OnRowClick="OnRowClick">
+                  Caption="Cases" OnRowClick="OnRowClick"
+                  HeaderWrap="OmniDataGridHeaderWrap.Truncate" ScrollMode="OmniDataGridScrollMode.All">
         <Columns>
             <OmniDataGridColumn TItem="SampleCase" Key="number" Title="Case" Property="item => item.Number" />
             <OmniDataGridColumn TItem="SampleCase" Key="action" Title="Action">
