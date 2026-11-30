@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "OmniEurope.Blazor.WasmSmoke": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5290",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Gateway__HttpsRedirection__Enabled": "false"
+      }
+    }
+  }
+}
