@@ -181,9 +181,11 @@ body:has(.omni-overlay) { overflow: hidden; }
 .omni-tooltip { display: inline-block; position: relative; }
 .omni-tooltip__content { background: var(--omni-color-inverse-surface); border-radius: var(--omni-radius); color: var(--omni-color-on-inverse); inset-block-end: calc(100% + var(--omni-space-xs)); inset-inline-start: 50%; max-width: 18rem; opacity: 0; padding: calc(var(--omni-item-pad-y) - 2px) calc(var(--omni-button-pad-x) - 0.25rem); pointer-events: none; position: absolute; transform: translateX(-50%); transition: opacity var(--omni-duration-fast) ease; visibility: hidden; white-space: normal; width: max-content; overflow-wrap: anywhere; z-index: var(--omni-z-tooltip); }
 /* Placed on the pointer by omni-tooltip.js, which also keeps it inside the viewport. Fixed rather
-   than absolute so a tooltip raised from inside a scrolling grid is not clipped by it. The class
-   only appears once that script is running, so without it the anchored position above stays. */
-.omni-tooltip--tracked .omni-tooltip__content { inset: auto; inset-block-start: var(--omni-tooltip-y); inset-inline-start: var(--omni-tooltip-x); position: fixed; transform: translate(-50%, -100%); }
+   than absolute so a tooltip raised from inside a scrolling grid is not clipped by it. The
+   data-omni-tooltip-placed attribute only appears once that script is running, so without it the anchored
+   position above stays. The script keeps its state in attributes the component never renders: a render
+   writes the class again (a long tooltip unfolding) and would drop a class the script had added. */
+[data-omni-tooltip-placed] .omni-tooltip__content { inset: auto; inset-block-start: var(--omni-tooltip-y); inset-inline-start: var(--omni-tooltip-x); position: fixed; transform: translate(-50%, -100%); }
 /* A placed tooltip sits in the top layer (a manual popover, omni-tooltip.js): the browser's own popover
    frame, margin and scrolling are taken off, so it looks as it does in place and its arrow is not cut. */
 .omni-tooltip__content:popover-open { block-size: auto; border: 0; margin: 0; overflow: visible; }
@@ -191,24 +193,29 @@ body:has(.omni-overlay) { overflow: hidden; }
    still counts in the page's scrollable width, and one near the edge of a 375 px screen made the page
    scroll sideways (RET-002 n°28, PLAN-004 lot 10). Border-box, so its padding does not reach past the trigger
    either. It hides at once, so the jump back is never seen. */
-.omni-tooltip:not(:hover):not(:focus-within):not(.omni-tooltip--tracked) .omni-tooltip__content { box-sizing: border-box; inset-inline-start: 0; max-width: 100%; transform: none; }
+.omni-tooltip:not(:hover):not(:focus-within):not([data-omni-tooltip-placed]) .omni-tooltip__content { box-sizing: border-box; inset-inline-start: 0; max-width: 100%; transform: none; }
 .omni-tooltip:hover .omni-tooltip__content,
 .omni-tooltip:focus-within .omni-tooltip__content { opacity: 1; visibility: visible; }
 /* A small arrow ties the box to what it describes: centred under a box placed over its trigger, on
    the pointer for a tracked one (omni-tooltip.js), turned upward when the box is flipped below. */
 .omni-tooltip__content::after { border: 0.3125rem solid transparent; border-top-color: var(--omni-color-inverse-surface); content: ""; inset-block-start: 100%; inset-inline-start: clamp(0.5rem, var(--omni-tooltip-arrow, 50%), calc(100% - 0.5rem)); position: absolute; transform: translateX(-50%); }
-.omni-tooltip--below .omni-tooltip__content::after { border-bottom-color: var(--omni-color-inverse-surface); border-top-color: transparent; inset-block-end: 100%; inset-block-start: auto; }
+[data-omni-tooltip-below] .omni-tooltip__content::after { border-bottom-color: var(--omni-color-inverse-surface); border-top-color: transparent; inset-block-end: 100%; inset-block-start: auto; }
 /* MaxWidth: the widest the open box grows before it wraps; the text wraps, it is never cut. */
-.omni-tooltip--narrow:is(:hover, :focus-within, .omni-tooltip--tracked) .omni-tooltip__content { max-width: 12rem; }
+.omni-tooltip--narrow:is(:hover, :focus-within, [data-omni-tooltip-placed]) .omni-tooltip__content { max-width: 12rem; }
 /* The box stays 1rem narrower than the window, its padding included (its width is the content-box one). */
-.omni-tooltip--wide:is(:hover, :focus-within, .omni-tooltip--tracked) .omni-tooltip__content { max-width: min(28rem, 100vw - 1rem - 2 * (var(--omni-button-pad-x) - 0.25rem)); }
+.omni-tooltip--wide:is(:hover, :focus-within, [data-omni-tooltip-placed]) .omni-tooltip__content { max-width: min(28rem, 100vw - 1rem - 2 * (var(--omni-button-pad-x) - 0.25rem)); }
 /* A long text opens on a preview and a "Show more" action. The box then takes the pointer, and a
    transparent bridge over the gap between it and the pointer keeps the hover alive on the way up
    (or down when it is flipped below), so the action can be reached. Unfolded, the box scrolls
    rather than overflow the window. */
 .omni-tooltip--expandable:is(:hover, :focus-within) .omni-tooltip__content { pointer-events: auto; }
+/* Lifted into the top layer (omni-tooltip.js), the box is hovered alone: the browser no longer passes the
+   pointer's hover on to the tooltip around it, which then hid the box under the pointer on its way to
+   "Show more", and the press fell through to the page. The lifted box of a long tooltip stays open by its
+   own hover or focus. */
+.omni-tooltip--expandable .omni-tooltip__content:popover-open:is(:hover, :focus-within) { opacity: 1; pointer-events: auto; visibility: visible; }
 .omni-tooltip--expandable .omni-tooltip__content::before { block-size: 0.875rem; content: ""; inset-block-start: 100%; inset-inline: 0; position: absolute; }
-.omni-tooltip--expandable.omni-tooltip--below .omni-tooltip__content::before { inset-block-end: 100%; inset-block-start: auto; }
+.omni-tooltip--expandable[data-omni-tooltip-below] .omni-tooltip__content::before { inset-block-end: 100%; inset-block-start: auto; }
 .omni-tooltip--expanded .omni-tooltip__text { max-block-size: min(20rem, 55vh); overflow-y: auto; overscroll-behavior: contain; }
 .omni-tooltip__text { display: block; }
 .omni-tooltip__more { background: none; border: 0; border-radius: var(--omni-radius); color: inherit; cursor: pointer; display: block; font: inherit; font-weight: 650; margin-block-start: var(--omni-space-xs); padding: 0; text-decoration: underline; text-underline-offset: 0.15em; }

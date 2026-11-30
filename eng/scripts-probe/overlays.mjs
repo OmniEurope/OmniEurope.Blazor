@@ -149,7 +149,7 @@ export async function overlaySteps(session, results) {
   // 4. Tooltips: placed under the pointer, kept inside the window when « Show more » grows them.
   await session.visit('/components/tooltips', '.omni-tooltip--expandable');
   await hover('.omni-tooltip[data-omni-tooltip-track="pointer"] .omni-tooltip__trigger');
-  await waitFor('la bulle d\'aide placée sous le pointeur', "document.querySelector('.omni-tooltip.omni-tooltip--tracked')?.style.getPropertyValue('--omni-tooltip-x').endsWith('px') === true");
+  await waitFor('la bulle d\'aide placée sous le pointeur', "document.querySelector('.omni-tooltip[data-omni-tooltip-placed]')?.style.getPropertyValue('--omni-tooltip-x').endsWith('px') === true");
   await hover('.omni-tooltip--expandable .omni-tooltip__trigger');
   await pause(300);
   await clickOn('.omni-tooltip--expandable .omni-tooltip__more');

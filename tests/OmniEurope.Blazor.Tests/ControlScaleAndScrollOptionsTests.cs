@@ -78,7 +78,7 @@ public sealed class ControlScaleAndScrollOptionsTests : OmniBunitContext
         Assert.Equal("300ms", ShippedLookTests.Value(delay.Body, "--omni-tooltip-delay"));
         var arrow = ShippedLookTests.Body(".omni-tooltip__content::after");
         Assert.Contains("var(--omni-tooltip-arrow, 50%)", arrow, StringComparison.Ordinal);
-        Assert.Contains("border-bottom-color", ShippedLookTests.Body(".omni-tooltip--below .omni-tooltip__content::after"), StringComparison.Ordinal);
+        Assert.Contains("border-bottom-color", ShippedLookTests.Body("[data-omni-tooltip-below] .omni-tooltip__content::after"), StringComparison.Ordinal);
     }
 
     // ---- tiles ----

@@ -104,12 +104,31 @@ export class Attributed {
     setAttribute(name, value) { this.attributes.set(name, String(value)); }
     removeAttribute(name) { this.attributes.delete(name); }
     hasAttribute(name) { return this.attributes.has(name); }
+    toggleAttribute(name, force) {
+        const on = force ?? !this.hasAttribute(name);
+        if (on) {
+            this.setAttribute(name, '');
+        } else {
+            this.removeAttribute(name);
+        }
+
+        return on;
+    }
 }
 
 class Node extends Attributed {}
 
 class Element extends Node {
     isConnected = true;
+
+    setAttribute(name, value) {
+        if (name === 'class') {
+            this.replaceClasses(value);
+            return;
+        }
+
+        super.setAttribute(name, value);
+    }
 
     constructor(localName, attributes = {}, ...children) {
         super();
@@ -137,6 +156,12 @@ class Element extends Node {
 
                 return on;
             }
+        };
+        // Writing the class attribute replaces every class, as a render of the element does: what a script
+        // added and the render does not write is gone.
+        this.replaceClasses = value => {
+            classes.clear();
+            String(value).split(' ').filter(Boolean).forEach(name => classes.add(name));
         };
         const variables = new Map();
         this.style = {

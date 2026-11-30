@@ -149,7 +149,8 @@ const clear = () => {
     }
 
     releaseTitles();
-    tracked.classList.remove('omni-tooltip--tracked', 'omni-tooltip--below');
+    tracked.removeAttribute('data-omni-tooltip-placed');
+    tracked.removeAttribute('data-omni-tooltip-below');
     tracked.style.removeProperty('--omni-tooltip-x');
     tracked.style.removeProperty('--omni-tooltip-y');
     tracked.style.removeProperty('--omni-tooltip-arrow');
@@ -182,7 +183,9 @@ const place = (tooltip, x, y) => {
         clear();
     }
 
-    tooltip.classList.add('omni-tooltip--tracked');
+    // The placement is kept in attributes the component never renders, not in its class: a render of the
+    // component (a long tooltip unfolding) writes its class again and would drop it.
+    tooltip.setAttribute('data-omni-tooltip-placed', '');
     tracked = tooltip;
     lift(content);
     holdTitles(tooltip);
@@ -202,7 +205,7 @@ const place = (tooltip, x, y) => {
     // The arrow keeps pointing at the pointer when the box is held inside the viewport, and turns
     // upward when the box is flipped below it.
     tooltip.style.setProperty('--omni-tooltip-arrow', `${x - left + half}px`);
-    tooltip.classList.toggle('omni-tooltip--below', below);
+    tooltip.toggleAttribute('data-omni-tooltip-below', below);
     // Placed again on every move: the box to compare with is the trigger's now.
     unwatchTracked?.();
     unwatchTracked = watchAnchor(tooltip.querySelector('.omni-tooltip__trigger') ?? tooltip, letGo);

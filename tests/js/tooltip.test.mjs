@@ -86,15 +86,35 @@ test('a placed tooltip lets go when its trigger moves under a still pointer', as
     const trigger = root.querySelector('.omni-tooltip__trigger');
     trigger.rect = { left: 180, top: 290, right: 220, bottom: 310, width: 40, height: 20 };
     pointerOn(button);
-    assert.ok(root.classList.contains('omni-tooltip--tracked'));
+    assert.ok(root.hasAttribute('data-omni-tooltip-placed'));
 
     dom.runFrames();
-    assert.ok(root.classList.contains('omni-tooltip--tracked'), 'still in place, it stays');
+    assert.ok(root.hasAttribute('data-omni-tooltip-placed'), 'still in place, it stays');
 
     trigger.rect = { left: 180, top: 250, right: 220, bottom: 270, width: 40, height: 20 };
     dom.runFrames();
-    assert.ok(!root.classList.contains('omni-tooltip--tracked'));
+    assert.ok(!root.hasAttribute('data-omni-tooltip-placed'));
     assert.equal(button.getAttribute('title'), 'Delete the row');
+});
+
+// The component renders the class of its tooltip again when its state changes (a long tooltip unfolding adds
+// its modifier), and a render replaces every class it does not write. The placement the script set must not
+// go with it: a tooltip lifted into the top layer that lost it fell to the corner of the window, across the
+// whole width, over the page's header.
+test('a render that rewrites the class of a placed tooltip keeps it placed, flipped below its pointer included', async () => {
+    const { root, button, dom } = await fixture();
+    dom.dispatch('pointermove', { target: button, clientX: 200, clientY: 10 });
+    assert.ok(root.hasAttribute('data-omni-tooltip-placed'));
+    assert.ok(root.hasAttribute('data-omni-tooltip-below'), 'no room above the pointer: below it');
+
+    root.setAttribute('class', 'omni-tooltip omni-tooltip--expandable omni-tooltip--expanded');
+
+    assert.ok(root.hasAttribute('data-omni-tooltip-placed'), 'still placed after the render');
+    assert.ok(root.hasAttribute('data-omni-tooltip-below'), 'still below after the render');
+
+    dom.dispatch('pointermove', { target: dom.body, clientX: 5, clientY: 5 });
+    assert.ok(!root.hasAttribute('data-omni-tooltip-placed'), 'let go once the pointer leaves');
+    assert.ok(!root.hasAttribute('data-omni-tooltip-below'));
 });
 
 // A tooltip the pointer or the focus still holds open stays open by the stylesheet alone, centred over its
@@ -120,7 +140,7 @@ const hoveredFixture = async () => {
 // A scroll places the tooltip again on its trigger at x 58, held 8 px inside the left edge of the window.
 const scrollPlacesAtLeftEdge = (dom, root) => {
     dom.dispatch('scroll', { target: dom.body });
-    assert.ok(root.classList.contains('omni-tooltip--tracked'));
+    assert.ok(root.hasAttribute('data-omni-tooltip-placed'));
     assert.equal(root.style.getPropertyValue('--omni-tooltip-x'), `${8 + 234}px`);
 };
 
@@ -139,7 +159,7 @@ test('a trigger that moves under a pointer still on it takes its tooltip along',
     trigger.rect = { left: 900, top: 300, right: 976, bottom: 320, width: 76, height: 20 };
     dom.runFrames();
 
-    assert.ok(root.classList.contains('omni-tooltip--tracked'));
+    assert.ok(root.hasAttribute('data-omni-tooltip-placed'));
     // Centred on the trigger (x 938), held 8 px inside the right edge of a 1024 px window.
     assert.equal(root.style.getPropertyValue('--omni-tooltip-x'), `${1024 - 8 - 234}px`);
 });
