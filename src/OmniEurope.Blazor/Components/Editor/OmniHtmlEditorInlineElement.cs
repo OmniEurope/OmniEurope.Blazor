@@ -14,9 +14,6 @@ public sealed record OmniHtmlEditorInlineElement(string Selector, Func<OmniHtmlE
 /// <summary>The element an <see cref="OmniHtmlEditorInlineElement"/> activated, and what can be done with it.</summary>
 public sealed class OmniHtmlEditorElementContext
 {
-    /// <summary>The command the editor context of an activation reports, since no toolbar command ran.</summary>
-    private static readonly OmniHtmlEditorCommand ActivationCommand = new("inline-element", OmniHtmlEditorAction.Custom);
-
     private readonly IHtmlEditorDocument _editor;
 
     internal OmniHtmlEditorElementContext(IHtmlEditorDocument editor, OmniHtmlEditorSelectionNode element, string text)
@@ -33,7 +30,7 @@ public sealed class OmniHtmlEditorElementContext
     public string Text { get; }
 
     /// <summary>The whole editor, for anything beyond this element (inserting elsewhere, reading the value).</summary>
-    public OmniHtmlEditorCommandContext Editor => new(_editor, ActivationCommand);
+    public OmniHtmlEditorCommandContext Editor => new(_editor);
 
     /// <summary>
     /// Replaces the element with <paramref name="html"/>, sanitised like any insertion, as one step of the

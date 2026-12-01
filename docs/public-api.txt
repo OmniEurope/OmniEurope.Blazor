@@ -3531,7 +3531,6 @@ property public OmniEurope.Blazor.Components.OmniHtmlEditorCommand.Label : Syste
 property public OmniEurope.Blazor.Components.OmniHtmlEditorCommand.Name : System.String {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniHtmlEditorCommand.Overflow : System.Boolean {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniHtmlEditorCommand.Pressed : System.Func<OmniEurope.Blazor.Components.OmniHtmlEditorSelection?,System.Boolean>? {get(public);init(public)}
-property public OmniEurope.Blazor.Components.OmniHtmlEditorCommandContext.Command : OmniEurope.Blazor.Components.OmniHtmlEditorCommand {get(public)}
 property public OmniEurope.Blazor.Components.OmniHtmlEditorCommandContext.Html : System.String {get(public)}
 property public OmniEurope.Blazor.Components.OmniHtmlEditorCommandContext.Mode : OmniEurope.Blazor.Components.OmniHtmlEditorMode {get(public)}
 property public OmniEurope.Blazor.Components.OmniHtmlEditorCommandContext.Selection : OmniEurope.Blazor.Components.OmniHtmlEditorSelection? {get(public)}

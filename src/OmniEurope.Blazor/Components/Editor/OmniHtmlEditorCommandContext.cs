@@ -9,14 +9,9 @@ public sealed class OmniHtmlEditorCommandContext
 {
     private readonly IHtmlEditorDocument _editor;
 
-    internal OmniHtmlEditorCommandContext(IHtmlEditorDocument editor, OmniHtmlEditorCommand command)
-    {
-        _editor = editor;
-        Command = command;
-    }
-
-    /// <summary>The command being run.</summary>
-    public OmniHtmlEditorCommand Command { get; }
+    // The context names no command: the command already holds its own Execute delegate, and a back reference
+    // would make the two public types depend on each other (cycle 6220, removed by the user decision of 2026-12-01).
+    internal OmniHtmlEditorCommandContext(IHtmlEditorDocument editor) => _editor = editor;
 
     /// <summary>The current, sanitised value, including what was typed a moment ago.</summary>
     public string Html => _editor.CurrentHtml;

@@ -432,7 +432,7 @@ public partial class OmniHtmlEditor : IHtmlEditorHost
         if (command.Action == OmniHtmlEditorAction.Custom)
         {
             await CaptureVisualAsync();
-            await command.Execute!(new OmniHtmlEditorCommandContext(this, command));
+            await command.Execute!(new OmniHtmlEditorCommandContext(this));
             return;
         }
 
