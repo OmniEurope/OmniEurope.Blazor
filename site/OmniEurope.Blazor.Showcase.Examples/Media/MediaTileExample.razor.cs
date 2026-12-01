@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using OmniEurope.Blazor.Components;
 
@@ -32,6 +33,10 @@ public sealed partial class MediaTileExample : IAsyncDisposable
     /// <summary>The video plays without sound; a remote peer's stream is not muted.</summary>
     [Parameter]
     public bool Muted { get; set; } = true;
+
+    /// <summary>Shows the pop-out button on the first tile: its stream in a window of its own, for a second screen.</summary>
+    [Parameter]
+    public bool ShowPopOut { get; set; } = true;
 
     /// <summary>Shows the full-screen button in the action bar of each tile.</summary>
     [Parameter]
@@ -80,11 +85,17 @@ public sealed partial class MediaTileExample : IAsyncDisposable
     [Inject]
     private IJSRuntime JavaScript { get; set; } = default!;
 
+    [Inject]
+    private ILogger<MediaTileExample> Logger { get; set; } = default!;
+
     private IReadOnlyList<OmniInkStroke> StrokesA { get; set; } = [];
 
     private IReadOnlyList<OmniInkStroke> StrokesB { get; set; } = [];
 
     private string? Exported { get; set; }
+
+    // The state of the first tile's window, from PopOutChanged and PopOutBlocked: open, closed or blocked.
+    private string PopOutState { get; set; } = "closed";
 
     private int ExportKilobytes { get; set; }
 
@@ -127,10 +138,19 @@ public sealed partial class MediaTileExample : IAsyncDisposable
                 await _module.DisposeAsync();
             }
         }
-        catch (JSDisconnectedException)
+        catch (JSDisconnectedException exception)
         {
-            // The circuit is gone, and the streams with it.
+            // Blazor Server only: the circuit is gone, and the browser page with the streams it held.
+            LogStreamsGoneWithCircuit(Logger, exception);
         }
+    }
+
+    private void PopOutChanged(bool open) => PopOutState = open ? "open" : "closed";
+
+    private void PopOutBlocked()
+    {
+        PopOutState = "blocked";
+        Message = "The browser blocked the window: allow popups for this site, then try again.";
     }
 
     private void DrawnOnFirst(OmniInkStroke stroke) => StrokesB = [.. StrokesB, stroke];
@@ -203,6 +223,9 @@ public sealed partial class MediaTileExample : IAsyncDisposable
             await _module.InvokeVoidAsync("stopStream", stream);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "The circuit closed before the demo streams were stopped: they went with the browser page.")]
+    private static partial void LogStreamsGoneWithCircuit(ILogger logger, Exception exception);
 
     private static string FirstLine(string text) => text.Split('\n', 2)[0].Trim();
 }

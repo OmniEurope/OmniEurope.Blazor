@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Cameră activă</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Ecran complet</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Ieșire din ecran complet</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Deschide într-o fereastră nouă</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Închide fereastra</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Desen peste video</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Acțiuni video</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Hartă</value></data>

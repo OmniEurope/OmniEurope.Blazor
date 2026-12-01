@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Kamera įjungta</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Visas ekranas</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Išeiti iš viso ekrano</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Atidaryti naujame lange</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Uždaryti langą</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Piešinys ant vaizdo</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Vaizdo veiksmai</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Žemėlapis</value></data>

@@ -29,6 +29,8 @@
   <data name="MediaTileCoverDescription" xml:space="preserve"><value>Fit : Cover remplit toute la tuile et coupe l’image, Contain (par défaut) la montre entière avec des bandes. Le calque de dessin suit l’image dans les deux cas.</value></data>
   <data name="MediaTileMuted" xml:space="preserve"><value>Son coupé</value></data>
   <data name="MediaTileMutedDescription" xml:space="preserve"><value>La vidéo se joue sans son (par défaut : elle démarre seule et son propre flux ne fait pas d’écho). Le flux d’un pair distant se règle à faux.</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Bouton de fenêtre séparée</value></data>
+  <data name="MediaTilePopOutDescription" xml:space="preserve"><value>Le bouton de la première tuile qui ouvre son flux dans une fenêtre à part, muette, pour un second écran (ShowPopOut) ; PopOutAsync fait de même depuis le code, PopOutChanged et PopOutBlocked donnent l’état sous les tuiles.</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Bouton plein écran</value></data>
   <data name="MediaTileFullscreenDescription" xml:space="preserve"><value>Le bouton de la barre d’actions qui met la tuile en plein écran (ShowFullscreen) ; ToggleFullscreenAsync fait de même depuis le code.</value></data>
   <data name="MediaTileMicrophoneMuted" xml:space="preserve"><value>Microphone coupé</value></data>

@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Camera aan</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Volledig scherm</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Volledig scherm verlaten</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Openen in een nieuw venster</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Venster sluiten</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Tekening op de video</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Video-acties</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Kaart</value></data>

@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Η κάμερα είναι ενεργή</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Πλήρης οθόνη</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Έξοδος από πλήρη οθόνη</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Άνοιγμα σε νέο παράθυρο</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Κλείσιμο του παραθύρου</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Σχέδιο πάνω στο βίντεο</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Ενέργειες βίντεο</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Χάρτης</value></data>

@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Kamera je uključena</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Cijeli zaslon</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Izlaz iz cijelog zaslona</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Otvori u novom prozoru</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Zatvori prozor</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Crtež na videozapisu</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Radnje videozapisa</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Karta</value></data>

@@ -127,7 +127,7 @@ Un choix qui arrive pendant la grille (un clic parti juste avant la bascule) ne 
 ## OmniMediaTile
 
 `OmniMediaTile` montre une vidéo en direct que l'application possède (un pair WebRTC, un partage d'écran, une caméra) :
-son nom, des icônes d'état, les boutons de l'hôte, un bouton plein écran et, en option, un calque de dessin posé
+son nom, des icônes d'état, les boutons de l'hôte, un bouton plein écran, une fenêtre séparée et, en option, un calque de dessin posé
 exactement sur l'image. Rien ne part vers un serveur : le flux et les traits restent dans le navigateur, et l'hôte
 transporte lui-même les traits d'une tuile à l'autre.
 
@@ -185,8 +185,13 @@ sans l'un ni l'autre, le disque montre une icône de personne.
   soit montré ou non ; si le navigateur refuse (pas de geste de l'utilisateur, pas de prise en charge) rien ne change.
   Ce paramètre s'appelle `ShowFullscreen` et non `AllowFullscreen`, parce que la convention des bascules d'affichage est
   `Show` + élément ([public-api-conventions.md](public-api-conventions.md)).
+- `ShowPopOut` (`bool`, faux par défaut) : le bouton « Ouvrir dans une nouvelle fenêtre » de la barre d'actions, juste
+  avant le bouton plein écran (voir « Fenêtre séparée » plus bas). Il suffit à afficher la barre, même sans
+  `ShowFullscreen` ni `ActionsContent`, et il est désactivé tant qu'il n'y a pas de `Stream`.
+- `PopOutChanged` (`EventCallback<bool>`) et `PopOutBlocked` (`EventCallback`) : l'ouverture et la fermeture de la
+  fenêtre séparée, et son refus par le navigateur ; `PoppedOut` (`bool`, lecture seule) en donne l'état réel.
 - `ActionsContent` (`RenderFragment?`) : les boutons de l'hôte (capturer, enregistrer, arrêter), dans la barre d'actions en
-  haut à droite de la vidéo, avant le bouton plein écran. Un bouton `Ghost` y est blanc sur le fond sombre de la barre.
+  haut à droite de la vidéo, avant les boutons fenêtre séparée et plein écran. Un bouton `Ghost` y est blanc sur le fond sombre de la barre.
 - `Label` (`string?`) : nom accessible de la tuile (un groupe). Par défaut « Vidéo de {Name} », ou « Vidéo » sans nom.
 - `Id`, `Class` et les attributs supplémentaires vont sur l'élément le plus externe, comme pour les autres composants.
 
@@ -223,6 +228,30 @@ montrant les traits des autres quand elle est coupée.
 Le cadre du canevas est transparent sur la vidéo (`--omni-ink-background: transparent`) et sans bordure : un cadre qui
 aurait une bordure rognerait le canevas et décalerait tous les traits.
 
+### Fenêtre séparée
+
+Une salle de conférence met le partage d'écran d'un participant sur un second écran pendant que la salle reste ouverte :
+`PopOutAsync()` (ou le bouton de `ShowPopOut`) ouvre une fenêtre du navigateur à part (`window.open` en `popup`,
+même origine) qui montre **le même objet `MediaStream`** que la tuile : ni clone, ni nouvelle connexion, aucune piste
+arrêtée. La fenêtre est construite par le script avec les API du DOM (aucun balisage, aucun script en ligne, styles par
+le CSSOM, compatible avec la CSP stricte) : fond noir, une seule `<video>` `autoplay`, `playsinline`, en `contain` sur
+toute la fenêtre. Elle prend la `lang` et la `dir` de la page, pour titre le `Name` de la tuile (son nom accessible
+sans nom), tenu à jour quand il change, et pour taille environ 960 px de large aux proportions de la vidéo (16:9 tant
+qu'elles sont inconnues), dans les neuf dixièmes de l'écran. **Elle est toujours muette** : le son reste à la tuile, deux
+lecteurs du même flux feraient écho. Un nouveau `Stream` non nul y est posé aussi.
+
+`PopOutAsync()` rend `true` quand une fenêtre est ouverte ensuite (une fenêtre déjà ouverte revient au premier plan),
+`false` quand le navigateur l'a refusée (bloqueur de fenêtres, souvent sans geste de l'utilisateur) : rien ne s'ouvre et
+`PopOutBlocked` est levé, depuis le bouton comme depuis le code, pour que l'hôte demande d'autoriser les fenêtres du
+site. Sans `Stream` elle lève `InvalidOperationException`, après la destruction `ObjectDisposedException`.
+`ClosePopOutAsync()` ferme la fenêtre ouverte et ne fait rien sinon.
+
+La fenêtre se ferme quand l'utilisateur la ferme (vu par son `pagehide`, et par un contrôle de `closed` chaque seconde
+au cas où), par `ClosePopOutAsync()` ou le bouton, quand `Stream` devient nul, quand la page est quittée (`pagehide`)
+et quand la tuile est détruite. `PopOutChanged` est levé avec `true` à l'ouverture et `false` à chaque fermeture,
+sauf celle de la destruction (le composant n'est plus là). Le libellé du bouton suit l'état : « Ouvrir dans une nouvelle
+fenêtre », puis « Fermer la fenêtre » ; son icône est `OmniIconName.OpenExternal`.
+
 ### Export
 
 `ExportPngAsync(CancellationToken)` et `ExportDataUrlAsync(CancellationToken)` rendent l'image vidéo courante **à sa
@@ -253,5 +282,7 @@ Variables CSS (lues avec une valeur de repli, posées sur la tuile ou un ancêtr
 - Pas de sous-titres : la vidéo est un flux en direct. Elle est cachée aux lecteurs d'écran (`aria-hidden`), la tuile est
   nommée par son `Label` et ses icônes d'état ont un texte.
 - Le son d'un flux non coupé peut attendre un geste de l'utilisateur (politique du navigateur).
+- La fenêtre séparée ne montre que la vidéo : ni nom, ni icônes, ni dessin, ni son. Elle dépend des fenêtres
+  surgissantes du navigateur ; une application MAUI Hybrid (WebView) peut ne pas en ouvrir, `PopOutBlocked` le dit.
 - Le déploiement statique de la vitrine répond `Permissions-Policy: camera=()` : la caméra y est refusée, le bouton « Utiliser ma caméra »
   de la démonstration le dit au lieu d'échouer en silence.

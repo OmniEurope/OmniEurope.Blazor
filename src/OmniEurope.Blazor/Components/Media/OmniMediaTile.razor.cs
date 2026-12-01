@@ -55,6 +55,8 @@ public partial class OmniMediaTile
     private double? _chosenWidth;
     private double _seenWidth = double.NaN;
     private bool _fullscreen;
+    private bool _poppedOut;
+    private string? _appliedTitle;
     private bool _attached;
     private bool _disposed;
 
@@ -131,6 +133,37 @@ public partial class OmniMediaTile
     /// </summary>
     [Parameter]
     public bool ShowFullscreen { get; set; } = true;
+
+    /// <summary>
+    /// Whether the pop-out button is shown in the action bar, before the full-screen button: it opens the tile's stream in
+    /// a window of its own (see <see cref="PopOutAsync"/>), then closes that window. False by default. With it on, the
+    /// action bar is shown even without <see cref="ShowFullscreen"/> and <see cref="ActionsContent"/>. The button is
+    /// disabled while there is no <see cref="Stream"/>. <see cref="PopOutAsync"/> and <see cref="ClosePopOutAsync"/> work
+    /// whatever this says.
+    /// </summary>
+    [Parameter]
+    public bool ShowPopOut { get; set; }
+
+    /// <summary>
+    /// Raised with true when the pop-out window opens and with false when it closes, whoever closed it: the user closing
+    /// the window, the button, <see cref="ClosePopOutAsync"/>, or <see cref="Stream"/> becoming null. Not raised when the
+    /// tile is disposed (the window closes with it).
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> PopOutChanged { get; set; }
+
+    /// <summary>
+    /// Raised when the browser refused to open the pop-out window (a popup blocker), from the button and from
+    /// <see cref="PopOutAsync"/>, so the host can ask the user to allow popups for the site; nothing opened.
+    /// </summary>
+    [Parameter]
+    public EventCallback PopOutBlocked { get; set; }
+
+    /// <summary>
+    /// Whether the pop-out window of the tile is open now (see <see cref="PopOutAsync"/>): the real state, which turns
+    /// false whoever closed the window, and once the tile is disposed.
+    /// </summary>
+    public bool PoppedOut => _poppedOut;
 
     /// <summary>
     /// The host's buttons (capture, record, stop...), in the action bar over the top of the video, before the full-screen
@@ -216,6 +249,10 @@ public partial class OmniMediaTile
         ? Label
         : string.IsNullOrWhiteSpace(Name) ? Localize("MediaTileLabelUnnamed") : Localize("MediaTileLabel", Name);
 
+    private string PopOutTitle => string.IsNullOrWhiteSpace(Name) ? EffectiveLabel : Name.Trim();
+
+    private string PopOutButtonLabel => Localize(_poppedOut ? "MediaTileClosePopOut" : "MediaTilePopOut");
+
     private string AvatarText => !string.IsNullOrWhiteSpace(Initials) ? Initials.Trim() : InitialsOf(Name);
 
     private OmniInkTool CurrentTool => _chosenTool ?? DrawingTool;
@@ -282,7 +319,7 @@ public partial class OmniMediaTile
         if (!_attached)
         {
             _attached = true;
-            _bridge = DotNetObjectReference.Create(new MediaTileInteropBridge(HandleFullscreenAsync));
+            _bridge = DotNetObjectReference.Create(new MediaTileInteropBridge(HandleFullscreenAsync, HandlePopOutChangedAsync));
             await module.InvokeVoidAsync("attach", _root, _bridge);
         }
 
@@ -296,6 +333,17 @@ public partial class OmniMediaTile
         {
             _appliedStream = Stream;
             await module.InvokeVoidAsync("setStream", _root, Stream);
+            if (Stream is null)
+            {
+                // The script closed the pop-out window with the stream: nothing is left to show.
+                await SetPoppedOutAsync(false);
+            }
+        }
+
+        if (_poppedOut && !string.Equals(_appliedTitle, PopOutTitle, StringComparison.Ordinal))
+        {
+            _appliedTitle = PopOutTitle;
+            await module.InvokeVoidAsync("retitlePopOut", _root, _appliedTitle);
         }
 
         var layout = $"{Fit}|{Drawing}";
@@ -306,11 +354,15 @@ public partial class OmniMediaTile
         }
     }
 
-    /// <summary>Detaches the script, clears the video's source (the stream and its tracks stay the application's) and releases the script and its .NET reference.</summary>
+    /// <summary>
+    /// Detaches the script, closes the pop-out window (without raising <see cref="PopOutChanged"/>), clears the video's
+    /// source (the stream and its tracks stay the application's) and releases the script and its .NET reference.
+    /// </summary>
     /// <returns>A task that completes when the script is released.</returns>
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        _poppedOut = false;
         await OmniScriptModule.DetachAndReleaseAsync(_moduleTask, _root);
 
         _bridge?.Dispose();
@@ -338,6 +390,72 @@ public partial class OmniMediaTile
                 StateHasChanged();
             }
         });
+    }
+
+    /// <summary>
+    /// Shows the tile's stream in a browser window of its own (to put it on a second screen while the page stays open), or
+    /// brings that window to the front when it is already open. The window shows the same <c>MediaStream</c> object as
+    /// the tile, with no copy and no new connection, fills itself with the picture on black, is titled with
+    /// <see cref="Name"/> (the tile's accessible name without one) and is always muted: the sound stays with the tile, as
+    /// two players of one stream would echo. A browser may refuse to open it (a popup blocker, often without a user
+    /// gesture): nothing opens, the method returns false and <see cref="PopOutBlocked"/> is raised. The window closes when
+    /// the user closes it, with <see cref="ClosePopOutAsync"/> or the button, when <see cref="Stream"/> becomes null,
+    /// when the page is left and when the tile is disposed; <see cref="PopOutChanged"/> reports each opening and each
+    /// close but the one of the disposal.
+    /// </summary>
+    /// <returns>
+    /// True when a window is open afterwards; false when the browser refused it, or when the tile has not been rendered
+    /// with its stream yet (then <see cref="PopOutBlocked"/> is not raised).
+    /// </returns>
+    /// <exception cref="InvalidOperationException">There is no <see cref="Stream"/>: there is nothing to show.</exception>
+    /// <exception cref="ObjectDisposedException">The tile has been disposed.</exception>
+    public async Task<bool> PopOutAsync()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (Stream is null)
+        {
+            throw new InvalidOperationException($"{nameof(OmniMediaTile)} has no {nameof(Stream)}: there is nothing to show in a window.");
+        }
+
+        var module = await ModuleAsync();
+        ObjectDisposedException.ThrowIf(module is null, this);
+        var title = PopOutTitle;
+        var open = await module!.InvokeAsync<bool?>("popOut", _root, title);
+        if (open == true)
+        {
+            _appliedTitle = title;
+            await SetPoppedOutAsync(true);
+            return true;
+        }
+
+        if (open == false)
+        {
+            await InvokeAsync(() => _disposed ? Task.CompletedTask : PopOutBlocked.InvokeAsync());
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Closes the pop-out window opened by <see cref="PopOutAsync"/> and raises <see cref="PopOutChanged"/> with false.
+    /// Does nothing when no window is open, nor once the tile is disposed (the window closed with it).
+    /// </summary>
+    /// <returns>A task that completes when the window is closed.</returns>
+    public async Task ClosePopOutAsync()
+    {
+        if (_disposed || !_poppedOut)
+        {
+            return;
+        }
+
+        var module = await ModuleAsync();
+        if (module is null)
+        {
+            return;
+        }
+
+        await module.InvokeVoidAsync("closePopOut", _root);
+        await SetPoppedOutAsync(false);
     }
 
     /// <summary>
@@ -390,6 +508,33 @@ public partial class OmniMediaTile
         _fullscreen = fullscreen;
         StateHasChanged();
     });
+
+    // The pop-out state the script reports when the user closed the window.
+    internal Task HandlePopOutChangedAsync(bool open) => SetPoppedOutAsync(open);
+
+    private Task SetPoppedOutAsync(bool open) => InvokeAsync(() =>
+    {
+        if (_disposed || open == _poppedOut)
+        {
+            return Task.CompletedTask;
+        }
+
+        _poppedOut = open;
+        StateHasChanged();
+        return PopOutChanged.InvokeAsync(open);
+    });
+
+    private async Task TogglePopOutAsync()
+    {
+        if (_poppedOut)
+        {
+            await ClosePopOutAsync();
+        }
+        else
+        {
+            await PopOutAsync();
+        }
+    }
 
     // The first letter of each of the first two words, upper case; empty without a word. A letter is a whole text
     // element, so an accent or an emoji is never cut in two.

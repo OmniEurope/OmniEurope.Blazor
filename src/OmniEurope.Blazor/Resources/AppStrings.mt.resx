@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Kamera mixgħula</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Skrin sħiħ</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Oħroġ mill-iskrin sħiħ</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Iftaħ f'tieqa ġdida</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Agħlaq it-tieqa</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Disinn fuq il-vidjo</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Azzjonijiet tal-vidjo</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Mappa</value></data>

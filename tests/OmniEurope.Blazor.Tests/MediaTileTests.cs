@@ -327,6 +327,211 @@ public sealed class MediaTileTests : OmniBunitContext
         Assert.Equal("Plein écran", tile.Find("button.omni-media-tile__fullscreen").GetAttribute("aria-label"));
     }
 
+    // ----- Pop-out window ----------------------------------------------------------------------------
+
+    private IRenderedComponent<OmniMediaTile> RenderPopOutTile(List<bool>? changes = null, Action? blocked = null, string? name = "Ada Lovelace")
+        => RenderTile(parameters => parameters
+            .Add(t => t.Stream, new FakeStream())
+            .Add(t => t.Name, name)
+            .Add(t => t.ShowPopOut, true)
+            .Add(t => t.PopOutChanged, open => changes?.Add(open))
+            .Add(t => t.PopOutBlocked, () => blocked?.Invoke()));
+
+    [Fact]
+    public void PopOutButton_IsHiddenByDefault()
+    {
+        Assert.False(new OmniMediaTile().ShowPopOut);
+        Assert.Empty(RenderTile(parameters => parameters.Add(t => t.Stream, new FakeStream())).FindAll(".omni-media-tile__popout"));
+    }
+
+    [Fact]
+    public void ShowPopOut_ShowsANamedGhostButton_BeforeTheFullscreenButton()
+    {
+        var tile = RenderPopOutTile();
+
+        var children = tile.Find(".omni-media-tile__actions").Children;
+        Assert.Contains("omni-media-tile__popout", children[0].ClassName, StringComparison.Ordinal);
+        Assert.Contains("omni-media-tile__fullscreen", children[1].ClassName, StringComparison.Ordinal);
+        var button = tile.Find("button.omni-media-tile__popout");
+        Assert.Equal("Ouvrir dans une nouvelle fenêtre", button.GetAttribute("aria-label"));
+        Assert.Equal("Ouvrir dans une nouvelle fenêtre", button.GetAttribute("title"));
+        Assert.False(button.HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public void ShowPopOutAlone_KeepsTheActionBar_WithoutFullscreenNorHostActions()
+    {
+        var tile = RenderTile(parameters => parameters.Add(t => t.ShowPopOut, true).Add(t => t.ShowFullscreen, false));
+
+        Assert.Single(tile.FindAll(".omni-media-tile__actions"));
+        Assert.Single(tile.FindAll("button.omni-media-tile__popout"));
+        Assert.Empty(tile.FindAll(".omni-media-tile__fullscreen"));
+    }
+
+    [Fact]
+    public void WithoutAStream_ThePopOutButtonIsDisabled()
+        => Assert.True(RenderTile(parameters => parameters.Add(t => t.ShowPopOut, true)).Find("button.omni-media-tile__popout").HasAttribute("disabled"));
+
+    [Fact]
+    public async Task TheButton_OpensTheWindowWithTheName_ThenClosesIt_AndTheLabelAndStateFollow()
+    {
+        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
+        var changes = new List<bool>();
+        var tile = RenderPopOutTile(changes);
+
+        await tile.Find("button.omni-media-tile__popout").ClickAsync(new());
+
+        Assert.Equal("Ada Lovelace", Assert.Single(_module.Invocations["popOut"]).Arguments[1]);
+        Assert.True(tile.Instance.PoppedOut);
+        Assert.Equal("Fermer la fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
+
+        await tile.Find("button.omni-media-tile__popout").ClickAsync(new());
+
+        Assert.Single(_module.Invocations["closePopOut"]);
+        Assert.False(tile.Instance.PoppedOut);
+        Assert.Equal("Ouvrir dans une nouvelle fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
+        Assert.Equal([true, false], changes);
+    }
+
+    [Fact]
+    public async Task PopOutAsync_ReturnsTrue_AndOpeningAgainRaisesNothingMore()
+    {
+        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
+        var changes = new List<bool>();
+        var tile = RenderPopOutTile(changes);
+
+        Assert.True(await tile.InvokeAsync(() => tile.Instance.PopOutAsync()));
+        Assert.True(await tile.InvokeAsync(() => tile.Instance.PopOutAsync()));
+
+        Assert.Equal(2, _module.Invocations["popOut"].Count);
+        Assert.Equal([true], changes);
+    }
+
+    [Fact]
+    public async Task WithoutAName_TheWindowIsTitledWithTheAccessibleNameOfTheTile()
+    {
+        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
+        var tile = RenderPopOutTile(name: "  ");
+
+        await tile.InvokeAsync(() => tile.Instance.PopOutAsync());
+
+        Assert.Equal("Vidéo", Assert.Single(_module.Invocations["popOut"]).Arguments[1]);
+    }
+
+    [Fact]
+    public async Task ABlockedWindow_RaisesPopOutBlocked_FromTheButtonAndFromPopOutAsync_AndNothingChanges()
+    {
+        _module.Setup<bool?>("popOut", _ => true).SetResult(false);
+        var changes = new List<bool>();
+        var blocked = 0;
+        var tile = RenderPopOutTile(changes, () => blocked++);
+
+        await tile.Find("button.omni-media-tile__popout").ClickAsync(new());
+        Assert.False(await tile.InvokeAsync(() => tile.Instance.PopOutAsync()));
+
+        Assert.Equal(2, blocked);
+        Assert.Empty(changes);
+        Assert.False(tile.Instance.PoppedOut);
+        Assert.Equal("Ouvrir dans une nouvelle fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public async Task ATileWhoseScriptHasNoStreamYet_ReturnsFalse_WithoutCallingItBlocked()
+    {
+        _module.Setup<bool?>("popOut", _ => true).SetResult(null);
+        var blocked = 0;
+        var tile = RenderPopOutTile(blocked: () => blocked++);
+
+        Assert.False(await tile.InvokeAsync(() => tile.Instance.PopOutAsync()));
+        Assert.Equal(0, blocked);
+    }
+
+    [Fact]
+    public async Task PopOutAsync_WithoutAStream_Throws_AndNeverReachesTheScript()
+    {
+        var tile = RenderTile(parameters => parameters.Add(t => t.ShowPopOut, true));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => tile.Instance.PopOutAsync());
+        Assert.Empty(_module.Invocations["popOut"]);
+    }
+
+    [Fact]
+    public async Task AfterDispose_PopOutThrowsObjectDisposed_AndCloseDoesNothing()
+    {
+        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
+        var changes = new List<bool>();
+        var tile = RenderPopOutTile(changes);
+        await tile.InvokeAsync(() => tile.Instance.PopOutAsync());
+
+        await tile.Instance.DisposeAsync();
+
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => tile.Instance.PopOutAsync());
+        await tile.Instance.ClosePopOutAsync();
+        Assert.False(tile.Instance.PoppedOut);
+        Assert.Empty(_module.Invocations["closePopOut"]);
+        Assert.Single(_module.Invocations["detach"]);
+        Assert.Equal([true], changes);
+    }
+
+    [Fact]
+    public async Task ClosePopOutAsync_WithoutAWindow_DoesNothing()
+    {
+        var changes = new List<bool>();
+        var tile = RenderPopOutTile(changes);
+
+        await tile.InvokeAsync(() => tile.Instance.ClosePopOutAsync());
+
+        Assert.Empty(_module.Invocations["closePopOut"]);
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public async Task AStreamBecomingNull_ClosesTheWindow_AndRaisesFalse()
+    {
+        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
+        var changes = new List<bool>();
+        var tile = RenderPopOutTile(changes);
+        await tile.InvokeAsync(() => tile.Instance.PopOutAsync());
+
+        tile.Render(parameters => parameters.Add(t => t.Stream, null));
+
+        Assert.Null(_module.Invocations["setStream"][^1].Arguments[1]);
+        Assert.False(tile.Instance.PoppedOut);
+        Assert.Equal([true, false], changes);
+        Assert.Equal("Ouvrir dans une nouvelle fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public async Task TheUserClosingTheWindow_ToldByTheScript_RaisesFalse()
+    {
+        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
+        var changes = new List<bool>();
+        var tile = RenderPopOutTile(changes);
+        await tile.InvokeAsync(() => tile.Instance.PopOutAsync());
+
+        await tile.InvokeAsync(() => tile.Instance.HandlePopOutChangedAsync(false));
+        await tile.InvokeAsync(() => tile.Instance.HandlePopOutChangedAsync(false));
+
+        Assert.False(tile.Instance.PoppedOut);
+        Assert.Equal([true, false], changes);
+        Assert.Equal("Ouvrir dans une nouvelle fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public async Task ANewName_RetitlesTheOpenWindow_Once()
+    {
+        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
+        var tile = RenderPopOutTile();
+        tile.Render(parameters => parameters.Add(t => t.Name, "Grace"));
+        Assert.Empty(_module.Invocations["retitlePopOut"]);
+        await tile.InvokeAsync(() => tile.Instance.PopOutAsync());
+
+        tile.Render(parameters => parameters.Add(t => t.Name, "Ada"));
+        tile.Render(parameters => parameters.Add(t => t.Name, "Ada").Add(t => t.Muted, false));
+
+        Assert.Equal("Ada", Assert.Single(_module.Invocations["retitlePopOut"]).Arguments[1]);
+    }
+
     // ----- Script calls ------------------------------------------------------------------------------
 
     [Fact]

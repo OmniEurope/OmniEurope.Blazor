@@ -25,6 +25,13 @@
                 </ChildContent>
             </OmniSettingsTile>
 
+            <OmniSettingsTile Title="@Text["MediaTilePopOut"]" Description="@Text["MediaTilePopOutDescription"]">
+                <Icon><OmniIcon Name="OmniIconName.OpenExternal" /></Icon>
+                <ChildContent>
+                    <OmniSwitch @bind-Value="ShowPopOut" aria-label="@Text["MediaTilePopOut"]" />
+                </ChildContent>
+            </OmniSettingsTile>
+
             <OmniSettingsTile Title="@Text["MediaTileFullscreen"]" Description="@Text["MediaTileFullscreenDescription"]">
                 <Icon><OmniIcon Name="OmniIconName.FrameCorners" /></Icon>
                 <ChildContent>
@@ -100,6 +107,7 @@
                 <MediaTileExample HasStream="HasStream"
                                   Fit="@(CoverChosen ? OmniMediaFit.Cover : OmniMediaFit.Contain)"
                                   Muted="Muted"
+                                  ShowPopOut="ShowPopOut"
                                   ShowFullscreen="ShowFullscreen"
                                   MicrophoneMuted="MicrophoneMuted"
                                   ScreenSharing="ScreenSharing"
