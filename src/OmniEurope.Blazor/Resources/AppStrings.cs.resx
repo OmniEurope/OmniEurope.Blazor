@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Kamera je zapnutá</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Celá obrazovka</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Ukončit celou obrazovku</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Otevřít v novém okně</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Zavřít okno</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Kresba na videu</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Akce videa</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Mapa</value></data>

@@ -14,6 +14,8 @@ public partial class MediaTilePage
 
     private bool Muted { get; set; } = true;
 
+    private bool ShowPopOut { get; set; } = true;
+
     private bool ShowFullscreen { get; set; } = true;
 
     private bool MicrophoneMuted { get; set; }

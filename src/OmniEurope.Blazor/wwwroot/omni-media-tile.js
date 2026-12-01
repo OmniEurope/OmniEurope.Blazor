@@ -13,9 +13,9 @@
 // Full screen is the tile root's, so the overlay and the chips go with the video; the state is told to .NET
 // (OnFullscreenChanged) on every change, whoever caused it (the button, Escape, the browser). Export draws the current
 // video frame at its native resolution, capped at 8192 on the longest side, then the strokes with the renderer the
-// drawing pad uses (shared/ink-render.js).
+// drawing pad uses (shared/ink-render.js). The pop-out window (popOut, below) shows the same stream in a window of its own.
 import { unpack, paint, THEME_COLOR } from './shared/ink-render.js';
-import { circuitDown } from './shared/notify.js';
+import { notify } from './shared/notify.js';
 
 const MAX_SIDE = 8192;
 // A stroke in the theme colour is black in an export: there is no theme in an image.
@@ -74,19 +74,9 @@ function layout(tile) {
     });
 }
 
+// Tells .NET through the shared notify: no call while the connection is lost, a refusal reported, never thrown.
 function tell(tile, method, ...values) {
-    // No call while Blazor Server shows its connection as lost: it could not arrive, and Blazor would report
-    // its failed send as an uncaught rejection, out of reach of the catch below.
-    if (circuitDown()) {
-        return;
-    }
-
-    try {
-        const pending = tile.dotnet.invokeMethodAsync(method, ...values);
-        pending?.catch?.(() => { });
-    } catch {
-        // The component is gone; there is nobody left to tell.
-    }
+    notify(tile.dotnet, method, ...values);
 }
 
 // Playing may be refused (a sound that was not asked for by a gesture): the next press or key retries, once.
@@ -95,12 +85,16 @@ function play(tile) {
     const attempt = tile.video.play();
     attempt?.catch?.(error => {
         if (error?.name !== 'NotAllowedError') {
+            // Aborted by a newer source (AbortError) or a stream without playable track: nothing to retry.
+            console.debug('[OmniEurope] the tile video did not start playing:', error);
             return;
         }
 
         const retry = () => {
             tile.release?.();
-            tile.video.play()?.catch?.(() => { });
+            tile.video.play()?.catch?.(retryError => {
+                console.debug('[OmniEurope] the tile video still did not start playing after a press or a key:', retryError);
+            });
         };
         document.addEventListener('pointerdown', retry);
         document.addEventListener('keydown', retry);
@@ -119,7 +113,7 @@ export function attach(root, dotnet) {
         return;
     }
 
-    const tile = { root, video, dotnet, fullscreen: false, release: null };
+    const tile = { root, video, dotnet, fullscreen: false, release: null, popup: null, popOutName: null, title: '' };
     const relayout = () => layout(tile);
     const onFullscreen = () => {
         const now = document.fullscreenElement === root;
@@ -153,6 +147,7 @@ export function detach(root) {
         return;
     }
 
+    shutPopOut(tile, false);
     tile.stop();
     tile.video.srcObject = null;
     tiles.delete(root);
@@ -168,6 +163,12 @@ export function setStream(root, stream) {
     tile.video.srcObject = stream ?? null;
     if (stream) {
         play(tile);
+        if (tile.popup) {
+            tile.popup.video.srcObject = stream;
+        }
+    } else {
+        // Nothing left to show: the window closes; .NET closes its state itself, as it gave the null stream.
+        shutPopOut(tile, false);
     }
 
     layout(tile);
@@ -231,4 +232,164 @@ export async function exportPng(root, colors, widths, points) {
     }
 
     return new Uint8Array(await blob.arrayBuffer());
+}
+
+// ----- Pop-out window ------------------------------------------------------------------------------------------------
+//
+// The tile can show its stream in a window of its own (a second screen) while the page stays open. The window is a
+// blank popup of the same origin, built here by DOM calls (no markup, no inline script, styles through the CSSOM): one
+// <video> whose srcObject is the very MediaStream of the tile, no clone and no new connection, always muted (the sound
+// stays with the tile: two players of one stream would echo). It closes with the stream (null), the tile (detach), the
+// page (pagehide) or .NET (closePopOut); a window the user closes is told to .NET (OnPopOutChanged false), seen by its
+// pagehide and, should that never come, by a check of `closed` every second.
+
+const POPOUT_WIDTH = 960;
+const POPOUT_SCREEN_SHARE = 0.9;
+const POPOUT_CHECK_MS = 1000;
+let popOutSequence = 0;
+
+/**
+ * The inner size of the pop-out window for a video of videoWidth x videoHeight (16:9 when its size is not known yet):
+ * POPOUT_WIDTH wide, at most nine tenths of the screen on each side, with the ratio of the video.
+ */
+export function popOutSize(videoWidth, videoHeight, screenWidth, screenHeight) {
+    const ratio = videoWidth > 0 && videoHeight > 0 ? videoWidth / videoHeight : 16 / 9;
+    let width = screenWidth > 0 ? Math.min(POPOUT_WIDTH, screenWidth * POPOUT_SCREEN_SHARE) : POPOUT_WIDTH;
+    let height = width / ratio;
+    const highest = screenHeight > 0 ? screenHeight * POPOUT_SCREEN_SHARE : Number.POSITIVE_INFINITY;
+    if (height > highest) {
+        height = highest;
+        width = height * ratio;
+    }
+
+    return { width: Math.max(1, Math.round(width)), height: Math.max(1, Math.round(height)) };
+}
+
+function copyAttribute(name, from, to) {
+    const value = from?.getAttribute?.(name);
+    if (value) {
+        to.setAttribute(name, value);
+    } else {
+        to.removeAttribute(name);
+    }
+}
+
+// Closes the window of the tile, if any: listeners removed, the video lets go of the stream (its tracks keep running,
+// they are the application's), the window closed. `toldToDotNet` tells .NET, for a close it did not ask for.
+function shutPopOut(tile, toldToDotNet) {
+    const popup = tile.popup;
+    if (!popup) {
+        return;
+    }
+
+    tile.popup = null;
+    popup.stop();
+    popup.video.srcObject = null;
+    if (!popup.window.closed) {
+        popup.window.close();
+    }
+
+    if (toldToDotNet) {
+        tell(tile, 'OnPopOutChanged', false);
+    }
+}
+
+function setPopOutTitle(tile) {
+    const popup = tile.popup;
+    if (popup) {
+        popup.window.document.title = tile.title;
+        popup.video.setAttribute('aria-label', tile.title);
+    }
+}
+
+function fillPopOut(tile, win) {
+    const page = win.document;
+    copyAttribute('lang', document.documentElement, page.documentElement);
+    copyAttribute('dir', document.documentElement, page.documentElement);
+    const body = page.body ?? page.documentElement.appendChild(page.createElement('body'));
+    body.style.setProperty('margin', '0');
+    body.style.setProperty('background', '#000');
+    body.style.setProperty('overflow', 'hidden');
+    const video = page.createElement('video');
+    video.autoplay = true;
+    video.playsInline = true;
+    video.muted = true;
+    video.setAttribute('muted', '');
+    for (const [name, value] of [['width', '100vw'], ['height', '100vh'], ['object-fit', 'contain'], ['display', 'block']]) {
+        video.style.setProperty(name, value);
+    }
+
+    video.srcObject = tile.video.srcObject;
+    body.replaceChildren(video);
+    return video;
+}
+
+/**
+ * Opens the pop-out window of the tile, or brings the open one to the front, titled `title`. True when a window is open
+ * afterwards, false when the browser refused to open one (a popup blocker), null when the tile shows no stream (not
+ * attached, or the stream not given yet): there is nothing to show.
+ */
+export function popOut(root, title) {
+    const tile = root ? tiles.get(root) : undefined;
+    if (!tile || !tile.video.srcObject) {
+        return null;
+    }
+
+    tile.title = title;
+    if (tile.popup && !tile.popup.window.closed) {
+        setPopOutTitle(tile);
+        tile.popup.window.focus();
+        return true;
+    }
+
+    shutPopOut(tile, false);
+    tile.popOutName ??= `omni-media-tile-${++popOutSequence}-${Math.random().toString(36).slice(2, 10)}`;
+    const { width, height } = popOutSize(tile.video.videoWidth, tile.video.videoHeight, window.screen?.availWidth, window.screen?.availHeight);
+    const win = window.open('', tile.popOutName, `popup,width=${width},height=${height}`);
+    if (!win) {
+        return false;
+    }
+
+    const video = fillPopOut(tile, win);
+    const onClosed = () => shutPopOut(tile, true);
+    const onPageHide = () => shutPopOut(tile, false);
+    const check = setInterval(() => {
+        if (win.closed) {
+            onClosed();
+        }
+    }, POPOUT_CHECK_MS);
+    win.addEventListener('pagehide', onClosed);
+    window.addEventListener('pagehide', onPageHide);
+    tile.popup = {
+        window: win,
+        video,
+        stop: () => {
+            clearInterval(check);
+            win.removeEventListener('pagehide', onClosed);
+            window.removeEventListener('pagehide', onPageHide);
+        }
+    };
+    setPopOutTitle(tile);
+    video.play()?.catch?.(error => {
+        console.debug('[OmniEurope] the pop-out video did not start playing, the window shows it once the browser allows:', error);
+    });
+    win.focus();
+    return true;
+}
+
+/** Closes the pop-out window of the tile, if one is open; .NET asked for it, so nothing is told back. */
+export function closePopOut(root) {
+    const tile = root ? tiles.get(root) : undefined;
+    if (tile) {
+        shutPopOut(tile, false);
+    }
+}
+
+/** The title of the pop-out window (the tile's name), kept for the next window when none is open. */
+export function retitlePopOut(root, title) {
+    const tile = root ? tiles.get(root) : undefined;
+    if (tile) {
+        tile.title = title;
+        setPopOutTitle(tile);
+    }
 }

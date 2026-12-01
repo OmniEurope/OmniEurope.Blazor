@@ -12,7 +12,8 @@
 //   appears on the first; the page is the transport, as the component transports nothing;
 // - the PNG export has the native size of the video, contains video pixels and stroke pixels at the right place;
 // - full screen (the tile follows the browser: button label, overlay replaced on the new box) when the browser grants it;
-// - the no-stream state (initials on a disc, no overlay size) and its return.
+// - the no-stream state (initials on a disc, no overlay size) and its return;
+// - at 1440 px, the pop-out window: the same MediaStream object, muted, titled, playing; closed with the stream and by the button.
 
 export async function mediaTileSteps(session, results) {
   const { evaluate, waitFor, check, clickOn, pause, mouse, send } = session;
@@ -258,5 +259,58 @@ export async function mediaTileSteps(session, results) {
     await waitFor('la vidéo revenue', "(() => { const video = document.querySelector('#media-tile-a video'); return video.srcObject !== null && video.videoWidth === 640 && video.currentTime > 0; })()");
     await checkOverlay('media-tile-a', 'contain');
     step(`${at} : sans flux, les initiales AL et GH sur un disque, incrustation sans taille, export refusé, puis le flux revient et l'incrustation avec`);
+
+    // 10. The pop-out window (once, at the desktop width): the button of the first tile opens a window of its own showing
+    // the same MediaStream object, muted, titled with the name; the stream turned off closes it, and the button reopens and
+    // closes it. The handle the module receives from window.open is kept by a wrapper the probe puts around window.open
+    // (it only records the returned window), so the window is read from the page, same origin.
+    if (width === 1440) {
+      const popOut = '#media-tile-a .omni-media-tile__popout';
+      const state = () => evaluate("document.getElementById('media-tile-popout-state').textContent.trim()");
+      await evaluate(`(() => {
+        if (!window.__probeOpen) {
+          window.__probeOpen = window.open;
+          window.open = (...values) => { const opened = window.__probeOpen.call(window, ...values); window.__probePopup = opened; return opened; };
+        }
+        window.__probePopup = null;
+      })()`);
+      const popupRead = () => evaluate(`(() => {
+        const popup = window.__probePopup;
+        if (!popup || popup.closed) return JSON.stringify({ open: false });
+        const video = popup.document.querySelector('video');
+        const tileVideo = document.querySelector('#media-tile-a video');
+        return JSON.stringify({ open: true, title: popup.document.title, lang: popup.document.documentElement.lang, same: video !== null && video.srcObject !== null && video.srcObject === tileVideo.srcObject, muted: video?.muted, width: video?.videoWidth, time: video?.currentTime, label: video?.getAttribute('aria-label'), fit: video?.style.getPropertyValue('object-fit'), size: [popup.innerWidth, popup.innerHeight] });
+      })()`).then(JSON.parse);
+
+      check(await evaluate(`document.querySelector('${popOut}').getAttribute('aria-label') === 'Open in a new window'`), 'Le bouton de fenêtre séparée n\'a pas le libellé « Open in a new window ».');
+      await clickOn(popOut);
+      await waitFor('la fenêtre séparée ouverte', "window.__probePopup !== null && window.__probePopup.closed === false && document.getElementById('media-tile-popout-state').textContent.includes('open')");
+      await waitFor('la vidéo de la fenêtre séparée', "(() => { const video = window.__probePopup.document.querySelector('video'); return video !== null && video.videoWidth === 640 && video.currentTime > 0; })()");
+      const first = await popupRead();
+      await pause(700);
+      const second = await popupRead();
+      check(first.open && first.same, `La fenêtre séparée ne montre pas le même MediaStream que la tuile : ${JSON.stringify(first)}.`);
+      check(first.title === 'Ada Lovelace' && first.label === 'Ada Lovelace', `Titre de la fenêtre séparée inattendu : ${JSON.stringify(first)}.`);
+      check(first.muted === true && first.width === 640 && first.fit === 'contain', `La vidéo de la fenêtre séparée n'est pas muette, à 640 px de large et en contain : ${JSON.stringify(first)}.`);
+      check(second.time > first.time + 0.3, `La vidéo de la fenêtre séparée n'avance pas : ${first.time} puis ${second.time}.`);
+      check(await evaluate(`document.querySelector('${popOut}').getAttribute('aria-label') === 'Close the window'`), 'Le bouton ne propose pas « Close the window » quand la fenêtre est ouverte.');
+      step(`${at} : fenêtre séparée ouverte par le bouton (titre « ${first.title} », même MediaStream que la tuile, muette, ${first.width} px, currentTime ${first.time.toFixed(2)} puis ${second.time.toFixed(2)}, intérieur ${first.size.join(' par ')}), état « ${await state()} »`);
+
+      await toggle('Stream');
+      await waitFor('la fenêtre fermée avec le flux', "window.__probePopup.closed === true && document.getElementById('media-tile-popout-state').textContent.includes('closed')");
+      check(await evaluate(`document.querySelector('${popOut}').disabled === true`), 'Sans flux, le bouton de fenêtre séparée reste actif.');
+      await toggle('Stream');
+      await waitFor('la vidéo revenue après la fenêtre', "(() => { const video = document.querySelector('#media-tile-a video'); return video.srcObject !== null && video.videoWidth === 640 && video.currentTime > 0; })()");
+      step(`${at} : le flux coupé ferme la fenêtre séparée (état « ${await state()} »), le bouton est désactivé sans flux`);
+
+      await evaluate('window.__probePopup = null');
+      await clickOn(popOut);
+      await waitFor('la fenêtre séparée rouverte', "window.__probePopup !== null && window.__probePopup.closed === false && document.getElementById('media-tile-popout-state').textContent.includes('open')");
+      check((await popupRead()).same, 'La fenêtre rouverte ne montre pas le même MediaStream.');
+      await clickOn(popOut);
+      await waitFor('la fenêtre fermée par le bouton', "window.__probePopup.closed === true && document.getElementById('media-tile-popout-state').textContent.includes('closed')");
+      await evaluate('window.open = window.__probeOpen; delete window.__probeOpen; delete window.__probePopup');
+      step(`${at} : la fenêtre séparée rouverte puis fermée par le bouton (état « ${await state()} »)`);
+    }
   }
 }

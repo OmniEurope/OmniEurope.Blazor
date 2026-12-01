@@ -29,6 +29,8 @@
   <data name="MediaTileCoverDescription" xml:space="preserve"><value>Fit: Cover fills the whole tile and cuts the picture off, Contain (the default) shows all of it with bands. The drawing layer follows the picture either way.</value></data>
   <data name="MediaTileMuted" xml:space="preserve"><value>Muted</value></data>
   <data name="MediaTileMutedDescription" xml:space="preserve"><value>The video plays without sound (the default, so it starts alone and one’s own stream does not echo). A remote peer’s stream is set to false.</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Pop-out button</value></data>
+  <data name="MediaTilePopOutDescription" xml:space="preserve"><value>The button of the first tile that opens its stream in a window of its own, muted, for a second screen (ShowPopOut); PopOutAsync does the same from code, PopOutChanged and PopOutBlocked report the state below the tiles.</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Full-screen button</value></data>
   <data name="MediaTileFullscreenDescription" xml:space="preserve"><value>The button in the action bar that makes the tile full screen (ShowFullscreen); ToggleFullscreenAsync does the same from code.</value></data>
   <data name="MediaTileMicrophoneMuted" xml:space="preserve"><value>Microphone muted</value></data>

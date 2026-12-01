@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Kamera päällä</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Koko näyttö</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Poistu koko näytön tilasta</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Avaa uudessa ikkunassa</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Sulje ikkuna</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Piirros videon päällä</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Videon toiminnot</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Kartta</value></data>

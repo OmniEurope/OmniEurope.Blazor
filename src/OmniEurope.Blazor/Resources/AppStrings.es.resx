@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Cámara activada</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Pantalla completa</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Salir de pantalla completa</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Abrir en una ventana nueva</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Cerrar la ventana</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Dibujo sobre el vídeo</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Acciones del vídeo</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Mapa</value></data>

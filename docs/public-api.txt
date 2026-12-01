@@ -1805,9 +1805,11 @@ method public OmniEurope.Blazor.Components.OmniMapMarker.<Clone>$() : OmniEurope
 method public OmniEurope.Blazor.Components.OmniMapMarker.Equals(OmniEurope.Blazor.Components.OmniMapMarker? other) : System.Boolean
 method public OmniEurope.Blazor.Components.OmniMarkdownExportButton<TItem>.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public OmniEurope.Blazor.Components.OmniMarkers.Dispose() : System.Void
+method public OmniEurope.Blazor.Components.OmniMediaTile.ClosePopOutAsync() : System.Threading.Tasks.Task
 method public OmniEurope.Blazor.Components.OmniMediaTile.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public OmniEurope.Blazor.Components.OmniMediaTile.ExportDataUrlAsync(System.Threading.CancellationToken cancellationToken = null) : System.Threading.Tasks.Task<System.String>
 method public OmniEurope.Blazor.Components.OmniMediaTile.ExportPngAsync(System.Threading.CancellationToken cancellationToken = null) : System.Threading.Tasks.Task<System.Byte[]>
+method public OmniEurope.Blazor.Components.OmniMediaTile.PopOutAsync() : System.Threading.Tasks.Task<System.Boolean>
 method public OmniEurope.Blazor.Components.OmniMediaTile.ToggleFullscreenAsync() : System.Threading.Tasks.Task
 method public OmniEurope.Blazor.Components.OmniMindMap.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public OmniEurope.Blazor.Components.OmniMindMapDocument.<Clone>$() : OmniEurope.Blazor.Components.OmniMindMapDocument
@@ -3809,9 +3811,13 @@ property public OmniEurope.Blazor.Components.OmniMediaTile.Label : System.String
 property public OmniEurope.Blazor.Components.OmniMediaTile.MicrophoneMuted : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.Muted : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.Name : System.String? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMediaTile.PopOutBlocked : Microsoft.AspNetCore.Components.EventCallback {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMediaTile.PopOutChanged : Microsoft.AspNetCore.Components.EventCallback<System.Boolean> {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMediaTile.PoppedOut : System.Boolean {get(public)}
 property public OmniEurope.Blazor.Components.OmniMediaTile.ScreenSharing : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.ShowDrawingToolbar : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.ShowFullscreen : System.Boolean {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMediaTile.ShowPopOut : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.Status : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.StatusTone : OmniEurope.Blazor.Components.OmniTone {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMediaTile.Stream : Microsoft.JSInterop.IJSObjectReference? {get(public);set(public)} [Parameter]

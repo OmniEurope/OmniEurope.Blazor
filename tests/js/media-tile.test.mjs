@@ -357,3 +357,205 @@ test('the export draws the frame at its native size, then the strokes with the s
     assert.deepEqual(calls.find(call => call[0] === 'stroke'), ['stroke', '#000000', 6 * (640 / 600)]);
     assert.deepEqual([...png], [137, 80, 78, 71]);
 });
+
+// ----- Pop-out window ----------------------------------------------------------------------------------------------
+
+test('the pop-out size has the ratio of the video, 960 wide, 16:9 without a size, and fits the screen', () => {
+    assert.deepEqual(mediaTile.popOutSize(640, 480, 1920, 1080), { width: 960, height: 720 });
+    assert.deepEqual(mediaTile.popOutSize(0, 0, 1920, 1080), { width: 960, height: 540 });
+    assert.deepEqual(mediaTile.popOutSize(1280, 720, 800, 600), { width: 720, height: 405 });
+    assert.deepEqual(mediaTile.popOutSize(720, 1280, 1920, 1080), { width: 547, height: 972 });
+    assert.deepEqual(mediaTile.popOutSize(640, 480, undefined, undefined), { width: 960, height: 720 });
+});
+
+class FakeElement {
+    attributes = new Map();
+    properties = new Map();
+    children = [];
+    style = { setProperty: (name, value) => this.properties.set(name, value) };
+    constructor(tag) { this.tag = tag; }
+    setAttribute(name, value) { this.attributes.set(name, String(value)); }
+    getAttribute(name) { return this.attributes.get(name) ?? null; }
+    removeAttribute(name) { this.attributes.delete(name); }
+    appendChild(child) { this.children.push(child); return child; }
+    replaceChildren(...children) { this.children = children; }
+}
+
+const makePopup = () => {
+    const listeners = {};
+    const video = Object.assign(new FakeElement('video'), { played: 0, play() { this.played++; return Promise.resolve(); } });
+    const page = { title: '', documentElement: new FakeElement('html'), body: new FakeElement('body'), createElement: tag => (tag === 'video' ? video : new FakeElement(tag)) };
+    return {
+        video,
+        listeners,
+        window: {
+            document: page,
+            closed: false,
+            focused: 0,
+            focus() { this.focused++; },
+            close() { this.closed = true; },
+            addEventListener: (type, listener) => { listeners[type] = listener; },
+            removeEventListener: type => { delete listeners[type]; }
+        }
+    };
+};
+
+// The opening page: window.open hands out the next popup (none left = blocked), its root element has a lang and a dir.
+const installOpener = popups => {
+    const state = installPage();
+    const html = new FakeElement('html');
+    html.setAttribute('lang', 'fr');
+    html.setAttribute('dir', 'ltr');
+    globalThis.document.documentElement = html;
+    state.opened = [];
+    state.windowListeners = {};
+    globalThis.window = {
+        screen: { availWidth: 1920, availHeight: 1080 },
+        open: (...values) => { state.opened.push(values); return popups.shift()?.window ?? null; },
+        addEventListener: (type, listener) => { state.windowListeners[type] = listener; },
+        removeEventListener: type => { delete state.windowListeners[type]; }
+    };
+    return state;
+};
+
+const openedTile = popups => {
+    const page = installOpener(popups);
+    const tile = makeTile();
+    const told = [];
+    mediaTile.attach(tile.root, dotnetOf(told));
+    const stream = { id: 'stream' };
+    mediaTile.setStream(tile.root, stream);
+    return { page, tile, told, stream };
+};
+
+test('popOut opens a sized popup showing the same stream, muted, titled, in the language of the page', () => {
+    const popup = makePopup();
+    const { page, tile, told, stream } = openedTile([popup]);
+
+    assert.equal(mediaTile.popOut(tile.root, 'Ada Lovelace'), true);
+
+    const [[url, name, features]] = page.opened;
+    assert.equal(url, '');
+    assert.match(name, /^omni-media-tile-\d+-/);
+    assert.equal(features, 'popup,width=960,height=720');
+    assert.equal(popup.video.srcObject, stream);
+    assert.equal(popup.video.muted, true);
+    assert.equal(popup.video.autoplay, true);
+    assert.equal(popup.video.playsInline, true);
+    assert.equal(popup.video.played, 1);
+    assert.equal(popup.video.getAttribute('aria-label'), 'Ada Lovelace');
+    assert.equal(popup.video.properties.get('object-fit'), 'contain');
+    assert.equal(popup.video.properties.get('width'), '100vw');
+    assert.equal(popup.window.document.title, 'Ada Lovelace');
+    assert.equal(popup.window.document.documentElement.getAttribute('lang'), 'fr');
+    assert.equal(popup.window.document.documentElement.getAttribute('dir'), 'ltr');
+    assert.equal(popup.window.document.body.properties.get('background'), '#000');
+    assert.deepEqual(popup.window.document.body.children, [popup.video]);
+    assert.equal(tile.video.muted, true);
+    assert.deepEqual(told, []);
+    mediaTile.detach(tile.root);
+});
+
+test('popOut again brings the open window to the front, without a second window', () => {
+    const popup = makePopup();
+    const { page, tile } = openedTile([popup, makePopup()]);
+    mediaTile.popOut(tile.root, 'Ada');
+
+    assert.equal(mediaTile.popOut(tile.root, 'Ada'), true);
+
+    assert.equal(page.opened.length, 1);
+    assert.equal(popup.window.focused, 2);
+    mediaTile.detach(tile.root);
+});
+
+test('a blocked popup is reported by false, and a tile without a stream has nothing to show (null)', () => {
+    const { tile } = openedTile([]);
+    assert.equal(mediaTile.popOut(tile.root, 'Ada'), false);
+
+    mediaTile.setStream(tile.root, null);
+    assert.equal(mediaTile.popOut(tile.root, 'Ada'), null);
+    assert.equal(mediaTile.popOut({}, 'Ada'), null);
+    mediaTile.detach(tile.root);
+});
+
+test('a replaced stream goes to the window too, and a null stream closes it without telling .NET', () => {
+    const popup = makePopup();
+    const { page, tile, told } = openedTile([popup]);
+    mediaTile.popOut(tile.root, 'Ada');
+    const next = { id: 'next' };
+
+    mediaTile.setStream(tile.root, next);
+    assert.equal(popup.video.srcObject, next);
+
+    mediaTile.setStream(tile.root, null);
+    assert.equal(popup.window.closed, true);
+    assert.equal(popup.video.srcObject, null);
+    assert.deepEqual(popup.listeners, {});
+    assert.deepEqual(page.windowListeners, {});
+    assert.deepEqual(told, []);
+    mediaTile.detach(tile.root);
+});
+
+test('the user closing the window is told to .NET once, and the listeners are gone', () => {
+    const popup = makePopup();
+    const { page, tile, told } = openedTile([popup]);
+    mediaTile.popOut(tile.root, 'Ada');
+    assert.ok(popup.listeners.pagehide && page.windowListeners.pagehide);
+
+    popup.window.closed = true;
+    popup.listeners.pagehide();
+
+    assert.deepEqual(told, [['OnPopOutChanged', false]]);
+    assert.deepEqual(popup.listeners, {});
+    assert.deepEqual(page.windowListeners, {});
+    mediaTile.detach(tile.root);
+    assert.deepEqual(told, [['OnPopOutChanged', false]]);
+});
+
+test('a closed window is also seen by the periodic check, when its pagehide never came', t => {
+    t.mock.timers.enable({ apis: ['setInterval'] });
+    const popup = makePopup();
+    const { tile, told } = openedTile([popup]);
+    mediaTile.popOut(tile.root, 'Ada');
+
+    t.mock.timers.tick(1000);
+    assert.deepEqual(told, []);
+    popup.window.closed = true;
+    t.mock.timers.tick(1000);
+
+    assert.deepEqual(told, [['OnPopOutChanged', false]]);
+    mediaTile.detach(tile.root);
+});
+
+test('leaving the page, closePopOut and detach close the window without telling .NET', () => {
+    const closings = [
+        ({ page }) => page.windowListeners.pagehide(),
+        ({ tile }) => mediaTile.closePopOut(tile.root),
+        ({ tile }) => mediaTile.detach(tile.root)
+    ];
+    for (const close of closings) {
+        const popup = makePopup();
+        const opened = openedTile([popup]);
+        mediaTile.popOut(opened.tile.root, 'Ada');
+
+        close(opened);
+
+        assert.equal(popup.window.closed, true);
+        assert.deepEqual(popup.listeners, {});
+        assert.deepEqual(opened.page.windowListeners, {});
+        assert.deepEqual(opened.told, []);
+        mediaTile.detach(opened.tile.root);
+    }
+});
+
+test('retitlePopOut renames the open window and its video', () => {
+    const popup = makePopup();
+    const { tile } = openedTile([popup]);
+    mediaTile.popOut(tile.root, 'Ada');
+
+    mediaTile.retitlePopOut(tile.root, 'Grace');
+
+    assert.equal(popup.window.document.title, 'Grace');
+    assert.equal(popup.video.getAttribute('aria-label'), 'Grace');
+    mediaTile.detach(tile.root);
+});

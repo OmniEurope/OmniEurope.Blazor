@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Kamera bekapcsolva</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Teljes képernyő</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Kilépés a teljes képernyőből</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Megnyitás új ablakban</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Ablak bezárása</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Rajz a videón</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Videóműveletek</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Térkép</value></data>

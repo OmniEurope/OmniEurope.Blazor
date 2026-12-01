@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Kamera aktivt</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Fuld skærm</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Afslut fuld skærm</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Åbn i et nyt vindue</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Luk vinduet</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Tegning på videoen</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Handlinger for videoen</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Kort</value></data>

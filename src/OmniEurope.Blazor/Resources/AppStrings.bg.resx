@@ -863,6 +863,8 @@
   <data name="MediaTileCameraActive" xml:space="preserve"><value>Камерата е включена</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Цял екран</value></data>
   <data name="MediaTileExitFullscreen" xml:space="preserve"><value>Изход от цял екран</value></data>
+  <data name="MediaTilePopOut" xml:space="preserve"><value>Отваряне в нов прозорец</value></data>
+  <data name="MediaTileClosePopOut" xml:space="preserve"><value>Затваряне на прозореца</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Рисунка върху видеото</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Действия за видеото</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Карта</value></data>
