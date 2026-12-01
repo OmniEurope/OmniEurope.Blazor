@@ -16,13 +16,11 @@ internal static class OmniBackNavigation
             return;
         }
 
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await using var module = await OmniScriptModule.ImportAsync(javaScript, InteropModulePath);
             await module.InvokeVoidAsync("historyBack");
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 }

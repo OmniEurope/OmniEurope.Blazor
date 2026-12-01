@@ -171,7 +171,8 @@ public partial class OmniKanban<TItem>
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the board with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (firstRender)
             {
@@ -193,11 +194,7 @@ public partial class OmniKanban<TItem>
                 _focusCard = null;
                 await _module.InvokeVoidAsync("focusCard", _root, card);
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the board with it.
-        }
+        });
     }
 
     /// <summary>Detaches and releases the board script and its .NET reference.</summary>
@@ -207,14 +204,12 @@ public partial class OmniKanban<TItem>
         _disposed = true;
         if (_module is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _module.InvokeVoidAsync("detach", _root);
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         _bridge?.Dispose();

@@ -349,7 +349,8 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
     {
         if (_module is not null)
         {
-            try
+            // A lost circuit ends the call here: the circuit is already gone, and the listeners with it.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 if (Mounted)
                 {
@@ -357,11 +358,7 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
                 }
 
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-                // The circuit is already gone, and the listeners with it.
-            }
+            });
         }
 
         _bridge?.Dispose();

@@ -120,7 +120,8 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the circuit is already gone, and the editor with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (Mounted)
             {
@@ -128,10 +129,6 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
             }
 
             await Module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is already gone, and the editor with it.
-        }
+        });
     }
 }

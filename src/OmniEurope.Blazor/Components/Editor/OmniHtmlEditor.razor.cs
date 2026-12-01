@@ -360,14 +360,11 @@ public partial class OmniHtmlEditor : IHtmlEditorHost
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the surface with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await SyncScriptsAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the surface with it.
-        }
+        });
     }
 
     private async Task SyncScriptsAsync()
@@ -884,14 +881,11 @@ public partial class OmniHtmlEditor : IHtmlEditorHost
 
         if (_downloadModule is not null)
         {
-            try
+            // A lost circuit ends the call here: the circuit is already gone, and the module with it.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _downloadModule.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-                // The circuit is already gone, and the module with it.
-            }
+            });
         }
 
         GC.SuppressFinalize(this);

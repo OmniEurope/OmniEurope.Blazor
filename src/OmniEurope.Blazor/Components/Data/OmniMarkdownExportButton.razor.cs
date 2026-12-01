@@ -115,14 +115,11 @@ public partial class OmniMarkdownExportButton<TItem>
         _disposed = true;
         if (_module is not null)
         {
-            try
+            // A lost circuit ends the call here: the circuit is already gone, and the module with it.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-                // The circuit is already gone, and the module with it.
-            }
+            });
         }
 
         GC.SuppressFinalize(this);

@@ -615,19 +615,18 @@ public partial class OmniThemeScope
 
         if (_canvasModule is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _canvasModule.InvokeVoidAsync("stop", _canvas);
                 await _canvasModule.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         if (_themeModule is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _themeModule.InvokeVoidAsync("clear", _element);
                 if (_followingSystem)
@@ -636,10 +635,7 @@ public partial class OmniThemeScope
                 }
 
                 await _themeModule.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         GC.SuppressFinalize(this);

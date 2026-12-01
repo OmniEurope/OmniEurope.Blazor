@@ -119,11 +119,8 @@ public sealed class OmniAppearanceState : IDisposable
     {
         try
         {
-            await _preferences.AttachBootCopyAsync(PreferenceKey, bootCopy);
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone, and nobody will boot it again from this circuit.
+            // A lost circuit means the page is gone, and nobody will boot it again from this circuit.
+            _ = await ScriptCall.RunAsync(() => _preferences.AttachBootCopyAsync(PreferenceKey, bootCopy));
         }
         catch (Exception exception) when (exception is JSException or ObjectDisposedException or InvalidOperationException)
         {
@@ -250,11 +247,13 @@ public sealed class OmniAppearanceState : IDisposable
         AppearancePreference? stored;
         try
         {
-            stored = await _preferences.GetAsync<AppearancePreference>(PreferenceKey);
-        }
-        catch (JSDisconnectedException)
-        {
-            return;
+            ScriptCallOutcome outcome;
+            (outcome, stored) = await ScriptCall.RunAsync(() => _preferences.GetAsync<AppearancePreference>(PreferenceKey), null);
+            if (outcome == ScriptCallOutcome.PageGone)
+            {
+                // A lost circuit leaves no page to paint.
+                return;
+            }
         }
         catch (Exception exception) when (exception is JSException or ObjectDisposedException or InvalidOperationException)
         {
@@ -336,11 +335,8 @@ public sealed class OmniAppearanceState : IDisposable
     {
         try
         {
-            await _preferences.SetAsync(PreferenceKey, look.ToPreference());
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone: nobody is left to see the look, and the store was not reached.
+            // A lost circuit leaves nobody to see the look, and the store was not reached.
+            _ = await ScriptCall.RunAsync(() => _preferences.SetAsync(PreferenceKey, look.ToPreference()));
         }
         catch (Exception exception) when (exception is JSException or ObjectDisposedException or InvalidOperationException)
         {

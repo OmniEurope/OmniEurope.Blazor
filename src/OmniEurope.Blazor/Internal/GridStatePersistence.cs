@@ -119,12 +119,20 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
         try
         {
             // A derived key never had an entry of the former browser store.
-            state = await grid.Preferences.GetAsync<PersistedState>(PreferenceKey(key))
-                ?? (key == _derivedKey ? null : await ImportLegacyAsync(key));
+            ScriptCallOutcome outcome;
+            (outcome, state) = await ScriptCall.RunAsync<PersistedState?>(
+                async () => await grid.Preferences.GetAsync<PersistedState>(PreferenceKey(key))
+                    ?? (key == _derivedKey ? null : await ImportLegacyAsync(key)),
+                null);
+            if (outcome == ScriptCallOutcome.PageGone)
+            {
+                // The circuit ended during the read: nobody is left to see the grid.
+                return;
+            }
         }
-        catch (Exception exception) when (exception is JSDisconnectedException or ObjectDisposedException)
+        catch (ObjectDisposedException exception)
         {
-            // The circuit ended during the read: nobody is left to see the grid.
+            _logger.LogDebug(exception, "The grid state {Key} was not read: the grid went away during the read.", key);
             return;
         }
         catch (JSException exception)
@@ -162,11 +170,13 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
             grid.Arrangement.Frozen.Count > 0 ? new Dictionary<string, bool>(grid.Arrangement.Frozen, StringComparer.Ordinal) : null);
         try
         {
-            await grid.Preferences.SetAsync(PreferenceKey(key), state);
+            // Best-effort: a lost circuit (a navigation racing the save) must not surface as an error.
+            _ = await ScriptCall.RunAsync(() => grid.Preferences.SetAsync(PreferenceKey(key), state));
         }
-        catch (Exception exception) when (exception is JSDisconnectedException or ObjectDisposedException)
+        catch (ObjectDisposedException exception)
         {
             // Best-effort: a navigation racing the save must not surface as an error.
+            _logger.LogDebug(exception, "The grid state {Key} was not saved: the grid went away during the save.", key);
         }
         catch (JSException exception)
         {
@@ -276,11 +286,12 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
         await previous;
         try
         {
-            await grid.DispatchAsync(() => ApplyAsync(() => ReplaceAsync(state)));
+            // A lost circuit while the state was applied leaves nobody to see the grid.
+            _ = await ScriptCall.RunAsync(() => grid.DispatchAsync(() => ApplyAsync(() => ReplaceAsync(state))));
         }
-        catch (Exception exception) when (exception is JSDisconnectedException or ObjectDisposedException)
+        catch (ObjectDisposedException exception)
         {
-            // The circuit ended, or the grid went away, while the state was applied.
+            _logger.LogDebug(exception, "The grid state {Key} changed elsewhere was not applied: the grid went away.", _subscribedKey);
         }
         catch (Exception exception)
         {

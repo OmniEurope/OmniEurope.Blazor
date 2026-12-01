@@ -312,19 +312,14 @@ public partial class OmniDataList<TItem>
 
     private async Task DetachAsync()
     {
-        if (!_attached || _module is null)
+        if (!_attached || _module is not { } module)
         {
             return;
         }
 
         _attached = false;
-        try
-        {
-            await _module.InvokeVoidAsync("detachList", _root);
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        // A lost circuit takes the list with it: there is nothing left to detach.
+        _ = await ScriptCall.RunAsync(() => module.InvokeVoidAsync("detachList", _root).AsTask());
     }
 
     /// <summary>Cancels a load still running and releases the list script.</summary>
@@ -334,16 +329,11 @@ public partial class OmniDataList<TItem>
         _loadCancellation?.Cancel();
         _loadGeneration++;
         _loadCancellation?.Dispose();
-        try
+        await DetachAsync();
+        if (_module is { } module)
         {
-            await DetachAsync();
-            if (_module is not null)
-            {
-                await _module.DisposeAsync();
-            }
-        }
-        catch (JSDisconnectedException)
-        {
+            // A lost circuit already took the module with it: nothing is left to release.
+            _ = await ScriptCall.RunAsync(() => module.DisposeAsync().AsTask());
         }
 
         _selfReference?.Dispose();

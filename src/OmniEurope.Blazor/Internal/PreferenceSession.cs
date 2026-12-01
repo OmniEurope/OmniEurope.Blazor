@@ -144,7 +144,8 @@ internal sealed class PreferenceSession(IJSObjectReference module, string scope,
         _timer = null;
         var watcher = _watcher;
         _watcher = 0;
-        try
+        // A lost circuit ends the call here: the circuit is already gone, and the listeners with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (watcher != 0)
             {
@@ -152,11 +153,7 @@ internal sealed class PreferenceSession(IJSObjectReference module, string scope,
             }
 
             await module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is already gone, and the listeners with it.
-        }
+        });
 
         _bridge?.Dispose();
         _bridge = null;

@@ -123,7 +123,8 @@ public partial class OmniStatTile
     /// <returns>A task that completes once the script follows the element drawn.</returns>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the tile with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (firstRender)
             {
@@ -151,11 +152,7 @@ public partial class OmniStatTile
 
             await _module.InvokeVoidAsync("attach", _tile);
             _attached = _tile;
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the tile with it.
-        }
+        });
     }
 
     /// <summary>Detaches the script: its observers are released.</summary>
@@ -166,7 +163,8 @@ public partial class OmniStatTile
         OmniTileGridScope.Track(ref _countedIn, null, false);
         if (_module is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 if (_attached is { } attached)
                 {
@@ -174,10 +172,7 @@ public partial class OmniStatTile
                 }
 
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         GC.SuppressFinalize(this);

@@ -140,9 +140,11 @@ public sealed class ThemeScopeFollowStateTests : OmniBunitContext
         var logged = Assert.Single(entries);
         Assert.Equal((LogLevel.Error, failure), logged);
 
+        // A component disposed meanwhile is no failure: it is only traced, at the debug level.
         failure = new ObjectDisposedException("scope");
         await follower.RefreshAsync();
-        Assert.Single(entries);
+        Assert.Equal(2, entries.Count);
+        Assert.Equal((LogLevel.Debug, failure), entries[1]);
     }
 
     [Fact]

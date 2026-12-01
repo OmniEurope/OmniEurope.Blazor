@@ -60,10 +60,12 @@ internal sealed class AppearanceFollower : IDisposable
     {
         try
         {
-            await _refresh();
+            // A page already gone has nothing left to refresh.
+            _ = await ScriptCall.RunAsync(_refresh);
         }
-        catch (Exception exception) when (exception is ObjectDisposedException or JSDisconnectedException)
+        catch (ObjectDisposedException exception)
         {
+            State.Logger.LogDebug(exception, "A component disposed meanwhile did not apply the appearance that changed.");
         }
         catch (Exception exception)
         {

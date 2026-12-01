@@ -75,7 +75,8 @@ public partial class OmniStack
             return;
         }
 
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_module is null)
             {
@@ -92,10 +93,7 @@ public partial class OmniStack
 
             await _module.InvokeVoidAsync(scrolling ? "configureScrollOverflow" : "disposeScrollOverflow", _strip);
             _scrollConfigured = scrolling;
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 
     /// <summary>Releases the scroll chevrons, if they were configured, and the interop module.</summary>
@@ -107,7 +105,8 @@ public partial class OmniStack
             return;
         }
 
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_scrollConfigured)
             {
@@ -115,9 +114,6 @@ public partial class OmniStack
             }
 
             await _module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 }

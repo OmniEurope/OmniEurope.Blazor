@@ -281,7 +281,8 @@ public partial class OmniDocumentViewer : IAsyncDisposable
     /// <returns>A task that completes once the script has what it needs.</returns>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the viewer with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (firstRender)
             {
@@ -290,11 +291,7 @@ public partial class OmniDocumentViewer : IAsyncDisposable
             }
 
             await SynchronizeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the viewer with it.
-        }
+        });
     }
 
     private async Task SynchronizeAsync()
@@ -328,7 +325,8 @@ public partial class OmniDocumentViewer : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the module with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_tooltips is not null)
             {
@@ -341,11 +339,7 @@ public partial class OmniDocumentViewer : IAsyncDisposable
                 await _module.InvokeVoidAsync("detach", _viewport);
                 await _module.DisposeAsync();
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the module with it.
-        }
+        });
 
         _reference?.Dispose();
         GC.SuppressFinalize(this);

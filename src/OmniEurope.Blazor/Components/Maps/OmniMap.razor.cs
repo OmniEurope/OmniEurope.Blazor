@@ -409,14 +409,11 @@ public partial class OmniMap
         ObjectDisposedException.ThrowIf(_disposed, this);
         var module = await ModuleAsync();
         ObjectDisposedException.ThrowIf(module is null, this);
-        try
+        // A lost circuit ends the call here: the circuit is gone: there is no view left to zoom.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await module!.InvokeVoidAsync("zoomBy", _root, delta);
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone: there is no view left to zoom.
-        }
+        });
     }
 
     private Task<IJSObjectReference?> ModuleAsync()

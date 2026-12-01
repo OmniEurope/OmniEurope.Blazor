@@ -98,7 +98,8 @@ public partial class OmniTabs
     /// <returns>A task that completes once the script calls are done.</returns>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (firstRender)
             {
@@ -127,10 +128,7 @@ public partial class OmniTabs
                 await _module.InvokeVoidAsync(scope is null ? "detachTabsWheelScope" : "attachTabsWheelScope", _container, scope);
                 _wheelScopeAttached = scope;
             }
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 
     /// <summary>
@@ -143,16 +141,14 @@ public partial class OmniTabs
         _disposed = true;
         if (_module is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _module.InvokeVoidAsync("detachTabsWheelScope", _container, null);
                 await _module.InvokeVoidAsync("disposeTabsOverflow", _strip);
                 await _module.InvokeVoidAsync("disposeTabs", _root);
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
         _selfReference?.Dispose();
     }

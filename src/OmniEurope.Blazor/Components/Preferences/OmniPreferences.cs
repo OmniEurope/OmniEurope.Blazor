@@ -723,15 +723,14 @@ public sealed class OmniPreferences : IAsyncDisposable, IPreferenceReadsHost
     {
         try
         {
-            return await OmniScriptModule.ImportAsync(_javaScript, OmniModules.Preferences, _stopping);
+            // A lost circuit gives no module: the fallback null.
+            var (_, module) = await ScriptCall.RunAsync<IJSObjectReference?>(
+                async () => await OmniScriptModule.ImportAsync(_javaScript, OmniModules.Preferences, _stopping), null);
+            return module;
         }
         catch (InvalidOperationException)
         {
             // Prerendering: JavaScript cannot be called yet.
-            return null;
-        }
-        catch (JSDisconnectedException)
-        {
             return null;
         }
     }

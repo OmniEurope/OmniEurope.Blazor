@@ -75,7 +75,8 @@ public partial class OmniSelectBar<TValue>
     {
         if (firstRender)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 // Removed while the script loaded: DisposeAsync had no module to release yet, so the loader
                 // released it on arrival, and no strip is configured once the bar has left the page.
@@ -87,10 +88,7 @@ public partial class OmniSelectBar<TValue>
 
                 _module = module;
                 await _module.InvokeVoidAsync("configureSelectBarOverflow", _strip);
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
     }
 
@@ -104,14 +102,12 @@ public partial class OmniSelectBar<TValue>
         _disposed = true;
         if (_module is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _module.InvokeVoidAsync("disposeTabsOverflow", _strip);
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         GC.SuppressFinalize(this);

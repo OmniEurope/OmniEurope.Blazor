@@ -67,14 +67,15 @@ internal sealed class AppearanceDocumentRoot(IJSRuntime javaScript, ILogger logg
         }
 
         _written = false;
+        var module = _module;
         try
         {
-            await _module.InvokeVoidAsync("clearTextSizeLevel");
-            await _module.InvokeVoidAsync("clearControlSizeLevel");
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone, and its root with it.
+            // A lost circuit means the page is gone, and its root with it.
+            _ = await ScriptCall.RunAsync(async () =>
+            {
+                await module.InvokeVoidAsync("clearTextSizeLevel");
+                await module.InvokeVoidAsync("clearControlSizeLevel");
+            });
         }
         catch (JSException exception)
         {

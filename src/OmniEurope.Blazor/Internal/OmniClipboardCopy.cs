@@ -118,12 +118,10 @@ internal sealed class OmniClipboardCopy(IJSRuntime javaScript, Func<Task> redraw
 
     private static async Task ReleaseAsync(IJSObjectReference module)
     {
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 }

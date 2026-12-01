@@ -451,11 +451,14 @@ public sealed class InteractionComponentTests : OmniBunitContext
         });
     }
 
-    [Fact]
-    public void TemplateForm_ContainsExpectedInteropFailuresDuringInvalidSubmission()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TemplateForm_ContainsExpectedInteropFailuresDuringInvalidSubmission(bool lostCircuit)
     {
         var module = SetupStrictInteractiveInterop();
-        module.SetupVoid("focusFirstInvalid", _ => true).SetException(new JSException("unavailable"));
+        module.SetupVoid("focusFirstInvalid", _ => true).SetException<Exception>(
+            lostCircuit ? new JSDisconnectedException("lost") : new JSException("unavailable"));
         var form = Render<TemplateFormTestHost>();
 
         form.Find("form").Submit();

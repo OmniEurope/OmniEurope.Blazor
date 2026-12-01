@@ -57,14 +57,8 @@ internal static class OmniScriptModule
             return module;
         }
 
-        try
-        {
-            await module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is already gone, and the module with it.
-        }
+        // A lost circuit already took the module with it: nothing is left to release.
+        _ = await ScriptCall.RunAsync(() => module.DisposeAsync().AsTask());
 
         return null;
     }
@@ -84,18 +78,15 @@ internal static class OmniScriptModule
             return;
         }
 
-        try
+        // A lost circuit takes the component with it: the step ends there.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             var module = await moduleAsync();
             if (module is not null)
             {
                 await stepAsync(module);
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the component with it.
-        }
+        });
     }
 
     /// <summary>
@@ -110,7 +101,8 @@ internal static class OmniScriptModule
             return;
         }
 
-        try
+        // A lost circuit leaves nothing to release in the page.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             var module = await moduleTask;
             if (module is not null)
@@ -118,10 +110,6 @@ internal static class OmniScriptModule
                 await module.InvokeVoidAsync("detach", element);
                 await module.DisposeAsync();
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone: nothing left to release in the page.
-        }
+        });
     }
 }

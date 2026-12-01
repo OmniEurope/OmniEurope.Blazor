@@ -44,7 +44,8 @@ public partial class OmniBootSplash
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the circuit is gone before the splash could be removed; so is the page.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             var module = await OmniScriptModule.ImportAsync(JavaScript, ModulePath);
 
@@ -58,11 +59,7 @@ public partial class OmniBootSplash
 
             _module = module;
             await OnHide.InvokeAsync(hidden);
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone before the splash could be removed; so is the page.
-        }
+        });
     }
 
     /// <summary>Releases the interop module; a splash removal already under way still completes.</summary>
@@ -71,13 +68,11 @@ public partial class OmniBootSplash
         _disposed = true;
         if (_module is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         GC.SuppressFinalize(this);
