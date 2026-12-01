@@ -394,6 +394,23 @@ public sealed class MediaTileTests : OmniBunitContext
     }
 
     [Fact]
+    public async Task TheUserClosingTheWindow_ReportedThroughTheBridge_ReachesTheTile()
+    {
+        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
+        var changes = new List<bool>();
+        var tile = RenderPopOutTile(changes);
+        var bridge = ((DotNetObjectReference<MediaTileInteropBridge>)Assert.Single(_module.Invocations["attach"]).Arguments[1]!).Value;
+        Assert.True(await tile.InvokeAsync(() => tile.Instance.PopOutAsync()));
+
+        await tile.InvokeAsync(() => bridge.OnPopOutChanged(false));
+
+        Assert.False(tile.Instance.PoppedOut);
+        Assert.Equal("Ouvrir dans une nouvelle fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
+        Assert.Equal([true, false], changes);
+        Assert.Empty(_module.Invocations["closePopOut"]);
+    }
+
+    [Fact]
     public async Task PopOutAsync_ReturnsTrue_AndOpeningAgainRaisesNothingMore()
     {
         _module.Setup<bool?>("popOut", _ => true).SetResult(true);

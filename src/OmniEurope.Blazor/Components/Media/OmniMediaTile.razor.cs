@@ -448,13 +448,9 @@ public partial class OmniMediaTile
             return;
         }
 
+        // The window is open, so the module that opened it is loaded and held: the tile is not disposed.
         var module = await ModuleAsync();
-        if (module is null)
-        {
-            return;
-        }
-
-        await module.InvokeVoidAsync("closePopOut", _root);
+        await module!.InvokeVoidAsync("closePopOut", _root);
         await SetPoppedOutAsync(false);
     }
 

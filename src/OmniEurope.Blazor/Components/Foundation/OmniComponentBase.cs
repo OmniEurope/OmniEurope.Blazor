@@ -43,7 +43,9 @@ public abstract class OmniComponentBase : ComponentBase, IOmniPresetTarget
     /// failure that belongs to a request already replaced): the host's logging under the component's type name, or nothing
     /// when the host registered no logging. Resolved on each read.
     /// </summary>
-    private protected ILogger Log => (PresetServices.GetService(typeof(ILoggerFactory)) as ILoggerFactory)?.CreateLogger(GetType()) ?? NullLogger.Instance;
+    private protected ILogger Log => PresetServices.GetService(typeof(ILoggerFactory)) is ILoggerFactory factory
+        ? factory.CreateLogger(GetType())
+        : NullLogger.Instance;
 
     /// <summary>
     /// The preset (named parameter set registered by the host) this component takes: its type's default
