@@ -4,6 +4,8 @@ Les changements notables de ce projet seront documentés ici selon le format Kee
 
 ## [Unreleased]
 
+## [1.15.4] - 2026-12-01
+
 ### Ajouté
 
 - `OmniMediaTile` ouvre son flux dans une fenêtre séparée, pour un second écran pendant que la page reste ouverte : `ShowPopOut` (`bool`, faux par défaut) ajoute le bouton « Ouvrir dans une nouvelle fenêtre » avant le plein écran, `PopOutAsync()` (`Task<bool>`, faux si le navigateur bloque la fenêtre) et `ClosePopOutAsync()` font de même depuis le code, `PoppedOut` donne l'état réel, `PopOutChanged` (`EventCallback<bool>`) chaque ouverture et fermeture (fermeture par l'utilisateur, le bouton, le code ou un `Stream` nul) et `PopOutBlocked` le refus du navigateur. La fenêtre montre le même `MediaStream` que la tuile (sans clone ni nouvelle connexion), toujours muette, titrée du nom de la tuile, construite sans balisage ni style en ligne (CSP stricte) ; elle se ferme avec la tuile et avec la page. Textes traduits dans les 24 langues.
