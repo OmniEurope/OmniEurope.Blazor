@@ -46,6 +46,9 @@ public partial class MainLayout : IAsyncDisposable
     [Inject]
     private IStringLocalizerFactory Localizers { get; set; } = default!;
 
+    [Inject]
+    private ILogger<MainLayout> Logger { get; set; } = default!;
+
     /// <summary>The runtime setting of the deployment moment, written by the front container.</summary>
     public const string DeployedAtKey = "DeployedAt";
 
@@ -197,6 +200,7 @@ public partial class MainLayout : IAsyncDisposable
             catch (Exception exception) when (exception is JSException or JSDisconnectedException)
             {
                 // The browser is gone: nothing is left to unsubscribe from.
+                Logger.LogDebug(exception, "The viewport watch of the showcase layout could not be removed: the page is gone.");
             }
 
             _viewportHandler.Dispose();

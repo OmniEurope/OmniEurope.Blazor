@@ -141,25 +141,17 @@ internal sealed class PickerPopup(IJSRuntime javaScript, Func<bool, Task> dismis
         {
             if (module is not null)
             {
-                if (attached)
+                // The circuit lost, the runtime disposed before the picker or the page unloading: nothing is left to release.
+                _ = await ScriptCall.ReleaseAsync(async () =>
                 {
-                    await module.InvokeVoidAsync("detachPicker", key, false);
-                }
+                    if (attached)
+                    {
+                        await module.InvokeVoidAsync("detachPicker", key, false);
+                    }
 
-                await module.DisposeAsync();
+                    await module.DisposeAsync();
+                });
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the document with it.
-        }
-        catch (ObjectDisposedException)
-        {
-            // The runtime was disposed before the picker.
-        }
-        catch (TaskCanceledException)
-        {
-            // The page unloaded during the call.
         }
         finally
         {

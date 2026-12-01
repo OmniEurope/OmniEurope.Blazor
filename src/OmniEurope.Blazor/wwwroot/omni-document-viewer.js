@@ -13,7 +13,7 @@
 // Page in view: the page that fills most of the viewport, reported on scroll (once per frame).
 //
 // .NET is told only when the zoom or the page differs from what it already knows.
-import { circuitDown } from './shared/notify.js';
+import { circuitDown, invokeDotNet } from './shared/notify.js';
 
 const PX_PER_PT = 96 / 72;
 const FALLBACK_WIDTH = 794;
@@ -68,8 +68,8 @@ function report(viewport, state, pages) {
     if (Math.abs(state.zoom - state.reportedZoom) > TOLERANCE || page !== state.reportedPage) {
         state.reportedZoom = state.zoom;
         state.reportedPage = page;
-        // A report still on its way when the viewer leaves the page finds its .NET object released: nobody is left to tell.
-        state.dotNet.invokeMethodAsync('OnViewChangedAsync', state.zoom, page)?.catch?.(() => { });
+        // A report still on its way when the viewer leaves the page finds its .NET object released: reported, never thrown.
+        invokeDotNet(state.dotNet, 'OnViewChangedAsync', state.zoom, page);
     }
 }
 

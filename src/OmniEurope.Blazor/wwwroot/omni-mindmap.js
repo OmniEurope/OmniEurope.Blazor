@@ -5,7 +5,7 @@
 // .NET renders, so the canvas runs under `style-src 'self'`.
 
 import { onPressOutside } from './shared/outside-press.js';
-import { circuitDown } from './shared/notify.js';
+import { circuitDown, invokeDotNet } from './shared/notify.js';
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 5;
@@ -66,14 +66,7 @@ const notify = (state, method, ...args) => {
         return;
     }
 
-    try {
-        const pending = state.bridge.invokeMethodAsync(method, ...args);
-        if (pending && typeof pending.catch === 'function') {
-            pending.catch(() => { });
-        }
-    } catch {
-        // The component is gone and its reference with it; there is nobody left to tell.
-    }
+    invokeDotNet(state.bridge, method, ...args);
 };
 
 const viewport = canvas => canvas.querySelector('.omni-mindmap__viewport');

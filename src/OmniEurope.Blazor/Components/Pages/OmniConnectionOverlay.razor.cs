@@ -159,16 +159,16 @@ public partial class OmniConnectionOverlay
     {
         try
         {
-            // Removed while the script loaded: the loader released it on arrival, nothing is activated.
-            _focusModule ??= await OmniScriptModule.ImportAsync(JavaScript, FocusModulePath, () => _disposed);
+            // Removed while the script loaded: the loader released it on arrival, nothing is activated. A lost circuit takes
+            // the overlay with it.
+            var (_, module) = await ScriptCall.RunAsync(() => OmniScriptModule.ImportAsync(JavaScript, FocusModulePath, () => _disposed), null);
+            _focusModule ??= module;
         }
-        catch (JSException)
+        catch (JSException exception)
         {
-            // Unreachable for now; the next render tries again.
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the overlay with it.
+            // The overlay shows when the server may be unreachable: the overlay works on without focus handling, and the
+            // next render tries again.
+            Log.LogDebug(exception, "The focus script of the connection overlay could not be loaded; the next render tries again.");
         }
     }
 
@@ -176,15 +176,12 @@ public partial class OmniConnectionOverlay
     {
         try
         {
-            await _focusModule!.InvokeVoidAsync(identifier, arguments);
-            return true;
+            return await ScriptCall.RunAsync(() => _focusModule!.InvokeVoidAsync(identifier, arguments).AsTask()) == ScriptCallOutcome.Completed;
         }
-        catch (JSException)
+        catch (JSException exception)
         {
-            return false;
-        }
-        catch (JSDisconnectedException)
-        {
+            // Focus handling is a comfort: the overlay still shows and still acts without it.
+            Log.LogDebug(exception, "The focus script of the connection overlay refused {Identifier}; the overlay works on without focus handling.", identifier);
             return false;
         }
     }
@@ -193,20 +190,18 @@ public partial class OmniConnectionOverlay
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
-        if (_focusModule is not null)
+        if (_focusModule is { } module)
         {
-            try
+            // A lost circuit leaves no focus to give back and no script to release.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 if (_focusActivated)
                 {
-                    await _focusModule.InvokeVoidAsync("restoreFocus", _focusKey);
+                    await module.InvokeVoidAsync("restoreFocus", _focusKey);
                 }
 
-                await _focusModule.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+                await module.DisposeAsync();
+            });
         }
 
         GC.SuppressFinalize(this);

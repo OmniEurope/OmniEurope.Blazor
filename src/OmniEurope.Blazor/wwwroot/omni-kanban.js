@@ -6,7 +6,7 @@
 // the scroll and the activation those keys would otherwise cause, forwards the card's own keys to .NET,
 // moves the focus between cards while none is carried, and gives each drag the data some browsers
 // require before they start one. It never writes a style.
-import { circuitDown } from './shared/notify.js';
+import { circuitDown, invokeDotNet } from './shared/notify.js';
 
 const boards = new WeakMap();
 
@@ -77,12 +77,7 @@ export function attach(root, dotnet) {
             return;
         }
 
-        try {
-            const pending = dotnet.invokeMethodAsync('OnCardKey', card.getAttribute('data-omni-kanban-card') ?? '', key);
-            pending?.catch?.(() => { });
-        } catch {
-            // The component is gone; there is nobody left to tell.
-        }
+        invokeDotNet(dotnet, 'OnCardKey', card.getAttribute('data-omni-kanban-card') ?? '', key);
     };
 
     const onDragStart = event => {

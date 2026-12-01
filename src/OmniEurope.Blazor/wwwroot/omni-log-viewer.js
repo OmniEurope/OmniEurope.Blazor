@@ -4,7 +4,7 @@
 // before .NET hears of it, so a pin already on its way cannot drag the reader back down. Scrolling
 // back to the very end follows again.
 import { sync, applyLayout, scrollToOffset } from './omni-grid.js';
-import { circuitDown } from './shared/notify.js';
+import { circuitDown, invokeDotNet } from './shared/notify.js';
 
 export { sync, applyLayout, scrollToOffset };
 
@@ -39,12 +39,8 @@ export function attach(viewport, reference, following) {
             return;
         }
 
-        // A report that lands after the viewer detached (its reference is gone) is dropped, not thrown.
-        try {
-            reference.invokeMethodAsync('OnViewportChangedAsync', viewport.scrollTop, viewport.clientHeight, atBottom(viewport), state.following).catch(() => { });
-        } catch {
-            // The reference itself is already disposed.
-        }
+        // A report that lands after the viewer detached (its reference is gone) is reported, not thrown.
+        invokeDotNet(reference, 'OnViewportChangedAsync', viewport.scrollTop, viewport.clientHeight, atBottom(viewport), state.following);
     };
     const schedule = () => {
         if (state.frame === 0) {

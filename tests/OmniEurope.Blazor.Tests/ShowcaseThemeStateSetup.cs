@@ -19,7 +19,7 @@ internal static class ShowcaseThemeStateSetup
             TimeProvider.System);
         var appearance = new OmniAppearanceState(preferences, js, NullLogger<OmniAppearanceState>.Instance);
         var http = new HttpClient(new StylesheetResponder(css)) { BaseAddress = new Uri("https://localhost/") };
-        return (new ThemeState(new ThemeTokenReader(http), js, appearance), appearance);
+        return (new ThemeState(new ThemeTokenReader(http), js, appearance, NullLogger<ThemeState>.Instance), appearance);
     }
 }
 

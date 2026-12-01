@@ -417,9 +417,11 @@ public partial class OmniScheduler
             _loading = false;
             await OnLoadError.InvokeAsync(exception);
         }
-        catch (Exception)
+        catch (Exception exception)
         {
-            // A load a newer one replaced failed: its error belongs to a range no longer shown.
+            // A load a newer one replaced failed: its error belongs to a range no longer shown, so it is neither shown nor
+            // raised through OnLoadError, only reported to the host's logging.
+            Log.LogInformation(exception, "A load of the scheduler replaced by a newer one failed ({Start} to {End}); the range is no longer shown.", range.Start, range.End);
         }
         finally
         {

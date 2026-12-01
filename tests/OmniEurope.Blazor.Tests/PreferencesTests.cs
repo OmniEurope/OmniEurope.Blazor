@@ -791,7 +791,7 @@ public sealed class PreferencesTests : OmniBunitContext
     }
 
     [Fact]
-    public async Task Dispose_CancelsTheSynchronizationInFlight_WithoutLogging()
+    public async Task Dispose_CancelsTheSynchronizationInFlight_ReportedAtDebugOnly()
     {
         var preferences = Create();
         await preferences.GetAsync<string>("theme", Token);
@@ -806,11 +806,12 @@ public sealed class PreferencesTests : OmniBunitContext
         await preferences.DisposeAsync();
         await idle.WaitAsync(TimeSpan.FromSeconds(5), Token);
 
-        Assert.Empty(_logger.Entries);
+        Assert.DoesNotContain(_logger.Entries, entry => entry.Level > Microsoft.Extensions.Logging.LogLevel.Debug);
+        Assert.Contains(_logger.Entries, entry => entry.Level == Microsoft.Extensions.Logging.LogLevel.Debug && entry.Message.Contains("stopped with the circuit", StringComparison.Ordinal));
     }
 
     [Fact]
-    public async Task AnotherTabNotification_OnALostCircuit_IsDropped()
+    public async Task AnotherTabNotification_OnALostCircuit_IsDropped_AndReportedAtDebugOnly()
     {
         var preferences = Create(withStore: false);
         await preferences.GetAsync<string>("theme", Token);
@@ -820,7 +821,8 @@ public sealed class PreferencesTests : OmniBunitContext
         await _browser.Bridge.OnStored("omni:pref:local:");
 
         Assert.Empty(_changes);
-        Assert.Empty(_logger.Entries);
+        Assert.DoesNotContain(_logger.Entries, entry => entry.Level > Microsoft.Extensions.Logging.LogLevel.Debug);
+        Assert.Contains(_logger.Entries, entry => entry.Level == Microsoft.Extensions.Logging.LogLevel.Debug && entry.Message.Contains("stopped with the circuit", StringComparison.Ordinal));
     }
 
     [Fact]

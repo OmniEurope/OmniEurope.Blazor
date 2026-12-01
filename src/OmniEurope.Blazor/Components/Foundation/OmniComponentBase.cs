@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
 using OmniEurope.Blazor.Localization;
 using OmniEurope.Blazor.Resources;
 
@@ -36,6 +37,13 @@ public abstract class OmniComponentBase : ComponentBase, IOmniPresetTarget
     /// null when the host registered none (it did not call <c>AddOmniEuropeBlazor</c>).
     /// </summary>
     private protected OmniAppearanceState? SharedAppearance => PresetServices.GetService(typeof(OmniAppearanceState)) as OmniAppearanceState;
+
+    /// <summary>
+    /// The logger a component reports an outcome to that it handles itself (a script that could not load and is retried, a
+    /// failure that belongs to a request already replaced): the host's logging under the component's type name, or nothing
+    /// when the host registered no logging. Resolved on each read.
+    /// </summary>
+    private protected ILogger Log => (PresetServices.GetService(typeof(ILoggerFactory)) as ILoggerFactory)?.CreateLogger(GetType()) ?? NullLogger.Instance;
 
     /// <summary>
     /// The preset (named parameter set registered by the host) this component takes: its type's default

@@ -203,18 +203,8 @@ public partial class OmniDataList<TItem>
             return;
         }
 
-        try
-        {
-            await SynchronizeViewportAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the list with it.
-        }
-        catch (ObjectDisposedException) when (_disposed)
-        {
-            // Disposed while a script call was in flight: the module was released under it.
-        }
+        // A lost circuit takes the list with it, and a disposal in flight released the module under the call: both end the step.
+        _ = await ScriptCall.RunAsync(SynchronizeViewportAsync, () => _disposed);
     }
 
     private async Task SynchronizeViewportAsync()

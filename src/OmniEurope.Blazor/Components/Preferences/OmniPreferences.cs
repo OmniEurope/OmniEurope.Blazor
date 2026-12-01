@@ -504,15 +504,13 @@ public sealed class OmniPreferences : IAsyncDisposable, IPreferenceReadsHost
     {
         try
         {
-            await work(_stopping);
-        }
-        catch (OperationCanceledException) when (_stopping.IsCancellationRequested)
-        {
-            // The circuit ended while the work ran.
-        }
-        catch (JSDisconnectedException)
-        {
-            // Same: the browser is gone.
+            // The circuit ending while the work ran (its token, or the browser gone under a script call) ends the work:
+            // there is no page left to synchronize.
+            var (ran, outcome) = await CancellableOperation.RunAsync(token => ScriptCall.RunAsync(() => work(token)), _stopping);
+            if (!ran || outcome == ScriptCallOutcome.PageGone)
+            {
+                _logger.LogDebug("A background synchronization of the preferences stopped with the circuit.");
+            }
         }
         catch (Exception exception)
         {

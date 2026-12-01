@@ -61,6 +61,7 @@ public sealed class ThemeState : IDisposable
     private readonly ThemeTokenReader _reader;
     private readonly IJSRuntime _js;
     private readonly OmniAppearanceState _appearance;
+    private readonly ILogger<ThemeState> _logger;
     private readonly Dictionary<string, string> _edits = new(StringComparer.Ordinal);
     private IReadOnlyList<ThemeToken> _tokens = [];
     private OmniThemePreset _painted = OmniThemePresets.All[0];
@@ -70,12 +71,13 @@ public sealed class ThemeState : IDisposable
     private Task? _loading;
 
     /// <summary>Creates the state over the package's appearance state, which holds every setting.</summary>
-    public ThemeState(ThemeTokenReader reader, IJSRuntime js, OmniAppearanceState appearance)
+    public ThemeState(ThemeTokenReader reader, IJSRuntime js, OmniAppearanceState appearance, ILogger<ThemeState> logger)
     {
         ArgumentNullException.ThrowIfNull(appearance);
         _reader = reader;
         _js = js;
         _appearance = appearance;
+        _logger = logger;
         Remember();
         Painted = _painted;
         _appearance.Changed += OnAppearanceChanged;
@@ -395,6 +397,7 @@ public sealed class ThemeState : IDisposable
         catch (Exception exception) when (exception is JSException or JSDisconnectedException or OperationCanceledException or ObjectDisposedException)
         {
             // The page is gone or its script refused: the next change pushes again.
+            _logger.LogDebug(exception, "The look could not be pushed to the page; the next change pushes it again.");
         }
     }
 

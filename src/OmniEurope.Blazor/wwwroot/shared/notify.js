@@ -53,20 +53,34 @@ export function whenCircuitBack(callback) {
     return () => observer.disconnect();
 }
 
+// The refusal of a call to .NET: almost always the circuit went away during the call, or the component
+// released its reference first, which leaves nobody to tell and is no error of the page. It is reported at
+// the debug level (hidden by default) with the method and the error, so any other cause stays visible to
+// whoever looks, and it is never thrown nor left unhandled.
+export function reportRefused(method, error) {
+    console.debug(`[OmniEurope] the call to .NET ${method} was refused (component released or circuit gone):`, error);
+}
+
 // Tells .NET about an event of the page. While the connection is lost the call is not made at all (it
-// could not arrive, and Blazor would report its failed send as uncaught); otherwise it is rejected when the
-// circuit is gone or the component already released, which leaves nobody to tell: nothing to report,
-// nothing unhandled. Returns true when the call was made.
+// could not arrive, and Blazor would report its failed send as uncaught); otherwise a refusal (the circuit
+// gone, or the component already released) is reported by reportRefused. Returns true when the call was
+// made. Every script of the package calls .NET through this function or invokeDotNet below.
 export function notify(dotnet, method, ...args) {
     if (circuitDown()) {
         return false;
     }
 
-    try {
-        dotnet.invokeMethodAsync(method, ...args).catch(() => { });
-    } catch {
-        // The reference itself is already disposed.
-    }
-
+    invokeDotNet(dotnet, method, ...args);
     return true;
+}
+
+// The call itself, for a caller that already checked circuitDown(): a reference already disposed throws
+// at once, a call refused later rejects; both are reported, neither escapes.
+export function invokeDotNet(dotnet, method, ...args) {
+    try {
+        const pending = dotnet.invokeMethodAsync(method, ...args);
+        pending?.catch?.(error => reportRefused(method, error));
+    } catch (error) {
+        reportRefused(method, error);
+    }
 }

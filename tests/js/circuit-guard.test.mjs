@@ -107,3 +107,68 @@ test('the log viewer reports no scroll while the connection is lost, and reports
     scrollTo(80);
     assert.deepEqual(dotnet.calls, [['OnViewportChangedAsync', 80, 100, false, false]]);
 });
+
+// A call to .NET the page cannot deliver any more (the reference already disposed, or the call refused
+// once the circuit or the component is gone) is reported at the debug level with its method and error,
+// never thrown and never left as an unhandled rejection.
+const debugged = async run => {
+    const original = console.debug;
+    const lines = [];
+    console.debug = (...values) => lines.push(values);
+    try {
+        await run();
+        // The rejection handlers run as microtasks: a few turns let every one of them settle (the page's timers are stubbed).
+        for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+    } finally {
+        console.debug = original;
+    }
+    return lines;
+};
+
+test('invokeDotNet reports a reference already disposed and a refused call, and lets a delivered call through', async () => {
+    const { invokeDotNet } = await load('shared/notify.js');
+    const disposed = new Error('no tracked object');
+    const refused = new Error('circuit gone');
+    const delivered = dotnetRecorder();
+
+    const lines = await debugged(() => {
+        invokeDotNet({ invokeMethodAsync: () => { throw disposed; } }, 'OnFirst', 1);
+        invokeDotNet({ invokeMethodAsync: () => Promise.reject(refused) }, 'OnSecond', 2);
+        invokeDotNet(delivered, 'OnThird', 3);
+    });
+
+    assert.deepEqual(lines.map(([text, error]) => [text.includes('OnFirst') || text.includes('OnSecond'), error]), [[true, disposed], [true, refused]]);
+    assert.deepEqual(delivered.calls, [['OnThird', 3]]);
+});
+
+test('notify makes no call during the cut and reports a refusal once the connection is back', async () => {
+    const { notify } = await load('shared/notify.js');
+    const { cut, back } = fixture();
+    const refused = new Error('component released');
+    let calls = 0;
+    const dotnet = { invokeMethodAsync: () => { calls++; return Promise.reject(refused); } };
+
+    cut();
+    assert.equal(notify(dotnet, 'OnChanged'), false);
+    assert.equal(calls, 0);
+
+    back();
+    let made;
+    const lines = await debugged(() => { made = notify(dotnet, 'OnChanged'); });
+    assert.equal(made, true);
+    assert.equal(calls, 1);
+    assert.equal(lines.length, 1);
+    assert.ok(lines[0][0].includes('OnChanged'));
+    assert.equal(lines[0][1], refused);
+});
+
+test('notifyDotNet of the grid reports the refusal of a call that lands after the detachment', async () => {
+    const { notifyDotNet } = await load('grid/notify.js');
+    fixture();
+    const refused = new Error('no tracked object');
+    const reference = { invokeMethodAsync: () => Promise.reject(refused) };
+
+    const lines = await debugged(() => notifyDotNet(() => false, reference, 'OnViewportChangedAsync', 0, 100));
+    assert.equal(lines.length, 1);
+    assert.ok(lines[0][0].includes('OnViewportChangedAsync'));
+});

@@ -14,7 +14,7 @@
 // CSS pixels wide (REFERENCE_WIDTH, OmniInkStroke.ReferenceWidth) and scales with the canvas width, so a drawing
 // keeps its look at any size.
 import { REFERENCE_WIDTH, THEME_COLOR, MIN_LINE, unpack, pressureFactor, drawStroke, paint } from './shared/ink-render.js';
-import { circuitDown } from './shared/notify.js';
+import { circuitDown, invokeDotNet } from './shared/notify.js';
 
 const EXPORT_THEME_COLOR = '#000000';
 const MIN_WIDTH = 0.25;
@@ -137,12 +137,7 @@ function tell(dotnet, method, ...values) {
         return;
     }
 
-    try {
-        const pending = dotnet.invokeMethodAsync(method, ...values);
-        pending?.catch?.(() => { });
-    } catch {
-        // The component is gone; there is nobody left to tell.
-    }
+    invokeDotNet(dotnet, method, ...values);
 }
 
 // The computed colour as #rrggbb, the alpha ignored: the colour field of the toolbar only takes a hex. Null when

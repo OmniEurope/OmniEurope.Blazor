@@ -90,20 +90,24 @@ internal sealed class PreferenceSession(IJSObjectReference module, string scope,
     /// <summary>Waits for an opening to end, however it ends; a caller's cancellation is the only exception raised.</summary>
     internal static async Task EndedAsync(Task<PreferenceSession?>? opening, CancellationToken cancellationToken)
     {
-        if (opening is null)
+        if (opening is null || opening.IsCompleted)
         {
             return;
         }
 
         // Only the end is awaited, not the outcome: a failed opening released what it had started, published nothing,
-        // and raised its failure to the calls that awaited it (OmniPreferences.OpenAsync).
-        Task ended = opening.WaitAsync(cancellationToken);
-        await ended.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
-        if (cancellationToken.IsCancellationRequested && !ended.IsCompletedSuccessfully)
+        // and raised its failure to the calls that awaited it (OmniPreferences.OpenAsync). Task.WhenAny never raises the
+        // outcome of the task it returns, so nothing is caught and nothing is suppressed here.
+        using var waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var cancelled = Task.Delay(Timeout.Infinite, waiting.Token);
+        if (await Task.WhenAny(opening, cancelled) == cancelled)
         {
-            // The caller cancelled: its cancellation, or what ended the wait meanwhile, is raised.
-            await ended;
+            // The caller cancelled before the opening ended: its cancellation is raised.
+            cancellationToken.ThrowIfCancellationRequested();
         }
+
+        // The opening ended first: the delay is released rather than left registered on the caller's token.
+        await waiting.CancelAsync();
     }
 
     /// <summary>Stops the synchronization of an opening and releases its script and its listeners.</summary>

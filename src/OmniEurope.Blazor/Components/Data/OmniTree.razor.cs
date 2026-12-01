@@ -122,22 +122,17 @@ public partial class OmniTree<TValue> : ITreeDragHost<TValue>
             return;
         }
 
-        try
+        // A lost circuit takes the script with it, and a disposal in flight released the module under the attachment: both end the step.
+        _ = await ScriptCall.RunAsync(AttachAsync, () => _disposed);
+    }
+
+    private async Task AttachAsync()
+    {
+        await (_attachment ??= AttachKeysAsync());
+        if (AllowDragDrop && !_dragAttached && !_disposed && _module is { } module)
         {
-            await (_attachment ??= AttachKeysAsync());
-            if (AllowDragDrop && !_dragAttached && !_disposed && _module is { } module)
-            {
-                _dragAttached = true;
-                await module.InvokeVoidAsync("attachTreeDrag", _root);
-            }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the script with it.
-        }
-        catch (ObjectDisposedException) when (_disposed)
-        {
-            // Disposed while the attachment was in flight.
+            _dragAttached = true;
+            await module.InvokeVoidAsync("attachTreeDrag", _root);
         }
     }
 
