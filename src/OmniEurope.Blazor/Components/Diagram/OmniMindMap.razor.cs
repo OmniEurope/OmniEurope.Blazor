@@ -308,7 +308,8 @@ public partial class OmniMindMap : IMindMapHost, IMindMapBridgeHost
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the circuit is gone; there is no canvas left to drive.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (firstRender)
             {
@@ -361,11 +362,7 @@ public partial class OmniMindMap : IMindMapHost, IMindMapBridgeHost
             {
                 StateHasChanged();
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone; there is no canvas left to drive.
-        }
+        });
     }
 
     /// <summary>Detaches the canvas script, releases its module and the script's reference to the component; a lost circuit is ignored.</summary>
@@ -375,15 +372,12 @@ public partial class OmniMindMap : IMindMapHost, IMindMapBridgeHost
         _disposed = true;
         if (_module is not null)
         {
-            try
+            // A lost circuit ends the call here: the circuit is already gone, and the listeners with it.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _module.InvokeVoidAsync("detach", _canvas);
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-                // The circuit is already gone, and the listeners with it.
-            }
+            });
         }
 
         _bridge?.Dispose();
@@ -410,14 +404,11 @@ public partial class OmniMindMap : IMindMapHost, IMindMapBridgeHost
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the circuit is gone; there is nothing left to focus.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await _module.InvokeVoidAsync("focusById", elementId);
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone; there is nothing left to focus.
-        }
+        });
     }
 
     // ----- Commands, shared by the keyboard, the context menu, the toolbar and the panel -----

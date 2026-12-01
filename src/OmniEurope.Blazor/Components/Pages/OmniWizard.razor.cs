@@ -168,14 +168,11 @@ public partial class OmniWizard
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the page is gone with the script.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await _module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone with the script.
-        }
+        });
     }
 
     // Hands a BodyHeight that changed to the interop script, loaded only once a length has to be
@@ -188,7 +185,8 @@ public partial class OmniWizard
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the page is gone; nothing left to size.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             _module ??= await OmniScriptModule.ImportAsync(JavaScript, OmniModules.Interop);
             if (!_disposed)
@@ -196,11 +194,7 @@ public partial class OmniWizard
                 await _module.InvokeVoidAsync("applyWizardBodyHeight", _body, height);
                 _appliedBodyHeight = height;
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone; nothing left to size.
-        }
+        });
     }
 
     private Task PreviousAsync() => _current > 0 ? MoveAsync(_current - 1, focus: true) : Task.CompletedTask;

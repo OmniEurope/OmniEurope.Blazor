@@ -434,13 +434,11 @@ internal sealed class GridScriptBridge<TItem>(IGridHost<TItem> grid) : IGridScri
         }
 
         _virtualAttached = false;
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await _gridModule.InvokeVoidAsync("detach", grid.Viewport);
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 
     /// <summary>Stops the wait for the images: disposal must not wait for it.</summary>
@@ -456,10 +454,8 @@ internal sealed class GridScriptBridge<TItem>(IGridHost<TItem> grid) : IGridScri
     {
         try
         {
-            await DetachAllAsync(_gridModule);
-        }
-        catch (JSDisconnectedException)
-        {
+            // A lost circuit takes the grid with it: there is nothing left to detach.
+            _ = await ScriptCall.RunAsync(() => DetachAllAsync(_gridModule));
         }
         finally
         {

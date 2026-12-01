@@ -146,7 +146,8 @@ public partial class OmniSidebar
             return;
         }
 
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await LoadFocusModuleAsync();
             if (_disposed || _focusModule is null)
@@ -178,10 +179,7 @@ public partial class OmniSidebar
             }
 
             await SyncEscapeAsync(_focusModule);
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 
     /// <summary>The focus script, loaded once; released on arrival when the sidebar went meanwhile or a render came first.</summary>
@@ -267,7 +265,8 @@ public partial class OmniSidebar
     {
         _disposed = true;
         Dispose();
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_focusModule is not null)
             {
@@ -288,10 +287,7 @@ public partial class OmniSidebar
 
                 await _focusModule.DisposeAsync();
             }
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
 
         _selfReference?.Dispose();
         GC.SuppressFinalize(this);

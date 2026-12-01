@@ -150,7 +150,8 @@ public partial class OmniDocumentEditor : IAsyncDisposable
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the editor with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             _moduleTask = OmniScriptModule.ImportAsync(JavaScript, ModulePath, () => _disposed);
             var module = await _moduleTask;
@@ -165,11 +166,7 @@ public partial class OmniDocumentEditor : IAsyncDisposable
             {
                 StateHasChanged();
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the editor with it.
-        }
+        });
     }
 
     /// <summary>Detaches and releases the editor script and its .NET reference.</summary>

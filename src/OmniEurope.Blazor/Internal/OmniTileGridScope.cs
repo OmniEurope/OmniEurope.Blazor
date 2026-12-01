@@ -68,7 +68,8 @@ internal sealed class OmniTileGridScope(IJSRuntime javaScript, Action refresh) :
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the page is gone; nothing left to size.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             // A grid disposed while the import was pending releases the module on arrival.
             _module ??= await OmniScriptModule.ImportAsync(javaScript, OmniModules.Interop, () => _disposed);
@@ -78,11 +79,7 @@ internal sealed class OmniTileGridScope(IJSRuntime javaScript, Action refresh) :
                 await _module.InvokeVoidAsync("applyTileGrid", grid, minWidth, watch);
                 _appliedKey = key;
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone; nothing left to size.
-        }
+        });
     }
 
     /// <summary>Stops the script watching the grid and releases the interop script, if it was loaded.</summary>
@@ -96,7 +93,8 @@ internal sealed class OmniTileGridScope(IJSRuntime javaScript, Action refresh) :
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the page is gone with the script.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_appliedKey is not null)
             {
@@ -104,11 +102,7 @@ internal sealed class OmniTileGridScope(IJSRuntime javaScript, Action refresh) :
             }
 
             await _module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone with the script.
-        }
+        });
     }
 
     /// <summary>

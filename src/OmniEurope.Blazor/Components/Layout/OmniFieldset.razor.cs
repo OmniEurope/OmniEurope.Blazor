@@ -86,7 +86,8 @@ public partial class OmniFieldset
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the page is gone, and its disclosure with it: nothing left to observe.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (wanted)
             {
@@ -115,11 +116,7 @@ public partial class OmniFieldset
                 await _module.InvokeVoidAsync("disposeFieldsetToggle", _details);
                 _observing = false;
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone, and its disclosure with it: nothing left to observe.
-        }
+        });
     }
 
     private async Task HandleToggledAsync(bool open)
@@ -139,7 +136,8 @@ public partial class OmniFieldset
         _disposed = true;
         if (_module is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 if (_observing)
                 {
@@ -147,10 +145,7 @@ public partial class OmniFieldset
                 }
 
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         _selfReference?.Dispose();

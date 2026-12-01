@@ -74,13 +74,10 @@ internal sealed class OmniTooltipInterop(IJSRuntime javaScript) : IAsyncDisposab
 
     private static async Task ReleaseAsync(IJSObjectReference module)
     {
-        try
+        // A lost circuit ends the call here: the circuit is already gone; there is no module left to release.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is already gone; there is no module left to release.
-        }
+        });
     }
 }

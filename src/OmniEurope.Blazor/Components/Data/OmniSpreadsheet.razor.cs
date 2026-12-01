@@ -190,13 +190,8 @@ public partial class OmniSpreadsheet
             return;
         }
 
-        try
-        {
-            await ApplyRenderRequestsAsync();
-        }
-        catch (Exception exception) when (exception is JSDisconnectedException || (_disposed && exception is ObjectDisposedException))
-        {
-        }
+        // A lost circuit takes the component with it, and a disposal in flight released the module under the call: both end the step.
+        _ = await ScriptCall.RunAsync(ApplyRenderRequestsAsync, () => _disposed);
     }
 
     private async Task ApplyRenderRequestsAsync()
@@ -495,7 +490,8 @@ public partial class OmniSpreadsheet
             return;
         }
 
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_attached)
             {
@@ -503,9 +499,6 @@ public partial class OmniSpreadsheet
             }
 
             await _module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 }

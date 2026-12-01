@@ -153,14 +153,11 @@ public partial class OmniCodeEditor
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the editor with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await SyncAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the editor with it.
-        }
+        });
     }
 
     private async Task SyncAsync()

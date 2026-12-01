@@ -205,7 +205,8 @@ public partial class OmniPageHeader
 
         _tooltips = new OmniPackageTooltips(JavaScript);
         await _tooltips.InstallAsync();
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the header with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             var module = await OmniScriptModule.ImportAsync(JavaScript, OmniModules.PageHeader);
             if (_disposed)
@@ -216,11 +217,7 @@ public partial class OmniPageHeader
 
             _module = module;
             await _module.InvokeVoidAsync("attach", _frame);
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the header with it.
-        }
+        });
     }
 
     private void OnBreadcrumbChanged() => _ = InvokeAsync(StateHasChanged);
@@ -250,14 +247,12 @@ public partial class OmniPageHeader
 
         if (_module is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _module.InvokeVoidAsync("detach", _frame);
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         GC.SuppressFinalize(this);

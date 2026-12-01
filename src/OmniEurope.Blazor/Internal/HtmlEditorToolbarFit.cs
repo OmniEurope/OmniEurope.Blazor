@@ -23,7 +23,8 @@ internal sealed class HtmlEditorToolbarFit(IHtmlEditorHost owner, IJSRuntime jav
     /// <summary>Turns the tooltips on once, then holds the toolbar to its rows, or lets it wrap freely again.</summary>
     internal async Task SyncAsync(ElementReference toolbar, int? rows)
     {
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             // The editor was removed while the script loaded: the loader released it on arrival, nothing is installed.
             _module ??= await OmniScriptModule.ImportAsync(javaScript, OmniModules.HtmlEditor, () => _disposed);
@@ -51,10 +52,7 @@ internal sealed class HtmlEditorToolbarFit(IHtmlEditorHost owner, IJSRuntime jav
                 await _module.InvokeVoidAsync("unfitToolbar", _toolbar);
                 Overflowed = new HashSet<string>(StringComparer.Ordinal);
             }
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 
     /// <summary>The script moved these buttons to the menu (in toolbar order), or brought them back.</summary>
@@ -68,7 +66,8 @@ internal sealed class HtmlEditorToolbarFit(IHtmlEditorHost owner, IJSRuntime jav
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_module is not null)
             {
@@ -84,10 +83,7 @@ internal sealed class HtmlEditorToolbarFit(IHtmlEditorHost owner, IJSRuntime jav
 
                 await _module.DisposeAsync();
             }
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
 
         _self?.Dispose();
     }

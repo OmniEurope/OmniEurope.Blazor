@@ -138,21 +138,28 @@ public partial class OmniTree<TValue> : ITreeDragHost<TValue>
 
     private async Task AttachKeysAsync()
     {
-        IJSObjectReference module;
+        ScriptCallOutcome outcome;
+        IJSObjectReference? imported;
         try
         {
-            module = await OmniScriptModule.ImportAsync(JavaScript, OmniModules.Tree);
-        }
-        catch (JSDisconnectedException)
-        {
-            throw;
+            (outcome, imported) = await ScriptCall.RunAsync<IJSObjectReference?>(
+                async () => await OmniScriptModule.ImportAsync(JavaScript, OmniModules.Tree), null);
         }
         catch
         {
+            // Any other failure lets a later render try the import again.
             _attachment = null;
             throw;
         }
 
+        if (outcome == ScriptCallOutcome.PageGone)
+        {
+            // A lost circuit takes the tree with it: the attachment stays done, no later render imports again.
+            return;
+        }
+
+        // Completed: the import always gives a module.
+        var module = imported!;
         if (_disposed)
         {
             await module.DisposeAsync();
@@ -173,16 +180,13 @@ public partial class OmniTree<TValue> : ITreeDragHost<TValue>
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the script with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await _module.InvokeVoidAsync("detachTreeKeys", _root);
             await _module.InvokeVoidAsync("detachTreeDrag", _root);
             await _module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the script with it.
-        }
+        });
     }
 
     /// <summary>Replaces the tree's selection with <see cref="Value"/> when the host passes another list instance.</summary>

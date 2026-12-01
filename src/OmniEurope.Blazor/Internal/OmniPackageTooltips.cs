@@ -21,7 +21,8 @@ internal sealed class OmniPackageTooltips(IJSRuntime javaScript) : IAsyncDisposa
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the component with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             var module = await OmniScriptModule.ImportAsync(javaScript, OmniModules.Tooltip);
             if (_disposed)
@@ -33,11 +34,7 @@ internal sealed class OmniPackageTooltips(IJSRuntime javaScript) : IAsyncDisposa
             _module = module;
             await module.InvokeVoidAsync("installPackageTooltips");
             _installed = true;
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the component with it.
-        }
+        });
     }
 
     /// <summary>Turns this component's share off and releases the module.</summary>
@@ -50,7 +47,8 @@ internal sealed class OmniPackageTooltips(IJSRuntime javaScript) : IAsyncDisposa
             return;
         }
 
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_installed)
             {
@@ -58,9 +56,6 @@ internal sealed class OmniPackageTooltips(IJSRuntime javaScript) : IAsyncDisposa
             }
 
             await _module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 }

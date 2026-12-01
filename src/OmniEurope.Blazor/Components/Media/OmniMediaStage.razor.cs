@@ -260,11 +260,13 @@ public partial class OmniMediaStage<TItem>
         {
             try
             {
-                await element.FocusAsync();
+                // A lost circuit leaves nothing to focus.
+                _ = await ScriptCall.RunAsync(() => element.FocusAsync().AsTask());
             }
-            catch (Exception exception) when (exception is JSDisconnectedException or TaskCanceledException)
+            catch (TaskCanceledException exception)
             {
-                // The circuit is gone: there is nothing to focus.
+                // The page unloading cut the call: there is nothing to focus.
+                Log.LogDebug(exception, "The main media item was not focused: the page is unloading.");
             }
         }
     }

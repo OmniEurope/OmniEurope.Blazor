@@ -37,15 +37,16 @@ public sealed class OmniTitleTooltips : ComponentBase, IAsyncDisposable
         _loading = true;
         try
         {
-            _module = await OmniScriptModule.ImportAsync(JavaScript, ModulePath);
-            if (!_disposed)
+            // A lost circuit takes the page with it: there is nothing left to install.
+            _ = await ScriptCall.RunAsync(async () =>
             {
-                await _module.InvokeVoidAsync("installTitleTooltips");
-                _installed = true;
-            }
-        }
-        catch (JSDisconnectedException)
-        {
+                _module = await OmniScriptModule.ImportAsync(JavaScript, ModulePath);
+                if (!_disposed)
+                {
+                    await _module.InvokeVoidAsync("installTitleTooltips");
+                    _installed = true;
+                }
+            });
         }
         finally
         {
@@ -83,7 +84,8 @@ public sealed class OmniTitleTooltips : ComponentBase, IAsyncDisposable
 
         var module = _module;
         _module = null;
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_installed)
             {
@@ -92,9 +94,6 @@ public sealed class OmniTitleTooltips : ComponentBase, IAsyncDisposable
             }
 
             await module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 }

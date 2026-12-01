@@ -64,7 +64,8 @@ public partial class OmniBackToTop : IAsyncDisposable
     /// <returns>A task that completes once the script follows the current target and threshold.</returns>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the page with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_module is null)
             {
@@ -90,11 +91,7 @@ public partial class OmniBackToTop : IAsyncDisposable
             // Recorded before the call: a render that runs while it is in flight must not attach a second time.
             _attached = wanted;
             await _module.InvokeVoidAsync("attach", _frame, TargetId, Threshold);
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the page with it.
-        }
+        });
     }
 
     // The button only shows once the script runs, so a click without the module (none can happen) does nothing.
@@ -105,14 +102,11 @@ public partial class OmniBackToTop : IAsyncDisposable
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the page with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await _module.InvokeAsync<bool>("scrollToTop", _frame);
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the page with it.
-        }
+        });
     }
 
     /// <summary>Stops following the scroll and releases the script.</summary>
@@ -122,15 +116,12 @@ public partial class OmniBackToTop : IAsyncDisposable
         _disposed = true;
         if (_module is not null)
         {
-            try
+            // A lost circuit ends the call here: the circuit is gone, and the script with it.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _module.InvokeVoidAsync("detach", _frame);
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-                // The circuit is gone, and the script with it.
-            }
+            });
         }
 
         GC.SuppressFinalize(this);

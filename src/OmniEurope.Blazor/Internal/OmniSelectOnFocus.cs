@@ -62,30 +62,32 @@ internal sealed class OmniSelectOnFocus(IJSRuntime javaScript) : IAsyncDisposabl
                 return;
             }
 
-            if (enabled)
-            {
-                _module ??= await OmniScriptModule.ImportAsync(javaScript, OmniModules.SelectOnFocus);
-                if (_attached?.Id == field.Id)
-                {
-                    return;
-                }
-
-                await DetachAsync();
-                await _module.InvokeVoidAsync("attach", field);
-                _attached = field;
-            }
-            else
-            {
-                await DetachAsync();
-            }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the field with it.
+            // A lost circuit takes the field with it: the attachment ends there.
+            _ = await ScriptCall.RunAsync(() => FollowFieldAsync(field, enabled));
         }
         finally
         {
             _gate.Release();
+        }
+    }
+
+    private async Task FollowFieldAsync(ElementReference field, bool enabled)
+    {
+        if (enabled)
+        {
+            _module ??= await OmniScriptModule.ImportAsync(javaScript, OmniModules.SelectOnFocus);
+            if (_attached?.Id == field.Id)
+            {
+                return;
+            }
+
+            await DetachAsync();
+            await _module.InvokeVoidAsync("attach", field);
+            _attached = field;
+        }
+        else
+        {
+            await DetachAsync();
         }
     }
 
@@ -110,15 +112,12 @@ internal sealed class OmniSelectOnFocus(IJSRuntime javaScript) : IAsyncDisposabl
                 return;
             }
 
-            try
+            // A lost circuit ends the call here: the circuit is already gone, and the module with it.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await DetachAsync();
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-                // The circuit is already gone, and the module with it.
-            }
+            });
         }
         finally
         {

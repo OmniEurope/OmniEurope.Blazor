@@ -12,17 +12,14 @@ internal static class OmniLabelPicker
 {
     internal static async Task EnableAsync(IJSRuntime javaScript)
     {
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the page with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             var module = await OmniScriptModule.ImportAsync(javaScript, OmniModules.Focus);
             await using (module.ConfigureAwait(true))
             {
                 await module.InvokeVoidAsync("enableLabelPicker");
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the page with it.
-        }
+        });
     }
 }

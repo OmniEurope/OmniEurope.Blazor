@@ -144,7 +144,8 @@ public partial class OmniPopover
     {
         if (IsOpen && !_panelActive)
         {
-            try
+            // A lost circuit ends the call here: the circuit is gone, and the popover with it.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 if (_module is null)
                 {
@@ -169,11 +170,7 @@ public partial class OmniPopover
                 _selfReference ??= DotNetObjectReference.Create(this);
                 _panelActive = true;
                 await _module.InvokeVoidAsync("attachPopover", _root, _panel, _selfReference, PanelId);
-            }
-            catch (JSDisconnectedException)
-            {
-                // The circuit is gone, and the popover with it.
-            }
+            });
         }
         else if (!IsOpen && _panelActive)
         {
@@ -187,13 +184,11 @@ public partial class OmniPopover
     // Called only for an active panel, which the module was loaded to activate.
     private async Task DeactivateAsync(bool restore)
     {
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await _module!.InvokeVoidAsync("detachPopover", PanelId, restore);
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 
     /// <summary>Detaches the script from an open panel and releases the module.</summary>
@@ -202,14 +197,12 @@ public partial class OmniPopover
         _disposed = true;
         if (_module is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _module.InvokeVoidAsync("detachPopover", PanelId, false);
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         _selfReference?.Dispose();

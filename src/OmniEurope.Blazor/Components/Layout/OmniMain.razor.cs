@@ -98,7 +98,8 @@ public partial class OmniMain
         }
 
         _watching = wanted;
-        try
+        // A lost circuit ends the call here: the page is gone; nothing left to watch.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (!wanted)
             {
@@ -115,11 +116,7 @@ public partial class OmniMain
             {
                 await _module.InvokeVoidAsync("watchScrolling", _main, "omni-main--scrolling");
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone; nothing left to watch.
-        }
+        });
     }
 
     /// <summary>Stops watching the scrolling and releases the interop module, if it was loaded.</summary>
@@ -132,14 +129,12 @@ public partial class OmniMain
             return;
         }
 
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await _module.InvokeVoidAsync("unwatchScrolling", _main);
             await _module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 
     /// <summary>Holds a page veil declared in this main area, which draws it over the area instead of in place.</summary>

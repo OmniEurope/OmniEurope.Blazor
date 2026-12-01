@@ -283,7 +283,10 @@ public sealed class DataGridPreferenceStateTests : OmniBunitContext
         Assert.Equal(2, requests);
         if (gone)
         {
-            Assert.Empty(logger.Entries);
+            // A grid gone meanwhile is no failure: it is only traced, at the debug level.
+            var trace = Assert.Single(logger.Entries);
+            Assert.Equal(Microsoft.Extensions.Logging.LogLevel.Debug, trace.Level);
+            Assert.Contains("omni.grid.orders", trace.Message, StringComparison.Ordinal);
         }
         else
         {
@@ -412,6 +415,41 @@ public sealed class DataGridPreferenceStateTests : OmniBunitContext
         await grid.InvokeAsync(() => grid.Instance.Persistence.ResetLayoutAsync());
 
         Assert.Equal(["Name", "Amount", "City"], DataGridTestSetup.HeaderKeys(grid));
+    }
+
+    [Fact]
+    public async Task ResetLayout_WhoseSaveMeetsADisposedRuntime_IsTracedNotRaised()
+    {
+        var preferences = new GridPreferenceHarness(Services);
+        var logger = new RecordingLogger<OmniDataGrid<Row>>();
+        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<OmniDataGrid<Row>>>(logger);
+        preferences.Seed("orders", """{"version":2,"columnVisibility":{"Amount":false}}""");
+        var grid = RenderGrid();
+        preferences.Browser.Failures["set"] = new ObjectDisposedException("runtime");
+
+        await grid.InvokeAsync(() => grid.Instance.Persistence.ResetLayoutAsync());
+
+        Assert.Equal(["Name", "Amount", "City"], DataGridTestSetup.HeaderKeys(grid));
+        var trace = Assert.Single(logger.Entries);
+        Assert.Equal(Microsoft.Extensions.Logging.LogLevel.Debug, trace.Level);
+        Assert.Contains("was not saved", trace.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void StateRead_ThatMeetsADisposedRuntime_LeavesTheDeclaredGrid_AndIsTraced()
+    {
+        var preferences = new GridPreferenceHarness(Services);
+        var logger = new RecordingLogger<OmniDataGrid<Row>>();
+        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<OmniDataGrid<Row>>>(logger);
+        preferences.Seed("orders", """{"version":2,"columnVisibility":{"Amount":false}}""");
+        preferences.Browser.Failures["get"] = new ObjectDisposedException("runtime");
+
+        var grid = RenderGrid();
+
+        Assert.Equal(["Name", "Amount", "City"], DataGridTestSetup.HeaderKeys(grid));
+        var trace = Assert.Single(logger.Entries);
+        Assert.Equal(Microsoft.Extensions.Logging.LogLevel.Debug, trace.Level);
+        Assert.Contains("was not read", trace.Message, StringComparison.Ordinal);
     }
 
     [Fact]

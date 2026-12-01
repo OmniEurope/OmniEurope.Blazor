@@ -604,7 +604,8 @@ public partial class OmniAutocomplete<TValue>
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the page is gone with its listeners.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_fieldAttached)
             {
@@ -613,11 +614,7 @@ public partial class OmniAutocomplete<TValue>
 
             await _module.InvokeVoidAsync("detachFloatingList", ResultsId);
             await _module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone with its listeners.
-        }
+        });
     }
 
     /// <summary>
@@ -636,7 +633,8 @@ public partial class OmniAutocomplete<TValue>
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the page is gone; nothing left to place.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (_module is null)
             {
@@ -665,10 +663,6 @@ public partial class OmniAutocomplete<TValue>
                     ? _module.InvokeVoidAsync("attachFloatingList", _root, _resultsList, ResultsId)
                     : _module.InvokeVoidAsync("detachFloatingList", ResultsId));
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone; nothing left to place.
-        }
+        });
     }
 }

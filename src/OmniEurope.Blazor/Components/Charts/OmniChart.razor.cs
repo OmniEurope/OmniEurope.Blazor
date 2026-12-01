@@ -248,7 +248,8 @@ public partial class OmniChart
         }
 
         var maxHeight = MaxHeight;
-        try
+        // A lost circuit ends the call here: the page is gone; nothing left to size.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             // A chart disposed while the import was pending releases the module on arrival.
             _module ??= await OmniScriptModule.ImportAsync(JavaScript, OmniModules.Interop, () => _disposed);
@@ -257,11 +258,7 @@ public partial class OmniChart
                 await _module.InvokeVoidAsync("applyChartMaxHeight", _figure, maxHeight);
                 _appliedMaxHeight = maxHeight;
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone; nothing left to size.
-        }
+        });
     }
 
     /// <summary>Stops listening to the layout of the parts.</summary>
@@ -287,13 +284,10 @@ public partial class OmniChart
             return;
         }
 
-        try
+        // A lost circuit ends the call here: the page is gone with the script.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await _module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page is gone with the script.
-        }
+        });
     }
 }

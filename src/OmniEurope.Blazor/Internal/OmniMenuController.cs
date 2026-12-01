@@ -243,13 +243,8 @@ internal sealed class OmniMenuController : IAsyncDisposable
         }
 
         Volatile.Write(ref _module, null);
-        try
-        {
-            await module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        // A lost circuit already took the module with it: nothing is left to release.
+        _ = await ScriptCall.RunAsync(() => module.DisposeAsync().AsTask());
     }
 
     /// <summary>
@@ -314,19 +309,14 @@ internal sealed class OmniMenuController : IAsyncDisposable
     /// <summary>Tells the script the menu is gone, once; the focus goes back to the trigger with <paramref name="restoreFocus"/>, or when it was still in the menu.</summary>
     private async Task HideAsync(bool restoreFocus)
     {
-        if (!_shown || _module is null)
+        if (!_shown || _module is not { } module)
         {
             return;
         }
 
         _shown = false;
-        try
-        {
-            await _module.InvokeVoidAsync("closeMenu", Key, restoreFocus);
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        // A lost circuit takes the menu with it: there is nothing left to close.
+        _ = await ScriptCall.RunAsync(() => module.InvokeVoidAsync("closeMenu", Key, restoreFocus).AsTask());
     }
 
     /// <summary>Detaches the script from a menu still open and releases the module.</summary>
@@ -336,15 +326,10 @@ internal sealed class OmniMenuController : IAsyncDisposable
         _disposed = true;
         if (_module is { } module)
         {
-            try
+            if (_shown)
             {
-                if (_shown)
-                {
-                    await module.InvokeVoidAsync("closeMenu", Key, false);
-                }
-            }
-            catch (JSDisconnectedException)
-            {
+                // A lost circuit takes the open menu with it: the release below still runs.
+                _ = await ScriptCall.RunAsync(() => module.InvokeVoidAsync("closeMenu", Key, false).AsTask());
             }
 
             await ReleaseModuleAsync(module);

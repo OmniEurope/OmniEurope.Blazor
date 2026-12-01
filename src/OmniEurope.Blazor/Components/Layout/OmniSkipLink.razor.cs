@@ -53,17 +53,14 @@ public partial class OmniSkipLink
 
     private async Task FocusTargetAsync()
     {
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the page with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             var module = await OmniScriptModule.ImportAsync(JavaScript, InteropModulePath);
             await using (module.ConfigureAwait(true))
             {
                 await module.InvokeAsync<bool>("focusSkipTarget", TargetId);
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the page with it.
-        }
+        });
     }
 }

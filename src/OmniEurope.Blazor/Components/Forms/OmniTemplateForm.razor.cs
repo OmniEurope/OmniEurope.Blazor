@@ -162,16 +162,23 @@ where TModel : class
         {
             try
             {
-                // Removed while the script loaded: the loader released it on arrival, nothing is focused.
-                _module ??= await OmniScriptModule.ImportAsync(JavaScript, OmniModules.Interop, () => _disposed);
-                if (_module is null)
+                var outcome = await ScriptCall.RunAsync(async () =>
                 {
-                    return;
-                }
+                    // Removed while the script loaded: the loader released it on arrival, nothing is focused.
+                    _module ??= await OmniScriptModule.ImportAsync(JavaScript, OmniModules.Interop, () => _disposed);
+                    if (_module is null)
+                    {
+                        return;
+                    }
 
-                await _module.InvokeVoidAsync("focusFirstInvalid", _formRoot);
+                    await _module.InvokeVoidAsync("focusFirstInvalid", _formRoot);
+                });
+                if (outcome == ScriptCallOutcome.PageGone)
+                {
+                    Microsoft.Extensions.Logging.LoggerExtensions.LogDebug(Logger, "Unable to focus the first invalid form control: the circuit is gone.");
+                }
             }
-            catch (Exception exception) when (exception is JSException or JSDisconnectedException or TaskCanceledException)
+            catch (Exception exception) when (exception is JSException or TaskCanceledException)
             {
                 Microsoft.Extensions.Logging.LoggerExtensions.LogDebug(Logger, exception, "Unable to focus the first invalid form control.");
             }
@@ -183,9 +190,10 @@ where TModel : class
     {
         _disposed = true;
         Track(null);
-        if (_module is not null)
+        if (_module is { } module)
         {
-            try { await _module.DisposeAsync(); } catch (JSDisconnectedException) { }
+            // A lost circuit already took the module with it: nothing is left to release.
+            _ = await ScriptCall.RunAsync(() => module.DisposeAsync().AsTask());
         }
     }
 }

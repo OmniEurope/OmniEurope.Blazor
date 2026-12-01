@@ -181,7 +181,11 @@ public partial class OmniTreeItem<TValue> : ITreeNode<TValue>
             _loadError = true;
             await OnLoadError.InvokeAsync(exception);
         }
-        catch (Exception) { /* A replaced load failed after the fact: its outcome is no longer shown. */ }
+        catch (Exception exception)
+        {
+            // A replaced load failed after the fact: its outcome is no longer shown, only traced.
+            Log.LogDebug(exception, "A replaced load of tree children failed after the fact; its outcome is not shown.");
+        }
         finally
         {
             if (ReferenceEquals(_loadCancellation, cancellation))

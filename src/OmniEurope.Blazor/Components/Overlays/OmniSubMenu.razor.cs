@@ -151,13 +151,11 @@ public partial class OmniSubMenu
             return;
         }
 
-        try
+        // A lost circuit takes the page with it: there is nothing left to do.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             await module.InvokeVoidAsync("leaveSubMenu", MenuId, EntryId);
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        });
     }
 
     /// <inheritdoc />
@@ -172,7 +170,8 @@ public partial class OmniSubMenu
         var focusFirst = _focusFirst;
         _focusFirst = false;
         _import ??= OmniScriptModule.ImportAsync(JavaScript, OmniModules.Focus, () => _disposed);
-        try
+        // A lost circuit ends the call here: the circuit is gone, and the menu with it.
+        _ = await ScriptCall.RunAsync(async () =>
         {
             if (await _import is { } module)
             {
@@ -180,11 +179,7 @@ public partial class OmniSubMenu
                 _reference ??= DotNetObjectReference.Create(new SubMenuInteropBridge(ScrolledAsync));
                 await module.InvokeVoidAsync("openSubMenu", EntryId, MenuId, focusFirst, _reference);
             }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the menu with it.
-        }
+        });
     }
 
     /// <summary>Forgets the open list and releases the script.</summary>
@@ -195,13 +190,11 @@ public partial class OmniSubMenu
         _reference?.Dispose();
         if (_import is { IsCompletedSuccessfully: true } loaded && loaded.Result is { } module)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         GC.SuppressFinalize(this);

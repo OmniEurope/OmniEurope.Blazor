@@ -145,12 +145,14 @@ public partial class OmniTooltip
         {
             try
             {
-                await interop.EnsureInstalledAsync();
+                // A lost circuit takes the page with it: there is nothing left to install.
+                _ = await ScriptCall.RunAsync(interop.EnsureInstalledAsync);
             }
-            catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+            catch (JSException exception)
             {
                 // The anchored tooltip of the stylesheet still works without the script, and the next
                 // tooltip installs it again: one failed import must not take the circuit down.
+                Log.LogDebug(exception, "The tooltip script could not be installed; the stylesheet tooltip is shown instead.");
             }
         }
     }

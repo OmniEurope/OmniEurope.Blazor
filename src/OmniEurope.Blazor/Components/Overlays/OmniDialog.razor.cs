@@ -360,26 +360,22 @@ public partial class OmniDialog
         _disposed = true;
         if (_focusModule is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _focusModule.InvokeVoidAsync("restoreFocus", _focusKey);
                 await _focusModule.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         if (_dialogModule is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _dialogModule.InvokeVoidAsync("detach", _dialog);
                 await _dialogModule.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         GC.SuppressFinalize(this);

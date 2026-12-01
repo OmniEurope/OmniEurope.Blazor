@@ -189,13 +189,14 @@ public partial class OmniMailTemplateEditor
     /// </summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        try
+        var outcome = await ScriptCall.RunAsync(async () =>
         {
             await FollowSurfaceAsync();
             await DrawPreviewAsync();
-        }
-        catch (JSDisconnectedException)
+        });
+        if (outcome == ScriptCallOutcome.PageGone)
         {
+            // A lost circuit may have cut the preview mid-draw: it is drawn again rather than trusted.
             _drawn = null;
         }
     }
@@ -367,7 +368,8 @@ public partial class OmniMailTemplateEditor
         _disposed = true;
         if (_module is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 if (_tokenSurface is { } surface)
                 {
@@ -375,10 +377,7 @@ public partial class OmniMailTemplateEditor
                 }
 
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         GC.SuppressFinalize(this);

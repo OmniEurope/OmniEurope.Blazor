@@ -301,19 +301,19 @@ public partial class OmniScheduler
         _importing = true;
         try
         {
-            var module = await OmniScriptModule.ImportAsync(JavaScript, ModulePath);
-            if (_disposed)
+            // A lost circuit takes the scheduler with it: the attachment ends there.
+            _ = await ScriptCall.RunAsync(async () =>
             {
-                await module.DisposeAsync();
-                return;
-            }
+                var module = await OmniScriptModule.ImportAsync(JavaScript, ModulePath);
+                if (_disposed)
+                {
+                    await module.DisposeAsync();
+                    return;
+                }
 
-            _module = module;
-            await _module.InvokeVoidAsync("attach", _root);
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the scheduler with it.
+                _module = module;
+                await _module.InvokeVoidAsync("attach", _root);
+            });
         }
         finally
         {
@@ -878,14 +878,12 @@ public partial class OmniScheduler
         _loadCancellation?.Dispose();
         if (_module is not null)
         {
-            try
+            // A lost circuit takes the page with it: there is nothing left to do.
+            _ = await ScriptCall.RunAsync(async () =>
             {
                 await _module.InvokeVoidAsync("detach", _root);
                 await _module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            });
         }
 
         GC.SuppressFinalize(this);
