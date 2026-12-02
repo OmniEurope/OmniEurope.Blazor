@@ -65,7 +65,8 @@ internal static class OmniScriptModule
 
     /// <summary>
     /// A component's script step after a render: unless <paramref name="isDisposed"/>, waits for the module of
-    /// <paramref name="moduleAsync"/> and, when it came, hands it to <paramref name="stepAsync"/>. A lost circuit ends the
+    /// <paramref name="moduleAsync"/> and, when it came and the component is still there, hands it to
+    /// <paramref name="stepAsync"/>. A lost circuit ends the
     /// step: the component goes with it.
     /// </summary>
     internal static async Task AfterRenderAsync(
@@ -81,8 +82,10 @@ internal static class OmniScriptModule
         // A lost circuit takes the component with it: the step ends there.
         _ = await ScriptCall.RunAsync(async () =>
         {
+            // A component disposed while its module came (a module shared with an earlier render) steps no more:
+            // its disposal already detached and released what it held.
             var module = await moduleAsync();
-            if (module is not null)
+            if (module is not null && !isDisposed())
             {
                 await stepAsync(module);
             }

@@ -188,8 +188,9 @@ public partial class OmniWizard
         // A lost circuit ends the call here: the page is gone; nothing left to size.
         _ = await ScriptCall.RunAsync(async () =>
         {
-            _module ??= await OmniScriptModule.ImportAsync(JavaScript, OmniModules.Interop);
-            if (!_disposed)
+            // A wizard disposed while the module loads releases it and sizes nothing.
+            _module ??= await OmniScriptModule.ImportAsync(JavaScript, OmniModules.Interop, () => _disposed);
+            if (_module is not null && !_disposed)
             {
                 await _module.InvokeVoidAsync("applyWizardBodyHeight", _body, height);
                 _appliedBodyHeight = height;

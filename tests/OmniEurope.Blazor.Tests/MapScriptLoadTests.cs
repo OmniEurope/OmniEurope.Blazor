@@ -26,4 +26,24 @@ public sealed class MapScriptLoadTests : OmniBunitContext
         Assert.Empty(runtime.Module.Calls);
         Assert.Equal(1, runtime.Module.Disposals);
     }
+
+    [Fact]
+    public async Task AMapDisposedWhileItAttaches_TurnsNoTooltipsOn()
+    {
+        var runtime = new ManualJSRuntime();
+        var attaching = runtime.Module.Gates["attach"] = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        Services.AddSingleton<IJSRuntime>(runtime);
+        var map = Render<OmniMap>();
+        map.WaitForAssertion(() => Assert.Contains("attach", runtime.Module.Calls));
+
+        await map.Instance.DisposeAsync();
+        attaching.SetResult();
+        await Task.Delay(200, Xunit.TestContext.Current.CancellationToken);
+
+        // The tooltips would load their script and count this map in omni-tooltip.js, after the disposal that
+        // was the only one to uncount it: neither may happen, nor may the map send its content to a detached script.
+        Assert.Equal(1, runtime.Imports);
+        Assert.DoesNotContain("installPackageTooltips", runtime.Module.Calls);
+        Assert.DoesNotContain("update", runtime.Module.Calls);
+    }
 }

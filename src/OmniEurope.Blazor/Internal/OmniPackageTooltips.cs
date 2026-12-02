@@ -24,10 +24,9 @@ internal sealed class OmniPackageTooltips(IJSRuntime javaScript) : IAsyncDisposa
         // A lost circuit ends the call here: the circuit is gone, and the component with it.
         _ = await ScriptCall.RunAsync(async () =>
         {
-            var module = await OmniScriptModule.ImportAsync(javaScript, OmniModules.Tooltip);
-            if (_disposed)
+            var module = await OmniScriptModule.ImportAsync(javaScript, OmniModules.Tooltip, () => _disposed);
+            if (module is null)
             {
-                await module.DisposeAsync();
                 return;
             }
 

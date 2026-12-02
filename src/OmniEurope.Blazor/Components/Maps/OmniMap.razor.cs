@@ -219,6 +219,13 @@ public partial class OmniMap
             _attached = true;
             _bridge = DotNetObjectReference.Create(new MapInteropBridge(HandleViewChangedAsync, HandleMapClickAsync));
             await module.InvokeVoidAsync("attach", _root, _bridge);
+
+            // A map disposed while it attached has already released what it held: it turns no tooltips on.
+            if (_disposed)
+            {
+                return;
+            }
+
             _tooltips = new OmniPackageTooltips(JavaScript);
             await _tooltips.InstallAsync();
         }

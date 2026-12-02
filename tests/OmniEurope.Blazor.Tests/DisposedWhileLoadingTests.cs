@@ -158,6 +158,48 @@ public sealed class DisposedWhileLoadingTests : OmniBunitContext
     }
 
     [Fact]
+    public async Task MindMap_RemovedWhileItsScriptLoads_AttachesNothing()
+    {
+        var runtime = this.InstallHeldImports();
+        var map = Render<OmniMindMap>(parameters => parameters.Add(component => component.Document, MindMapComponentTests.Sample()));
+
+        await map.Instance.DisposeAsync();
+
+        // No canvas attached, so no .NET reference handed to a script nothing would detach.
+        await runtime.ReleasedWithoutAttachingAsync(Patience);
+    }
+
+    [Fact]
+    public async Task Main_RemovedWhileItsScriptLoads_WatchesNothing_AndReleasesTheModule()
+    {
+        var runtime = this.InstallHeldImports();
+        var main = Render<OmniMain>(parameters => parameters
+            .Add(component => component.Scrollable, true)
+            .Add(component => component.AutoHideScrollbar, true)
+            .AddChildContent("page"));
+
+        await main.Instance.DisposeAsync();
+
+        // The user preferences behind the main area load their own script through the same runtime and keep it:
+        // only the release and the scrolling watch are this area's.
+        await runtime.ReleaseHeldImportAsync();
+        Assert.DoesNotContain("watchScrolling", runtime.Module.Calls);
+    }
+
+    [Fact]
+    public async Task Wizard_RemovedWhileItsScriptLoads_SizesNothing_AndReleasesTheModule()
+    {
+        var runtime = this.InstallHeldImports();
+        var wizard = Render<OmniWizard>(parameters => parameters
+            .Add(component => component.BodyHeight, "20rem")
+            .AddChildContent<OmniWizardStep>(step => step.Add(component => component.Title, "Nom")));
+
+        await wizard.Instance.DisposeAsync();
+
+        await runtime.ReleasedWithoutAttachingAsync(Patience);
+    }
+
+    [Fact]
     public async Task MenuController_RemovedWhileItsScriptLoads_ReleasesItOnArrival()
     {
         var runtime = this.InstallHeldImports();

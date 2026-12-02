@@ -111,8 +111,9 @@ public partial class OmniMain
                 return;
             }
 
-            _module ??= await OmniScriptModule.ImportAsync(JavaScript, InteropModulePath);
-            if (!_disposed)
+            // A main area disposed while the module loads releases it and watches nothing.
+            _module ??= await OmniScriptModule.ImportAsync(JavaScript, InteropModulePath, () => _disposed);
+            if (_module is not null && !_disposed)
             {
                 await _module.InvokeVoidAsync("watchScrolling", _main, "omni-main--scrolling");
             }

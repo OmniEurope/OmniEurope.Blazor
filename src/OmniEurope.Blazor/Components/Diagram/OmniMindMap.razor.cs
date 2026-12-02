@@ -313,7 +313,13 @@ public partial class OmniMindMap : IMindMapHost, IMindMapBridgeHost
         {
             if (firstRender)
             {
-                _module = await OmniScriptModule.ImportAsync(JavaScript, ModulePath);
+                // A map disposed while its module loads releases it and attaches nothing.
+                _module = await OmniScriptModule.ImportAsync(JavaScript, ModulePath, () => _disposed);
+                if (_module is null)
+                {
+                    return;
+                }
+
                 _bridge = DotNetObjectReference.Create(new MindMapInteropBridge(this));
                 var size = await _module.InvokeAsync<MindMapCanvasSize?>("attach", _canvas, _bridge);
                 if (size is { Width: > 0, Height: > 0 })
