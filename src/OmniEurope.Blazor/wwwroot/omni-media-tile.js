@@ -15,7 +15,7 @@
 // video frame at its native resolution, capped at 8192 on the longest side, then the strokes with the renderer the
 // drawing pad uses (shared/ink-render.js). The pop-out window (popOut, below) shows the same stream in a window of its own.
 import { unpack, paint, THEME_COLOR } from './shared/ink-render.js';
-import { notify } from './shared/notify.js';
+import { notify, whenCircuitBack } from './shared/notify.js';
 
 const MAX_SIDE = 8192;
 // A stroke in the theme colour is black in an export: there is no theme in an image.
@@ -79,6 +79,27 @@ function tell(tile, method, ...values) {
     notify(tile.dotnet, method, ...values);
 }
 
+// Tells .NET the pop-out window is closed. A full-screen change is told again by the next one, but nothing follows a
+// window the user closed: lost while the connection is down, .NET would keep it open forever. So the close waits for
+// the connection to come back, once (detach and a new window stop the waiting).
+function tellPopOutClosed(tile) {
+    tile.stopWaiting?.();
+    tile.stopWaiting = null;
+    if (notify(tile.dotnet, 'OnPopOutChanged', false)) {
+        return;
+    }
+
+    let back = false;
+    const stop = whenCircuitBack(() => {
+        back = true;
+        tile.stopWaiting = null;
+        tellPopOutClosed(tile);
+    });
+    if (!back) {
+        tile.stopWaiting = stop;
+    }
+}
+
 // Playing may be refused (a sound that was not asked for by a gesture): the next press or key retries, once.
 function play(tile) {
     tile.release?.();
@@ -113,7 +134,7 @@ export function attach(root, dotnet) {
         return;
     }
 
-    const tile = { root, video, dotnet, fullscreen: false, release: null, popup: null, popOutName: null, title: '' };
+    const tile = { root, video, dotnet, fullscreen: false, release: null, popup: null, popOutName: null, title: '', stopWaiting: null };
     const relayout = () => layout(tile);
     const onFullscreen = () => {
         const now = document.fullscreenElement === root;
@@ -148,6 +169,8 @@ export function detach(root) {
     }
 
     shutPopOut(tile, false);
+    tile.stopWaiting?.();
+    tile.stopWaiting = null;
     tile.stop();
     tile.video.srcObject = null;
     tiles.delete(root);
@@ -240,8 +263,9 @@ export async function exportPng(root, colors, widths, points) {
 // blank popup of the same origin, built here by DOM calls (no markup, no inline script, styles through the CSSOM): one
 // <video> whose srcObject is the very MediaStream of the tile, no clone and no new connection, always muted (the sound
 // stays with the tile: two players of one stream would echo). It closes with the stream (null), the tile (detach), the
-// page (pagehide) or .NET (closePopOut); a window the user closes is told to .NET (OnPopOutChanged false), seen by its
-// pagehide and, should that never come, by a check of `closed` every second.
+// page (pagehide) or .NET (closePopOut); a window the user closes is told to .NET (OnPopOutChanged false, once the
+// connection is back when it is lost), seen by its pagehide and, should that never come, by a check of `closed` every
+// second, or by popOut itself when the browser then refuses a new window.
 
 const POPOUT_WIDTH = 960;
 const POPOUT_SCREEN_SHARE = 0.9;
@@ -290,7 +314,7 @@ function shutPopOut(tile, toldToDotNet) {
     }
 
     if (toldToDotNet) {
-        tell(tile, 'OnPopOutChanged', false);
+        tellPopOutClosed(tile);
     }
 }
 
@@ -342,13 +366,24 @@ export function popOut(root, title) {
         return true;
     }
 
+    // A known window here is one the user closed and the check has not seen yet (it runs every POPOUT_CHECK_MS).
+    const closedByUser = tile.popup !== null;
     shutPopOut(tile, false);
     tile.popOutName ??= `omni-media-tile-${++popOutSequence}-${Math.random().toString(36).slice(2, 10)}`;
     const { width, height } = popOutSize(tile.video.videoWidth, tile.video.videoHeight, window.screen?.availWidth, window.screen?.availHeight);
     const win = window.open('', tile.popOutName, `popup,width=${width},height=${height}`);
     if (!win) {
+        // No window is open any more: .NET, which still counts the closed one as open, learns it is gone.
+        if (closedByUser) {
+            tellPopOutClosed(tile);
+        }
+
         return false;
     }
+
+    // A close still waiting for the connection is stale once a new window is open.
+    tile.stopWaiting?.();
+    tile.stopWaiting = null;
 
     const video = fillPopOut(tile, win);
     const onClosed = () => shutPopOut(tile, true);

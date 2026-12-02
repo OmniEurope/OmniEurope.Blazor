@@ -13,11 +13,16 @@
 // - the PNG export has the native size of the video, contains video pixels and stroke pixels at the right place;
 // - full screen (the tile follows the browser: button label, overlay replaced on the new box) when the browser grants it;
 // - the no-stream state (initials on a disc, no overlay size) and its return;
-// - at 1440 px, the pop-out window: the same MediaStream object, muted, titled, playing; closed with the stream and by the button.
+// - at 1440 px, the pop-out window: the same MediaStream object, muted, titled, playing; closed with the stream and by the
+//   button; closed by the user and followed by the tile; closed by a Blazor navigation that removes the tile, and by
+//   leaving the page.
+
+import { probeOptions } from '../ShowcaseCdp.mjs';
 
 export async function mediaTileSteps(session, results) {
   const { evaluate, waitFor, check, clickOn, pause, mouse, send } = session;
   const step = session.stepRecorder(results);
+  const { endpoint, siteUrl } = probeOptions('Test-ShowcaseScriptsProbe.mjs');
 
   const tiles = ['media-tile-a', 'media-tile-b'];
   const surface = tile => `#${tile} canvas.omni-ink-canvas__surface`;
@@ -309,8 +314,48 @@ export async function mediaTileSteps(session, results) {
       check((await popupRead()).same, 'La fenêtre rouverte ne montre pas le même MediaStream.');
       await clickOn(popOut);
       await waitFor('la fenêtre fermée par le bouton', "window.__probePopup.closed === true && document.getElementById('media-tile-popout-state').textContent.includes('closed')");
-      await evaluate('window.open = window.__probeOpen; delete window.__probeOpen; delete window.__probePopup');
       step(`${at} : la fenêtre séparée rouverte puis fermée par le bouton (état « ${await state()} »)`);
+
+      // The page targets of the browser that are blank windows (the pop-out window is one), read from the CDP endpoint:
+      // the one handle that outlives the page which opened the window.
+      const blankWindows = () => fetch(`${endpoint}/json/list`).then(response => response.json()).then(targets => targets.filter(target => target.type === 'page' && target.url === 'about:blank').length);
+      const reopen = async label => {
+        await evaluate('window.__probePopup = null');
+        await clickOn(popOut);
+        await waitFor(label, "window.__probePopup !== null && window.__probePopup.closed === false && document.getElementById('media-tile-popout-state').textContent.includes('open')");
+      };
+
+      // The user closes the window (the window itself goes, not the tile): the tile reports it closed and offers to open again.
+      await reopen('la fenêtre séparée rouverte avant sa fermeture par l\'utilisateur');
+      await evaluate('window.__probePopup.close()');
+      await waitFor('la fenêtre fermée par l\'utilisateur, suivie par la tuile', "window.__probePopup.closed === true && document.getElementById('media-tile-popout-state').textContent.includes('closed')");
+      check(await evaluate(`document.querySelector('${popOut}').getAttribute('aria-label') === 'Open in a new window'`), 'Après la fermeture par l\'utilisateur, le bouton ne propose pas de rouvrir la fenêtre.');
+      step(`${at} : la fenêtre fermée par l'utilisateur est suivie par la tuile (état « ${await state()} », bouton « Open in a new window »)`);
+
+      // A Blazor navigation removes the tile from the page: its window closes with it. The page itself stays (the wrapper too).
+      const baseline = await blankWindows();
+      await reopen('la fenêtre séparée ouverte avant la navigation');
+      check(await blankWindows() === baseline + 1, `La fenêtre séparée ouverte n'est pas une page vierge de plus pour le navigateur (${baseline} avant).`);
+      await session.visit('/components/media-stage', '#media-stage-demo');
+      await waitFor('la fenêtre fermée par la navigation', 'window.__probePopup.closed === true');
+      check(await blankWindows() === baseline, 'Une fenêtre vierge reste ouverte après la navigation qui retire la tuile.');
+      await evaluate('window.open = window.__probeOpen; delete window.__probeOpen; delete window.__probePopup');
+      step(`${at} : une navigation Blazor qui retire la tuile ferme sa fenêtre séparée`);
+
+      // Leaving the page (a new document at the root): the window closes; the page that held its handle is gone, so the
+      // browser's own list of windows is what is read.
+      await session.visit('/components/media-tile', '#media-tile-a video');
+      await waitFor('la vidéo revenue avant de quitter la page', "(() => { const video = document.querySelector('#media-tile-a video'); return video.srcObject !== null && video.videoWidth === 640 && video.currentTime > 0; })()");
+      await clickOn(popOut);
+      await waitFor('la fenêtre séparée ouverte avant de quitter la page', "document.getElementById('media-tile-popout-state').textContent.includes('open')");
+      check(await blankWindows() === baseline + 1, 'La fenêtre séparée ouverte avant de quitter la page ne compte pas parmi les pages du navigateur.');
+      await session.reloadShowcase(siteUrl);
+      let left = await blankWindows();
+      for (const deadline = Date.now() + 5_000; left !== baseline && Date.now() < deadline; left = await blankWindows()) {
+        await pause(100);
+      }
+      check(left === baseline, `La fenêtre séparée reste ouverte après avoir quitté la page (${left} pages vierges, ${baseline} attendues).`);
+      step(`${at} : quitter la page ferme la fenêtre séparée (${left} page vierge restante, comme avant son ouverture)`);
     }
   }
 }

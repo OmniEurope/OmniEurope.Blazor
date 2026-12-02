@@ -473,13 +473,16 @@ public sealed class MapTests : MapTestContext
     [Fact]
     public async Task Dispose_DetachesTheScript_AndAZoomAfterwardsIsRefused()
     {
-        var map = RenderMap();
+        var clicks = new List<OmniGeoPoint>();
+        var map = RenderMap(parameters => parameters.Add(m => m.OnMapClick, point => clicks.Add(point)));
 
         await map.Instance.DisposeAsync();
 
         Assert.Single(MapModule.Invocations["detach"]);
         await Assert.ThrowsAsync<ObjectDisposedException>(() => map.Instance.ZoomOutAsync());
+        // A click the script reports after the disposal reaches no handler.
         await map.InvokeAsync(() => map.Instance.HandleMapClickAsync(1, 2));
+        Assert.Empty(clicks);
     }
 
     [Fact]

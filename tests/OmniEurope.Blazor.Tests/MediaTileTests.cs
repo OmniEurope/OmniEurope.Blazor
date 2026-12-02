@@ -1,5 +1,6 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using OmniEurope.Blazor.Components;
 
@@ -612,12 +613,16 @@ public sealed class MediaTileTests : OmniBunitContext
     [Fact]
     public async Task Dispose_DetachesTheScript_WithoutStoppingAnyTrack_AndDisposesTheModule()
     {
+        var runtime = new ManualJSRuntime();
+        Services.AddSingleton<IJSRuntime>(runtime);
         var stream = new FakeStream();
         var tile = RenderTile(parameters => parameters.Add(t => t.Stream, stream));
+        tile.WaitForAssertion(() => Assert.Contains("setStream", runtime.Module.Calls));
 
         await tile.Instance.DisposeAsync();
 
-        Assert.Single(_module.Invocations["detach"]);
+        Assert.Single(runtime.Module.Calls, call => call == "detach");
+        Assert.Equal(1, runtime.Module.Disposals);
         Assert.Equal(0, stream.Calls);
     }
 
@@ -1058,6 +1063,9 @@ public sealed class MediaTileTests : OmniBunitContext
         await tile.InvokeAsync(() => tile.Instance.HandleFullscreenAsync(true));
         tile.Render(parameters => parameters.Add(t => t.Stream, new FakeStream()));
 
+        // The full-screen state the script reported after the disposal changes nothing on the tile.
+        Assert.DoesNotContain("omni-media-tile--fullscreen", tile.Find("div.omni-media-tile").ClassName, StringComparison.Ordinal);
+        Assert.Equal("Plein écran", tile.Find("button.omni-media-tile__fullscreen").GetAttribute("aria-label"));
         Assert.Empty(_module.Invocations["setStream"]);
     }
 

@@ -559,3 +559,89 @@ test('retitlePopOut renames the open window and its video', () => {
     assert.equal(popup.video.getAttribute('aria-label'), 'Grace');
     mediaTile.detach(tile.root);
 });
+
+// The reconnection display of Blazor Server (shared/notify.js reads its classes) and a MutationObserver double the test
+// fires by hand: no call to .NET is made while it shows the connection as lost.
+const installReconnect = () => {
+    const classes = new Set();
+    const indicator = { classList: { contains: name => classes.has(name) } };
+    globalThis.document.getElementById = id => (id === 'components-reconnect-modal' ? indicator : null);
+    const observers = [];
+    globalThis.MutationObserver = class {
+        constructor(callback) { this.callback = callback; this.target = null; observers.push(this); }
+        observe(target) { this.target = target; }
+        disconnect() { this.target = null; }
+    };
+    const fire = () => observers.filter(observer => observer.target).forEach(observer => observer.callback([]));
+    return {
+        lose() { classes.add('components-reconnect-show'); },
+        restore() { classes.delete('components-reconnect-show'); fire(); },
+        watching: () => observers.filter(observer => observer.target).length
+    };
+};
+
+test('a window the user closes while the connection is lost is told to .NET once the connection is back', () => {
+    const popup = makePopup();
+    const { tile, told } = openedTile([popup]);
+    const reconnect = installReconnect();
+    mediaTile.popOut(tile.root, 'Ada');
+
+    reconnect.lose();
+    popup.window.closed = true;
+    popup.listeners.pagehide();
+    assert.deepEqual(told, []);
+
+    reconnect.restore();
+
+    assert.deepEqual(told, [['OnPopOutChanged', false]]);
+    assert.equal(reconnect.watching(), 0);
+    mediaTile.detach(tile.root);
+    assert.deepEqual(told, [['OnPopOutChanged', false]]);
+});
+
+test('a close waiting for the connection is dropped when the tile is detached', () => {
+    const popup = makePopup();
+    const { tile, told } = openedTile([popup]);
+    const reconnect = installReconnect();
+    mediaTile.popOut(tile.root, 'Ada');
+    reconnect.lose();
+    popup.window.closed = true;
+    popup.listeners.pagehide();
+
+    mediaTile.detach(tile.root);
+    reconnect.restore();
+
+    assert.equal(reconnect.watching(), 0);
+    assert.deepEqual(told, []);
+});
+
+test('a window closed but not yet seen, then a blocked new window: .NET learns no window is open', () => {
+    const popup = makePopup();
+    const { page, tile, told } = openedTile([popup]);
+    mediaTile.popOut(tile.root, 'Ada');
+
+    // Closed by the user, before its pagehide or the periodic check: the tile still knows it.
+    popup.window.closed = true;
+    assert.equal(mediaTile.popOut(tile.root, 'Ada'), false);
+
+    assert.equal(page.opened.length, 2);
+    assert.deepEqual(told, [['OnPopOutChanged', false]]);
+    assert.deepEqual(popup.listeners, {});
+    assert.deepEqual(page.windowListeners, {});
+    mediaTile.detach(tile.root);
+});
+
+test('a window closed but not yet seen, then a new window opened: nothing is told, a window is open', () => {
+    const first = makePopup();
+    const second = makePopup();
+    const { page, tile, told } = openedTile([first, second]);
+    mediaTile.popOut(tile.root, 'Ada');
+    first.window.closed = true;
+
+    assert.equal(mediaTile.popOut(tile.root, 'Ada'), true);
+
+    assert.equal(page.opened.length, 2);
+    assert.deepEqual(told, []);
+    assert.ok(second.listeners.pagehide);
+    mediaTile.detach(tile.root);
+});
