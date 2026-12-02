@@ -33,6 +33,19 @@ public partial class MediaStageExample
 
     private IReadOnlyList<Participant> Shown => Everyone.Take(Math.Clamp(Count, 0, Everyone.Length)).ToArray();
 
+    /// <summary>
+    /// The participant the stage really puts on the big screen: the bound one while it is among those shown (same key),
+    /// the first shown otherwise, as the stage recentres on its own.
+    /// </summary>
+    private Participant? OnStage
+    {
+        get
+        {
+            var shown = Shown;
+            return shown.FirstOrDefault(participant => Main is not null && participant.Id == Main.Id) ?? shown.FirstOrDefault();
+        }
+    }
+
     private void ResetMain() => Main = null;
 
     private sealed record Participant(int Id, string Name, int Tone);

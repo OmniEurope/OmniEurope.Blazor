@@ -166,10 +166,26 @@ public sealed class ThemeState : IDisposable
     /// <summary>
     /// Reads the catalogue, the package state and the edits this browser kept, without painting: the layout waits for
     /// it before its first render, so the page is drawn in the visitor's look from its first frame (the boot copy of
-    /// omni-boot.js covers the frames before). Later calls return the same read.
+    /// omni-boot.js covers the frames before). Later calls return the same read; a read that failed is forgotten, so
+    /// the next call reads again instead of replaying the failure.
     /// </summary>
-    public Task LoadAsync(CancellationToken cancellationToken = default) =>
-        (_loading ??= LoadCoreAsync()).WaitAsync(cancellationToken);
+    public async Task LoadAsync(CancellationToken cancellationToken = default)
+    {
+        var loading = _loading ??= LoadCoreAsync();
+        try
+        {
+            await loading.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception) when (loading.IsFaulted || loading.IsCanceled)
+        {
+            if (ReferenceEquals(_loading, loading))
+            {
+                _loading = null;
+            }
+
+            throw;
+        }
+    }
 
     private async Task LoadCoreAsync()
     {

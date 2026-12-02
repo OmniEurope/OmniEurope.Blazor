@@ -22,7 +22,7 @@
         </ItemTemplate>
     </OmniMediaStage>
     <OmniRow Gap="OmniSpacing.Small" Wrap="true" Align="OmniAlignment.Center">
-        <OmniBadge Id="media-stage-main" Tone="OmniTone.Info">Main: @(Main?.Name ?? Shown.FirstOrDefault()?.Name ?? "none")</OmniBadge>
+        <OmniBadge Id="media-stage-main" Tone="OmniTone.Info">Main: @(OnStage?.Name ?? "none")</OmniBadge>
         <OmniButton Id="media-stage-reset" Variant="OmniButtonVariant.Secondary" OnClick="ResetMain">
             <span>Back to the first</span>
         </OmniButton>

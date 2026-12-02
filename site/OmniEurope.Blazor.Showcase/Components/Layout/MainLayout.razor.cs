@@ -156,9 +156,21 @@ public partial class MainLayout : IAsyncDisposable
     /// Reads the visitor's look before the first render: the layout draws nothing until then (the boot splash of
     /// index.html covers the page, painted in that look by omni-boot.js), so its first frame is already the visitor's.
     /// </summary>
+    /// <remarks>
+    /// A look that cannot be read (the stylesheet unreachable, the browser script failing) must not keep the splash
+    /// forever: the page is then shown in the shipped look, and the state reads again at its next load.
+    /// </remarks>
     protected override async Task OnInitializedAsync()
     {
-        await Theme.LoadAsync();
+        try
+        {
+            await Theme.LoadAsync();
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JSException)
+        {
+            Logger.LogWarning(exception, "The visitor's look could not be read; the showcase opens in the shipped look.");
+        }
+
         _loaded = true;
     }
 
@@ -171,7 +183,14 @@ public partial class MainLayout : IAsyncDisposable
         }
 
         _started = true;
-        await Theme.InitializeAsync().ConfigureAwait(false);
+        try
+        {
+            await Theme.InitializeAsync().ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JSException)
+        {
+            Logger.LogWarning(exception, "The visitor's look could not be painted; the showcase keeps the shipped look.");
+        }
 
         // Read once, then followed: the subscription reports only the crossings, not the state a page opens in.
         _narrowViewport = await Js.InvokeAsync<bool>("omniShowcaseLayout.narrow");

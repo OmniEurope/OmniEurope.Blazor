@@ -117,7 +117,7 @@ public sealed partial class MediaTileExample : IAsyncDisposable
         _demo = await _module.InvokeAsync<IJSObjectReference>("createDemoStream", 640, 480, "Demo stream");
         if (_disposed)
         {
-            await StopAsync(_demo);
+            await ReleaseAsync(_demo);
             return;
         }
 
@@ -131,8 +131,8 @@ public sealed partial class MediaTileExample : IAsyncDisposable
         _disposed = true;
         try
         {
-            await StopAsync(_demo);
-            await StopAsync(_camera);
+            await ReleaseAsync(_demo);
+            await ReleaseAsync(_camera);
             if (_module is not null)
             {
                 await _module.DisposeAsync();
@@ -176,8 +176,13 @@ public sealed partial class MediaTileExample : IAsyncDisposable
 
         try
         {
-            _camera = await _module.InvokeAsync<IJSObjectReference>("useCamera");
+            var camera = await _module.InvokeAsync<IJSObjectReference>("useCamera");
+            var previous = _camera;
+            _camera = camera;
             _useCamera = true;
+
+            // A second click opens a new camera stream: the former one is stopped, or the camera would stay on.
+            await ReleaseAsync(previous);
             Message = "The camera is on: both tiles show it. Nothing is sent anywhere.";
         }
         catch (JSException exception)
@@ -190,7 +195,7 @@ public sealed partial class MediaTileExample : IAsyncDisposable
     {
         _useCamera = false;
         Message = "The demo stream is back.";
-        await StopAsync(_camera);
+        await ReleaseAsync(_camera);
         _camera = null;
     }
 
@@ -216,12 +221,20 @@ public sealed partial class MediaTileExample : IAsyncDisposable
         }
     }
 
-    private async Task StopAsync(IJSObjectReference? stream)
+    /// <summary>Stops the tracks of a stream this page made, then releases the browser object that held it.</summary>
+    private async Task ReleaseAsync(IJSObjectReference? stream)
     {
-        if (stream is not null && _module is not null)
+        if (stream is null)
+        {
+            return;
+        }
+
+        if (_module is not null)
         {
             await _module.InvokeVoidAsync("stopStream", stream);
         }
+
+        await stream.DisposeAsync();
     }
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "The circuit closed before the demo streams were stopped: they went with the browser page.")]
