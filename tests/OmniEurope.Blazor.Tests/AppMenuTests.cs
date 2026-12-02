@@ -265,6 +265,27 @@ public sealed class AppMenuTests : OmniBunitContext
     }
 
     [Fact]
+    public void The_deployment_moment_is_shown_in_the_time_zone_given_not_the_process_one()
+    {
+        // A zone no machine runs in, so the expected text cannot come from the process's own zone.
+        var offset = new TimeSpan(13, 45, 0);
+        var zone = TimeZoneInfo.CreateCustomTimeZone("OmniTest+13:45", offset, "OmniTest+13:45", "OmniTest+13:45");
+        var deployedAt = new DateTimeOffset(2026, 11, 27, 18, 20, 0, TimeSpan.Zero);
+        Assert.NotEqual(offset, TimeZoneInfo.Local.GetUtcOffset(deployedAt));
+        var menu = RenderOpenFooter(footer => footer
+            .Add(component => component.Version, "Boutique v0.4.0")
+            .Add(component => component.DeployedAt, deployedAt)
+            .Add(component => component.TimeZone, zone));
+
+        // 18:20 UTC is 08:05 the next morning at +13:45.
+        var shown = new DateTimeOffset(2026, 11, 28, 8, 5, 0, offset);
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        var trigger = menu.Find(".omni-app-menu__footer .omni-tooltip__trigger");
+        var tooltip = menu.Find($"#{trigger.GetAttribute("aria-describedby")}");
+        Assert.Equal($"Déployé le {shown.ToString("d", culture)} à {shown.ToString("t", culture)}", tooltip.TextContent);
+    }
+
+    [Fact]
     public void Without_a_deployment_moment_the_version_has_no_tooltip()
     {
         var menu = RenderOpenFooter(footer => footer.Add(component => component.Version, "Boutique v0.4.0"));

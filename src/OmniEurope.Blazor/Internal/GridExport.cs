@@ -13,6 +13,9 @@ internal sealed class GridExport<TItem>(IGridHost<TItem> grid) : IAsyncDisposabl
     internal const int PageSize = 200;
 
     private CancellationTokenSource? _cancellation;
+
+    /// <summary>Cancelled when the grid leaves the page: stops a copy still reading its rows.</summary>
+    private readonly CancellationTokenSource _lifetime = new();
     private IJSObjectReference? _module;
     private OmniClipboardCopy? _clipboard;
 
@@ -232,7 +235,7 @@ internal sealed class GridExport<TItem>(IGridHost<TItem> grid) : IAsyncDisposabl
     /// </summary>
     internal async Task CopyAsync()
     {
-        if (Running is not null || Copying || !CopyOffered || Exporter is not { } exporter)
+        if (_lifetime.IsCancellationRequested || Running is not null || Copying || !CopyOffered || Exporter is not { } exporter)
         {
             return;
         }
@@ -240,10 +243,19 @@ internal sealed class GridExport<TItem>(IGridHost<TItem> grid) : IAsyncDisposabl
         Copying = true;
         Failed = false;
         Notice = null;
+        var lifetime = _lifetime.Token;
         string markdown;
         try
         {
-            markdown = exporter.ToMarkdown(await BuildDocumentAsync(CancellationToken.None));
+            // Stopped by the grid leaving the page: nothing to copy and nothing to report.
+            var (completed, document) = await CancellableOperation.RunAsync(BuildDocumentAsync, lifetime);
+            if (!completed || lifetime.IsCancellationRequested)
+            {
+                Copying = false;
+                return;
+            }
+
+            markdown = exporter.ToMarkdown(document);
         }
         catch (Exception exception)
         {
@@ -401,7 +413,15 @@ internal sealed class GridExport<TItem>(IGridHost<TItem> grid) : IAsyncDisposabl
 
     public async ValueTask DisposeAsync()
     {
+        if (_lifetime.IsCancellationRequested)
+        {
+            // Already released: a second disposal has nothing left to do.
+            return;
+        }
+
         _cancellation?.Cancel();
+        await _lifetime.CancelAsync();
+        _lifetime.Dispose();
         if (_clipboard is not null)
         {
             await _clipboard.DisposeAsync();

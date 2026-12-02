@@ -140,11 +140,18 @@ public partial class OmniAppMenu : IDisposable
 
     /// <summary>
     /// When the running build was deployed, shown as the tooltip of <see cref="Version"/> ("Deployed on 27/11/2026 at
-    /// 19:20", in the culture and the local time zone in force). Null, the default, when the host does not know it: the
-    /// version then has no tooltip. Ignored without a <see cref="Version"/>.
+    /// 19:20", in the culture in force and the <see cref="TimeZone"/>). Null, the default, when the host does not know it:
+    /// the version then has no tooltip. Ignored without a <see cref="Version"/>.
     /// </summary>
     [Parameter]
     public DateTimeOffset? DeployedAt { get; set; }
+
+    /// <summary>
+    /// The time zone <see cref="DeployedAt"/> is shown in. The local zone of the process by default, which on a
+    /// server is the server's, not the reader's: a server-rendered menu sets it, as <see cref="OmniScheduler"/> does.
+    /// </summary>
+    [Parameter]
+    public TimeZoneInfo TimeZone { get; set; } = TimeZoneInfo.Local;
 
     /// <summary>Raised by the sign-out button, after the menu closes; bound, it shows that button.</summary>
     [Parameter]
@@ -238,8 +245,8 @@ public partial class OmniAppMenu : IDisposable
 
     private OmniAppearance ShownAppearance => FixedMode ?? Appearance;
 
-    // The deployment moment in the local time zone, its date and its time in the culture's short forms.
-    private string? DeployedText => DeployedAt is not { } at ? null : DeployedTextOf(TimeZoneInfo.ConvertTime(at, TimeZoneInfo.Local));
+    // The deployment moment in the chosen time zone, its date and its time in the culture's short forms.
+    private string? DeployedText => DeployedAt is not { } at ? null : DeployedTextOf(TimeZoneInfo.ConvertTime(at, TimeZone));
 
     private string DeployedTextOf(DateTimeOffset local) => string.Format(
         CultureInfo.CurrentCulture,

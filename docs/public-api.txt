@@ -2666,6 +2666,7 @@ property public OmniEurope.Blazor.Components.OmniAppMenu.Preset : OmniEurope.Bla
 property public OmniEurope.Blazor.Components.OmniAppMenu.PresetChanged : Microsoft.AspNetCore.Components.EventCallback<OmniEurope.Blazor.Components.OmniThemePreset?> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniAppMenu.Role : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniAppMenu.ShowFlags : System.Boolean {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniAppMenu.TimeZone : System.TimeZoneInfo {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniAppMenu.UserDisplay : OmniEurope.Blazor.Components.OmniAppMenuUserDisplay {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniAppMenu.UserName : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniAppMenu.Version : System.String? {get(public);set(public)} [Parameter]

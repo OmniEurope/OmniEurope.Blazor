@@ -4,6 +4,15 @@ Les changements notables de ce projet seront documentés ici selon le format Kee
 
 ## [Unreleased]
 
+### Ajouté
+
+- `OmniAppMenu.TimeZone` (`TimeZoneInfo`, `TimeZoneInfo.Local` par défaut) : le fuseau dans lequel `DeployedAt` est affiché. En rendu serveur, le fuseau local du processus est celui du serveur ; un menu rendu côté serveur passe celui du lecteur, comme `OmniScheduler`.
+
+### Corrigé
+
+- Une `OmniDataGrid` retirée pendant qu'une copie lit encore ses lignes arrête cette copie : rien n'est copié, aucun échec n'est signalé et le script du presse-papiers n'est pas chargé.
+- Un composant retiré pendant le chargement de son script ne s'y attache plus (`OmniMindMap`, `OmniMain`, `OmniWizard`, `OmniMap` et ses infobulles), et chaque libération de script en fin de vie absorbe aussi une page qui se termine (runtime libéré, tâche annulée) : un détachement qui échoue ne retient plus le module.
+
 ## [1.15.4] - 2026-12-01
 
 ### Ajouté

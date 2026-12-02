@@ -104,6 +104,42 @@ public sealed class DataGridExportCopyGuardTests : OmniBunitContext
     }
 
     [Fact]
+    public async Task AGridDisposed_WhileACopyReadsItsRows_CopiesNothing_AndThrowsNothing()
+    {
+        _clipboard.Setup<bool>("copyText", _ => true).SetResult(true);
+        // The export source answers only when the test says so, and ignores its token.
+        var rows = new TaskCompletionSource<OmniDataGridResult<Row>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var asked = 0;
+        var host = Render<DataGridExportTestHost>(parameters => parameters
+            .Add(component => component.Items, Rows)
+            .Add(component => component.CopyMaxRows, 10)
+            .Add(component => component.ExportLoad, _ =>
+            {
+                Interlocked.Increment(ref asked);
+                return rows.Task;
+            })
+            .Add(component => component.Formats, [OmniTableExportFormat.Markdown]));
+        var export = ExportOf(host);
+        var page = host.Instance;
+        var copy = host.InvokeAsync(export.CopyAsync);
+        host.WaitForAssertion(() => Assert.Equal(1, Volatile.Read(ref asked)));
+        Assert.True(export.Copying);
+
+        await DisposeComponentsAsync();
+        rows.SetResult(new OmniDataGridResult<Row>(Rows, Rows.Length));
+        await copy.WaitAsync(Limit, Xunit.TestContext.Current.CancellationToken);
+        // A second release of the export bar finds nothing left to do, and a released bar copies nothing.
+        await export.DisposeAsync();
+        await export.CopyAsync();
+
+        Assert.Empty(_clipboard.Invocations);
+        Assert.Null(export.CopyResult);
+        Assert.False(export.Copying);
+        Assert.False(export.Failed);
+        Assert.Null(page.Failure);
+    }
+
+    [Fact]
     public async Task ACopy_WhoseExporterIsGoneOnceTheCopyWasOffered_DoesNothing()
     {
         // The exporter is looked up at each use: this one answers until the test arms it, then once more

@@ -2,7 +2,8 @@
    settings and sign-out rows follow bound callbacks, the language row appears from two languages, the
    account rows need a user name. The mode and the theme rows are always there. The menu keeps no setting of
    its own: the host stores and applies what it raises (here the language and the mode are held by the example). The
-   version line carries the moment the build was deployed as its tooltip (DeployedAt); without it, no tooltip. *@
+   version line carries the moment the build was deployed as its tooltip (DeployedAt), here in UTC (TimeZone):
+   a server-rendered menu passes the reader's zone, never the server's. Without DeployedAt, no tooltip. *@
 <OmniStack Gap="OmniSpacing.Medium">
     <OmniStack Orientation="OmniOrientation.Horizontal" Justify="OmniJustification.End">
         <OmniAppMenu UserName="@(WithAccount ? UserName : null)"
@@ -18,6 +19,7 @@
                      OnSettingsOpen="@SettingsCallback"
                      Version="Sample v1.0.0"
                      DeployedAt="@SampleDeployedAt"
+                     TimeZone="@TimeZoneInfo.Utc"
                      OnSignOut="@SignOutCallback" />
     </OmniStack>
     <OmniStack Orientation="OmniOrientation.Horizontal" Align="OmniAlignment.Center" Gap="OmniSpacing.Small" Wrap="true">
