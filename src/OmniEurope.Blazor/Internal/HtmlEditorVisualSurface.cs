@@ -350,7 +350,7 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
         if (_module is not null)
         {
             // A lost circuit ends the call here: the circuit is already gone, and the listeners with it.
-            _ = await ScriptCall.RunAsync(async () =>
+            _ = await ScriptCall.ReleaseAsync(async () =>
             {
                 if (Mounted)
                 {

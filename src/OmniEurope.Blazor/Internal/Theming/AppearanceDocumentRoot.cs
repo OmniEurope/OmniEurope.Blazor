@@ -70,8 +70,8 @@ internal sealed class AppearanceDocumentRoot(IJSRuntime javaScript, ILogger logg
         var module = _module;
         try
         {
-            // A lost circuit means the page is gone, and its root with it.
-            _ = await ScriptCall.RunAsync(async () =>
+            // A page ending under the scope's disposal (lost circuit, disposed runtime, unload) takes its root with it.
+            _ = await ScriptCall.ReleaseAsync(async () =>
             {
                 await module.InvokeVoidAsync("clearTextSizeLevel");
                 await module.InvokeVoidAsync("clearControlSizeLevel");

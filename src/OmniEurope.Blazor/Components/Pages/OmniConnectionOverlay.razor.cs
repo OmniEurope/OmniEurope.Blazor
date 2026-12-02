@@ -193,7 +193,7 @@ public partial class OmniConnectionOverlay
         if (_focusModule is { } module)
         {
             // A lost circuit leaves no focus to give back and no script to release.
-            _ = await ScriptCall.RunAsync(async () =>
+            _ = await ScriptCall.ReleaseAsync(async () =>
             {
                 if (_focusActivated)
                 {

@@ -882,7 +882,7 @@ public partial class OmniHtmlEditor : IHtmlEditorHost
         if (_downloadModule is not null)
         {
             // A lost circuit ends the call here: the circuit is already gone, and the module with it.
-            _ = await ScriptCall.RunAsync(async () =>
+            _ = await ScriptCall.ReleaseAsync(async () =>
             {
                 await _downloadModule.DisposeAsync();
             });

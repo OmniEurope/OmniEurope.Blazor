@@ -67,7 +67,7 @@ internal sealed class HtmlEditorToolbarFit(IHtmlEditorHost owner, IJSRuntime jav
     {
         _disposed = true;
         // A lost circuit takes the page with it: there is nothing left to do.
-        _ = await ScriptCall.RunAsync(async () =>
+        _ = await ScriptCall.ReleaseAsync(async () =>
         {
             if (_module is not null)
             {

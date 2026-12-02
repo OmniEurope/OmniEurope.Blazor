@@ -181,7 +181,7 @@ public partial class OmniTree<TValue> : ITreeDragHost<TValue>
         }
 
         // A lost circuit ends the call here: the circuit is gone, and the script with it.
-        _ = await ScriptCall.RunAsync(async () =>
+        _ = await ScriptCall.ReleaseAsync(async () =>
         {
             await _module.InvokeVoidAsync("detachTreeKeys", _root);
             await _module.InvokeVoidAsync("detachTreeDrag", _root);

@@ -47,7 +47,7 @@ internal static class OmniScriptModule
     /// Imports the module at <paramref name="path"/> like <see cref="ImportAsync(IJSRuntime, string, CancellationToken)"/>.
     /// A component disposed meanwhile (<paramref name="isDisposed"/> is true on arrival) releases the module at
     /// once rather than keeping a reference nothing will dispose, and the result is null so the caller stops. A
-    /// lost circuit while releasing it is ignored.
+    /// page ending while releasing it (see <see cref="ScriptCall.ReleaseAsync"/>) is ignored.
     /// </summary>
     internal static async Task<IJSObjectReference?> ImportAsync(IJSRuntime javaScript, string path, Func<bool> isDisposed)
     {
@@ -57,8 +57,8 @@ internal static class OmniScriptModule
             return module;
         }
 
-        // A lost circuit already took the module with it: nothing is left to release.
-        _ = await ScriptCall.RunAsync(() => module.DisposeAsync().AsTask());
+        // A page ending meanwhile already took the module with it: nothing is left to release.
+        _ = await ScriptCall.ReleaseAsync(() => module.DisposeAsync().AsTask());
 
         return null;
     }
@@ -94,7 +94,8 @@ internal static class OmniScriptModule
 
     /// <summary>
     /// A component's disposal of its module: when <paramref name="moduleTask"/> was started and gave a module, calls
-    /// its <c>detach</c> on <paramref name="element"/> then releases it. A lost circuit is ignored: nothing is left to
+    /// its <c>detach</c> on <paramref name="element"/> then releases it. A page ending under the disposal (see
+    /// <see cref="ScriptCall.ReleaseAsync"/>) is ignored, and a detach it cut still lets the module go: nothing is left to
     /// release in the page.
     /// </summary>
     internal static async Task DetachAndReleaseAsync(Task<IJSObjectReference?>? moduleTask, ElementReference element)
@@ -104,15 +105,15 @@ internal static class OmniScriptModule
             return;
         }
 
-        // A lost circuit leaves nothing to release in the page.
-        _ = await ScriptCall.RunAsync(async () =>
+        // A page ending under the disposal leaves nothing to release; a failed detach still lets the module go.
+        IJSObjectReference? module = null;
+        _ = await ScriptCall.ReleaseAsync(async () => module = await moduleTask);
+        if (module is null)
         {
-            var module = await moduleTask;
-            if (module is not null)
-            {
-                await module.InvokeVoidAsync("detach", element);
-                await module.DisposeAsync();
-            }
-        });
+            return;
+        }
+
+        _ = await ScriptCall.ReleaseAsync(() => module.InvokeVoidAsync("detach", element).AsTask());
+        _ = await ScriptCall.ReleaseAsync(() => module.DisposeAsync().AsTask());
     }
 }

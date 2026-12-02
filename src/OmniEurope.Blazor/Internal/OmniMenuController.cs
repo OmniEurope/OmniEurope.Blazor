@@ -244,7 +244,7 @@ internal sealed class OmniMenuController : IAsyncDisposable
 
         Volatile.Write(ref _module, null);
         // A lost circuit already took the module with it: nothing is left to release.
-        _ = await ScriptCall.RunAsync(() => module.DisposeAsync().AsTask());
+        _ = await ScriptCall.ReleaseAsync(() => module.DisposeAsync().AsTask());
     }
 
     /// <summary>
@@ -329,7 +329,7 @@ internal sealed class OmniMenuController : IAsyncDisposable
             if (_shown)
             {
                 // A lost circuit takes the open menu with it: the release below still runs.
-                _ = await ScriptCall.RunAsync(() => module.InvokeVoidAsync("closeMenu", Key, false).AsTask());
+                _ = await ScriptCall.ReleaseAsync(() => module.InvokeVoidAsync("closeMenu", Key, false).AsTask());
             }
 
             await ReleaseModuleAsync(module);

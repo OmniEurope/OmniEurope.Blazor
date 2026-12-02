@@ -112,12 +112,12 @@ internal sealed class OmniSelectOnFocus(IJSRuntime javaScript) : IAsyncDisposabl
                 return;
             }
 
-            // A lost circuit ends the call here: the circuit is already gone, and the module with it.
-            _ = await ScriptCall.RunAsync(async () =>
-            {
-                await DetachAsync();
-                await _module.DisposeAsync();
-            });
+            // A page ending under the disposal (lost circuit, disposed runtime, unload) leaves nothing to detach; the module
+            // is still released on its own, so a failed detach never keeps it.
+            _ = await ScriptCall.ReleaseAsync(DetachAsync);
+            var module = _module;
+            _module = null;
+            _ = await ScriptCall.ReleaseAsync(() => module.DisposeAsync().AsTask());
         }
         finally
         {

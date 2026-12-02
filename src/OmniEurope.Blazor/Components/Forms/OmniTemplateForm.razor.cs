@@ -193,7 +193,7 @@ where TModel : class
         if (_module is { } module)
         {
             // A lost circuit already took the module with it: nothing is left to release.
-            _ = await ScriptCall.RunAsync(() => module.DisposeAsync().AsTask());
+            _ = await ScriptCall.ReleaseAsync(() => module.DisposeAsync().AsTask());
         }
     }
 }

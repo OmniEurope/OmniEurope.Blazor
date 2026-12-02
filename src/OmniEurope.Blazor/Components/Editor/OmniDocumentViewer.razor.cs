@@ -326,7 +326,7 @@ public partial class OmniDocumentViewer : IAsyncDisposable
     {
         _disposed = true;
         // A lost circuit ends the call here: the circuit is gone, and the module with it.
-        _ = await ScriptCall.RunAsync(async () =>
+        _ = await ScriptCall.ReleaseAsync(async () =>
         {
             if (_tooltips is not null)
             {

@@ -285,7 +285,7 @@ public partial class OmniChart
         }
 
         // A lost circuit ends the call here: the page is gone with the script.
-        _ = await ScriptCall.RunAsync(async () =>
+        _ = await ScriptCall.ReleaseAsync(async () =>
         {
             await _module.DisposeAsync();
         });

@@ -455,7 +455,7 @@ internal sealed class GridScriptBridge<TItem>(IGridHost<TItem> grid) : IGridScri
         try
         {
             // A lost circuit takes the grid with it: there is nothing left to detach.
-            _ = await ScriptCall.RunAsync(() => DetachAllAsync(_gridModule));
+            _ = await ScriptCall.ReleaseAsync(() => DetachAllAsync(_gridModule));
         }
         finally
         {

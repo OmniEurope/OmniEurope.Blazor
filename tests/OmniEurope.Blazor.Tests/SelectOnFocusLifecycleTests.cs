@@ -56,7 +56,7 @@ public sealed class SelectOnFocusLifecycleTests
     }
 
     [Fact]
-    public async Task ALostCircuit_WhileDetachingOnDisposal_DoesNotLetTheDisconnectionEscape_AndTheNextDisposalReleasesTheModule()
+    public async Task ALostCircuit_WhileDetachingOnDisposal_DoesNotLetTheDisconnectionEscape_AndStillReleasesTheModuleOnce()
     {
         var runtime = new CountingRuntime();
         runtime.Module.CallFailures["detach"] = new JSDisconnectedException("lost");
@@ -66,13 +66,13 @@ public sealed class SelectOnFocusLifecycleTests
         await selectOnFocus.DisposeAsync();
 
         Assert.Equal(["attach", "detach"], runtime.Module.Calls);
-        Assert.False(runtime.Module.Disposal.Task.IsCompleted);
+        Assert.True(runtime.Module.Disposal.Task.IsCompleted);
 
-        // The lock was released: a second disposal runs, with nothing left to detach.
+        // The lock was released: a second disposal runs, with nothing left to detach or release.
         await selectOnFocus.DisposeAsync();
 
         Assert.Equal(["attach", "detach"], runtime.Module.Calls);
-        Assert.True(runtime.Module.Disposal.Task.IsCompleted);
+        Assert.Equal(1, runtime.Module.Disposals);
     }
 
     [Fact]

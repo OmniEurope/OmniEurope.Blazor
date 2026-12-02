@@ -616,7 +616,7 @@ public partial class OmniThemeScope
         if (_canvasModule is not null)
         {
             // A lost circuit takes the page with it: there is nothing left to do.
-            _ = await ScriptCall.RunAsync(async () =>
+            _ = await ScriptCall.ReleaseAsync(async () =>
             {
                 await _canvasModule.InvokeVoidAsync("stop", _canvas);
                 await _canvasModule.DisposeAsync();
@@ -626,7 +626,7 @@ public partial class OmniThemeScope
         if (_themeModule is not null)
         {
             // A lost circuit takes the page with it: there is nothing left to do.
-            _ = await ScriptCall.RunAsync(async () =>
+            _ = await ScriptCall.ReleaseAsync(async () =>
             {
                 await _themeModule.InvokeVoidAsync("clear", _element);
                 if (_followingSystem)

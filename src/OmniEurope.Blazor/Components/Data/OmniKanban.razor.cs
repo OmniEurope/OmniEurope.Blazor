@@ -205,7 +205,7 @@ public partial class OmniKanban<TItem>
         if (_module is not null)
         {
             // A lost circuit takes the page with it: there is nothing left to do.
-            _ = await ScriptCall.RunAsync(async () =>
+            _ = await ScriptCall.ReleaseAsync(async () =>
             {
                 await _module.InvokeVoidAsync("detach", _root);
                 await _module.DisposeAsync();

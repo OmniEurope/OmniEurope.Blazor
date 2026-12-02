@@ -116,12 +116,10 @@ public partial class OmniBackToTop : IAsyncDisposable
         _disposed = true;
         if (_module is not null)
         {
-            // A lost circuit ends the call here: the circuit is gone, and the script with it.
-            _ = await ScriptCall.RunAsync(async () =>
-            {
-                await _module.InvokeVoidAsync("detach", _frame);
-                await _module.DisposeAsync();
-            });
+            // A page ending under the disposal leaves nothing to detach; the module is still released on its own.
+            var module = _module;
+            _ = await ScriptCall.ReleaseAsync(() => module.InvokeVoidAsync("detach", _frame).AsTask());
+            _ = await ScriptCall.ReleaseAsync(() => module.DisposeAsync().AsTask());
         }
 
         GC.SuppressFinalize(this);

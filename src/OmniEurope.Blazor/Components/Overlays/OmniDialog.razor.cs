@@ -361,7 +361,7 @@ public partial class OmniDialog
         if (_focusModule is not null)
         {
             // A lost circuit takes the page with it: there is nothing left to do.
-            _ = await ScriptCall.RunAsync(async () =>
+            _ = await ScriptCall.ReleaseAsync(async () =>
             {
                 await _focusModule.InvokeVoidAsync("restoreFocus", _focusKey);
                 await _focusModule.DisposeAsync();
@@ -371,7 +371,7 @@ public partial class OmniDialog
         if (_dialogModule is not null)
         {
             // A lost circuit takes the page with it: there is nothing left to do.
-            _ = await ScriptCall.RunAsync(async () =>
+            _ = await ScriptCall.ReleaseAsync(async () =>
             {
                 await _dialogModule.InvokeVoidAsync("detach", _dialog);
                 await _dialogModule.DisposeAsync();

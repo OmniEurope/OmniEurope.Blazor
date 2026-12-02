@@ -410,7 +410,7 @@ internal sealed class GridExport<TItem>(IGridHost<TItem> grid) : IAsyncDisposabl
         if (_module is not null)
         {
             // A lost circuit ends the call here: the circuit is already gone, and the module with it.
-            _ = await ScriptCall.RunAsync(async () =>
+            _ = await ScriptCall.ReleaseAsync(async () =>
             {
                 await _module.DisposeAsync();
             });

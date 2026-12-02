@@ -145,7 +145,7 @@ internal sealed class PreferenceSession(IJSObjectReference module, string scope,
         var watcher = _watcher;
         _watcher = 0;
         // A lost circuit ends the call here: the circuit is already gone, and the listeners with it.
-        _ = await ScriptCall.RunAsync(async () =>
+        _ = await ScriptCall.ReleaseAsync(async () =>
         {
             if (watcher != 0)
             {

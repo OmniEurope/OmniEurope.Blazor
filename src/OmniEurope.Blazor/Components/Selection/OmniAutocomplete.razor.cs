@@ -605,7 +605,7 @@ public partial class OmniAutocomplete<TValue>
         }
 
         // A lost circuit ends the call here: the page is gone with its listeners.
-        _ = await ScriptCall.RunAsync(async () =>
+        _ = await ScriptCall.ReleaseAsync(async () =>
         {
             if (_fieldAttached)
             {

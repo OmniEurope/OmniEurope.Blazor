@@ -23,6 +23,7 @@ public sealed class TestTimingGuardTests
         ["tests/OmniEurope.Blazor.Tests/DisposedWhileLoadingTests.cs"] = (1, "SettledAsync, before asserting that a disposed component calls nothing"),
         ["tests/OmniEurope.Blazor.Tests/FormsSelectionFeedbackDefectTests.cs"] = (1, "before asserting that a submit read the model no further"),
         ["tests/OmniEurope.Blazor.Tests/InteractionComponentTests.cs"] = (2, "before asserting that a stale validation added no message"),
+        ["tests/OmniEurope.Blazor.Tests/MapScriptLoadTests.cs"] = (1, "after the held attach is released, before asserting that a map disposed while it attached turned no tooltips on"),
         ["tests/OmniEurope.Blazor.Tests/PreferenceFakes.cs"] = (1, "widens the window in which the concurrency fake detects two overlapping operations"),
         ["tests/OmniEurope.Blazor.Tests/ThemeScopeBootCopyTests.cs"] = (1, "before asserting that a scope disposed while its boot copy was kept leaves the document root alone"),
         ["tests/OmniEurope.Blazor.Tests/ThemeScopeDisposedWhileLoadingTests.cs"] = (2, "before asserting that a disposed scope called nothing on a released module, and loaded nothing again"),

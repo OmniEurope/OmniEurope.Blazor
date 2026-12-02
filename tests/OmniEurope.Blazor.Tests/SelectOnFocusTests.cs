@@ -128,16 +128,29 @@ public sealed class SelectOnFocusTests : OmniBunitContext
 
     [Theory]
     [MemberData(nameof(Fields))]
-    public async Task ALostCircuit_IsIgnored_WhileAttachingAndWhileDetaching(string kind)
+    public async Task ALostCircuit_WhileAttaching_IsIgnored_AndTheDisposalHasNothingToDetach(string kind)
     {
         _module.SetupVoid("attach", _ => true).SetException(new JSDisconnectedException("circuit perdu"));
-        _module.SetupVoid("detach", _ => true).SetException(new JSDisconnectedException("circuit perdu"));
 
         var field = RenderField(kind, true);
         Assert.Single(_module.Invocations["attach"]);
 
         await field.Dispose();
         Assert.Empty(_module.Invocations["detach"]);
+    }
+
+    [Theory]
+    [MemberData(nameof(Fields))]
+    public async Task ALostCircuit_WhileDetaching_IsIgnored_ByTheDisposal(string kind)
+    {
+        _module.SetupVoid("attach", _ => true).SetVoidResult();
+        _module.SetupVoid("detach", _ => true).SetException(new JSDisconnectedException("circuit perdu"));
+
+        var field = RenderField(kind, true);
+        Assert.Single(_module.Invocations["attach"]);
+
+        await field.Dispose();
+        Assert.Equal(field.ElementReference, ((ElementReference)Assert.Single(_module.Invocations["detach"]).Arguments[0]!).Id);
     }
 
     [Fact]

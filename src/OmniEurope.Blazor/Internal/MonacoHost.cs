@@ -121,7 +121,7 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
         }
 
         // A lost circuit ends the call here: the circuit is already gone, and the editor with it.
-        _ = await ScriptCall.RunAsync(async () =>
+        _ = await ScriptCall.ReleaseAsync(async () =>
         {
             if (Mounted)
             {

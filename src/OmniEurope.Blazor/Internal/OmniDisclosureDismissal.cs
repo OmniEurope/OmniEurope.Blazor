@@ -56,7 +56,7 @@ internal sealed class OmniDisclosureDismissal(IJSRuntime javaScript) : IAsyncDis
         }
 
         // A lost circuit takes the page with it: there is nothing left to do.
-        _ = await ScriptCall.RunAsync(async () =>
+        _ = await ScriptCall.ReleaseAsync(async () =>
         {
             await _module.InvokeVoidAsync("disposeDisclosure", _element);
             await _module.DisposeAsync();
@@ -66,7 +66,7 @@ internal sealed class OmniDisclosureDismissal(IJSRuntime javaScript) : IAsyncDis
     private static async Task ReleaseAsync(IJSObjectReference module)
     {
         // A lost circuit takes the page with it: there is nothing left to do.
-        _ = await ScriptCall.RunAsync(async () =>
+        _ = await ScriptCall.ReleaseAsync(async () =>
         {
             await module.DisposeAsync();
         });

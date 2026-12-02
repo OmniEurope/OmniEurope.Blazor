@@ -94,7 +94,7 @@ internal sealed class OmniTileGridScope(IJSRuntime javaScript, Action refresh) :
         }
 
         // A lost circuit ends the call here: the page is gone with the script.
-        _ = await ScriptCall.RunAsync(async () =>
+        _ = await ScriptCall.ReleaseAsync(async () =>
         {
             if (_appliedKey is not null)
             {
