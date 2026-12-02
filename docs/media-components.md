@@ -190,6 +190,9 @@ sans l'un ni l'autre, le disque montre une icône de personne.
   `ShowFullscreen` ni `ActionsContent`, et il est désactivé tant qu'il n'y a pas de `Stream`.
 - `PopOutChanged` (`EventCallback<bool>`) et `PopOutBlocked` (`EventCallback`) : l'ouverture et la fermeture de la
   fenêtre séparée, et son refus par le navigateur ; `PoppedOut` (`bool`, lecture seule) en donne l'état réel.
+  Exception à la convention d'événement (`On` + sujet + verbe, [public-api-conventions.md](public-api-conventions.md)) :
+  `PopOutBlocked` garde le nom demandé par une application consommatrice pour la fenêtre séparée (décision du propriétaire du
+  2026-12-01).
 - `ActionsContent` (`RenderFragment?`) : les boutons de l'hôte (capturer, enregistrer, arrêter), dans la barre d'actions en
   haut à droite de la vidéo, avant les boutons fenêtre séparée et plein écran. Un bouton `Ghost` y est blanc sur le fond sombre de la barre.
 - `Label` (`string?`) : nom accessible de la tuile (un groupe). Par défaut « Vidéo de {Name} », ou « Vidéo » sans nom.

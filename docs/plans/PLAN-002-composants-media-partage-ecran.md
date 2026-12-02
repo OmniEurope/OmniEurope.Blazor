@@ -15,7 +15,7 @@ Demande d'une application cliente du 2026-11-18 (module de partage d'écran WebR
 ### Lot 2 : `OmniMediaTile` (nouvelle famille Media)
 
 - `Stream` (`IJSObjectReference?`, un `MediaStream` JavaScript de l'application) posé en `srcObject` d'un `<video>` ; null = état « pas de flux » (initiales sur un disque).
-- `Name`, `Initials` (déduites de `Name` par défaut), `MicrophoneMuted`, `ScreenSharing`, `CameraActive` (icônes d'état), `Muted` (son coupé, vrai par défaut), `Fit` (`OmniMediaFit` : `Contain` par défaut, `Cover`), plein écran (`AllowFullscreen`, `ToggleFullscreenAsync`), `ActionsContent`, `Label`.
+- `Name`, `Initials` (déduites de `Name` par défaut), `MicrophoneMuted`, `ScreenSharing`, `CameraActive` (icônes d'état), `Muted` (son coupé, vrai par défaut), `Fit` (`OmniMediaFit` : `Contain` par défaut, `Cover`), plein écran (`ShowFullscreen`, `ToggleFullscreenAsync`), `ActionsContent`, `Label`.
 - Calque de dessin optionnel (`Drawing`, `Strokes`/`StrokesChanged`, `StrokeAdded`, `StrokesRemoved`, `DrawingTool`) : un `OmniInkCanvas` posé exactement sur l'image vidéo affichée (bandes noires exclues en `Contain`, image entière débordante en `Cover`), coordonnées 0..1 de l'image vidéo, identiques sur toutes les tailles.
 - `ExportPngAsync` / `ExportDataUrlAsync` : image vidéo courante à sa résolution native et traits par-dessus, en PNG, dans le navigateur.
 
@@ -33,6 +33,7 @@ Demande d'une application cliente du 2026-11-18 (module de partage d'écran WebR
 | 1 | `OmniInkCanvas` collaboratif | livré (44556fb3), tests et sonde ink rejoués |
 | 2 | `OmniMediaTile` + démonstration complète (deux tuiles qui s'échangent les traits, export PNG) | livré (fusion 177d2ffe) : sondes `ink`, `mediastage`, `mediatile` rejouées sur develop, contrôle visuel à 1440 et 375 px (trait propagé, export 640 x 480) |
 | 3 | `OmniMediaStage<TItem>` | livré (e2f439eb), sonde `mediastage` rejouée après fusion |
+| 4 | Fenêtre détachée d'`OmniMediaTile` (demande d'une application consommatrice, 2026-12-01) : `ShowPopOut`, `PopOutAsync`, `ClosePopOutAsync`, `PoppedOut`, `PopOutChanged`, `PopOutBlocked` | livré (fusion 0254c817, 2026-12-01) : partie `mediatile` de la sonde des scripts étendue (`eng/scripts-probe/media-tile.mjs`), démonstration de la galerie mise à jour |
 
 ## Critère d'acceptation (de la demande)
 

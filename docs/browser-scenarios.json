@@ -31,28 +31,35 @@
     },
     {
       "id": "showcase-mindmap-gestures",
-      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its seven default probes; manual gate, not in CI)",
+      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its eight default probes; manual gate, not in CI)",
       "script": "eng/Test-ShowcaseMindMapProbe.mjs",
       "components": ["OmniMindMap", "OmniMindMapNodeProperties"],
       "assertions": ["trusted mouse drag moves the node and its link, committed by .NET", "wheel zooms in", "arrow keys move aria-activedescendant", "N adds a node and Ctrl+Z removes it", "context menu takes the focus, ArrowDown walks it, Escape closes it and returns the focus to the canvas", "double click on the background adds a node", "zero CSP violations", "zero inline style attributes", "zero browser console errors"]
     },
     {
       "id": "showcase-grid-column-autofit",
-      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its seven default probes; manual gate, not in CI)",
+      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its eight default probes; manual gate, not in CI)",
       "script": "eng/Test-ShowcaseGridAutoFitProbe.mjs",
       "components": ["OmniDataGrid", "OmniDataGridColumn"],
       "assertions": ["AllowColumnAutoFit offers the fit on Demandeur, AutoFit=\"false\" withdraws it from Référence, both keep the drag", "trusted double click on Référence leaves its width unchanged", "trusted double click on Demandeur fits it to the long value of virtual row 7777, off screen", "row 7777 scrolled into view is not clipped", "a drag narrows the column, Enter on the focused handle fits it again", "a second fit keeps the width", "no measurement probe left in the grid", "zero CSP violations", "zero browser console errors"]
     },
     {
+      "id": "showcase-grid-header-bar",
+      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its eight default probes; manual gate, not in CI)",
+      "script": "eng/Test-ShowcaseGridBarProbe.mjs",
+      "components": ["OmniDataGrid"],
+      "assertions": ["the grid of /components/data-grid carrying the column chooser, set in a 400 px card that stretches it, grows its frame (or the measurement proves nothing)", "the header bar keeps the height of its content and does not change height when the grid stretches", "the rows' viewport reaches the bottom of the frame and receives all the height gained", "zero CSP violations", "zero browser console errors"]
+    },
+    {
       "id": "showcase-pickers-keyboard-mouse",
-      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its seven default probes; manual gate, not in CI)",
+      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its eight default probes; manual gate, not in CI)",
       "script": "eng/Test-ShowcasePickerProbe.mjs",
       "components": ["OmniDatePicker", "OmniTimePicker", "OmniDateTimePicker"],
       "assertions": ["trusted keyboard and mouse events drive the calendar grid and the time columns", "Escape closes the panel and returns the focus to the field", "an outside press closes the panel", "one panel open at a time", "density, light and dark", "inside a dialog the calendar opens over it, without a scroll bar, and stays under its field after the dialog is dragged", "zero CSP violations", "zero inline style attributes", "zero browser console errors"]
     },
     {
       "id": "showcase-density-every-page",
-      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its seven default probes; manual gate, not in CI)",
+      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its eight default probes; manual gate, not in CI)",
       "script": "eng/Test-ShowcaseDensityProbe.mjs",
       "components": ["every component of the showcase gallery"],
       "assertions": ["every gallery page measured in compact then spacious density", "an element the package stylesheet sizes (block size, minimum block size, vertical padding) changes height between the two", "exemptions only for the selectors listed with their reason in the script", "fails when nothing is measured"]
@@ -66,23 +73,23 @@
     },
     {
       "id": "showcase-script-modules",
-      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its seven default probes; manual gate, not in CI)",
+      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its eight default probes; manual gate, not in CI)",
       "script": "eng/Test-ShowcaseModulesProbe.mjs",
       "components": ["OmniDataGrid", "OmniPageHeader", "OmniHtmlEditor", "OmniDialog", "OmniAppearanceWindow", "OmniSidebar"],
       "assertions": ["a trusted click opens a filter popover of the advanced grid, placed inside the window by custom properties only", "one popover open at a time", "Escape and a press outside close it", "a longer title folds the header's badges and actions behind the toggle at desktop width, the toggle shows them, a short title unfolds them", "text typed in the visual editor reaches .NET", "the Bold command wraps the selection and presses its button", "the frozen appearance window (FreezeScale): a row arrives and leaves without overlap or gap, labels fit their buttons after a theme change, the window does not move when the text size changes", "at 390 px the pushing sidebar of the shell demo, whose host binds OpenChanged, floats over the content with its veil and Escape closes it (omni-focus.js, watchNarrow)", "at 1280 px the same sidebar pushes again, without a veil", "zero CSP violations", "zero browser console errors"]
     },
     {
       "id": "showcase-long-languages",
-      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its seven default probes; manual gate, not in CI)",
+      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its eight default probes; manual gate, not in CI)",
       "script": "eng/Test-ShowcaseLanguagesProbe.mjs",
       "components": ["every component of the showcase gallery"],
       "assertions": ["every discovered showcase page in English and French, at 1280 and 390 px (four language-width pairs, 316 page measurements for 79 pages on 2026-10-30)", "no text node reaches past the padding box of the element laying it out (across by more than 1 px, down by more than half a line)", "text cut on purpose with an ellipsis, inside a scroll container, SVG text and code exempted", "no page scrolls sideways (a width that lasts 600 ms)", "only the rendered page is measured: menus, lists and dialogs stay closed", "the detector sees a box and a row it overflows on purpose before each language, or the probe fails", "fails when nothing is measured", "zero CSP violations", "zero browser console errors"]
     },
     {
       "id": "showcase-script-paths",
-      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its seven default probes; manual gate, not in CI)",
+      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its eight default probes; manual gate, not in CI)",
       "script": "eng/Test-ShowcaseScriptsProbe.mjs",
-      "components": ["every component whose package script no other probe reaches; parts in eng/scripts-probe/ (overlays, editor, boards, keys, combo, focus, chevrons, veil, ink, structured, treevirtual, requests, leaks, preferences, columns)"],
+      "components": ["every component whose package script no other probe reaches; parts in eng/scripts-probe/ (overlays, editor, boards, charts, keys, requests, leaks, preferences, boot, columns, caret, combo, chevrons, focus, veil, ink, structured, viewer, treevirtual, mediastage, mediatile, map, stathelp, selectfocus, appversion)"],
       "assertions": ["each part drives its page by trusted input (mouse, keyboard, touch, HTML5 drag, clipboard) and checks what the page shows after each step", "Escape inside a dialog closes the open list or panel first and the dialog only on a second press, the Tab trap holds", "focus returns to the opener of a dialog opened from a dialog", "no page leaves more document or window listeners after a second round trip than after the first", "appearance preferences written to localStorage, restored after reload, synchronised across tabs by the storage event, held in memory when localStorage throws", "grid column layout dragged, restored after reload and reset", "virtualized tree grid of 5 000 nodes: fewer than 100 rows in the page, bottom reachable, a closed folder shrinks the scroll height", "OMNI_SCRIPTS_ONLY runs named parts only and refuses an unknown name", "zero CSP violations", "zero browser console errors"]
     }
   ]

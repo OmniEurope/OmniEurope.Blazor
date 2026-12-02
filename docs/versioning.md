@@ -112,3 +112,7 @@ Elle change de même quatre rendus par défaut hors de la grille, voulus et vali
 ## Ajout dans un correctif : `1.15.2`
 
 `1.15.2` porte un ajout d'API publique dans une version de correctif, là où SemVer demanderait `1.16.0` : `OmniAppMenu.DeployedAt`, qui devient l'infobulle de la ligne de version. Décision du propriétaire du 2026-11-24 : n'augmenter que le dernier chiffre pour les petits changements, même cassants, pour le même motif qu'en `1.2.0` (le propriétaire est le seul consommateur du paquet).
+
+## Ajouts et rupture dans un correctif : `1.15.4`
+
+`1.15.4` porte des ajouts d'API publique et une rupture dans une version de correctif, là où SemVer demanderait `2.0.0` : la fenêtre détachée d'`OmniMediaTile` (`ShowPopOut`, `PopOutAsync()`, `ClosePopOutAsync()`, `PoppedOut`, `PopOutChanged` et `PopOutBlocked`, demandée par une application consommatrice), ainsi que `OmniMediaTile.Status`, `OmniMediaTile.StatusTone`, `OmniMediaStage.Layout` et `OmniMediaStage.Columns` (liste complète sous « Ajouté » dans `CHANGELOG.md`). Rupture, listée sous « Supprimé » avec sa migration : la propriété publique `OmniHtmlEditorCommandContext.Command` est retirée, pour supprimer le cycle entre `OmniHtmlEditorCommand` et `OmniHtmlEditorCommandContext`. Décision du propriétaire du 2026-12-01 : retirer cette propriété maintenant et n'augmenter que le dernier chiffre, selon la décision du 2026-11-24 et pour le même motif qu'en `1.2.0` (le propriétaire est le seul consommateur du paquet).

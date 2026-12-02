@@ -731,6 +731,9 @@ qui suit un changement de thème (clair ou sombre) sans que le dessin soit refai
   les traits retirés par la zone, dans l'ordre du dessin, après `ValueChanged`, quel qu'en soit le geste (gomme, Ctrl+Z,
   Suppr, barre d'outils, `UndoAsync`, `ClearAsync`). Ni l'un ni l'autre n'est levé pour un `Value` donné par l'hôte, ni
   pour un trait refusé (zone verrouillée, trait mal formé).
+  Exception à la convention d'événement (`On` + sujet + verbe, [public-api-conventions.md](public-api-conventions.md)) :
+  `StrokeAdded` et `StrokesRemoved` gardent les noms demandés par une application consommatrice pour le dessin partagé
+  (décision du propriétaire du 2026-11-18, contrat d'API de PLAN-002).
 - `Color` (`string?`) : la couleur des prochains traits ; `null` (défaut) pour la couleur du texte du thème.
   `StrokeWidth` (`double`, 2 par défaut, au-dessus de zéro) : leur épaisseur, à la largeur de référence. Le
   champ couleur et le curseur de la barre d'outils les remplacent jusqu'à ce que le paramètre change.
