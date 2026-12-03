@@ -28,6 +28,7 @@ public partial class OmniSubMenu
     private bool _openedByPointer;
     private bool _focusFirst;
     private bool _placePending;
+    private int _placements;
     private bool _disposed;
 
     [CascadingParameter]
@@ -167,6 +168,7 @@ public partial class OmniSubMenu
         }
 
         _placePending = false;
+        var placement = ++_placements;
         var focusFirst = _focusFirst;
         _focusFirst = false;
         _import ??= OmniScriptModule.ImportAsync(JavaScript, OmniModules.Focus, () => _disposed);
@@ -176,6 +178,13 @@ public partial class OmniSubMenu
             if (await _import is { } module)
             {
                 _module = module;
+                // Only the latest opening is placed: a list closed while the script loaded is not, and an opening
+                // the list was closed and opened again after leaves the placing to that newer one.
+                if (!_open || placement != _placements)
+                {
+                    return;
+                }
+
                 _reference ??= DotNetObjectReference.Create(new SubMenuInteropBridge(ScrolledAsync));
                 await module.InvokeVoidAsync("openSubMenu", EntryId, MenuId, focusFirst, _reference);
             }

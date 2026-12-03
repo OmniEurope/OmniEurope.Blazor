@@ -177,8 +177,11 @@ public sealed class SchedulerDropLineTests : OmniBunitContext
         var scheduler = Render<OmniScheduler>(parameters => parameters
             .MorningWeekInTheHostCulture([new OmniSchedulerAppointment("a", "Revue", Monday.AddHours(9), Monday.AddHours(10))]));
 
+        Assert.Null(Block(scheduler).GetAttribute("draggable"));
+        Block(scheduler).DragStart();
         scheduler.GridCell(OmniOrientation.Vertical, 1, 2).DragEnter();
 
         Assert.Empty(scheduler.FindAll(Line));
+        Assert.DoesNotContain("omni-scheduler--dragging", scheduler.Find(".omni-scheduler").ClassList);
     }
 }

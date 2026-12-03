@@ -119,6 +119,36 @@ public sealed class SubMenuEdgeTests : OmniBunitContext
         Assert.Empty(entry.FindAll("[role=menu]"));
         Assert.Equal("false", entry.Find("#slow").GetAttribute("aria-expanded"));
         Assert.Empty(runtime.Module.Calls);
+
+        // The script arrives after the close, then the entry leaves the page: the module really came and was
+        // released, and it was never asked to place or leave the list closed before it came.
+        runtime.PendingImport.SetResult(runtime.Module);
+        await DisposeComponentsAsync();
+        await runtime.Module.Disposal.Task.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
+        Assert.DoesNotContain("openSubMenu", runtime.Module.Calls);
+        Assert.DoesNotContain("leaveSubMenu", runtime.Module.Calls);
+    }
+
+    [Fact]
+    public async Task AListClosedWhileTheScriptLoads_ThenOpenedAgain_IsPlacedOnce()
+    {
+        var runtime = UseRuntime(new ManualJSRuntime { HoldImports = true });
+        var entry = RenderEntry("again");
+        await entry.Find("#again").ClickAsync(Pointer);
+        await entry.Find("#again").ClickAsync(Pointer);
+        Assert.Empty(entry.FindAll("[role=menu]"));
+
+        // The script arrives once the list is closed: the opening it was loading for is over, nothing is placed
+        // for it, whether it resumes before or after the list opens again; only that newer opening places it.
+        runtime.PendingImport.SetResult(runtime.Module);
+        await entry.InvokeAsync(() => { });
+        await entry.InvokeAsync(() => { });
+
+        await entry.Find("#again").ClickAsync(Pointer);
+        Assert.Single(entry.FindAll("#again-menu"));
+        entry.WaitForAssertion(() => Assert.Contains("openSubMenu", runtime.Module.Calls));
+        await entry.InvokeAsync(() => { });
+        Assert.Single(runtime.Module.Calls, call => call == "openSubMenu");
     }
 
     [Fact]

@@ -194,7 +194,7 @@ public sealed class DataScriptLifecycleTests : OmniBunitContext
 
         var list = RenderList();
         runtime.ImportFailureGate.SetResult();
-        await Task.Delay(100, Xunit.TestContext.Current.CancellationToken);
+        await runtime.ImportFailed.Task.WaitAsync(Limit, Xunit.TestContext.Current.CancellationToken);
         Assert.DoesNotContain("attachList", runtime.Module.Calls);
 
         // The renderer reports the failed import on the next render; the render after it imports again.
@@ -332,6 +332,9 @@ public sealed class DataScriptLifecycleTests : OmniBunitContext
         /// <summary>Released by the test once the first render returned; a queued import failure waits for it.</summary>
         internal TaskCompletionSource ImportFailureGate { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+        /// <summary>Set when the queued import failure is thrown to the component.</summary>
+        internal TaskCompletionSource ImportFailed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
         internal Dictionary<string, TaskCompletionSource<object?>> Gates { get; } = new(StringComparer.Ordinal);
 
         internal List<string> DirectCalls { get; } = [];
@@ -360,6 +363,7 @@ public sealed class DataScriptLifecycleTests : OmniBunitContext
                 // Held until the test releases it, so the failure never lands inside the first render on a
                 // fast machine: the renderer then reports it on the next render, whatever the timing.
                 await ImportFailureGate.Task;
+                ImportFailed.TrySetResult();
                 throw failure;
             }
 

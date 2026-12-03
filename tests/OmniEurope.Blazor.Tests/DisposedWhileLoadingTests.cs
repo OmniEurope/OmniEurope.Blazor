@@ -283,8 +283,10 @@ public sealed class DisposedWhileLoadingTests : OmniBunitContext
         button.Find("button").Click();
         await button.Instance.DisposeAsync();
 
-        // The button's tooltip loads its own script through the same runtime: only the attach call is counted.
-        await runtime.ReleasedWithoutTheAttachCallAsync(Patience);
+        // The button's tooltip loads its own script through the same runtime: only the download call is counted.
+        runtime.PendingImport.SetResult(runtime.Module);
+        await runtime.Module.Disposal.Task.WaitAsync(Patience, Xunit.TestContext.Current.CancellationToken);
+        Assert.DoesNotContain("download", runtime.Module.Calls);
     }
 
     [Fact]

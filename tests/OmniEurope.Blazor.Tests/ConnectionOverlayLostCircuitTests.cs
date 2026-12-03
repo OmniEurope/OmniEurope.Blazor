@@ -40,6 +40,7 @@ public sealed class ConnectionOverlayLostCircuitTests : OmniBunitContext
 
         Assert.NotEmpty(overlay.FindAll(".omni-connection-overlay__card--reconnecting"));
         Assert.Empty(runtime.Module.Calls);
+        Assert.Equal(2, runtime.Imports);
     }
 
     [Fact]
