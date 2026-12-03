@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Продължителност</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Семпъл стил на бизнес приложение, радиус 2,5 px, дискретно издигане, безсерифен шрифт.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Остри ъгли, без сянка, разредени главни букви.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Всичко заоблено, бутони във форма на хапче, тънък кант и мека сянка вместо рамка.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Всичко заоблено, бутони във форма на хапче, тънък контур и мека сянка вместо рамка.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Големи заобляния и цветни ореоли от акцентния цвят.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Електрическа нощ: акцентно сияние, оцветени рамки, силно разредени главни букви.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Мастило върху хартия: линии от 2 px, серифи, без сянка.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Дебели контури и твърди изместени сенки без размиване.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Осембитова конзола: стъпаловидни рамки, екранен шрифт.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Асиметрични ъгли във форма на лист и отблясъци на лагуна.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Скосявания, вътрешни отблясъци и дълбоки сенки.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Карти, оцветени с акцента, дълбоки сенки и бутони, които хлътват при натискане.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Повърхности, моделирани в страницата: меки светли и тъмни сенки, вдлъбнати при натискане.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Панели от матово стъкло над големи пастелни петна, светъл кант и големи заобляния.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Панели от матово стъкло над големи пастелни петна, светъл контур и големи заобляния.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Плътни цветове без сянка и преливане, бутони във форма на хапче и плътни карти.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Черно върху бяло, тънки линии, остри ъгли и много големи удебелени заглавия.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Наклонен акреционен диск, който бавно се върти зад страницата: абсолютно черно и светъл диск в тъмен режим, светла страница и същият диск с мастило, в обърнати цветове, в светъл режим; едва забулени карти.</value></data>

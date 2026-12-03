@@ -201,8 +201,8 @@
    the dialog and wizard ones do, without each page asking for it. */
 .omni-card__footer { align-items: center; background: color-mix(in srgb, var(--omni-color-text) 5%, transparent); border-end-end-radius: inherit; border-end-start-radius: inherit; display: flex; flex-wrap: wrap; gap: var(--omni-space-sm); justify-content: flex-end; }
 
-/* Icon disc of a tile or a menu item: a grey disc of the palette, rounded by a highlight and a soft
-   shadow. */
+/* Icon disc of a tile or a menu item: a grey disc of the palette, lifted by a soft shadow (the
+   elevation shadow of the theme, none when the theme sets none). */
 .omni-disc {
     align-items: center;
     background: var(--omni-color-neutral-fill);

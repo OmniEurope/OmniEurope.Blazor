@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Czas trwania</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Stonowany styl aplikacji biznesowej, promień 2,5 px, dyskretne uniesienie, czcionka bezszeryfowa.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Ostre narożniki, bez cienia, rozstrzelone wersaliki.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Wszystko zaokrąglone, przyciski w kształcie pigułki, cienka krawędź i miękki cień zamiast obramowania.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Wszystko zaokrąglone, przyciski w kształcie pigułki, cienki kontur i miękki cień zamiast obramowania.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Duże zaokrąglenia i kolorowe poświaty z koloru akcentu.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Elektryczna noc: poświaty akcentu, barwione obramowania, mocno rozstrzelone wersaliki.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Atrament na papierze: linie 2 px, szeryfy, bez cienia.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Grube kontury i twarde przesunięte cienie bez rozmycia.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Konsola ośmiobitowa: schodkowe ramki, czcionka ekranowa.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asymetryczne narożniki w kształcie liścia i odblaski laguny.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Fazy, wewnętrzne połyski i głębokie cienie.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Karty zabarwione kolorem akcentu, głębokie cienie i przyciski, które zapadają się przy naciśnięciu.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Powierzchnie wymodelowane w stronie: miękkie jasne i ciemne cienie, wciśnięte przy kliknięciu.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Panele z matowego szkła na dużych pastelowych plamach, jasna krawędź i duże zaokrąglenia.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Panele z matowego szkła na dużych pastelowych plamach, jasny kontur i duże zaokrąglenia.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Płaskie kolory bez cienia i gradientu, przyciski w kształcie pigułki i pełne karty.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Czerń na bieli, cienkie linie, ostre narożniki i bardzo duże pogrubione nagłówki.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Nachylony dysk akrecyjny powoli obracający się za stroną: głęboka czerń i świetlny dysk w trybie ciemnym, jasna strona i ten sam dysk atramentem, w odwróconych kolorach, w trybie jasnym; ledwie przesłonięte karty.</value></data>

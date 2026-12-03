@@ -12,6 +12,7 @@ Les changements notables de ce projet seront documentés ici selon le format Kee
 
 - Une `OmniDataGrid` retirée pendant qu'une copie lit encore ses lignes arrête cette copie : rien n'est copié, aucun échec n'est signalé et le script du presse-papiers n'est pas chargé.
 - Un composant retiré pendant le chargement de son script ne s'y attache plus (`OmniMindMap`, `OmniMain`, `OmniWizard`, `OmniMap` et ses infobulles), et chaque libération de script en fin de vie absorbe aussi une page qui se termine (runtime libéré, tâche annulée) : un détachement qui échoue ne retient plus le module.
+- Les descriptions des thèmes Velours, Galet et Givre (24 langues) décrivent le rendu réel : plus de biseaux ni de reflets pour Velours, un contour complet (et non un liseré) pour Galet et Givre.
 
 ## [1.15.4] - 2026-12-01
 

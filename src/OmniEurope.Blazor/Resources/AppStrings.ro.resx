@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Durată</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Aspect sobru de aplicație de gestiune, rază de 2,5 px, elevație discretă, fără serife.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Colțuri ascuțite, fără umbră, majuscule spațiate.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Totul rotunjit, butoane în formă de pastilă, chenar fin și umbră difuză în locul bordurii.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Totul rotunjit, butoane în formă de pastilă, contur fin și umbră difuză în locul bordurii.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Rotunjiri mari și halouri colorate luate din culoarea de accent.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Noapte electrică: străluciri de accent, borduri nuanțate, majuscule foarte spațiate.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Cerneală pe hârtie: linii de 2 px, serife, fără umbră.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Contururi groase și umbre dure decalate, fără estompare.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Consolă pe opt biți: rame în trepte, font de ecran.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Colțuri asimetrice în formă de frunză și reflexe de lagună.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Teșituri, reflexe interioare și umbre adânci.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Carduri nuanțate de culoarea de accent, umbre adânci și butoane care se afundă la apăsare.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Suprafețe modelate în pagină: umbre moi luminoase și întunecate, adâncite la apăsare.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Panouri de sticlă mată peste pete mari pastelate, chenar deschis și rotunjiri mari.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Panouri de sticlă mată peste pete mari pastelate, contur deschis și rotunjiri mari.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Culori plate fără umbră sau degrade, butoane în formă de pastilă și carduri pline.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Negru pe alb, linii fine, colțuri ascuțite și titluri foarte mari, îngroșate.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Disc de acreție înclinat care se rotește lent în spatele paginii: negru absolut și disc de lumină în modul întunecat, pagină deschisă și același disc în cerneală, cu culori inversate, în modul luminos; carduri abia voalate.</value></data>

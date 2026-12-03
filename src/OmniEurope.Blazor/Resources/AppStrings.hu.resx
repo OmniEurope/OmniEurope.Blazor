@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Időtartam</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Visszafogott üzleti alkalmazás stílus, 2,5 px-es lekerekítés, diszkrét kiemelés, talpatlan betű.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Éles sarkok, árnyék nélkül, ritkított nagybetűk.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Mindenütt lekerekített, kapszula alakú gombok, vékony szegély és lágy árnyék keret helyett.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Mindenütt lekerekített, kapszula alakú gombok, vékony körvonal és lágy árnyék keret helyett.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Nagy lekerekítések és a kiemelőszínből vett színes fényudvarok.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Elektromos éjszaka: kiemelőszínű derengés, színezett szegélyek, erősen ritkított nagybetűk.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Tinta papíron: 2 px-es vonalak, talpas betű, árnyék nélkül.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Vastag körvonalak és éles, eltolt árnyékok elmosás nélkül.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Nyolcbites konzol: lépcsőzetes keretek, képernyőbetű.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Aszimmetrikus, levél alakú sarkok és lagúnás tükröződések.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Élletörések, belső csillogások és mély árnyékok.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>A kiemelőszínnel árnyalt kártyák, mély árnyékok és lenyomáskor besüllyedő gombok.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Az oldalba mintázott felületek: lágy világos és sötét árnyékok, megnyomva besüllyednek.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Matt üveg panelek nagy pasztell foltok fölött, világos szegély és nagy lekerekítések.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Matt üveg panelek nagy pasztell foltok fölött, világos körvonal és nagy lekerekítések.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Egyszínű felületek árnyék és színátmenet nélkül, kapszula alakú gombok és telt kártyák.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Fekete a fehéren, vékony vonalak, éles sarkok és nagyon nagy, félkövér címek.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Az oldal mögött lassan forgó, megdöntött akkréciós korong: mélyfekete és fénykorong sötét módban, világos oldal és ugyanaz a korong tintával, fordított színekkel világos módban; alig fátyolos kártyák.</value></data>

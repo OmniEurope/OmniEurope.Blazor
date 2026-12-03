@@ -18,7 +18,7 @@ public sealed class ThemeDescriptionLocalizationTests
 
         using (Culture("en-IE"))
         {
-            Assert.Equal("Rounded throughout, pill buttons, a fine edge and a soft shadow instead of a border.", galet.Description);
+            Assert.Equal("Rounded throughout, pill buttons, a fine outline and a soft shadow instead of a border.", galet.Description);
             Assert.Equal("Bright blue on a sea-foam background, navy night in dark mode.", ocean.Description);
             Assert.Equal("Plain page, no backdrop drawn behind the content.", OmniThemeBackdrops.None.Description);
             Assert.Equal("Neutral sans-serif designed for screens (free web font).", inter.Description);
@@ -27,7 +27,7 @@ public sealed class ThemeDescriptionLocalizationTests
 
         using (Culture("fr-FR"))
         {
-            Assert.Equal("Tout en rondeur, boutons pilule, liseré et ombre diffuse à la place de la bordure.", galet.Description);
+            Assert.Equal("Tout en rondeur, boutons pilule, fin contour et ombre diffuse à la place de la bordure.", galet.Description);
             Assert.Equal("Bleu franc sur fond d'écume, nuit marine en sombre.", ocean.Description);
             Assert.Equal("Sans empattement neutre dessinée pour les écrans (police web libre).", inter.Description);
         }

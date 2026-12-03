@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Fad</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Cuma stuama feidhmchláir ghnó, ga 2.5 px, ardú discréideach, gan searifeanna.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Coirnéil ghéara, gan scáth, ceannlitreacha spásáilte.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Cruinn ar fad, cnaipí piolla, imeall caol agus scáth bog in áit imlíne.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Cruinn ar fad, cnaipí piolla, imlíne chaol agus scáth bog in áit fráma.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Cuair mhóra agus fáinní solais daite ón dath béime.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Oíche leictreach: lonrú béime, imlínte daite, ceannlitreacha an-spásáilte.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Dúch ar pháipéar: línte 2 px, searifeanna, gan scáth.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Imlínte tiubha agus scáthanna crua fritháirithe, gan doiléiriú.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Consól ocht ngiotán: frámaí céimneacha, cló scáileáin.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Coirnéil neamhshiméadracha i gcruth duilleoige agus frithchaithimh murlaigh.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Beibheil, frithchaithimh inmheánacha agus scáthanna doimhne.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Cártaí ar dhath an aiceanta, scáthanna doimhne agus cnaipí a théann isteach nuair a bhrúitear iad.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Dromchlaí múnlaithe sa leathanach: scáthanna boga geala agus dorcha, brúite isteach nuair a chliceáiltear.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Painéil ghloine mhata thar bhlotaí móra pastail, imeall geal agus cuair mhóra.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Painéil ghloine mhata thar bhlotaí móra pastail, imlíne gheal agus cuair mhóra.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Dathanna cothroma gan scáth ná grádán, cnaipí piolla agus cártaí lána.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Dubh ar bhán, línte caola, coirnéil ghéara agus ceannteidil an-mhóra throma.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Diosca fabhraithe claonta ag casadh go mall taobh thiar den leathanach: dubh iomlán agus diosca solais sa mhód dorcha, leathanach geal agus an diosca céanna i ndúch, dathanna inbhéartaithe, sa mhód geal; cártaí faoi bhrat éadrom.</value></data>

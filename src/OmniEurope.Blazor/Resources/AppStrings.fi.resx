@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Kesto</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Hillitty liiketoimintasovelluksen tyyli, 2,5 px:n säde, hienovarainen korotus, päätteetön.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Terävät kulmat, ei varjoa, harvennetut versaalit.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Pyöreä kauttaaltaan, pillerinmuotoiset painikkeet, ohut reuna ja pehmeä varjo kehyksen sijaan.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Pyöreä kauttaaltaan, pillerinmuotoiset painikkeet, ohut ääriviiva ja pehmeä varjo kehyksen sijaan.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Suuret pyöristykset ja korostusväristä otetut värilliset hehkut.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Sähköinen yö: korostusvärin hehku, sävytetyt reunat, väljästi harvennetut versaalit.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Mustetta paperilla: 2 px:n viivat, päätteet, ei varjoa.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Paksut ääriviivat ja kovat siirretyt varjot ilman sumennusta.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>8-bittinen konsoli: porrastetut kehykset, näyttöfontti.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Epäsymmetriset lehdenmuotoiset kulmat ja laguunin heijastukset.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Viisteet, sisäiset kiillot ja syvät varjot.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Korostusvärillä sävytetyt kortit, syvät varjot ja painettaessa painuvat painikkeet.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Sivuun muotoillut pinnat: pehmeät vaaleat ja tummat varjot, painuu sisään painettaessa.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Himmeälasiset paneelit suurten pastellitäplien päällä, vaalea reuna ja suuret pyöristykset.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Himmeälasiset paneelit suurten pastellitäplien päällä, vaalea ääriviiva ja suuret pyöristykset.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Tasaiset värit ilman varjoa tai liukuvärjäystä, pillerinmuotoiset painikkeet ja täytetyt kortit.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Mustaa valkoisella, ohuet viivat, terävät kulmat ja hyvin suuret lihavoidut otsikot.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Kallistettu kertymäkiekko, joka pyörii hitaasti sivun takana: syvä musta ja valokiekko tummassa tilassa, vaalea sivu ja sama kiekko musteella käänteisin värein vaaleassa tilassa; tuskin verhotut kortit.</value></data>

@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Trajanje</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Umirjen videz poslovne aplikacije, polmer 2,5 px, diskretna dvignjenost, brez serifov.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Ostri vogali, brez sence, razprte velike črke.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Povsod zaobljeno, gumbi v obliki tablete, tanek rob in mehka senca namesto obrobe.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Povsod zaobljeno, gumbi v obliki tablete, tanka kontura in mehka senca namesto obrobe.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Velike zaobljenosti in barvni sij iz poudarjene barve.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Električna noč: sij poudarka, obarvane obrobe, močno razprte velike črke.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Črnilo na papirju: črte po 2 px, serifi, brez sence.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Debele obrobe in ostre zamaknjene sence brez zameglitve.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Osembitna konzola: stopničasti okvirji, zaslonska pisava.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asimetrični vogali v obliki lista in odsevi lagune.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Posnetja, notranji odsevi in globoke sence.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Kartice, obarvane z barvo poudarka, globoke sence in gumbi, ki se ob pritisku pogreznejo.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Ploskve, oblikovane v stran: mehke svetle in temne sence, ob pritisku vdrte.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Plošče iz motnega stekla nad velikimi pastelnimi madeži, svetel rob in velike zaobljenosti.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Plošče iz motnega stekla nad velikimi pastelnimi madeži, svetla kontura in velike zaobljenosti.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Ploske barve brez sence in prelivov, gumbi v obliki tablete in polne kartice.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Črno na belem, tanke črte, ostri vogali in zelo veliki krepki naslovi.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Nagnjen akrecijski disk, ki se počasi vrti za stranjo: globoka črnina in svetlobni disk v temnem načinu, svetla stran in isti disk v črnilu z obrnjenimi barvami v svetlem načinu; komaj zastrte kartice.</value></data>

@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Duration</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Sober business-application look, 2.5 px radius, discreet elevation, sans-serif.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Sharp corners, no shadow, spaced capitals.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Rounded throughout, pill buttons, a fine edge and a soft shadow instead of a border.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Rounded throughout, pill buttons, a fine outline and a soft shadow instead of a border.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Large curves and coloured halos drawn from the accent.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Electric night: accent glows, tinted borders, widely spaced capitals.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Ink on paper: 2 px rules, serifs, no shadow.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Thick outlines and hard offset shadows, no blur.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Eight-bit console: stepped frames, screen font.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asymmetric leaf-shaped corners and lagoon reflections.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Bevels, inner highlights and deep shadows.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Accent-tinted cards, deep shadows and buttons that sink when pressed.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Surfaces moulded into the page: soft light and dark shadows, pressed in when held.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Frosted glass panels over large pastel blots, light edge and large rounded corners.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Frosted glass panels over large pastel blots, light outline and large rounded corners.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Flat colour with no shadow or gradient, pill buttons and solid cards.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Black on white, thin rules, sharp corners and very large bold headings.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Tilted accretion disc slowly turning behind the page: pure black and a disc of light in dark mode, a light page and the same disc in ink, colours inverted, in light mode; barely veiled cards.</value></data>

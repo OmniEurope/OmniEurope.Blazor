@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Doba trvání</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Střízlivý vzhled podnikové aplikace, poloměr 2,5 px, decentní vyvýšení, bezpatkové písmo.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Ostré rohy, žádný stín, prostrkané verzálky.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Vše zaoblené, tlačítka ve tvaru pilulky, jemný lem a měkký stín místo rámečku.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Vše zaoblené, tlačítka ve tvaru pilulky, jemný obrys a měkký stín místo rámečku.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Velká zaoblení a barevné záře z barvy zvýraznění.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Elektrická noc: záře zvýraznění, tónované okraje, výrazně prostrkané verzálky.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Inkoust na papíře: linky 2 px, patky, žádný stín.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Silné obrysy a ostré posunuté stíny bez rozostření.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Osmibitová konzole: stupňovité rámečky, obrazovkové písmo.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asymetrické rohy ve tvaru listu a odlesky laguny.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Zkosení, vnitřní lesky a hluboké stíny.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Karty tónované barvou zvýraznění, hluboké stíny a tlačítka, která se při stisku zamáčknou.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Plochy vymodelované ve stránce: měkké světlé a tmavé stíny, při stisku zamáčknuté.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Panely z matného skla nad velkými pastelovými skvrnami, světlý lem a velká zaoblení.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Panely z matného skla nad velkými pastelovými skvrnami, světlý obrys a velká zaoblení.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Ploché barvy bez stínu a přechodu, tlačítka ve tvaru pilulky a plné karty.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Černá na bílé, tenké linky, ostré rohy a velmi velké tučné nadpisy.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Nakloněný akreční disk, který se pomalu otáčí za stránkou: hluboká čerň a světelný disk v tmavém režimu, světlá stránka a týž disk inkoustem s obrácenými barvami ve světlém režimu; sotva zastřené karty.</value></data>

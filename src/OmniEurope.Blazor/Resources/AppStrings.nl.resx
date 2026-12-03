@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Duur</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Sobere stijl van een bedrijfsapplicatie, straal van 2,5 px, subtiele verhoging, schreefloos.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Scherpe hoeken, geen schaduw, gespatieerde hoofdletters.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Overal afgerond, pilknoppen, een fijne rand en een zachte schaduw in plaats van een omlijning.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Overal afgerond, pilknoppen, een fijne contour en een zachte schaduw in plaats van een omlijning.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Grote rondingen en gekleurde halo's uit de accentkleur.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Elektrische nacht: accentgloed, getinte randen, ruim gespatieerde hoofdletters.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Inkt op papier: lijnen van 2 px, schreven, geen schaduw.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Dikke contouren en harde verschoven schaduwen, zonder vervaging.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>8-bitsconsole: getrapte kaders, schermlettertype.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asymmetrische bladvormige hoeken en lagunereflecties.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Afschuiningen, interne glanzen en diepe schaduwen.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Kaarten getint door de accentkleur, diepe schaduwen en knoppen die bij het indrukken wegzakken.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>In de pagina gevormde vlakken: zachte lichte en donkere schaduwen, ingedrukt bij een klik.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Panelen van matglas op grote pastelvlekken, lichte rand en ruime afrondingen.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Panelen van matglas op grote pastelvlekken, lichte contour en ruime afrondingen.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Vlakke kleuren zonder schaduw of verloop, pilknoppen en volle kaarten.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Zwart op wit, dunne lijnen, scherpe hoeken en zeer grote vette koppen.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Gekantelde accretieschijf die langzaam achter de pagina draait: diepzwart en een lichtschijf in donkere modus, een lichte pagina en dezelfde schijf in inkt, met omgekeerde kleuren, in lichte modus; nauwelijks gesluierde kaarten.</value></data>

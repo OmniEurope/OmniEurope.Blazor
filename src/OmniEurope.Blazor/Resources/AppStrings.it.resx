@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Durata</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Stile sobrio da applicazione gestionale, raggio di 2,5 px, elevazione discreta, senza grazie.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Angoli vivi, nessuna ombra, maiuscole spaziate.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Tutto arrotondato, pulsanti a pillola, filetto e ombra diffusa al posto del bordo.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Tutto arrotondato, pulsanti a pillola, contorno sottile e ombra diffusa al posto del bordo.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Grandi curve e aloni colorati tratti dall'accento.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Notte elettrica: bagliori d'accento, bordi tinti, maiuscole molto spaziate.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Inchiostro su carta: filetti di 2 px, grazie, nessuna ombra.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Contorni spessi e ombre nette sfalsate, senza sfocatura.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Console a otto bit: cornici a gradini, carattere da schermo.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Angoli asimmetrici a foglia e riflessi di laguna.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Smussature, riflessi interni e ombre profonde.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Schede tinte dall’accento, ombre profonde e pulsanti che affondano alla pressione.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Superfici modellate nella pagina: ombre morbide chiare e scure, incavate alla pressione.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Pannelli di vetro smerigliato su grandi macchie pastello, filetto chiaro e ampi arrotondamenti.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Pannelli di vetro smerigliato su grandi macchie pastello, contorno chiaro e ampi arrotondamenti.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Colori piatti senza ombre né sfumature, pulsanti a pillola e schede piene.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Nero su bianco, filetti sottili, angoli vivi e titoli molto grandi in grassetto.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Disco di accrescimento inclinato che ruota lentamente dietro la pagina: nero assoluto e disco di luce in modalità scura, pagina chiara e lo stesso disco a inchiostro, colori invertiti, in modalità chiara; schede appena velate.</value></data>

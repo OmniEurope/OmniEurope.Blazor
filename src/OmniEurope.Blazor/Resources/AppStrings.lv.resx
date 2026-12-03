@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Ilgums</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Atturīgs biznesa lietotnes stils, 2,5 px rādiuss, diskrēts pacēlums, bezserifu fonts.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Asi stūri, bez ēnas, retināti lielie burti.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Viss noapaļots, tabletes formas pogas, smalka mala un maiga ēna apmales vietā.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Viss noapaļots, tabletes formas pogas, smalka kontūra un maiga ēna apmales vietā.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Lieli noapaļojumi un krāsaini oreoli no akcenta krāsas.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Elektriska nakts: akcenta mirdzums, tonētas apmales, ļoti retināti lielie burti.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Tinte uz papīra: 2 px līnijas, serifi, bez ēnas.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Biezas kontūras un asas nobīdītas ēnas bez izpludinājuma.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Astoņu bitu konsole: pakāpienveida rāmji, ekrāna fonts.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asimetriski lapas formas stūri un lagūnas atspīdumi.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Nošķelumi, iekšēji atspīdumi un dziļas ēnas.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Ar akcenta krāsu ietonētas kartītes, dziļas ēnas un pogas, kas nospiežot iegrimst.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Lapā izveidotas virsmas: maigas gaišas un tumšas ēnas, nospiežot iespiestas.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Matēta stikla paneļi virs lieliem pasteļtoņu plankumiem, gaiša mala un lieli noapaļojumi.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Matēta stikla paneļi virs lieliem pasteļtoņu plankumiem, gaiša kontūra un lieli noapaļojumi.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Vienlaidu krāsas bez ēnas un pārejas, tabletes formas pogas un pildītas kartītes.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Melns uz balta, smalkas līnijas, asi stūri un ļoti lieli treknraksta virsraksti.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Slīps akrēcijas disks, kas lēni griežas aiz lapas: dziļi melns un gaismas disks tumšajā režīmā, gaiša lapa un tas pats disks tintē ar apgrieztām krāsām gaišajā režīmā; tikko aizplīvurotas kartītes.</value></data>

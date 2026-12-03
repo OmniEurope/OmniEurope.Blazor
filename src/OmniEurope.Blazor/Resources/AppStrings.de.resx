@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Dauer</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Nüchterner Stil einer Geschäftsanwendung, Radius 2,5 px, dezente Erhebung, serifenlos.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Scharfe Ecken, kein Schatten, gesperrte Großbuchstaben.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Durchgehend gerundet, Pillen-Schaltflächen, feine Kante und weicher Schatten statt Rahmen.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Durchgehend gerundet, Pillen-Schaltflächen, feine Kontur und weicher Schatten statt Rahmen.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Große Rundungen und farbige Lichthöfe aus der Akzentfarbe.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Elektrische Nacht: Akzentleuchten, getönte Rahmen, weit gesperrte Großbuchstaben.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Tinte auf Papier: 2-px-Linien, Serifen, kein Schatten.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Dicke Konturen und harte, versetzte Schatten ohne Unschärfe.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>8-Bit-Konsole: gestufte Rahmen, Bildschirmschrift.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asymmetrische Blattecken und Lagunenspiegelungen.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Fasen, innere Glanzlichter und tiefe Schatten.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Von der Akzentfarbe getönte Karten, tiefe Schatten und Schaltflächen, die beim Drücken einsinken.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>In die Seite modellierte Flächen: weiche helle und dunkle Schatten, beim Drücken eingesenkt.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Milchglasflächen über großen Pastellflecken, heller Rand und große Rundungen.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Milchglasflächen über großen Pastellflecken, helle Kontur und große Rundungen.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Flächige Farben ohne Schatten und Verlauf, Pillen-Schaltflächen und volle Karten.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Schwarz auf Weiß, feine Linien, scharfe Ecken und sehr große, fette Überschriften.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Geneigte Akkretionsscheibe, die sich langsam hinter der Seite dreht: tiefes Schwarz und Lichtscheibe im Dunkelmodus, helle Seite und dieselbe Scheibe in Tinte mit umgekehrten Farben im Hellmodus; kaum verschleierte Karten.</value></data>

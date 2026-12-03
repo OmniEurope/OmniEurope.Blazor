@@ -810,7 +810,7 @@
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Παχιά περιγράμματα και σκληρές μετατοπισμένες σκιές, χωρίς θόλωση.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Κονσόλα οκτώ bit: κλιμακωτά πλαίσια, γραμματοσειρά οθόνης.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Ασύμμετρες γωνίες σε σχήμα φύλλου και αντανακλάσεις λιμνοθάλασσας.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Λοξοτμήσεις, εσωτερικές λάμψεις και βαθιές σκιές.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Κάρτες με απόχρωση του τόνου έμφασης, βαθιές σκιές και κουμπιά που βυθίζονται στο πάτημα.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Επιφάνειες σμιλεμένες στη σελίδα: απαλές φωτεινές και σκοτεινές σκιές, βυθίζονται στο πάτημα.</value></data>
   <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Πάνελ από θαμπό γυαλί πάνω σε μεγάλες παστέλ κηλίδες, φωτεινό περίγραμμα και μεγάλες καμπύλες.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Επίπεδα χρώματα χωρίς σκιά ή διαβάθμιση, κουμπιά σε σχήμα κάψουλας και γεμάτες κάρτες.</value></data>

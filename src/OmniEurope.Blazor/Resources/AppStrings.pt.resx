@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Duração</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Aspeto sóbrio de aplicação de gestão, raio de 2,5 px, elevação discreta, sem serifa.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Cantos vivos, sem sombra, maiúsculas espaçadas.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Tudo arredondado, botões em pílula, filete e sombra difusa em vez do contorno.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Tudo arredondado, botões em pílula, contorno fino e sombra difusa em vez da borda.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Grandes curvas e halos coloridos tirados do destaque.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Noite elétrica: brilhos de destaque, contornos tingidos, maiúsculas muito espaçadas.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Tinta sobre papel: filetes de 2 px, serifas, sem sombra.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Contornos espessos e sombras duras desfasadas, sem desfocagem.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Consola de oito bits: molduras em degraus, tipo de letra de ecrã.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Cantos assimétricos em folha e reflexos de laguna.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Biséis, reflexos internos e sombras profundas.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Cartões tingidos pelo destaque, sombras profundas e botões que afundam ao premir.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Superfícies modeladas na página: sombras suaves claras e escuras, afundadas ao premir.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Painéis de vidro fosco sobre grandes manchas pastel, filete claro e grandes arredondamentos.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Painéis de vidro fosco sobre grandes manchas pastel, contorno claro e grandes arredondamentos.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Cores planas sem sombra nem gradiente, botões em pílula e cartões cheios.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Preto sobre branco, filetes finos, cantos vivos e títulos muito grandes a negrito.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Disco de acreção inclinado que roda lentamente atrás da página: preto absoluto e disco de luz no modo escuro, página clara e o mesmo disco a tinta, com cores invertidas, no modo claro; cartões mal velados.</value></data>

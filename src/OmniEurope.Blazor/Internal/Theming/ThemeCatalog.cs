@@ -210,13 +210,13 @@ internal static class ThemeCatalog
 
         new("Velours", "ThemeDescriptionVelours", "Prune",
             Shape(
-                // Press: the button sinks into the velvet, the highlight vanishes.
+                // Press: the button sinks into the velvet, its drop shadow turns into an inset one.
                 ("--omni-button-press-transform", "translateY(1px)"), ("--omni-button-press-shadow", "inset 0 0.125rem 0.375rem rgb(0 0 0 / 40%)"),
                 ("--omni-radius", "0.625rem"), ("--omni-radius-sm", "0.375rem"), ("--omni-radius-lg", "1rem"),
                 ("--omni-button-radius", "0.5rem"), ("--omni-card-radius", "1rem"), ("--omni-alert-radius", "0.75rem"),
                 ("--omni-card-border-width", "0"),
-                // Velvet has a pile: the card is warmed by the accent, lit along its top edge and sits on
-                // a deep shadow; a button is a cushion, lit above and shaded below.
+                // Velvet has a pile: the card is warmed by the accent, ringed by a faint outline and sits on
+                // a deep shadow; a button rests on a soft drop shadow.
                 ("--omni-card-background", "color-mix(in srgb, var(--omni-color-accent) 4%, var(--omni-color-surface))"),
                 // The rule stays legible over the tint of the backdrop (the contrast checks measure it on every stop).
                 ("--omni-color-border", "color-mix(in srgb, var(--omni-color-text) 40%, var(--omni-color-surface))"),
@@ -226,7 +226,7 @@ internal static class ThemeCatalog
                 ("--omni-font-family", Sans), ("--omni-heading-font-family", Transitional), ("--omni-heading-font-weight", "600")),
             Shape(
                 ("--omni-color-border", "color-mix(in srgb, var(--omni-color-text) 36%, var(--omni-color-surface))"),
-                // The bright top edge of the light card would be a white line at night.
+                // At night the card keeps its faint outline and one deeper shadow.
                 ("--omni-card-shadow", "0 0 0 1px color-mix(in srgb, var(--omni-color-text) 9%, transparent), 0 1.25rem 2.5rem rgb(0 0 0 / 45%)")),
             DefaultBackdrop: "Velours"),
 
@@ -278,8 +278,8 @@ internal static class ThemeCatalog
         // colour for actions, so it stands out from the pale hues under it. The shell (app bar, sidebar)
         // is glass too, so the field runs edge to edge. Cards are clearly frosted: a pseudo-element under each card blurs and saturates the field (the card
         // itself takes no filter, which would make it the containing block of the fixed popovers and
-        // tooltips it holds), and the card lays over it a milky translucent fill, a 1 px light rim, a top
-        // highlight and a large soft shadow. Below the contrast thresholds (waiver): only the focus ring
+        // tooltips it holds), and the card lays over it a milky translucent fill, a 1 px light outline
+        // on all four sides and a large soft shadow. Below the contrast thresholds (waiver): only the focus ring
         // keeps its guarantee.
         new("Givre", "ThemeDescriptionGivre", "Opale",
             Shape(

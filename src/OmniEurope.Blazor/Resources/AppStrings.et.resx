@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Kestus</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Rahulik ärirakenduse stiil, 2,5 px raadius, tagasihoidlik kõrgendus, seriifideta.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Teravad nurgad, varjuta, hõredad suurtähed.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Läbivalt ümar, pillikujulised nupud, peen äär ja pehme vari raami asemel.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Läbivalt ümar, pillikujulised nupud, peen kontuur ja pehme vari raami asemel.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Suured ümarused ja rõhuvärvist võetud värvilised halod.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Elektriline öö: rõhuvärvi kuma, toonitud ääred, väga hõredad suurtähed.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Tint paberil: 2 px jooned, seriifid, varjuta.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Paksud piirjooned ja teravad nihutatud varjud, ilma häguta.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>8-bitine konsool: astmelised raamid, ekraanikiri.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asümmeetrilised lehekujulised nurgad ja laguuni peegeldused.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Faasid, sisemised läiked ja sügavad varjud.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Rõhuvärviga toonitud kaardid, sügavad varjud ja vajutamisel sissevajuvad nupud.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Lehele vormitud pinnad: pehmed heledad ja tumedad varjud, vajutades sissepoole.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Mattklaasist paneelid suurte pastelllaikude kohal, hele äär ja suured ümarused.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Mattklaasist paneelid suurte pastelllaikude kohal, hele kontuur ja suured ümarused.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Ühtlased värvid ilma varju ja üleminekuta, pillikujulised nupud ja täidetud kaardid.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Must valgel, peened jooned, teravad nurgad ja väga suured paksud pealkirjad.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Kaldu akretsiooniketas, mis pöörleb aeglaselt lehe taga: sügav must ja valgusketas tumedas režiimis, hele leht ja sama ketas tindiga, ümberpööratud värvidega, heledas režiimis; vaevu looritatud kaardid.</value></data>

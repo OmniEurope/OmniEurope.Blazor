@@ -398,14 +398,14 @@ public sealed partial class ThemeContrastMatrixTests
     /// and the strong accent on each stop and on the card over it) fails the set, unless the theme is waived
     /// (<see cref="AssertOrAccept"/>) or the backdrop belongs to a waived theme (the pastel field of Givre, whose
     /// stops are the waived look itself). The frame of the page (the border floor on each stop, the neutral solid
-    /// badge on the card over it) is measured and written to the test output as a shortfall accepted for now,
+    /// badge on the card over it) is measured and written to the test output as an accepted shortfall,
     /// except for the backdrop of Trou noir under Trou noir, which keeps passing it as it did.
     /// </summary>
     /// <remarks>
-    /// Open question to the owner (review R1-3): the borders of the palettes sit at the floor on the page (the
-    /// Essentiel palette, white surface, in light: 1.71 against 1.7), so any visible tint of the page drops them
-    /// under it; a backdrop that keeps the border floor on every palette cannot be seen. Hence the frame is
-    /// reported and not failed until the owner says which of the options applies.
+    /// Owner decision of 2026-11-12 (review R1-3): readability is blocking, the frame is only reported. The
+    /// borders of the palettes sit at the floor on the page (the Essentiel palette, white surface, in light: 1.71
+    /// against 1.7), so any visible tint of the page drops them under it; a backdrop that keeps the border floor
+    /// on every palette cannot be seen. Hence the frame is reported and never failed.
     /// </remarks>
     private static void AssertBackdropMeasures(string themeName, string backdropName, string paletteName, OmniAppearance mode, IReadOnlyDictionary<string, string> tokens)
     {

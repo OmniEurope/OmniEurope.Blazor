@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Varaktighet</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Stram stil för affärsprogram, radie 2,5 px, diskret upphöjning, sanseriff.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Skarpa hörn, ingen skugga, spärrade versaler.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Rundat överallt, pillerknappar, en fin kant och en mjuk skugga i stället för ram.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Rundat överallt, pillerknappar, en fin kontur och en mjuk skugga i stället för ram.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Stora rundningar och färgade glorior från accentfärgen.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Elektrisk natt: accentsken, tonade ramar, glest spärrade versaler.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Bläck på papper: linjer på 2 px, seriffer, ingen skugga.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Tjocka konturer och hårda förskjutna skuggor, utan oskärpa.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>8-bitarskonsol: trappstegsramar, skärmtypsnitt.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asymmetriska bladformade hörn och lagunreflexer.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Fasningar, inre glansdagrar och djupa skuggor.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Kort tonade av accentfärgen, djupa skuggor och knappar som sjunker in vid tryck.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Ytor formade i sidan: mjuka ljusa och mörka skuggor, intryckta vid klick.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Paneler av frostat glas över stora pastellfläckar, ljus kant och stora rundningar.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Paneler av frostat glas över stora pastellfläckar, ljus kontur och stora rundningar.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Plana färger utan skugga eller övertoning, pillerknappar och fyllda kort.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Svart på vitt, tunna linjer, skarpa hörn och mycket stora feta rubriker.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Lutad ackretionsskiva som långsamt roterar bakom sidan: kolsvart och en ljusskiva i mörkt läge, ljus sida och samma skiva i bläck, med omvända färger, i ljust läge; knappt beslöjade kort.</value></data>

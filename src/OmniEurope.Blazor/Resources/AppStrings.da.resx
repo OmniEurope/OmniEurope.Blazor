@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Varighed</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Nøgternt udtryk som et forretningsprogram, radius 2,5 px, diskret elevation, uden seriffer.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Skarpe hjørner, ingen skygge, spatierede versaler.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Afrundet overalt, pilleknapper, en fin kant og en blød skygge i stedet for kant.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Afrundet overalt, pilleknapper, en fin kontur og en blød skygge i stedet for kant.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Store rundinger og farvede glorier fra accentfarven.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Elektrisk nat: accentskær, tonede kanter, bredt spatierede versaler.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Blæk på papir: linjer på 2 px, seriffer, ingen skygge.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Tykke konturer og hårde forskudte skygger uden sløring.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>8-bit-konsol: trappede rammer, skærmskrift.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asymmetriske bladformede hjørner og lagunerefleksioner.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Facetter, indre glanslys og dybe skygger.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Kort tonet af accentfarven, dybe skygger og knapper, der synker ved tryk.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Flader formet i siden: bløde lyse og mørke skygger, trykket ind ved klik.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Paneler af matteret glas over store pastelpletter, lys kant og store rundinger.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Paneler af matteret glas over store pastelpletter, lys kontur og store rundinger.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Flade farver uden skygge eller forløb, pilleknapper og udfyldte kort.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Sort på hvidt, tynde linjer, skarpe hjørner og meget store fede overskrifter.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Hældende akkretionsskive, der langsomt drejer bag siden: kulsort og en lysskive i mørk tilstand, lys side og samme skive i blæk med omvendte farver i lys tilstand; knap tilslørede kort.</value></data>

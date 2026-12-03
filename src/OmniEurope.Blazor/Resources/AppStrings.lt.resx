@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Trukmė</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Santūri verslo programos išvaizda, 2,5 px spindulys, subtilus pakėlimas, šriftas be užraitų.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Aštrūs kampai, jokio šešėlio, išretintos didžiosios raidės.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Viskas suapvalinta, piliulės formos mygtukai, plonas kraštas ir minkštas šešėlis vietoj rėmelio.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Viskas suapvalinta, piliulės formos mygtukai, plonas kontūras ir minkštas šešėlis vietoj rėmelio.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Dideli suapvalinimai ir spalvoti oreolai iš akcento spalvos.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Elektrinė naktis: akcento švytėjimas, atspalvinti kraštai, labai išretintos didžiosios raidės.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Rašalas ant popieriaus: 2 px linijos, užraitai, jokio šešėlio.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Stori kontūrai ir kieti paslinkti šešėliai be suliejimo.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Aštuonių bitų konsolė: laiptuoti rėmeliai, ekrano šriftas.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asimetriniai lapo formos kampai ir lagūnos atspindžiai.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Nuožulnos, vidiniai blizgesiai ir gilūs šešėliai.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Akcento spalva atspalvintos kortelės, gilūs šešėliai ir paspaudus įdubstantys mygtukai.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Puslapyje išlietos plokštumos: minkšti šviesūs ir tamsūs šešėliai, paspaudus įdubę.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Matinio stiklo plokštės virš didelių pastelinių dėmių, šviesus kraštas ir dideli suapvalinimai.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Matinio stiklo plokštės virš didelių pastelinių dėmių, šviesus kontūras ir dideli suapvalinimai.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Vientisos spalvos be šešėlio ir perėjimo, piliulės formos mygtukai ir užpildytos kortelės.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Juoda ant baltos, plonos linijos, aštrūs kampai ir labai didelės pusjuodės antraštės.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Pasviręs akrecinis diskas, lėtai besisukantis už puslapio: gili juoda ir šviesos diskas tamsiame režime, šviesus puslapis ir tas pats diskas rašalu, apverstomis spalvomis, šviesiame režime; vos pridengtos kortelės.</value></data>

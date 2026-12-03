@@ -803,16 +803,16 @@
   <data name="DurationLabel" xml:space="preserve"><value>Tul ta' żmien</value></data>
   <data name="ThemeDescriptionEssentiel" xml:space="preserve"><value>Dehra sobrja ta' applikazzjoni tan-negozju, raġġ ta' 2.5 px, elevazzjoni diskreta, mingħajr serif.</value></data>
   <data name="ThemeDescriptionArdoise" xml:space="preserve"><value>Kantunieri ppuntati, l-ebda dell, ittri kapitali spazjati.</value></data>
-  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Kollox imdawwar, buttuni f'forma ta' pillola, xifer fin u dell artab minflok bordura.</value></data>
+  <data name="ThemeDescriptionGalet" xml:space="preserve"><value>Kollox imdawwar, buttuni f'forma ta' pillola, kontorn fin u dell artab minflok bordura.</value></data>
   <data name="ThemeDescriptionHalo" xml:space="preserve"><value>Kurvi kbar u aloni kkuluriti meħuda mill-kulur tal-enfasi.</value></data>
   <data name="ThemeDescriptionNeon" xml:space="preserve"><value>Lejl elettriku: dija tal-enfasi, borduri mlewna, ittri kapitali spazjati ħafna.</value></data>
   <data name="ThemeDescriptionPapier" xml:space="preserve"><value>Linka fuq il-karta: linji ta' 2 px, serif, l-ebda dell.</value></data>
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Kontorni ħoxnin u dellijiet iebsa spostati, mingħajr ċpar.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Konsol ta' tmien bits: oqfsa f'taraġ, tipa tal-iskrin.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Kantunieri asimmetriċi f'forma ta' werqa u riflessi ta' laguna.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Smussar, riflessi interni u dellijiet profondi.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Kards miżbugħa bil-kulur tal-enfasi, dellijiet profondi u buttuni li jegħrqu meta tagħfashom.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Uċuħ immudellati fil-paġna: dellijiet rotob ċari u skuri, mgħaddsin meta tagħfas.</value></data>
-  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Pannelli tal-ħġieġ mattat fuq tebgħat kbar pastell, xifer ċar u kurvi kbar.</value></data>
+  <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Pannelli tal-ħġieġ mattat fuq tebgħat kbar pastell, kontorn ċar u kurvi kbar.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Kuluri ċatti mingħajr dell jew gradjent, buttuni f'forma ta' pillola u kards mimlija.</value></data>
   <data name="ThemeDescriptionEpure" xml:space="preserve"><value>Iswed fuq abjad, linji rqaq, kantunieri ppuntati u titli kbar ħafna u grassi.</value></data>
   <data name="ThemeDescriptionTrouNoir" xml:space="preserve"><value>Diska ta' akkrezzjoni mmejla li ddur bil-mod wara l-paġna: iswed assolut u diska ta' dawl fil-modalità skura, paġna ċara u l-istess diska bil-linka, b'kuluri maqluba, fil-modalità ċara; kards bilkemm imgħottija.</value></data>
