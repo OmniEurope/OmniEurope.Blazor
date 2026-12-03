@@ -146,7 +146,9 @@ public sealed class SubMenuEdgeTests : OmniBunitContext
 
         await entry.Find("#again").ClickAsync(Pointer);
         Assert.Single(entry.FindAll("#again-menu"));
-        entry.WaitForAssertion(() => Assert.Contains("openSubMenu", runtime.Module.Calls));
+        // The held import completes on a pool thread, so the placing may come after the last render: wait for
+        // the call itself rather than for a render.
+        await runtime.Module.Called("openSubMenu").WaitAsync(Limit, Xunit.TestContext.Current.CancellationToken);
         await entry.InvokeAsync(() => { });
         Assert.Single(runtime.Module.Calls, call => call == "openSubMenu");
     }

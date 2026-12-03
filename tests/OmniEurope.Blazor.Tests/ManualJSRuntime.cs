@@ -77,6 +77,7 @@ internal sealed class RecordingModule : IJSObjectReference
 {
     private readonly Lock _callsLock = new();
     private readonly List<string> _calls = [];
+    private readonly Dictionary<string, TaskCompletionSource> _called = new(StringComparer.Ordinal);
     private int _disposals;
 
     /// <summary>
@@ -117,11 +118,41 @@ internal sealed class RecordingModule : IJSObjectReference
         return DisposeFailure is null ? ValueTask.CompletedTask : ValueTask.FromException(DisposeFailure);
     }
 
+    /// <summary>
+    /// Completes once <paramref name="identifier"/> was called, from whichever thread: a call made after the
+    /// last render is seen here, where a wait that checks again only on renders would miss it.
+    /// </summary>
+    public Task Called(string identifier)
+    {
+        lock (_callsLock)
+        {
+            var signal = SignalOf(identifier);
+            if (_calls.Contains(identifier))
+            {
+                signal.TrySetResult();
+            }
+
+            return signal.Task;
+        }
+    }
+
+    private TaskCompletionSource SignalOf(string identifier)
+    {
+        if (!_called.TryGetValue(identifier, out var signal))
+        {
+            signal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _called[identifier] = signal;
+        }
+
+        return signal;
+    }
+
     public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
     {
         lock (_callsLock)
         {
             _calls.Add(identifier);
+            SignalOf(identifier).TrySetResult();
         }
 
         if (CallFailures.TryGetValue(identifier, out var failure))
