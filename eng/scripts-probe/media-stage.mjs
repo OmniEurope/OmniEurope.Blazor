@@ -198,7 +198,11 @@ export async function mediaStageSteps(session, results) {
   check(geo.count === 1 && geo.thumbs.length === 0 && geo.main.index === 0, 'Scène à un élément : il n\'est pas le seul principal.');
   check(await evaluate(`document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__select`)}).length`) === 0, 'Scène à un élément : un bouton de vignette est resté.');
   check(close(geo.root.height, geo.main.height, 2), `Scène à un élément : une bande vide reste sous le principal (${geo.root.height} px pour ${geo.main.height}).`);
-  step('un seul élément : principal seul, sans bouton ni bande de vignettes');
+  // The bound main (item 6) is no longer shown: the page's badge names the participant the stage really puts
+  // large, the first one, not the hidden one.
+  const badge = await evaluate("document.getElementById('media-stage-main').textContent.trim()");
+  check(badge === 'Main: Ada', `Scène à un élément : le badge de la page indique « ${badge} » au lieu du participant à l'écran, Ada.`);
+  step(`un seul élément : principal seul, sans bouton ni bande de vignettes, badge « ${badge} » une fois le principal choisi masqué`);
   await setCount(0);
   const emptyHeight = await evaluate(`document.querySelector(${JSON.stringify(stage)}).getBoundingClientRect().height`);
   check(emptyHeight <= 2, `Scène vide : ${emptyHeight} px de haut.`);

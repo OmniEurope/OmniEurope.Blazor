@@ -5,7 +5,7 @@
 // submenu box lies fully inside the window.
 
 export async function subMenuSteps(session, step) {
-  const { evaluate, waitFor, key, pause, check, send, clickOn, hover } = session;
+  const { evaluate, waitFor, key, pause, check, send, clickOn, hover, mouse } = session;
   const activeId = () => evaluate('document.activeElement?.id ?? ""');
   const visible = id => `(() => { const element = document.getElementById(${JSON.stringify(id)}); return element !== null && element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden'; })()`;
   const noMenuVisible = "[...document.querySelectorAll('[role=\"menu\"]')].every(menu => menu.getClientRects().length === 0)";
@@ -105,6 +105,30 @@ export async function subMenuSteps(session, step) {
     await waitFor(`l'action du menu contextuel ${where}`, "document.body.innerText.includes('Move to Reports')");
     step(`menu contextuel : sous-menu ouvert au clavier, feuille qui ferme tout et lève l'action ${where}`);
   }
+
+  // A wheel turn over the list that holds the entry of an open submenu scrolls that list and closes the
+  // submenu (focus/menus.js watchScroll, OmniSubMenu.Scrolled): the window is made low enough for the
+  // overflow menu to scroll.
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 120, deviceScaleFactor: 1, mobile: false });
+  await session.visit('/components/overflow-menu', '#submenu-menu');
+  await pause(200);
+  await clickOn('#submenu-menu');
+  await waitFor('le menu ouvert dans une fenêtre basse', visible('submenu-menu-menu'));
+  // The element that scrolls: the menu list itself, or the panel around it when a header sits above the list.
+  const surfaceOf = "((menu => [menu.closest('[data-omni-menu-surface]'), menu].find(element => element && element.scrollHeight > element.clientHeight + 1) ?? menu)(document.getElementById('submenu-menu-menu')))";
+  const overflow = await evaluate(`(() => { const surface = ${surfaceOf}; return { scroll: surface.scrollHeight, client: surface.clientHeight }; })()`);
+  check(overflow.scroll > overflow.client + 1, `Le menu ne défile pas dans une fenêtre de 120 px (${overflow.scroll} pour ${overflow.client}) : la molette ne prouverait rien.`);
+  await evaluate("document.getElementById('submenu-insert').focus()");
+  await arrowRight();
+  await waitFor('le sous-menu Insert ouvert avant le défilement', visible('submenu-insert-menu'));
+  await mouse('mouseWheel', await session.pointOf('#submenu-edit'), { button: 'none', deltaX: 0, deltaY: 60 });
+  await waitFor('la liste du menu défilée', `${surfaceOf}.scrollTop > 0`);
+  await waitFor('le sous-menu fermé par le défilement de sa liste', `${visible('submenu-insert-menu')} === false && document.getElementById('submenu-insert').getAttribute('aria-expanded') === 'false'`);
+  const scrolled = await evaluate(`${surfaceOf}.scrollTop`);
+  check(await evaluate(visible('submenu-menu-menu')), 'Le défilement de la liste a fermé le menu lui-même, pas seulement le sous-menu.');
+  await escape();
+  await waitFor('le menu refermé après le défilement', noMenuVisible);
+  step(`liste du menu défilée de ${Math.round(scrolled)} px à la molette dans une fenêtre de 120 px : le sous-menu ouvert se ferme, le menu reste`);
 
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   await pause(200);

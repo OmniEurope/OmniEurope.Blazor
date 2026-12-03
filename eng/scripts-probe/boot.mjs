@@ -58,15 +58,21 @@ const recorder = `(() => {
 })();`;
 
 export async function bootSteps(session, results) {
-  const { evaluate, waitFor, check, send, clickOn, pause } = session;
+  const { evaluate, waitFor, check, send, clickOn, pause, cspClean } = session;
   const { siteUrl } = probeOptions('Test-ShowcaseScriptsProbe.mjs');
   const step = session.stepRecorder(results);
   const ready = "typeof Blazor !== 'undefined' && typeof Blazor.navigateTo === 'function' && document.getElementById('showcase-theme') !== null";
+  // Every navigation starts a new document and a new CSP record: the record of the page left is checked first,
+  // so a violation it raised fails the probe instead of being wiped unread.
+  const navigateRoot = async when => {
+    await cspClean(when);
+    await send('Page.navigate', { url: siteUrl });
+  };
   // Reloads the application at its root with the recorder, and returns every frame painted until it settled.
   const recordedBoot = async () => {
     const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: recorder });
     try {
-      await send('Page.navigate', { url: siteUrl });
+      await navigateRoot('avant le rechargement enregistré');
       await waitFor('la vitrine rechargée', ready);
       await waitFor('l\'enregistrement des images terminé', 'window.__omniBootDone === true', 30_000);
       return await evaluate('window.__omniBootFrames');
@@ -78,7 +84,7 @@ export async function bootSteps(session, results) {
 
   // 1. The head loads the boot script in its default form: the package's own file, no attribute.
   await evaluate(clearPreferences);
-  await send('Page.navigate', { url: siteUrl });
+  await navigateRoot('avant le premier chargement de l\'amorçage');
   await waitFor('la vitrine', ready);
   const tag = await evaluate("(() => { const scripts = [...document.head.querySelectorAll('script[src]')].filter(script => script.getAttribute('src').endsWith('omni-boot.js')); return scripts.map(script => ({ src: script.getAttribute('src'), attributes: script.getAttributeNames() })); })()");
   check(tag.length === 1 && tag[0].src === '_content/OmniEurope.Blazor/omni-boot.js' && tag[0].attributes.join(',') === 'src',
@@ -149,20 +155,25 @@ export async function bootSteps(session, results) {
   // 5. localStorage refused: the boot reads nothing, the page starts in the default look, no console error.
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: blockStorage });
   try {
-    await send('Page.navigate', { url: siteUrl });
+    await navigateRoot('avant le chargement sans stockage');
     await waitFor('la vitrine sans stockage', ready);
     check(await evaluate("(() => { try { localStorage.length; return false; } catch { return true; } })()"), 'Le stockage n\'est pas refusé : le repli ne serait pas éprouvé.');
     check(await evaluate("!document.documentElement.hasAttribute('data-omni-theme-boot') && typeof window.OmniBoot?.handOverTheme === 'function'"), 'L\'amorçage a posé une copie sans stockage.');
+    await waitFor('la portée de thème de la page sans stockage', "document.querySelector('.omni-theme-scope') !== null");
     await pause(500);
-    step('stockage refusé : amorçage sans copie, page dans l\'apparence par défaut, console sans erreur');
+    // The default look is measured, not assumed: the surface the outermost theme scope paints is the one of the
+    // first visit (step 2), not the stored dark look.
+    const surface = await evaluate("getComputedStyle(document.querySelector('.omni-theme-scope')).getPropertyValue('--omni-color-surface').trim()");
+    check(surface === shippedSurface, `Stockage refusé : surface de la page ${surface} au lieu de celle de l'apparence par défaut ${shippedSurface}.`);
+    step(`stockage refusé : amorçage sans copie, page dans l'apparence par défaut (surface ${surface}), console sans erreur`);
   }
   finally {
     await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   }
 
-  await send('Page.navigate', { url: siteUrl });
+  await navigateRoot('après le chargement sans stockage');
   await waitFor('la vitrine', ready);
   await evaluate(clearPreferences);
-  await send('Page.navigate', { url: siteUrl });
+  await navigateRoot('avant le retour à l\'apparence par défaut');
   await waitFor('la vitrine', ready);
 }
