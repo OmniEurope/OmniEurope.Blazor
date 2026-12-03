@@ -85,8 +85,11 @@ public sealed class ThemeScopeBootCopyTests : OmniBunitContext
     }
 
     [Fact]
-    public void A_nested_scope_keeps_no_copy_and_takes_over_nothing()
+    public async Task A_nested_scope_keeps_no_copy_and_takes_over_nothing()
     {
+        // The preference is read first, as the real path does, so a scope that would keep a copy does it at once:
+        // only the outermost one does.
+        await State.LoadAsync(Xunit.TestContext.Current.CancellationToken);
         var halo = OmniThemePresets.All.Single(entry => entry.Name == "Halo");
         var outer = Render<OmniThemeScope>(parameters => parameters
             .Add(component => component.Appearance, OmniAppearance.Light)
@@ -101,7 +104,8 @@ public sealed class ThemeScopeBootCopyTests : OmniBunitContext
 
         var apply = Assert.Single(ThemeModule.Invocations["apply"]);
         Assert.False((bool)apply.Arguments[5]!, "only the outermost scope takes over the package copy");
-        Assert.Empty(Attached);
+        outer.WaitForAssertion(() => Assert.Single(Attached));
+        Assert.Equal("light", JsonDocument.Parse((string)Attached[0].Arguments[1]!).RootElement.GetProperty("appearance").GetString());
         Assert.Equal(2, outer.FindAll(".omni-theme-scope").Count);
     }
 

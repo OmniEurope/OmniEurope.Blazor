@@ -341,12 +341,6 @@ public sealed class ShowcaseThemeTests
         Assert.Equal(names.Length, names.Distinct(StringComparer.Ordinal).Count());
     }
 
-    /// <summary>
-    /// Every custom property declared in a top-level block whose selector list starts with
-    /// <c>:root</c> or is the bare theme scope <c>[data-omni-theme]</c>, first occurrence order, read
-    /// line by line from the unminified source: an independent reading of what the token reader
-    /// parses from the same text.
-    /// </summary>
     /// <summary>Every shipped theme in light then in dark, with the tokens it draws in that mode.</summary>
     private static IEnumerable<(OmniThemePreset Preset, OmniAppearance Mode, IReadOnlyDictionary<string, string> Tokens)> EveryPresetInBothModes() =>
         OmniThemePresets.All.SelectMany(preset => new[] { OmniAppearance.Light, OmniAppearance.Dark }.Select(mode => (preset, mode, preset.For(mode))));
@@ -355,6 +349,12 @@ public sealed class ShowcaseThemeTests
     private static double ResolvedContrast(IReadOnlyDictionary<string, string> tokens, string foreground, string background) =>
         ThemeColor.Contrast(ThemeTokenResolution.Resolve(tokens, tokens[foreground]), ThemeTokenResolution.Resolve(tokens, tokens[background]));
 
+    /// <summary>
+    /// Every custom property declared in a top-level block whose selector list starts with
+    /// <c>:root</c> or is the bare theme scope <c>[data-omni-theme]</c>, first occurrence order, read
+    /// line by line from the unminified source: an independent reading of what the token reader
+    /// parses from the same text.
+    /// </summary>
     private static string[] DeclaredRootTokens(string css)
     {
         var names = new List<string>();

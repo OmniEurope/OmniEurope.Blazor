@@ -541,7 +541,6 @@
 
 .gallery-toggles-matrix th,
 .gallery-toggles-matrix td {
-    border-block-end: var(--omni-border-width) solid var(--omni-color-border);
     padding: var(--omni-space-sm) var(--omni-space-md);
     text-align: start;
     vertical-align: middle;
@@ -661,7 +660,6 @@
 }
 
 .gallery-upload :is(th, td) {
-    border-block-end: var(--omni-border-width) solid var(--omni-color-border);
     padding: var(--omni-space-xs) var(--omni-space-sm);
     text-align: start;
 }
@@ -752,7 +750,6 @@
 
 .gallery-buttons-matrix th,
 .gallery-buttons-matrix td {
-    border-block-end: var(--omni-border-width) solid var(--omni-color-border);
     padding: var(--omni-space-sm) var(--omni-space-md);
     text-align: start;
     vertical-align: middle;
@@ -991,7 +988,6 @@
 }
 
 :is(.gallery-charts-chart, .gallery-charts-pie) .omni-chart__data :is(th, td) {
-    border-block-end: var(--omni-border-width) solid var(--omni-color-border);
     padding: var(--omni-space-xs) var(--omni-space-sm);
     text-align: start;
 }
@@ -1169,8 +1165,11 @@
     }
 }
 
-/* The header row of the demo tables is a tinted band; only the body rows keep their separating lines. */
+/* The header row of the demo tables is a tinted band and the body rows alternate a lighter tint: no line on one side of a cell (liserés are forbidden). */
 :is(.gallery-toggles-matrix, .gallery-upload, .gallery-buttons-matrix, .gallery-charts-chart .omni-chart__data, .gallery-charts-pie .omni-chart__data) thead :is(th, td) {
     background: var(--omni-color-surface-muted);
-    border-block-end: 0;
+}
+
+:is(.gallery-toggles-matrix, .gallery-upload, .gallery-buttons-matrix, .gallery-charts-chart .omni-chart__data, .gallery-charts-pie .omni-chart__data) tbody > tr:nth-child(even) > :is(th, td) {
+    background: color-mix(in srgb, var(--omni-color-text) 5%, transparent);
 }

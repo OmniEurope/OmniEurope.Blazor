@@ -101,6 +101,19 @@ test('the time spent with the page hidden is no slow frame', () => {
     assert.equal(element.hasAttribute('data-omni-backdrop-slow'), false);
 });
 
+test('a hidden page asks for no frame until it is shown again', () => {
+    installPage();
+    globalThis.document.hidden = true;
+    const element = scope(true);
+    paint(element);
+    assert.equal(frames.size, 0, 'no frame is asked while the page is hidden');
+    element.fire('animationstart', {});
+    assert.equal(frames.size, 0, 'a field starting in a hidden page asks for none either');
+    globalThis.document.hidden = false;
+    dom.dispatch('visibilitychange', {});
+    assert.equal(frames.size, 1, 'the watch comes back once the page is shown');
+});
+
 test('clear stops the watch and leaves no listener', () => {
     installPage();
     const element = scope(true);

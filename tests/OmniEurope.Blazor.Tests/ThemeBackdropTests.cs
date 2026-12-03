@@ -29,7 +29,6 @@ public sealed class ThemeBackdropTests : OmniBunitContext
         Assert.Empty(OmniThemeBackdrops.None.DarkShape);
     }
 
-    /// <summary>The layers of a comma-separated CSS list, split where no parenthesis is open.</summary>
     /// <summary>A canvas backdrop script whose <c>start</c> succeeds.</summary>
     private BunitJSModuleInterop StartingModule(string module)
     {
@@ -39,6 +38,7 @@ public sealed class ThemeBackdropTests : OmniBunitContext
         return interop;
     }
 
+    /// <summary>The layers of a comma-separated CSS list, split where no parenthesis is open.</summary>
     private static List<string> Layers(string list) => CssListSplitter.SplitTopLevel(list);
 
     /// <summary>
