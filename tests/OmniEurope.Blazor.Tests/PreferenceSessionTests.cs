@@ -17,11 +17,14 @@ public sealed class PreferenceSessionTests
     [Fact]
     public async Task Ended_FailedOpening_RaisesNothing()
     {
-        var opening = Task.FromException<PreferenceSession?>(new InvalidOperationException("opening failed"));
+        var opening = new TaskCompletionSource<PreferenceSession?>();
 
-        await PreferenceSession.EndedAsync(opening, CancellationToken.None);
+        var waiting = PreferenceSession.EndedAsync(opening.Task, CancellationToken.None);
+        Assert.False(waiting.IsCompleted);
+        opening.SetException(new InvalidOperationException("opening failed"));
 
-        Assert.True(opening.IsFaulted);
+        await waiting;
+        Assert.True(waiting.IsCompletedSuccessfully);
     }
 
     [Fact]
@@ -31,11 +34,12 @@ public sealed class PreferenceSessionTests
         using var cancellation = new CancellationTokenSource();
 
         var waiting = PreferenceSession.EndedAsync(opening.Task, cancellation.Token);
+        Assert.False(waiting.IsCompleted);
         await cancellation.CancelAsync();
 
         var raised = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => waiting);
         Assert.Equal(cancellation.Token, raised.CancellationToken);
-        Assert.False(opening.Task.IsCompleted);
+        Assert.True(waiting.IsCanceled);
     }
 
     [Fact]

@@ -429,7 +429,7 @@ public sealed class InkCanvasTests : OmniBunitContext
     }
 
     [Fact]
-    public void AStrokeTheHostGives_KeepsItsOwnIdOrNone_AndRaisesNothing()
+    public async Task AStrokeTheHostGives_KeepsItsOwnIdOrNone_AndRaisesNothing()
     {
         var withId = Remote("remote-1");
         var withoutId = Stroke();
@@ -437,12 +437,15 @@ public sealed class InkCanvasTests : OmniBunitContext
 
         var pushed = (string[])_module.Invocations["setStrokes"][0].Arguments[1]!;
         Assert.Equal(2, pushed.Length);
-        Assert.Equal("remote-1", withId.Id);
-        Assert.Null(withoutId.Id);
         canvas.Render(parameters => parameters.Add(c => c.Value, [withId, withoutId, Remote("remote-2")]));
         Assert.Empty(_added);
         Assert.Empty(_removed);
         Assert.Empty(_raised);
+
+        // The ids the canvas holds for the host's strokes are read back from what it raises when they leave the drawing.
+        await Erase(canvas, 3, 0, 1);
+        Assert.Equal(["remote-1", null], Assert.Single(_removed).Select(stroke => stroke.Id));
+        Assert.Equal(["remote-2"], Assert.Single(_raised).Select(stroke => stroke.Id));
     }
 
     /// <summary>Renders a canvas that adds "value" to <paramref name="order"/> on each change, plus the handlers <paramref name="more"/> adds.</summary>

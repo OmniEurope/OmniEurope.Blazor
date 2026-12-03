@@ -163,7 +163,7 @@ public sealed class MenuKeyboardTests : OmniBunitContext
 
     [Theory]
     [MemberData(nameof(TriggeredMenus))]
-    public void ADismissalReportedByTheScript_ClosesTheMenu_AndTheTriggerStopsAnnouncingIt(string kind)
+    public async Task ADismissalReportedByTheScript_ClosesTheMenu_AndTheTriggerStopsAnnouncingIt(string kind)
     {
         // The script reports the same dismissal when it gives up looking for a menu that never reached
         // the page (tests/js/menus.test.mjs): the menu must not stay open, invisible, behind a trigger
@@ -177,7 +177,7 @@ public sealed class MenuKeyboardTests : OmniBunitContext
 
         var (interop, dismiss) = DismissalOf(module.Invocations["openMenu"][0].Arguments[8]!);
         Assert.Equal("OmniMenu.Dismiss", dismiss.GetCustomAttribute<JSInvokableAttribute>()!.Identifier);
-        menu.InvokeAsync(() => (Task)dismiss.Invoke(interop, [false])!);
+        await menu.InvokeAsync(() => (Task)dismiss.Invoke(interop, [false])!);
 
         menu.WaitForAssertion(() =>
         {

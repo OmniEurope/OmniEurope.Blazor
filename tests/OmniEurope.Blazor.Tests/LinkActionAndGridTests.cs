@@ -61,9 +61,11 @@ public sealed class LinkActionAndGridTests : OmniBunitContext
 
         Assert.True(link.HasAttribute("blazor:onclick:stopPropagation"));
         Assert.True(link.HasAttribute("blazor:onkeydown:stopPropagation"));
-        // bUnit cannot dispatch a key event to an element without a key handler; the browser honours the
-        // registered stop (the link itself has no key handler), and Enter on a link becomes a click, covered above.
-        Assert.Empty(calls);
+        // bUnit cannot dispatch a key event to an element without a key handler (the link has none), so the key is
+        // raised on the row: it does act on Enter, which is why the stop registered on the link matters.
+        grid.Find("tbody tr[data-omni-row-index]").KeyDown(new KeyboardEventArgs { Key = "Enter" });
+
+        Assert.Equal(["row"], calls);
     }
 
     [Fact]

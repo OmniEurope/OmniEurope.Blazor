@@ -473,7 +473,7 @@ public sealed class GridBranchEdgeTests : OmniBunitContext
     }
 
     [Fact]
-    public void FillAvailableHeight_WithoutAMinHeight_SendsThreeQuartersOfTheViewportAsTheFloor()
+    public void FillAvailableHeight_WithoutAMinHeight_SendsSixtyPercentOfTheDynamicViewportAsTheFloor()
     {
         var module = SetupLooseGridModule();
 

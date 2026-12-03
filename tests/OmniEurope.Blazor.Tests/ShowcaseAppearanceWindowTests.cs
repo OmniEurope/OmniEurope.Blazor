@@ -103,7 +103,7 @@ public sealed class ShowcaseAppearanceWindowTests : OmniBunitContext
     }
 
     [Fact]
-    public void TheLayoutBindsFontTextSizeControlSizeAndWidth_SoTheWindowShowsTheTextAndLayoutSections()
+    public async Task TheLayoutBindsFontTextSizeControlSizeAndWidth_SoTheWindowShowsTheTextAndLayoutSections()
     {
         var layout = Render<MainLayout>(parameters => parameters.Add(l => l.Body, (RenderFragment)(builder => builder.AddMarkupContent(0, "<p>page</p>"))));
         var state = Services.GetRequiredService<ThemeState>();
@@ -122,7 +122,7 @@ public sealed class ShowcaseAppearanceWindowTests : OmniBunitContext
         Assert.Equal(target, state.Font);
 
         Assert.Contains("omni-main--wide", layout.Find("main.omni-main").ClassName, StringComparison.Ordinal);
-        layout.InvokeAsync(() => state.SetFullWidthAsync(true));
+        await layout.InvokeAsync(() => state.SetFullWidthAsync(true));
         layout.WaitForAssertion(() => Assert.DoesNotContain("omni-main--wide", layout.Find("main.omni-main").ClassName, StringComparison.Ordinal));
     }
 
