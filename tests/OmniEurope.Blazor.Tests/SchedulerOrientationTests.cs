@@ -171,6 +171,29 @@ public sealed class SchedulerOrientationTests : OmniBunitContext
     }
 
     [Fact]
+    public void NextDayTint_AndPastHatching_AreLaidTogether_InBothOrientations()
+    {
+        // Both marks are background images, so the later rule would replace the earlier one: a past slot that starts the
+        // next date has a rule of its own carrying both, more specific than either, and placed after the hatching.
+        var css = StylesheetSource.Read();
+        var hatching = css.IndexOf(".omni-scheduler__past { background-image:", StringComparison.Ordinal);
+        Assert.True(hatching >= 0, "The hatching of a past slot is gone from the stylesheet.");
+        foreach (var selector in new[]
+        {
+            ".omni-scheduler-grid__row--next-day > .omni-scheduler__past",
+            ".omni-scheduler-grid__table .omni-scheduler-grid__col--next-day.omni-scheduler__past",
+        })
+        {
+            var at = css.IndexOf(selector, StringComparison.Ordinal);
+            Assert.True(at > hatching, $"No combined rule after the hatching for {selector}.");
+            var open = css.IndexOf('{', at);
+            var declaration = css[open..css.IndexOf('}', open)];
+            Assert.Contains("background-image: linear-gradient(", declaration, StringComparison.Ordinal);
+            Assert.Contains("repeating-linear-gradient(135deg", declaration, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void Horizontal_DayStartingAtMidnightOrSameDayGrid_HasNoNextDayMarker()
     {
         var scheduler = RenderWeek(OmniOrientation.Horizontal, []);

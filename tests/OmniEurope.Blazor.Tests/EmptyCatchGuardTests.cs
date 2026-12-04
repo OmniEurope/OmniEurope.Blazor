@@ -53,18 +53,17 @@ public sealed partial class EmptyCatchGuardTests
             .Distinct()
             .Order()];
 
+    /// <summary>
+    /// The bad inputs of the detector, kept in data files rather than in this source, so that no empty catch is written here
+    /// and the repository's own scan needs no exception for this file.
+    /// </summary>
+    private static string BadInput(string name) =>
+        File.ReadAllText(Path.Combine(RepositoryScan.Root, "tests", "OmniEurope.Blazor.Tests", "Guards", "Fixtures", name));
+
     [Fact]
     public void FindEmptyCatches_FindsEveryEmptyForm_AndNoCatchThatActs()
     {
-        const string bad = """
-            try { Run(); } catch (JSDisconnectedException) { }
-            try { Run(); }
-            catch
-            {
-                // The page is gone.
-            }
-            try { Run(); } catch (Exception exception) when (exception is JSException || (Disposed() && exception is ObjectDisposedException)) { /* gone */ }
-            """;
+        var bad = BadInput("empty-catches.cs.txt");
         const string good = """
             try { Run(); } catch (JSException exception) { Log(exception); }
             try { Run(); }
@@ -84,16 +83,7 @@ public sealed partial class EmptyCatchGuardTests
     [Fact]
     public void FindEmptyCatches_InAScript_FindsTheSilentPromiseHandlers()
     {
-        const string bad = """
-            promise.catch(() => { });
-            video.play().catch?.(error => {
-              // Autoplay refused.
-            });
-            load().catch(async () => {});
-            fetch(url).catch(function () { });
-            try { run(); } catch { }
-            try { run(); } catch (error) { /* ignored */ }
-            """;
+        var bad = BadInput("empty-catches.js.txt");
         const string good = """
             promise.catch((error) => { console.warn("refused", error); });
             video.play().catch?.(error => reportRefusal(error));

@@ -1,0 +1,7 @@
+try { Run(); } catch (JSDisconnectedException) { }
+try { Run(); }
+catch
+{
+    // The page is gone.
+}
+try { Run(); } catch (Exception exception) when (exception is JSException || (Disposed() && exception is ObjectDisposedException)) { /* gone */ }

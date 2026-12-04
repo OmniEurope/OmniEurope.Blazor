@@ -1,0 +1,8 @@
+promise.catch(() => { });
+video.play().catch?.(error => {
+  // Autoplay refused.
+});
+load().catch(async () => {});
+fetch(url).catch(function () { });
+try { run(); } catch { }
+try { run(); } catch (error) { /* ignored */ }

@@ -133,6 +133,8 @@ public sealed class DataGridExportCopyGuardTests : OmniBunitContext
         await export.CopyAsync();
 
         Assert.Empty(_clipboard.Invocations);
+        // The clipboard script itself was never loaded, not merely left uncalled.
+        Assert.DoesNotContain(JSInterop.Invocations, call => call.Identifier == "import" && Equals(call.Arguments[0], OmniModules.Interop));
         Assert.Null(export.CopyResult);
         Assert.False(export.Copying);
         Assert.False(export.Failed);

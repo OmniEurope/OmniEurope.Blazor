@@ -186,8 +186,11 @@ public sealed class BackToTopTests : OmniBunitContext
         Assert.False(component.Find(".omni-back-to-top").HasAttribute("data-shown"));
         await DisposeComponentsAsync();
 
-        // The import was tried and failed: render, click and disposal went through without throwing.
-        Assert.Contains("import", runtime.Calls);
+        // Its script import was tried once and failed: render, click and disposal went through without throwing, and
+        // nothing else was asked of a script that never loaded (no attach, no scroll, no detach).
+        Assert.Single(runtime.Calls, call => call == "import " + OmniModules.BackToTop);
+        Assert.All(runtime.Calls, call => Assert.StartsWith("import ", call, StringComparison.Ordinal));
+        Assert.DoesNotContain("scrollToTop", runtime.Calls);
     }
 
     [Fact]
@@ -230,7 +233,8 @@ public sealed class BackToTopTests : OmniBunitContext
 
         public override ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
         {
-            Calls.Add(identifier);
+            // An import is recorded with the script it asks for: the button's tooltip loads its own.
+            Calls.Add(identifier == "import" && args is [string path, ..] ? identifier + " " + path : identifier);
             throw new JSDisconnectedException("circuit perdu");
         }
     }
