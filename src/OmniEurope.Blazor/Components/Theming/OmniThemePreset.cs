@@ -79,16 +79,18 @@ public sealed record OmniThemePreset(
     /// <summary>
     /// This theme painted with another palette: the palette's colour tokens, then <see cref="Shape"/>
     /// over both halves, then <see cref="DarkShape"/> over the dark one. Name and description stay
-    /// those of the theme.
+    /// those of the theme. The muted text of each half, when written as a colour, is then held at 4.5:1 on
+    /// the card fill of the shape and on the settings tiles laid on it.
     /// </summary>
     public OmniThemePreset With(OmniThemePalette palette)
     {
         ArgumentNullException.ThrowIfNull(palette);
-        return this with
-        {
-            Light = Merge(palette.Light, Shape),
-            Dark = Merge(Merge(palette.Dark, Shape), DarkShape),
-        };
+        var light = Merge(palette.Light, Shape);
+        var dark = Merge(Merge(palette.Dark, Shape), DarkShape);
+        // The shape may tint the cards away from the page (Aplat): the muted text is held on that fill as well.
+        CardMutedInk.Hold(light);
+        CardMutedInk.Hold(dark);
+        return this with { Light = light, Dark = dark };
     }
 
     /// <summary>

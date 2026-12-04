@@ -10,6 +10,7 @@ Les changements notables de ce projet seront documentés ici selon le format Kee
 
 ### Corrigé
 
+- Le texte discret (`--omni-color-text-muted`) atteint 4,5:1 sur le fond des cartes et sur les tuiles de réglage posées dessus, au repos comme survolées, et plus seulement sur la page : le moteur de thèmes le recalcule sur le fond de carte du thème (`OmniThemePreset.With`), d'où l'étiquette d'`OmniStatTile` et l'aide d'`OmniSettingsSection` lisibles sur la carte teintée d'Aplat (Pastel : 3,60 en clair et 4,41 en sombre auparavant), quel que soit l'accent. Un thème qui écrit lui-même ce jeton (Givre) garde son expression tant qu'elle atteint ce seuil.
 - Une `OmniDataGrid` retirée pendant qu'une copie lit encore ses lignes arrête cette copie : rien n'est copié, aucun échec n'est signalé et le script du presse-papiers n'est pas chargé.
 - Un composant retiré pendant le chargement de son script ne s'y attache plus (`OmniMindMap`, `OmniMain`, `OmniWizard`, `OmniMap` et ses infobulles), et chaque libération de script en fin de vie absorbe aussi une page qui se termine (runtime libéré, tâche annulée) : un détachement qui échoue ne retient plus le module.
 - Un `OmniSubMenu` fermé pendant le chargement de son script n'est plus placé à l'arrivée du script, et une réouverture faite entre-temps place la liste une seule fois.
