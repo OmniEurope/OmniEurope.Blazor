@@ -460,6 +460,8 @@ public sealed class MarkdownTableExportTests : OmniBunitContext
         Assert.Contains("omni-busy", busy.ClassList);
         Assert.False(busy.HasAttribute("disabled"));
         pending.SetResult(new OmniDataGridResult<Row>([], 0));
-        button.WaitForAssertion(() => Assert.Null(button.Find("button").GetAttribute("aria-busy")));
+        // The rest of the export (document, script import, download) comes back to the renderer on its own: on a
+        // loaded machine that takes longer than bUnit's default wait, which once ran out in a full suite.
+        button.WaitForAssertion(() => Assert.Null(button.Find("button").GetAttribute("aria-busy")), TimeSpan.FromSeconds(10));
     }
 }
