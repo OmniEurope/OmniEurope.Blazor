@@ -15,6 +15,9 @@ public sealed class CharacterPaletteTests : OmniBunitContext
     /// <summary>The combining acute accent (U+0301): after a letter, one grapheme of two characters.</summary>
     private const char Acute = (char)0x0301;
 
+    /// <summary>The value the editors of this class start from.</summary>
+    private const string StartingValue = "<p>A</p>";
+
     private static readonly IReadOnlyList<string> French = ["é", "è", "ç", "œ", "«", "»"];
 
     [Fact]
@@ -151,8 +154,8 @@ public sealed class CharacterPaletteTests : OmniBunitContext
         var module = SetupSurface();
         module.Setup<string?>("exec", _ => true).SetResult("<p>AÉ</p>");
         var changes = new List<string>();
-        var editor = this.RenderHtmlEditor(parameters => parameters
-            .Add(component => component.ValueChanged, (string changed) => changes.Add(changed))
+        var value = StartingValue;
+        var editor = this.RenderTrackedHtmlEditor(value, () => value, changes, parameters => parameters
             .Add(component => component.Commands, [OmniHtmlEditorCommands.Undo])
             .Add(component => component.Characters, French));
         Assert.True(editor.Find("[data-command=undo]").HasAttribute("disabled"));
@@ -171,16 +174,19 @@ public sealed class CharacterPaletteTests : OmniBunitContext
     private static AngleSharp.Dom.IElement Character(IRenderedComponent<OmniCharacterPalette> palette, int index) =>
         palette.FindAll(".omni-character-palette__character")[index];
 
-    private BunitJSModuleInterop SetupSurface() => JSInterop.SetupEditorSurface();
+    private BunitJSModuleInterop SetupSurface() => JSInterop.SetupHtmlEditorSurface();
 
     private IRenderedComponent<OmniHtmlEditor> RenderEditor(
         IReadOnlyList<string>? characters,
         bool readOnly = false,
         bool disabled = false,
-        OmniHtmlEditorMode mode = OmniHtmlEditorMode.Visual) =>
-        this.RenderHtmlEditor(parameters => parameters
+        OmniHtmlEditorMode mode = OmniHtmlEditorMode.Visual)
+    {
+        var value = StartingValue;
+        return this.RenderTrackedHtmlEditor(value, () => value, extra: parameters => parameters
             .Add(component => component.ReadOnly, readOnly)
             .Add(component => component.Disabled, disabled)
             .Add(component => component.Mode, mode)
             .Add(component => component.Characters, characters));
+    }
 }

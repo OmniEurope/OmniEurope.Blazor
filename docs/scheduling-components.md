@@ -74,7 +74,7 @@ la cellule sous le pointeur, même couverte par un bloc.
 
 Avec `DayEnd` antérieur à `DayStart`, par exemple de 20:00 à 08:00, la colonne d'un jour porte sa
 soirée et le matin suivant : un rendez-vous de 01:00 le mardi est dans la colonne du lundi, et la
-première ligne de la nouvelle date porte un filet plus marqué. Le matin du premier jour affiché
+premier créneau de la nouvelle date est teinté (sa ligne, ou sa colonne en `Horizontal`). Le matin du premier jour affiché
 appartient à la colonne précédente, qui n'est pas affichée. `Load` reçoit une fin de plage prolongée
 jusqu'à `DayEnd` le lendemain du dernier jour, `OnSlotClick` et `OnAppointmentMove` rapportent la
 vraie date. Le jour de la vue reste le jour calendaire : à 02:00, « Aujourd'hui » va à la nuit qui

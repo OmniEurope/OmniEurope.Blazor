@@ -14,12 +14,12 @@ public sealed class MapScriptLoadTests : OmniBunitContext
     [Fact]
     public async Task AMapDisposedWhileItsScriptLoads_NeverAttachesIt_AndReleasesTheLateModule()
     {
-        var runtime = new HeldImportRuntime<DisposalCountingModule>(new());
+        var runtime = new ManualJSRuntime { HoldImports = true };
         Services.AddSingleton<IJSRuntime>(runtime);
         var map = Render<OmniMap>();
 
         var disposal = map.Instance.DisposeAsync().AsTask();
-        runtime.Arrive();
+        runtime.PendingImport.SetResult(runtime.Module);
         await disposal;
 
         Assert.Equal(1, runtime.Imports);

@@ -218,9 +218,9 @@ public sealed class DisposedWhileLoadingTests : OmniBunitContext
     [Fact]
     public async Task MenuController_SyncedTwiceWhileItsScriptLoads_ImportsItOnce()
     {
-        var runtime = new HeldImportRuntime<DisposalCountingModule>(new());
+        var runtime = new ManualJSRuntime { HoldImports = true };
         var (controller, syncs) = SyncTwice(runtime);
-        runtime.Arrive();
+        runtime.PendingImport.SetResult(runtime.Module);
         await syncs;
         await controller.DisposeAsync();
 
@@ -473,7 +473,7 @@ public sealed class DisposedWhileLoadingTests : OmniBunitContext
     [Fact]
     public async Task MenuController_SyncedTwiceThenRemovedWhileItsScriptLoads_ReleasesTheModuleOnce()
     {
-        var runtime = new HeldImportRuntime<DisposalCountingModule>(new());
+        var runtime = new ManualJSRuntime { HoldImports = true };
         await RemoveWhileTwoSyncsWaitAsync(runtime);
 
         Assert.Equal(1, runtime.Imports);
@@ -488,7 +488,7 @@ public sealed class DisposedWhileLoadingTests : OmniBunitContext
         // Many rounds make that interleaving likely; the release must stay single in every one.
         for (var round = 0; round < 500; round++)
         {
-            var runtime = new HeldImportRuntime<DisposalCountingModule>(new());
+            var runtime = new ManualJSRuntime { HoldImports = true };
             await RemoveWhileTwoSyncsWaitAsync(runtime);
 
             Assert.Equal(1, runtime.Module.Disposals);
@@ -507,11 +507,11 @@ public sealed class DisposedWhileLoadingTests : OmniBunitContext
     }
 
     /// <summary>Synced twice, the controller is removed before its held script arrives, then the script arrives.</summary>
-    private static async Task RemoveWhileTwoSyncsWaitAsync(HeldImportRuntime<DisposalCountingModule> runtime)
+    private static async Task RemoveWhileTwoSyncsWaitAsync(ManualJSRuntime runtime)
     {
         var (controller, syncs) = SyncTwice(runtime);
         await controller.DisposeAsync();
-        runtime.Arrive();
+        runtime.PendingImport.SetResult(runtime.Module);
         await syncs;
     }
 

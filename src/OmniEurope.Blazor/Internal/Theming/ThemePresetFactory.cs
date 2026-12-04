@@ -188,7 +188,11 @@ internal static class ThemePresetFactory
         return tokens;
     }
 
-    /// <summary>Elevation depends on the mode, not on the palette: a 22 % black shadow disappears on a dark page, and the top-edge highlight only exists in dark mode.</summary>
+    /// <summary>
+    /// Elevation depends on the mode, not on the palette: a 22 % black shadow disappears on a dark page. The
+    /// highlight token is still produced, but no rule of the package reads it any more: it has no effect and is kept
+    /// for compatibility, for a host sheet that already reads it.
+    /// </summary>
     private static void AddElevationTokens(Dictionary<string, string> tokens, bool dark)
     {
         tokens["--omni-elevation-shadow"] = dark ? "rgb(0 0 0 / 60%)" : "rgb(0 0 0 / 22%)";
