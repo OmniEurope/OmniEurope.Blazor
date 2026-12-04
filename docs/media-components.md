@@ -252,7 +252,10 @@ site. Sans `Stream` elle lève `InvalidOperationException`, après la destructio
 La fenêtre se ferme quand l'utilisateur la ferme (vu par son `pagehide`, et par un contrôle de `closed` chaque seconde
 au cas où), par `ClosePopOutAsync()` ou le bouton, quand `Stream` devient nul, quand la page est quittée (`pagehide`)
 et quand la tuile est détruite. `PopOutChanged` est levé avec `true` à l'ouverture et `false` à chaque fermeture,
-sauf celle de la destruction (le composant n'est plus là). Le libellé du bouton suit l'état : « Ouvrir dans une nouvelle
+sauf celle de la destruction (le composant n'est plus là). Une fermeture par l'utilisateur pendant une coupure de la
+connexion est signalée au retour de la connexion (attente abandonnée si la tuile est détruite ou si une nouvelle fenêtre
+s'ouvre) ; une fenêtre fermée mais pas encore vue par le contrôle est signalée par `PopOutAsync()` quand le navigateur
+refuse la nouvelle fenêtre. Le libellé du bouton suit l'état : « Ouvrir dans une nouvelle
 fenêtre », puis « Fermer la fenêtre » ; son icône est `OmniIconName.OpenExternal`.
 
 ### Export
