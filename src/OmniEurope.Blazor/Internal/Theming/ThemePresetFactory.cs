@@ -185,6 +185,9 @@ internal static class ThemePresetFactory
             ["danger"] = dangerFill,
         });
         AnsiTokenBuilder.AddTo(tokens, dark);
+        // The muted text is written on the shipped card (the layer fill) and on the settings tiles laid on it too;
+        // a theme that tints its cards holds it again on its own fill (OmniThemePreset.With).
+        CardMutedInk.Hold(tokens);
         return tokens;
     }
 
