@@ -194,7 +194,10 @@ public sealed class DataScriptLifecycleTests : OmniBunitContext
 
         var list = RenderList();
         runtime.ImportFailureGate.SetResult();
-        await runtime.ImportFailed.Task.WaitAsync(Limit, Xunit.TestContext.Current.CancellationToken);
+        // Awaited on the renderer, like the tree: a signal set by the runtime before its throw let the next render run
+        // before the renderer had caught the failure on a loaded machine, and that render threw nothing (2026-12-09).
+        var failure = await Renderer.UnhandledException.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
+        Assert.Equal("import failed", failure.Message);
         Assert.DoesNotContain("attachList", runtime.Module.Calls);
 
         // The renderer reports the failed import on the next render; the render after it imports again.
@@ -332,9 +335,6 @@ public sealed class DataScriptLifecycleTests : OmniBunitContext
         /// <summary>Released by the test once the first render returned; a queued import failure waits for it.</summary>
         internal TaskCompletionSource ImportFailureGate { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        /// <summary>Set when the queued import failure is thrown to the component.</summary>
-        internal TaskCompletionSource ImportFailed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
         internal Dictionary<string, TaskCompletionSource<object?>> Gates { get; } = new(StringComparer.Ordinal);
 
         internal List<string> DirectCalls { get; } = [];
@@ -363,7 +363,6 @@ public sealed class DataScriptLifecycleTests : OmniBunitContext
                 // Held until the test releases it, so the failure never lands inside the first render on a
                 // fast machine: the renderer then reports it on the next render, whatever the timing.
                 await ImportFailureGate.Task;
-                ImportFailed.TrySetResult();
                 throw failure;
             }
 
