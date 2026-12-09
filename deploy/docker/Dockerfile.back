@@ -12,7 +12,7 @@
 
 # STD-SDKPIN: the SDK version is derived from global.json by the deployment pipeline (build arg),
 # never written here. The default only serves a bare `docker build` and must match the floor.
-ARG DOTNET_SDK_VERSION=11.0.100
+ARG DOTNET_SDK_VERSION=11.0.101
 
 # --- Stage 1: restore (locked) and publish ---
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_VERSION} AS build

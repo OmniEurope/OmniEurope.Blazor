@@ -93,3 +93,12 @@ paquets `Microsoft.AspNetCore.*`. Le mécanisme décrit ci-dessus est inchangé 
 Le texte de cet ADR reste celui du 2026-09-25 et décrit la bande `10.0`. Les verrous ont été régénérés et
 la restauration `--locked-mode` en Release repasse sous `11.0.100` (seul SDK 11 disponible sur le poste :
 les bandes `11.0.2xx` et suivantes ne sont pas encore exercées).
+
+## Note du 2026-12-09 : plancher relevé à `11.0.101`
+
+Les paquets ASP.NET Core et `OmniImplicitSdkPackVersion` passent à `11.0.1` (24 vulnérabilités hautes de
+l'image `aspnet:11.0.0`). Le pack `Microsoft.NET.ILLink.Tasks` `11.0.1` s'exécute sur le runtime `11.0.1` :
+sous le SDK `11.0.100`, qui n'embarque que le runtime `11.0.0`, chaque publication élaguée de la vitrine
+échouait (`MSB6006`, code 150) dans l'image Docker. Le plancher de `global.json` et la valeur par défaut de
+`DOTNET_SDK_VERSION` des Dockerfiles passent donc à `11.0.101`. Règle qui en découle : l'épinglage des packs
+implicites ne dépasse jamais le runtime du SDK plancher.
