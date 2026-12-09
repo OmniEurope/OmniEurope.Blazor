@@ -10,9 +10,9 @@
       },
       "Microsoft.AspNetCore.Components.Gateway": {
         "type": "Direct",
-        "requested": "[11.0.0, )",
-        "resolved": "11.0.0",
-        "contentHash": "i+8F5ZCvkZxBSNCQf6/QuJC32DGd4MrdqiHc4y/r0ggkhoncKuQq6xLIwapeu1sXm9TliKSVwD5mgcWykjscuQ=="
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "/dznL5/u3YpKoBKk90XBeaWe6KPg88O6o46gQ2m3BBRhBDHzmp7+tOoy9H7pW/jBlTZtoYG0dDzv2ve/fIaAMA=="
       },
       "Microsoft.AspNetCore.Components.WebAssembly": {
         "type": "Direct",
@@ -202,16 +202,16 @@
       "omnieurope.blazor": {
         "type": "Project",
         "dependencies": {
-          "HtmlSanitizer": "[11.0.74, )",
+          "HtmlSanitizer": "[11.0.75, )",
           "Microsoft.AspNetCore.Components.Web": "[11.0.0, )",
           "Microsoft.Extensions.Localization": "[11.0.0, )"
         }
       },
       "HtmlSanitizer": {
         "type": "CentralTransitive",
-        "requested": "[11.0.74, )",
-        "resolved": "11.0.74",
-        "contentHash": "kmyW567ls2wXllK4Q/e7ltgqsbhVpGq9lAzEyrWWdvvSDft52rPMhns60VDde2QzHnjo32Zsz/JAtIr+rD1sIg==",
+        "requested": "[11.0.75, )",
+        "resolved": "11.0.75",
+        "contentHash": "SeYCjvABaIzUHJ/hWl0wJjskB79jEEssyBkfBlYb3PIm5YPG7H3GqSHEXWvgJFfrBu9rF05qUnvYi1ANU+7Ojg==",
         "dependencies": {
           "AngleSharp": "1.11.0",
           "AngleSharp.Css": "1.6.0"
