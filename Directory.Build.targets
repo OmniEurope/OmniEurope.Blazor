@@ -12,7 +12,7 @@
        condition outside a target. The WebAssembly hosts that receive these packs all target net11.0; only the
        package (and the suites that exercise it) also targets net10.0, and a class library gets none of them. -->
   <PropertyGroup>
-    <OmniImplicitSdkPackVersion>11.0.0</OmniImplicitSdkPackVersion>
+    <OmniImplicitSdkPackVersion>11.0.1</OmniImplicitSdkPackVersion>
   </PropertyGroup>
 
   <ItemGroup>

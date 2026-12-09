@@ -18,6 +18,10 @@ Les changements notables de ce projet seront documentés ici selon le format Kee
 - `OmniScheduler` : le premier créneau d'une nouvelle date (`DayEnd` antérieur à `DayStart`) est marqué par une teinte de sa ligne, ou de sa colonne en `Horizontal`, et non plus par un trait d'un seul côté, interdit par la règle des liserés. Avec `MarkPastSlots`, un créneau passé qui ouvre la nouvelle date porte la teinte et les hachures ensemble, dans les deux orientations. Le jeton `--omni-elevation-highlight`, lu par aucune règle du paquet, est documenté comme sans effet et gardé pour compatibilité.
 - Les descriptions des thèmes Velours, Galet et Givre (24 langues) décrivent le rendu réel : plus de biseaux ni de reflets pour Velours, un contour complet (et non un liseré) pour Galet et Givre.
 
+### Sécurité
+
+- Paquets ASP.NET Core, Entity Framework Core et `Microsoft.Extensions.*` montés de `11.0.0` à `11.0.1` (et de `10.0.15` à `10.0.16` pour la cible `net10.0`), avec les packs implicites du SDK (`OmniImplicitSdkPackVersion`) ; le paquet dépend désormais de `Microsoft.AspNetCore.Components.Web` et `Microsoft.Extensions.Localization` `11.0.1` (`net11.0`) et `10.0.16` (`net10.0`). Les images de la vitrine (`deploy/docker/Dockerfile.back` et `Dockerfile.front`) passent sur `mcr.microsoft.com/dotnet/aspnet:11.0.1`, digest figé : l'image `11.0.0` portait 24 vulnérabilités hautes (dont CVE-2026-128145) corrigées en `11.0.1`. `Npgsql.EntityFrameworkCore.PostgreSQL` reste en `11.0.0`, sa dernière version stable.
+
 ## [1.15.4] - 2026-12-01
 
 ### Ajouté

@@ -376,9 +376,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.App.Internal.Assets",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.App.Internal.Assets@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.App.Internal.Assets@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.App.Internal.Assets@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.App.Internal.Assets@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -398,9 +398,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Authorization",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Authorization@10.0.15",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Authorization@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Authorization@10.0.16",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Authorization@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -420,9 +420,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Authorization",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Authorization@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Authorization@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Authorization@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Authorization@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -442,9 +442,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components@10.0.15",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components@10.0.16",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -464,9 +464,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -486,9 +486,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.Analyzers",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Analyzers@10.0.15",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Analyzers@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Analyzers@10.0.16",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Analyzers@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -508,9 +508,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.Analyzers",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Analyzers@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Analyzers@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Analyzers@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Analyzers@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -574,9 +574,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.Forms",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Forms@10.0.15",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Forms@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Forms@10.0.16",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Forms@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -596,9 +596,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.Forms",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Forms@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Forms@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Forms@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Forms@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -618,9 +618,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.Gateway",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Gateway@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Gateway@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Gateway@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Gateway@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -640,9 +640,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.Web",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Web@10.0.15",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Web@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Web@10.0.16",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Web@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -662,9 +662,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.Web",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Web@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Web@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Web@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Web@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -706,9 +706,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.WebAssembly",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -772,9 +772,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.WebAssembly.Server",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Server@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Server@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Server@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Server@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -794,9 +794,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.WebView",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebView@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebView@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebView@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebView@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -838,9 +838,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Metadata",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Metadata@10.0.15",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Metadata@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Metadata@10.0.16",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Metadata@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -860,9 +860,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Metadata",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Metadata@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Metadata@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Metadata@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Metadata@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -882,9 +882,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Mvc.Testing",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Mvc.Testing@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Mvc.Testing@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Mvc.Testing@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Mvc.Testing@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -904,9 +904,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.TestHost",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.TestHost@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.TestHost@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.TestHost@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.TestHost@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1234,9 +1234,9 @@
     {
       "type": "library",
       "name": "Microsoft.EntityFrameworkCore",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.EntityFrameworkCore@11.0.0",
-      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.EntityFrameworkCore@11.0.1",
+      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1256,9 +1256,9 @@
     {
       "type": "library",
       "name": "Microsoft.EntityFrameworkCore.Abstractions",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.EntityFrameworkCore.Abstractions@11.0.0",
-      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Abstractions@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.EntityFrameworkCore.Abstractions@11.0.1",
+      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Abstractions@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1278,9 +1278,9 @@
     {
       "type": "library",
       "name": "Microsoft.EntityFrameworkCore.Analyzers",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.EntityFrameworkCore.Analyzers@11.0.0",
-      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Analyzers@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.EntityFrameworkCore.Analyzers@11.0.1",
+      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Analyzers@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1300,9 +1300,9 @@
     {
       "type": "library",
       "name": "Microsoft.EntityFrameworkCore.Design",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.EntityFrameworkCore.Design@11.0.0",
-      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Design@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.EntityFrameworkCore.Design@11.0.1",
+      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Design@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1322,9 +1322,9 @@
     {
       "type": "library",
       "name": "Microsoft.EntityFrameworkCore.Relational",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.EntityFrameworkCore.Relational@11.0.0",
-      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Relational@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.EntityFrameworkCore.Relational@11.0.1",
+      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Relational@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1403,16 +1403,38 @@
         },
         {
           "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.Extensions.Caching.Memory",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Caching.Memory@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Caching.Memory@11.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "omnieurope:license-kind",
+          "value": "expression"
+        },
+        {
+          "name": "omnieurope:lock-files",
+          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -1432,9 +1454,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1454,9 +1476,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration.Abstractions",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.Abstractions@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.Abstractions@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.Abstractions@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.Abstractions@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -1476,9 +1498,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration.Binder",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.Binder@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.Binder@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.Binder@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.Binder@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -1498,9 +1520,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration.Binder",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.Binder@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.Binder@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.Binder@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.Binder@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1520,9 +1542,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration.CommandLine",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.CommandLine@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.CommandLine@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.CommandLine@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.CommandLine@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1542,9 +1564,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration.EnvironmentVariables",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.EnvironmentVariables@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.EnvironmentVariables@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.EnvironmentVariables@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.EnvironmentVariables@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1586,9 +1608,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration.FileExtensions",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.FileExtensions@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.FileExtensions@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.FileExtensions@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.FileExtensions@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1630,9 +1652,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration.Json",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.Json@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.Json@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.Json@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.Json@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1652,9 +1674,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration.UserSecrets",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.UserSecrets@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.UserSecrets@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.UserSecrets@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.UserSecrets@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1674,9 +1696,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.DependencyInjection",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.DependencyInjection@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.DependencyInjection@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.DependencyInjection@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.DependencyInjection@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -1696,9 +1718,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.DependencyInjection",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.DependencyInjection@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.DependencyInjection@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.DependencyInjection@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.DependencyInjection@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1718,9 +1740,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.DependencyInjection.Abstractions",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -1740,9 +1762,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.DependencyModel",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.DependencyModel@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.DependencyModel@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.DependencyModel@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.DependencyModel@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1762,9 +1784,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Diagnostics",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -1784,9 +1806,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Diagnostics",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1806,9 +1828,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Diagnostics.Abstractions",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics.Abstractions@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics.Abstractions@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics.Abstractions@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics.Abstractions@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -1828,9 +1850,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Diagnostics.HealthChecks",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1850,9 +1872,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1872,9 +1894,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1916,9 +1938,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.FileProviders.Composite",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileProviders.Composite@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.FileProviders.Composite@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileProviders.Composite@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.FileProviders.Composite@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1938,9 +1960,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.FileProviders.Embedded",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileProviders.Embedded@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.FileProviders.Embedded@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileProviders.Embedded@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.FileProviders.Embedded@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1982,9 +2004,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.FileProviders.Physical",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileProviders.Physical@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.FileProviders.Physical@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileProviders.Physical@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.FileProviders.Physical@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2026,9 +2048,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.FileSystemGlobbing",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileSystemGlobbing@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.FileSystemGlobbing@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileSystemGlobbing@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.FileSystemGlobbing@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2048,9 +2070,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Hosting",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Hosting@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Hosting@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Hosting@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Hosting@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2070,9 +2092,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Localization",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Localization@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Localization@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Localization@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Localization@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2092,9 +2114,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Localization",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Localization@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Localization@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Localization@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Localization@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2114,9 +2136,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Localization.Abstractions",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Localization.Abstractions@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Localization.Abstractions@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Localization.Abstractions@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Localization.Abstractions@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2136,9 +2158,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Localization.Abstractions",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Localization.Abstractions@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Localization.Abstractions@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Localization.Abstractions@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Localization.Abstractions@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2180,9 +2202,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Logging",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Logging@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Logging@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2202,9 +2224,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Logging.Abstractions",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2224,9 +2246,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Logging.Configuration",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.Configuration@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Logging.Configuration@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.Configuration@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Logging.Configuration@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2246,9 +2268,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Logging.Console",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.Console@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Logging.Console@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.Console@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Logging.Console@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2268,9 +2290,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Logging.Debug",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.Debug@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Logging.Debug@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.Debug@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Logging.Debug@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2290,9 +2312,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Logging.EventLog",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.EventLog@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Logging.EventLog@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.EventLog@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Logging.EventLog@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2312,9 +2334,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Logging.EventSource",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.EventSource@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Logging.EventSource@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.EventSource@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Logging.EventSource@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2334,9 +2356,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Options",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Options@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Options@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Options@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Options@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2356,9 +2378,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Options.ConfigurationExtensions",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Options.ConfigurationExtensions@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Options.ConfigurationExtensions@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Options.ConfigurationExtensions@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Options.ConfigurationExtensions@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2378,9 +2400,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Options.ConfigurationExtensions",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Options.ConfigurationExtensions@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Options.ConfigurationExtensions@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Options.ConfigurationExtensions@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Options.ConfigurationExtensions@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2400,9 +2422,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Primitives",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Primitives@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Primitives@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Primitives@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Primitives@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2422,9 +2444,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Validation",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Validation@10.0.15",
-      "purl": "pkg:nuget/Microsoft.Extensions.Validation@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Validation@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Validation@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2444,9 +2466,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Validation",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Validation@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Validation@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Validation@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Validation@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2513,9 +2535,9 @@
     {
       "type": "library",
       "name": "Microsoft.JSInterop",
-      "version": "10.0.15",
-      "bom-ref": "pkg:nuget/Microsoft.JSInterop@10.0.15",
-      "purl": "pkg:nuget/Microsoft.JSInterop@10.0.15",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.JSInterop@10.0.16",
+      "purl": "pkg:nuget/Microsoft.JSInterop@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2535,9 +2557,9 @@
     {
       "type": "library",
       "name": "Microsoft.JSInterop",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.JSInterop@11.0.0",
-      "purl": "pkg:nuget/Microsoft.JSInterop@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.JSInterop@11.0.1",
+      "purl": "pkg:nuget/Microsoft.JSInterop@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2579,9 +2601,9 @@
     {
       "type": "library",
       "name": "Microsoft.JSInterop.WebAssembly",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.JSInterop.WebAssembly@11.0.0",
-      "purl": "pkg:nuget/Microsoft.JSInterop.WebAssembly@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.JSInterop.WebAssembly@11.0.1",
+      "purl": "pkg:nuget/Microsoft.JSInterop.WebAssembly@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2799,9 +2821,9 @@
     {
       "type": "library",
       "name": "Microsoft.NET.ILLink.Tasks",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.NET.ILLink.Tasks@11.0.0",
-      "purl": "pkg:nuget/Microsoft.NET.ILLink.Tasks@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.NET.ILLink.Tasks@11.0.1",
+      "purl": "pkg:nuget/Microsoft.NET.ILLink.Tasks@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2821,9 +2843,9 @@
     {
       "type": "library",
       "name": "Microsoft.NET.Sdk.WebAssembly.Pack",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.NET.Sdk.WebAssembly.Pack@11.0.0",
-      "purl": "pkg:nuget/Microsoft.NET.Sdk.WebAssembly.Pack@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.NET.Sdk.WebAssembly.Pack@11.0.1",
+      "purl": "pkg:nuget/Microsoft.NET.Sdk.WebAssembly.Pack@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -3916,9 +3938,9 @@
     {
       "type": "library",
       "name": "System.Diagnostics.EventLog",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/System.Diagnostics.EventLog@11.0.0",
-      "purl": "pkg:nuget/System.Diagnostics.EventLog@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/System.Diagnostics.EventLog@11.0.1",
+      "purl": "pkg:nuget/System.Diagnostics.EventLog@11.0.1",
       "licenses": [
         {
           "expression": "MIT"

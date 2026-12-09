@@ -35,7 +35,7 @@ RUN dotnet publish site/OmniEurope.Blazor.Showcase.Back/OmniEurope.Blazor.Showca
     --configuration Release --no-restore --output /app/publish
 
 # --- Stage 2: runtime ---
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.0@sha256:bc0d6653979efba491ab3d6f589d691f96c309c3c3ef81325efa6978e7b7f242 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1@sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
 

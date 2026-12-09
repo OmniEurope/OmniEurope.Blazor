@@ -15,6 +15,10 @@ public sealed class CopyButtonTests : OmniBunitContext
     private const string InteropModulePath = OmniModules.Interop;
     private static readonly TimeSpan ShortFeedback = TimeSpan.FromMilliseconds(60);
 
+    // The feedback's end is awaited without holding a pool thread, with the 10 s every other render wait gets: a
+    // loaded full suite starved the dispatcher past bUnit's default and the check never ran (2026-12-09).
+    private static readonly TimeSpan RenderPatience = TimeSpan.FromSeconds(10);
+
     // The feedback waits on this clock, moved by hand: on the system clock its 60 ms could run out under a
     // loaded full suite before the click had even rendered, and the feedback was gone when the test read it.
     private readonly ManualTimeProvider _clock = new();
@@ -120,7 +124,7 @@ public sealed class CopyButtonTests : OmniBunitContext
     }
 
     [Fact]
-    public void Copied_ShowsCopiedThenGoesBackToTheLabel()
+    public async Task Copied_ShowsCopiedThenGoesBackToTheLabel()
     {
         Clipboard(true);
         bool? reported = null;
@@ -133,15 +137,15 @@ public sealed class CopyButtonTests : OmniBunitContext
         Assert.Equal("Copié", button.Find("[role=status]").TextContent);
 
         _clock.Advance(ShortFeedback);
-        button.WaitForAssertion(() =>
+        await button.WaitForAssertionAsync(() =>
         {
             Assert.Equal("Copier", button.Find("button").TextContent.Trim());
             Assert.Equal(string.Empty, button.Find("[role=status]").TextContent);
-        });
+        }, RenderPatience);
     }
 
     [Fact]
-    public void IconOnly_IsTheSquareIconButton_NamedAndTitledByItsWords_ThroughTheFeedback()
+    public async Task IconOnly_IsTheSquareIconButton_NamedAndTitledByItsWords_ThroughTheFeedback()
     {
         Clipboard(true);
         var button = Render<OmniCopyButton>(parameters => parameters
@@ -162,7 +166,7 @@ public sealed class CopyButtonTests : OmniBunitContext
         Assert.Equal("Copié", button.Find("button").GetAttribute("title"));
         Assert.Equal("Copié", button.Find("[role=status]").TextContent);
         _clock.Advance(ShortFeedback);
-        button.WaitForAssertion(() => Assert.Equal("Copier", button.Find("button").GetAttribute("aria-label")));
+        await button.WaitForAssertionAsync(() => Assert.Equal("Copier", button.Find("button").GetAttribute("aria-label")), RenderPatience);
     }
 
     [Fact]
