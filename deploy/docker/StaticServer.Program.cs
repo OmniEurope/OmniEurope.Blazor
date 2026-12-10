@@ -89,8 +89,16 @@ app.Use(async (context, next) =>
 // Serves the published assets through the endpoints manifest copied beside this server (fingerprinted names).
 app.MapStaticAssets();
 
-// Blazor routes: every path that is not a file answers the shell.
-app.MapFallbackToFile("index.html");
+// Blazor routes: every path that is not a file answers the shell, from the file itself and in clear (1.5 kB, never
+// stored). Not MapFallbackToFile: beside MapStaticAssets it maps the shell and each of its pre-compressed variants as
+// fallbacks, and a request without Accept-Encoding, or with identity, matches them all at once (AmbiguousMatchException,
+// a 500 on every deep route).
+var shell = Path.Combine(webRoot, "index.html");
+app.MapFallback(context =>
+{
+    context.Response.ContentType = "text/html; charset=utf-8";
+    return context.Response.SendFileAsync(shell);
+});
 
 app.Run();
 

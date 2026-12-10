@@ -43,6 +43,13 @@ jobs:
       - name: WebAssembly browser smoke test
         shell: pwsh
         run: ./eng/Test-WasmHost.ps1
+      - name: Publish showcase front
+        run: dotnet publish site/OmniEurope.Blazor.Showcase/OmniEurope.Blazor.Showcase.csproj --configuration Release --no-restore --output artifacts/showcase-front
+      - name: Showcase static host
+        # The host of deploy/docker/Dockerfile.front, built the same way: deep routes answer the shell with and without
+        # Accept-Encoding (a 500 without compression before the fix of its fallback).
+        shell: pwsh
+        run: ./eng/Test-StaticServer.ps1
       - name: Publish Interactive Auto smoke host
         run: dotnet publish samples/OmniEurope.Blazor.AutoSmoke/OmniEurope.Blazor.AutoSmoke.csproj --configuration Release --no-restore --output artifacts/auto-smoke
       - name: WebAssembly runtime version
