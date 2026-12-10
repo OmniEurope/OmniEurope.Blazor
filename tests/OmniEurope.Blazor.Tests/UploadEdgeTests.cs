@@ -18,9 +18,10 @@ public sealed class UploadEdgeTests : OmniBunitContext
     /// Selects the text file <paramref name="name"/> on another thread, the selection being handed over only once its upload
     /// ends, and waits until the upload runs (its cancel button is drawn). The thread is a dedicated one, not
     /// one of the thread pool: a loaded test run, many tests blocking pool threads in synchronous waits, could
-    /// leave a queued selection unstarted past the bUnit wait below.
+    /// leave a queued selection unstarted past the bUnit wait below. Every wait of this class is asynchronous, so it
+    /// holds no pool thread while the dispatcher runs the check.
     /// </summary>
-    private static Task SelectAside(IRenderedComponent<OmniUpload> upload, string name)
+    private static async Task<Task> SelectAsideAsync(IRenderedComponent<OmniUpload> upload, string name)
     {
         var input = upload.FindComponent<InputFile>();
         var selecting = Task.Factory.StartNew(
@@ -28,7 +29,7 @@ public sealed class UploadEdgeTests : OmniBunitContext
             Xunit.TestContext.Current.CancellationToken,
             TaskCreationOptions.LongRunning,
             TaskScheduler.Default);
-        upload.WaitForAssertion(() => Assert.Single(upload.FindAll(".omni-upload__cancel")));
+        await upload.WaitForAssertionAsync(() => Assert.Single(upload.FindAll(".omni-upload__cancel")));
         return selecting;
     }
 
@@ -36,7 +37,7 @@ public sealed class UploadEdgeTests : OmniBunitContext
     private static async Task AssertTheSelectionEndedCancelledAsync(IRenderedComponent<OmniUpload> upload, Task selecting)
     {
         await selecting.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
-        upload.WaitForAssertion(() => Assert.Single(upload.FindAll(".omni-upload__retry")));
+        await upload.WaitForAssertionAsync(() => Assert.Single(upload.FindAll(".omni-upload__retry")));
         Assert.Equal("Téléversement annulé.", upload.Find(".omni-upload__message").TextContent);
     }
 
@@ -76,7 +77,7 @@ public sealed class UploadEdgeTests : OmniBunitContext
                 : Task.CompletedTask));
 
         // The selection is handed over only once the upload ends: it runs aside while the test cancels it.
-        var selecting = SelectAside(upload, "note.txt");
+        var selecting = await SelectAsideAsync(upload, "note.txt");
         upload.Find(".omni-upload__cancel").Click();
         await AssertTheSelectionEndedCancelledAsync(upload, selecting);
 
@@ -94,7 +95,7 @@ public sealed class UploadEdgeTests : OmniBunitContext
         var pending = new TaskCompletionSource();
         var upload = this.RenderRemovableUpload(files, next => files = next, removed.Add, _ => pending.Task);
 
-        var selecting = SelectAside(upload, "b.txt");
+        var selecting = await SelectAsideAsync(upload, "b.txt");
         upload.Find(".omni-upload__remove").Click();
         pending.SetResult();
         await selecting.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
@@ -202,10 +203,10 @@ public sealed class UploadEdgeTests : OmniBunitContext
                 return tokens.Count == 1 ? pending.Task : Task.CompletedTask;
             }));
 
-        var selecting = SelectAside(upload, "a.txt");
+        var selecting = await SelectAsideAsync(upload, "a.txt");
         upload.Find(".omni-upload__cancel").Click();
         // The selection runs on another thread, so the click reaches the renderer's dispatcher asynchronously.
-        upload.WaitForAssertion(() => Assert.True(tokens[0].IsCancellationRequested));
+        await upload.WaitForAssertionAsync(() => Assert.True(tokens[0].IsCancellationRequested));
         pending.SetResult();
         await AssertTheSelectionEndedCancelledAsync(upload, selecting);
         Assert.Empty(files);
@@ -213,7 +214,7 @@ public sealed class UploadEdgeTests : OmniBunitContext
         upload.Find(".omni-upload__retry").Click();
 
         // The retry reads the file again before it attaches it: awaited, not assumed synchronous.
-        upload.WaitForAssertion(() =>
+        await upload.WaitForAssertionAsync(() =>
         {
             Assert.Equal(2, tokens.Count);
             Assert.Equal("a.txt", Assert.Single(files).Name);
@@ -236,7 +237,7 @@ public sealed class UploadEdgeTests : OmniBunitContext
                 return pending.Task;
             }));
 
-        var selecting = SelectAside(upload, "a.txt");
+        var selecting = await SelectAsideAsync(upload, "a.txt");
         await upload.InvokeAsync(() => upload.Instance.DisposeAsync().AsTask());
         Assert.True(seen!.CancellationToken.IsCancellationRequested);
 
@@ -289,9 +290,9 @@ public sealed class UploadEdgeTests : OmniBunitContext
                 return pending.Task;
             }));
 
-        var selecting = SelectAside(upload, "a.txt");
+        var selecting = await SelectAsideAsync(upload, "a.txt");
         upload.Find(".omni-upload__cancel").Click();
-        upload.WaitForAssertion(() => Assert.True(seen!.CancellationToken.IsCancellationRequested));
+        await upload.WaitForAssertionAsync(() => Assert.True(seen!.CancellationToken.IsCancellationRequested));
         seen!.ReportProgress(90);
         pending.SetResult();
         await AssertTheSelectionEndedCancelledAsync(upload, selecting);

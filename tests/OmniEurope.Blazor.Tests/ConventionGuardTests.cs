@@ -397,12 +397,12 @@ public sealed partial class ConventionGuardTests
         Assert.Contains("wrapTextSelection", editor, StringComparison.Ordinal);
         Assert.Contains("restoreTextSelection", editor, StringComparison.Ordinal);
         Assert.Contains("setSelectionRange(6, 10)", Read("eng", "Test-CatalogProbe.mjs"), StringComparison.Ordinal);
-        Assert.Contains("Microsoft.Maui.Controls\" Version=\"11.0.10", packages, StringComparison.Ordinal);
-        Assert.Contains("Microsoft.AspNetCore.Components.WebView.Maui\" Version=\"11.0.10", packages, StringComparison.Ordinal);
+        Assert.Contains("Microsoft.Maui.Controls\" Version=\"11.0.20", packages, StringComparison.Ordinal);
+        Assert.Contains("Microsoft.AspNetCore.Components.WebView.Maui\" Version=\"11.0.20", packages, StringComparison.Ordinal);
         var hybridDependencies = hybridLock.RootElement.GetProperty("dependencies").EnumerateObject()
             .First(framework => framework.Name.StartsWith("net11.0-windows10.0.19041", StringComparison.Ordinal)).Value;
-        Assert.Equal("11.0.10", hybridDependencies.GetProperty("Microsoft.Maui.Controls").GetProperty("resolved").GetString());
-        Assert.Equal("11.0.10", hybridDependencies.GetProperty("Microsoft.AspNetCore.Components.WebView.Maui").GetProperty("resolved").GetString());
+        Assert.Equal("11.0.20", hybridDependencies.GetProperty("Microsoft.Maui.Controls").GetProperty("resolved").GetString());
+        Assert.Equal("11.0.20", hybridDependencies.GetProperty("Microsoft.AspNetCore.Components.WebView.Maui").GetProperty("resolved").GetString());
     }
 
     [Fact]

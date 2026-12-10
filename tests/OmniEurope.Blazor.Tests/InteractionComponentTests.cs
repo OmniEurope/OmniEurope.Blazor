@@ -438,7 +438,7 @@ public sealed class InteractionComponentTests : OmniBunitContext
     public void TemplateForm_FocusesTheFirstInvalidControlThroughTheStaticModule()
     {
         var module = SetupStrictInteractiveInterop();
-        module.SetupVoid("focusFirstInvalid", _ => true);
+        module.SetupVoid("focusFirstInvalid", _ => true).SetVoidResult();
         var form = Render<TemplateFormTestHost>();
 
         form.Find("form").Submit();
