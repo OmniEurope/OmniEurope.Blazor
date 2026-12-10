@@ -8,7 +8,7 @@
 // - a real screenshot shows the tooltip's own background at a point left of the panel, inside its box (the part that was cut);
 // - its text is the whole localized sentence.
 
-import { probeOptions } from '../ShowcaseCdp.mjs';
+import { probeOptions, screenPixels } from '../ShowcaseCdp.mjs';
 
 const DEPLOYED_AT = '2026-11-29T16:12:00Z';
 
@@ -27,21 +27,6 @@ export async function appMenuVersionSteps(session, results) {
     }).catch(error => console.warn(`Fetch.fulfillRequest refusé (${params.request.url}) : ${error.message}`));
   });
 
-  // Pixels of the screen, from a real screenshot: [r, g, b] at each CSS pixel asked.
-  const screenPixels = async points => {
-    const shot = await send('Page.captureScreenshot', { format: 'png' });
-    return evaluate(`(async () => {
-      const image = new Image();
-      image.src = 'data:image/png;base64,${shot.data}';
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const context = canvas.getContext('2d');
-      context.drawImage(image, 0, 0);
-      return JSON.stringify(${JSON.stringify(points)}.map(([x, y]) => [...context.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3)));
-    })()`).then(JSON.parse);
-  };
   const rgb = text => text.match(/\d+/g).slice(0, 3).map(Number);
   const near = (a, b) => a.every((value, index) => Math.abs(value - b[index]) <= 6);
 
@@ -74,7 +59,7 @@ export async function appMenuVersionSteps(session, results) {
     check(shown.box.left >= 0 && shown.box.right <= shown.window, `${mode}, ${how} : l'infobulle sort de la fenêtre (${JSON.stringify(shown.box)}).`);
     check(shown.box.left < shown.panel.left - 4, `${mode}, ${how} : le cas visé n'est pas reproduit, l'infobulle ne dépasse pas le début du panneau (${JSON.stringify(shown)}).`);
     // Left of the panel, inside the tooltip's padding at mid-height: its own background, not the page under the menu.
-    const [pixel] = await screenPixels([[shown.box.left + 2, shown.box.top + (shown.box.height / 2)]]);
+    const [pixel] = await screenPixels(send, evaluate, [[shown.box.left + 2, shown.box.top + (shown.box.height / 2)]]);
     check(near(pixel, rgb(shown.background)), `${mode}, ${how} : à gauche du panneau, l'écran montre ${pixel} et non le fond de l'infobulle ${shown.background} : elle est rognée.`);
     return shown;
   };

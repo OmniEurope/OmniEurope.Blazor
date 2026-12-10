@@ -197,11 +197,7 @@ public sealed class SelectionRecetteTests : OmniBunitContext
             new("photo.jpg", 48_000, "image/jpeg")
         ];
         OmniUploadFile? removed = null;
-        var upload = Render<OmniUpload>(parameters => parameters
-            .Add(component => component.Multiple, true)
-            .Add(component => component.Files, files)
-            .Add(component => component.FilesChanged, next => files = next)
-            .Add(component => component.OnFileRemove, file => removed = file));
+        var upload = this.RenderRemovableUpload(files, next => files = next, file => removed = file);
 
         var rows = upload.FindAll(".omni-upload__file");
         Assert.Equal(2, rows.Count);

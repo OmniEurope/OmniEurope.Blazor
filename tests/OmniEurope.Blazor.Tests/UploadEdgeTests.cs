@@ -92,12 +92,7 @@ public sealed class UploadEdgeTests : OmniBunitContext
         IReadOnlyList<OmniUploadFile> files = [new("a.txt", 2_000, "text/plain")];
         var removed = new List<OmniUploadFile>();
         var pending = new TaskCompletionSource();
-        var upload = Render<OmniUpload>(parameters => parameters
-            .Add(component => component.Multiple, true)
-            .Add(component => component.Files, files)
-            .Add(component => component.FilesChanged, next => files = next)
-            .Add(component => component.OnFileRemove, file => removed.Add(file))
-            .Add(component => component.Upload, _ => pending.Task));
+        var upload = this.RenderRemovableUpload(files, next => files = next, removed.Add, _ => pending.Task);
 
         var selecting = SelectAside(upload, "b.txt");
         upload.Find(".omni-upload__remove").Click();

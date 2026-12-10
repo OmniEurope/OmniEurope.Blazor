@@ -190,9 +190,7 @@ public sealed class DisposedWhileLoadingTests : OmniBunitContext
     public async Task Wizard_RemovedWhileItsScriptLoads_SizesNothing_AndReleasesTheModule()
     {
         var runtime = this.InstallHeldImports();
-        var wizard = Render<OmniWizard>(parameters => parameters
-            .Add(component => component.BodyHeight, "20rem")
-            .AddChildContent<OmniWizardStep>(step => step.Add(component => component.Title, "Nom")));
+        var wizard = this.RenderSizedWizard();
 
         await wizard.Instance.DisposeAsync();
 
@@ -436,9 +434,9 @@ public sealed class DisposedWhileLoadingTests : OmniBunitContext
         dialog.Render(parameters => parameters.Add(component => component.Width, "40rem"));
 
         gate.SetResult();
+        await Eventually.UntilAsync(() => runtime.Module.Calls.Contains("setWidth"));
         await SettledAsync();
 
-        Assert.Contains("setWidth", runtime.Module.Calls);
         Assert.Empty(runtime.Module.Calls.Where(call => call == "setWidth").Skip(2));
     }
 
@@ -449,9 +447,9 @@ public sealed class DisposedWhileLoadingTests : OmniBunitContext
         runtime.Module.CallFailures["attachPopover"] = new JSDisconnectedException("The circuit is gone.");
 
         var popover = RenderOpenPopover();
+        await Eventually.UntilAsync(() => runtime.Module.Calls.Contains("attachPopover"));
         await SettledAsync();
 
-        Assert.Contains("attachPopover", runtime.Module.Calls);
         Assert.Contains("panneau", popover.Markup, StringComparison.Ordinal);
     }
 

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using OmniEurope.Blazor.Tests;
 
 namespace OmniEurope.Blazor.Showcase.Back.Tests.Integration;
 
@@ -31,7 +32,7 @@ internal sealed class TestRequestBodySizeLimitStartupFilter : IStartupFilter
         };
 
     /// <summary>The request body, counted as it is read against the limit the endpoint set before the first read.</summary>
-    private sealed class SizeLimitedRequestBody(Stream inner) : Stream, IHttpMaxRequestBodySizeFeature
+    private sealed class SizeLimitedRequestBody(Stream inner) : ForwardOnlyReadStream, IHttpMaxRequestBodySizeFeature
     {
         private long _read;
         private bool _started;
@@ -40,14 +41,6 @@ internal sealed class TestRequestBodySizeLimitStartupFilter : IStartupFilter
         public bool IsReadOnly => _started;
 
         public long? MaxRequestBodySize { get; set; }
-
-        public override bool CanRead => true;
-
-        public override bool CanSeek => false;
-
-        public override bool CanWrite => false;
-
-        public override long Length => throw new NotSupportedException();
 
         public override long Position { get => _read; set => throw new NotSupportedException(); }
 
@@ -70,15 +63,5 @@ internal sealed class TestRequestBodySizeLimitStartupFilter : IStartupFilter
 
             return bytes;
         }
-
-        public override void Flush()
-        {
-        }
-
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-        public override void SetLength(long value) => throw new NotSupportedException();
-
-        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 }

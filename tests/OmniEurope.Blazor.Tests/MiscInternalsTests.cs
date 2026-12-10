@@ -95,7 +95,7 @@ public sealed class MiscInternalsTests
         Assert.False(await clipboard.CopyAsync("x", TimeSpan.FromSeconds(2), clock));
         Assert.False(clipboard.Result);
         clock.Advance(TimeSpan.FromSeconds(3));
-        await WaitUntilAsync(() => redraws == 1);
+        await Eventually.UntilAsync(() => redraws == 1);
         Assert.Null(clipboard.Result);
 
         await clipboard.DisposeAsync();
@@ -238,14 +238,4 @@ public sealed class MiscInternalsTests
     [InlineData("Un titre de feuille beaucoup trop long pour Excel", "Un titre de feuille beaucoup tr")]
     public void SheetNames_FitExcel(string title, string expected) =>
         Assert.Equal(expected, XlsxWriter.SheetName(title));
-
-    private static async Task WaitUntilAsync(Func<bool> condition)
-    {
-        for (var attempt = 0; attempt < 200 && !condition(); attempt++)
-        {
-            await Task.Delay(10, Xunit.TestContext.Current.CancellationToken);
-        }
-
-        Assert.True(condition());
-    }
 }

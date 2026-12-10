@@ -38,6 +38,14 @@ public sealed class DataGridPreferenceStateTests : OmniBunitContext
 
     private static readonly ColumnSpec[] Declared = [new("Name"), new("Amount"), new("City")];
 
+    /// <summary>Keeps what the grid logs, in place of the host's logger.</summary>
+    private RecordingLogger<OmniDataGrid<Row>> RecordGridLog()
+    {
+        var logger = new RecordingLogger<OmniDataGrid<Row>>();
+        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<OmniDataGrid<Row>>>(logger);
+        return logger;
+    }
+
     private IRenderedComponent<OmniDataGrid<Row>> RenderGrid(
         ColumnSpec[]? columns = null,
         Func<OmniDataGridLoadRequest, Task<OmniDataGridResult<Row>>>? load = null,
@@ -262,8 +270,7 @@ public sealed class DataGridPreferenceStateTests : OmniBunitContext
     public async Task StateFromTheStore_ThatFailsWhileApplied_IsLoggedUnlessTheGridIsGone(bool gone)
     {
         var preferences = new GridPreferenceHarness(Services, withStore: true);
-        var logger = new RecordingLogger<OmniDataGrid<Row>>();
-        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<OmniDataGrid<Row>>>(logger);
+        var logger = RecordGridLog();
         var requests = 0;
         var grid = Render<OmniDataGrid<Row>>(parameters => parameters
             .Add(component => component.KeyOf, row => row.Name)
@@ -284,15 +291,11 @@ public sealed class DataGridPreferenceStateTests : OmniBunitContext
         if (gone)
         {
             // A grid gone meanwhile is no failure: it is only traced, at the debug level.
-            var trace = Assert.Single(logger.Entries);
-            Assert.Equal(Microsoft.Extensions.Logging.LogLevel.Debug, trace.Level);
-            Assert.Contains("omni.grid.orders", trace.Message, StringComparison.Ordinal);
+            logger.AssertSingle(Microsoft.Extensions.Logging.LogLevel.Debug, "omni.grid.orders");
         }
         else
         {
-            var entry = Assert.Single(logger.Entries);
-            Assert.Equal(Microsoft.Extensions.Logging.LogLevel.Error, entry.Level);
-            Assert.Contains("omni.grid.orders", entry.Message, StringComparison.Ordinal);
+            logger.AssertSingle(Microsoft.Extensions.Logging.LogLevel.Error, "omni.grid.orders");
         }
 
         // The grid still follows the preference: a layout written next, on the same query, is applied.
@@ -421,8 +424,7 @@ public sealed class DataGridPreferenceStateTests : OmniBunitContext
     public async Task ResetLayout_WhoseSaveMeetsADisposedRuntime_IsTracedNotRaised()
     {
         var preferences = new GridPreferenceHarness(Services);
-        var logger = new RecordingLogger<OmniDataGrid<Row>>();
-        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<OmniDataGrid<Row>>>(logger);
+        var logger = RecordGridLog();
         preferences.Seed("orders", """{"version":2,"columnVisibility":{"Amount":false}}""");
         var grid = RenderGrid();
         preferences.Browser.Failures["set"] = new ObjectDisposedException("runtime");
@@ -430,26 +432,21 @@ public sealed class DataGridPreferenceStateTests : OmniBunitContext
         await grid.InvokeAsync(() => grid.Instance.Persistence.ResetLayoutAsync());
 
         Assert.Equal(["Name", "Amount", "City"], DataGridTestSetup.HeaderKeys(grid));
-        var trace = Assert.Single(logger.Entries);
-        Assert.Equal(Microsoft.Extensions.Logging.LogLevel.Debug, trace.Level);
-        Assert.Contains("was not saved", trace.Message, StringComparison.Ordinal);
+        logger.AssertSingle(Microsoft.Extensions.Logging.LogLevel.Debug, "was not saved");
     }
 
     [Fact]
     public void StateRead_ThatMeetsADisposedRuntime_LeavesTheDeclaredGrid_AndIsTraced()
     {
         var preferences = new GridPreferenceHarness(Services);
-        var logger = new RecordingLogger<OmniDataGrid<Row>>();
-        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<OmniDataGrid<Row>>>(logger);
+        var logger = RecordGridLog();
         preferences.Seed("orders", """{"version":2,"columnVisibility":{"Amount":false}}""");
         preferences.Browser.Failures["get"] = new ObjectDisposedException("runtime");
 
         var grid = RenderGrid();
 
         Assert.Equal(["Name", "Amount", "City"], DataGridTestSetup.HeaderKeys(grid));
-        var trace = Assert.Single(logger.Entries);
-        Assert.Equal(Microsoft.Extensions.Logging.LogLevel.Debug, trace.Level);
-        Assert.Contains("was not read", trace.Message, StringComparison.Ordinal);
+        logger.AssertSingle(Microsoft.Extensions.Logging.LogLevel.Debug, "was not read");
     }
 
     [Fact]
@@ -484,8 +481,7 @@ public sealed class DataGridPreferenceStateTests : OmniBunitContext
     public void PreferenceScriptRefused_ForReadAndWrite_TheGridRenders_KeepsItsStateInMemory_AndLogsOnceWithoutTheState()
     {
         var preferences = new GridPreferenceHarness(Services);
-        var logger = new RecordingLogger<OmniDataGrid<Row>>();
-        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<OmniDataGrid<Row>>>(logger);
+        var logger = RecordGridLog();
         preferences.Seed("orders", """{"version":2,"columnOrder":["City","Name","Amount"]}""");
         var seeded = preferences.Browser.Storage[preferences.StorageKey("orders")];
         preferences.Browser.Failures["get"] = new JSException("SecurityError: storage denied");
@@ -501,11 +497,9 @@ public sealed class DataGridPreferenceStateTests : OmniBunitContext
         Assert.Equal("descending", grid.Find("th[data-omni-col='Amount']").GetAttribute("aria-sort"));
         Assert.Equal(["c", "b", "a"], grid.FindAll("tbody tr[data-omni-row-index] td[data-omni-col='Name']").Select(cell => cell.TextContent.Trim()));
         Assert.Equal(seeded, preferences.Browser.Storage[preferences.StorageKey("orders")]);
-        var entry = Assert.Single(logger.Entries);
-        Assert.Equal(Microsoft.Extensions.Logging.LogLevel.Warning, entry.Level);
-        Assert.Contains("orders", entry.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain("Amount", entry.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain("City", entry.Message, StringComparison.Ordinal);
+        var message = logger.AssertSingle(Microsoft.Extensions.Logging.LogLevel.Warning, "orders");
+        Assert.DoesNotContain("Amount", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("City", message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -514,8 +508,7 @@ public sealed class DataGridPreferenceStateTests : OmniBunitContext
         // A host store that fails is the preferences' business (logged there, value kept in the browser),
         // never a browser-storage refusal of the grid.
         var preferences = new GridPreferenceHarness(Services, withStore: true);
-        var logger = new RecordingLogger<OmniDataGrid<Row>>();
-        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<OmniDataGrid<Row>>>(logger);
+        var logger = RecordGridLog();
         preferences.Store!.FailReads = true;
         preferences.Store.FailWrites = true;
 

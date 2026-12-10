@@ -59,7 +59,7 @@ public sealed class PreferenceConcurrencyTests : IAsyncDisposable
         var call = start();
         await entered.Task.WaitAsync(Patience, Token);
         var write = preferences.SetAsync("theme", "relief", Token);
-        await WaitUntilAsync(() => Cached("theme")?.Value == "\"relief\"");
+        await Eventually.UntilAsync(() => Cached("theme")?.Value == "\"relief\"");
         hold.SetResult();
         return (call, write);
     }
@@ -95,16 +95,6 @@ public sealed class PreferenceConcurrencyTests : IAsyncDisposable
         preferences.RecordChangesInto(_changes);
         _created.Add(preferences);
         return preferences;
-    }
-
-    private static async Task WaitUntilAsync(Func<bool> condition)
-    {
-        var elapsed = System.Diagnostics.Stopwatch.StartNew();
-        while (!condition())
-        {
-            Assert.True(elapsed.Elapsed < Patience, "The condition was not met in time.");
-            await Task.Delay(5, Token);
-        }
     }
 
     public async ValueTask DisposeAsync()

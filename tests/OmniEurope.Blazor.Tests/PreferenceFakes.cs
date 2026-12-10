@@ -266,6 +266,22 @@ internal class RecordingLogger<TCategory> : Microsoft.Extensions.Logging.ILogger
 
     public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state,
         Exception? exception, Func<TState, Exception?, string> formatter) => Entries.Enqueue((logLevel, formatter(state, exception), exception));
+
+    /// <summary>Asserts that exactly one entry was logged, at <paramref name="level"/>, naming <paramref name="text"/>; returns its message.</summary>
+    public string AssertSingle(Microsoft.Extensions.Logging.LogLevel level, string text)
+    {
+        var entry = Assert.Single(Entries);
+        Assert.Equal(level, entry.Level);
+        Assert.Contains(text, entry.Message, StringComparison.Ordinal);
+        return entry.Message;
+    }
+
+    /// <summary>Asserts that nothing was logged above the debug level, and that a debug entry names <paramref name="text"/>.</summary>
+    public void AssertDebugOnly(string text)
+    {
+        Assert.DoesNotContain(Entries, entry => entry.Level > Microsoft.Extensions.Logging.LogLevel.Debug);
+        Assert.Contains(Entries, entry => entry.Level == Microsoft.Extensions.Logging.LogLevel.Debug && entry.Message.Contains(text, StringComparison.Ordinal));
+    }
 }
 
 /// <summary>

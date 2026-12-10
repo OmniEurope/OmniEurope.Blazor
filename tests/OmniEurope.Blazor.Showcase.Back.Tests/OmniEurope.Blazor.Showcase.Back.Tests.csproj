@@ -17,6 +17,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/CallbackLogger.cs" Link="Support/CallbackLogger.cs" />
+    <Compile Include="../Shared/ForwardOnlyReadStream.cs" Link="Support/ForwardOnlyReadStream.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="OmniEurope.Blazor.Showcase.Back.Components.Preferences" />
     <Using Include="OmniEurope.Blazor.Showcase.Shared.Components.Preferences" />

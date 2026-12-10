@@ -278,9 +278,7 @@ public sealed class WizardTests : OmniBunitContext
         runtime.Module.CallFailures["applyWizardBodyHeight"] = new JSDisconnectedException("perdu");
         Services.AddSingleton<IJSRuntime>(runtime);
 
-        var wizard = Render<OmniWizard>(parameters => parameters
-            .Add(component => component.BodyHeight, "20rem")
-            .AddChildContent<OmniWizardStep>(step => step.Add(component => component.Title, "Nom")));
+        var wizard = this.RenderSizedWizard();
         wizard.WaitForAssertion(() => Assert.Contains("applyWizardBodyHeight", runtime.Module.Calls));
 
         await wizard.Instance.DisposeAsync();

@@ -13,6 +13,21 @@ public sealed class SelectOnFocusLifecycleTests
 {
     private static readonly ElementReference Field = new("field-1");
 
+    /// <summary>A select-on-focus attached to <see cref="Field"/> through <paramref name="runtime"/>.</summary>
+    private static async Task<OmniSelectOnFocus> AttachedAsync(IJSRuntime runtime)
+    {
+        var selectOnFocus = new OmniSelectOnFocus(runtime);
+        await selectOnFocus.SyncAsync(true, Field);
+        return selectOnFocus;
+    }
+
+    /// <summary>The field was attached, then detached, and its module released.</summary>
+    private static void AssertDetachedAndReleased(CountingRuntime runtime)
+    {
+        Assert.Equal(["attach", "detach"], runtime.Module.Calls);
+        Assert.True(runtime.Module.Disposal.Task.IsCompleted);
+    }
+
     [Fact]
     public async Task AFieldWhoseParameterWasNeverOn_ImportsNothing_WhenSyncedOff()
     {
@@ -43,15 +58,13 @@ public sealed class SelectOnFocusLifecycleTests
     public async Task AFieldDisposedAfterAttaching_DetachesAndReleasesTheModule_AndAttachesNothingAfterwards()
     {
         var runtime = new CountingRuntime();
-        var selectOnFocus = new OmniSelectOnFocus(runtime);
-        await selectOnFocus.SyncAsync(true, Field);
+        var selectOnFocus = await AttachedAsync(runtime);
         Assert.Equal(["attach"], runtime.Module.Calls);
 
         await selectOnFocus.DisposeAsync();
         await selectOnFocus.SyncAsync(true, new ElementReference("field-2"));
 
-        Assert.Equal(["attach", "detach"], runtime.Module.Calls);
-        Assert.True(runtime.Module.Disposal.Task.IsCompleted);
+        AssertDetachedAndReleased(runtime);
         Assert.Equal(1, runtime.Imports);
     }
 
@@ -60,13 +73,11 @@ public sealed class SelectOnFocusLifecycleTests
     {
         var runtime = new CountingRuntime();
         runtime.Module.CallFailures["detach"] = new JSDisconnectedException("lost");
-        var selectOnFocus = new OmniSelectOnFocus(runtime);
-        await selectOnFocus.SyncAsync(true, Field);
+        var selectOnFocus = await AttachedAsync(runtime);
 
         await selectOnFocus.DisposeAsync();
 
-        Assert.Equal(["attach", "detach"], runtime.Module.Calls);
-        Assert.True(runtime.Module.Disposal.Task.IsCompleted);
+        AssertDetachedAndReleased(runtime);
 
         // The lock was released: a second disposal runs, with nothing left to detach or release.
         await selectOnFocus.DisposeAsync();
@@ -79,13 +90,11 @@ public sealed class SelectOnFocusLifecycleTests
     public async Task ALostCircuit_WhileReleasingTheModule_DoesNotLetTheDisconnectionEscape()
     {
         var runtime = new CountingRuntime(new RecordingModule { DisposeFailure = new JSDisconnectedException("lost") });
-        var selectOnFocus = new OmniSelectOnFocus(runtime);
-        await selectOnFocus.SyncAsync(true, Field);
+        var selectOnFocus = await AttachedAsync(runtime);
 
         await selectOnFocus.DisposeAsync();
 
-        Assert.Equal(["attach", "detach"], runtime.Module.Calls);
-        Assert.True(runtime.Module.Disposal.Task.IsCompleted);
+        AssertDetachedAndReleased(runtime);
     }
 
     private sealed class CountingRuntime(RecordingModule? module = null) : ForwardingJSRuntime

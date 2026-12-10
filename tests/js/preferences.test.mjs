@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { dotnetRecorder, installDom } from './dom-stub.mjs';
+import { dotnetRecorder, installDom, installMutationObserver } from './dom-stub.mjs';
 
 // Storage doubles prove the precedence rules, not browser quota enforcement, which is verified
 // separately in a native browser against the module extracted from the package.
@@ -186,12 +186,7 @@ test('a boot copy the quota refuses leaves the entry written without it, and a m
 // here; what is proved is that no call is made while the display shows the connection as lost.
 async function watchFixture({ defaultDisplay = false } = {}) {
     const dom = installDom();
-    const observers = [];
-    globalThis.MutationObserver = class {
-        constructor(callback) { this.callback = callback; this.target = null; observers.push(this); }
-        observe(target) { this.target = target; }
-        disconnect() { this.target = null; }
-    };
+    const { observers, fire: fireObservers } = installMutationObserver();
     const host = dom.el('div', { id: 'components-reconnect-modal' });
     let indicator = host;
     if (defaultDisplay) {
@@ -203,7 +198,6 @@ async function watchFixture({ defaultDisplay = false } = {}) {
     const { storage, module } = await fixture();
     const dotnet = dotnetRecorder();
     const id = module.watch(dotnet, 'pref:');
-    const fireObservers = () => observers.filter(observer => observer.target).forEach(observer => observer.callback([]));
     return { dom, storage, module, dotnet, id, indicator, observers, fireObservers };
 }
 

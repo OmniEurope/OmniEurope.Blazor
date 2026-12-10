@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OmniEurope.Blazor.Showcase.Back.Exceptions;
 using OmniEurope.Blazor.Showcase.Back.Middleware;
+using OmniEurope.Blazor.Tests;
 
 namespace OmniEurope.Blazor.Showcase.Back.Tests.Middleware;
 
@@ -25,7 +26,8 @@ public sealed class ErrorHandlingMiddlewareTests
     public async Task ARefusal_IsLoggedOnce_AtTheLevelOfItsStatus(Exception exception, int status, LogLevel level)
     {
         using var services = new ServiceCollection().AddLogging().AddProblemDetails().BuildServiceProvider();
-        var logger = new RecordingLogger();
+        var levels = new List<LogLevel>();
+        var logger = new CallbackLogger<ErrorHandlingMiddleware>((logged, _, _) => levels.Add(logged));
         var middleware = new ErrorHandlingMiddleware(_ => throw exception, logger, services.GetRequiredService<IProblemDetailsService>());
         var context = new DefaultHttpContext { RequestServices = services };
         context.Response.Body = new MemoryStream();
@@ -33,19 +35,6 @@ public sealed class ErrorHandlingMiddlewareTests
         await middleware.InvokeAsync(context);
 
         Assert.Equal(status, context.Response.StatusCode);
-        Assert.Equal(level, Assert.Single(logger.Levels));
-    }
-
-    private sealed class RecordingLogger : ILogger<ErrorHandlingMiddleware>
-    {
-        public List<LogLevel> Levels { get; } = [];
-
-        public IDisposable? BeginScope<TState>(TState state)
-            where TState : notnull => null;
-
-        public bool IsEnabled(LogLevel logLevel) => true;
-
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
-            Levels.Add(logLevel);
+        Assert.Equal(level, Assert.Single(levels));
     }
 }

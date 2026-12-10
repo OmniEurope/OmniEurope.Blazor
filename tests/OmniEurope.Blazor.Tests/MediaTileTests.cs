@@ -214,12 +214,7 @@ public sealed class MediaTileTests : OmniBunitContext
     }
 
     [Theory]
-    [InlineData(OmniTone.Neutral, "neutral")]
-    [InlineData(OmniTone.Accent, "accent")]
-    [InlineData(OmniTone.Info, "info")]
-    [InlineData(OmniTone.Success, "success")]
-    [InlineData(OmniTone.Warning, "warning")]
-    [InlineData(OmniTone.Danger, "danger")]
+    [MemberData(nameof(ToneClassNames.All), MemberType = typeof(ToneClassNames))]
     public void StatusTone_ColoursTheStatusChip(OmniTone tone, string expected)
     {
         var tile = RenderTile(parameters => parameters.Add(t => t.Status, "Connexion impossible, nouvel essai").Add(t => t.StatusTone, tone));
@@ -338,6 +333,22 @@ public sealed class MediaTileTests : OmniBunitContext
             .Add(t => t.PopOutChanged, open => changes?.Add(open))
             .Add(t => t.PopOutBlocked, () => blocked?.Invoke()));
 
+    /// <summary>A pop-out tile whose window the script opens: rendered, then popped out.</summary>
+    private async Task<IRenderedComponent<OmniMediaTile>> RenderPoppedOutTileAsync(List<bool>? changes = null)
+    {
+        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
+        var tile = RenderPopOutTile(changes);
+        await tile.InvokeAsync(() => tile.Instance.PopOutAsync());
+        return tile;
+    }
+
+    /// <summary>The window is closed and the button offers to open it again.</summary>
+    private static void AssertClosedAndOfferedAgain(IRenderedComponent<OmniMediaTile> tile)
+    {
+        Assert.False(tile.Instance.PoppedOut);
+        Assert.Equal("Ouvrir dans une nouvelle fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
+    }
+
     [Fact]
     public void PopOutButton_IsHiddenByDefault()
     {
@@ -389,8 +400,7 @@ public sealed class MediaTileTests : OmniBunitContext
         await tile.Find("button.omni-media-tile__popout").ClickAsync(new());
 
         Assert.Single(_module.Invocations["closePopOut"]);
-        Assert.False(tile.Instance.PoppedOut);
-        Assert.Equal("Ouvrir dans une nouvelle fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
+        AssertClosedAndOfferedAgain(tile);
         Assert.Equal([true, false], changes);
     }
 
@@ -405,8 +415,7 @@ public sealed class MediaTileTests : OmniBunitContext
 
         await tile.InvokeAsync(() => bridge.OnPopOutChanged(false));
 
-        Assert.False(tile.Instance.PoppedOut);
-        Assert.Equal("Ouvrir dans une nouvelle fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
+        AssertClosedAndOfferedAgain(tile);
         Assert.Equal([true, false], changes);
         Assert.Empty(_module.Invocations["closePopOut"]);
     }
@@ -449,8 +458,7 @@ public sealed class MediaTileTests : OmniBunitContext
 
         Assert.Equal(2, blocked);
         Assert.Empty(changes);
-        Assert.False(tile.Instance.PoppedOut);
-        Assert.Equal("Ouvrir dans une nouvelle fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
+        AssertClosedAndOfferedAgain(tile);
     }
 
     [Fact]
@@ -476,10 +484,8 @@ public sealed class MediaTileTests : OmniBunitContext
     [Fact]
     public async Task AfterDispose_PopOutThrowsObjectDisposed_AndCloseDoesNothing()
     {
-        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
         var changes = new List<bool>();
-        var tile = RenderPopOutTile(changes);
-        await tile.InvokeAsync(() => tile.Instance.PopOutAsync());
+        var tile = await RenderPoppedOutTileAsync(changes);
 
         await tile.Instance.DisposeAsync();
 
@@ -506,33 +512,27 @@ public sealed class MediaTileTests : OmniBunitContext
     [Fact]
     public async Task AStreamBecomingNull_ClosesTheWindow_AndRaisesFalse()
     {
-        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
         var changes = new List<bool>();
-        var tile = RenderPopOutTile(changes);
-        await tile.InvokeAsync(() => tile.Instance.PopOutAsync());
+        var tile = await RenderPoppedOutTileAsync(changes);
 
         tile.Render(parameters => parameters.Add(t => t.Stream, null));
 
         Assert.Null(_module.Invocations["setStream"][^1].Arguments[1]);
-        Assert.False(tile.Instance.PoppedOut);
+        AssertClosedAndOfferedAgain(tile);
         Assert.Equal([true, false], changes);
-        Assert.Equal("Ouvrir dans une nouvelle fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
     }
 
     [Fact]
     public async Task TheUserClosingTheWindow_ToldByTheScript_RaisesFalse()
     {
-        _module.Setup<bool?>("popOut", _ => true).SetResult(true);
         var changes = new List<bool>();
-        var tile = RenderPopOutTile(changes);
-        await tile.InvokeAsync(() => tile.Instance.PopOutAsync());
+        var tile = await RenderPoppedOutTileAsync(changes);
 
         await tile.InvokeAsync(() => tile.Instance.HandlePopOutChangedAsync(false));
         await tile.InvokeAsync(() => tile.Instance.HandlePopOutChangedAsync(false));
 
-        Assert.False(tile.Instance.PoppedOut);
+        AssertClosedAndOfferedAgain(tile);
         Assert.Equal([true, false], changes);
-        Assert.Equal("Ouvrir dans une nouvelle fenêtre", tile.Find("button.omni-media-tile__popout").GetAttribute("aria-label"));
     }
 
     [Fact]

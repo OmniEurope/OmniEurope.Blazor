@@ -301,3 +301,16 @@ export function dotnetRecorder() {
         }
     };
 }
+
+// A MutationObserver double that a test fires by hand: every observer created is kept in `observers` with its
+// target (null once disconnected), and `fire` calls back each one still watching, with no record.
+export function installMutationObserver() {
+    const observers = [];
+    globalThis.MutationObserver = class {
+        constructor(callback) { this.callback = callback; this.target = null; observers.push(this); }
+        observe(target) { this.target = target; }
+        disconnect() { this.target = null; }
+    };
+    const fire = () => observers.filter(observer => observer.target).forEach(observer => observer.callback([]));
+    return { observers, fire };
+}

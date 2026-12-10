@@ -16,4 +16,23 @@ internal static class UploadRendering
             .Add(component => component.Multiple, true)
             .Add(component => component.Files, files)
             .Add(component => component.FilesChanged, _ => { }));
+
+    /// <summary>
+    /// Renders a multiple upload bound to <paramref name="files"/>: each list it reports goes to <paramref name="filesChanged"/>,
+    /// each removal to <paramref name="onRemove"/>, and the files it sends to <paramref name="upload"/> when one is given.
+    /// </summary>
+    public static IRenderedComponent<OmniUpload> RenderRemovableUpload(this BunitContext context, IReadOnlyList<OmniUploadFile> files,
+        Action<IReadOnlyList<OmniUploadFile>> filesChanged, Action<OmniUploadFile> onRemove, Func<OmniUploadRequest, Task>? upload = null) =>
+        context.Render<OmniUpload>(parameters =>
+        {
+            parameters
+                .Add(component => component.Multiple, true)
+                .Add(component => component.Files, files)
+                .Add(component => component.FilesChanged, filesChanged)
+                .Add(component => component.OnFileRemove, onRemove);
+            if (upload is not null)
+            {
+                parameters.Add(component => component.Upload, upload);
+            }
+        });
 }

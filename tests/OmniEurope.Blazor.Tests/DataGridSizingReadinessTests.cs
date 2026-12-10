@@ -28,7 +28,7 @@ public sealed class DataGridSizingReadinessTests : OmniBunitContext
     public void SizingFailure_ShowsTheStaticTable_LogsTheError_AndDoesNotLoop()
     {
         var error = new JSException("sizing unavailable");
-        var logger = new ErrorLogger();
+        var logger = new RecordingLogger<OmniDataGrid<int>>();
         Services.AddSingleton<ILogger<OmniDataGrid<int>>>(logger);
         SetRendererInfo(new RendererInfo("Server", isInteractive: true));
         var module = JSInterop.SetupModule(OmniModules.Grid);
@@ -43,10 +43,10 @@ public sealed class DataGridSizingReadinessTests : OmniBunitContext
         Assert.False(grid.Find("table").HasAttribute("data-omni-sizing"));
         Assert.False(grid.Find("table").HasAttribute("data-omni-sizing-pending"));
         Assert.Equal(2, grid.FindAll("tbody tr[data-omni-row-index]").Count);
-        Assert.Same(error, Assert.Single(logger.Errors));
+        Assert.Same(error, Assert.Single(logger.Entries, entry => entry.Level == LogLevel.Error).Exception);
         grid.Render();
         Assert.Single(module.Invocations["attachContentFit"]);
-        Assert.Single(logger.Errors);
+        Assert.Single(logger.Entries, entry => entry.Level == LogLevel.Error);
     }
 
     [Fact]
@@ -101,19 +101,5 @@ public sealed class DataGridSizingReadinessTests : OmniBunitContext
                 ["ColumnSizing"] = OmniDataGridColumnSizing.Content
             })));
         Assert.Single(module.Invocations["attachContentFit"]);
-    }
-
-    private sealed class ErrorLogger : ILogger<OmniDataGrid<int>>
-    {
-        internal List<Exception?> Errors { get; } = [];
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-        public bool IsEnabled(LogLevel logLevel) => true;
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-        {
-            if (logLevel == LogLevel.Error)
-            {
-                Errors.Add(exception);
-            }
-        }
     }
 }

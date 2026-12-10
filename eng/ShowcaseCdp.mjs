@@ -172,6 +172,23 @@ export function createEvaluate(send, describeExceptions = true) {
   };
 }
 
+// Pixels of the screen, from a real screenshot (nothing the page drew itself): [r, g, b] at each CSS pixel
+// of `points` ([x, y] pairs), read by decoding the screenshot in the page.
+export async function screenPixels(send, evaluate, points) {
+  const shot = await send('Page.captureScreenshot', { format: 'png' });
+  return evaluate(`(async () => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,${shot.data}';
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    return JSON.stringify(${JSON.stringify(points)}.map(([x, y]) => [...context.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3)));
+  })()`).then(JSON.parse);
+}
+
 // Polls an expression until it is truthy; false when the timeout ran out. A page being replaced by a
 // navigation is waited through.
 export async function pollUntil(evaluate, expression, timeout = 15_000, interval = 100) {

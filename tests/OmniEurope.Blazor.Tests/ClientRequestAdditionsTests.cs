@@ -22,12 +22,7 @@ public sealed class ClientRequestAdditionsTests : OmniBunitContext
     }
 
     [Theory]
-    [InlineData(OmniTone.Neutral, "neutral")]
-    [InlineData(OmniTone.Accent, "accent")]
-    [InlineData(OmniTone.Info, "info")]
-    [InlineData(OmniTone.Success, "success")]
-    [InlineData(OmniTone.Warning, "warning")]
-    [InlineData(OmniTone.Danger, "danger")]
+    [MemberData(nameof(ToneClassNames.All), MemberType = typeof(ToneClassNames))]
     public void Card_WithTone_RendersItsToneClass(OmniTone tone, string name)
     {
         var card = Render<OmniSelectableCard>(parameters => parameters

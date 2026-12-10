@@ -806,8 +806,7 @@ public sealed class PreferencesTests : OmniBunitContext
         await preferences.DisposeAsync();
         await idle.WaitAsync(TimeSpan.FromSeconds(5), Token);
 
-        Assert.DoesNotContain(_logger.Entries, entry => entry.Level > Microsoft.Extensions.Logging.LogLevel.Debug);
-        Assert.Contains(_logger.Entries, entry => entry.Level == Microsoft.Extensions.Logging.LogLevel.Debug && entry.Message.Contains("stopped with the circuit", StringComparison.Ordinal));
+        _logger.AssertDebugOnly("stopped with the circuit");
     }
 
     [Fact]
@@ -821,8 +820,7 @@ public sealed class PreferencesTests : OmniBunitContext
         await _browser.Bridge.OnStored("omni:pref:local:");
 
         Assert.Empty(_changes);
-        Assert.DoesNotContain(_logger.Entries, entry => entry.Level > Microsoft.Extensions.Logging.LogLevel.Debug);
-        Assert.Contains(_logger.Entries, entry => entry.Level == Microsoft.Extensions.Logging.LogLevel.Debug && entry.Message.Contains("stopped with the circuit", StringComparison.Ordinal));
+        _logger.AssertDebugOnly("stopped with the circuit");
     }
 
     [Fact]

@@ -17,6 +17,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/CallbackLogger.cs" Link="Support/CallbackLogger.cs" />
+    <Compile Include="../Shared/ForwardOnlyReadStream.cs" Link="Support/ForwardOnlyReadStream.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../src/OmniEurope.Blazor/OmniEurope.Blazor.csproj" />
   </ItemGroup>
 

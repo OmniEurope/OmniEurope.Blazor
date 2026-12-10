@@ -17,7 +17,7 @@
 //   button; closed by the user and followed by the tile; closed by a Blazor navigation that removes the tile, and by
 //   leaving the page.
 
-import { probeOptions } from '../ShowcaseCdp.mjs';
+import { probeOptions, screenPixels } from '../ShowcaseCdp.mjs';
 
 export async function mediaTileSteps(session, results) {
   const { evaluate, waitFor, check, clickOn, pause, mouse, send } = session;
@@ -61,21 +61,6 @@ export async function mediaTileSteps(session, results) {
     return { geo, wanted };
   };
 
-  // Pixels of the screen, from a real screenshot (nothing the page drew itself): [r, g, b] at each CSS pixel asked.
-  const screenPixels = async points => {
-    const shot = await send('Page.captureScreenshot', { format: 'png' });
-    return evaluate(`(async () => {
-      const image = new Image();
-      image.src = 'data:image/png;base64,${shot.data}';
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const context = canvas.getContext('2d');
-      context.drawImage(image, 0, 0);
-      return JSON.stringify(${JSON.stringify(points)}.map(([x, y]) => [...context.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3)));
-    })()`).then(JSON.parse);
-  };
   const isYellow = ([r, g, b]) => r > 200 && g > 170 && b < 90;
   const isBand = ([r, g, b]) => r < 40 && g < 40 && b < 50;
 
@@ -90,7 +75,7 @@ export async function mediaTileSteps(session, results) {
     const points = edge === 'left'
       ? [[box.left + 2, middleY], [box.left - 4, middleY]]
       : [[middleX, box.top + 2], [middleX, box.top - 4]];
-    const [inside, outside] = await screenPixels(points);
+    const [inside, outside] = await screenPixels(send, evaluate, points);
     check(isYellow(inside), `${tile} : le cadre jaune de l'image n'est pas 2 px à l'intérieur du bord ${edge} de l'incrustation (pixel ${inside}).`);
     // In Cover the picture overflows the tile on one axis only; the edge on the other axis is the tile's own, so only the bands of Contain are tested outside.
     if (geo.fit === 'contain') check(isBand(outside), `${tile} : le bord ${edge} de l'incrustation n'est pas collé à la bande sombre (pixel ${outside} 4 px dehors ; image ${describe(box)}, vidéo ${describe(geo.video)}).`);

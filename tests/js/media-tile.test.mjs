@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { installMutationObserver } from './dom-stub.mjs';
 
 // The video tile script (omni-media-tile.js): the rectangle the video picture occupies in its box (contain and cover,
 // landscape and portrait videos in landscape and portrait boxes), the export size cap, and the module on a stand-in tile
@@ -428,6 +429,15 @@ const openedTile = popups => {
     return { page, tile, told, stream };
 };
 
+// The user closed the window and .NET was told once: no listener is left on the window nor on the page, and detaching
+// the tile tells nothing more.
+const assertClosedOnceAndDetach = ({ page, tile, told }, popup) => {
+    assert.deepEqual(told, [['OnPopOutChanged', false]]);
+    assert.deepEqual(popup.listeners, {});
+    assert.deepEqual(page.windowListeners, {});
+    mediaTile.detach(tile.root);
+};
+
 test('popOut opens a sized popup showing the same stream, muted, titled, in the language of the page', () => {
     const popup = makePopup();
     const { page, tile, told, stream } = openedTile([popup]);
@@ -505,10 +515,7 @@ test('the user closing the window is told to .NET once, and the listeners are go
     popup.window.closed = true;
     popup.listeners.pagehide();
 
-    assert.deepEqual(told, [['OnPopOutChanged', false]]);
-    assert.deepEqual(popup.listeners, {});
-    assert.deepEqual(page.windowListeners, {});
-    mediaTile.detach(tile.root);
+    assertClosedOnceAndDetach({ page, tile, told }, popup);
     assert.deepEqual(told, [['OnPopOutChanged', false]]);
 });
 
@@ -566,13 +573,7 @@ const installReconnect = () => {
     const classes = new Set();
     const indicator = { classList: { contains: name => classes.has(name) } };
     globalThis.document.getElementById = id => (id === 'components-reconnect-modal' ? indicator : null);
-    const observers = [];
-    globalThis.MutationObserver = class {
-        constructor(callback) { this.callback = callback; this.target = null; observers.push(this); }
-        observe(target) { this.target = target; }
-        disconnect() { this.target = null; }
-    };
-    const fire = () => observers.filter(observer => observer.target).forEach(observer => observer.callback([]));
+    const { observers, fire } = installMutationObserver();
     return {
         lose() { classes.add('components-reconnect-show'); },
         restore() { classes.delete('components-reconnect-show'); fire(); },
@@ -580,15 +581,20 @@ const installReconnect = () => {
     };
 };
 
-test('a window the user closes while the connection is lost is told to .NET once the connection is back', () => {
+// A popped-out tile whose window the user closed while the connection was lost.
+const closedWhileLost = () => {
     const popup = makePopup();
-    const { tile, told } = openedTile([popup]);
+    const opened = openedTile([popup]);
     const reconnect = installReconnect();
-    mediaTile.popOut(tile.root, 'Ada');
-
+    mediaTile.popOut(opened.tile.root, 'Ada');
     reconnect.lose();
     popup.window.closed = true;
     popup.listeners.pagehide();
+    return { ...opened, reconnect };
+};
+
+test('a window the user closes while the connection is lost is told to .NET once the connection is back', () => {
+    const { tile, told, reconnect } = closedWhileLost();
     assert.deepEqual(told, []);
 
     reconnect.restore();
@@ -600,13 +606,7 @@ test('a window the user closes while the connection is lost is told to .NET once
 });
 
 test('a close waiting for the connection is dropped when the tile is detached', () => {
-    const popup = makePopup();
-    const { tile, told } = openedTile([popup]);
-    const reconnect = installReconnect();
-    mediaTile.popOut(tile.root, 'Ada');
-    reconnect.lose();
-    popup.window.closed = true;
-    popup.listeners.pagehide();
+    const { tile, told, reconnect } = closedWhileLost();
 
     mediaTile.detach(tile.root);
     reconnect.restore();
@@ -625,10 +625,7 @@ test('a window closed but not yet seen, then a blocked new window: .NET learns n
     assert.equal(mediaTile.popOut(tile.root, 'Ada'), false);
 
     assert.equal(page.opened.length, 2);
-    assert.deepEqual(told, [['OnPopOutChanged', false]]);
-    assert.deepEqual(popup.listeners, {});
-    assert.deepEqual(page.windowListeners, {});
-    mediaTile.detach(tile.root);
+    assertClosedOnceAndDetach({ page, tile, told }, popup);
 });
 
 test('a window closed but not yet seen, then a new window opened: nothing is told, a window is open', () => {
