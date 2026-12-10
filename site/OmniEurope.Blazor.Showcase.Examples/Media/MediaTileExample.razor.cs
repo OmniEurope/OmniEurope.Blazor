@@ -39,6 +39,14 @@ public sealed partial class MediaTileExample : IAsyncDisposable
     public bool ShowPopOut { get; set; } = true;
 
     /// <summary>Shows the full-screen button in the action bar of each tile.</summary>
+    /// <summary>Lets the first tile zoom and be dragged.</summary>
+    [Parameter]
+    public bool Zoomable { get; set; } = true;
+
+    /// <summary>Shows the zoom buttons of the first tile while it zooms.</summary>
+    [Parameter]
+    public bool ShowZoom { get; set; } = true;
+
     [Parameter]
     public bool ShowFullscreen { get; set; } = true;
 
@@ -96,6 +104,9 @@ public sealed partial class MediaTileExample : IAsyncDisposable
 
     // The state of the first tile's window, from PopOutChanged and PopOutBlocked: open, closed or blocked.
     private string PopOutState { get; set; } = "closed";
+
+    // The zoom level of the first tile, bound to it: 1 is 100 %.
+    private double ZoomLevel { get; set; } = 1;
 
     private int ExportKilobytes { get; set; }
 

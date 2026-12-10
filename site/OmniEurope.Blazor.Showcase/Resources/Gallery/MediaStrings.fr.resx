@@ -31,6 +31,10 @@
   <data name="MediaTileMutedDescription" xml:space="preserve"><value>La vidéo se joue sans son (par défaut : elle démarre seule et son propre flux ne fait pas d’écho). Le flux d’un pair distant se règle à faux.</value></data>
   <data name="MediaTilePopOut" xml:space="preserve"><value>Bouton de fenêtre séparée</value></data>
   <data name="MediaTilePopOutDescription" xml:space="preserve"><value>Le bouton de la première tuile qui ouvre son flux dans une fenêtre à part, muette, pour un second écran (ShowPopOut) ; PopOutAsync fait de même depuis le code, PopOutChanged et PopOutBlocked donnent l’état sous les tuiles.</value></data>
+  <data name="MediaTileZoom" xml:space="preserve"><value>Zoom et déplacement</value></data>
+  <data name="MediaTileZoomDescription" xml:space="preserve"><value>La première tuile s’agrandit jusqu’à 500 % (Zoomable, MaxZoom) : Ctrl et la molette autour du pointeur, +, - et 0 quand elle a le focus, un pincement à deux doigts ; agrandie, elle se fait glisser sans laisser de bord vide, et le dessin suit l’image. Le niveau, lié par @bind-Zoom, est affiché sous les tuiles.</value></data>
+  <data name="MediaTileZoomButtons" xml:space="preserve"><value>Boutons de zoom</value></data>
+  <data name="MediaTileZoomButtonsDescription" xml:space="preserve"><value>Zoom arrière, Revenir à 100 % et Zoom avant dans la barre d’actions de la première tuile (ShowZoom) ; sans eux, la molette, les touches et le pincement marchent toujours.</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Bouton plein écran</value></data>
   <data name="MediaTileFullscreenDescription" xml:space="preserve"><value>Le bouton de la barre d’actions qui met la tuile en plein écran (ShowFullscreen) ; ToggleFullscreenAsync fait de même depuis le code.</value></data>
   <data name="MediaTileMicrophoneMuted" xml:space="preserve"><value>Microphone coupé</value></data>

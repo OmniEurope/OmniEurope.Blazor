@@ -867,6 +867,10 @@
   <data name="MediaTileClosePopOut" xml:space="preserve"><value>Luk vinduet</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Tegning på videoen</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Handlinger for videoen</value></data>
+  <data name="MediaTileZoomIn" xml:space="preserve"><value>Zoom ind</value></data>
+  <data name="MediaTileZoomOut" xml:space="preserve"><value>Zoom ud</value></data>
+  <data name="MediaTileZoomReset" xml:space="preserve"><value>Tilbage til 100 %</value></data>
+  <data name="MediaTileZoomLevel" xml:space="preserve"><value>Zoom {0} %</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Kort</value></data>
   <data name="MapZoomIn" xml:space="preserve"><value>Zoom ind</value></data>
   <data name="MapZoomOut" xml:space="preserve"><value>Zoom ud</value></data>

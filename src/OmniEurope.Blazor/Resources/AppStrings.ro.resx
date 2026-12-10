@@ -867,6 +867,10 @@
   <data name="MediaTileClosePopOut" xml:space="preserve"><value>Închide fereastra</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Desen peste video</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Acțiuni video</value></data>
+  <data name="MediaTileZoomIn" xml:space="preserve"><value>Mărire</value></data>
+  <data name="MediaTileZoomOut" xml:space="preserve"><value>Micșorare</value></data>
+  <data name="MediaTileZoomReset" xml:space="preserve"><value>Înapoi la 100 %</value></data>
+  <data name="MediaTileZoomLevel" xml:space="preserve"><value>Zoom {0}%</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Hartă</value></data>
   <data name="MapZoomIn" xml:space="preserve"><value>Mărește</value></data>
   <data name="MapZoomOut" xml:space="preserve"><value>Micșorează</value></data>

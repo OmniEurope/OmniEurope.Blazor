@@ -6,12 +6,16 @@
    over it come the optional drawing layer (an OmniInkCanvas the script lays exactly over the picture, through custom
    properties), then the optional state of the stream (Status) in the middle, then the chips: status icons at the top start, the action bar at the top end (host actions, pop-out, full screen), the name at the bottom start.
    The chips are over a translucent scrim so they read on any video, and let the pointer through to the drawing except
-   for the buttons. The drawing toolbar sits above the stage, never over the picture. *@
+   for the buttons. The drawing toolbar sits above the stage, never over the picture. With Zoomable, the action bar also
+   holds zoom out, 100 % and zoom in (ShowZoom), a level chip shows the level for a moment, and the script moves the video
+   and the drawing layer together (see omni-media-tile.js). *@
 <div @ref="_root"
      @attributes="AdditionalAttributes"
      id="@Id"
      role="group"
      aria-label="@EffectiveLabel"
+     tabindex="@(Zoomable ? "0" : null)"
+     data-omni-media-zoomable="@Zoomable"
      data-omni-media-fit="@(Fit == OmniMediaFit.Cover ? "cover" : "contain")"
      class="@Css("omni-media-tile", Fit == OmniMediaFit.Cover ? "omni-media-tile--cover" : "omni-media-tile--contain", Stream is null ? "omni-media-tile--empty" : null, _fullscreen ? "omni-media-tile--fullscreen" : null)">
     @if (Drawing && ShowDrawingToolbar && !DrawingReadOnly)
@@ -62,7 +66,7 @@
             </OmniButton>
         </div>
     }
-    <div class="omni-media-tile__stage">
+    <div class="omni-media-tile__stage" data-omni-media-stage>
         <video class="omni-media-tile__video" autoplay playsinline muted="@Muted" aria-hidden="true"></video>
         @if (Stream is null)
         {
@@ -125,10 +129,37 @@
                 }
             </div>
         }
-        @if (ActionsContent is not null || ShowPopOut || ShowFullscreen)
+        @if (ActionsContent is not null || ShowPopOut || ShowFullscreen || ShowZoomButtons)
         {
             <div class="omni-media-tile__actions" role="toolbar" aria-label="@Localize("MediaTileActions")">
                 @ActionsContent
+                @if (ShowZoomButtons)
+                {
+                    <OmniButton Class="omni-media-tile__zoom-out"
+                                Variant="OmniButtonVariant.Ghost"
+                                Label="@Localize("MediaTileZoomOut")"
+                                title="@Localize("MediaTileZoomOut")"
+                                Disabled="@(_zoom <= MediaTileZoom.Minimum)"
+                                OnClick="ZoomOutAsync">
+                        <Icon><OmniIcon Name="OmniIconName.MagnifyingGlassMinus" /></Icon>
+                    </OmniButton>
+                    <OmniButton Class="omni-media-tile__zoom-reset"
+                                Variant="OmniButtonVariant.Ghost"
+                                Label="@Localize("MediaTileZoomReset")"
+                                title="@Localize("MediaTileZoomReset")"
+                                Disabled="@(_zoom <= MediaTileZoom.Minimum)"
+                                OnClick="ResetZoomAsync">
+                        <Icon><OmniIcon Name="OmniIconName.Reset" /></Icon>
+                    </OmniButton>
+                    <OmniButton Class="omni-media-tile__zoom-in"
+                                Variant="OmniButtonVariant.Ghost"
+                                Label="@Localize("MediaTileZoomIn")"
+                                title="@Localize("MediaTileZoomIn")"
+                                Disabled="@(_zoom >= MaxZoom)"
+                                OnClick="ZoomInAsync">
+                        <Icon><OmniIcon Name="OmniIconName.MagnifyingGlassPlus" /></Icon>
+                    </OmniButton>
+                }
                 @if (ShowPopOut)
                 {
                     <OmniButton Class="omni-media-tile__popout"
@@ -155,6 +186,10 @@
         @if (!string.IsNullOrWhiteSpace(Name))
         {
             <div class="omni-media-tile__name">@Name</div>
+        }
+        @if (Zoomable)
+        {
+            <span class="omni-media-tile__zoom-level" role="status" aria-live="polite">@Localize("MediaTileZoomLevel", MediaTileZoom.Percent(_zoom))</span>
         }
     </div>
 </div>

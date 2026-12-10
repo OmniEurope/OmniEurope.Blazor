@@ -867,6 +867,10 @@
   <data name="MediaTileClosePopOut" xml:space="preserve"><value>Затваряне на прозореца</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Рисунка върху видеото</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Действия за видеото</value></data>
+  <data name="MediaTileZoomIn" xml:space="preserve"><value>Увеличаване</value></data>
+  <data name="MediaTileZoomOut" xml:space="preserve"><value>Намаляване</value></data>
+  <data name="MediaTileZoomReset" xml:space="preserve"><value>Връщане към 100 %</value></data>
+  <data name="MediaTileZoomLevel" xml:space="preserve"><value>Мащаб {0}%</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Карта</value></data>
   <data name="MapZoomIn" xml:space="preserve"><value>Увеличаване</value></data>
   <data name="MapZoomOut" xml:space="preserve"><value>Намаляване</value></data>

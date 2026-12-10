@@ -867,6 +867,10 @@
   <data name="MediaTileClosePopOut" xml:space="preserve"><value>Aizvērt logu</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Zīmējums uz video</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Video darbības</value></data>
+  <data name="MediaTileZoomIn" xml:space="preserve"><value>Tuvināt</value></data>
+  <data name="MediaTileZoomOut" xml:space="preserve"><value>Tālināt</value></data>
+  <data name="MediaTileZoomReset" xml:space="preserve"><value>Atpakaļ uz 100 %</value></data>
+  <data name="MediaTileZoomLevel" xml:space="preserve"><value>Tālummaiņa {0}%</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Karte</value></data>
   <data name="MapZoomIn" xml:space="preserve"><value>Tuvināt</value></data>
   <data name="MapZoomOut" xml:space="preserve"><value>Tālināt</value></data>

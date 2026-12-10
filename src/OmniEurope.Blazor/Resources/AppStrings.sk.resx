@@ -867,6 +867,10 @@
   <data name="MediaTileClosePopOut" xml:space="preserve"><value>Zavrieť okno</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Kresba na videu</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Akcie videa</value></data>
+  <data name="MediaTileZoomIn" xml:space="preserve"><value>Priblížiť</value></data>
+  <data name="MediaTileZoomOut" xml:space="preserve"><value>Oddialiť</value></data>
+  <data name="MediaTileZoomReset" xml:space="preserve"><value>Späť na 100 %</value></data>
+  <data name="MediaTileZoomLevel" xml:space="preserve"><value>Priblíženie {0} %</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Mapa</value></data>
   <data name="MapZoomIn" xml:space="preserve"><value>Priblížiť</value></data>
   <data name="MapZoomOut" xml:space="preserve"><value>Oddialiť</value></data>

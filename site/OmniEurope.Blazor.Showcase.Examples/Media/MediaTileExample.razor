@@ -4,7 +4,9 @@
    whatever its size: a stroke is 0 to 1 of the video picture. The second tile is square, so its picture is placed
    differently, and gives its initials itself. The settings of the page choose the stream, the fit, the sound, the status
    icons, the connection state, the pop-out and full-screen buttons and the drawing parameters. The first tile can show its
-   stream in a window of its own (ShowPopOut): the badge below the tiles follows PopOutChanged and PopOutBlocked. *@
+   stream in a window of its own (ShowPopOut): the badge below the tiles follows PopOutChanged and PopOutBlocked. With
+   Zoomable, the first tile zooms (Ctrl + wheel, +, - and 0, its buttons, a pinch) up to MaxZoom 5 and is dragged; the badge
+   follows @bind-Zoom. *@
 <OmniStack Gap="OmniSpacing.Medium">
     <div class="gallery-media-tiles">
         <OmniMediaTile @ref="_first"
@@ -15,6 +17,10 @@
                        Muted="Muted"
                        ShowPopOut="ShowPopOut"
                        PopOutChanged="PopOutChanged"
+                       Zoomable="Zoomable"
+                       ShowZoom="ShowZoom"
+                       MaxZoom="5"
+                       @bind-Zoom="ZoomLevel"
                        PopOutBlocked="PopOutBlocked"
                        ShowFullscreen="ShowFullscreen"
                        MicrophoneMuted="MicrophoneMuted"
@@ -63,6 +69,7 @@
         <OmniBadge Id="media-tile-count-a" Tone="OmniTone.Info">First tile: @StrokesA.Count @(StrokesA.Count == 1 ? "stroke" : "strokes")</OmniBadge>
         <OmniBadge Id="media-tile-count-b" Tone="OmniTone.Info">Second tile: @StrokesB.Count @(StrokesB.Count == 1 ? "stroke" : "strokes")</OmniBadge>
         <OmniBadge Id="media-tile-popout-state" Tone="@(PopOutState == "blocked" ? OmniTone.Warning : OmniTone.Neutral)">Window: @PopOutState</OmniBadge>
+        <OmniBadge Id="media-tile-zoom-state" Tone="OmniTone.Neutral">Zoom: @Math.Round(ZoomLevel * 100) %</OmniBadge>
         <OmniButton Id="media-tile-camera" Variant="OmniButtonVariant.Secondary" OnClick="UseCameraAsync">
             <Icon><OmniIcon Name="OmniIconName.VideoCamera" /></Icon>
             <ChildContent><span>Use my camera</span></ChildContent>

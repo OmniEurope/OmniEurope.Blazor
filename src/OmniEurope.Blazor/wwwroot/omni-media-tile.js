@@ -16,6 +16,7 @@
 // drawing pad uses (shared/ink-render.js). The pop-out window (popOut, below) shows the same stream in a window of its own.
 import { unpack, paint, THEME_COLOR } from './shared/ink-render.js';
 import { notify, whenCircuitBack } from './shared/notify.js';
+import { MIN_ZOOM, ZOOM_STEP, clampZoom, panBy, wheelFactor, zoomAround, zoomedRect, zoomKey, zoomTransform } from './shared/media-zoom.js';
 
 const MAX_SIDE = 8192;
 // A stroke in the theme colour is black in an export: there is no theme in an image.
@@ -55,15 +56,14 @@ export function exportSize(width, height) {
 const hundredth = value => Math.round(value * 100) / 100;
 
 function layout(tile) {
+    applyZoom(tile);
     const picture = tile.root.querySelector('[data-omni-media-picture]');
     if (!picture) {
         return;
     }
 
-    const box = tile.video.getBoundingClientRect();
-    const rect = tile.video.srcObject
-        ? pictureRect(box.width, box.height, tile.video.videoWidth, tile.video.videoHeight, tile.root.dataset.omniMediaFit)
-        : null;
+    // The stage, never the video: a zoomed video is transformed, and its client rectangle with it.
+    const rect = tile.surface.base(tile.surface.box());
     const values = rect ? [rect.left, rect.top, rect.width, rect.height] : null;
     PICTURE_PROPERTIES.forEach((name, index) => {
         if (values) {
@@ -134,7 +134,12 @@ export function attach(root, dotnet) {
         return;
     }
 
-    const tile = { root, video, dotnet, fullscreen: false, release: null, popup: null, popOutName: null, title: '', stopWaiting: null };
+    const tile = {
+        root, video, dotnet, stage: root.querySelector('[data-omni-media-stage]'), fullscreen: false, release: null, popup: null,
+        popOutName: null, title: '', stopWaiting: null, zoom: { enabled: false, level: MIN_ZOOM, max: MIN_ZOOM, cx: 0.5, cy: 0.5 }, zoomShown: null
+    };
+    tile.surface = tileSurface(tile);
+    const unbindZoom = tile.stage ? bindZoom(tile, tile.surface) : null;
     const relayout = () => layout(tile);
     const onFullscreen = () => {
         const now = document.fullscreenElement === root;
@@ -157,6 +162,8 @@ export function attach(root, dotnet) {
         document.removeEventListener('fullscreenchange', onFullscreen);
         observer.disconnect();
         tile.release?.();
+        unbindZoom?.();
+        clearTimeout(tile.zoomShown);
     };
     tiles.set(root, tile);
 }
@@ -257,6 +264,283 @@ export async function exportPng(root, colors, widths, points) {
     return new Uint8Array(await blob.arrayBuffer());
 }
 
+// ----- Zoom and pan --------------------------------------------------------------------------------------------------
+//
+// With zoom on (setZoom), the picture can be shown up to `max` times larger and dragged, without ever leaving an empty
+// edge (shared/media-zoom.js). The video and the drawing overlay move together: the same transform (the custom
+// properties --omni-media-zoom-x, -y and -scale on the stage, read by the style sheet) applies to both, with its origin
+// at the top left of the stage, so a stroke stays on the same point of the picture and its coordinates (0 to 1 of the
+// picture) do not change; an export draws the native frame and never depends on the zoom. Ctrl + wheel (and a trackpad
+// pinch, which the browser reports as one) zooms around the pointer; '+', '-' and '0' zoom in, out and back to 100 %
+// when the focus is in the tile, or on the main item of an OmniMediaStage holding it; a drag pans the zoomed picture
+// (the middle button over an editable drawing, whose drag draws), and two touches pinch and pan. Every level change made
+// here is told to .NET (OnZoomChanged); the level is shown briefly (data-omni-media-zoom-shown on the root). The pop-out
+// window shows the same part of the picture, and takes the same commands.
+
+const ZOOM_PROPERTIES = ['x', 'y', 'scale'].map(name => `--omni-media-zoom-${name}`);
+const ZOOM_SHOWN_MS = 1200;
+const NOT_A_DRAG = 'button, a, input, select, textarea, [role="toolbar"]';
+const EDITABLE_DRAWING = '[data-omni-media-picture]:not(.omni-media-tile__picture--readonly)';
+const TYPING = 'input, textarea, select, [contenteditable="true"]';
+
+// The picture at 100 % and the box of a surface (the tile's stage or the pop-out window), and where the zoom shows it.
+function viewIn(tile, surface) {
+    const box = surface.box();
+    const base = surface.base(box);
+    const { level, cx, cy } = tile.zoom;
+    return { box, base, view: base ? zoomedRect(base, box.width, box.height, level, cx, cy) : null };
+}
+
+function transformText({ x, y, scale }) {
+    return `translate(${hundredth(x)}px, ${hundredth(y)}px) scale(${scale})`;
+}
+
+// Moves the video and the overlay of the tile, and the video of the pop-out window, to the current zoom and centre.
+function applyZoom(tile) {
+    const { zoom, stage } = tile;
+    const zoomed = zoom.enabled && zoom.level > MIN_ZOOM;
+    if (!zoomed) {
+        zoom.cx = 0.5;
+        zoom.cy = 0.5;
+    }
+
+    const { base, view } = zoomed ? viewIn(tile, tile.surface) : { base: null, view: null };
+    if (view) {
+        zoom.cx = view.cx;
+        zoom.cy = view.cy;
+        const transform = zoomTransform(base, view, zoom.level);
+        stage?.style.setProperty(ZOOM_PROPERTIES[0], `${hundredth(transform.x)}px`);
+        stage?.style.setProperty(ZOOM_PROPERTIES[1], `${hundredth(transform.y)}px`);
+        stage?.style.setProperty(ZOOM_PROPERTIES[2], String(transform.scale));
+        tile.root.dataset.omniMediaZoomed = '';
+    } else {
+        ZOOM_PROPERTIES.forEach(name => stage?.style.removeProperty(name));
+        delete tile.root.dataset.omniMediaZoomed;
+    }
+
+    applyPopOutZoom(tile);
+}
+
+function applyPopOutZoom(tile) {
+    const popup = tile.popup;
+    if (!popup) {
+        return;
+    }
+
+    const { base, view } = tile.zoom.enabled && tile.zoom.level > MIN_ZOOM ? viewIn(tile, popup.surface) : { base: null, view: null };
+    if (view) {
+        popup.video.style.setProperty('transform-origin', '0 0');
+        popup.video.style.setProperty('transform', transformText(zoomTransform(base, view, tile.zoom.level)));
+    } else {
+        popup.video.style.removeProperty('transform');
+        popup.video.style.removeProperty('transform-origin');
+    }
+}
+
+function showLevel(tile) {
+    clearTimeout(tile.zoomShown);
+    tile.root.dataset.omniMediaZoomShown = '';
+    tile.zoomShown = setTimeout(() => {
+        tile.zoomShown = null;
+        delete tile.root.dataset.omniMediaZoomShown;
+    }, ZOOM_SHOWN_MS);
+}
+
+// Zooms to `level` (kept within the bounds), around `point` of the surface when given, else around the centre shown;
+// tells .NET. False when the level does not change.
+function zoomTo(tile, surface, level, point) {
+    const next = clampZoom(level, tile.zoom.max);
+    if (!tile.zoom.enabled || next === tile.zoom.level) {
+        return false;
+    }
+
+    const { box, base, view } = viewIn(tile, surface);
+    if (point && base && view) {
+        const centre = zoomAround(base, box.width, box.height, view, next, point.x, point.y);
+        tile.zoom.cx = centre.cx;
+        tile.zoom.cy = centre.cy;
+    }
+
+    tile.zoom.level = next;
+    applyZoom(tile);
+    showLevel(tile);
+    tell(tile, 'OnZoomChanged', next);
+    return true;
+}
+
+function panTo(tile, surface, dx, dy) {
+    const { view } = viewIn(tile, surface);
+    if (!view || tile.zoom.level <= MIN_ZOOM || (dx === 0 && dy === 0)) {
+        return;
+    }
+
+    const centre = panBy(view, dx, dy);
+    tile.zoom.cx = centre.cx;
+    tile.zoom.cy = centre.cy;
+    applyZoom(tile);
+}
+
+function stepZoom(tile, surface, command) {
+    const level = command === 'in' ? tile.zoom.level * ZOOM_STEP : command === 'out' ? tile.zoom.level / ZOOM_STEP : MIN_ZOOM;
+    zoomTo(tile, surface, level);
+}
+
+// The centre and the spread of the pointers down on a surface.
+function gesture(pointers) {
+    const points = [...pointers.values()];
+    const x = points.reduce((sum, point) => sum + point.x, 0) / points.length;
+    const y = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+    const distance = points.length >= 2 ? Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) : 0;
+    return { x, y, distance };
+}
+
+/**
+ * Listens to the zoom commands on a surface: `surface.element` takes the wheel and the pointers, `surface.keys` the
+ * keys; `surface.ownsKey(event)` and `surface.grabs(event)` say whether a key or a press is the surface's. Returns the
+ * function that stops listening.
+ */
+function bindZoom(tile, surface) {
+    const { element, keys } = surface;
+    const pointers = new Map();
+    let last = null;
+    const local = event => {
+        const box = surface.box();
+        return { x: event.clientX - (box.left ?? 0), y: event.clientY - (box.top ?? 0) };
+    };
+    const onWheel = event => {
+        if (!tile.zoom.enabled || !event.ctrlKey) {
+            return;
+        }
+
+        event.preventDefault();
+        zoomTo(tile, surface, tile.zoom.level * wheelFactor(event.deltaY, event.deltaMode, surface.box().height), local(event));
+    };
+    const onKey = event => {
+        const command = tile.zoom.enabled ? zoomKey(event) : null;
+        if (!command || !surface.ownsKey(event)) {
+            return;
+        }
+
+        event.preventDefault();
+        stepZoom(tile, surface, command);
+    };
+    const onDown = event => {
+        if (!tile.zoom.enabled || !surface.grabs(event) || (pointers.size === 0 && tile.zoom.level <= MIN_ZOOM)) {
+            return;
+        }
+
+        pointers.set(event.pointerId, local(event));
+        element.setPointerCapture?.(event.pointerId);
+        last = gesture(pointers);
+    };
+    const onMove = event => {
+        if (!pointers.has(event.pointerId)) {
+            return;
+        }
+
+        pointers.set(event.pointerId, local(event));
+        const now = gesture(pointers);
+        if (now.distance > 0 && last.distance > 0) {
+            zoomTo(tile, surface, tile.zoom.level * (now.distance / last.distance), now);
+        }
+
+        panTo(tile, surface, now.x - last.x, now.y - last.y);
+        last = now;
+    };
+    const onUp = event => {
+        if (pointers.delete(event.pointerId)) {
+            last = pointers.size > 0 ? gesture(pointers) : null;
+        }
+    };
+    const wheelOptions = { passive: false };
+    element.addEventListener('wheel', onWheel, wheelOptions);
+    element.addEventListener('pointerdown', onDown);
+    element.addEventListener('pointermove', onMove);
+    element.addEventListener('pointerup', onUp);
+    element.addEventListener('pointercancel', onUp);
+    keys.addEventListener('keydown', onKey);
+    return () => {
+        element.removeEventListener('wheel', onWheel, wheelOptions);
+        element.removeEventListener('pointerdown', onDown);
+        element.removeEventListener('pointermove', onMove);
+        element.removeEventListener('pointerup', onUp);
+        element.removeEventListener('pointercancel', onUp);
+        keys.removeEventListener('keydown', onKey);
+        pointers.clear();
+    };
+}
+
+// A press the tile pans with: the primary button or a touch on the picture, or the middle button even over an editable
+// drawing (whose own drag draws); never on a button, a field or a toolbar.
+function tileGrabs(event) {
+    const target = event.target;
+    if (event.pointerType === 'mouse' && event.button !== 0 && event.button !== 1) {
+        return false;
+    }
+
+    if (target?.closest?.(NOT_A_DRAG)) {
+        return false;
+    }
+
+    return event.button === 1 || !target?.closest?.(EDITABLE_DRAWING);
+}
+
+// A key for the tile: the focus is in it (but not in a field), or on the main item of an OmniMediaStage that holds it.
+function tileOwnsKey(root, event) {
+    const target = event.target;
+    if (!target || target.closest?.(TYPING)) {
+        return false;
+    }
+
+    return root.contains(target) || (target.classList?.contains('omni-media-stage__item--main') && target.contains(root));
+}
+
+function tileSurface(tile) {
+    const measured = tile.stage ?? tile.video;
+    return {
+        element: tile.stage,
+        keys: document,
+        box: () => measured.getBoundingClientRect(),
+        base: box => (tile.video.srcObject
+            ? pictureRect(box.width, box.height, tile.video.videoWidth, tile.video.videoHeight, tile.root.dataset.omniMediaFit)
+            : null),
+        grabs: tileGrabs,
+        ownsKey: event => tileOwnsKey(tile.root, event)
+    };
+}
+
+function popOutSurface(tile, win, video) {
+    return {
+        element: video,
+        keys: win.document,
+        box: () => ({ left: 0, top: 0, width: win.innerWidth, height: win.innerHeight }),
+        base: box => pictureRect(box.width, box.height, tile.video.videoWidth, tile.video.videoHeight, 'contain'),
+        grabs: event => event.pointerType !== 'mouse' || event.button === 0 || event.button === 1,
+        ownsKey: () => true
+    };
+}
+
+/**
+ * Turns the zoom on or off and sets its level (kept between 1 and `max`) and its upper bound, as .NET holds them; a level
+ * given here is not told back. Off, the picture is back to 100 % and the commands do nothing.
+ */
+export function setZoom(root, enabled, level, max) {
+    const tile = root ? tiles.get(root) : undefined;
+    if (!tile) {
+        return;
+    }
+
+    const next = enabled ? clampZoom(level, max) : MIN_ZOOM;
+    const changed = next !== tile.zoom.level;
+    tile.zoom.enabled = Boolean(enabled);
+    tile.zoom.max = max;
+    tile.zoom.level = next;
+    applyZoom(tile);
+    if (changed && tile.zoom.enabled) {
+        showLevel(tile);
+    }
+}
+
 // ----- Pop-out window ------------------------------------------------------------------------------------------------
 //
 // The tile can show its stream in a window of its own (a second screen) while the page stays open. The window is a
@@ -339,7 +623,7 @@ function fillPopOut(tile, win) {
     video.playsInline = true;
     video.muted = true;
     video.setAttribute('muted', '');
-    for (const [name, value] of [['width', '100vw'], ['height', '100vh'], ['object-fit', 'contain'], ['display', 'block']]) {
+    for (const [name, value] of [['width', '100vw'], ['height', '100vh'], ['object-fit', 'contain'], ['display', 'block'], ['touch-action', 'none']]) {
         video.style.setProperty(name, value);
     }
 
@@ -386,6 +670,10 @@ export function popOut(root, title) {
     tile.stopWaiting = null;
 
     const video = fillPopOut(tile, win);
+    const surface = popOutSurface(tile, win, video);
+    const unbindZoom = bindZoom(tile, surface);
+    const onResize = () => applyPopOutZoom(tile);
+    win.addEventListener('resize', onResize);
     const onClosed = () => shutPopOut(tile, true);
     const onPageHide = () => shutPopOut(tile, false);
     const check = setInterval(() => {
@@ -398,13 +686,17 @@ export function popOut(root, title) {
     tile.popup = {
         window: win,
         video,
+        surface,
         stop: () => {
             clearInterval(check);
+            unbindZoom();
+            win.removeEventListener('resize', onResize);
             win.removeEventListener('pagehide', onClosed);
             window.removeEventListener('pagehide', onPageHide);
         }
     };
     setPopOutTitle(tile);
+    applyPopOutZoom(tile);
     video.play()?.catch?.(error => {
         console.debug('[OmniEurope] the pop-out video did not start playing, the window shows it once the browser allows:', error);
     });

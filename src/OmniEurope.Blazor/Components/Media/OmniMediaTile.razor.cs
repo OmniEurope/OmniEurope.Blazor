@@ -57,6 +57,9 @@ public partial class OmniMediaTile
     private bool _fullscreen;
     private bool _poppedOut;
     private string? _appliedTitle;
+    private double _zoom = MediaTileZoom.Minimum;
+    private double _seenZoom = double.NaN;
+    private string? _appliedZoom;
     private bool _attached;
     private bool _disposed;
 
@@ -242,6 +245,47 @@ public partial class OmniMediaTile
     [Parameter]
     public bool DrawingReadOnly { get; set; }
 
+    /// <summary>
+    /// Whether the picture can be zoomed and dragged, to read the details of a shared screen. Off by default. With it on,
+    /// Ctrl and the wheel (or a trackpad pinch) zoom around the pointer; <c>+</c>, <c>-</c> and <c>0</c> zoom in, out and
+    /// back to 100 % while the focus is in the tile (which then takes the focus itself) or on the main item of an
+    /// <see cref="OmniMediaStage{TItem}"/> that holds it; the action bar holds zoom out, 100 % and zoom in
+    /// (<see cref="ShowZoom"/>). A zoomed picture is dragged with the pointer, never leaving an empty edge (over an
+    /// editable drawing layer, whose drag draws, with the middle button), and pinched and dragged with two fingers; at
+    /// 100 % a swipe still scrolls the page. The level is shown for a moment and announced politely. The drawing layer
+    /// follows the picture, so a stroke stays on the same point of it and its coordinates do not change; an export never
+    /// depends on the zoom. The zoom stays in this browser, works in full screen and with either <see cref="Fit"/>, and
+    /// the pop-out window shows the same part of the picture and takes the same commands. Off, the picture is back to
+    /// 100 %.
+    /// </summary>
+    [Parameter]
+    public bool Zoomable { get; set; }
+
+    /// <summary>
+    /// The zoom level, 1 for 100 %, kept between 1 and <see cref="MaxZoom"/> to the hundredth; 1 by default. It applies
+    /// while <see cref="Zoomable"/> is on. The commands of the tile override it, raising <see cref="ZoomChanged"/>, until this
+    /// parameter changes (bind it with <c>@bind-Zoom</c>).
+    /// </summary>
+    [Parameter]
+    public double Zoom { get; set; } = MediaTileZoom.Minimum;
+
+    /// <summary>Raised with the new level (1 for 100 %) after the user zoomed with the wheel, a key, a pinch or a button.</summary>
+    [Parameter]
+    public EventCallback<double> ZoomChanged { get; set; }
+
+    /// <summary>The highest zoom level, 4 (400 %) by default; at least 1.</summary>
+    [Parameter]
+    public double MaxZoom { get; set; } = 4;
+
+    /// <summary>
+    /// Whether the zoom out, 100 % and zoom in buttons are shown in the action bar while <see cref="Zoomable"/> is on,
+    /// before the pop-out and full-screen buttons. True by default; the wheel, the keys and the pinch work whatever this says.
+    /// </summary>
+    [Parameter]
+    public bool ShowZoom { get; set; } = true;
+
+    private bool ShowZoomButtons => Zoomable && ShowZoom;
+
     [Inject]
     private IJSRuntime JavaScript { get; set; } = default!;
 
@@ -265,11 +309,13 @@ public partial class OmniMediaTile
 
     /// <summary>
     /// Refuses a missing <see cref="Strokes"/> and a <see cref="StrokeWidth"/> that is not above zero, takes a list of strokes
-    /// the host gives that differs from the one the tile holds, and drops the toolbar's tool, colour and width choices when
-    /// the matching parameter changes.
+    /// the host gives that differs from the one the tile holds, drops the toolbar's tool, colour and width choices when the
+    /// matching parameter changes, takes a new <see cref="Zoom"/> and keeps the level within <see cref="MaxZoom"/>.
     /// </summary>
     /// <exception cref="ArgumentNullException"><see cref="Strokes"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><see cref="StrokeWidth"/> is not a finite number above zero.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <see cref="StrokeWidth"/> is not a finite number above zero, or <see cref="MaxZoom"/> is not a finite number of at least 1.
+    /// </exception>
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
@@ -278,6 +324,19 @@ public partial class OmniMediaTile
         {
             throw new ArgumentOutOfRangeException(nameof(StrokeWidth), StrokeWidth, $"{nameof(StrokeWidth)} must be a number above zero.");
         }
+
+        if (!double.IsFinite(MaxZoom) || MaxZoom < MediaTileZoom.Minimum)
+        {
+            throw new ArgumentOutOfRangeException(nameof(MaxZoom), MaxZoom, $"{nameof(MaxZoom)} must be a number of at least 1.");
+        }
+
+        if (!Zoom.Equals(_seenZoom))
+        {
+            _seenZoom = Zoom;
+            _zoom = Zoom;
+        }
+
+        _zoom = MediaTileZoom.Clamp(_zoom, MaxZoom);
 
         if (!ReferenceEquals(Strokes, _seenStrokes))
         {
@@ -305,8 +364,8 @@ public partial class OmniMediaTile
     }
 
     /// <summary>
-    /// Attaches the script on the first render, then gives it what changed since the last render: the sound, the stream, and
-    /// the fit and drawing layer it places the overlay for. Does nothing once disposed, and ignores a lost circuit.
+    /// Attaches the script on the first render, then gives it what changed since the last render: the sound, the stream, the
+    /// fit and drawing layer it places the overlay for, and the zoom. Does nothing once disposed, and ignores a lost circuit.
     /// </summary>
     /// <param name="firstRender">True on the first render.</param>
     /// <returns>A task that completes when the script calls are done.</returns>
@@ -319,7 +378,7 @@ public partial class OmniMediaTile
         if (!_attached)
         {
             _attached = true;
-            _bridge = DotNetObjectReference.Create(new MediaTileInteropBridge(HandleFullscreenAsync, HandlePopOutChangedAsync));
+            _bridge = DotNetObjectReference.Create(new MediaTileInteropBridge(HandleFullscreenAsync, HandlePopOutChangedAsync, HandleZoomChangedAsync));
             await module.InvokeVoidAsync("attach", _root, _bridge);
         }
 
@@ -352,7 +411,16 @@ public partial class OmniMediaTile
             _appliedLayout = layout;
             await module.InvokeVoidAsync("refresh", _root);
         }
+
+        if (ZoomState != _appliedZoom)
+        {
+            _appliedZoom = ZoomState;
+            await module.InvokeVoidAsync("setZoom", _root, Zoomable, _zoom, MaxZoom);
+        }
     }
+
+    // What the script holds of the zoom; a level it told itself is recorded here so it is not sent back.
+    private string ZoomState => string.Create(CultureInfo.InvariantCulture, $"{Zoomable}|{_zoom}|{MaxZoom}");
 
     /// <summary>
     /// Detaches the script, closes the pop-out window (without raising <see cref="PopOutChanged"/>), clears the video's
@@ -504,6 +572,40 @@ public partial class OmniMediaTile
         _fullscreen = fullscreen;
         StateHasChanged();
     });
+
+    // The zoom level the user chose in the script (wheel, keys, pinch), which already shows it.
+    internal Task HandleZoomChangedAsync(double level) => InvokeAsync(() =>
+    {
+        var next = MediaTileZoom.Clamp(level, MaxZoom);
+        if (_disposed || !Zoomable || next == _zoom)
+        {
+            return Task.CompletedTask;
+        }
+
+        _zoom = next;
+        _appliedZoom = ZoomState;
+        StateHasChanged();
+        return ZoomChanged.InvokeAsync(next);
+    });
+
+    private Task ZoomInAsync() => SetZoomAsync(_zoom * MediaTileZoom.Step);
+
+    private Task ZoomOutAsync() => SetZoomAsync(_zoom / MediaTileZoom.Step);
+
+    private Task ResetZoomAsync() => SetZoomAsync(MediaTileZoom.Minimum);
+
+    // A button: the render that follows gives the script the new level.
+    private Task SetZoomAsync(double level)
+    {
+        var next = MediaTileZoom.Clamp(level, MaxZoom);
+        if (next == _zoom)
+        {
+            return Task.CompletedTask;
+        }
+
+        _zoom = next;
+        return ZoomChanged.InvokeAsync(next);
+    }
 
     // The pop-out state the script reports when the user closed the window.
     internal Task HandlePopOutChangedAsync(bool open) => SetPoppedOutAsync(open);

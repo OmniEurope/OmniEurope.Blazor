@@ -6,6 +6,7 @@ Les changements notables de ce projet seront documentés ici selon le format Kee
 
 ### Ajouté
 
+- `OmniMediaTile` zoome et se déplace dans l'image, pour lire le détail d'un écran partagé : `Zoomable` (`bool`, faux par défaut), `Zoom` (`double`, 1 = 100 %) et `ZoomChanged` (`EventCallback<double>`, liables par `@bind-Zoom`), `MaxZoom` (`double`, 4 par défaut) et `ShowZoom` (`bool`, vrai par défaut : boutons Zoom arrière, Revenir à 100 % et Zoom avant dans la barre d'actions). Ctrl et la molette zooment autour du pointeur, `+`, `-` et `0` quand la tuile ou l'élément principal d'un `OmniMediaStage` qui la contient a le focus ; une image agrandie se fait glisser à la souris ou au doigt sans jamais laisser de bord vide, et se pince à deux doigts. Le niveau est affiché un instant et annoncé (textes dans les 24 langues). Le calque de dessin suit l'image : les coordonnées des traits et l'export ne dépendent pas du zoom. Marche en `Contain` et en `Cover`, en plein écran et dans la fenêtre séparée.
 - `OmniAppMenu.TimeZone` (`TimeZoneInfo`, `TimeZoneInfo.Local` par défaut) : le fuseau dans lequel `DeployedAt` est affiché. En rendu serveur, le fuseau local du processus est celui du serveur ; un menu rendu côté serveur passe celui du lecteur, comme `OmniScheduler`.
 
 ### Corrigé

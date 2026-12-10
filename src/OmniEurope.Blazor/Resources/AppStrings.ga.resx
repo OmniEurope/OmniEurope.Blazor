@@ -867,6 +867,10 @@
   <data name="MediaTileClosePopOut" xml:space="preserve"><value>Dún an fhuinneog</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Líníocht ar an bhfíseán</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Gníomhartha físeáin</value></data>
+  <data name="MediaTileZoomIn" xml:space="preserve"><value>Zúmáil isteach</value></data>
+  <data name="MediaTileZoomOut" xml:space="preserve"><value>Zúmáil amach</value></data>
+  <data name="MediaTileZoomReset" xml:space="preserve"><value>Ar ais go 100 %</value></data>
+  <data name="MediaTileZoomLevel" xml:space="preserve"><value>Súmáil {0}%</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Léarscáil</value></data>
   <data name="MapZoomIn" xml:space="preserve"><value>Zúmáil isteach</value></data>
   <data name="MapZoomOut" xml:space="preserve"><value>Zúmáil amach</value></data>

@@ -231,6 +231,37 @@ montrant les traits des autres quand elle est coupée.
 Le cadre du canevas est transparent sur la vidéo (`--omni-ink-background: transparent`) et sans bordure : un cadre qui
 aurait une bordure rognerait le canevas et décalerait tous les traits.
 
+### Zoom et déplacement
+
+`Zoomable` (faux par défaut) permet d'agrandir l'image pour lire le détail d'un écran partagé, puis de s'y déplacer.
+Rien ne change tant qu'il est faux.
+
+- `Zoom` (`double`, 1 par défaut, 1 = 100 %) et `ZoomChanged` (`EventCallback<double>`) : le niveau, liable par
+  `@bind-Zoom`. Il est gardé entre 1 et `MaxZoom`, au centième. Les commandes de la tuile le remplacent et lèvent
+  `ZoomChanged`, jusqu'à ce que l'hôte donne une autre valeur à `Zoom`.
+- `MaxZoom` (`double`, 4 par défaut) : le niveau le plus haut ; une valeur sous 1 ou qui n'est pas un nombre fini lève
+  `ArgumentOutOfRangeException`.
+- `ShowZoom` (`bool`, vrai par défaut) : les boutons Zoom arrière, Revenir à 100 % et Zoom avant de la barre d'actions,
+  avant les boutons fenêtre séparée et plein écran, désactivés aux bornes. Sans eux, la molette, les touches et le
+  pincement marchent toujours.
+
+Les commandes : Ctrl et la molette (ou le pincement du pavé tactile, que le navigateur transmet ainsi) zooment autour du
+pointeur ; `+` (ou `=`), `-` et `0` zooment, dézooment et reviennent à 100 % quand le focus est dans la tuile (elle devient
+alors focalisable) ou sur l'élément principal d'un `OmniMediaStage` qui la contient, jamais dans un champ de saisie. Un
+bouton ou une touche multiplie ou divise le niveau par 1,25. Une image agrandie se déplace en la faisant glisser à la
+souris ou au doigt, et deux doigts la pincent et la déplacent ; elle ne laisse jamais de bord vide (sur un axe où elle
+reste plus petite que la tuile, elle reste centrée). Au-dessus d'un calque de dessin modifiable, le glisser du bouton
+principal dessine : le déplacement se fait alors avec le bouton du milieu, ou à deux doigts. À 100 %, un glisser au doigt
+fait toujours défiler la page.
+
+Le niveau s'affiche un instant en bas de la tuile, dans une pastille `role="status"` annoncée poliment, avec un texte
+localisé (« Zoom 200 % »). Le script pose la même transformation CSS sur la vidéo et sur le calque de dessin, par des
+propriétés personnalisées du CSSOM (`--omni-media-zoom-x`, `-y` et `-scale`, CSP stricte) : un trait reste sur le même
+point de l'image, ses coordonnées 0 à 1 ne dépendent pas du zoom (un trait dessiné à 200 % se retrouve au même endroit à
+100 % et sur les autres tuiles), et l'export PNG du calque n'en dépend pas non plus. Le zoom est propre à ce navigateur :
+il n'est envoyé à personne. Il marche en `Contain` et en `Cover`, en plein écran, et la fenêtre séparée montre la même
+partie de l'image et accepte les mêmes commandes. Repasser `Zoomable` à faux ramène l'image à 100 %.
+
 ### Fenêtre séparée
 
 Une salle de conférence met le partage d'écran d'un participant sur un second écran pendant que la salle reste ouverte :

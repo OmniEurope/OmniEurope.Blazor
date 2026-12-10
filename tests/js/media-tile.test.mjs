@@ -373,8 +373,11 @@ class FakeElement {
     attributes = new Map();
     properties = new Map();
     children = [];
-    style = { setProperty: (name, value) => this.properties.set(name, value) };
+    listeners = {};
+    style = { setProperty: (name, value) => this.properties.set(name, value), removeProperty: name => this.properties.delete(name) };
     constructor(tag) { this.tag = tag; }
+    addEventListener(type, listener) { this.listeners[type] = listener; }
+    removeEventListener(type) { delete this.listeners[type]; }
     setAttribute(name, value) { this.attributes.set(name, String(value)); }
     getAttribute(name) { return this.attributes.get(name) ?? null; }
     removeAttribute(name) { this.attributes.delete(name); }
@@ -385,12 +388,14 @@ class FakeElement {
 const makePopup = () => {
     const listeners = {};
     const video = Object.assign(new FakeElement('video'), { played: 0, play() { this.played++; return Promise.resolve(); } });
-    const page = { title: '', documentElement: new FakeElement('html'), body: new FakeElement('body'), createElement: tag => (tag === 'video' ? video : new FakeElement(tag)) };
+    const page = Object.assign(new FakeElement('document'), { title: '', documentElement: new FakeElement('html'), body: new FakeElement('body'), createElement: tag => (tag === 'video' ? video : new FakeElement(tag)) });
     return {
         video,
         listeners,
         window: {
             document: page,
+            innerWidth: 960,
+            innerHeight: 720,
             closed: false,
             focused: 0,
             focus() { this.focused++; },

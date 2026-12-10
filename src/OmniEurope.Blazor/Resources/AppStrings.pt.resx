@@ -867,6 +867,10 @@
   <data name="MediaTileClosePopOut" xml:space="preserve"><value>Fechar a janela</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Desenho sobre o vídeo</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Ações do vídeo</value></data>
+  <data name="MediaTileZoomIn" xml:space="preserve"><value>Ampliar</value></data>
+  <data name="MediaTileZoomOut" xml:space="preserve"><value>Reduzir</value></data>
+  <data name="MediaTileZoomReset" xml:space="preserve"><value>Voltar a 100 %</value></data>
+  <data name="MediaTileZoomLevel" xml:space="preserve"><value>Zoom {0}%</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Mapa</value></data>
   <data name="MapZoomIn" xml:space="preserve"><value>Aproximar</value></data>
   <data name="MapZoomOut" xml:space="preserve"><value>Afastar</value></data>

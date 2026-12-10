@@ -867,6 +867,10 @@
   <data name="MediaTileClosePopOut" xml:space="preserve"><value>Sulje ikkuna</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Piirros videon päällä</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Videon toiminnot</value></data>
+  <data name="MediaTileZoomIn" xml:space="preserve"><value>Lähennä</value></data>
+  <data name="MediaTileZoomOut" xml:space="preserve"><value>Loitonna</value></data>
+  <data name="MediaTileZoomReset" xml:space="preserve"><value>Takaisin 100 %:iin</value></data>
+  <data name="MediaTileZoomLevel" xml:space="preserve"><value>Zoomaus {0} %</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Kartta</value></data>
   <data name="MapZoomIn" xml:space="preserve"><value>Lähennä</value></data>
   <data name="MapZoomOut" xml:space="preserve"><value>Loitonna</value></data>

@@ -31,6 +31,10 @@
   <data name="MediaTileMutedDescription" xml:space="preserve"><value>The video plays without sound (the default, so it starts alone and one’s own stream does not echo). A remote peer’s stream is set to false.</value></data>
   <data name="MediaTilePopOut" xml:space="preserve"><value>Pop-out button</value></data>
   <data name="MediaTilePopOutDescription" xml:space="preserve"><value>The button of the first tile that opens its stream in a window of its own, muted, for a second screen (ShowPopOut); PopOutAsync does the same from code, PopOutChanged and PopOutBlocked report the state below the tiles.</value></data>
+  <data name="MediaTileZoom" xml:space="preserve"><value>Zoom and pan</value></data>
+  <data name="MediaTileZoomDescription" xml:space="preserve"><value>The first tile zooms up to 500% (Zoomable, MaxZoom): Ctrl and the wheel around the pointer, +, - and 0 while it has the focus, a two-finger pinch; zoomed, it is dragged without leaving an empty edge, and the drawing follows the picture. The level, bound with @bind-Zoom, is shown below the tiles.</value></data>
+  <data name="MediaTileZoomButtons" xml:space="preserve"><value>Zoom buttons</value></data>
+  <data name="MediaTileZoomButtonsDescription" xml:space="preserve"><value>Zoom out, Back to 100% and Zoom in in the action bar of the first tile (ShowZoom); without them, the wheel, the keys and the pinch still work.</value></data>
   <data name="MediaTileFullscreen" xml:space="preserve"><value>Full-screen button</value></data>
   <data name="MediaTileFullscreenDescription" xml:space="preserve"><value>The button in the action bar that makes the tile full screen (ShowFullscreen); ToggleFullscreenAsync does the same from code.</value></data>
   <data name="MediaTileMicrophoneMuted" xml:space="preserve"><value>Microphone muted</value></data>

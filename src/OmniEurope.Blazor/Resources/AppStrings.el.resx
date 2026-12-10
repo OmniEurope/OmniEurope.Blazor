@@ -867,6 +867,10 @@
   <data name="MediaTileClosePopOut" xml:space="preserve"><value>Κλείσιμο του παραθύρου</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Σχέδιο πάνω στο βίντεο</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Ενέργειες βίντεο</value></data>
+  <data name="MediaTileZoomIn" xml:space="preserve"><value>Μεγέθυνση</value></data>
+  <data name="MediaTileZoomOut" xml:space="preserve"><value>Σμίκρυνση</value></data>
+  <data name="MediaTileZoomReset" xml:space="preserve"><value>Επαναφορά στο 100 %</value></data>
+  <data name="MediaTileZoomLevel" xml:space="preserve"><value>Ζουμ {0}%</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Χάρτης</value></data>
   <data name="MapZoomIn" xml:space="preserve"><value>Μεγέθυνση</value></data>
   <data name="MapZoomOut" xml:space="preserve"><value>Σμίκρυνση</value></data>

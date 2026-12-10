@@ -867,6 +867,10 @@
   <data name="MediaTileClosePopOut" xml:space="preserve"><value>Zapri okno</value></data>
   <data name="MediaTileDrawingLabel" xml:space="preserve"><value>Risba na videu</value></data>
   <data name="MediaTileActions" xml:space="preserve"><value>Dejanja videa</value></data>
+  <data name="MediaTileZoomIn" xml:space="preserve"><value>Povečaj</value></data>
+  <data name="MediaTileZoomOut" xml:space="preserve"><value>Pomanjšaj</value></data>
+  <data name="MediaTileZoomReset" xml:space="preserve"><value>Nazaj na 100 %</value></data>
+  <data name="MediaTileZoomLevel" xml:space="preserve"><value>Povečava {0} %</value></data>
   <data name="MapLabel" xml:space="preserve"><value>Zemljevid</value></data>
   <data name="MapZoomIn" xml:space="preserve"><value>Povečaj</value></data>
   <data name="MapZoomOut" xml:space="preserve"><value>Pomanjšaj</value></data>

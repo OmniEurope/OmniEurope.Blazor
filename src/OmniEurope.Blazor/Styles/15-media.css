@@ -79,7 +79,7 @@
    so the canvas fills the box exactly (a border would shrink it and shift every stroke).
    The chips over the video (status icons, name, action bar) are on a translucent dark scrim with light text, whatever the
    theme, so they read on any picture; they let the pointer through to the drawing except for the buttons. No liseré: a chip
-   is a filled, fully rounded box. The tile moves nothing, so prefers-reduced-motion has nothing to calm.
+   is a filled, fully rounded box. Only the zoom level chip fades, and not under prefers-reduced-motion.
    --omni-media-tile-background replaces the stage colour behind the video. */
 .omni-media-tile { background: var(--omni-media-tile-background, #0b0d12); border-radius: var(--omni-radius); box-sizing: border-box; color: #fff; display: flex; flex-direction: column; inline-size: 100%; min-inline-size: 0; overflow: hidden; position: relative; }
 .omni-media-tile__toolbar { align-items: center; background: var(--omni-color-surface-muted); color: var(--omni-color-text); display: flex; flex-wrap: wrap; gap: var(--omni-space-sm); padding: var(--omni-space-xs) var(--omni-space-sm); }
@@ -91,7 +91,7 @@
 .omni-media-tile__placeholder { background: var(--omni-color-surface-muted); container-type: size; display: grid; inset: 0; place-items: center; position: absolute; }
 .omni-media-tile__avatar { align-items: center; aspect-ratio: 1; background: var(--omni-color-accent-subtle); block-size: min(55%, 7rem); border-radius: 50%; color: var(--omni-color-accent-strong); display: inline-flex; font-size: clamp(0.875rem, 18cqmin, 2.75rem); font-weight: 600; justify-content: center; line-height: 1; user-select: none; }
 .omni-media-tile__avatar .omni-icon { --omni-icon-size: 55%; }
-.omni-media-tile__picture { block-size: var(--omni-media-picture-height, 0px); inline-size: var(--omni-media-picture-width, 0px); inset-block-start: var(--omni-media-picture-top, 0px); inset-inline-start: var(--omni-media-picture-left, 0px); overflow: hidden; position: absolute; }
+.omni-media-tile__picture { block-size: var(--omni-media-picture-height, 0px); inline-size: var(--omni-media-picture-width, 0px); left: var(--omni-media-picture-left, 0px); overflow: hidden; position: absolute; top: var(--omni-media-picture-top, 0px); }
 .omni-media-tile__ink { --omni-ink-background: transparent; --omni-ink-border-color: transparent; block-size: 100%; inline-size: 100%; }
 .omni-media-tile__ink .omni-ink-canvas__frame { block-size: 100%; border: 0; border-radius: 0; }
 /* DrawingReadOnly: the layer shows the strokes and takes no pointer, so a press reaches the tile below it. The surface
@@ -117,3 +117,19 @@
 .omni-media-tile__name { background: rgb(0 0 0 / 0.6); border-radius: 999px; color: #fff; font-size: var(--omni-font-size-sm); inset-block-end: var(--omni-space-sm); inset-inline-start: var(--omni-space-sm); line-height: calc(var(--omni-control-height) - 0.5rem); max-inline-size: calc(100% - 2 * var(--omni-space-sm)); overflow: hidden; padding: 0.125rem var(--omni-space-sm); text-overflow: ellipsis; white-space: nowrap; }
 .omni-media-tile:fullscreen { border-radius: 0; block-size: 100%; inline-size: 100%; }
 .omni-media-tile:fullscreen .omni-media-tile__stage { aspect-ratio: auto; flex: 1 1 auto; }
+/* Zoom (Zoomable): omni-media-tile.js writes --omni-media-zoom-x, -y and -scale on the stage and marks the zoomed tile
+   (data-omni-media-zoomed). The video and the drawing box take the same transform with its origin at the top left of the
+   stage (the box, which starts at the picture's left and top, moves its origin back there), so a stroke stays on its point of
+   the picture. The picture box is placed with physical left and top, as the script measures them, so the transform agrees
+   in a right-to-left page. At 100 % a one-finger swipe still scrolls the page; zoomed, the stage takes every touch (drag
+   and pinch) and shows a grab cursor. The level chip, in the bottom end corner, is shown for a moment after each change
+   (data-omni-media-zoom-shown); it is faded rather than removed, so its live text is still announced. */
+.omni-media-tile[data-omni-media-zoomable] .omni-media-tile__stage { touch-action: pan-x pan-y; }
+.omni-media-tile[data-omni-media-zoomed] .omni-media-tile__stage { cursor: grab; touch-action: none; user-select: none; }
+.omni-media-tile[data-omni-media-zoomed] .omni-media-tile__video,
+.omni-media-tile[data-omni-media-zoomed] .omni-media-tile__picture { transform: translate(var(--omni-media-zoom-x, 0px), var(--omni-media-zoom-y, 0px)) scale(var(--omni-media-zoom-scale, 1)); }
+.omni-media-tile[data-omni-media-zoomed] .omni-media-tile__video { transform-origin: 0 0; }
+.omni-media-tile[data-omni-media-zoomed] .omni-media-tile__picture { transform-origin: calc(0px - var(--omni-media-picture-left, 0px)) calc(0px - var(--omni-media-picture-top, 0px)); }
+.omni-media-tile__zoom-level { background: rgb(0 0 0 / 0.6); border-radius: 999px; color: #fff; font-size: var(--omni-font-size-sm); font-variant-numeric: tabular-nums; inset-block-end: var(--omni-space-sm); inset-inline-end: var(--omni-space-sm); line-height: calc(var(--omni-control-height) - 0.5rem); opacity: 0; padding: 0.125rem var(--omni-space-sm); pointer-events: none; position: absolute; transition: opacity 0.2s ease; white-space: nowrap; }
+.omni-media-tile[data-omni-media-zoom-shown] .omni-media-tile__zoom-level { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .omni-media-tile__zoom-level { transition: none; } }
