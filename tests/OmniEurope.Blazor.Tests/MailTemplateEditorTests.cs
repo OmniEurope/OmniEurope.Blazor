@@ -229,7 +229,7 @@ public sealed class MailTemplateEditorTests : OmniBunitContext
     {
         SetupSurface();
         var preview = JSInterop.SetupModule(OmniModules.MailPreview);
-        preview.SetupVoid("render", _ => true);
+        preview.SetupVoid("render", _ => true).SetVoidResult();
         var editor = RenderEditor();
         await editor.FindAll("[role=tab]")[1].ClickAsync(new MouseEventArgs());
         // The preview is drawn after the render, asynchronously: each count is awaited, never read at once.

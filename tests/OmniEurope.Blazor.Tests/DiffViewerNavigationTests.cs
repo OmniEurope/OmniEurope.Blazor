@@ -150,6 +150,8 @@ public sealed class DiffViewerNavigationTests : OmniBunitContext
 
         Assert.All(viewer.FindAll(".omni-diff-viewer__bar button"), button => Assert.True(button.HasAttribute("disabled")));
 
+        // The call is answered once it is made: a result set before it would leave a later call pending.
+        await viewer.WaitForAssertionAsync(() => Assert.Single(module.Invocations["load"]));
         load.SetResult(true);
         // Yield the test worker while the renderer resumes the deliberately pending interop.
         await viewer.WaitForAssertionAsync(() => Assert.Single(module.Invocations["mountDiff"]));

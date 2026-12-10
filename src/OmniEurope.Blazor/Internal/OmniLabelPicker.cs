@@ -10,16 +10,5 @@ namespace OmniEurope.Blazor.Components;
 /// </summary>
 internal static class OmniLabelPicker
 {
-    internal static async Task EnableAsync(IJSRuntime javaScript)
-    {
-        // A lost circuit ends the call here: the circuit is gone, and the page with it.
-        _ = await ScriptCall.RunAsync(async () =>
-        {
-            var module = await OmniScriptModule.ImportAsync(javaScript, OmniModules.Focus);
-            await using (module.ConfigureAwait(true))
-            {
-                await module.InvokeVoidAsync("enableLabelPicker");
-            }
-        });
-    }
+    internal static Task EnableAsync(IJSRuntime javaScript) => FocusModuleSwitch.EnableAsync(javaScript, "enableLabelPicker");
 }

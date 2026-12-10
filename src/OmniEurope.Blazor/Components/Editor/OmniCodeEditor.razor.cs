@@ -154,10 +154,7 @@ public partial class OmniCodeEditor
         }
 
         // A lost circuit ends the call here: the circuit is gone, and the editor with it.
-        _ = await ScriptCall.RunAsync(async () =>
-        {
-            await SyncAsync();
-        });
+        _ = await ScriptCall.RunAsync(SyncAsync);
     }
 
     private async Task SyncAsync()

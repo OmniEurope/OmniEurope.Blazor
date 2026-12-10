@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Bunit;
 using OmniEurope.Blazor.Components;
 
@@ -39,6 +40,19 @@ public sealed class HostAriaLabelTests : OmniBunitContext
         Assert.NotEmpty(both.FindAll($"[aria-label=\"{Own}\"]"));
     }
 
+    /// <summary>A list of <see cref="Options"/> bound to a string, whose <c>Options</c>, <c>ValueExpression</c> and <c>Label</c> share their names.</summary>
+    private void CheckOptionList<TComponent>()
+        where TComponent : Microsoft.AspNetCore.Components.IComponent => Check<TComponent>(
+        p => p.Add(Member<TComponent, IReadOnlyList<OmniOption<string>>>(nameof(OmniDropDown<string>.Options)), Options)
+            .Add(Member<TComponent, Expression<Func<string>>?>(nameof(OmniDropDown<string>.ValueExpression)), () => _text),
+        l => p => p.Add(Member<TComponent, string?>(nameof(OmniDropDown<string>.Label)), l));
+
+    private static Expression<Func<TComponent, TValue>> Member<TComponent, TValue>(string name)
+    {
+        var component = Expression.Parameter(typeof(TComponent), "c");
+        return Expression.Lambda<Func<TComponent, TValue>>(Expression.Property(component, name), component);
+    }
+
     [Fact]
     public void Button() => Check<OmniButton>(p => p.AddChildContent("x"), l => p => p.Add(c => c.Label, l));
 
@@ -62,14 +76,10 @@ public sealed class HostAriaLabelTests : OmniBunitContext
         l => p => p.Add(c => c.Label, l));
 
     [Fact]
-    public void DropDown() => Check<OmniDropDown<string>>(
-        p => p.Add(c => c.Options, Options).Add(c => c.ValueExpression, () => _text),
-        l => p => p.Add(c => c.Label, l));
+    public void DropDown() => CheckOptionList<OmniDropDown<string>>();
 
     [Fact]
-    public void SelectBar() => Check<OmniSelectBar<string>>(
-        p => p.Add(c => c.Options, Options).Add(c => c.ValueExpression, () => _text),
-        l => p => p.Add(c => c.Label, l));
+    public void SelectBar() => CheckOptionList<OmniSelectBar<string>>();
 
     [Fact]
     public void Autocomplete() => Check<OmniAutocomplete<string>>(
