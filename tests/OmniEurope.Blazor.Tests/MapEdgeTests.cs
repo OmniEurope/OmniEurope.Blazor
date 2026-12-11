@@ -194,30 +194,41 @@ public sealed class MapEdgeTests : MapTestContext
     }
 
     [Fact]
-    public void TheBridge_CallsItsTwoHandlers_WithTheValuesItReceives_AndReturnsTheirTask()
+    public void TheBridge_ForwardsEveryReportToItsHost_WithTheValuesItReceives_AndReturnsTheHostTask()
     {
-        (double Latitude, double Longitude, int Zoom)? view = null;
-        (double Latitude, double Longitude)? click = null;
-        var viewDone = new TaskCompletionSource();
-        var clickDone = new TaskCompletionSource();
-        var bridge = new MapInteropBridge(
-            (latitude, longitude, zoom) =>
-            {
-                view = (latitude, longitude, zoom);
-                return viewDone.Task;
-            },
-            (latitude, longitude) =>
-            {
-                click = (latitude, longitude);
-                return clickDone.Task;
-            });
+        var host = new RecordingBridgeHost();
+        var bridge = new MapInteropBridge(host);
 
-        var viewTask = bridge.OnViewChanged(1.5, 2.5, 7);
-        var clickTask = bridge.OnMapClick(3.5, 4.5);
+        Assert.Same(host.Done, bridge.OnViewChanged(1.5, 2.5, 7));
+        Assert.Same(host.Done, bridge.OnMapClick(3.5, 4.5));
+        Assert.Same(host.Done, bridge.OnMarkerMoved(2, 5.5, 6.5));
+        Assert.Same(host.Done, bridge.OnLineClick(1));
+        Assert.Same(host.Done, bridge.OnLineDrag(0, 3, 7.5, 8.5, 9.5, 10.5));
 
-        Assert.Equal((1.5, 2.5, 7), view);
-        Assert.Equal((3.5, 4.5), click);
-        Assert.Same(viewDone.Task, viewTask);
-        Assert.Same(clickDone.Task, clickTask);
+        Assert.Equal(["view 1.5 2.5 7", "click 3.5 4.5", "marker 2 5.5 6.5", "line 1", "pull 0 3 7.5 8.5 9.5 10.5"], host.Calls);
+    }
+
+    private sealed class RecordingBridgeHost : IMapBridgeHost
+    {
+        public Task Done { get; } = Task.CompletedTask;
+
+        public List<string> Calls { get; } = [];
+
+        public Task HandleViewChangedAsync(double latitude, double longitude, int zoom) => Record($"view {latitude} {longitude} {zoom}");
+
+        public Task HandleMapClickAsync(double latitude, double longitude) => Record($"click {latitude} {longitude}");
+
+        public Task HandleMarkerMovedAsync(int index, double latitude, double longitude) => Record($"marker {index} {latitude} {longitude}");
+
+        public Task HandleLineClickAsync(int index) => Record($"line {index}");
+
+        public Task HandleLineDragAsync(int index, int segment, double fromLatitude, double fromLongitude, double toLatitude, double toLongitude)
+            => Record($"pull {index} {segment} {fromLatitude} {fromLongitude} {toLatitude} {toLongitude}");
+
+        private Task Record(FormattableString call)
+        {
+            Calls.Add(FormattableString.Invariant(call));
+            return Done;
+        }
     }
 }

@@ -876,5 +876,6 @@
   <data name="MapZoomOut" xml:space="preserve"><value>Zoom arrière</value></data>
   <data name="MapAttributionOsm" xml:space="preserve"><value>© les contributeurs d'OpenStreetMap</value></data>
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Flèches pour déplacer la carte, + et - pour zoomer.</value></data>
+  <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Flèches pour déplacer ce repère, avec Maj par grands pas.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Retour en haut</value></data>
 </root>

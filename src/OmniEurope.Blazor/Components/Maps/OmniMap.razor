@@ -16,6 +16,14 @@
      aria-describedby="@DescribedBy"
      class="@Css("omni-map")">
     <div class="omni-map__tiles" aria-hidden="true"></div>
+    @for (var index = 0; index < TileLayers.Count; index++)
+    {
+        var layer = TileLayers[index];
+        if (layer.Visible)
+        {
+            <div @key="layer.Key ?? index" class="omni-map__layer" aria-hidden="true" data-omni-map-layer></div>
+        }
+    }
     <svg class="omni-map__lines" aria-hidden="true" focusable="false">
         @for (var index = 0; index < Lines.Count; index++)
         {
@@ -23,11 +31,18 @@
             <g @key="line.Key ?? index"
                class="@LineClass(line)"
                data-omni-map-line
+               data-omni-map-line-click="@LinesClickable"
+               data-omni-map-line-drag="@CanPull(line)"
                data-omni-tip="@(string.IsNullOrWhiteSpace(line.Tooltip) ? null : line.Tooltip)">
                 <path class="omni-map__casing" stroke-width="@Pixels(line.Width + CasingWidth)" />
                 <path class="omni-map__stroke" stroke="@ColorOf(line)" stroke-width="@Pixels(line.Width)" />
+                @if (TakesPointer(line))
+                {
+                    <path class="omni-map__hit" stroke-width="@Pixels(Math.Max(line.Width + CasingWidth, HitWidth))" />
+                }
             </g>
         }
+        <path class="omni-map__pull" data-omni-map-pull />
     </svg>
     <div class="omni-map__markers">
         @for (var index = 0; index < Markers.Count; index++)
@@ -37,8 +52,10 @@
                     type="button"
                     class="@MarkerClass(marker)"
                     aria-label="@marker.Label"
+                    aria-describedby="@(marker.Draggable ? MoveHelpId : null)"
                     data-omni-tip="@marker.Label"
                     data-omni-map-marker
+                    data-omni-map-draggable="@marker.Draggable"
                     @onclick="() => OnMarkerClick.InvokeAsync(marker)">
                 <OmniIcon Name="@IconOf(marker)" />
             </button>
@@ -71,8 +88,19 @@
         {
             @Attribution
         }
+        @foreach (var layer in VisibleLayers)
+        {
+            if (!string.IsNullOrWhiteSpace(layer.Attribution))
+            {
+                <span class="omni-map__layer-attribution">@layer.Attribution</span>
+            }
+        }
     </div>
     <p id="@HelpId" class="omni-visually-hidden">@Localize("MapKeyboardHelp")</p>
+    @if (Markers.Any(marker => marker.Draggable))
+    {
+        <p id="@MoveHelpId" class="omni-visually-hidden">@Localize("MapMarkerMoveHelp")</p>
+    }
     @if (HasLineTexts)
     {
         <ul id="@LinesId" class="omni-visually-hidden">

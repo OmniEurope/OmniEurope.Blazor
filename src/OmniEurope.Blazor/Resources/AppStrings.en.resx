@@ -876,5 +876,6 @@
   <data name="MapZoomOut" xml:space="preserve"><value>Zoom out</value></data>
   <data name="MapAttributionOsm" xml:space="preserve"><value>© OpenStreetMap contributors</value></data>
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Arrow keys move the map, + and - zoom.</value></data>
+  <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Arrow keys move this marker, with Shift in bigger steps.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Back to top</value></data>
 </root>

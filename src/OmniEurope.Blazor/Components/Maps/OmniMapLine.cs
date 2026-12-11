@@ -31,6 +31,14 @@ public sealed record OmniMapLine
     /// </summary>
     public string? Tooltip { get; init; }
 
+    /// <summary>
+    /// Whether the reader can pull the line, when the map has an <see cref="OmniMap.OnLineDrag"/> handler: a drag that
+    /// starts on the line stretches it from the grabbed stretch to the pointer, the map staying still, and its release
+    /// raises <see cref="OmniMap.OnLineDrag"/>. A pointer gesture only: the host also offers another way to add a waypoint
+    /// (a draggable marker, a click on the map, a form). False by default.
+    /// </summary>
+    public bool Draggable { get; init; }
+
     /// <summary>Extra CSS classes on the line's SVG group. Null by default.</summary>
     public string? Class { get; init; }
 

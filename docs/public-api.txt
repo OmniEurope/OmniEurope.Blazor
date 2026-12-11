@@ -331,7 +331,10 @@ ctor public OmniEurope.Blazor.Components.OmniMailVariable(System.String Name, Sy
 ctor public OmniEurope.Blazor.Components.OmniMain()
 ctor public OmniEurope.Blazor.Components.OmniMap()
 ctor public OmniEurope.Blazor.Components.OmniMapLine()
+ctor public OmniEurope.Blazor.Components.OmniMapLineDrag(OmniEurope.Blazor.Components.OmniMapLine Line, System.Int32 Segment, OmniEurope.Blazor.Components.OmniGeoPoint From, OmniEurope.Blazor.Components.OmniGeoPoint To)
 ctor public OmniEurope.Blazor.Components.OmniMapMarker()
+ctor public OmniEurope.Blazor.Components.OmniMapMarkerMove(OmniEurope.Blazor.Components.OmniMapMarker Marker, OmniEurope.Blazor.Components.OmniGeoPoint Point)
+ctor public OmniEurope.Blazor.Components.OmniMapTileLayer()
 ctor public OmniEurope.Blazor.Components.OmniMarkdownExportButton<TItem>()
 ctor public OmniEurope.Blazor.Components.OmniMarkers()
 ctor public OmniEurope.Blazor.Components.OmniMediaStage<TItem>()
@@ -1801,8 +1804,16 @@ method public OmniEurope.Blazor.Components.OmniMap.ZoomInAsync() : System.Thread
 method public OmniEurope.Blazor.Components.OmniMap.ZoomOutAsync() : System.Threading.Tasks.Task
 method public OmniEurope.Blazor.Components.OmniMapLine.<Clone>$() : OmniEurope.Blazor.Components.OmniMapLine
 method public OmniEurope.Blazor.Components.OmniMapLine.Equals(OmniEurope.Blazor.Components.OmniMapLine? other) : System.Boolean
+method public OmniEurope.Blazor.Components.OmniMapLineDrag.<Clone>$() : OmniEurope.Blazor.Components.OmniMapLineDrag
+method public OmniEurope.Blazor.Components.OmniMapLineDrag.Deconstruct(out OmniEurope.Blazor.Components.OmniMapLine Line, out System.Int32 Segment, out OmniEurope.Blazor.Components.OmniGeoPoint From, out OmniEurope.Blazor.Components.OmniGeoPoint To) : System.Void
+method public OmniEurope.Blazor.Components.OmniMapLineDrag.Equals(OmniEurope.Blazor.Components.OmniMapLineDrag? other) : System.Boolean
 method public OmniEurope.Blazor.Components.OmniMapMarker.<Clone>$() : OmniEurope.Blazor.Components.OmniMapMarker
 method public OmniEurope.Blazor.Components.OmniMapMarker.Equals(OmniEurope.Blazor.Components.OmniMapMarker? other) : System.Boolean
+method public OmniEurope.Blazor.Components.OmniMapMarkerMove.<Clone>$() : OmniEurope.Blazor.Components.OmniMapMarkerMove
+method public OmniEurope.Blazor.Components.OmniMapMarkerMove.Deconstruct(out OmniEurope.Blazor.Components.OmniMapMarker Marker, out OmniEurope.Blazor.Components.OmniGeoPoint Point) : System.Void
+method public OmniEurope.Blazor.Components.OmniMapMarkerMove.Equals(OmniEurope.Blazor.Components.OmniMapMarkerMove? other) : System.Boolean
+method public OmniEurope.Blazor.Components.OmniMapTileLayer.<Clone>$() : OmniEurope.Blazor.Components.OmniMapTileLayer
+method public OmniEurope.Blazor.Components.OmniMapTileLayer.Equals(OmniEurope.Blazor.Components.OmniMapTileLayer? other) : System.Boolean
 method public OmniEurope.Blazor.Components.OmniMarkdownExportButton<TItem>.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public OmniEurope.Blazor.Components.OmniMarkers.Dispose() : System.Void
 method public OmniEurope.Blazor.Components.OmniMediaTile.ClosePopOutAsync() : System.Threading.Tasks.Task
@@ -2215,9 +2226,18 @@ method public override OmniEurope.Blazor.Components.OmniMailVariable.ToString() 
 method public override OmniEurope.Blazor.Components.OmniMapLine.Equals(System.Object? obj) : System.Boolean
 method public override OmniEurope.Blazor.Components.OmniMapLine.GetHashCode() : System.Int32
 method public override OmniEurope.Blazor.Components.OmniMapLine.ToString() : System.String
+method public override OmniEurope.Blazor.Components.OmniMapLineDrag.Equals(System.Object? obj) : System.Boolean
+method public override OmniEurope.Blazor.Components.OmniMapLineDrag.GetHashCode() : System.Int32
+method public override OmniEurope.Blazor.Components.OmniMapLineDrag.ToString() : System.String
 method public override OmniEurope.Blazor.Components.OmniMapMarker.Equals(System.Object? obj) : System.Boolean
 method public override OmniEurope.Blazor.Components.OmniMapMarker.GetHashCode() : System.Int32
 method public override OmniEurope.Blazor.Components.OmniMapMarker.ToString() : System.String
+method public override OmniEurope.Blazor.Components.OmniMapMarkerMove.Equals(System.Object? obj) : System.Boolean
+method public override OmniEurope.Blazor.Components.OmniMapMarkerMove.GetHashCode() : System.Int32
+method public override OmniEurope.Blazor.Components.OmniMapMarkerMove.ToString() : System.String
+method public override OmniEurope.Blazor.Components.OmniMapTileLayer.Equals(System.Object? obj) : System.Boolean
+method public override OmniEurope.Blazor.Components.OmniMapTileLayer.GetHashCode() : System.Int32
+method public override OmniEurope.Blazor.Components.OmniMapTileLayer.ToString() : System.String
 method public override OmniEurope.Blazor.Components.OmniMindMapDocument.Equals(System.Object? obj) : System.Boolean
 method public override OmniEurope.Blazor.Components.OmniMindMapDocument.GetHashCode() : System.Int32
 method public override OmniEurope.Blazor.Components.OmniMindMapDocument.ToString() : System.String
@@ -2489,8 +2509,14 @@ method public static OmniEurope.Blazor.Components.OmniMailVariable.op_Equality(O
 method public static OmniEurope.Blazor.Components.OmniMailVariable.op_Inequality(OmniEurope.Blazor.Components.OmniMailVariable? left, OmniEurope.Blazor.Components.OmniMailVariable? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniMapLine.op_Equality(OmniEurope.Blazor.Components.OmniMapLine? left, OmniEurope.Blazor.Components.OmniMapLine? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniMapLine.op_Inequality(OmniEurope.Blazor.Components.OmniMapLine? left, OmniEurope.Blazor.Components.OmniMapLine? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniMapLineDrag.op_Equality(OmniEurope.Blazor.Components.OmniMapLineDrag? left, OmniEurope.Blazor.Components.OmniMapLineDrag? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniMapLineDrag.op_Inequality(OmniEurope.Blazor.Components.OmniMapLineDrag? left, OmniEurope.Blazor.Components.OmniMapLineDrag? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniMapMarker.op_Equality(OmniEurope.Blazor.Components.OmniMapMarker? left, OmniEurope.Blazor.Components.OmniMapMarker? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniMapMarker.op_Inequality(OmniEurope.Blazor.Components.OmniMapMarker? left, OmniEurope.Blazor.Components.OmniMapMarker? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniMapMarkerMove.op_Equality(OmniEurope.Blazor.Components.OmniMapMarkerMove? left, OmniEurope.Blazor.Components.OmniMapMarkerMove? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniMapMarkerMove.op_Inequality(OmniEurope.Blazor.Components.OmniMapMarkerMove? left, OmniEurope.Blazor.Components.OmniMapMarkerMove? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniMapTileLayer.op_Equality(OmniEurope.Blazor.Components.OmniMapTileLayer? left, OmniEurope.Blazor.Components.OmniMapTileLayer? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniMapTileLayer.op_Inequality(OmniEurope.Blazor.Components.OmniMapTileLayer? left, OmniEurope.Blazor.Components.OmniMapTileLayer? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniMindMapDocument.FromJson(System.String json) : OmniEurope.Blazor.Components.OmniMindMapDocument
 method public static OmniEurope.Blazor.Components.OmniMindMapDocument.op_Equality(OmniEurope.Blazor.Components.OmniMindMapDocument? left, OmniEurope.Blazor.Components.OmniMindMapDocument? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniMindMapDocument.op_Inequality(OmniEurope.Blazor.Components.OmniMindMapDocument? left, OmniEurope.Blazor.Components.OmniMindMapDocument? right) : System.Boolean
@@ -3765,20 +3791,36 @@ property public OmniEurope.Blazor.Components.OmniMap.Lines : System.Collections.
 property public OmniEurope.Blazor.Components.OmniMap.Markers : System.Collections.Generic.IReadOnlyList<OmniEurope.Blazor.Components.OmniMapMarker> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMap.MaxZoom : System.Int32 {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMap.MinZoom : System.Int32 {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMap.OnLineClick : Microsoft.AspNetCore.Components.EventCallback<OmniEurope.Blazor.Components.OmniMapLine> {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMap.OnLineDrag : Microsoft.AspNetCore.Components.EventCallback<OmniEurope.Blazor.Components.OmniMapLineDrag> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMap.OnMapClick : Microsoft.AspNetCore.Components.EventCallback<OmniEurope.Blazor.Components.OmniGeoPoint> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMap.OnMarkerClick : Microsoft.AspNetCore.Components.EventCallback<OmniEurope.Blazor.Components.OmniMapMarker> {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMap.OnMarkerMoved : Microsoft.AspNetCore.Components.EventCallback<OmniEurope.Blazor.Components.OmniMapMarkerMove> {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniMap.TileLayers : System.Collections.Generic.IReadOnlyList<OmniEurope.Blazor.Components.OmniMapTileLayer> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMap.TileUrl : System.String {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMap.Zoom : System.Int32 {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMap.ZoomChanged : Microsoft.AspNetCore.Components.EventCallback<System.Int32> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMapLine.Class : System.String? {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapLine.Color : System.String? {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapLine.Draggable : System.Boolean {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapLine.Key : System.Object? {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapLine.Tone : OmniEurope.Blazor.Components.OmniTone {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapLine.Tooltip : System.String? {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapLine.Width : System.Double {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapLineDrag.From : OmniEurope.Blazor.Components.OmniGeoPoint {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapLineDrag.Line : OmniEurope.Blazor.Components.OmniMapLine {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapLineDrag.Segment : System.Int32 {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapLineDrag.To : OmniEurope.Blazor.Components.OmniGeoPoint {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapMarker.Draggable : System.Boolean {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapMarker.Icon : OmniEurope.Blazor.Components.OmniIconName? {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapMarker.Key : System.Object? {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapMarker.Kind : OmniEurope.Blazor.Components.OmniMapMarkerKind {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapMarkerMove.Marker : OmniEurope.Blazor.Components.OmniMapMarker {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapMarkerMove.Point : OmniEurope.Blazor.Components.OmniGeoPoint {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapTileLayer.Attribution : System.String? {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapTileLayer.Key : System.Object? {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapTileLayer.Opacity : System.Double {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapTileLayer.Visible : System.Boolean {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMarkdownExportButton<TItem>.Disabled : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniMarkdownExportButton<TItem>.Export : System.Func<OmniEurope.Blazor.Components.OmniTableExport<TItem>>? {get(public);set(public)} [Parameter, EditorRequired]
 property public OmniEurope.Blazor.Components.OmniMarkdownExportButton<TItem>.FileName : System.String {get(public);set(public)} [Parameter]
@@ -4604,6 +4646,7 @@ property public required OmniEurope.Blazor.Components.OmniGanttTask.Title : Syst
 property public required OmniEurope.Blazor.Components.OmniMapLine.Points : System.Collections.Generic.IReadOnlyList<OmniEurope.Blazor.Components.OmniGeoPoint> {get(public);init(public)}
 property public required OmniEurope.Blazor.Components.OmniMapMarker.Label : System.String {get(public);init(public)}
 property public required OmniEurope.Blazor.Components.OmniMapMarker.Point : OmniEurope.Blazor.Components.OmniGeoPoint {get(public);init(public)}
+property public required OmniEurope.Blazor.Components.OmniMapTileLayer.TileUrl : System.String {get(public);init(public)}
 property public required OmniEurope.Blazor.Components.OmniMindMapEdge.From : System.String {get(public);init(public)}
 property public required OmniEurope.Blazor.Components.OmniMindMapEdge.To : System.String {get(public);init(public)}
 property public required OmniEurope.Blazor.Components.OmniMindMapNode.Id : System.String {get(public);init(public)}
@@ -4916,10 +4959,13 @@ type public OmniEurope.Blazor.Components.OmniMailTheme [class, sealed] : System.
 type public OmniEurope.Blazor.Components.OmniMailVariable [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniMailVariable>
 type public OmniEurope.Blazor.Components.OmniMailVariableKind [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
 type public OmniEurope.Blazor.Components.OmniMain [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IAsyncDisposable
-type public OmniEurope.Blazor.Components.OmniMap [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IAsyncDisposable
+type public OmniEurope.Blazor.Components.OmniMap [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IMapBridgeHost, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IAsyncDisposable
 type public OmniEurope.Blazor.Components.OmniMapLine [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniMapLine>
+type public OmniEurope.Blazor.Components.OmniMapLineDrag [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniMapLineDrag>
 type public OmniEurope.Blazor.Components.OmniMapMarker [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniMapMarker>
 type public OmniEurope.Blazor.Components.OmniMapMarkerKind [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
+type public OmniEurope.Blazor.Components.OmniMapMarkerMove [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniMapMarkerMove>
+type public OmniEurope.Blazor.Components.OmniMapTileLayer [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniMapTileLayer>
 type public OmniEurope.Blazor.Components.OmniMarkdownExportButton<TItem> [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IAsyncDisposable
 type public OmniEurope.Blazor.Components.OmniMarkers [class] : Microsoft.AspNetCore.Components.ComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public OmniEurope.Blazor.Components.OmniMediaFit [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32

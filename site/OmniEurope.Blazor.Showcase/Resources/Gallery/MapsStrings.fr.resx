@@ -12,4 +12,6 @@
   <data name="MapFitDescription" xml:space="preserve"><value>Cadre toutes les lignes et tous les repères ; désactivé, la carte reste où elle est.</value></data>
   <data name="MapPreviewTitle" xml:space="preserve"><value>Trajet sous la pluie</value></data>
   <data name="MapPreviewDescription" xml:space="preserve"><value>Un trajet dans Bruxelles en tronçons de cinq minutes, chacun coloré selon la pluie prévue au moment du passage. Pointez un tronçon pour lire sa prévision, faites glisser la carte, zoomez à la molette ou aux boutons, cliquez la carte pour lire son lieu, pressez un repère. Carte focalisée, les flèches la déplacent, + et - zooment.</value></data>
+  <data name="MapEditingTitle" xml:space="preserve"><value>Modifier un trajet</value></data>
+  <data name="MapEditingDescription" xml:space="preserve"><value>Faites glisser une étape (ou donnez-lui le focus et utilisez les flèches, Maj pour de grands pas) pour la déplacer ; tirez le trajet bleu pour ajouter une étape là où vous le relâchez ; cliquez le trajet gris pour le choisir à la place. L&apos;interrupteur pose les voies ferrées sur la carte, avec leur attribution. Les trajets sont ici des segments droits entre les étapes : une vraie application interroge son service d&apos;itinéraires.</value></data>
 </root>

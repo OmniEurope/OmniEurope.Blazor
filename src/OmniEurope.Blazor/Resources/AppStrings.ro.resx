@@ -876,5 +876,6 @@
   <data name="MapZoomOut" xml:space="preserve"><value>Micșorează</value></data>
   <data name="MapAttributionOsm" xml:space="preserve"><value>© contribuitorii OpenStreetMap</value></data>
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Săgețile mută harta, + și - modifică zoomul.</value></data>
+  <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Săgețile mută acest marcaj, cu Shift în pași mai mari.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Înapoi sus</value></data>
 </root>

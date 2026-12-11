@@ -16,6 +16,9 @@
 .omni-map__tile { block-size: 256px; display: block; inline-size: 256px; inset-block-start: 0; inset-inline-start: 0; max-block-size: none; max-inline-size: none; pointer-events: none; position: absolute; transform: translate(var(--omni-map-tile-x, 0px), var(--omni-map-tile-y, 0px)); user-select: none; visibility: hidden; }
 .omni-map__tile--loaded { visibility: visible; }
 .omni-map__tile--failed { visibility: hidden; }
+/* A layer of tiles over the base ones (traffic, radar...), under the lines: its tiles are placed like the base tiles and the
+   script sets its opacity through --omni-map-layer-opacity. Later layers paint over earlier ones. */
+.omni-map__layer { inset: 0; opacity: var(--omni-map-layer-opacity, 1); overflow: hidden; pointer-events: none; position: absolute; z-index: 0; }
 .omni-map__lines { block-size: 100%; inline-size: 100%; inset: 0; overflow: visible; pointer-events: none; position: absolute; z-index: 1; }
 .omni-map__casing, .omni-map__stroke { fill: none; pointer-events: visibleStroke; stroke-linecap: round; stroke-linejoin: round; }
 .omni-map__casing { stroke: var(--omni-color-surface); stroke-opacity: 0.9; }
@@ -25,12 +28,20 @@
 .omni-map__line--success .omni-map__stroke:not([stroke]) { stroke: var(--omni-color-success); }
 .omni-map__line--warning .omni-map__stroke:not([stroke]) { stroke: var(--omni-color-warning); }
 .omni-map__line--danger .omni-map__stroke:not([stroke]) { stroke: var(--omni-color-danger); }
+/* A line the host listens to takes the pointer over a transparent band at least 16 px wide: a click chooses it, and a
+   draggable one is pulled from it. The dashed stretch that follows the pointer while it is pulled takes no pointer. */
+.omni-map__hit { cursor: pointer; fill: none; pointer-events: stroke; stroke: transparent; stroke-linecap: round; stroke-linejoin: round; }
+.omni-map__line[data-omni-map-line-drag] .omni-map__hit { cursor: grab; }
+.omni-map--pulling, .omni-map--pulling .omni-map__hit { cursor: grabbing; }
+.omni-map__pull { fill: none; pointer-events: none; stroke: var(--omni-color-accent); stroke-dasharray: 6 4; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
 .omni-map__markers { inset: 0; pointer-events: none; position: absolute; z-index: 2; }
 .omni-map__marker { --omni-icon-size: 1rem; align-items: center; appearance: none; background: var(--omni-color-accent-fill); block-size: 2rem; border: 2px solid var(--omni-color-surface); border-radius: 50%; box-shadow: var(--omni-layer-shadow); box-sizing: border-box; color: var(--omni-color-on-accent-fill); cursor: pointer; display: inline-flex; inline-size: 2rem; inset-block-start: 0; inset-inline-start: 0; justify-content: center; margin: 0; padding: 0; pointer-events: auto; position: absolute; transform: translate(calc(var(--omni-map-x, 0px) - 50%), calc(var(--omni-map-y, 0px) - 50%)); visibility: hidden; }
 .omni-map__marker[data-omni-map-placed] { visibility: visible; }
 /* The visible disc stays small; the press target is 44 px around its middle. */
 .omni-map__marker::before { block-size: 2.75rem; content: ""; inline-size: 2.75rem; inset-block-start: 50%; inset-inline-start: 50%; position: absolute; transform: translate(-50%, -50%); }
 .omni-map__marker:hover { z-index: 1; }
+.omni-map__marker[data-omni-map-draggable] { cursor: grab; touch-action: none; }
+.omni-map__marker--moving { cursor: grabbing; z-index: 1; }
 .omni-map__marker:focus { outline: none; }
 .omni-map__marker:focus-visible { box-shadow: var(--omni-focus-ring); z-index: 1; }
 .omni-map__marker--start { background: var(--omni-color-success-bright); color: var(--omni-color-on-bright); }
@@ -40,3 +51,4 @@
 .omni-map__zoom { box-shadow: var(--omni-layer-shadow); }
 .omni-map__attribution { background: color-mix(in srgb, var(--omni-color-surface) 88%, transparent); border-start-start-radius: var(--omni-radius-sm); box-sizing: border-box; color: var(--omni-color-text); cursor: auto; font-size: var(--omni-font-size-xs); inset-block-end: 0; inset-inline-end: 0; line-height: 1.5; max-inline-size: 100%; overflow-wrap: anywhere; padding: 0.125rem var(--omni-space-xs); position: absolute; user-select: text; -webkit-user-select: text; z-index: 3; }
 .omni-map__attribution a { color: var(--omni-color-accent); }
+.omni-map__layer-attribution::before { content: " | "; }

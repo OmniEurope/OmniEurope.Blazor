@@ -876,5 +876,6 @@
   <data name="MapZoomOut" xml:space="preserve"><value>Alejar</value></data>
   <data name="MapAttributionOsm" xml:space="preserve"><value>© colaboradores de OpenStreetMap</value></data>
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Las flechas mueven el mapa, + y - hacen zoom.</value></data>
+  <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Las flechas mueven este marcador, con Mayús en pasos más grandes.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Volver arriba</value></data>
 </root>

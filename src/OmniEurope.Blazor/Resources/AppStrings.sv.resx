@@ -876,5 +876,6 @@
   <data name="MapZoomOut" xml:space="preserve"><value>Zooma ut</value></data>
   <data name="MapAttributionOsm" xml:space="preserve"><value>© OpenStreetMap-bidragsgivare</value></data>
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Piltangenterna flyttar kartan, + och - zoomar.</value></data>
+  <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Piltangenterna flyttar markören, med Skift i större steg.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Till toppen</value></data>
 </root>

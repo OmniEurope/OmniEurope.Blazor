@@ -50,7 +50,11 @@ repères en vrais boutons.
 | `Lines` | vide | Les tracés (`OmniMapLine`). |
 | `Markers` | vide | Les repères (`OmniMapMarker`). |
 | `OnMarkerClick` | aucun | Un repère cliqué, ou activé par Entrée ou Espace (ce sont de vrais boutons). |
-| `OnMapClick` | aucun | Le lieu sous le pointeur quand on clique la carte sans la glisser ; un glisser, un clic sur un repère, sur les boutons de zoom ou sur l'attribution n'en lève pas. |
+| `OnMapClick` | aucun | Le lieu sous le pointeur quand on clique la carte sans la glisser ; un glisser, un clic sur un repère, sur un tracé écouté (`OnLineClick`), sur les boutons de zoom ou sur l'attribution n'en lève pas. |
+| `OnMarkerMoved` | aucun | Un repère `Draggable` déposé après un glisser (la carte ne bouge pas pendant ce glisser) ou déplacé par une flèche sur son bouton focalisé : `OmniMapMarkerMove` (le repère tel que l'hôte l'a donné, et sa nouvelle place). Le glisser n'est pas un clic : `OnMarkerClick` n'est pas levé. |
+| `OnLineClick` | aucun | Le tracé cliqué sans glisser (pour choisir un trajet parmi des alternatives). Tant qu'il a un gestionnaire, chaque tracé prend le pointeur sur une bande d'au moins 16 pixels. |
+| `OnLineDrag` | aucun | Un tracé `Draggable` tiré puis relâché : `OmniMapLineDrag` (le tracé, `Segment`, l'indice du point qui ouvre le tronçon saisi, `From`, le point du tracé où le glisser a commencé, `To`, le point du relâchement). Pendant le glisser, la carte reste immobile et un tronçon en pointillé suit le pointeur. |
+| `TileLayers` | vide | Couches de tuiles (`OmniMapTileLayer`) posées sur le fond et sous les tracés et les repères, la première en bas : trafic, radar de pluie... Relues quand la liste est remplacée, sans recharger la carte. |
 | `TileUrl` | `OmniMap.DefaultTileUrl` (les tuiles d'OpenStreetMap) | Modèle d'adresse des tuiles avec exactement `{z}`, `{x}` et `{y}`, commençant par `https://`, `http://` ou un seul `/` ; tout autre modèle est refusé par une `ArgumentException`. |
 | `Attribution` | l'attribution d'OpenStreetMap traduite, liée à sa page de copyright | Texte d'attribution des tuiles, toujours affiché dans le coin bas de la carte. Un serveur de tuiles autre que celui d'OpenStreetMap donne ici sa propre attribution. |
 | `Label` | « Carte » traduit | Nom accessible de la région de la carte. |
@@ -65,10 +69,17 @@ longitude entre -180 et 180.
 thème ; `Color` la remplace par une couleur littérale (hexadécimale, `rgb()`, `rgba()`, `hsl()` ou `hsla()`), écrite en
 attribut SVG `stroke`, et toute autre valeur est ignorée ; `Width` est l'épaisseur en pixels (`5` par défaut, au-dessus
 de 0 et au plus 40) ; `Tooltip` s'affiche au survol par l'infobulle de la bibliothèque et figure dans la description
-accessible de la carte ; `Class` s'ajoute au groupe SVG du tracé ; `Key` le suit d'un rendu à l'autre.
+accessible de la carte ; `Class` s'ajoute au groupe SVG du tracé ; `Draggable` (faux par défaut) le laisse tirer quand la carte a un gestionnaire
+`OnLineDrag` ; `Key` le suit d'un rendu à l'autre.
+
+`OmniMapTileLayer` est une couche de tuiles : `TileUrl` (obligatoire, vérifié comme le `TileUrl` de la carte), `Opacity`
+(de 0 à 1, `1` par défaut), `Attribution` (affichée après celle du fond tant que la couche est visible), `Visible` (vrai par
+défaut ; une couche masquée ne charge aucune tuile) et `Key`. Un modèle invalide, une opacité hors de 0 à 1 ou une couche
+nulle lèvent une `ArgumentException`. L'hôte autorise le serveur de chaque couche dans `img-src`.
 
 `OmniMapMarker` est un repère : `Point`, `Label` (obligatoire, nom du bouton et infobulle), `Kind`, `Icon` (remplace
-l'icône du genre) et `Key`. `OmniMapMarkerKind` donne la forme : `Point` (épingle, par défaut), `Start` (départ, disque
+l'icône du genre), `Draggable` (faux par défaut : vrai, le lecteur le déplace, voir `OnMarkerMoved` ; il reste là où il a
+été posé jusqu'à ce que l'hôte donne une autre liste) et `Key`. `OmniMapMarkerKind` donne la forme : `Point` (épingle, par défaut), `Start` (départ, disque
 vert), `Waypoint` (étape, petit disque), `End` (arrivée, disque rouge).
 
 ### Gestes et clavier
@@ -78,6 +89,11 @@ vert), `Waypoint` (étape, petit disque), `End` (arrivée, disque rouge).
   dézoome. Les boutons + et - du coin haut zooment autour du centre, désactivés aux bornes.
 - La carte reçoit le focus au clavier (anneau de focus visible) : les flèches la déplacent de 80 pixels, + et -
   zooment. Tab parcourt ensuite les repères ; un repère hors de la vue qui reçoit le focus est ramené au centre.
+- Un repère `Draggable` se glisse à la souris, au doigt ou au stylet sans déplacer la carte ; focalisé, les flèches le
+  déplacent de 10 pixels, 50 avec Maj, et sa description accessible le dit. Le clic qui termine un glisser est absorbé.
+- Un tracé écouté se clique ; un tracé `Draggable` se tire depuis le tronçon sous le pointeur. Ces deux gestes sont au
+  pointeur seulement (les tracés ne sont pas focalisables) : l'hôte offre aussi une autre voie, par exemple une liste des
+  trajets et des repères déplaçables au clavier.
 - Il n'y a aucune animation : la préférence de mouvement réduit est respectée sans réglage.
 
 ### Rendu et réseau

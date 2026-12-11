@@ -9,7 +9,7 @@ import { dotnetRecorder, installDom, packageScriptUrl } from './dom-stub.mjs';
 // focus told to .NET). Where the browser really draws the tiles and what real input does stay with the showcase probe
 // (eng/scripts-probe/map.mjs).
 const map = await import(packageScriptUrl('omni-map.js'));
-const { project, unproject, worldSize, clampLatitude, normalizeLongitude, tileRange, tileColumn, tileUrl, fitView, zoomAround, panBy, originOf, pathOf } = map;
+const { project, unproject, worldSize, clampLatitude, normalizeLongitude, tileRange, tileColumn, tileUrl, fitView, zoomAround, panBy, originOf, pathOf, nearestOnLine } = map;
 
 const close = (actual, expected, tolerance = 1e-6) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not ${expected} (within ${tolerance})`);
 const BRUSSELS = { latitude: 50.8466, longitude: 4.3528 };
@@ -169,20 +169,29 @@ test('a line is a path through its points in pixels of the view', () => {
 
 // ----- The module on a stand-in map --------------------------------------------------------------------------------
 
-function makeMap(page, { width = 800, height = 400, lines = 1, markers = 2 } = {}) {
+function makeMap(page, { width = 800, height = 400, lines = 1, markers = 2, lineAttributes = [], markerAttributes = [], layers = 0 } = {}) {
     const tiles = page.el('div', { class: 'omni-map__tiles' });
+    const overlays = Array.from({ length: layers }, () => page.el('div', { class: 'omni-map__layer', 'data-omni-map-layer': '' }));
     const svg = page.el('svg');
     for (let index = 0; index < lines; index++) {
-        svg.append(page.el('g', { 'data-omni-map-line': '' }, page.el('path', { class: 'omni-map__casing' }), page.el('path', { class: 'omni-map__stroke' })));
+        const attributes = lineAttributes[index] ?? {};
+        const paths = [page.el('path', { class: 'omni-map__casing' }), page.el('path', { class: 'omni-map__stroke' })];
+        if (Object.keys(attributes).length > 0) {
+            paths.push(page.el('path', { class: 'omni-map__hit' }));
+        }
+
+        svg.append(page.el('g', { 'data-omni-map-line': '', ...attributes }, ...paths));
     }
 
+    const pull = page.el('path', { class: 'omni-map__pull', 'data-omni-map-pull': '' });
+    svg.append(pull);
     const layer = page.el('div');
     for (let index = 0; index < markers; index++) {
-        layer.append(page.el('button', { 'data-omni-map-marker': '' }));
+        layer.append(page.el('button', { 'data-omni-map-marker': '', ...(markerAttributes[index] ?? {}) }));
     }
 
     const controls = page.el('div', { class: 'omni-map__controls' }, page.el('button', { class: 'omni-map__zoom' }));
-    const root = page.el('div', { class: 'omni-map' }, tiles, svg, layer, controls);
+    const root = page.el('div', { class: 'omni-map' }, tiles, ...overlays, svg, layer, controls);
     const listeners = new Map();
     root.addEventListener = (type, handler, options) => listeners.set(type, { handler, options });
     root.removeEventListener = type => listeners.delete(type);
@@ -199,7 +208,7 @@ function makeMap(page, { width = 800, height = 400, lines = 1, markers = 2 } = {
         entry.handler(record);
         return record;
     };
-    return { root, tiles, svg, layer, controls, listeners, fire };
+    return { root, tiles, overlays, svg, pull, layer, controls, listeners, fire };
 }
 
 const installPage = () => {
@@ -238,9 +247,9 @@ const placeOf = element => ({
 });
 
 // A map attached to a .NET recorder and drawn on Brussels, as most tests start.
-const drawnMap = ({ maxZoom = 19, lines = [], markers = [], zoom = 13 } = {}) => {
+const drawnMap = ({ maxZoom = 19, lines = [], markers = [], zoom = 13, shape = {} } = {}) => {
     const { page } = installPage();
-    const stand = makeMap(page);
+    const stand = makeMap(page, shape);
     const dotnet = dotnetRecorder();
     map.attach(stand.root, dotnet);
     map.update(stand.root, TEMPLATE, 2, maxZoom, lines, markers, [BRUSSELS.latitude, BRUSSELS.longitude, zoom], false);
@@ -498,7 +507,8 @@ test('detach stops every listener and the observer, and removes the tiles', () =
     const stand = makeMap(page);
     map.attach(stand.root, dotnetRecorder());
     map.update(stand.root, TEMPLATE, 2, 19, [], [], [BRUSSELS.latitude, BRUSSELS.longitude, 13], false);
-    assert.equal(stand.listeners.size, 8);
+    assert.equal(stand.listeners.size, 9);
+    assert.deepEqual(stand.listeners.get('click').options, { capture: true });
 
     map.detach(stand.root);
 
@@ -519,4 +529,211 @@ test('attaching twice attaches once, and an element without its tile layer is le
     map.attach(null, dotnetRecorder());
 
     assert.equal(observers.length, 1);
+});
+
+// ----- Layers, movable markers, clickable and draggable lines ------------------------------------------------------
+
+const RADAR = 'https://radar.example/{z}/{x}/{y}.png';
+const TRAFFIC = '/tiles/traffic/{z}/{x}/{y}.png';
+const ROUTE = [50.8466, 4.3528, 50.8466, 4.3728, 50.8566, 4.3728];
+
+test('each layer gets the tiles of the view from its own template, at its opacity, over the base tiles', () => {
+    const { page } = installPage();
+    const stand = makeMap(page, { layers: 2 });
+    map.attach(stand.root, dotnetRecorder());
+    map.update(stand.root, TEMPLATE, 2, 19, [], [], [BRUSSELS.latitude, BRUSSELS.longitude, 13], false, [TRAFFIC, RADAR], [0.8, 0.5]);
+
+    const [traffic, radar] = stand.overlays;
+    assert.equal(traffic.children.length, stand.tiles.children.length);
+    assert.equal(radar.children.length, stand.tiles.children.length);
+    const base = stand.tiles.children[0].src.replace('https://tile.example/', '');
+    assert.equal(traffic.children[0].src, `/tiles/traffic/${base}`);
+    assert.equal(radar.children[0].src, `https://radar.example/${base}`);
+    assert.equal(radar.children[0].style.getPropertyValue('--omni-map-tile-x'), stand.tiles.children[0].style.getPropertyValue('--omni-map-tile-x'));
+    assert.equal(traffic.style.getPropertyValue('--omni-map-layer-opacity'), '0.8');
+    assert.equal(radar.style.getPropertyValue('--omni-map-layer-opacity'), '0.5');
+});
+
+test('a layer kept on its element with its template keeps its tiles; a changed one starts again; a gone one is emptied', () => {
+    const { page } = installPage();
+    const stand = makeMap(page, { layers: 2 });
+    map.attach(stand.root, dotnetRecorder());
+    map.update(stand.root, TEMPLATE, 2, 19, [], [], [BRUSSELS.latitude, BRUSSELS.longitude, 13], false, [TRAFFIC, RADAR], [1, 1]);
+    const [traffic, radar] = stand.overlays;
+    const kept = traffic.children[0];
+
+    map.update(stand.root, TEMPLATE, 2, 19, null, null, null, false, [TRAFFIC, 'https://other.example/{z}/{x}/{y}.png'], [0.3, 1]);
+    assert.equal(traffic.children[0], kept);
+    assert.equal(traffic.style.getPropertyValue('--omni-map-layer-opacity'), '0.3');
+    assert.match(radar.children[0].src, /^https:\/\/other\.example\//);
+    assert.equal(radar.children.length, stand.tiles.children.length, 'the old radar tiles are gone');
+
+    map.update(stand.root, TEMPLATE, 2, 19, null, null, null, false, [TRAFFIC], [1]);
+    assert.equal(radar.children.length, 0);
+    assert.ok(traffic.children.length > 0);
+    map.detach(stand.root);
+    assert.equal(traffic.children.length, 0);
+});
+
+test('a layer moves with the view, and an update without layers leaves them as they are', () => {
+    const { page } = installPage();
+    const stand = makeMap(page, { layers: 1 });
+    map.attach(stand.root, dotnetRecorder());
+    map.update(stand.root, TEMPLATE, 2, 19, [], [], [BRUSSELS.latitude, BRUSSELS.longitude, 13], false, [RADAR], [0.6]);
+
+    map.zoomBy(stand.root, 1);
+
+    assert.match(stand.overlays[0].children[0].src, /\/14\//);
+    assert.equal(stand.overlays[0].style.getPropertyValue('--omni-map-layer-opacity'), '0.6');
+});
+
+test('the nearest place of a line is on the stretch closest to the pointer, clamped to its ends', () => {
+    const origin = { x: 0, y: 0 };
+    // At zoom 0, longitude 0 to 90 along the equator is x 128 to 192 at y 128.
+    const flat = [0, 0, 0, 90, 45, 90];
+    const onFirst = nearestOnLine(flat, 0, origin, 150, 140);
+    assert.equal(onFirst.segment, 0);
+    close(onFirst.x, 150, 1e-9);
+    close(onFirst.y, 128, 1e-9);
+    const beyond = nearestOnLine(flat, 0, origin, 100, 128);
+    assert.equal(beyond.segment, 0);
+    close(beyond.x, 128, 1e-9);
+    const onSecond = nearestOnLine(flat, 0, origin, 200, 110);
+    assert.equal(onSecond.segment, 1);
+    close(onSecond.x, 192, 1e-9);
+    assert.equal(nearestOnLine([10, 10], 0, origin, 0, 0), null);
+});
+
+test('a draggable marker follows the pointer while the map stays still, and its drop is told without a click', () => {
+    const { stand, dotnet } = drawnMap({ markers: MARKERS, shape: { markerAttributes: [{ 'data-omni-map-draggable': '' }] } });
+    const marker = stand.layer.children[0];
+    const start = placeOf(marker);
+
+    stand.fire('pointerdown', { target: marker, pointerId: 3, pointerType: 'mouse', button: 0, clientX: 410, clientY: 220 });
+    stand.fire('pointermove', { pointerId: 3, clientX: 470, clientY: 190 });
+    close(placeOf(marker).x, start.x + 60, 0.01);
+    close(placeOf(marker).y, start.y - 30, 0.01);
+    assert.ok(marker.classList.contains('omni-map__marker--moving'));
+    assert.ok(!stand.root.classList.contains('omni-map--dragging'), 'the map was dragged');
+    stand.fire('pointerup', { pointerId: 3, clientX: 470, clientY: 190 });
+
+    assert.ok(!marker.classList.contains('omni-map__marker--moving'));
+    assert.deepEqual(dotnet.calls.map(call => call[0]), ['OnMarkerMoved'], 'the view moved or the map was clicked');
+    const [, index, latitude, longitude] = dotnet.calls[0];
+    assert.equal(index, 0);
+    const origin = originOf({ ...BRUSSELS, zoom: 13 }, 800, 400);
+    const wanted = unproject(Math.round(origin.x) + start.x + 60, Math.round(origin.y) + start.y - 30, 13);
+    close(latitude, wanted.latitude, 1e-9);
+    close(longitude, wanted.longitude, 1e-9);
+    close(placeOf(marker).x, start.x + 60, 0.01);
+    close(placeOf(marker).y, start.y - 30, 0.01);
+
+    let stopped = 0;
+    const click = stand.fire('click', { target: marker, stopPropagation: () => stopped++ });
+    assert.equal(stopped, 1);
+    assert.ok(click.defaultPrevented);
+    stand.fire('click', { target: marker, stopPropagation: () => stopped++ });
+    assert.equal(stopped, 1, 'a later click was swallowed too');
+});
+
+test('a draggable marker pressed without moving is a plain press; a cancelled drag puts it back', () => {
+    const { stand, dotnet } = drawnMap({ markers: MARKERS, shape: { markerAttributes: [{ 'data-omni-map-draggable': '' }] } });
+    const marker = stand.layer.children[0];
+    const start = placeOf(marker);
+
+    stand.fire('pointerdown', { target: marker, pointerId: 4, pointerType: 'touch', button: 0, clientX: 410, clientY: 220 });
+    stand.fire('pointerup', { pointerId: 4, clientX: 411, clientY: 221 });
+    let stopped = 0;
+    stand.fire('click', { target: marker, stopPropagation: () => stopped++ });
+    assert.equal(stopped, 0);
+
+    stand.fire('pointerdown', { target: marker, pointerId: 5, pointerType: 'touch', button: 0, clientX: 410, clientY: 220 });
+    stand.fire('pointermove', { pointerId: 5, clientX: 300, clientY: 100 });
+    stand.fire('pointercancel', { pointerId: 5, clientX: 300, clientY: 100 });
+
+    assert.deepEqual(placeOf(marker), start);
+    assert.deepEqual(dotnet.calls, []);
+});
+
+test('the arrows move a focused draggable marker by 10 pixels, 50 with Shift, and tell .NET each move', () => {
+    const { stand, dotnet } = drawnMap({ markers: MARKERS, shape: { markerAttributes: [{ 'data-omni-map-draggable': '' }] } });
+    const [movable, fixed] = stand.layer.children;
+    const start = placeOf(movable);
+
+    assert.ok(stand.fire('keydown', { key: 'ArrowRight', target: movable }).defaultPrevented);
+    stand.fire('keydown', { key: 'ArrowUp', target: movable, shiftKey: true });
+
+    const moved = placeOf(movable);
+    close(moved.x, start.x + 10, 0.01);
+    close(moved.y, start.y - 50, 0.01);
+    assert.deepEqual(dotnet.calls.map(call => call[0]), ['OnMarkerMoved', 'OnMarkerMoved']);
+    const origin = originOf({ ...BRUSSELS, zoom: 13 }, 800, 400);
+    const wanted = unproject(Math.round(origin.x) + start.x + 10, Math.round(origin.y) + start.y - 50, 13);
+    close(dotnet.calls[1][2], wanted.latitude, 1e-9);
+    close(dotnet.calls[1][3], wanted.longitude, 1e-9);
+    assert.ok(!stand.fire('keydown', { key: 'ArrowRight', target: fixed }).defaultPrevented);
+    assert.ok(!stand.fire('keydown', { key: 'ArrowRight', target: movable, ctrlKey: true }).defaultPrevented);
+    assert.equal(dotnet.calls.length, 2);
+});
+
+test('a press on a clickable line is a line click, not a map click; a drag from it still pans the map', () => {
+    const { stand, dotnet } = drawnMap({ lines: [LINE], shape: { lineAttributes: [{ 'data-omni-map-line-click': '' }] } });
+    const hit = stand.svg.children[0].children[2];
+
+    stand.fire('pointerdown', { target: hit, pointerId: 6, pointerType: 'mouse', button: 0, clientX: 410, clientY: 220 });
+    stand.fire('pointerup', { pointerId: 6, clientX: 411, clientY: 220 });
+    assert.deepEqual(dotnet.calls, [['OnLineClick', 0]]);
+
+    stand.fire('pointerdown', { target: hit, pointerId: 7, pointerType: 'mouse', button: 0, clientX: 410, clientY: 220 });
+    stand.fire('pointermove', { pointerId: 7, clientX: 360, clientY: 220 });
+    stand.fire('pointerup', { pointerId: 7, clientX: 360, clientY: 220 });
+    assert.deepEqual(dotnet.calls.slice(1).map(call => call[0]), ['OnViewChanged']);
+});
+
+test('a draggable line is pulled from the stretch under the pointer, the map still, and its release is told', () => {
+    const { stand, dotnet } = drawnMap({ lines: [ROUTE], shape: { lineAttributes: [{ 'data-omni-map-line-drag': '' }] } });
+    const view = { ...BRUSSELS, zoom: 13 };
+    const origin = originOf(view, 800, 400);
+    const drawn = { x: Math.round(origin.x), y: Math.round(origin.y) };
+    // A press just below the middle of the second stretch (it runs north along longitude 4.3728).
+    const middle = project(50.8516, 4.3728, 13);
+    const press = { x: middle.x - drawn.x + 3, y: middle.y - drawn.y };
+    const hit = stand.svg.children[0].children[2];
+
+    stand.fire('pointerdown', { target: hit, pointerId: 8, pointerType: 'mouse', button: 0, clientX: 10 + press.x, clientY: 20 + press.y });
+    stand.fire('pointermove', { pointerId: 8, clientX: 10 + press.x + 70, clientY: 20 + press.y + 40 });
+    assert.ok(stand.root.classList.contains('omni-map--pulling'));
+    assert.match(stand.pull.getAttribute('d'), /^M\S+ \S+ L\S+ \S+ L\S+ \S+$/);
+    stand.fire('pointerup', { pointerId: 8, clientX: 10 + press.x + 70, clientY: 20 + press.y + 40 });
+
+    assert.ok(!stand.root.classList.contains('omni-map--pulling'));
+    assert.equal(stand.pull.getAttribute('d'), '');
+    assert.equal(dotnet.calls.length, 1, 'the view moved or something else was told');
+    const [method, index, segment, fromLatitude, fromLongitude, toLatitude, toLongitude] = dotnet.calls[0];
+    assert.deepEqual([method, index, segment], ['OnLineDrag', 0, 1]);
+    close(fromLongitude, 4.3728, 1e-4);
+    close(fromLatitude, 50.8516, 1e-4);
+    const to = unproject(drawn.x + press.x + 70, drawn.y + press.y + 40, 13);
+    close(toLatitude, to.latitude, 1e-9);
+    close(toLongitude, to.longitude, 1e-9);
+});
+
+test('a draggable line pressed without a drag is a line click when clickable, else a map click; a cancelled pull tells nothing', () => {
+    const { stand, dotnet } = drawnMap({
+        lines: [ROUTE, LINE],
+        shape: { lines: 2, lineAttributes: [{ 'data-omni-map-line-drag': '', 'data-omni-map-line-click': '' }, { 'data-omni-map-line-drag': '' }] }
+    });
+    const [first, second] = stand.svg.children;
+
+    stand.fire('pointerdown', { target: first.children[2], pointerId: 9, pointerType: 'mouse', button: 0, clientX: 410, clientY: 220 });
+    stand.fire('pointerup', { pointerId: 9, clientX: 410, clientY: 220 });
+    stand.fire('pointerdown', { target: second.children[2], pointerId: 10, pointerType: 'mouse', button: 0, clientX: 410, clientY: 220 });
+    stand.fire('pointerup', { pointerId: 10, clientX: 410, clientY: 220 });
+    stand.fire('pointerdown', { target: second.children[2], pointerId: 11, pointerType: 'mouse', button: 0, clientX: 410, clientY: 220 });
+    stand.fire('pointermove', { pointerId: 11, clientX: 300, clientY: 220 });
+    stand.fire('pointercancel', { pointerId: 11, clientX: 300, clientY: 220 });
+
+    assert.deepEqual(dotnet.calls.map(call => call[0]), ['OnLineClick', 'OnMapClick']);
+    assert.equal(dotnet.calls[0][1], 0);
+    assert.equal(stand.pull.getAttribute('d'), '');
 });

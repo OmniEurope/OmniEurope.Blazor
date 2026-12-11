@@ -29,7 +29,7 @@ namespace OmniEurope.Blazor.Components;
 /// change it in place. The world does not repeat across the date line: a line or a marker is drawn on its own longitude only.
 /// </para>
 /// </remarks>
-public partial class OmniMap
+public partial class OmniMap : IMapBridgeHost
 {
     /// <summary>The default tile server: OpenStreetMap's standard tiles.</summary>
     public const string DefaultTileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -38,6 +38,7 @@ public partial class OmniMap
     private const int HighestZoom = 22;
     private const double CasingWidth = 4;
     private const double MaxLineWidth = 40;
+    private const double HitWidth = 16;
     private const double Tolerance = 1e-9;
 
     private readonly string _generatedId = $"omni-map-{Guid.NewGuid():N}";
@@ -51,11 +52,15 @@ public partial class OmniMap
     private int _seenZoom;
     private IReadOnlyList<OmniMapLine>? _seenLines;
     private IReadOnlyList<OmniMapMarker>? _seenMarkers;
+    private IReadOnlyList<OmniMapTileLayer>? _seenLayers;
+    private IReadOnlyList<OmniMapLine> _sentLines = [];
+    private IReadOnlyList<OmniMapMarker> _sentMarkers = [];
     private string? _seenOptions;
     private bool _seenFit;
     private string _tileUrl = DefaultTileUrl;
     private bool _pushOptions;
     private bool _pushContent;
+    private bool _pushLayers;
     private bool _pushView;
     private bool _pushFit;
     private bool _attached;
@@ -113,6 +118,39 @@ public partial class OmniMap
     public EventCallback<OmniMapMarker> OnMarkerClick { get; set; }
 
     /// <summary>
+    /// Raised with a <see cref="OmniMapMarker.Draggable"/> marker and its new place when the reader drops it (a drag that
+    /// does not move the map) or moves its focused button with an arrow key. A drag is no click: <see cref="OnMarkerClick"/>
+    /// is not raised for it.
+    /// </summary>
+    [Parameter]
+    public EventCallback<OmniMapMarkerMove> OnMarkerMoved { get; set; }
+
+    /// <summary>
+    /// Raised with the line the reader clicked without dragging (to choose a route among alternatives, for instance). While
+    /// it has a handler, every line takes the pointer over a band at least 16 pixels wide, and a click on a line raises
+    /// this instead of <see cref="OnMapClick"/>. A pointer gesture only: the lines are not focusable, so the host also offers
+    /// another way to choose (a list, buttons).
+    /// </summary>
+    [Parameter]
+    public EventCallback<OmniMapLine> OnLineClick { get; set; }
+
+    /// <summary>
+    /// Raised when the reader releases a <see cref="OmniMapLine.Draggable"/> line pulled from one of its stretches: the line,
+    /// the stretch, the place on it where the drag started and the place of the release. While the line is pulled the map
+    /// stays still and a dashed stretch follows the pointer; it goes at the release, the host then draws the new route.
+    /// </summary>
+    [Parameter]
+    public EventCallback<OmniMapLineDrag> OnLineDrag { get; set; }
+
+    /// <summary>
+    /// Layers of tiles drawn over the base tiles and under the lines and markers, the first one at the bottom: live traffic,
+    /// a rain radar... A layer that is not <see cref="OmniMapTileLayer.Visible"/> loads nothing. Read again when it receives
+    /// another list (replace the list, do not change it in place), without reloading the map. Empty by default; never null.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<OmniMapTileLayer> TileLayers { get; set; } = [];
+
+    /// <summary>
     /// Raised with the place under the pointer when the reader clicks the map without dragging it (not on a marker or a
     /// button). Each click of a double click is reported too, before the double click zooms.
     /// </summary>
@@ -152,7 +190,17 @@ public partial class OmniMap
 
     private string LinesId => $"{BaseId}-lines";
 
+    private string MoveHelpId => $"{BaseId}-move-help";
+
     private bool HasLineTexts => Lines.Any(line => !string.IsNullOrWhiteSpace(line.Tooltip));
+
+    private IEnumerable<OmniMapTileLayer> VisibleLayers => TileLayers.Where(layer => layer.Visible);
+
+    private bool LinesClickable => OnLineClick.HasDelegate;
+
+    private bool CanPull(OmniMapLine line) => line.Draggable && OnLineDrag.HasDelegate;
+
+    private bool TakesPointer(OmniMapLine line) => LinesClickable || CanPull(line);
 
     private string DescribedBy => HasLineTexts ? $"{HelpId} {LinesId}" : HelpId;
 
@@ -171,6 +219,7 @@ public partial class OmniMap
         base.OnParametersSet();
         ArgumentNullException.ThrowIfNull(Lines);
         ArgumentNullException.ThrowIfNull(Markers);
+        ArgumentNullException.ThrowIfNull(TileLayers);
         if (EffectiveMinZoom > EffectiveMaxZoom)
         {
             throw new ArgumentException($"OmniMap.MinZoom ({MinZoom}) is above OmniMap.MaxZoom ({MaxZoom}).", nameof(MinZoom));
@@ -179,13 +228,14 @@ public partial class OmniMap
         _tileUrl = MapInput.TileUrl(TileUrl);
         EnsurePoint(Center, nameof(Center));
         ValidateContent();
+        MapInput.ValidateLayers(TileLayers);
 
         var options = $"{_tileUrl}|{EffectiveMinZoom}|{EffectiveMaxZoom}";
         if (_seenCenter is null)
         {
             _center = Center.ToMercatorRange();
             _zoom = ClampZoom(Zoom);
-            _pushOptions = _pushContent = _pushView = true;
+            _pushOptions = _pushContent = _pushView = _pushLayers = true;
             _pushFit = FitToContent;
         }
         else
@@ -198,6 +248,7 @@ public partial class OmniMap
         _seenZoom = Zoom;
         _seenLines = Lines;
         _seenMarkers = Markers;
+        _seenLayers = TileLayers;
         _seenFit = FitToContent;
     }
 
@@ -217,7 +268,7 @@ public partial class OmniMap
         if (!_attached)
         {
             _attached = true;
-            _bridge = DotNetObjectReference.Create(new MapInteropBridge(HandleViewChangedAsync, HandleMapClickAsync));
+            _bridge = DotNetObjectReference.Create(new MapInteropBridge(this));
             await module.InvokeVoidAsync("attach", _root, _bridge);
 
             // A map disposed while it attached has already released what it held: it turns no tooltips on.
@@ -230,15 +281,25 @@ public partial class OmniMap
             await _tooltips.InstallAsync();
         }
 
-        if (_pushOptions || _pushContent || _pushView || _pushFit)
+        if (_pushOptions || _pushContent || _pushView || _pushFit || _pushLayers)
         {
-            // The options always go (three values); the content and the view only when they changed, else null.
+            // The options always go (three values); the content, the view and the layers only when they changed, else null.
+            // The script names a marker or a line by its position in the lists sent last, kept to read its reports.
+            if (_pushContent)
+            {
+                _sentLines = Lines;
+                _sentMarkers = Markers;
+            }
+
             var lines = _pushContent ? Lines.Select(Flatten).ToArray() : null;
             var markers = _pushContent ? Markers.Select(marker => new[] { marker.Point.Latitude, marker.Point.Longitude }).ToArray() : null;
             double[]? view = _pushView ? [_center.Latitude, _center.Longitude, _zoom] : null;
+            var visible = _pushLayers ? VisibleLayers.ToArray() : null;
+            var layerUrls = visible?.Select(layer => layer.TileUrl.Trim()).ToArray();
+            var layerOpacities = visible?.Select(layer => layer.Opacity).ToArray();
             var fit = _pushFit;
-            _pushOptions = _pushContent = _pushView = _pushFit = false;
-            await module.InvokeVoidAsync("update", _root, _tileUrl, EffectiveMinZoom, EffectiveMaxZoom, lines, markers, view, fit);
+            _pushOptions = _pushContent = _pushView = _pushFit = _pushLayers = false;
+            await module.InvokeVoidAsync("update", _root, _tileUrl, EffectiveMinZoom, EffectiveMaxZoom, lines, markers, view, fit, layerUrls, layerOpacities);
         }
     }
 
@@ -301,6 +362,42 @@ public partial class OmniMap
     // A click on the map that was not a drag, at the place under the pointer.
     internal Task HandleMapClickAsync(double latitude, double longitude)
         => _disposed ? Task.CompletedTask : InvokeAsync(() => OnMapClick.InvokeAsync(new OmniGeoPoint(latitude, longitude)));
+
+    // A draggable marker dropped or moved by a key, named by its place in the list sent last; an index the host has since
+    // taken away is dropped.
+    internal Task HandleMarkerMovedAsync(int index, double latitude, double longitude)
+        => _disposed || (uint)index >= (uint)_sentMarkers.Count
+            ? Task.CompletedTask
+            : InvokeAsync(() => OnMarkerMoved.InvokeAsync(new OmniMapMarkerMove(_sentMarkers[index], new OmniGeoPoint(latitude, longitude))));
+
+    // A line clicked without a drag, named by its place in the list sent last.
+    internal Task HandleLineClickAsync(int index)
+        => _disposed || (uint)index >= (uint)_sentLines.Count
+            ? Task.CompletedTask
+            : InvokeAsync(() => OnLineClick.InvokeAsync(_sentLines[index]));
+
+    // A draggable line pulled from a place of its stretch "segment" to the release; a stretch the line does not have is dropped.
+    internal Task HandleLineDragAsync(int index, int segment, double fromLatitude, double fromLongitude, double toLatitude, double toLongitude)
+    {
+        if (_disposed || (uint)index >= (uint)_sentLines.Count || (uint)segment >= (uint)(_sentLines[index].Points.Count - 1))
+        {
+            return Task.CompletedTask;
+        }
+
+        var drag = new OmniMapLineDrag(_sentLines[index], segment, new OmniGeoPoint(fromLatitude, fromLongitude), new OmniGeoPoint(toLatitude, toLongitude));
+        return InvokeAsync(() => OnLineDrag.InvokeAsync(drag));
+    }
+
+    Task IMapBridgeHost.HandleViewChangedAsync(double latitude, double longitude, int zoom) => HandleViewChangedAsync(latitude, longitude, zoom);
+
+    Task IMapBridgeHost.HandleMapClickAsync(double latitude, double longitude) => HandleMapClickAsync(latitude, longitude);
+
+    Task IMapBridgeHost.HandleMarkerMovedAsync(int index, double latitude, double longitude) => HandleMarkerMovedAsync(index, latitude, longitude);
+
+    Task IMapBridgeHost.HandleLineClickAsync(int index) => HandleLineClickAsync(index);
+
+    Task IMapBridgeHost.HandleLineDragAsync(int index, int segment, double fromLatitude, double fromLongitude, double toLatitude, double toLongitude)
+        => HandleLineDragAsync(index, segment, fromLatitude, fromLongitude, toLatitude, toLongitude);
 
     // A length for an SVG attribute, written with a dot whatever the culture.
     internal static string Pixels(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
@@ -367,6 +464,7 @@ public partial class OmniMap
             }
         }
 
+        _pushLayers |= !ReferenceEquals(TileLayers, _seenLayers);
         if (!ReferenceEquals(Lines, _seenLines) || !ReferenceEquals(Markers, _seenMarkers))
         {
             _pushContent = true;

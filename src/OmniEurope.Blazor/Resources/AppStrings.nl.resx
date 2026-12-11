@@ -876,5 +876,6 @@
   <data name="MapZoomOut" xml:space="preserve"><value>Uitzoomen</value></data>
   <data name="MapAttributionOsm" xml:space="preserve"><value>© OpenStreetMap-bijdragers</value></data>
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Pijltjestoetsen verschuiven de kaart, + en - zoomen.</value></data>
+  <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Pijltjestoetsen verplaatsen deze markering, met Shift in grotere stappen.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Terug naar boven</value></data>
 </root>

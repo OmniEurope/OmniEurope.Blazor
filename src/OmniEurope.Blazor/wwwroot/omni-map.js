@@ -7,7 +7,9 @@
 // From that, at each change of the view, of the content or of the size, this module:
 // - keeps in .omni-map__tiles one <img> per tile in view plus one ring around them, created here, positioned by the
 //   custom properties --omni-map-tile-x and --omni-map-tile-y through the CSSOM, removed when they leave the ring; a tile
-//   shows once loaded and stays hidden when it fails, leaving the surface colour;
+//   shows once loaded and stays hidden when it fails, leaving the surface colour; every layer .NET rendered over them
+//   ([data-omni-map-layer], in the order of the visible layers) gets the same from its own template, at its opacity
+//   (--omni-map-layer-opacity);
 // - writes the "d" of the two paths (casing and stroke) of every line group .NET rendered ([data-omni-map-line], in the
 //   order of the lines), in pixels of the element;
 // - places every marker button .NET rendered ([data-omni-map-marker], in the order of the markers) through
@@ -18,6 +20,13 @@
 // click and reports its place), the wheel and a double click zoom one level around the pointer, the arrows pan and + and -
 // zoom while the map itself has the focus, and a marker reached by Tab outside the view is brought into it. Every move is
 // told to .NET once it is done (OnViewChanged), never animated.
+//
+// The host may also let the reader move things on the map, which then stays still: a draggable marker
+// ([data-omni-map-draggable]) follows the pointer and is told where it was dropped (OnMarkerMoved, and the click that ends
+// the drag is swallowed), or moves 10 pixels per arrow key (50 with Shift) on its focused button; a line .NET marks
+// clickable ([data-omni-map-line-click]) is told when pressed without a drag (OnLineClick), and a line it marks draggable
+// ([data-omni-map-line-drag]) is pulled from the stretch under the pointer, a dashed path ([data-omni-map-pull]) showing
+// the bend, then told with that stretch, the place grabbed on it and the place of the release (OnLineDrag).
 import { notify } from './shared/notify.js';
 
 const TILE = 256;
@@ -27,6 +36,8 @@ const KEY_STEP = 80;
 const WHEEL_STEP = 100;
 const FIT_PADDING = 40;
 const POINT_ZOOM = 16;
+const MARKER_KEY_STEP = 10;
+const MARKER_KEY_LEAP = 50;
 const CONTROLS = 'button, a, .omni-map__controls, .omni-map__attribution';
 const maps = new WeakMap();
 
@@ -139,30 +150,71 @@ function setView(map, view) {
     map.zoom = Math.max(map.minZoom, Math.min(map.maxZoom, Math.round(view.zoom)));
 }
 
+// The base tiles and every layer: each a holder of a template, the element its tiles go in and the tiles it holds.
 function placeTiles(map, origin) {
+    placeHolder(map, { template: map.template, container: map.tiles, images: map.images }, origin);
+    for (const layer of map.layers) {
+        placeHolder(map, layer, origin);
+    }
+}
+
+function placeHolder(map, holder, origin) {
     const wanted = new Set();
-    if (map.template && map.width > 0 && map.height > 0) {
+    if (holder.template && map.width > 0 && map.height > 0) {
         const range = tileRange(origin, map.width, map.height, map.zoom);
         for (let row = range.minY; row <= range.maxY; row++) {
             for (let column = range.minX; column <= range.maxX; column++) {
                 const key = `${map.zoom}/${column}/${row}`;
                 wanted.add(key);
-                const image = map.images.get(key) ?? addTile(map, key, tileUrl(map.template, map.zoom, tileColumn(column, map.zoom), row));
+                const image = holder.images.get(key) ?? addTile(holder, key, tileUrl(holder.template, map.zoom, tileColumn(column, map.zoom), row));
                 image.style.setProperty('--omni-map-tile-x', `${column * TILE - origin.x}px`);
                 image.style.setProperty('--omni-map-tile-y', `${row * TILE - origin.y}px`);
             }
         }
     }
 
-    for (const [key, image] of map.images) {
+    for (const [key, image] of holder.images) {
         if (!wanted.has(key)) {
             image.remove();
-            map.images.delete(key);
+            holder.images.delete(key);
         }
     }
 }
 
-function addTile(map, key, source) {
+function removeTiles(holder) {
+    for (const image of holder.images.values()) {
+        image.remove();
+    }
+
+    holder.images.clear();
+}
+
+// The layers .NET rendered, in order, each with its template and opacity: a layer kept on the same element with the same
+// template keeps its tiles; any other layer starts empty, and the tiles of a layer that went are removed.
+function syncLayers(map, templates, opacities) {
+    const elements = [...map.root.querySelectorAll('[data-omni-map-layer]')];
+    const layers = [];
+    elements.forEach((element, index) => {
+        const template = templates[index];
+        if (!template) {
+            return;
+        }
+
+        const kept = map.layers.find(layer => layer.container === element && layer.template === template);
+        const layer = kept ?? { template, container: element, images: new Map() };
+        element.style.setProperty('--omni-map-layer-opacity', String(opacities[index] ?? 1));
+        layers.push(layer);
+    });
+    for (const layer of map.layers) {
+        if (!layers.includes(layer)) {
+            removeTiles(layer);
+        }
+    }
+
+    map.layers = layers;
+}
+
+function addTile(holder, key, source) {
     const image = document.createElement('img');
     image.className = 'omni-map__tile';
     image.alt = '';
@@ -173,8 +225,8 @@ function addTile(map, key, source) {
     image.addEventListener('load', () => image.classList.add('omni-map__tile--loaded'), { once: true });
     image.addEventListener('error', () => image.classList.add('omni-map__tile--failed'), { once: true });
     image.src = source;
-    map.tiles.append(image);
-    map.images.set(key, image);
+    holder.container.append(image);
+    holder.images.set(key, image);
     return image;
 }
 
@@ -187,6 +239,29 @@ export function pathOf(flat, zoom, origin) {
     }
 
     return parts.join(' ');
+}
+
+/**
+ * The place of a line through [latitude, longitude...] nearest to (px, py) of a view at that origin: the stretch it lies on
+ * (the index of the point that starts it) and its pixel in the view.
+ */
+export function nearestOnLine(flat, zoom, origin, px, py) {
+    let best = null;
+    for (let index = 0; index + 3 < flat.length; index += 2) {
+        const a = project(flat[index], flat[index + 1], zoom);
+        const b = project(flat[index + 2], flat[index + 3], zoom);
+        const ax = a.x - origin.x; const ay = a.y - origin.y;
+        const dx = b.x - a.x; const dy = b.y - a.y;
+        const length = dx * dx + dy * dy;
+        const t = length > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / length)) : 0;
+        const x = ax + t * dx; const y = ay + t * dy;
+        const distance = Math.hypot(px - x, py - y);
+        if (!best || distance < best.distance) {
+            best = { segment: index / 2, x, y, distance };
+        }
+    }
+
+    return best && { segment: best.segment, x: best.x, y: best.y };
 }
 
 // The origin of the drawing, on a whole pixel: the tiles meet without a seam, and the lines, the markers and a click sit
@@ -261,22 +336,206 @@ const pointerIn = (map, event) => {
     return { x: event.clientX - box.left, y: event.clientY - box.top };
 };
 
+function capture(element, pointerId) {
+    try {
+        element.setPointerCapture?.(pointerId);
+    } catch (error) {
+        // A pointer already released cannot be captured; the gesture still follows it while it is over the map.
+        console.debug('[OmniEurope] setPointerCapture refused, the gesture follows the pointer over the map:', error);
+    }
+}
+
+const indexIn = (map, selector, element) => [...map.root.querySelectorAll(selector)].indexOf(element);
+
+// The point of the map under a pixel of the view.
+function placeAt(map, x, y) {
+    const origin = drawnOrigin(map);
+    return unproject(origin.x + x, origin.y + y, map.zoom);
+}
+
 function onPointerDown(map, event) {
-    if ((event.pointerType === 'mouse' && event.button !== 0) || event.target?.closest?.(CONTROLS)) {
+    map.swallowClick = false;
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+        return;
+    }
+
+    const marker = event.target?.closest?.('[data-omni-map-marker][data-omni-map-draggable]');
+    if (marker) {
+        startMarkerDrag(map, marker, event);
+        return;
+    }
+
+    if (event.target?.closest?.(CONTROLS)) {
+        return;
+    }
+
+    const group = event.target?.closest?.('[data-omni-map-line]');
+    const clickable = !!group?.hasAttribute('data-omni-map-line-click');
+    if (group?.hasAttribute('data-omni-map-line-drag')) {
+        startPull(map, group, clickable, event);
         return;
     }
 
     const centre = project(map.latitude, map.longitude, map.zoom);
-    map.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, centre, moved: false };
-    try {
-        map.root.setPointerCapture?.(event.pointerId);
-    } catch (error) {
-        // A pointer already released cannot be captured; the drag still follows it while it is over the map.
-        console.debug('[OmniEurope] setPointerCapture refused, the drag follows the pointer over the map:', error);
+    const line = clickable ? indexIn(map, '[data-omni-map-line]', group) : -1;
+    map.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, centre, moved: false, line };
+    capture(map.root, event.pointerId);
+}
+
+// ----- Moving a marker ---------------------------------------------------------------------------------------------
+
+function startMarkerDrag(map, button, event) {
+    const index = indexIn(map, '[data-omni-map-marker]', button);
+    const place = map.placed[index];
+    if (!place) {
+        return;
+    }
+
+    map.markerDrag = { id: event.pointerId, index, button, x: event.clientX, y: event.clientY, place, at: place, moved: false };
+    capture(button, event.pointerId);
+}
+
+function placeMarker(button, place) {
+    button.style.setProperty('--omni-map-x', `${hundredth(place.x)}px`);
+    button.style.setProperty('--omni-map-y', `${hundredth(place.y)}px`);
+}
+
+// A marker set down at a pixel of the view: kept there by the script and told to .NET.
+function setMarkerDown(map, index, place) {
+    const point = placeAt(map, place.x, place.y);
+    map.markers[index] = [point.latitude, point.longitude];
+    render(map);
+    notify(map.dotnet, 'OnMarkerMoved', index, point.latitude, point.longitude);
+}
+
+function moveMarkerDrag(map, event) {
+    const drag = map.markerDrag;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) {
+        return;
+    }
+
+    drag.moved = true;
+    drag.button.classList.add('omni-map__marker--moving');
+    drag.at = { x: drag.place.x + dx, y: drag.place.y + dy };
+    placeMarker(drag.button, drag.at);
+}
+
+function endMarkerDrag(map, cancelled) {
+    const drag = map.markerDrag;
+    map.markerDrag = null;
+    drag.button.classList.remove('omni-map__marker--moving');
+    if (!drag.moved) {
+        return;
+    }
+
+    // The click the browser sends after a drag is no press of the marker.
+    map.swallowClick = true;
+    if (cancelled) {
+        render(map);
+    } else {
+        setMarkerDown(map, drag.index, drag.at);
     }
 }
 
+function onMarkerKey(map, event, button) {
+    const step = KEYS[event.key];
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+    }
+
+    const index = indexIn(map, '[data-omni-map-marker]', button);
+    const place = map.placed[index];
+    if (!place) {
+        return;
+    }
+
+    event.preventDefault();
+    const scale = (event.shiftKey ? MARKER_KEY_LEAP : MARKER_KEY_STEP) / KEY_STEP;
+    setMarkerDown(map, index, { x: place.x + step[0] * scale, y: place.y + step[1] * scale });
+}
+
+// ----- Pulling a line ----------------------------------------------------------------------------------------------
+
+function startPull(map, group, clickable, event) {
+    const index = indexIn(map, '[data-omni-map-line]', group);
+    const flat = map.lines[index];
+    if (!flat) {
+        return;
+    }
+
+    const pointer = pointerIn(map, event);
+    const grabbed = nearestOnLine(flat, map.zoom, drawnOrigin(map), pointer.x, pointer.y);
+    map.pull = { id: event.pointerId, index, clickable, x: event.clientX, y: event.clientY, grabbed, moved: false };
+    capture(map.root, event.pointerId);
+}
+
+function pullPath(map) {
+    return map.root.querySelector('[data-omni-map-pull]');
+}
+
+function movePull(map, event) {
+    const pull = map.pull;
+    if (!pull.moved && Math.hypot(event.clientX - pull.x, event.clientY - pull.y) < DRAG_THRESHOLD) {
+        return;
+    }
+
+    pull.moved = true;
+    map.root.classList.add('omni-map--pulling');
+    const flat = map.lines[pull.index];
+    const origin = drawnOrigin(map);
+    const start = project(flat[pull.grabbed.segment * 2], flat[pull.grabbed.segment * 2 + 1], map.zoom);
+    const end = project(flat[pull.grabbed.segment * 2 + 2], flat[pull.grabbed.segment * 2 + 3], map.zoom);
+    const pointer = pointerIn(map, event);
+    pullPath(map)?.setAttribute('d',
+        `M${tenth(start.x - origin.x)} ${tenth(start.y - origin.y)} L${tenth(pointer.x)} ${tenth(pointer.y)} L${tenth(end.x - origin.x)} ${tenth(end.y - origin.y)}`);
+}
+
+function endPull(map, event, cancelled) {
+    const pull = map.pull;
+    map.pull = null;
+    map.root.classList.remove('omni-map--pulling');
+    pullPath(map)?.setAttribute('d', '');
+    if (cancelled) {
+        return;
+    }
+
+    const pointer = pointerIn(map, event);
+    if (pull.moved) {
+        const from = placeAt(map, pull.grabbed.x, pull.grabbed.y);
+        const to = placeAt(map, pointer.x, pointer.y);
+        notify(map.dotnet, 'OnLineDrag', pull.index, pull.grabbed.segment, from.latitude, from.longitude, to.latitude, to.longitude);
+    } else if (pull.clickable) {
+        notify(map.dotnet, 'OnLineClick', pull.index);
+    } else {
+        const place = placeAt(map, pointer.x, pointer.y);
+        notify(map.dotnet, 'OnMapClick', place.latitude, place.longitude);
+    }
+}
+
+// The click the browser sends at the end of a marker drag is stopped before it reaches the marker's handler.
+function onClick(map, event) {
+    if (map.swallowClick) {
+        map.swallowClick = false;
+        event.stopPropagation();
+        event.preventDefault();
+    }
+}
+
+// ----- Moving the map ----------------------------------------------------------------------------------------------
+
 function onPointerMove(map, event) {
+    if (map.markerDrag?.id === event.pointerId) {
+        moveMarkerDrag(map, event);
+        return;
+    }
+
+    if (map.pull?.id === event.pointerId) {
+        movePull(map, event);
+        return;
+    }
+
     const drag = map.drag;
     if (!drag || drag.id !== event.pointerId) {
         return;
@@ -295,6 +554,16 @@ function onPointerMove(map, event) {
 }
 
 function onPointerUp(map, event, cancelled) {
+    if (map.markerDrag?.id === event.pointerId) {
+        endMarkerDrag(map, cancelled);
+        return;
+    }
+
+    if (map.pull?.id === event.pointerId) {
+        endPull(map, event, cancelled);
+        return;
+    }
+
     const drag = map.drag;
     if (!drag || drag.id !== event.pointerId) {
         return;
@@ -304,10 +573,11 @@ function onPointerUp(map, event, cancelled) {
     map.root.classList.remove('omni-map--dragging');
     if (drag.moved) {
         tellView(map);
+    } else if (!cancelled && drag.line >= 0) {
+        notify(map.dotnet, 'OnLineClick', drag.line);
     } else if (!cancelled) {
         const pointer = pointerIn(map, event);
-        const origin = drawnOrigin(map);
-        const place = unproject(origin.x + pointer.x, origin.y + pointer.y, map.zoom);
+        const place = placeAt(map, pointer.x, pointer.y);
         notify(map.dotnet, 'OnMapClick', place.latitude, place.longitude);
     }
 }
@@ -346,6 +616,12 @@ const KEYS = {
 };
 
 function onKeyDown(map, event) {
+    const marker = event.target?.matches?.('[data-omni-map-marker][data-omni-map-draggable]') ? event.target : null;
+    if (marker) {
+        onMarkerKey(map, event, marker);
+        return;
+    }
+
     if (event.target !== map.root || event.altKey || event.ctrlKey || event.metaKey) {
         return;
     }
@@ -397,6 +673,10 @@ function onResize(map) {
 
 // ----- .NET entry points -------------------------------------------------------------------------------------------
 
+// The wheel is not passive (it keeps the page from scrolling); the click is caught on its way down, before the handler of
+// the marker it ends on.
+const listenerOptions = type => (type === 'wheel' ? { passive: false } : type === 'click' ? { capture: true } : undefined);
+
 /** Starts drawing the map in its element and following the reader's input; .NET then gives it its view and content by update. */
 export function attach(root, dotnet) {
     const tiles = root?.querySelector('.omni-map__tiles');
@@ -407,7 +687,7 @@ export function attach(root, dotnet) {
     const map = {
         root, dotnet, tiles, images: new Map(), template: null, minZoom: 0, maxZoom: 22, latitude: 0, longitude: 0, zoom: 0,
         lines: [], markers: [], placed: [], width: root.clientWidth, height: root.clientHeight, drag: null, wheel: 0,
-        pendingFit: false, told: null
+        pendingFit: false, told: null, layers: [], markerDrag: null, pull: null, swallowClick: false
     };
     const handlers = {
         pointerdown: event => onPointerDown(map, event),
@@ -417,17 +697,18 @@ export function attach(root, dotnet) {
         wheel: event => onWheel(map, event),
         dblclick: event => onDoubleClick(map, event),
         keydown: event => onKeyDown(map, event),
-        focusin: event => onFocusIn(map, event)
+        focusin: event => onFocusIn(map, event),
+        click: event => onClick(map, event)
     };
     for (const [type, handler] of Object.entries(handlers)) {
-        root.addEventListener(type, handler, type === 'wheel' ? { passive: false } : undefined);
+        root.addEventListener(type, handler, listenerOptions(type));
     }
 
     const observer = new ResizeObserver(() => onResize(map));
     observer.observe(root);
     map.stop = () => {
         for (const [type, handler] of Object.entries(handlers)) {
-            root.removeEventListener(type, handler, type === 'wheel' ? { passive: false } : undefined);
+            root.removeEventListener(type, handler, listenerOptions(type));
         }
 
         observer.disconnect();
@@ -438,10 +719,11 @@ export function attach(root, dotnet) {
 /**
  * Takes what .NET changed: the tile template and the zoom range (always), the lines (flat [latitude, longitude...] arrays)
  * and the markers ([latitude, longitude] pairs) when they changed, else null, the view [latitude, longitude, zoom] it asks
- * for, else null, and whether to frame the content (now if the map has a size, else as soon as it has one). Draws, and
- * tells .NET the view when it differs from the one asked (a zoom kept in range, a framing).
+ * for, else null, whether to frame the content (now if the map has a size, else as soon as it has one), and the templates
+ * and opacities of the visible layers when they changed, else null. Draws, and tells .NET the view when it differs from
+ * the one asked (a zoom kept in range, a framing).
  */
-export function update(root, template, minZoom, maxZoom, lines, markers, view, fit) {
+export function update(root, template, minZoom, maxZoom, lines, markers, view, fit, layerTemplates = null, layerOpacities = null) {
     const map = root ? maps.get(root) : undefined;
     if (!map) {
         return;
@@ -456,6 +738,10 @@ export function update(root, template, minZoom, maxZoom, lines, markers, view, f
 
     if (markers) {
         map.markers = markers;
+    }
+
+    if (layerTemplates) {
+        syncLayers(map, layerTemplates, layerOpacities ?? []);
     }
 
     if (view) {
@@ -493,10 +779,11 @@ export function detach(root) {
     }
 
     map.stop();
-    for (const image of map.images.values()) {
-        image.remove();
+    removeTiles({ images: map.images });
+    for (const layer of map.layers) {
+        removeTiles(layer);
     }
 
-    map.images.clear();
+    map.layers = [];
     maps.delete(root);
 }

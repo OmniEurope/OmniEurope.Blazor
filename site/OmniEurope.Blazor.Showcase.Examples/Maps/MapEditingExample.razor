@@ -1,0 +1,21 @@
+@* A trip the reader edits on the map: its start, stops and end are draggable markers (drag them, or focus one and use the
+   arrows), the chosen route is a draggable line (pull it to add a stop where it was released), the other route a line to
+   click to choose it. A switch lays OpenRailwayMap's rail lines over the base tiles, at 70 % opacity, with their
+   attribution. The routes are straight stretches between the stops: a real host asks its routing service here. *@
+<OmniStack Gap="OmniSpacing.Medium">
+    <OmniSwitch @bind-Value="Rails" aria-label="Rail lines">Rail lines (OpenRailwayMap)</OmniSwitch>
+    <OmniMap Id="map-edit"
+             Class="gallery-map"
+             Label="Trip to edit"
+             Lines="Routes"
+             Markers="Stops"
+             TileLayers="Layers"
+             FitToContent="true"
+             OnMarkerMoved="MoveStop"
+             OnLineClick="Choose"
+             OnLineDrag="AddStop" />
+    <OmniRow Gap="OmniSpacing.Small" Wrap="true" Align="OmniAlignment.Center">
+        <OmniBadge Id="map-edit-route" Tone="OmniTone.Accent">Route: @(Detour ? "through the park" : "direct"), @Points.Count stops</OmniBadge>
+        <OmniBadge Id="map-edit-last" Tone="OmniTone.Neutral">Last change: @Last</OmniBadge>
+    </OmniRow>
+</OmniStack>

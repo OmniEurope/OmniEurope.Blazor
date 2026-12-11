@@ -45,6 +45,32 @@ internal static partial class MapInput
         return trimmed;
     }
 
+    /// <summary>
+    /// Refuses a layer list holding a null layer, a layer whose <see cref="OmniMapTileLayer.TileUrl"/> is not a valid template
+    /// (see <see cref="TileUrl"/>), or whose <see cref="OmniMapTileLayer.Opacity"/> is not a number from 0 to 1.
+    /// </summary>
+    /// <exception cref="ArgumentException">A layer is not valid.</exception>
+    internal static void ValidateLayers(IReadOnlyList<OmniMapTileLayer> layers)
+    {
+        for (var index = 0; index < layers.Count; index++)
+        {
+            var layer = layers[index] ?? throw new ArgumentException($"OmniMap: tile layer {index} is null.", nameof(layers));
+            try
+            {
+                TileUrl(layer.TileUrl);
+            }
+            catch (ArgumentException error)
+            {
+                throw new ArgumentException($"OmniMap: tile layer {index}: {error.Message}", nameof(layers), error);
+            }
+
+            if (!double.IsFinite(layer.Opacity) || layer.Opacity is < 0 or > 1)
+            {
+                throw new ArgumentException($"OmniMap: the opacity of tile layer {index} must be from 0 to 1, not {layer.Opacity}.", nameof(layers));
+            }
+        }
+    }
+
     [GeneratedRegex("^(?:#[0-9a-fA-F]{3,4}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}"
         + @"|(?:rgba?|hsla?)\(\s*" + Number + @"(?:%|deg)?\s*,\s*" + Number + @"%?\s*,\s*" + Number + @"%?\s*(?:,\s*" + Number + @"%?\s*)?\)"
         + @"|(?:rgba?|hsla?)\(\s*" + Number + @"(?:%|deg)?\s+" + Number + @"%?\s+" + Number + @"%?\s*(?:/\s*" + Number + @"%?\s*)?\))$",
