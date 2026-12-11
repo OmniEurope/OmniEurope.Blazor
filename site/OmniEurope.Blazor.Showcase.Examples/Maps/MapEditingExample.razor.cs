@@ -14,6 +14,8 @@ public partial class MapEditingExample
     // The detour of the other route: it passes by the Parc de Bruxelles between the first two stops.
     private static readonly OmniGeoPoint Park = new(50.8430, 4.3640);
 
+    private static readonly OmniGeoPoint Brussels = new(50.8480, 4.3560);
+
     private readonly List<OmniGeoPoint> _points = [new(50.8355, 4.3330), new(50.8466, 4.3528), new(50.8603, 4.3610)];
 
     private bool _rails;
