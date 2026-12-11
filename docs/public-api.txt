@@ -55,6 +55,7 @@ component OmniEurope.Blazor.Components.OmniDivider
 component OmniEurope.Blazor.Components.OmniDocumentEditor
 component OmniEurope.Blazor.Components.OmniDocumentViewer
 component OmniEurope.Blazor.Components.OmniDropDown<TValue>
+component OmniEurope.Blazor.Components.OmniDropZone
 component OmniEurope.Blazor.Components.OmniDurationPicker
 component OmniEurope.Blazor.Components.OmniDynamicForm
 component OmniEurope.Blazor.Components.OmniEmailValidator
@@ -136,6 +137,7 @@ component OmniEurope.Blazor.Components.OmniSiteSearch
 component OmniEurope.Blazor.Components.OmniSkeleton
 component OmniEurope.Blazor.Components.OmniSkipLink
 component OmniEurope.Blazor.Components.OmniSlider
+component OmniEurope.Blazor.Components.OmniSortableList<TItem>
 component OmniEurope.Blazor.Components.OmniSplitButton
 component OmniEurope.Blazor.Components.OmniSpreadsheet
 component OmniEurope.Blazor.Components.OmniStack
@@ -264,6 +266,7 @@ ctor public OmniEurope.Blazor.Components.OmniDocumentRun(System.String Id, Syste
 ctor public OmniEurope.Blazor.Components.OmniDocumentViewer()
 ctor public OmniEurope.Blazor.Components.OmniDrawingChange(System.String BlockId, OmniEurope.Blazor.Components.OmniDocumentDrawing Drawing, System.Byte[] Png)
 ctor public OmniEurope.Blazor.Components.OmniDropDown<TValue>()
+ctor public OmniEurope.Blazor.Components.OmniDropZone()
 ctor public OmniEurope.Blazor.Components.OmniDurationPicker()
 ctor public OmniEurope.Blazor.Components.OmniDynamicField(System.String Name, System.String Label, OmniEurope.Blazor.Components.OmniDynamicFieldKind Kind = OmniEurope.Blazor.Components.OmniDynamicFieldKind.Text)
 ctor public OmniEurope.Blazor.Components.OmniDynamicForm()
@@ -403,6 +406,9 @@ ctor public OmniEurope.Blazor.Components.OmniSiteSearchDestination(System.String
 ctor public OmniEurope.Blazor.Components.OmniSkeleton()
 ctor public OmniEurope.Blazor.Components.OmniSkipLink()
 ctor public OmniEurope.Blazor.Components.OmniSlider()
+ctor public OmniEurope.Blazor.Components.OmniSortableDrop<TItem>(System.Collections.Generic.IReadOnlyList<TItem> Items, System.String Zone)
+ctor public OmniEurope.Blazor.Components.OmniSortableList<TItem>()
+ctor public OmniEurope.Blazor.Components.OmniSortableMove<TItem>(System.Collections.Generic.IReadOnlyList<TItem> Items, System.Int32 Index)
 ctor public OmniEurope.Blazor.Components.OmniSplitButton()
 ctor public OmniEurope.Blazor.Components.OmniSpreadsheet()
 ctor public OmniEurope.Blazor.Components.OmniSpreadsheetData()
@@ -1048,6 +1054,8 @@ field public static OmniEurope.Blazor.Components.OmniSignedOutPreferences.Defaul
 field public static OmniEurope.Blazor.Components.OmniSkeletonShape.Circle : OmniEurope.Blazor.Components.OmniSkeletonShape const = 2
 field public static OmniEurope.Blazor.Components.OmniSkeletonShape.Rectangle : OmniEurope.Blazor.Components.OmniSkeletonShape const = 1
 field public static OmniEurope.Blazor.Components.OmniSkeletonShape.Text : OmniEurope.Blazor.Components.OmniSkeletonShape const = 0
+field public static OmniEurope.Blazor.Components.OmniSortableLayout.Grid : OmniEurope.Blazor.Components.OmniSortableLayout const = 1
+field public static OmniEurope.Blazor.Components.OmniSortableLayout.List : OmniEurope.Blazor.Components.OmniSortableLayout const = 0
 field public static OmniEurope.Blazor.Components.OmniSpacing.ExtraLarge : OmniEurope.Blazor.Components.OmniSpacing const = 5
 field public static OmniEurope.Blazor.Components.OmniSpacing.Large : OmniEurope.Blazor.Components.OmniSpacing const = 4
 field public static OmniEurope.Blazor.Components.OmniSpacing.Medium : OmniEurope.Blazor.Components.OmniSpacing const = 3
@@ -1268,6 +1276,8 @@ method protected override OmniEurope.Blazor.Components.OmniDocumentViewer.OnPara
 method protected override OmniEurope.Blazor.Components.OmniDropDown<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override OmniEurope.Blazor.Components.OmniDropDown<TValue>.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
 method protected override OmniEurope.Blazor.Components.OmniDropDown<TValue>.TryParseValueFromString(System.String? value, out TValue result, out System.String validationErrorMessage) : System.Boolean
+method protected override OmniEurope.Blazor.Components.OmniDropZone.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override OmniEurope.Blazor.Components.OmniDropZone.OnParametersSet() : System.Void
 method protected override OmniEurope.Blazor.Components.OmniDurationPicker.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override OmniEurope.Blazor.Components.OmniDurationPicker.OnParametersSet() : System.Void
 method protected override OmniEurope.Blazor.Components.OmniDurationPicker.TryParseValueFromString(System.String? value, out System.TimeSpan? result, out System.String validationErrorMessage) : System.Boolean
@@ -1444,6 +1454,9 @@ method protected override OmniEurope.Blazor.Components.OmniSlider.BuildRenderTre
 method protected override OmniEurope.Blazor.Components.OmniSlider.FormatValueAsString(System.Double value) : System.String?
 method protected override OmniEurope.Blazor.Components.OmniSlider.OnParametersSet() : System.Void
 method protected override OmniEurope.Blazor.Components.OmniSlider.TryParseValueFromString(System.String? value, out System.Double result, out System.String validationErrorMessage) : System.Boolean
+method protected override OmniEurope.Blazor.Components.OmniSortableList<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override OmniEurope.Blazor.Components.OmniSortableList<TItem>.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
+method protected override OmniEurope.Blazor.Components.OmniSortableList<TItem>.OnParametersSet() : System.Void
 method protected override OmniEurope.Blazor.Components.OmniSplitButton.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override OmniEurope.Blazor.Components.OmniSplitButton.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
 method protected override OmniEurope.Blazor.Components.OmniSplitButton.OnParametersSet() : System.Void
@@ -1924,6 +1937,14 @@ method public OmniEurope.Blazor.Components.OmniSidebarState.Equals(OmniEurope.Bl
 method public OmniEurope.Blazor.Components.OmniSiteSearchDestination.<Clone>$() : OmniEurope.Blazor.Components.OmniSiteSearchDestination
 method public OmniEurope.Blazor.Components.OmniSiteSearchDestination.Deconstruct(out System.String Text, out System.String Href, out System.String? Group, out System.Collections.Generic.IReadOnlyList<System.String>? Keywords, out OmniEurope.Blazor.Components.OmniIconName? Icon) : System.Void
 method public OmniEurope.Blazor.Components.OmniSiteSearchDestination.Equals(OmniEurope.Blazor.Components.OmniSiteSearchDestination? other) : System.Boolean
+method public OmniEurope.Blazor.Components.OmniSortableDrop<TItem>.<Clone>$() : OmniEurope.Blazor.Components.OmniSortableDrop<TItem>
+method public OmniEurope.Blazor.Components.OmniSortableDrop<TItem>.Deconstruct(out System.Collections.Generic.IReadOnlyList<TItem> Items, out System.String Zone) : System.Void
+method public OmniEurope.Blazor.Components.OmniSortableDrop<TItem>.Equals(OmniEurope.Blazor.Components.OmniSortableDrop<TItem>? other) : System.Boolean
+method public OmniEurope.Blazor.Components.OmniSortableList<TItem>.DisposeAsync() : System.Threading.Tasks.ValueTask
+method public OmniEurope.Blazor.Components.OmniSortableMove<TItem>.<Clone>$() : OmniEurope.Blazor.Components.OmniSortableMove<TItem>
+method public OmniEurope.Blazor.Components.OmniSortableMove<TItem>.ApplyTo(System.Collections.Generic.IReadOnlyList<TItem> items) : System.Collections.Generic.IReadOnlyList<TItem>
+method public OmniEurope.Blazor.Components.OmniSortableMove<TItem>.Deconstruct(out System.Collections.Generic.IReadOnlyList<TItem> Items, out System.Int32 Index) : System.Void
+method public OmniEurope.Blazor.Components.OmniSortableMove<TItem>.Equals(OmniEurope.Blazor.Components.OmniSortableMove<TItem>? other) : System.Boolean
 method public OmniEurope.Blazor.Components.OmniSplitButton.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public OmniEurope.Blazor.Components.OmniSpreadsheet.AddColumnAsync() : System.Threading.Tasks.Task
 method public OmniEurope.Blazor.Components.OmniSpreadsheet.AddRowAsync() : System.Threading.Tasks.Task
@@ -2299,6 +2320,12 @@ method public override OmniEurope.Blazor.Components.OmniSidebarState.ToString() 
 method public override OmniEurope.Blazor.Components.OmniSiteSearchDestination.Equals(System.Object? obj) : System.Boolean
 method public override OmniEurope.Blazor.Components.OmniSiteSearchDestination.GetHashCode() : System.Int32
 method public override OmniEurope.Blazor.Components.OmniSiteSearchDestination.ToString() : System.String
+method public override OmniEurope.Blazor.Components.OmniSortableDrop<TItem>.Equals(System.Object? obj) : System.Boolean
+method public override OmniEurope.Blazor.Components.OmniSortableDrop<TItem>.GetHashCode() : System.Int32
+method public override OmniEurope.Blazor.Components.OmniSortableDrop<TItem>.ToString() : System.String
+method public override OmniEurope.Blazor.Components.OmniSortableMove<TItem>.Equals(System.Object? obj) : System.Boolean
+method public override OmniEurope.Blazor.Components.OmniSortableMove<TItem>.GetHashCode() : System.Int32
+method public override OmniEurope.Blazor.Components.OmniSortableMove<TItem>.ToString() : System.String
 method public override OmniEurope.Blazor.Components.OmniSpreadsheetData.Equals(System.Object? obj) : System.Boolean
 method public override OmniEurope.Blazor.Components.OmniSpreadsheetData.GetHashCode() : System.Int32
 method public override OmniEurope.Blazor.Components.OmniSpreadsheetData.ToString() : System.String
@@ -2562,6 +2589,10 @@ method public static OmniEurope.Blazor.Components.OmniSidebarState.op_Equality(O
 method public static OmniEurope.Blazor.Components.OmniSidebarState.op_Inequality(OmniEurope.Blazor.Components.OmniSidebarState? left, OmniEurope.Blazor.Components.OmniSidebarState? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniSiteSearchDestination.op_Equality(OmniEurope.Blazor.Components.OmniSiteSearchDestination? left, OmniEurope.Blazor.Components.OmniSiteSearchDestination? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniSiteSearchDestination.op_Inequality(OmniEurope.Blazor.Components.OmniSiteSearchDestination? left, OmniEurope.Blazor.Components.OmniSiteSearchDestination? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniSortableDrop<TItem>.op_Equality(OmniEurope.Blazor.Components.OmniSortableDrop<TItem>? left, OmniEurope.Blazor.Components.OmniSortableDrop<TItem>? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniSortableDrop<TItem>.op_Inequality(OmniEurope.Blazor.Components.OmniSortableDrop<TItem>? left, OmniEurope.Blazor.Components.OmniSortableDrop<TItem>? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniSortableMove<TItem>.op_Equality(OmniEurope.Blazor.Components.OmniSortableMove<TItem>? left, OmniEurope.Blazor.Components.OmniSortableMove<TItem>? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniSortableMove<TItem>.op_Inequality(OmniEurope.Blazor.Components.OmniSortableMove<TItem>? left, OmniEurope.Blazor.Components.OmniSortableMove<TItem>? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniSpreadsheetData.Address(System.Int32 row, System.Int32 column) : System.String
 method public static OmniEurope.Blazor.Components.OmniSpreadsheetData.ColumnName(System.Int32 column) : System.String
 method public static OmniEurope.Blazor.Components.OmniSpreadsheetData.Create(System.Int32 rowCount, System.Int32 columnCount) : OmniEurope.Blazor.Components.OmniSpreadsheetData
@@ -3413,6 +3444,10 @@ property public OmniEurope.Blazor.Components.OmniDropDown<TValue>.Label : System
 property public OmniEurope.Blazor.Components.OmniDropDown<TValue>.Options : System.Collections.Generic.IReadOnlyList<OmniEurope.Blazor.Components.OmniOption<TValue>> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniDropDown<TValue>.Placeholder : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniDropDown<TValue>.ReadOnly : System.Boolean {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniDropZone.ChildContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniDropZone.Group : System.String {get(public);set(public)} [Parameter, EditorRequired]
+property public OmniEurope.Blazor.Components.OmniDropZone.Key : System.String {get(public);set(public)} [Parameter, EditorRequired]
+property public OmniEurope.Blazor.Components.OmniDropZone.Label : System.String {get(public);set(public)} [Parameter, EditorRequired]
 property public OmniEurope.Blazor.Components.OmniDurationPicker.Disabled : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniDurationPicker.Label : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniDurationPicker.Maximum : System.TimeSpan? {get(public);set(public)} [Parameter]
@@ -4297,6 +4332,21 @@ property public OmniEurope.Blazor.Components.OmniSlider.ReadOnly : System.Boolea
 property public OmniEurope.Blazor.Components.OmniSlider.SelectableMinimum : System.Double? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniSlider.ShowValue : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniSlider.Step : System.Double {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniSortableDrop<TItem>.Items : System.Collections.Generic.IReadOnlyList<TItem> {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniSortableDrop<TItem>.Zone : System.String {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniSortableList<TItem>.Group : System.String? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniSortableList<TItem>.ItemLabel : System.Func<TItem,System.String>? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniSortableList<TItem>.ItemTemplate : Microsoft.AspNetCore.Components.RenderFragment<TItem>? {get(public);set(public)} [Parameter, EditorRequired]
+property public OmniEurope.Blazor.Components.OmniSortableList<TItem>.Items : System.Collections.Generic.IReadOnlyList<TItem> {get(public);set(public)} [Parameter, EditorRequired]
+property public OmniEurope.Blazor.Components.OmniSortableList<TItem>.KeyOf : System.Func<TItem,System.Object>? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniSortableList<TItem>.Label : System.String? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniSortableList<TItem>.Layout : OmniEurope.Blazor.Components.OmniSortableLayout {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniSortableList<TItem>.OnDropToZone : Microsoft.AspNetCore.Components.EventCallback<OmniEurope.Blazor.Components.OmniSortableDrop<TItem>> {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniSortableList<TItem>.OnItemsMove : Microsoft.AspNetCore.Components.EventCallback<OmniEurope.Blazor.Components.OmniSortableMove<TItem>> {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniSortableList<TItem>.SelectedItems : System.Collections.Generic.IReadOnlyList<TItem> {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniSortableList<TItem>.SelectedItemsChanged : Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<TItem>> {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniSortableMove<TItem>.Index : System.Int32 {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniSortableMove<TItem>.Items : System.Collections.Generic.IReadOnlyList<TItem> {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniSplitButton.Busy : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniSplitButton.ChildContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniSplitButton.Disabled : System.Boolean {get(public);set(public)} [Parameter]
@@ -4868,6 +4918,7 @@ type public OmniEurope.Blazor.Components.OmniDocumentRun [class, sealed] : OmniE
 type public OmniEurope.Blazor.Components.OmniDocumentViewer [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IAsyncDisposable
 type public OmniEurope.Blazor.Components.OmniDrawingChange [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniDrawingChange>
 type public OmniEurope.Blazor.Components.OmniDropDown<TValue> [class] : OmniEurope.Blazor.Components.OmniInputBase<TValue>, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IDisposable
+type public OmniEurope.Blazor.Components.OmniDropZone [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget
 type public OmniEurope.Blazor.Components.OmniDurationPicker [class] : OmniEurope.Blazor.Components.OmniInputBase<System.TimeSpan?>, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IDisposable
 type public OmniEurope.Blazor.Components.OmniDynamicField [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniDynamicField>
 type public OmniEurope.Blazor.Components.OmniDynamicFieldKind [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
@@ -5057,6 +5108,10 @@ type public OmniEurope.Blazor.Components.OmniSkeleton [class] : OmniEurope.Blazo
 type public OmniEurope.Blazor.Components.OmniSkeletonShape [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
 type public OmniEurope.Blazor.Components.OmniSkipLink [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget
 type public OmniEurope.Blazor.Components.OmniSlider [class] : OmniEurope.Blazor.Components.OmniInputBase<System.Double>, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IDisposable
+type public OmniEurope.Blazor.Components.OmniSortableDrop<TItem> [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniSortableDrop<TItem>>
+type public OmniEurope.Blazor.Components.OmniSortableLayout [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
+type public OmniEurope.Blazor.Components.OmniSortableList<TItem> [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, OmniEurope.Blazor.Components.ISortableBridgeHost, System.IAsyncDisposable
+type public OmniEurope.Blazor.Components.OmniSortableMove<TItem> [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniSortableMove<TItem>>
 type public OmniEurope.Blazor.Components.OmniSpacing [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
 type public OmniEurope.Blazor.Components.OmniSplitButton [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniMenu, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IAsyncDisposable
 type public OmniEurope.Blazor.Components.OmniSpreadsheet [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IAsyncDisposable

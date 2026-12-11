@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Mutare anulată: {0} rămâne în coloana {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Niciun card</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Carduri: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Listă reordonabilă</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Spațiu sau Enter pentru a prelua elementul, săgeți pentru a-l muta, Spațiu sau Enter pentru a-l plasa, Esc pentru anulare.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl și Spațiu selectează sau deselectează elementul.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>Preluat: {0}, poziția {1} din {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Elemente preluate: {0}, poziția {1} din {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Poziția {0} din {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Deasupra: {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Plasat, poziția {0} din {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Plasat pe: {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Mutare anulată.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Elemente selectate: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Istoricul commiturilor</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Niciun commit</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>A trecut {0}% din durata obișnuită</value></data>

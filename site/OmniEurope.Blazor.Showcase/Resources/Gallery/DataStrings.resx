@@ -286,4 +286,6 @@
   <data name="VariantsHighlightHint" xml:space="preserve"><value>A filter box narrows the list; OmniFilterHighlight marks the typed text in each name that stays, with the style of the grid filter suggestions.</value></data>
   <data name="VariantsDownloadTitle" xml:space="preserve"><value>File download</value></data>
   <data name="VariantsDownloadHint" xml:space="preserve"><value>OmniFileDownloader hands a file held in memory, or read from a stream, to the browser; nothing is sent over the network.</value></data>
+  <data name="CollectionsGrid" xml:space="preserve"><value>Grid layout</value></data>
+  <data name="CollectionsSortableDescription" xml:space="preserve"><value>Nine pictures to put in order. Drag one with the mouse or a pen, or hold a finger on it for a moment first; or focus it, press Space, carry it with the arrows and press Space again (Escape puts it back). Ctrl + click, a tap of a finger or Ctrl + Space selects several, and a selected tile carries the whole selection. The two zones take the pictures out of the list: drop on them, or carry past the last place from the keyboard.</value></data>
 </root>

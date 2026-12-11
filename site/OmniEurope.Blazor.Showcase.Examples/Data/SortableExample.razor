@@ -1,0 +1,40 @@
+@* Nine pictures to put in order, as tiles (Grid) or one under the other (List). Drag one with the mouse, a pen, or a finger
+   held on it for a moment; or focus it, press Space, carry it with the arrows and press Space again. Ctrl + click (a tap
+   with a finger, Ctrl + Space from the keyboard) selects several, and a selected tile carries the whole selection. Past the
+   last place, or under the pointer, the two zones take the items out of the list. The list never changes Items itself:
+   OnItemsMove and OnDropToZone report, the host applies (OmniSortableMove.ApplyTo gives the new order). *@
+<OmniStack Gap="OmniSpacing.Medium">
+    <OmniSortableList TItem="Picture"
+                      Id="sortable-pictures"
+                      Items="Pictures"
+                      Layout="Layout"
+                      KeyOf="KeyOf"
+                      ItemLabel="LabelOf"
+                      Group="pictures"
+                      @bind-SelectedItems="Selected"
+                      OnItemsMove="Move"
+                      OnDropToZone="Drop"
+                      Label="Pictures">
+        <ItemTemplate Context="picture">
+            <span class="gallery-sortable-tile">
+                <OmniIcon Name="picture.Icon" />
+                <span>@picture.Name</span>
+            </span>
+        </ItemTemplate>
+    </OmniSortableList>
+    <div class="gallery-sortable-zones">
+        <OmniDropZone Id="sortable-album" Group="pictures" Key="album" Label="Album">
+            <span>Album: @Album.Count</span>
+        </OmniDropZone>
+        <OmniDropZone Id="sortable-archive" Group="pictures" Key="archive" Label="Archive">
+            <span>Archive: @Archive.Count</span>
+        </OmniDropZone>
+    </div>
+    <OmniRow Gap="OmniSpacing.Small" Wrap="true" Align="OmniAlignment.Center">
+        <OmniBadge Id="sortable-order" Tone="OmniTone.Neutral">Order: @string.Join(", ", Pictures.Select(picture => picture.Name))</OmniBadge>
+        <OmniBadge Id="sortable-selected" Tone="OmniTone.Accent">Selected: @Selected.Count</OmniBadge>
+        <OmniButton Variant="OmniButtonVariant.Secondary" OnClick="Reset">
+            <OmniIcon Name="OmniIconName.Reset" /> Start again
+        </OmniButton>
+    </OmniRow>
+</OmniStack>

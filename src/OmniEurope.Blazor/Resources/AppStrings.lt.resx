@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Perkėlimas atšauktas: {0} lieka stulpelyje {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Kortelių nėra</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Kortelės: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Rikiuojamas sąrašas</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Tarpo arba Enter klavišu paimkite elementą, rodyklių klavišais perkelkite, Tarpo arba Enter klavišu padėkite, Esc – atšaukti.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl ir Tarpas pažymi elementą arba panaikina žymėjimą.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>Paimta: {0}, padėtis {1} iš {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Paimti elementai: {0}, padėtis {1} iš {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Padėtis {0} iš {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Virš: {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Padėta, padėtis {0} iš {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Padėta ant: {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Perkėlimas atšauktas.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Pažymėti elementai: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Įrašų istorija</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Įrašų nėra</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>Praėjo {0} % įprastos trukmės</value></data>

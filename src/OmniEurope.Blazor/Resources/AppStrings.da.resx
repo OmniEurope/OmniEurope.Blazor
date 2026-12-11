@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Flytning annulleret: {0} bliver i kolonne {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Ingen kort</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Kort: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Sorterbar liste</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Mellemrum eller Enter for at samle elementet op, piletaster for at flytte det, Mellemrum eller Enter for at slippe det, Esc for at annullere.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl og Mellemrum vælger eller fravælger elementet.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>{0} samlet op, position {1} af {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Elementer samlet op: {0}, position {1} af {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Position {0} af {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Over {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Sluppet, position {0} af {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Sluppet på {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Flytning annulleret.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Valgte elementer: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Commithistorik</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Ingen commits</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>{0} % af den sædvanlige varighed er gået</value></data>

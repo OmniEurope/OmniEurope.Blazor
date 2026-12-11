@@ -1,0 +1,43 @@
+@namespace OmniEurope.Blazor.Components
+@inherits OmniComponentBase
+@typeparam TItem
+@implements IAsyncDisposable
+@implements ISortableBridgeHost
+@inject IJSRuntime JavaScript
+
+<div @ref="_root"
+     @attributes="AdditionalAttributes"
+     id="@BaseId"
+     class="@Css("omni-sortable", Layout == OmniSortableLayout.Grid ? "omni-sortable--grid" : null, CanMove ? null : "omni-sortable--readonly")"
+     data-omni-sortable-layout="@(Layout == OmniSortableLayout.Grid ? "grid" : "list")"
+     data-omni-sortable-group="@Group"
+     data-omni-sortable-movable="@(CanMove ? "true" : null)"
+     data-omni-sortable-selectable="@(Selectable ? "true" : null)"
+     data-omni-sortable-carrying="@(IsKeyboardCarry ? "true" : null)">
+    <p id="@HelpId" class="omni-visually-hidden">@HelpText</p>
+    <ul class="omni-sortable__items"
+        role="listbox"
+        aria-label="@EffectiveLabel"
+        aria-multiselectable="@(Selectable ? "true" : null)"
+        aria-orientation="@(Layout == OmniSortableLayout.List ? "vertical" : null)">
+        @foreach (var index in Order())
+        {
+            var item = _rendered[index];
+            <li @key="ItemKey(item)"
+                class="@ItemCss(index)"
+                role="option"
+                tabindex="0"
+                aria-selected="@(Selectable ? (IsSelected(index) ? "true" : "false") : null)"
+                aria-describedby="@HelpId"
+                data-omni-sortable-item="@index.ToString(CultureInfo.InvariantCulture)"
+                data-omni-sortable-carried="@(_carried.Contains(index) ? "true" : null)">
+                @ItemTemplate!(item)
+                @if (index == _primary && _carried.Count > 1)
+                {
+                    <span class="omni-sortable__count" aria-hidden="true">@_carried.Count</span>
+                }
+            </li>
+        }
+    </ul>
+    <div class="omni-visually-hidden" role="status" aria-live="polite" aria-atomic="true">@_announcement</div>
+</div>

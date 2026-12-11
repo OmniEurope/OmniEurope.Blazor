@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Ċaqliq ikkanċellat: {0} tibqa' fil-kolonna {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>L-ebda kard</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Kards: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Lista li tista&apos; tirranġa</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Space jew Enter biex taqbad l-element, il-vleġeġ biex iċċaqalqu, Space jew Enter biex twaqqgħu, Escape biex tikkanċella.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl u Space jagħżlu jew ineħħu l-għażla tal-element.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>Maqbud: {0}, pożizzjoni {1} minn {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Elementi maqbuda: {0}, pożizzjoni {1} minn {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Pożizzjoni {0} minn {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Fuq: {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Imwaqqa&apos;, pożizzjoni {0} minn {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Imwaqqa&apos; fuq: {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Ċaqliq ikkanċellat.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Elementi magħżula: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Storja tal-commits</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>L-ebda commit</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>Għadda {0}% tat-tul tas-soltu</value></data>

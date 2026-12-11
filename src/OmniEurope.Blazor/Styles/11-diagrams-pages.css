@@ -444,6 +444,25 @@ span.omni-unified-diff__toggle { cursor: default; }
 .omni-kanban__card--drop-before::before { block-size: 2.5rem; border: var(--omni-border-width) dashed var(--omni-color-accent); border-radius: var(--omni-radius); box-sizing: border-box; content: ""; inset-block-start: calc(-3rem - var(--omni-border-width)); inset-inline: calc(-1 * var(--omni-border-width)); pointer-events: none; position: absolute; }
 .omni-kanban__empty { border: var(--omni-border-width) dashed var(--omni-color-border); border-radius: var(--omni-radius); color: var(--omni-color-text-muted); font-size: var(--omni-font-size-sm); padding: var(--omni-space-sm); text-align: center; }
 
+/* OmniSortableList and OmniDropZone: items drawn with the card tokens, in a column or in tiles that wrap with the width
+   (each at least --omni-sortable-tile wide, 9rem unless the host sets it). The carried item follows the pointer through
+   --omni-sortable-dx and --omni-sortable-dy, set by the script with the CSSOM. A state is marked by a background, a full
+   frame or a shadow, never by a bar on one edge. */
+.omni-sortable { min-inline-size: 0; position: relative; }
+.omni-sortable__items { display: grid; gap: var(--omni-space-sm); list-style: none; margin: 0; padding: 0; }
+.omni-sortable--grid .omni-sortable__items { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--omni-sortable-tile, 9rem)), 1fr)); }
+.omni-sortable__item { -webkit-touch-callout: none; background: var(--omni-card-background, var(--omni-color-surface)); border: var(--omni-card-border-width, var(--omni-border-width)) solid var(--omni-card-border-color, var(--omni-color-border)); border-radius: var(--omni-radius); box-shadow: var(--omni-card-shadow, var(--omni-shadow-sm)); color: var(--omni-color-text); cursor: grab; padding: var(--omni-space-sm) var(--omni-space-md); position: relative; user-select: none; }
+.omni-sortable__item img { -webkit-user-drag: none; }
+.omni-sortable--readonly .omni-sortable__item { cursor: default; }
+.omni-sortable__item:focus-visible { box-shadow: var(--omni-focus-ring); outline: none; }
+.omni-sortable__item--selected { background: var(--omni-color-accent-subtle); border-color: var(--omni-color-accent); }
+.omni-sortable__item--carried { opacity: 0.45; }
+.omni-sortable__item--grabbed { background: var(--omni-color-accent-subtle); border-color: var(--omni-color-accent); box-shadow: var(--omni-shadow-md), var(--omni-focus-ring); }
+.omni-sortable__item--lifted { box-shadow: var(--omni-shadow-lg); cursor: grabbing; pointer-events: none; transform: translate(var(--omni-sortable-dx, 0), var(--omni-sortable-dy, 0)); z-index: 2; }
+.omni-sortable__count { align-items: center; background: var(--omni-color-accent); border-radius: var(--omni-radius-pill); color: var(--omni-color-on-accent); display: inline-flex; font-size: var(--omni-font-size-sm); font-weight: 650; inset-block-start: calc(-1 * var(--omni-space-sm)); inset-inline-end: calc(-1 * var(--omni-space-sm)); justify-content: center; min-inline-size: 1.5rem; padding: 0 var(--omni-space-xs); position: absolute; }
+.omni-drop-zone { align-items: center; border: var(--omni-border-width) dashed var(--omni-color-border); border-radius: var(--omni-radius); color: var(--omni-color-text-muted); display: flex; justify-content: center; min-block-size: calc(var(--omni-control-height) * 2); padding: var(--omni-space-md); }
+.omni-drop-zone[data-omni-drop-over] { background: var(--omni-color-accent-subtle); border-color: var(--omni-color-accent); border-style: solid; color: var(--omni-color-text); }
+
 /* OmniGitGraph: every row is the same height and draws its own lanes edge to edge, so the lines of one
    row meet those of the next. The drawing scales with the row, its width following its lane count. */
 .omni-git-graph { display: grid; list-style: none; margin: 0; padding: 0; }

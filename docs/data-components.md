@@ -1242,3 +1242,58 @@ ne se déplacent pas du tout (tableau en lecture).
   d'aucune image d'animation. Aucun état ne se marque par un trait latéral : fond, pointillé et ombre.
 - **Preuves.** `KanbanComponentTests` (rendu, rôles et noms, déplacement clavier complet, annulation,
   abandon, tableau sans gestionnaire de déplacement, glisser-déposer, libération du pont).
+
+## Liste à réordonner : `OmniSortableList` et `OmniDropZone`
+
+`OmniSortableList<TItem>` montre des éléments en liste ou en grille de vignettes et laisse le lecteur les remettre dans
+l'ordre, un à la fois ou plusieurs sélectionnés ensemble, à la souris, au doigt, au stylet ou entièrement au clavier, et
+les déposer sur une `OmniDropZone` (un album, une corbeille). Là où `OmniKanban` range des cartes dans des colonnes
+nommées, cette liste n'a qu'un ordre. Elle ne modifie jamais `Items` : un déplacement est rapporté par `OnItemsMove`
+(`OmniSortableMove<TItem>(Items, Index)`, `Index` compté parmi les éléments restants une fois les déplacés retirés) et
+`ApplyTo(items)` en donne le nouvel ordre ; un dépôt sur une zone est rapporté par `OnDropToZone`
+(`OmniSortableDrop<TItem>(Items, Zone)`). Sans aucun des deux gestionnaires, rien ne se saisit (liste en lecture).
+
+```razor
+<OmniSortableList TItem="Photo" Items="Photos" Layout="OmniSortableLayout.Grid" KeyOf="@(p => p.Id)"
+                  ItemLabel="@(p => p.Titre)" Group="photos" @bind-SelectedItems="Choisies"
+                  OnItemsMove="@(m => Photos = m.ApplyTo(Photos))" OnDropToZone="DeposerAsync">
+    <ItemTemplate Context="p"><img src="@p.Vignette" alt="" /> @p.Titre</ItemTemplate>
+</OmniSortableList>
+<OmniDropZone Group="photos" Key="album" Label="Album" />
+```
+
+- **Paramètres.** `Items`, `ItemTemplate`, `KeyOf` (identité stable, l'élément par défaut ; la sélection la suit),
+  `ItemLabel` (nom dans les annonces, son texte par défaut), `Layout` (`OmniSortableLayout.List` par défaut, `Grid` : des
+  vignettes d'au moins `--omni-sortable-tile`, 9rem, qui passent à la ligne), `Label` (« Liste à réordonner »), `Group`
+  (les zones acceptées), `SelectedItems` et `SelectedItemsChanged` (sélection multiple, seulement avec ce gestionnaire),
+  `OnItemsMove`, `OnDropToZone`. `OmniDropZone` : `Group`, `Key`, `Label` (obligatoires, nom accessible et annonce) et
+  `ChildContent` (le libellé par défaut).
+- **Pointeur.** La souris et le stylet emportent l'élément dès qu'ils l'ont déplacé de quelques pixels ; le doigt le
+  garde d'abord un instant appuyé (450 ms), si bien qu'un balayage fait défiler la page sans rien saisir, et aucun menu
+  contextuel ne s'ouvre. L'élément suit le pointeur et les autres lui font place là où il tomberait ; au-dessus d'une
+  zone du groupe, la liste reprend son ordre et la zone se remplit de la couleur d'accent. Échap pendant le glisser
+  annule ; le clic qui suit un dépôt n'atteint pas l'élément.
+- **Sélection.** Un clic sélectionne un élément seul, Ctrl ou Cmd + clic en ajoute ou en retire un, Maj + clic
+  sélectionne une plage, un toucher du doigt ou du stylet ajoute ou retire. Un élément saisi alors qu'il est sélectionné
+  emporte toute la sélection, d'un seul bloc, avec un compteur.
+- **Clavier.** Chaque élément prend le focus ; sans rien de saisi, les flèches déplacent le focus (d'une rangée avec
+  Haut et Bas dans une grille). Espace ou Entrée saisit l'élément (et sa sélection) ; les flèches le portent, au-delà de
+  la dernière place vers les zones du groupe dans l'ordre de la page ; Espace ou Entrée le dépose, Échap le remet en
+  place. Ctrl + Espace sélectionne ou désélectionne l'élément. Dans une grille écrite de droite à gauche, les flèches
+  horizontales sont inversées. Une touche frappée sur un contrôle placé dans un élément reste à ce contrôle.
+- **Annonces et accessibilité.** La liste est une `listbox` nommée (`aria-multiselectable` avec la sélection), chaque
+  élément une `option` (`aria-selected`) décrite par l'aide clavier ; une région live polie annonce la saisie, chaque
+  position (« Position 2 sur 4. »), la zone survolée, le dépôt, l'annulation et le nombre d'éléments sélectionnés. Un
+  élément étant une `option`, son modèle ne contient pas de contrôle interactif.
+- **Script et CSP.** `omni-sortable.js` distingue l'appui du glisser, capture le pointeur sur la liste, déplace
+  l'élément porté par deux propriétés personnalisées posées par le CSSOM (aucun attribut `style`), calcule la place visée
+  en ordre de lecture et la zone sous le pointeur, garde les touches des contrôles internes et déplace le focus. Aucun
+  état ne se marque par un trait latéral : fond, cadre entier, pointillé et ombre.
+- **Limites.** La liste ne défile pas d'elle-même quand l'élément porté approche d'un bord : une liste plus haute que
+  l'écran se réordonne au clavier ou par étapes. Le glisser se fait dans une même liste et vers les zones ; deux listes ne
+  s'échangent pas d'éléments.
+- **Preuves.** `SortableListTests` (rendu, rôles et noms, clavier en liste et en grille, zones au clavier, annulation,
+  dépôt sans changement, sélection au clic, Ctrl, Maj et Ctrl + Espace, bloc d'une sélection, glisser au pointeur,
+  zones au pointeur, liste sans gestionnaire, destruction, `ApplyTo`) et `tests/js/sortable.test.mjs` (place visée en
+  liste et en grille dans les deux sens de lecture, colonnes, zones du groupe, glisser souris, stylet et doigt avec appui
+  long, balayage, sélection au clic, Échap, clavier).

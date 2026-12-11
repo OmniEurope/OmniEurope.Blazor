@@ -286,4 +286,6 @@
   <data name="VariantsHighlightHint" xml:space="preserve"><value>Un champ de filtre réduit la liste ; OmniFilterHighlight marque le texte saisi dans chaque nom restant, au style des suggestions des filtres de la grille.</value></data>
   <data name="VariantsDownloadTitle" xml:space="preserve"><value>Téléchargement de fichier</value></data>
   <data name="VariantsDownloadHint" xml:space="preserve"><value>OmniFileDownloader remet au navigateur un fichier gardé en mémoire ou lu depuis un flux ; rien n&apos;est envoyé sur le réseau.</value></data>
+  <data name="CollectionsGrid" xml:space="preserve"><value>Disposition en grille</value></data>
+  <data name="CollectionsSortableDescription" xml:space="preserve"><value>Neuf images à mettre en ordre. Faites-en glisser une à la souris ou au stylet, ou gardez d&apos;abord le doigt dessus un instant ; ou donnez-lui le focus, appuyez sur Espace, portez-la avec les flèches et appuyez de nouveau sur Espace (Échap la remet en place). Ctrl + clic, une touche du doigt ou Ctrl + Espace en sélectionne plusieurs, et une vignette sélectionnée emporte toute la sélection. Les deux zones retirent les images de la liste : déposez-les dessus, ou au clavier portez-les au-delà de la dernière place.</value></data>
 </root>

@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Pārvietošana atcelta: {0} paliek kolonnā {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Nav kartīšu</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Kartītes: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Kārtojams saraksts</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Atstarpe vai Enter, lai paņemtu elementu, bulttaustiņi, lai to pārvietotu, Atstarpe vai Enter, lai to nomestu, Esc, lai atceltu.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl un Atstarpe atlasa elementu vai atceļ atlasi.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>Paņemts: {0}, pozīcija {1} no {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Paņemtie elementi: {0}, pozīcija {1} no {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Pozīcija {0} no {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Virs: {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Nomests, pozīcija {0} no {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Nomests uz: {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Pārvietošana atcelta.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Atlasītie elementi: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Iesūtījumu vēsture</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Nav iesūtījumu</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>Patērētā ierastā ilguma daļa: {0}%</value></data>

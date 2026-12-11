@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Teisaldamine tühistatud: {0} jääb veergu {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Kaarte pole</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Kaarte: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Järjestatav loend</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Tühik või Enter: haara üksus, nooleklahvid: teisalda, Tühik või Enter: aseta, Esc: tühista.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl ja Tühik valivad üksuse või tühistavad valiku.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>{0} haaratud, asukoht {1}/{2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Haaratud üksusi: {0}, asukoht {1}/{2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Asukoht {0}/{1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Üle: {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Asetatud, asukoht {0}/{1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Asetatud: {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Teisaldamine tühistatud.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Valitud üksusi: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Commitide ajalugu</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Commite pole</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>{0}% tavapärasest kestusest möödas</value></data>

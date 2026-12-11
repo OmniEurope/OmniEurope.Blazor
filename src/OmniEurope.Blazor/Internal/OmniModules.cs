@@ -47,6 +47,8 @@ internal static class OmniModules
 
     /// <summary>The Kanban board surface and card focus.</summary>
     internal const string Kanban = Root + "omni-kanban.js";
+    /// <summary>The sortable list: pointer, finger and pen drags, drop zones, keyboard and item focus.</summary>
+    internal const string Sortable = Root + "omni-sortable.js";
 
     /// <summary>The log viewer: following the tail, pinning and revealing lines.</summary>
     internal const string LogViewer = Root + "omni-log-viewer.js";

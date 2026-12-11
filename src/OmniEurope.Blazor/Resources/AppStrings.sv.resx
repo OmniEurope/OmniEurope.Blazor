@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Flytten avbröts: {0} ligger kvar i kolumn {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Inga kort</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Kort: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Sorterbar lista</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Blanksteg eller Retur för att plocka upp objektet, piltangenter för att flytta det, Blanksteg eller Retur för att släppa det, Esc för att avbryta.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl och Blanksteg markerar eller avmarkerar objektet.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>{0} upplockat, position {1} av {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Upplockade objekt: {0}, position {1} av {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Position {0} av {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Över {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Släppt, position {0} av {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Släppt på {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Flytten avbröts.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Markerade objekt: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Commit-historik</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Inga commits</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>{0} % av den vanliga varaktigheten har gått</value></data>

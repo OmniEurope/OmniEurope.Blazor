@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Η μετακίνηση ακυρώθηκε: η κάρτα {0} παραμένει στη στήλη {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Καμία κάρτα</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Κάρτες: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Λίστα με δυνατότητα ταξινόμησης</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Διάστημα ή Enter για να πιάσετε το στοιχείο, βέλη για να το μετακινήσετε, Διάστημα ή Enter για να το αφήσετε, Esc για ακύρωση.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl και Διάστημα επιλέγουν ή αποεπιλέγουν το στοιχείο.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>Πιάστηκε: {0}, θέση {1} από {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Στοιχεία που πιάστηκαν: {0}, θέση {1} από {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Θέση {0} από {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Πάνω από: {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Αφέθηκε, θέση {0} από {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Αφέθηκε σε: {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Η μετακίνηση ακυρώθηκε.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Επιλεγμένα στοιχεία: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Ιστορικό commit</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Κανένα commit</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>Έχει παρέλθει το {0}% της συνήθους διάρκειας</value></data>

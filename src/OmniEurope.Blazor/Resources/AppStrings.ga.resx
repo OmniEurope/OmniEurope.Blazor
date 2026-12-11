@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Bogadh cealaithe: fanann {0} sa cholún {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Gan chárta</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Cártaí: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Liosta in-sórtáilte</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Space nó Enter chun an mhír a phiocadh suas, eochracha saighde chun í a bhogadh, Space nó Enter chun í a scaoileadh, Escape chun cealú.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Roghnaíonn nó díroghnaíonn Ctrl agus Space an mhír.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>Piocadh suas: {0}, suíomh {1} as {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Míreanna pioctha suas: {0}, suíomh {1} as {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Suíomh {0} as {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Os cionn: {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Scaoileadh, suíomh {0} as {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Scaoileadh ar: {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Bogadh cealaithe.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Míreanna roghnaithe: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Stair na dtiomantas</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Gan tiomantas</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>{0}% den ghnáthfhad caite</value></data>

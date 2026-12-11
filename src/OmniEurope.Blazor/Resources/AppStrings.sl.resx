@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Premik je preklican: {0} ostane v stolpcu {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Ni kartic</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Kartice: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Seznam za razvrščanje</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Preslednica ali Enter za prijem elementa, puščice za premik, Preslednica ali Enter za spust, Esc za preklic.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl in Preslednica izbereta element ali prekličeta izbiro.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>Prijeto: {0}, položaj {1} od {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Prijeti elementi: {0}, položaj {1} od {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Položaj {0} od {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Nad: {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Spuščeno, položaj {0} od {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Spuščeno na: {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Premik je preklican.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Izbrani elementi: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Zgodovina commitov</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Ni commitov</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>Preteklo je {0} % običajnega trajanja</value></data>

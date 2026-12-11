@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Přesun zrušen: karta {0} zůstává ve sloupci {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Žádné karty</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Karty: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Seřaditelný seznam</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Mezerník nebo Enter položku zvedne, šipky ji přesunou, mezerník nebo Enter ji položí, Esc akci zruší.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl a mezerník položku vyberou nebo výběr zruší.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>Zvednuto: {0}, pozice {1} z {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Zvednuté položky: {0}, pozice {1} z {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Pozice {0} z {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Nad: {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Položeno, pozice {0} z {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Položeno na: {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Přesun zrušen.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Vybrané položky: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Historie commitů</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Žádné commity</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>Uplynulo {0} % obvyklé doby trvání</value></data>

@@ -11,6 +11,13 @@
                 </ChildContent>
             </OmniSettingsTile>
 
+            <OmniSettingsTile Title="@Text["CollectionsGrid"]">
+                <Icon><OmniIcon Name="OmniIconName.SquaresFour" /></Icon>
+                <ChildContent>
+                    <OmniSwitch @bind-Value="Grid" aria-label="@Text["CollectionsGrid"]" />
+                </ChildContent>
+            </OmniSettingsTile>
+
             <OmniSettingsTile Title="@Text["CollectionsWrap"]">
                 <Icon><OmniIcon Name="OmniIconName.TextAlignLeft" /></Icon>
                 <ChildContent>
@@ -20,6 +27,13 @@
         </OmniSettingsSection>
     </Settings>
     <Preview>
+        <OmniCard Class="gallery-preview">
+            <HeaderContent>OmniSortableList, OmniDropZone</HeaderContent>
+            <ChildContent>
+                <OmniText Tone="OmniTextTone.Muted">@Text["CollectionsSortableDescription"]</OmniText>
+                <SortableExample Grid="Grid" />
+            </ChildContent>
+        </OmniCard>
         <OmniCard Class="gallery-preview">
             <HeaderContent>OmniKanban</HeaderContent>
             <ChildContent>

@@ -1173,3 +1173,18 @@
 :is(.gallery-toggles-matrix, .gallery-upload, .gallery-buttons-matrix, .gallery-charts-chart .omni-chart__data, .gallery-charts-pie .omni-chart__data) tbody > tr:nth-child(even) > :is(th, td) {
     background: color-mix(in srgb, var(--omni-color-text) 5%, transparent);
 }
+
+/* The sortable list example: a tile holds its picture icon over its name; the two drop zones share a row. */
+.gallery-sortable-tile {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--omni-space-xs);
+    padding-block: var(--omni-space-sm);
+}
+
+.gallery-sortable-zones {
+    display: grid;
+    gap: var(--omni-space-sm);
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}

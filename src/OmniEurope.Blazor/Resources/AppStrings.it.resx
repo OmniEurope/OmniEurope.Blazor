@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Spostamento annullato: {0} resta nella colonna {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Nessuna scheda</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Schede: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Elenco riordinabile</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>BARRA SPAZIATRICE o INVIO per afferrare l&apos;elemento, frecce per spostarlo, BARRA SPAZIATRICE o INVIO per rilasciarlo, ESC per annullare.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>CTRL e BARRA SPAZIATRICE selezionano o deselezionano l&apos;elemento.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>{0} afferrato, posizione {1} di {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Elementi afferrati: {0}, posizione {1} di {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Posizione {0} di {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Sopra {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Rilasciato, posizione {0} di {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Rilasciato su {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Spostamento annullato.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Elementi selezionati: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Cronologia dei commit</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Nessun commit</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>trascorso il {0}% della durata abituale</value></data>

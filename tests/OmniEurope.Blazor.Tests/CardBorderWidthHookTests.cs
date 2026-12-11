@@ -10,7 +10,7 @@ public sealed class CardBorderWidthHookTests
     private const string Hook = "var(--omni-card-border-width";
 
     // The selectors that read the hook, as documented: the card, the accordion, the date calendar, the
-    // grid, spreadsheet, gantt, editors, viewers, diff, mind map, log, code and kanban surfaces.
+    // grid, spreadsheet, gantt, editors, viewers, diff, mind map, log, code, kanban and sortable list surfaces.
     private static readonly string[] Readers =
     [
         ".omni-accordion",
@@ -29,6 +29,7 @@ public sealed class CardBorderWidthHookTests
         ".omni-log-viewer__viewport",
         ".omni-mindmap-properties",
         ".omni-mindmap__frame",
+        ".omni-sortable__item",
         ".omni-spreadsheet__formula-bar",
         ".omni-spreadsheet__viewport",
         ".omni-unified-diff__file"

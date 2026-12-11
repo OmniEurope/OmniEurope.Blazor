@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Verplaatsen geannuleerd: {0} blijft in kolom {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Geen kaarten</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Kaarten: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Sorteerbare lijst</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Spatie of Enter om het item op te pakken, pijltoetsen om het te verplaatsen, Spatie of Enter om het neer te zetten, Esc om te annuleren.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl en Spatie selecteren of deselecteren het item.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>{0} opgepakt, positie {1} van {2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Opgepakte items: {0}, positie {1} van {2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Positie {0} van {1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Boven {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Neergezet, positie {0} van {1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Neergezet op {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Verplaatsen geannuleerd.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Geselecteerde items: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Commitgeschiedenis</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Geen commits</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>{0}% van de gebruikelijke duur verstreken</value></data>

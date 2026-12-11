@@ -76,8 +76,9 @@ internal static class DataFamily
                 "Data/SpreadsheetExample.razor", "Data/SpreadsheetExample.razor.cs"
             ]),
         new("collections", "CollectionsTitle", "CollectionsDescription", OmniIconName.Columns,
-            ["OmniKanban", "OmniLogViewer"],
+            ["OmniSortableList", "OmniDropZone", "OmniKanban", "OmniLogViewer"],
             [
+                "Data/SortableExample.razor", "Data/SortableExample.razor.cs",
                 "Data/KanbanExample.razor", "Data/KanbanExample.razor.cs",
                 "Data/LogViewerExample.razor", "Data/LogViewerExample.razor.cs"
             ])

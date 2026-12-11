@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Siirto peruttu: {0} pysyy sarakkeessa {1}.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Ei kortteja</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Kortteja: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Järjestettävä luettelo</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Välilyönti tai Enter: poimi kohde, nuolinäppäimet: siirrä, Välilyönti tai Enter: pudota, Esc: peruuta.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>Ctrl ja Välilyönti valitsevat kohteen tai poistavat valinnan.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>{0} poimittu, sijainti {1}/{2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Poimittuja kohteita: {0}, sijainti {1}/{2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Sijainti {0}/{1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Kohteen {0} päällä.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Pudotettu, sijainti {0}/{1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Pudotettu kohteeseen {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Siirto peruttu.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Valittuja kohteita: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Commit-historia</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Ei committeja</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>{0} % tavanomaisesta kestosta kulunut</value></data>

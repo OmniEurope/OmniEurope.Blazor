@@ -677,6 +677,17 @@
   <data name="KanbanCancelled" xml:space="preserve"><value>Áthelyezés megszakítva: {0} a(z) {1} oszlopban marad.</value></data>
   <data name="KanbanEmptyColumn" xml:space="preserve"><value>Nincs kártya</value></data>
   <data name="KanbanCardCount" xml:space="preserve"><value>Kártyák: {0}</value></data>
+  <data name="SortableLabel" xml:space="preserve"><value>Rendezhető lista</value></data>
+  <data name="SortableInstructions" xml:space="preserve"><value>Szóköz vagy Enter: az elem felvétele, nyílbillentyűk: mozgatás, Szóköz vagy Enter: lerakás, Esc: megszakítás.</value></data>
+  <data name="SortableSelectHelp" xml:space="preserve"><value>A Ctrl és a Szóköz kijelöli az elemet, vagy megszünteti a kijelölését.</value></data>
+  <data name="SortableGrabbed" xml:space="preserve"><value>Felvéve: {0}, pozíció: {1}/{2}.</value></data>
+  <data name="SortableGrabbedMany" xml:space="preserve"><value>Felvett elemek: {0}, pozíció: {1}/{2}.</value></data>
+  <data name="SortableMoved" xml:space="preserve"><value>Pozíció: {0}/{1}.</value></data>
+  <data name="SortableOverZone" xml:space="preserve"><value>Fölötte: {0}.</value></data>
+  <data name="SortableDropped" xml:space="preserve"><value>Lerakva, pozíció: {0}/{1}.</value></data>
+  <data name="SortableDroppedZone" xml:space="preserve"><value>Lerakva ide: {0}.</value></data>
+  <data name="SortableCancelled" xml:space="preserve"><value>Áthelyezés megszakítva.</value></data>
+  <data name="SortableSelected" xml:space="preserve"><value>Kijelölt elemek: {0}.</value></data>
   <data name="GitGraphLabel" xml:space="preserve"><value>Commitelőzmények</value></data>
   <data name="GitGraphEmpty" xml:space="preserve"><value>Nincs commit</value></data>
   <data name="StepTimelineExpected" xml:space="preserve"><value>A szokásos időtartam {0}%-a telt el</value></data>
