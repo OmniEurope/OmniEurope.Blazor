@@ -444,6 +444,8 @@
    wins (resize, fit to the header); until it runs, the width written in the markup, so the first paint
    already has the declared widths instead of equal columns. */
 .omni-data-grid__col { inline-size: var(--omni-col-width, attr(data-omni-width type(<length-percentage>), auto)); }
+/* The column that takes the room the others leave (grid/columns.js, markFill), so it never lands on a control column. */
+.omni-data-grid__col[data-omni-fill] { inline-size: auto; }
 .omni-data-grid__col--control { inline-size: var(--omni-data-grid-control-width); }
 .omni-data-grid__col--edit { inline-size: var(--omni-data-grid-edit-width); }
 .omni-data-grid__table .omni-data-grid__control { padding: 0; text-align: center; }

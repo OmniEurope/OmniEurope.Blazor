@@ -41,6 +41,7 @@ export function applyColumns(viewport, columns, tableMinimum) {
     }
 
     if (isContentSizing(viewport)) {
+        clearFill(viewport);
         sizeContent(viewport, () => anchorFrozen(viewport));
     } else {
         forgetContentSizing(viewport);
@@ -204,6 +205,8 @@ function fitColumns(viewport, refresh = false) {
         changed = true;
     }
 
+    markFill(cols, eligible);
+
     // Read once the widths are settled; a new column layout (the declared widths) asks for it again.
     if (changed || refresh) {
         reserveFittedWidths(viewport, header, cols, state);
@@ -244,6 +247,31 @@ function cellMeasure() {
 const absoluteLength =/^[+-]?(\d+\.?\d*|\.\d+)(px|rem|em|ch|pt|vw)$/i;
 
 /**
+ * Under table-layout: fixed, a table wider than the sum of its column widths shares the rest out over
+ * every column that has a width, the selection, detail and edit columns included, which then grow far
+ * past their own width. A column without a width takes all of that rest instead. While a data column
+ * still has none (a Truncate column, one whose cells are not measured), it does already; otherwise
+ * the last column that fits its content is marked as the one that does (data-omni-fill: the stylesheet
+ * sets its width back to auto). Marked only when alone at auto, it never ends narrower than what it
+ * fitted, which the table minimum holds (reserveFittedWidths). A grid whose columns all declare a
+ * width keeps the plain sharing.
+ */
+function markFill(cols, eligible) {
+    const unsized = cols.some(col => col.hasAttribute('data-omni-col')
+        && !col.hasAttribute('data-omni-width')
+        && !col.style.getPropertyValue('--omni-col-width'));
+    const fill = unsized ? -1 : eligible.lastIndexOf(true);
+    cols.forEach((col, index) => col.toggleAttribute('data-omni-fill', index === fill));
+}
+
+/** Content sizing shares the room out itself (content-sizing.js): no column fills it there. */
+function clearFill(viewport) {
+    for (const col of viewport.querySelectorAll('colgroup > col[data-omni-fill]')) {
+        col.removeAttribute('data-omni-fill');
+    }
+}
+
+/**
  * Keeps the table from getting narrower than its fitted columns need. .NET supplies the narrowest
  * width of a table whose columns carry a declared width, and none to a grid that declared nothing;
  * once a column fitted its content that is not enough either: the columns that kept no width (a
@@ -278,6 +306,7 @@ function reserveFittedWidths(viewport, header, cols, state) {
 function fitAndAnchor(viewport) {
     // A grid that sizes to its content has its own sizing (content-sizing.js); this one is the default.
     if (isContentSizing(viewport)) {
+        clearFill(viewport);
         sizeContent(viewport, () => anchorFrozen(viewport));
         return;
     }

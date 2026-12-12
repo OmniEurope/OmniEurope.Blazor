@@ -208,6 +208,41 @@ const declared = await evaluate(`(() => { const cell = document.querySelector('#
 check(Math.abs(declared.width - 11 * declared.rem) < 2 && declared.scroll > declared.client, `La largeur déclarée n'est pas tenue : ${JSON.stringify(declared)}.`);
 results.push(`largeur déclarée tenue (${Math.round(declared.width)} px, valeur coupée)`);
 
+// The room a table wider than its columns leaves goes to a data column, never to the selection column
+// (table-layout: fixed shares it over every column that has a width). The advanced grid selects rows
+// and freezes Référence; in a 906 px window every column is fitted to its content, so none is left at
+// auto to take that room. A host minimum far wider than the frame (as a grid of many declared columns
+// gets) is set on its viewport, then put back.
+const advanced = '#demo-grid-advanced';
+await send('Emulation.setDeviceMetricsOverride', { width: 906, height: 900, deviceScaleFactor: 1, mobile: false });
+await evaluate("Blazor.navigateTo('/components/data-grid-advanced')");
+await waitFor('la grille avancée de la vitrine', `document.querySelectorAll('${advanced} tbody td[data-omni-col]').length > 1`);
+await evaluate(`document.querySelector('${advanced}').scrollIntoView({ block: 'center' })`);
+await pause(600);
+const advancedCols = await evaluate(`[...document.querySelectorAll('${advanced} colgroup > col')].map(col => ({ key: col.getAttribute('data-omni-col'), fill: col.hasAttribute('data-omni-fill'), declared: col.getAttribute('data-omni-width'), width: col.style.getPropertyValue('--omni-col-width'), measured: Math.round(col.getBoundingClientRect().width) }))`);
+check(advancedCols.some(col => col.fill) && advancedCols.every(col => col.key === null || col.width !== '' || col.fill), `Aucune colonne ne prend la place laissée : ${JSON.stringify(advancedCols)}.`);
+const spare = await evaluate(`(async () => {
+  const table = document.querySelector('${advanced} table.omni-data-grid__table');
+  const viewport = table.parentElement;
+  const select = table.querySelector('col.omni-data-grid__col--select');
+  const fill = table.querySelector('col[data-omni-fill]');
+  const control = parseFloat(getComputedStyle(select).inlineSize);
+  const before = { select: select.getBoundingClientRect().width, fill: fill.getBoundingClientRect().width };
+  const host = viewport.style.getPropertyValue('--omni-grid-table-min');
+  const minimum = viewport.clientWidth + 1000;
+  viewport.style.setProperty('--omni-grid-table-min', minimum + 'px');
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const after = { select: select.getBoundingClientRect().width, fill: fill.getBoundingClientRect().width, table: table.getBoundingClientRect().width };
+  viewport.style.setProperty('--omni-grid-table-min', host);
+  return { control, minimum, key: fill.getAttribute('data-omni-col'), before, after };
+})()`);
+check(spare.after.table >= spare.minimum - 1, `Le tableau n'a pas pris le minimum demandé : ${JSON.stringify(spare)}.`);
+check(Math.abs(spare.before.select - spare.control) < 0.5 && Math.abs(spare.after.select - spare.control) < 0.5,
+  `La colonne de sélection a pris la place laissée : ${JSON.stringify(spare)}.`);
+check(spare.after.fill >= spare.before.fill + 900, `La place laissée n'est pas allée à la colonne ${spare.key} : ${JSON.stringify(spare)}.`);
+await send('Emulation.clearDeviceMetricsOverride');
+results.push(`place laissée à ${spare.key} (${Math.round(spare.before.fill)} -> ${Math.round(spare.after.fill)} px), sélection gardée à ${Math.round(spare.after.select)} px`);
+
 await finish(async () => {
   const probes = await evaluate(`document.querySelectorAll('${grid} table:not(.omni-data-grid__table), ${grid} div[aria-hidden="true"], ${fit} table:not(.omni-data-grid__table), ${fit} div[aria-hidden="true"]').length`);
   return [[probes === 0, `${probes} sonde(s) de mesure restée(s) dans la grille.`]];

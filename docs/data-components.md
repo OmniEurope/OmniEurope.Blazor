@@ -99,6 +99,16 @@ Une colonne se déclare par lambda ou par nom de propriété.
   colonne courte) gardent le plancher `--omni-data-grid-column-min-width` (8 rem) au lieu d'être écrasées
   (`--omni-grid-fit-min`, posée par le script, que la feuille de style compare au minimum du tableau).
   Les colonnes figées voient leur décalage recalculé après chaque élargissement.
+- **La place laissée va à une colonne de données.** Sous `table-layout: fixed`, un tableau plus large que
+  la somme de ses colonnes (cadre large, ou minimum du tableau supérieur aux largeurs ajustées) répartit
+  le reste sur toutes les colonnes qui ont une largeur, colonnes de contrôle comprises : la colonne de
+  sélection pouvait passer de 2,25 rem à 160 px. Le script marque donc la dernière colonne ajustée à son
+  contenu (`data-omni-fill`, largeur `auto` dans la feuille de style) : elle prend tout ce reste, jamais
+  moins que sa largeur ajustée, et les colonnes de sélection, de détail et d'édition gardent
+  `--omni-data-grid-control-width` / `--omni-data-grid-edit-width`. Un glisser sur cette colonne part de sa
+  largeur affichée et l'enregistre comme toute largeur choisie ; la colonne ajustée précédente prend
+  alors le relais. Une grille dont toutes les colonnes déclarent une largeur (ou en mode
+  `ColumnSizing.Content`, qui partage lui-même la place) garde la répartition du navigateur.
 - `Truncate` (`bool`, faux par défaut) sort la colonne de cette mesure : elle garde la largeur que la
   mise en page lui donne, ses valeurs trop longues se terminent par des points de suspension et
   la valeur entière est lue dans l'infobulle de la cellule coupée. C'est le choix d'une colonne dont le texte

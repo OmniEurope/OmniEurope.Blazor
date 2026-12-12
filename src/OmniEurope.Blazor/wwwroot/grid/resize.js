@@ -45,6 +45,7 @@ export function attachResize(viewport, reference, minimumWidth) {
             col: viewport.querySelector(`col[data-omni-col="${CSS.escape(key)}"]`),
             pointerId: event.pointerId
         };
+        releaseFill(drag.col, drag.startWidth);
         try {
             handle.setPointerCapture?.(event.pointerId);
         } catch (error) {
@@ -169,10 +170,23 @@ export async function autoFitColumn(viewport, key) {
             measureRenderedColumns(viewport, [key]).get(key) ?? 0,
             Array.isArray(texts) ? measureTexts(viewport, selector, texts) : 0);
         const width = Math.max(attachment.floor, columnMinimum(viewport, col), Math.ceil(widest) + 1);
+        releaseFill(col, width);
         col?.style.setProperty('--omni-col-width', `${width}px`);
         notifyDotNet(attachment.isLive, attachment.reference, 'OnColumnAutoFitAsync', key, width);
     } finally {
         attachment.fitting.delete(key);
+    }
+}
+
+/**
+ * The column that takes the room the others leave (columns.js, markFill) is laid out at auto: a width
+ * the reader gives it would not show. It keeps the width it had on screen and stops filling; once the
+ * chosen width is saved, it declares one and the next column fitted to its content fills instead.
+ */
+function releaseFill(col, width) {
+    if (col?.hasAttribute('data-omni-fill')) {
+        col.style.setProperty('--omni-col-width', `${width}px`);
+        col.removeAttribute('data-omni-fill');
     }
 }
 
