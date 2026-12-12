@@ -604,10 +604,15 @@ test('the nearest place of a line is on the stretch closest to the pointer, clam
     assert.equal(nearestOnLine([10, 10], 0, origin, 0, 0), null);
 });
 
-test('a draggable marker follows the pointer while the map stays still, and its drop is told without a click', () => {
+/** A map whose first marker can be dragged, with that marker and where it is drawn. */
+function draggableMarker() {
     const { stand, dotnet } = drawnMap({ markers: MARKERS, shape: { markerAttributes: [{ 'data-omni-map-draggable': '' }] } });
     const marker = stand.layer.children[0];
-    const start = placeOf(marker);
+    return { stand, dotnet, marker, start: placeOf(marker) };
+}
+
+test('a draggable marker follows the pointer while the map stays still, and its drop is told without a click', () => {
+    const { stand, dotnet, marker, start } = draggableMarker();
 
     stand.fire('pointerdown', { target: marker, pointerId: 3, pointerType: 'mouse', button: 0, clientX: 410, clientY: 220 });
     stand.fire('pointermove', { pointerId: 3, clientX: 470, clientY: 190 });
@@ -637,9 +642,7 @@ test('a draggable marker follows the pointer while the map stays still, and its 
 });
 
 test('a draggable marker pressed without moving is a plain press; a cancelled drag puts it back', () => {
-    const { stand, dotnet } = drawnMap({ markers: MARKERS, shape: { markerAttributes: [{ 'data-omni-map-draggable': '' }] } });
-    const marker = stand.layer.children[0];
-    const start = placeOf(marker);
+    const { stand, dotnet, marker, start } = draggableMarker();
 
     stand.fire('pointerdown', { target: marker, pointerId: 4, pointerType: 'touch', button: 0, clientX: 410, clientY: 220 });
     stand.fire('pointerup', { pointerId: 4, clientX: 411, clientY: 221 });

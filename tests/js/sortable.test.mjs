@@ -59,6 +59,15 @@ const key = (root, target, name, extra = {}) => {
 
 const named = (dotnet, method) => dotnet.calls.filter(call => call[0] === method);
 
+/** A selectable list of four items, attached with a recorder of the calls to .NET. */
+function attachSelectable() {
+    const dom = installDom();
+    const { root, items } = makeList(dom, { attributes: { 'data-omni-sortable-selectable': 'true' } });
+    const dotnet = dotnetRecorder();
+    sortable.attach(root, dotnet);
+    return { dom, root, items, dotnet };
+}
+
 // ----- Where the items would land --------------------------------------------------------------------------------
 
 test('in a list, the place counts the items whose middle the pointer has passed', () => {
@@ -150,10 +159,7 @@ test('a mouse carries an item once it moved past the slop, places it under the p
 });
 
 test('a click without a drag selects: alone, toggled with Control, a range with Shift', () => {
-    const dom = installDom();
-    const { root, items } = makeList(dom, { attributes: { 'data-omni-sortable-selectable': 'true' } });
-    const dotnet = dotnetRecorder();
-    sortable.attach(root, dotnet);
+    const { root, items, dotnet } = attachSelectable();
 
     fire(root, 'pointerdown', items[0], 10, 10);
     fire(root, 'pointerup', items[0], 10, 10);
@@ -167,10 +173,7 @@ test('a click without a drag selects: alone, toggled with Control, a range with 
 });
 
 test('a finger carries an item only after holding it, and a swipe before that scrolls instead', () => {
-    const dom = installDom();
-    const { root, items } = makeList(dom, { attributes: { 'data-omni-sortable-selectable': 'true' } });
-    const dotnet = dotnetRecorder();
-    sortable.attach(root, dotnet);
+    const { dom, root, items, dotnet } = attachSelectable();
 
     fire(root, 'pointerdown', items[0], 10, 10, 'touch');
     assert.equal(fire(root, 'pointermove', root, 10, 40, 'touch'), false);
@@ -194,10 +197,7 @@ test('a finger carries an item only after holding it, and a swipe before that sc
 });
 
 test('a tap of a finger or a pen toggles the selection', () => {
-    const dom = installDom();
-    const { root, items } = makeList(dom, { attributes: { 'data-omni-sortable-selectable': 'true' } });
-    const dotnet = dotnetRecorder();
-    sortable.attach(root, dotnet);
+    const { root, items, dotnet } = attachSelectable();
 
     fire(root, 'pointerdown', items[1], 10, 60, 'touch');
     fire(root, 'pointerup', items[1], 10, 60, 'touch');

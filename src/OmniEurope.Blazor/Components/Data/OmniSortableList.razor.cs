@@ -513,9 +513,9 @@ public partial class OmniSortableList<TItem>
         index == _primary && _keyboard ? "omni-sortable__item--grabbed" : null
     ]);
 
-    private string LabelOf(TItem item) => ItemLabel?.Invoke(item) ?? item?.ToString() ?? string.Empty;
+    private string LabelOf(TItem item) => DraggableItem.Label(ItemLabel, item);
 
-    private object ItemKey(TItem item) => KeyOf?.Invoke(item) ?? (object?)item ?? string.Empty;
+    private object ItemKey(TItem item) => DraggableItem.Key(KeyOf, item);
 
     /// <summary>Sets the live region; a repeated message gets a trailing no-break space in turn, so it is read again.</summary>
     private void Announce(string message)

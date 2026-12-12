@@ -494,9 +494,9 @@ public partial class OmniKanban<TItem>
     private string TitleOf(string key) =>
         Columns.FirstOrDefault(column => string.Equals(column.Key, key, StringComparison.Ordinal))?.Title ?? key;
 
-    private string LabelOf(TItem item) => ItemLabel?.Invoke(item) ?? item?.ToString() ?? string.Empty;
+    private string LabelOf(TItem item) => DraggableItem.Label(ItemLabel, item);
 
-    private object ItemKey(TItem item) => KeyOf?.Invoke(item) ?? (object?)item ?? string.Empty;
+    private object ItemKey(TItem item) => DraggableItem.Key(KeyOf, item);
 
     private string HeaderId(OmniKanbanColumn column) => $"{BaseId}-column-{IndexOfColumn(column.Key).ToString(CultureInfo.InvariantCulture)}";
 

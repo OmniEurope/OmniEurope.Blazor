@@ -408,15 +408,29 @@ function setMarkerDown(map, index, place) {
     notify(map.dotnet, 'OnMarkerMoved', index, point.latitude, point.longitude);
 }
 
+/**
+ * How far the pointer is from where a gesture started, once it has gone past the drag threshold
+ * (the gesture is then marked moved); null while it has not.
+ */
+function dragDelta(gesture, event) {
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    if (!gesture.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) {
+        return null;
+    }
+
+    gesture.moved = true;
+    return { dx, dy };
+}
+
 function moveMarkerDrag(map, event) {
     const drag = map.markerDrag;
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) {
+    const delta = dragDelta(drag, event);
+    if (!delta) {
         return;
     }
 
-    drag.moved = true;
+    const { dx, dy } = delta;
     drag.button.classList.add('omni-map__marker--moving');
     drag.at = { x: drag.place.x + dx, y: drag.place.y + dy };
     placeMarker(drag.button, drag.at);
@@ -477,11 +491,10 @@ function pullPath(map) {
 
 function movePull(map, event) {
     const pull = map.pull;
-    if (!pull.moved && Math.hypot(event.clientX - pull.x, event.clientY - pull.y) < DRAG_THRESHOLD) {
+    if (!dragDelta(pull, event)) {
         return;
     }
 
-    pull.moved = true;
     map.root.classList.add('omni-map--pulling');
     const flat = map.lines[pull.index];
     const origin = drawnOrigin(map);
@@ -541,13 +554,12 @@ function onPointerMove(map, event) {
         return;
     }
 
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) {
+    const delta = dragDelta(drag, event);
+    if (!delta) {
         return;
     }
 
-    drag.moved = true;
+    const { dx, dy } = delta;
     map.root.classList.add('omni-map--dragging');
     setView(map, { ...unproject(drag.centre.x - dx, drag.centre.y - dy, map.zoom), zoom: map.zoom });
     render(map);
