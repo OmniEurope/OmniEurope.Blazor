@@ -102,7 +102,7 @@ Une colonne se déclare par lambda ou par nom de propriété.
 - **La place laissée va à une colonne de données.** Sous `table-layout: fixed`, un tableau plus large que
   la somme de ses colonnes (cadre large, ou minimum du tableau supérieur aux largeurs ajustées) répartit
   le reste sur toutes les colonnes qui ont une largeur, colonnes de contrôle comprises : la colonne de
-  sélection pouvait passer de 2,25 rem à 160 px. Le script marque donc la dernière colonne ajustée à son
+  sélection passait de 44 à 74 px dans la vitrine (minimum de 1200 px pour un cadre de 635 px). Le script marque donc la dernière colonne ajustée à son
   contenu (`data-omni-fill`, largeur `auto` dans la feuille de style) : elle prend tout ce reste, jamais
   moins que sa largeur ajustée, et les colonnes de sélection, de détail et d'édition gardent
   `--omni-data-grid-control-width` / `--omni-data-grid-edit-width`. Un glisser sur cette colonne part de sa
