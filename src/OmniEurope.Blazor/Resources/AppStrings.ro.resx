@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Săgețile mută harta, + și - modifică zoomul.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Săgețile mută acest marcaj, cu Shift în pași mai mari.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Înapoi sus</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>O nouă versiune este disponibilă</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Reîncărcați pagina pentru a o folosi.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Reîncărcați</value></data>
 </root>

@@ -62,6 +62,9 @@ internal static class OmniModules
     /// <summary>The map: tile layer, line and marker placement, pan, wheel and keyboard zoom, framing of the content.</summary>
     internal const string Map = Root + "omni-map.js";
 
+    /// <summary>The new version banner: reading the deployed version, and the reload through the waiting service worker.</summary>
+    internal const string NewVersion = Root + "omni-new-version.js";
+
     /// <summary>The media tile: the stream of a video, the rectangle its picture occupies, full screen, and the export of the frame with its strokes.</summary>
     internal const string MediaTile = Root + "omni-media-tile.js";
 

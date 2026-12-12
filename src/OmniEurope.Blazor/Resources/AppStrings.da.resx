@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Piletasterne flytter kortet, + og - zoomer.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Piletasterne flytter denne markør, med Shift i større trin.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Tilbage til toppen</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>En ny version er tilgængelig</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Genindlæs siden for at bruge den.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Genindlæs</value></data>
 </root>

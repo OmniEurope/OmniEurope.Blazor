@@ -99,4 +99,13 @@
   <data name="CountryFlagsUseTemplateDescription" xml:space="preserve"><value>Donne le modèle d&apos;adresse d&apos;image de la page ; sans lui, chaque drapeau est son code dans une pastille.</value></data>
   <data name="CountryFlagsShowCode" xml:space="preserve"><value>Afficher le code</value></data>
   <data name="CountryFlagsShowCodeDescription" xml:space="preserve"><value>Écrit le code ISO à côté de l&apos;image ; un drapeau sans image le montre toujours.</value></data>
-  <data name="CountryFlagsPreviewTitle" xml:space="preserve"><value>Aperçu</value></data></root>
+  <data name="CountryFlagsPreviewTitle" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Nouvelle version</value></data>
+  <data name="NewVersionDescription" xml:space="preserve"><value>Un bandeau qui signale à un onglet ouvert qu’une version plus récente est déployée, dès l’affichage de la page puis chaque minute, et dont le bouton recharge aussitôt la page sur cette version, par le service worker quand il y en a un.</value></data>
+  <data name="NewVersionSettingsTitle" xml:space="preserve"><value>Bandeau</value></data>
+  <data name="NewVersionSettingsDescription" xml:space="preserve"><value>La version que la page exécute, et ce que dit le bandeau.</value></data>
+  <data name="NewVersionUpToDate" xml:space="preserve"><value>Déjà à jour</value></data>
+  <data name="NewVersionUpToDateDescription" xml:space="preserve"><value>CurrentVersion : la page exécute la version déployée, 2.0.0, donc rien ne s’affiche.</value></data>
+  <data name="NewVersionCustomTexts" xml:space="preserve"><value>Textes propres</value></data>
+  <data name="NewVersionCustomTextsDescription" xml:space="preserve"><value>Title, Message et ReloadLabel : les mots de la page au lieu des textes localisés.</value></data>
+  <data name="NewVersionPreviewTitle" xml:space="preserve"><value>Une page sur une version ancienne</value></data></root>

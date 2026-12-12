@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Šipky posouvají mapu, + a - mění přiblížení.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Šipky posouvají tuto značku, se Shiftem po větších krocích.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Zpět nahoru</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Je k dispozici nová verze</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Načtěte stránku znovu, abyste ji mohli používat.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Načíst znovu</value></data>
 </root>

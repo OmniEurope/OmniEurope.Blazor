@@ -102,6 +102,7 @@ component OmniEurope.Blazor.Components.OmniMindMapNodeProperties
 component OmniEurope.Blazor.Components.OmniMindMapToolbar
 component OmniEurope.Blazor.Components.OmniMultiSelect<TValue>
 component OmniEurope.Blazor.Components.OmniNavTile
+component OmniEurope.Blazor.Components.OmniNewVersionBanner
 component OmniEurope.Blazor.Components.OmniNotification
 component OmniEurope.Blazor.Components.OmniNumeric<TValue>
 component OmniEurope.Blazor.Components.OmniOverflowMenu
@@ -354,6 +355,7 @@ ctor public OmniEurope.Blazor.Components.OmniMindMapToolbar()
 ctor public OmniEurope.Blazor.Components.OmniMindMapViewState(System.Double PanX, System.Double PanY, System.Double Zoom)
 ctor public OmniEurope.Blazor.Components.OmniMultiSelect<TValue>()
 ctor public OmniEurope.Blazor.Components.OmniNavTile()
+ctor public OmniEurope.Blazor.Components.OmniNewVersionBanner()
 ctor public OmniEurope.Blazor.Components.OmniNotification()
 ctor public OmniEurope.Blazor.Components.OmniNotificationMessage(System.Guid Id, System.String Message, OmniEurope.Blazor.Components.OmniSeverity Severity = OmniEurope.Blazor.Components.OmniSeverity.Info, System.String? Title = null)
 ctor public OmniEurope.Blazor.Components.OmniNotificationOptions(OmniEurope.Blazor.Components.OmniNotificationPlacement Placement = OmniEurope.Blazor.Components.OmniNotificationPlacement.BottomEnd, System.Boolean ShowCountdown = true, System.Boolean Dismissible = true, System.Boolean Group = false)
@@ -1376,6 +1378,9 @@ method protected override OmniEurope.Blazor.Components.OmniMultiSelect<TValue>.O
 method protected override OmniEurope.Blazor.Components.OmniMultiSelect<TValue>.TryParseValueFromString(System.String? value, out System.Collections.Generic.IReadOnlyList<TValue> result, out System.String validationErrorMessage) : System.Boolean
 method protected override OmniEurope.Blazor.Components.OmniNavTile.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override OmniEurope.Blazor.Components.OmniNavTile.OnParametersSet() : System.Void
+method protected override OmniEurope.Blazor.Components.OmniNewVersionBanner.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override OmniEurope.Blazor.Components.OmniNewVersionBanner.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
+method protected override OmniEurope.Blazor.Components.OmniNewVersionBanner.OnParametersSet() : System.Void
 method protected override OmniEurope.Blazor.Components.OmniNotification.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override OmniEurope.Blazor.Components.OmniNumeric<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override OmniEurope.Blazor.Components.OmniNumeric<TValue>.FormatValueAsString(TValue? value) : System.String?
@@ -1854,6 +1859,7 @@ method public OmniEurope.Blazor.Components.OmniMindMapViewState.Deconstruct(out 
 method public OmniEurope.Blazor.Components.OmniMindMapViewState.Equals(OmniEurope.Blazor.Components.OmniMindMapViewState? other) : System.Boolean
 method public OmniEurope.Blazor.Components.OmniMultiSelect<TValue>.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public OmniEurope.Blazor.Components.OmniNavTile.Dispose() : System.Void
+method public OmniEurope.Blazor.Components.OmniNewVersionBanner.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public OmniEurope.Blazor.Components.OmniNotificationMessage.<Clone>$() : OmniEurope.Blazor.Components.OmniNotificationMessage
 method public OmniEurope.Blazor.Components.OmniNotificationMessage.Deconstruct(out System.Guid Id, out System.String Message, out OmniEurope.Blazor.Components.OmniSeverity Severity, out System.String? Title) : System.Void
 method public OmniEurope.Blazor.Components.OmniNotificationMessage.Equals(OmniEurope.Blazor.Components.OmniNotificationMessage? other) : System.Boolean
@@ -3988,6 +3994,15 @@ property public OmniEurope.Blazor.Components.OmniNavTile.Tinted : System.Boolean
 property public OmniEurope.Blazor.Components.OmniNavTile.Title : System.String {get(public);set(public)} [Parameter, EditorRequired]
 property public OmniEurope.Blazor.Components.OmniNavTile.TitleAlign : OmniEurope.Blazor.Components.OmniAlignment? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNavTile.Tone : OmniEurope.Blazor.Components.OmniTone {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.CheckInterval : System.TimeSpan {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.CurrentVersion : System.String {get(public);set(public)} [Parameter, EditorRequired]
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.DeployedVersion : System.String? {get(public)}
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.Message : System.String? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.OnNewVersion : Microsoft.AspNetCore.Components.EventCallback<System.String> {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.ReloadLabel : System.String? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.Title : System.String? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.VersionProperty : System.String? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.VersionUrl : System.String {get(public);set(public)} [Parameter, EditorRequired]
 property public OmniEurope.Blazor.Components.OmniNotification.ActionText : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNotification.CloseLabel : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNotification.DetailsHref : System.String? {get(public);set(public)} [Parameter]
@@ -5038,6 +5053,7 @@ type public OmniEurope.Blazor.Components.OmniMultiSelect<TValue> [class] : OmniE
 type public OmniEurope.Blazor.Components.OmniMultiSelectDisplay [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
 type public OmniEurope.Blazor.Components.OmniNavMatch [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
 type public OmniEurope.Blazor.Components.OmniNavTile [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IDisposable
+type public OmniEurope.Blazor.Components.OmniNewVersionBanner [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IAsyncDisposable
 type public OmniEurope.Blazor.Components.OmniNotification [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget
 type public OmniEurope.Blazor.Components.OmniNotificationMessage [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniNotificationMessage>
 type public OmniEurope.Blazor.Components.OmniNotificationOptions [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniNotificationOptions>

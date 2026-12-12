@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Arrow keys move the map, + and - zoom.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Arrow keys move this marker, with Shift in bigger steps.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Back to top</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>A new version is available</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Reload the page to use it.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Reload</value></data>
 </root>

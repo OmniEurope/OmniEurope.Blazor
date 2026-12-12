@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Piltangenterna flyttar kartan, + och - zoomar.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Piltangenterna flyttar markören, med Skift i större steg.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Till toppen</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>En ny version finns tillgänglig</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Läs in sidan igen för att använda den.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Läs in igen</value></data>
 </root>

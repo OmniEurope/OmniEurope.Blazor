@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Τα βέλη μετακινούν τον χάρτη, τα + και - αλλάζουν το ζουμ.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Τα βέλη μετακινούν αυτό το σημάδι, με Shift σε μεγαλύτερα βήματα.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Επιστροφή στην αρχή</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Είναι διαθέσιμη νέα έκδοση</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Φορτώστε ξανά τη σελίδα για να τη χρησιμοποιήσετε.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Επαναφόρτωση</value></data>
 </root>

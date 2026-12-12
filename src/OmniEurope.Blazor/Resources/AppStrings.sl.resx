@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Puščice premikajo zemljevid, + in - spreminjata povečavo.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Puščice premikajo to oznako, s tipko Shift v večjih korakih.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Nazaj na vrh</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Na voljo je nova različica</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Znova naložite stran, da jo boste uporabljali.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Znova naloži</value></data>
 </root>

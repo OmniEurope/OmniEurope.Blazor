@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Bogann na saigheada an léarscáil, zúmálann + isteach agus - amach.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Bogann na saigheada an marcóir seo, le Shift i gcéimeanna níos mó.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Ar ais go barr</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Tá leagan nua ar fáil</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Athlódáil an leathanach chun é a úsáid.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Athlódáil</value></data>
 </root>

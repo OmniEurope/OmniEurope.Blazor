@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Strzałki przesuwają mapę, + i - zmieniają powiększenie.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Strzałki przesuwają ten znacznik, z Shiftem większymi krokami.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Powrót na górę</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Dostępna jest nowa wersja</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Odśwież stronę, aby z niej korzystać.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Odśwież</value></data>
 </root>

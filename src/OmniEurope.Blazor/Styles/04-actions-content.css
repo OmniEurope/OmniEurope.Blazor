@@ -322,6 +322,12 @@
 .omni-alert__dismiss:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .omni-alert__content > :first-child { margin-block-start: 0; }
 .omni-alert__content > :last-child { margin-block-end: 0; }
+/* OmniNewVersionBanner: the invitation and its button on one line, the button wrapping under it when the line is short. */
+.omni-new-version__body { align-items: center; display: flex; flex-wrap: wrap; gap: var(--omni-space-sm) var(--omni-space-md); justify-content: space-between; }
+.omni-new-version__reload { flex: none; }
+@media print {
+    .omni-new-version { display: none; }
+}
 
 .omni-visually-hidden {
     clip: rect(0 0 0 0);

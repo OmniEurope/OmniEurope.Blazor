@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>A nyilak mozgatják a térképet, a + nagyít, a - kicsinyít.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>A nyilak mozgatják ezt a jelölőt, Shifttel nagyobb lépésekben.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Vissza a tetejére</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Új verzió érhető el</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Töltse újra az oldalt a használatához.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Újratöltés</value></data>
 </root>

@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Bultiņas pārvieto karti, + tuvina un - tālina.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Bultiņas pārvieto šo marķieri, ar Shift lielākiem soļiem.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Atpakaļ uz augšu</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Ir pieejama jauna versija</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Pārlādējiet lapu, lai to izmantotu.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Pārlādēt</value></data>
 </root>

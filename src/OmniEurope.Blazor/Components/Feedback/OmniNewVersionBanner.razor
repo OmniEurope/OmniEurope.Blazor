@@ -1,0 +1,27 @@
+@namespace OmniEurope.Blazor.Components
+@inherits OmniComponentBase
+@implements IAsyncDisposable
+
+@* Nothing until the script reports a newer deployment, so a prerendered or static page draws nothing; then a live
+   information alert, announced at once, whose button reloads the page on the new build. *@
+@if (DeployedVersion is not null)
+{
+    <OmniAlert @attributes="AdditionalAttributes"
+               Id="@Id"
+               Class="@Css("omni-new-version")"
+               Severity="OmniSeverity.Info"
+               Fill="OmniFill.Tonal"
+               Live="true"
+               Title="@EffectiveTitle">
+        <Icon><OmniIcon Name="OmniIconName.Refresh" /></Icon>
+        <ChildContent>
+            <div class="omni-new-version__body">
+                <span class="omni-new-version__message">@EffectiveMessage</span>
+                <OmniButton Class="omni-new-version__reload" Busy="_reloading" OnClick="ReloadAsync">
+                    <Icon><OmniIcon Name="OmniIconName.Refresh" /></Icon>
+                    <ChildContent>@EffectiveReloadLabel</ChildContent>
+                </OmniButton>
+            </div>
+        </ChildContent>
+    </OmniAlert>
+}

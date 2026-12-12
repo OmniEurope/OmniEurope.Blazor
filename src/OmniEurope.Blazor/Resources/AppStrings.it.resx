@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Le frecce spostano la mappa, + e - cambiano lo zoom.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Le frecce spostano questo indicatore, con Maiusc a passi più ampi.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Torna su</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>È disponibile una nuova versione</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Ricarica la pagina per usarla.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Ricarica</value></data>
 </root>

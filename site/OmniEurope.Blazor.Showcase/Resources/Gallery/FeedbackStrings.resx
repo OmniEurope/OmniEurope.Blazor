@@ -99,4 +99,13 @@
   <data name="CountryFlagsUseTemplateDescription" xml:space="preserve"><value>Gives the picture address template of the page; without it each flag is its code in a badge.</value></data>
   <data name="CountryFlagsShowCode" xml:space="preserve"><value>Show the code</value></data>
   <data name="CountryFlagsShowCodeDescription" xml:space="preserve"><value>Writes the ISO code beside the picture; a flag without a picture always shows it.</value></data>
-  <data name="CountryFlagsPreviewTitle" xml:space="preserve"><value>Preview</value></data></root>
+  <data name="CountryFlagsPreviewTitle" xml:space="preserve"><value>Preview</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>New version</value></data>
+  <data name="NewVersionDescription" xml:space="preserve"><value>A banner that tells a running tab a newer build is deployed, as soon as the page is shown and then every minute, and whose button reloads the page on that build at once, through the service worker when there is one.</value></data>
+  <data name="NewVersionSettingsTitle" xml:space="preserve"><value>Banner</value></data>
+  <data name="NewVersionSettingsDescription" xml:space="preserve"><value>Which version the page runs, and what the banner says.</value></data>
+  <data name="NewVersionUpToDate" xml:space="preserve"><value>Already up to date</value></data>
+  <data name="NewVersionUpToDateDescription" xml:space="preserve"><value>CurrentVersion: the page runs the deployed version, 2.0.0, so nothing is shown.</value></data>
+  <data name="NewVersionCustomTexts" xml:space="preserve"><value>Own texts</value></data>
+  <data name="NewVersionCustomTextsDescription" xml:space="preserve"><value>Title, Message and ReloadLabel: the page's own words instead of the localized ones.</value></data>
+  <data name="NewVersionPreviewTitle" xml:space="preserve"><value>A page on an older build</value></data></root>

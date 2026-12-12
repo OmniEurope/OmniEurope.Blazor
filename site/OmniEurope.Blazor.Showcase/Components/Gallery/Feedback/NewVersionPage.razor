@@ -1,0 +1,28 @@
+@page "/components/new-version"
+@using OmniEurope.Blazor.Showcase.Examples.Feedback
+
+<GalleryPageFrame Slug="new-version">
+    <Settings>
+        <OmniSettingsSection Title="@Text["NewVersionSettingsTitle"]" Description="@Text["NewVersionSettingsDescription"]">
+            <OmniSettingsTile Title="@Text["NewVersionUpToDate"]" Description="@Text["NewVersionUpToDateDescription"]">
+                <Icon><OmniIcon Name="OmniIconName.Check" /></Icon>
+                <ChildContent>
+                    <OmniSwitch @bind-Value="UpToDate" aria-label="@Text["NewVersionUpToDate"]" />
+                </ChildContent>
+            </OmniSettingsTile>
+
+            <OmniSettingsTile Title="@Text["NewVersionCustomTexts"]" Description="@Text["NewVersionCustomTextsDescription"]">
+                <Icon><OmniIcon Name="OmniIconName.Edit" /></Icon>
+                <ChildContent>
+                    <OmniSwitch @bind-Value="CustomTexts" aria-label="@Text["NewVersionCustomTexts"]" />
+                </ChildContent>
+            </OmniSettingsTile>
+        </OmniSettingsSection>
+    </Settings>
+    <Preview>
+        <OmniCard Class="gallery-preview">
+            <HeaderContent>@Text["NewVersionPreviewTitle"]</HeaderContent>
+            <ChildContent><NewVersionExample UpToDate="UpToDate" CustomTexts="CustomTexts" /></ChildContent>
+        </OmniCard>
+    </Preview>
+</GalleryPageFrame>

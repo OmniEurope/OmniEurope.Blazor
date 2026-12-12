@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Стрелките местят картата, + и - променят мащаба.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Стрелките местят този маркер, със Shift на по-големи стъпки.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Към началото</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Налична е нова версия</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Презаредете страницата, за да я използвате.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Презареждане</value></data>
 </root>

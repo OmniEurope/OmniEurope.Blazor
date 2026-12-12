@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Pijltjestoetsen verschuiven de kaart, + en - zoomen.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Pijltjestoetsen verplaatsen deze markering, met Shift in grotere stappen.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Terug naar boven</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Er is een nieuwe versie beschikbaar</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Laad de pagina opnieuw om die te gebruiken.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Opnieuw laden</value></data>
 </root>

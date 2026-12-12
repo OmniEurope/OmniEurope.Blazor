@@ -92,6 +92,31 @@ A `ProjectReference` to the library does not bring the analyzer packed in the Nu
 
 Several checkouts (or worktrees) that build the same OmniEurope.Blazor sources at once do not share its `obj` and `bin`: built from a consumer's `.sln` or `.slnx`, each OE project writes under `obj/consumers/<solution>-<hash>/` and `bin/consumers/<solution>-<hash>/`, keyed by the consumer's solution directory, so there is nothing to set. A build without a solution (`dotnet build App.csproj`) keeps the shared `obj` and `bin`; such a consumer passes `-p:OmniEuropeConsumerId=<name>` to get its own folders.
 
+## New version banner
+
+`OmniNewVersionBanner` tells a running tab that a newer build is deployed and reloads it on that build. Place it once in the layout, with the version the tab runs and the address that gives the deployed one:
+
+```razor
+<OmniNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" />
+```
+
+It reads the address on its first render, then every minute (`CheckInterval`) while the tab is visible, and shows its Reload button as soon as another version is read. Under a service worker, the button asks the running worker to serve that reload from the network, so the page leaves at once on the new build. The application's worker imports the package's worker script and lets it go first:
+
+```js
+self.importScripts('_content/OmniEurope.Blazor/omni-new-version-worker.js');
+self.addEventListener('message', event => OmniNewVersion.handleMessage(event));
+self.addEventListener('fetch', event => {
+    const newest = OmniNewVersion.respond(event, request => caches.match(request));
+    if (newest) {
+        event.respondWith(newest);
+        return;
+    }
+    // ... the worker's own rules.
+});
+```
+
+Without a service worker, nothing more is needed. Details: [docs/feedback-components.md](docs/feedback-components.md).
+
 ## Content Security Policy
 
 The library targets, at minimum, a policy that grants neither `'unsafe-inline'` to `style-src` nor `'unsafe-eval'` to `script-src`. WebAssembly and Interactive Auto hosts add `'wasm-unsafe-eval'` to `script-src` for the .NET runtime itself; nothing broader is required by the rest of the library.

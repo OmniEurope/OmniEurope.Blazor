@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Flèches pour déplacer la carte, + et - pour zoomer.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Flèches pour déplacer ce repère, avec Maj par grands pas.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Retour en haut</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Une nouvelle version est disponible</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Rechargez la page pour l'utiliser.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Recharger</value></data>
 </root>

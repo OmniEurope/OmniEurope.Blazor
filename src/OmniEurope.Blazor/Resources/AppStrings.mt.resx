@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>Il-vleġeġ iċaqilqu l-mappa, + ikabbar u - jċekken.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>Il-vleġeġ iċaqilqu dan il-markatur, b&apos;Shift f&apos;passi akbar.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Lura fil-quċċata</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Hemm verżjoni ġdida disponibbli</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Erġa' tella' l-paġna biex tużaha.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Erġa' tella'</value></data>
 </root>

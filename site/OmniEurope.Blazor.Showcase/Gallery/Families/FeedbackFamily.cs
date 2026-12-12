@@ -40,6 +40,11 @@ internal static class FeedbackFamily
             ["OmniCountryFlag"],
             [
                 "Feedback/CountryFlagExample.razor", "Feedback/CountryFlagExample.razor.cs"
+            ]),
+        new("new-version", "NewVersionTitle", "NewVersionDescription", OmniIconName.Refresh,
+            ["OmniNewVersionBanner"],
+            [
+                "Feedback/NewVersionExample.razor", "Feedback/NewVersionExample.razor.cs"
             ])
     ]);
 }

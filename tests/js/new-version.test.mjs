@@ -1,0 +1,393 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { packageScriptUrl } from './dom-stub.mjs';
+
+// OmniNewVersionBanner, its two scripts. The page module (omni-new-version.js) reads the version endpoint at once
+// when the watch starts, then on its timer while the tab is visible, when the tab returns and when a new service
+// worker is found, and reports the first other version once; its reload asks the worker in control to answer from the
+// network and leaves as soon as the worker answers. The worker helper (omni-new-version-worker.js) answers that
+// message and serves the one navigation, then the requests of the page it created, from the network. Everything the
+// browser provides is a double here; the real reload is proved in a browser on the showcase.
+
+// The clock, the timers, the document and the window the page module sees.
+let now = 1_000_000;
+Date.now = () => now;
+const intervals = new Map();
+let nextInterval = 0;
+globalThis.setInterval = (callback, ms) => {
+    intervals.set(++nextInterval, { callback, ms });
+    return nextInterval;
+};
+globalThis.clearInterval = id => intervals.delete(id);
+const tick = () => [...intervals.values()].forEach(interval => interval.callback());
+
+const listeners = target => {
+    const handlers = new Map();
+    return {
+        handlers,
+        addEventListener: (type, handler) => handlers.set(type, [...(handlers.get(type) ?? []), handler]),
+        removeEventListener: (type, handler) => handlers.set(type, (handlers.get(type) ?? []).filter(item => item !== handler)),
+        dispatch: (type, event) => (handlers.get(type) ?? []).slice().forEach(handler => handler(event)),
+        count: type => (handlers.get(type) ?? []).length,
+        ...target
+    };
+};
+globalThis.document = listeners({ visibilityState: 'visible' });
+globalThis.window = listeners({});
+
+// What the scripts log at the debug level, the only level they use, for their failures.
+const debugged = [];
+console.debug = (...args) => debugged.push(args[0]);
+
+let reloads = 0;
+globalThis.location = { reload: () => { reloads++; } };
+
+// The version endpoint: each read takes the next answer (a body, an error status, or a thrown failure).
+let answers = [];
+const reads = [];
+globalThis.fetch = async (url, options) => {
+    reads.push({ url, options });
+    const answer = answers.length > 1 ? answers.shift() : answers[0];
+    if (answer instanceof Error) {
+        throw answer;
+    }
+
+    return { ok: answer.status === undefined || answer.status === 200, text: async () => answer.body };
+};
+
+// The service worker container: an optional controller and a registration that hears updatefound.
+const registration = listeners({ updates: 0, update: async () => { registration.updates++; } });
+const installServiceWorker = controller => {
+    Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        value: { serviceWorker: { controller, getRegistration: async () => registration } }
+    });
+};
+installServiceWorker(null);
+
+const settle = () => new Promise(resolve => setImmediate(resolve));
+const bridge = () => {
+    const calls = [];
+    return { calls, invokeMethodAsync: (method, ...args) => { calls.push([method, ...args]); return Promise.resolve(); } };
+};
+
+const page = await import(packageScriptUrl('omni-new-version.js'));
+
+const reset = () => {
+    reads.length = 0;
+    answers = [{ body: '{"version":"1.0.0"}' }];
+    registration.updates = 0;
+    reloads = 0;
+    document.visibilityState = 'visible';
+    now += 60_000;
+};
+
+test('the version is read at once when the watch starts, from the network, and an equal one is not reported', async () => {
+    reset();
+    const dotnet = bridge();
+
+    await page.watch('a', dotnet, 'version.json', 'version', ' 1.0.0 ', 60000);
+
+    assert.equal(reads.length, 1, 'the first read happens before any tick of the timer');
+    assert.deepEqual(reads[0], { url: 'version.json', options: { cache: 'no-store', credentials: 'same-origin' } });
+    assert.deepEqual(dotnet.calls, []);
+    assert.equal([...intervals.values()].at(-1).ms, 60000);
+    page.stop('a');
+});
+
+test('another version is reported once, at the first read, and the watch then stops and looks for the new worker', async () => {
+    reset();
+    installServiceWorker({ postMessage: () => { } });
+    answers = [{ body: '{"version":"1.1.0"}' }];
+    const dotnet = bridge();
+
+    await page.watch('b', dotnet, 'version.json', 'version', '1.0.0', 60000);
+    await settle();
+
+    assert.deepEqual(dotnet.calls, [['OnNewVersion', '1.1.0']]);
+    assert.equal(registration.updates, 1, 'the new worker starts installing before the button is pressed');
+    assert.equal(intervals.size, 0, 'no read is left to happen');
+    assert.equal(document.count('visibilitychange'), 0);
+    assert.equal(window.count('online'), 0);
+    tick();
+    assert.equal(reads.length, 1);
+    page.stop('b');
+    installServiceWorker(null);
+});
+
+test('the timer reads again while the tab is visible, never while it is hidden', async () => {
+    reset();
+    const dotnet = bridge();
+    await page.watch('c', dotnet, 'version.json', 'version', '1.0.0', 60000);
+
+    document.visibilityState = 'hidden';
+    tick();
+    assert.equal(reads.length, 1);
+
+    document.visibilityState = 'visible';
+    answers = [{ body: '{"version":"2.0.0"}' }];
+    tick();
+    await settle();
+    assert.equal(reads.length, 2);
+    assert.deepEqual(dotnet.calls, [['OnNewVersion', '2.0.0']]);
+    page.stop('c');
+});
+
+test('a tab coming back to the foreground or online reads at once, unless a read has just run', async () => {
+    reset();
+    const dotnet = bridge();
+    await page.watch('d', dotnet, 'version.json', 'version', '1.0.0', 60000);
+
+    document.dispatch('visibilitychange');
+    assert.equal(reads.length, 1, 'a read ran a moment ago');
+
+    now += 5000;
+    document.visibilityState = 'hidden';
+    document.dispatch('visibilitychange');
+    assert.equal(reads.length, 1, 'a tab going to the background is not read for');
+
+    document.visibilityState = 'visible';
+    document.dispatch('visibilitychange');
+    await settle();
+    assert.equal(reads.length, 2);
+
+    now += 5000;
+    window.dispatch('online');
+    await settle();
+    assert.equal(reads.length, 3);
+    page.stop('d');
+});
+
+test('a new service worker found by the browser is read for at once', async () => {
+    reset();
+    const dotnet = bridge();
+    installServiceWorker({ postMessage: () => { } });
+    await page.watch('e', dotnet, 'version.json', 'version', '1.0.0', 60000);
+    await settle();
+
+    answers = [{ body: '{"version":"3.0.0"}' }];
+    registration.dispatch('updatefound');
+    await settle();
+
+    assert.deepEqual(dotnet.calls, [['OnNewVersion', '3.0.0']]);
+    assert.equal(registration.count('updatefound'), 0, 'the watch lets go of the registration once it has reported');
+    page.stop('e');
+    installServiceWorker(null);
+});
+
+test('a failed read, an error status or an unreadable body is not a new version', async () => {
+    reset();
+    const dotnet = bridge();
+    answers = [new Error('offline')];
+    await page.watch('f', dotnet, 'version.json', 'version', '1.0.0', 60000);
+
+    answers = [{ status: 503, body: '{"version":"9.9.9"}' }];
+    tick();
+    await settle();
+    answers = [{ body: '<html>maintenance</html>' }];
+    tick();
+    await settle();
+
+    assert.equal(reads.length, 3);
+    assert.deepEqual(dotnet.calls, []);
+    assert.ok(debugged.includes('[omni-new-version] version not read:'), 'the failed read is logged at the debug level');
+    page.stop('f');
+});
+
+test('a stopped watch reads nothing more and lets go of every listener', async () => {
+    reset();
+    const dotnet = bridge();
+    installServiceWorker({ postMessage: () => { } });
+    await page.watch('g', dotnet, 'version.json', 'version', '1.0.0', 60000);
+    await settle();
+    assert.equal(registration.count('updatefound'), 1);
+
+    page.stop('g');
+    page.stop('g');
+    tick();
+    document.dispatch('visibilitychange');
+
+    assert.equal(reads.length, 1);
+    assert.equal(intervals.size, 0);
+    assert.equal(document.count('visibilitychange'), 0);
+    assert.equal(window.count('online'), 0);
+    assert.equal(registration.count('updatefound'), 0);
+    installServiceWorker(null);
+});
+
+test('a watch started again under the same id replaces the first one', async () => {
+    reset();
+    const dotnet = bridge();
+    await page.watch('h', dotnet, 'version.json', 'version', '1.0.0', 60000);
+    await page.watch('h', dotnet, 'version.json', 'version', '1.0.0', 30000);
+
+    assert.equal(intervals.size, 1);
+    assert.equal([...intervals.values()][0].ms, 30000);
+    assert.equal(document.count('visibilitychange'), 1);
+    page.stop('h');
+});
+
+test('a page gone before it could be told ends its watch quietly', async () => {
+    reset();
+    answers = [{ body: '{"version":"4.0.0"}' }];
+    const gone = { invokeMethodAsync: () => Promise.reject(new Error('circuit gone')) };
+
+    await page.watch('i', gone, 'version.json', 'version', '1.0.0', 60000);
+
+    assert.equal(intervals.size, 0);
+    page.stop('i');
+});
+
+
+test('the version is read at a dotted path, as the whole body, or not at all', () => {
+    assert.equal(page.readVersion('{"App":{"Version":" 2.1.0 "}}', 'App.Version'), '2.1.0');
+    assert.equal(page.readVersion('{"version":42}', 'version'), '42');
+    assert.equal(page.readVersion('"2.2.0"', null), '2.2.0');
+    assert.equal(page.readVersion('2.3.0-preview\n', ''), '2.3.0-preview');
+    assert.equal(page.readVersion('{"App":{}}', 'App.Version'), null);
+    assert.equal(page.readVersion('{"App":["x"]}', 'App.0'), null);
+    assert.equal(page.readVersion('{"version":"  "}', 'version'), null);
+    assert.equal(page.readVersion('not json', 'version'), null);
+    assert.equal(page.readVersion('   ', null), null);
+    assert.equal(page.readVersion(undefined, null), null);
+});
+
+test('without a service worker, the reload happens at once', async () => {
+    reset();
+    installServiceWorker(null);
+
+    await page.reload();
+
+    assert.equal(reloads, 1);
+});
+
+test('under a service worker, the worker in control is asked first and the page leaves as soon as it answers', async () => {
+    reset();
+    const posted = [];
+    installServiceWorker({
+        postMessage: (message, [port]) => {
+            posted.push(message);
+            assert.equal(reloads, 0, 'the page waits for the answer');
+            port.postMessage(true);
+        }
+    });
+
+    const started = performance.now();
+    await page.reload();
+
+    assert.deepEqual(posted, [{ type: page.LOAD_FROM_NETWORK }]);
+    assert.equal(reloads, 1);
+    assert.ok(performance.now() - started < 500, 'the answer, not the bound, lets the page go');
+    installServiceWorker(null);
+});
+
+test('a worker that never answers delays the reload by the bound only', async () => {
+    reset();
+    installServiceWorker({ postMessage: () => { } });
+    const realSetTimeout = globalThis.setTimeout;
+    const bounds = [];
+    globalThis.setTimeout = (callback, ms) => {
+        bounds.push(ms);
+        return realSetTimeout(callback, 0);
+    };
+
+    try {
+        await page.reload();
+    } finally {
+        globalThis.setTimeout = realSetTimeout;
+    }
+
+    assert.deepEqual(bounds, [1000]);
+    assert.equal(reloads, 1);
+    installServiceWorker(null);
+});
+
+test('a worker that cannot be asked still lets the page reload', async () => {
+    reset();
+    installServiceWorker({ postMessage: () => { throw new Error('gone'); } });
+
+    await page.reload();
+
+    assert.equal(reloads, 1);
+    installServiceWorker(null);
+});
+
+// The worker helper, loaded as the application's worker loads it, in a worker scope of its own.
+globalThis.self = { location: { origin: 'https://app.test' } };
+await import(packageScriptUrl('omni-new-version-worker.js'));
+const helper = globalThis.self.OmniNewVersion;
+
+const request = (url, mode = 'cors', method = 'GET') => ({ url: `https://app.test${url}`, mode, method });
+const fetchEvent = (req, { clientId = '', resultingClientId = '' } = {}) => ({ request: req, clientId, resultingClientId });
+const cached = async () => 'from cache';
+const network = [];
+const serve = answer => {
+    network.length = 0;
+    globalThis.fetch = async (req, options) => {
+        network.push({ url: req.url, options });
+        if (answer instanceof Error) {
+            throw answer;
+        }
+
+        return answer;
+    };
+};
+
+test('the worker answers the banner message on the port it was sent, and no other message', () => {
+    const answered = [];
+    assert.equal(helper.handleMessage({ data: 'something-else', ports: [] }), false);
+    assert.equal(helper.handleMessage({ data: { type: 'SKIP_WAITING' }, ports: [] }), false);
+    assert.equal(helper.handleMessage(undefined), false);
+    assert.equal(helper.handleMessage({ data: { type: helper.message }, ports: [{ postMessage: value => answered.push(value) }] }), true);
+    assert.deepEqual(answered, [true]);
+    assert.equal(helper.message, page.LOAD_FROM_NETWORK);
+});
+
+test('after the message, one navigation and the requests of the page it creates come from the network', async () => {
+    serve({ ok: true, type: 'basic', body: 'newest' });
+    now += 10_000; // The window opened by the test above is over.
+    assert.equal(helper.respond(fetchEvent(request('/', 'navigate')), cached), null, 'no message, no network');
+
+    helper.handleMessage({ data: { type: helper.message } });
+    const navigation = await helper.respond(fetchEvent(request('/orders', 'navigate'), { resultingClientId: 'new-page' }), cached);
+    assert.equal(navigation.body, 'newest');
+    assert.deepEqual(network, [{ url: 'https://app.test/orders', options: { cache: 'no-cache' } }]);
+
+    const style = await helper.respond(fetchEvent(request('/css/site.css'), { clientId: 'new-page' }), cached);
+    assert.equal(style.body, 'newest');
+    assert.equal(helper.respond(fetchEvent(request('/css/site.css'), { clientId: 'other-tab' }), cached), null);
+    assert.equal(helper.respond(fetchEvent(request('/', 'navigate')), cached), null, 'one navigation only');
+    assert.equal(helper.respond(fetchEvent(request('/api', 'cors', 'POST'), { clientId: 'new-page' }), cached), null);
+    assert.equal(helper.respond(fetchEvent({ url: 'https://api.test/data', mode: 'cors', method: 'GET' }, { clientId: 'new-page' }), cached), null);
+});
+
+test('the message is good for a few seconds only', () => {
+    helper.handleMessage({ data: { type: helper.message } });
+    now += 10_000;
+
+    assert.equal(helper.respond(fetchEvent(request('/', 'navigate')), cached), null);
+});
+
+test('a failed or refused network answer falls back to the worker, and keeps no client', async () => {
+    globalThis.Response = { error: () => 'network error' };
+    serve(new Error('offline'));
+    helper.handleMessage({ data: { type: helper.message } });
+    assert.equal(await helper.respond(fetchEvent(request('/', 'navigate'), { resultingClientId: 'offline-page' }), cached), 'from cache');
+    assert.equal(helper.respond(fetchEvent(request('/app.js'), { clientId: 'offline-page' }), cached), null);
+
+    serve({ ok: false, type: 'basic' });
+    helper.handleMessage({ data: { type: helper.message } });
+    assert.equal(await helper.respond(fetchEvent(request('/', 'navigate')), async () => undefined), 'network error');
+});
+
+test('a redirected navigation is passed on, and only the last clients are kept', async () => {
+    serve({ ok: false, type: 'opaqueredirect' });
+    for (let page = 0; page < 21; page++) {
+        helper.handleMessage({ data: { type: helper.message } });
+        const answer = await helper.respond(fetchEvent(request('/', 'navigate'), { resultingClientId: `page-${page}` }), cached);
+        assert.equal(answer.type, 'opaqueredirect');
+    }
+
+    assert.equal(helper.respond(fetchEvent(request('/app.js'), { clientId: 'page-0' }), cached), null, 'the oldest client is forgotten');
+    assert.notEqual(helper.respond(fetchEvent(request('/app.js'), { clientId: 'page-20' }), cached), null);
+});

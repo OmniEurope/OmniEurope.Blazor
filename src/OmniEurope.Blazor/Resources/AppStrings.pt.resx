@@ -889,4 +889,7 @@
   <data name="MapKeyboardHelp" xml:space="preserve"><value>As setas movem o mapa, + e - aproximam ou afastam.</value></data>
   <data name="MapMarkerMoveHelp" xml:space="preserve"><value>As setas movem este marcador, com Shift em passos maiores.</value></data>
   <data name="BackToTopLabel" xml:space="preserve"><value>Voltar ao topo</value></data>
+  <data name="NewVersionTitle" xml:space="preserve"><value>Está disponível uma nova versão</value></data>
+  <data name="NewVersionMessage" xml:space="preserve"><value>Recarregue a página para a utilizar.</value></data>
+  <data name="NewVersionReload" xml:space="preserve"><value>Recarregar</value></data>
 </root>
