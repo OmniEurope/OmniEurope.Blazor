@@ -48,6 +48,21 @@ public sealed class MapInteractionTests : MapTestContext
     }
 
     [Fact]
+    public void KeyedLayers_AreDrawnInTheOrderGiven_AndAReorderIsSentToTheScript()
+    {
+        OmniMapTileLayer traffic = new() { TileUrl = Traffic, Key = "traffic" };
+        OmniMapTileLayer radar = new() { TileUrl = Radar, Key = "radar", Opacity = 0.5 };
+        var map = RenderMap(parameters => parameters.Add(m => m.TileLayers, [traffic, radar]));
+        Assert.Equal(2, map.FindAll("[data-omni-map-layer]").Count);
+
+        map.Render(parameters => parameters.Add(m => m.TileLayers, [radar, traffic]));
+
+        Assert.Equal(2, map.FindAll("[data-omni-map-layer]").Count);
+        Assert.Equal(new[] { Radar, Traffic }, LastUpdate()[8]);
+        Assert.Equal(new[] { 0.5, 1d }, LastUpdate()[9]);
+    }
+
+    [Fact]
     public void TheAttributionOfEachVisibleLayer_FollowsTheBaseOne()
     {
         var map = RenderMap(parameters => parameters.Add(m => m.TileLayers,

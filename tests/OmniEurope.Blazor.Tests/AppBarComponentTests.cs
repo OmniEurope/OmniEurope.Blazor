@@ -165,6 +165,28 @@ public sealed class AppBarComponentTests : OmniBunitContext
         Assert.Equal(["a", "ab"], raised);
     }
 
+    [Fact]
+    public async Task TextBoxDebounce_ANewKeystrokeCancelsTheWaitingOne_AndOnlyItsTextIsRaised()
+    {
+        // No race on the clock: the first keystroke waits an hour, so only the second one can cancel it, and the second
+        // waits a millisecond, so it is the one raised. A cleared field (no value) raises an empty text.
+        var raised = new List<string>();
+        var value = "x";
+        void Parameters(ComponentParameterCollectionBuilder<OmniTextBox> parameters, TimeSpan pause) => parameters
+            .Add(component => component.Value, value)
+            .Add(component => component.ValueExpression, () => value)
+            .Add(component => component.ValueChanged, (string next) => raised.Add(next))
+            .Add(component => component.Debounce, pause);
+        var box = Render<OmniTextBox>(parameters => Parameters(parameters, TimeSpan.FromHours(1)));
+        var first = box.Find("input").InputAsync(new ChangeEventArgs { Value = "a" });
+
+        box.Render(parameters => Parameters(parameters, TimeSpan.FromMilliseconds(1)));
+        await box.Find("input").InputAsync(new ChangeEventArgs { Value = null });
+        await first;
+
+        Assert.Equal([string.Empty], raised);
+    }
+
     /// <summary>An empty text box that records every value it raises; a debounce is set only when one is given.</summary>
     private IRenderedComponent<OmniTextBox> RenderRaisingTextBox(List<string> raised, TimeSpan? debounce = null)
     {

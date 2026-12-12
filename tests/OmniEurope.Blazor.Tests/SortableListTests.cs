@@ -1,5 +1,6 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using OmniEurope.Blazor.Components;
 
 namespace OmniEurope.Blazor.Tests;
@@ -331,15 +332,202 @@ public sealed class SortableListTests : OmniBunitContext
     [Fact]
     public async Task AfterDisposal_NothingIsRaised()
     {
-        JSInterop.SetupModule(ModulePath);
+        var module = JSInterop.SetupModule(ModulePath);
         var list = RenderList();
         var bridge = (ISortableBridgeHost)list.Instance;
         await list.Instance.DisposeAsync();
+        var calls = module.Invocations.Count;
 
         await list.InvokeAsync(() => bridge.HandleDragStartAsync(0));
         await KeyAsync(list, 0, " ");
+        list.Render();
 
         Assert.False(list.Instance.IsCarrying);
+        Assert.Equal(calls, module.Invocations.Count);
+    }
+
+    [Fact]
+    public async Task TheScriptBridge_ForwardsPressesKeysAndDrags_ToTheList()
+    {
+        var module = JSInterop.SetupModule(ModulePath);
+        var list = RenderList(selectable: true);
+        var attach = Assert.Single(module.Invocations, call => call.Identifier == "attach");
+        var bridge = Assert.IsType<DotNetObjectReference<SortableInteropBridge>>(attach.Arguments[1]).Value;
+
+        await list.InvokeAsync(() => bridge.OnItemPress(1, toggle: false, range: false));
+        Assert.Equal(["B"], _selections[^1]);
+        await list.InvokeAsync(() => bridge.OnItemKey(1, "Toggle", 1, [], []));
+        Assert.Empty(_selections[^1]);
+
+        await list.InvokeAsync(() => bridge.OnDragStart(0));
+        await list.InvokeAsync(() => bridge.OnDragPlace(2));
+        Assert.Equal(["B", "C", "A", "D"], Drawn(list));
+        await list.InvokeAsync(() => bridge.OnDragZone("album", "Album"));
+        await list.InvokeAsync(() => bridge.OnDragEnd(drop: true));
+
+        var drop = Assert.Single(_drops);
+        Assert.Equal(["A"], drop.Items);
+        Assert.Equal("album", drop.Zone);
+        Assert.Empty(_moves);
+    }
+
+    [Fact]
+    public void AnInitialSelection_IsShownSelected_AndNullListsAreEmpty()
+    {
+        JSInterop.SetupModule(ModulePath);
+        var list = RenderList(parameters => parameters.Add(component => component.SelectedItems, ["B", "D"]), selectable: true);
+
+        Assert.Equal(["false", "true", "false", "true"], list.FindAll("li").Select(option => option.GetAttribute("aria-selected")));
+
+        list.Render(parameters => parameters
+            .Add(component => component.Items, null!)
+            .Add(component => component.SelectedItems, null!));
+        Assert.Empty(list.FindAll("li"));
+    }
+
+    [Fact]
+    public async Task Enter_PicksUpAndDrops_AndAnArrowWithNothingCarriedDoesNothing()
+    {
+        JSInterop.SetupModule(ModulePath);
+        var list = RenderList();
+
+        await KeyAsync(list, 1, "ArrowDown");
+        Assert.False(list.Instance.IsCarrying);
+        await KeyAsync(list, 1, "Enter");
+        Assert.True(list.Instance.IsCarrying);
+        await KeyAsync(list, 1, "ArrowDown");
+        await KeyAsync(list, 1, "Enter");
+
+        var move = Assert.Single(_moves);
+        Assert.Equal(["B"], move.Items);
+        Assert.Equal(2, move.Index);
+    }
+
+    [Fact]
+    public async Task APointerDrag_StartsOnlyOnAMovableList_WithNothingCarried_OnAnItemThatExists()
+    {
+        JSInterop.SetupModule(ModulePath);
+        var readOnly = Render<OmniSortableList<string>>(parameters => parameters
+            .Add(component => component.Items, Letters)
+            .Add(component => component.ItemTemplate, Template));
+        await readOnly.InvokeAsync(() => ((ISortableBridgeHost)readOnly.Instance).HandleDragStartAsync(0));
+        Assert.False(readOnly.Instance.IsCarrying);
+
+        var list = RenderList();
+        var bridge = (ISortableBridgeHost)list.Instance;
+        await list.InvokeAsync(() => bridge.HandleDragStartAsync(-1));
+        Assert.False(list.Instance.IsCarrying);
+
+        // The keyboard carry owns the move: a pointer drag on another item does not take it over.
+        await KeyAsync(list, 0, " ");
+        var grabbed = list.Instance.Announcement;
+        await list.InvokeAsync(() => bridge.HandleDragStartAsync(2));
+        Assert.Equal(grabbed, list.Instance.Announcement);
+        await KeyAsync(list, 0, "ArrowDown");
+        Assert.Equal(["B", "A", "C", "D"], Drawn(list));
+    }
+
+    [Fact]
+    public async Task AZoneWithoutALabel_IsAnnouncedByItsKey()
+    {
+        JSInterop.SetupModule(ModulePath);
+        var list = RenderList();
+        var bridge = (ISortableBridgeHost)list.Instance;
+
+        await list.InvokeAsync(() => bridge.HandleDragStartAsync(0));
+        await list.InvokeAsync(() => bridge.HandleDragZoneAsync("album", null!));
+        await list.InvokeAsync(() => bridge.HandleDragEndAsync(true));
+
+        Assert.Equal("album", Assert.Single(_drops).Zone);
+        Assert.Contains("album", list.Instance.Announcement, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ASelectionCarriedTogether_AndDroppedWhereItWas_RaisesNoMove()
+    {
+        JSInterop.SetupModule(ModulePath);
+        var list = RenderList(selectable: true);
+        await PressAsync(list, 1, toggle: true, range: false);
+        await PressAsync(list, 2, toggle: true, range: false);
+
+        await KeyAsync(list, 1, " ");
+        await KeyAsync(list, 1, " ");
+
+        Assert.False(list.Instance.IsCarrying);
+        Assert.Empty(_moves);
+    }
+
+    [Fact]
+    public async Task ItemLabelAndKeyOf_NameAndIdentifyItems_WithTheTextAndTheItemAsFallbacks()
+    {
+        JSInterop.SetupModule(ModulePath);
+        var selections = new List<IReadOnlyList<Tile?>>();
+        IReadOnlyList<Tile?> tiles = [new("A"), new(null), null];
+        var list = Render<OmniSortableList<Tile?>>(parameters => parameters
+            .Add(component => component.Items, tiles)
+            .Add(component => component.ItemTemplate, tile => builder => builder.AddContent(0, tile?.Name))
+            .Add(component => component.ItemLabel, tile => tile?.Name == "A" ? "Alpha" : null!)
+            .Add(component => component.KeyOf, tile => tile?.Name!)
+            .Add(component => component.OnItemsMove, EventCallback.Factory.Create<OmniSortableMove<Tile?>>(this, _ => { }))
+            .Add(component => component.SelectedItemsChanged, EventCallback.Factory.Create<IReadOnlyList<Tile?>>(this, selections.Add)));
+        var bridge = (ISortableBridgeHost)list.Instance;
+
+        await list.InvokeAsync(() => bridge.HandleItemKeyAsync(0, " ", 1, [], []));
+        Assert.StartsWith("Alpha", list.Instance.Announcement, StringComparison.Ordinal);
+        await list.InvokeAsync(() => bridge.HandleItemKeyAsync(0, "Escape", 1, [], []));
+        await list.InvokeAsync(() => bridge.HandleItemKeyAsync(1, " ", 1, [], []));
+        Assert.DoesNotContain("Alpha", list.Instance.Announcement, StringComparison.Ordinal);
+        await list.InvokeAsync(() => bridge.HandleItemKeyAsync(1, "Escape", 1, [], []));
+        await list.InvokeAsync(() => bridge.HandleItemKeyAsync(2, " ", 1, [], []));
+        Assert.True(list.Instance.IsCarrying);
+        await list.InvokeAsync(() => bridge.HandleItemKeyAsync(2, "Escape", 1, [], []));
+
+        await list.InvokeAsync(() => bridge.HandleItemPressAsync(0, true, false));
+        await list.InvokeAsync(() => bridge.HandleItemPressAsync(1, true, false));
+        await list.InvokeAsync(() => bridge.HandleItemPressAsync(2, true, false));
+        Assert.Equal(tiles, selections[^1]);
+    }
+
+    [Fact]
+    public async Task StrayCalls_FromTheScript_ChangeNothing()
+    {
+        JSInterop.SetupModule(ModulePath);
+        var list = RenderList(selectable: true);
+        var bridge = (ISortableBridgeHost)list.Instance;
+
+        // Pointer moves and a release with nothing carried, and a press past the last item.
+        await list.InvokeAsync(() => bridge.HandleDragPlaceAsync(2));
+        await list.InvokeAsync(() => bridge.HandleDragEndAsync(true));
+        await PressAsync(list, 9, toggle: false, range: false);
+        Assert.False(list.Instance.IsCarrying);
+        Assert.Empty(_moves);
+        Assert.Empty(_selections);
+
+        // Keys that only look like the pick-up keys (as long as Space or Enter) pick nothing up.
+        await KeyAsync(list, 0, "a");
+        await KeyAsync(list, 0, "Shift");
+        Assert.False(list.Instance.IsCarrying);
+
+        // A key the keyboard carry does not know keeps the carry and its announcement.
+        await KeyAsync(list, 0, " ");
+        var grabbed = list.Instance.Announcement;
+        foreach (var other in new[] { "Tab", "a", "Shift", "Delete", "Control", "Backspace", "ScrollLock" })
+        {
+            await KeyAsync(list, 0, other);
+        }
+
+        Assert.True(list.Instance.IsCarrying);
+        Assert.Equal(grabbed, list.Instance.Announcement);
+        await KeyAsync(list, 0, "Escape");
+
+        // The pointer reported again over the place the item already holds redraws nothing.
+        await list.InvokeAsync(() => bridge.HandleDragStartAsync(0));
+        var lifted = list.Instance.Announcement;
+        await list.InvokeAsync(() => bridge.HandleDragPlaceAsync(0));
+        Assert.Equal(["A", "B", "C", "D"], Drawn(list));
+        Assert.Equal(lifted, list.Instance.Announcement);
+        await list.InvokeAsync(() => bridge.HandleDragEndAsync(false));
+        Assert.Empty(_moves);
     }
 
     [Fact]
@@ -399,6 +587,14 @@ public sealed class SortableListTests : OmniBunitContext
         });
 
     private static RenderFragment Template(string item) => builder => builder.AddContent(0, item);
+
+    /// <summary>An item whose text may be missing, so that the label falls back to nothing.</summary>
+    private sealed class Tile(string? name)
+    {
+        public string? Name { get; } = name;
+
+        public override string? ToString() => Name;
+    }
 
     private static Task KeyAsync(IRenderedComponent<OmniSortableList<string>> list, int index, string key, int columns = 1, bool zones = false) =>
         list.InvokeAsync(() => ((ISortableBridgeHost)list.Instance).HandleItemKeyAsync(index, key, columns, zones ? Zones : [], zones ? ZoneLabels : []));

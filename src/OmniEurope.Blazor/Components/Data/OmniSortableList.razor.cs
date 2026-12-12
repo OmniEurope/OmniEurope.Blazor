@@ -244,35 +244,42 @@ public partial class OmniSortableList<TItem>
             return;
         }
 
-        if (_primary < 0)
+        if (_primary < 0 ? PickUp(index, key) : await MoveCarryAsync(key, columns, zoneKeys, zoneLabels))
         {
-            if (key is " " or "Enter")
-            {
-                Carry(index, keyboard: true);
-                _focusIndex = index;
-                StateHasChanged();
-            }
+            _focusIndex = index;
+            StateHasChanged();
+        }
+    }
 
-            return;
+    /// <summary>Space or Enter picks the item up; any other key leaves it. True when the item was picked up.</summary>
+    private bool PickUp(int index, string key)
+    {
+        if (key is not (" " or "Enter"))
+        {
+            return false;
         }
 
+        Carry(index, keyboard: true);
+        return true;
+    }
+
+    /// <summary>Drops, cancels or steps the keyboard carry. False for a key the carry does not know.</summary>
+    private async Task<bool> MoveCarryAsync(string key, int columns, string[] zoneKeys, string[] zoneLabels)
+    {
         switch (key)
         {
             case " " or "Enter":
                 await DropAsync();
-                break;
+                return true;
             case "Escape":
                 Cancel();
-                break;
+                return true;
             case "ArrowUp" or "ArrowDown" or "ArrowLeft" or "ArrowRight":
                 Step(key, Math.Max(1, columns), zoneKeys, zoneLabels);
-                break;
+                return true;
             default:
-                return;
+                return false;
         }
-
-        _focusIndex = index;
-        StateHasChanged();
     }
 
     /// <summary>Moves the carried items one place, or one row in a grid; past the last place come the zones of the group.</summary>

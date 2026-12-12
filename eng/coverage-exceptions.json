@@ -204,6 +204,18 @@
       "lines": 0,
       "branches": 2,
       "reason": "ExtraSeries, seconde boucle : test du délégué que le compilateur met en cache dans la fermeture (offset IL 217, toujours vide à chaque appel), et fin d'énumération après un ajout (offset IL 302) : dix candidates pour trois places, la boucle s'arrête à trois bien avant d'épuiser la liste."
+    },
+    {
+      "file": "Components/Data/OmniSortableList.razor.cs",
+      "lines": 0,
+      "branches": 1,
+      "reason": "IsUnchanged sans élément porté : seul DropAsync l'appelle, et seulement pendant un déplacement (clavier ou pointeur), quand la liste portée a au moins un élément. La garde reste pour qu'un futur appelant ne lise jamais le premier élément d'une liste vide."
+    },
+    {
+      "file": "Components/Media/OmniMediaTile.razor.cs",
+      "lines": 1,
+      "branches": 1,
+      "reason": "SetZoomAsync vers le niveau déjà affiché : zoom arrière et retour à 100 % sont désactivés à 100 %, zoom avant au maximum, et un OmniButton désactivé ne reçoit aucun clic ; entre les bornes, un pas d'un quart change toujours le niveau au centième. La garde reste pour que ZoomChanged ne soit jamais levé sans changement."
     }
   ]
 }

@@ -148,6 +148,45 @@ public sealed class MediaTileZoomTests : OmniBunitContext
         Assert.Equal([true, 2d, 4d], LastSetZoom);
     }
 
+    [Fact]
+    public void TheZoomButtons_AloneStillGetTheirToolbar()
+    {
+        var tile = RenderTile([], parameters => parameters.Add(t => t.ShowFullscreen, false));
+
+        var toolbar = tile.Find(".omni-media-tile__actions");
+        Assert.Equal("toolbar", toolbar.GetAttribute("role"));
+        Assert.Equal(
+            ["omni-media-tile__zoom-out", "omni-media-tile__zoom-reset", "omni-media-tile__zoom-in"],
+            toolbar.QuerySelectorAll("button").Select(button => button.ClassList.First(name => name.StartsWith("omni-media-tile__", StringComparison.Ordinal))));
+    }
+
+    [Fact]
+    public async Task AClickStillInFlight_OnADisabledZoomButton_ChangesNothing()
+    {
+        var changes = new List<double>();
+        var tile = RenderTile(changes);
+        var sent = _module.Invocations["setZoom"].Count;
+
+        // At 100 % zoom out and reset are disabled, and a disabled button takes no click: the level cannot move.
+        await tile.Find("button.omni-media-tile__zoom-out").ClickAsync(new());
+        await tile.Find("button.omni-media-tile__zoom-reset").ClickAsync(new());
+
+        Assert.Empty(changes);
+        Assert.Equal(sent, _module.Invocations["setZoom"].Count);
+        Assert.Equal("Zoom 100 %", tile.Find(".omni-media-tile__zoom-level").TextContent);
+    }
+
+    [Theory]
+    [InlineData(double.NaN, 1)]
+    [InlineData(double.PositiveInfinity, 1)]
+    [InlineData(0.2, 1)]
+    [InlineData(2.345, 2.35)]
+    [InlineData(9, 4)]
+    public void ALevel_IsKeptWithinTheBounds_AndOneThatIsNotANumberIs100(double level, double expected)
+    {
+        Assert.Equal(expected, MediaTileZoom.Clamp(level, 4));
+    }
+
     [Theory]
     [InlineData(0.5)]
     [InlineData(double.NaN)]

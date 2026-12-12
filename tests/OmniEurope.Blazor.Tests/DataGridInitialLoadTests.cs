@@ -86,11 +86,12 @@ public sealed class DataGridInitialLoadTests : OmniBunitContext
             .Add(component => component.ScrollMode, mode)
             .Add(component => component.StateKey, "tickets")
             .Add(component => component.Load, request => Answer(requests, request)));
-        grid.WaitForAssertion(() => Assert.NotEmpty(grid.FindAll("thead th[data-omni-col]")));
+        // The waits allow a loaded suite: bUnit's default second was overrun once (run of 2026-12-12).
+        grid.WaitForAssertion(() => Assert.NotEmpty(grid.FindAll("thead th[data-omni-col]")), TimeSpan.FromSeconds(10));
         Assert.Empty(requests);
         read.SetResult();
 
-        grid.WaitForAssertion(() => Assert.Single(grid.FindAll("tbody tr[data-omni-row-index]")));
+        grid.WaitForAssertion(() => Assert.Single(grid.FindAll("tbody tr[data-omni-row-index]")), TimeSpan.FromSeconds(10));
         var request = Assert.Single(requests);
         var filter = Assert.Single(request.Filters);
         Assert.Equal("Status", filter.Key);
