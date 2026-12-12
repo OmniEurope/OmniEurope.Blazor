@@ -10,4 +10,6 @@ internal interface IGridFrozenState
     void EndDetachmentWithoutFrozenColumns();
 
     void ApplyHorizontalScroll(bool scrolled);
+
+    void RestoreDetached(bool detached);
 }

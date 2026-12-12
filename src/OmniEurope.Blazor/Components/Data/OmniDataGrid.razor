@@ -633,7 +633,7 @@
                     aria-pressed="@(FrozenState.FrozenDetached ? "true" : "false")"
                     aria-label="@Localize("GridDetachFrozen")"
                     title="@Localize(FrozenState.FrozenDetached ? "GridRefreezeFrozen" : "GridDetachFrozen")"
-                    @onclick="FrozenState.ToggleFrozenDetached">
+                    @onclick="FrozenState.ToggleFrozenDetachedAsync">
                 <OmniIcon Name="@(FrozenState.FrozenDetached ? OmniIconName.Lock : OmniIconName.LockOpen)" Size="OmniControlSize.Small" />
             </button>
         }

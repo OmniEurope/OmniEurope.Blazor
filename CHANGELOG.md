@@ -13,6 +13,7 @@ Les changements notables de ce projet seront documentés ici selon le format Kee
 
 ### Modifié
 
+- `OmniDataGrid` : détacher les colonnes figées est désormais un choix durable du lecteur. Le détachement survit au retour au début du tableau, le bouton reste visible tant qu'elles sont détachées (« Refiger les colonnes », même au début du tableau), et une grille qui enregistre son état le garde d'une visite à l'autre : version 4 de l'état, champ `frozenDetached`. La réinitialisation de la disposition refige les colonnes. Figer plusieurs colonnes au choix reste l'affaire d'`AllowColumnFreeze` (sélecteur de colonnes, `columnFrozen`).
 - Dépendances sur leur dernière version stable : `HtmlSanitizer` `11.0.74` -> `11.0.88` (dépendance d'exécution du paquet, assainissement d'`OmniHtmlEditor`), `Microsoft.Maui.Controls` et `Microsoft.AspNetCore.Components.WebView.Maui` `11.0.10` -> `11.0.20` (hôte de fumée MAUI), `xunit.v3` `4.0.3` -> `4.0.4` (tests). Les lignes `net10.0` d'ASP.NET Core (`10.0.16`) et la Roslyn `5.0.0` de l'analyseur livré restent sur leurs bornes documentées dans `docs/dependencies.md`.
 
 ### Corrigé

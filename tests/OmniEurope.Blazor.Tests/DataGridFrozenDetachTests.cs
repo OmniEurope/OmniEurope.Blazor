@@ -7,7 +7,7 @@ namespace OmniEurope.Blazor.Tests;
 /// <summary>
 /// The detach cycle of the frozen columns (docs/data-components.md, "Détacher les colonnes figées"):
 /// frozen at the start with no control, frozen and scrolled with the control offered, detached until
-/// the control is pressed again or the table returns to its start. The scroll crossings are the ones
+/// the control is pressed again, the control staying shown while they are detached. The scroll crossings are the ones
 /// omni-grid.js reports through <see cref="OmniDataGrid{TItem}.OnHorizontalScrollChangedAsync"/>.
 /// </summary>
 public sealed class DataGridFrozenDetachTests : OmniBunitContext
@@ -81,7 +81,7 @@ public sealed class DataGridFrozenDetachTests : OmniBunitContext
     }
 
     [Fact]
-    public async Task ReturningToTheStart_FreezesAgainAndTheNextScrollStartsFrozen()
+    public async Task ReturningToTheStart_KeepsThemDetached_WithTheControlShownToFreezeThemAgain()
     {
         var host = Render<DataGridRowsTestHost>(parameters => parameters.Add(component => component.FreezeName, true));
         await ScrollAsync(host, true);
@@ -90,6 +90,15 @@ public sealed class DataGridFrozenDetachTests : OmniBunitContext
         await ScrollAsync(host, false);
 
         var toggle = host.Find(Toggle);
+        Assert.False(toggle.HasAttribute("hidden"));
+        Assert.Equal("true", toggle.GetAttribute("aria-pressed"));
+        Assert.Equal("Refiger les colonnes", toggle.GetAttribute("title"));
+        Assert.Contains("omni-data-grid--frozen-detached", host.Find(".omni-data-grid").ClassName, StringComparison.Ordinal);
+
+        // Frozen again at the start: the control has nothing more to offer there and hides.
+        host.Find(Toggle).Click();
+
+        toggle = host.Find(Toggle);
         Assert.True(toggle.HasAttribute("hidden"));
         Assert.Equal("false", toggle.GetAttribute("aria-pressed"));
         Assert.DoesNotContain("omni-data-grid--frozen-detached", host.Find(".omni-data-grid").ClassName, StringComparison.Ordinal);
@@ -99,7 +108,6 @@ public sealed class DataGridFrozenDetachTests : OmniBunitContext
         toggle = host.Find(Toggle);
         Assert.False(toggle.HasAttribute("hidden"));
         Assert.Equal("false", toggle.GetAttribute("aria-pressed"));
-        Assert.DoesNotContain("omni-data-grid--frozen-detached", host.Find(".omni-data-grid").ClassName, StringComparison.Ordinal);
     }
 
     [Fact]

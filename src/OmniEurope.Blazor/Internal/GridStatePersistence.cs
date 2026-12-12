@@ -23,8 +23,9 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
     /// The version written. 1 (or none) is the former shape: filters, sorts and widths. 2 adds the column
     /// order and visibility; a state without them keeps the declared order and visibility. 3 adds the page
     /// size, the groups and the frozen columns the reader chose; a state without them keeps the current ones.
+    /// 4 adds the detachment of the frozen columns; a state without it keeps them frozen.
     /// </summary>
-    internal const int CurrentVersion = 3;
+    internal const int CurrentVersion = 4;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -51,7 +52,8 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
         Dictionary<string, bool>? ColumnVisibility = null,
         int? PageSize = null,
         List<OmniDataGridGroup>? Groups = null,
-        Dictionary<string, bool>? ColumnFrozen = null);
+        Dictionary<string, bool>? ColumnFrozen = null,
+        bool? FrozenDetached = null);
 
     internal static string PreferenceKey(string stateKey) => PreferencePrefix + stateKey;
 
@@ -167,7 +169,8 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
             grid.Arrangement.Visibility.Count > 0 ? new Dictionary<string, bool>(grid.Arrangement.Visibility, StringComparer.Ordinal) : null,
             grid.Paging.ChosenPageSize,
             grid.Grouping.ChosenGroups is { } groups ? [.. groups] : null,
-            grid.Arrangement.Frozen.Count > 0 ? new Dictionary<string, bool>(grid.Arrangement.Frozen, StringComparer.Ordinal) : null);
+            grid.Arrangement.Frozen.Count > 0 ? new Dictionary<string, bool>(grid.Arrangement.Frozen, StringComparer.Ordinal) : null,
+            grid.FrozenState.FrozenDetached ? true : null);
         try
         {
             // Best-effort: a lost circuit (a navigation racing the save) must not surface as an error.
@@ -204,7 +207,7 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
     }
 
     /// <summary>
-    /// Back to the declared layout (order, visibility, frozen columns, widths), then saves the state, which
+    /// Back to the declared layout (order, visibility, frozen columns and their detachment, widths), then saves the state, which
     /// keeps the filters, the sorts, the page size and the groups: the rows stay as they are, and the user's other devices take the same layout.
     /// The preference is not removed, it would take the filters and sorts with it (owner decision, PLAN-019
     /// lot 4). A state removed elsewhere still brings everything back to the declaration
@@ -218,6 +221,7 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
         {
             grid.ColumnLayout.Restore([]);
             grid.Arrangement.Reset();
+            grid.FrozenState.RestoreDetached(false);
             return Task.CompletedTask;
         });
         if (applied)
@@ -314,6 +318,7 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
         grid.Query.ResetToDeclared();
         grid.ColumnLayout.Restore([]);
         grid.Arrangement.Reset();
+        grid.FrozenState.RestoreDetached(false);
         return Task.CompletedTask;
     }
 
@@ -381,6 +386,7 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
         grid.Query.Restore(filters, (state.Sorts ?? []).Where(sort => sort is { Key: not null }));
         grid.ColumnLayout.Restore(state.ColumnWidths ?? []);
         grid.Arrangement.Restore(state.ColumnOrder, state.ColumnVisibility, state.ColumnFrozen);
+        grid.FrozenState.RestoreDetached(state.FrozenDetached == true);
         if (grid.Paging.Restore(state.PageSize))
         {
             await grid.PageSizeChanged.InvokeAsync(grid.Paging.PageSize);

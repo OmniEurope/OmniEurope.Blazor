@@ -1,9 +1,10 @@
-
 namespace OmniEurope.Blazor.Components;
 
 /// <summary>
-/// The detach cycle of a grid's frozen columns (docs/data-components.md): offered once rows pass
-/// under them, detached by the reader, frozen again when the viewport comes back to its start.
+/// The detachment of a grid's frozen columns (docs/data-components.md): offered once rows pass under them,
+/// chosen by the reader, kept until the reader freezes them again (across the return to the start of the
+/// table, and with the grid's saved state across visits), and the control stays shown while they are
+/// detached, so freezing them again is always one press away.
 /// </summary>
 internal sealed class GridFrozenState<TItem>(IGridHost<TItem> grid) : IGridFrozenState
 {
@@ -12,11 +13,14 @@ internal sealed class GridFrozenState<TItem>(IGridHost<TItem> grid) : IGridFroze
 
     public bool HorizontallyScrolled => _horizontallyScrolled;
 
-    /// <summary>The detach control is offered only while frozen columns have rows passing under them.</summary>
-    internal bool ShowsFrozenToggle => grid.ColumnSet.HasFrozenColumns && _horizontallyScrolled;
+    /// <summary>
+    /// The control is offered while frozen columns have rows passing under them, and kept while they are
+    /// detached, to freeze them again.
+    /// </summary>
+    internal bool ShowsFrozenToggle => grid.ColumnSet.HasFrozenColumns && (_horizontallyScrolled || _frozenDetached);
 
     /// <summary>Whether the frozen columns currently scroll with the rest of the row.</summary>
-    public bool FrozenDetached => ShowsFrozenToggle && _frozenDetached;
+    public bool FrozenDetached => grid.ColumnSet.HasFrozenColumns && _frozenDetached;
 
     /// <summary>Columns that stop being frozen end a detachment, so freezing one again starts frozen.</summary>
     public void EndDetachmentWithoutFrozenColumns()
@@ -27,21 +31,17 @@ internal sealed class GridFrozenState<TItem>(IGridHost<TItem> grid) : IGridFroze
         }
     }
 
-    /// <summary>Coming back to the horizontal start ends a detachment.</summary>
-    public void ApplyHorizontalScroll(bool scrolled)
-    {
-        _horizontallyScrolled = scrolled;
-        if (!scrolled)
-        {
-            _frozenDetached = false;
-        }
-    }
+    /// <summary>The viewport left or reached its horizontal start; a detachment stays as the reader chose it.</summary>
+    public void ApplyHorizontalScroll(bool scrolled) => _horizontallyScrolled = scrolled;
+
+    /// <summary>The detachment of a saved state, or none after a reset of the layout.</summary>
+    public void RestoreDetached(bool detached) => _frozenDetached = detached;
 
     /// <summary>
-    /// Detaches the frozen columns, or freezes them again. A detachment never exists at the start of
-    /// the table, so the control does nothing there (it is hidden anyway).
+    /// Detaches the frozen columns, or freezes them again, then saves the grid's state. The control is
+    /// hidden at the start of a table whose columns are frozen, so a press there does nothing.
     /// </summary>
-    internal void ToggleFrozenDetached()
+    internal async Task ToggleFrozenDetachedAsync()
     {
         if (!ShowsFrozenToggle)
         {
@@ -49,6 +49,7 @@ internal sealed class GridFrozenState<TItem>(IGridHost<TItem> grid) : IGridFroze
         }
 
         _frozenDetached = !_frozenDetached;
+        await grid.Persistence.SaveAsync();
     }
 
     /// <summary>The script reports the viewport leaving or reaching its horizontal start.</summary>

@@ -176,39 +176,45 @@ Une colonne se déclare par lambda ou par nom de propriété.
 
 Des colonnes figées larges mangent la place des colonnes qui défilent. Dès que le tableau défile de
 côté, un bouton posé sur le bord de fin des colonnes figées, au niveau de l'en-tête, permet de les
-détacher le temps de lire le reste de la ligne. Le cycle est une machine à trois états tenue par la
-grille elle-même : état propre à chaque instance, jamais persisté (ni paramètre, ni stockage du
-navigateur), perdu quand la grille est retirée de la page. Figer ou libérer une colonne pour de bon
-est un autre geste, enregistré avec l'état : `AllowColumnFreeze` (voir « Réordonner, masquer et
+détacher pour lire le reste de la ligne. Le détachement est un choix du lecteur qui dure (décision de
+l'utilisateur du 2026-12-12) : il survit au retour au début du tableau et, sur une grille
+qui enregistre son état (`StateKey` ou `PersistGridState`), aux rechargements et aux visites suivantes
+(`frozenDetached`, voir « Enregistrement de l'état »). Tant que les colonnes sont détachées, le bouton
+reste visible, même au début du tableau, pour les refiger d'un geste. Figer ou libérer chaque colonne
+est un autre geste, enregistré lui aussi : `AllowColumnFreeze` (voir « Réordonner, masquer et
 réinitialiser les colonnes »).
 
 | État | Défilement horizontal | Colonnes figées | Bouton |
 |---|---|---|---|
 | **Figé, au début** | `scrollLeft` à 0 | collées au bord de début | masqué (`hidden`) |
 | **Figé, défilé** | `scrollLeft` différent de 0 | collées, les lignes passent dessous | visible, `aria-pressed="false"`, icône cadenas ouvert, infobulle « Détacher les colonnes figées » |
-| **Détaché** | `scrollLeft` différent de 0 | défilent avec le reste de la ligne (plus de `position: sticky`, plus d'ombre) | visible au même endroit, `aria-pressed="true"`, icône cadenas fermé, infobulle « Refiger les colonnes » |
+| **Détaché** | quelconque, début compris | défilent avec le reste de la ligne (plus de `position: sticky`, plus d'ombre) | visible au même endroit, `aria-pressed="true"`, icône cadenas fermé, infobulle « Refiger les colonnes » |
 
 Transitions :
 
 1. Figé, au début → Figé, défilé : le tableau quitte le début.
 2. Figé, défilé → Figé, au début : retour au début.
 3. Figé, défilé → Détaché : clic, Entrée ou Espace sur le bouton.
-4. Détaché → Figé, défilé : second clic sur le bouton, sans toucher au défilement.
-5. Détaché → Figé, au début : retour au début. Le bouton se masque ; le défilement de côté suivant
-   repart de la transition 1, colonnes figées (le détachement ne survit pas au retour au début).
+4. Détaché → Figé, défilé : second clic sur le bouton, le tableau défilé.
+5. Détaché → Figé, au début : second clic sur le bouton, le tableau au début ; le bouton se masque.
+
+Le retour au début ne refige pas : le détachement reste, le bouton aussi. Chaque clic enregistre l'état
+de la grille ; une grille rechargée détachée s'affiche détachée, bouton visible au début du tableau. La
+réinitialisation de la disposition refige les colonnes, et une grille sans colonne figée n'a rien à
+détacher.
 
 Un nouveau défilement horizontal en état Détaché **ne refige pas** les colonnes. C'est le choix le
 moins surprenant : on détache précisément pour faire défiler le reste de la ligne, refiger au premier
 cran de molette annulerait le geste qui vient d'être demandé, et l'inertie d'un pavé tactile, qui
 prolonge le défilement juste après le clic, refigerait les colonnes sans action de l'utilisateur.
-Seuls le bouton et le retour au début referment le cycle, et aucun état n'est ambigu : un
-détachement n'existe jamais au début du tableau. Le défilement vertical n'a aucun effet.
+Seul le bouton referme le cycle (et la réinitialisation de la disposition). Le défilement vertical
+n'a aucun effet.
 
 Accessibilité : un vrai `<button type="button">` hors de la zone défilante, atteint à la tabulation
 juste avant le tableau et activé par Entrée ou Espace. Son nom accessible reste « Détacher les
 colonnes figées » dans les deux états (motif du bouton bascule : `aria-pressed` dit si le
 détachement est actif) ; l'infobulle et l'icône décrivent l'action suivante. Les textes viennent des
-ressources localisées (`GridDetachFrozen`, `GridRefreezeFrozen`). Masqué au début du tableau, il sort
+ressources localisées (`GridDetachFrozen`, `GridRefreezeFrozen`). Masqué au début d'un tableau aux colonnes figées, il sort
 de l'ordre de tabulation ; s'il avait le focus à ce moment (retour au début à la molette juste après
 un clic), le focus retombe sur le document, comme pour tout élément masqué.
 
@@ -676,7 +682,7 @@ reprend sa teinte au mouvement suivant du pointeur.
 ## Enregistrement de l'état (`StateKey`)
 
 `StateKey` active l'enregistrement de l'état de la grille : filtres, tris, taille de page,
-regroupements, largeurs choisies, ordre, visibilité et colonnes figées choisies. Sans `StateKey` (et
+regroupements, largeurs choisies, ordre, visibilité, colonnes figées choisies et leur détachement. Sans `StateKey` (et
 sans l'option globale décrite plus bas), rien n'est lu ni écrit. L'état est une préférence de
 l'utilisateur tenue par `OmniPreferences`, sous la clé `omni.grid.` suivie de `StateKey`
 (`omni.grid.commandes` pour `StateKey="commandes"`) : dans la base de l'application quand elle
@@ -691,6 +697,8 @@ changement de disposition réécrit la préférence.
   sélecteur de pagination), `groups` (les regroupements posés par le lecteur, `{ key, descending }`)
   et `columnFrozen` (clé vers figée ou non, seulement pour les colonnes que l'utilisateur a changées) ;
   chacune vaut `null` tant que le lecteur n'y a pas touché, et la valeur de l'hôte s'applique. Un état
+  La version 4 ajoute `frozenDetached` (`true` quand le lecteur a détaché les colonnes figées, `null`
+  sinon) ; un état d'une version antérieure les garde figées. Un état
   de la version 1 (filtres, tris, largeurs seulement) ou 2 se relit sans perte : ce qu'il ne porte pas
   reste tel que déclaré. Une partie absente ou une entrée incomplète est ignorée, le reste est
   restauré ; une valeur illisible garde l'état déclaré.
@@ -718,8 +726,9 @@ changement de disposition réécrit la préférence.
   une. Une colonne masquée disparaît de l'en-tête, des cellules, du pied, des filtres et de
   l'export, et garde son tri et son filtre.
 - Réinitialisation de la disposition (`ResetLayoutAsync`, ou l'action du sélecteur de colonnes) : l'ordre,
-  la visibilité, les colonnes figées et les largeurs reviennent à la déclaration, et l'état est réécrit
-  sans eux (`columnOrder`, `columnVisibility` et `columnFrozen` à `null`, `columnWidths` vide) ; les
+  la visibilité, les colonnes figées (refigées si elles étaient détachées) et les largeurs reviennent à la
+  déclaration, et l'état est réécrit sans eux (`columnOrder`, `columnVisibility`, `columnFrozen` et
+  `frozenDetached` à `null`, `columnWidths` vide) ; les
   filtres, les tris, la taille de page et les regroupements restent, et les lignes ne sont pas rechargées. La préférence n'est pas supprimée : la supprimer
   emporterait aussi les filtres et les tris (décision du propriétaire, PLAN-019, lot 4). Les autres postes
   de l'utilisateur reçoivent cette disposition comme tout état modifié.
@@ -801,7 +810,9 @@ lecteur ; avec `StateKey`, elle est gardée (voir plus haut) et suit l'utilisate
   gardé est l'ordre montré. Le focus revient sur le même bouton une fois la ligne déplacée dans la
   liste. Le choix est enregistré (`columnFrozen`), annoncé (« Colonne City figée », « Colonne City
   libérée ») et défait par la réinitialisation. Ce choix est distinct du bouton « Détacher les colonnes
-  figées » (voir plus haut), qui reste un état passager jamais enregistré.
+  figées » (voir plus haut), qui détache d'un geste toutes les colonnes figées et s'enregistre à part
+  (`frozenDetached`). Plusieurs colonnes figées côte à côte se collent chacune après la largeur des
+  précédentes (décalages recalculés après chaque rendu) ; seule la dernière porte l'ombre du bord.
 - Le sélecteur de colonnes : dès que l'une des trois options est active, la barre d'en-tête (voir « Barres
   d'en-tête et de pied de la grille, export ») s'affiche, même sans `ShowHeaderBar`, et porte à sa fin un
   bouton à icône seule (`Columns`) nommé et titré « Choisir les colonnes ». Il ouvre un `OmniPopover` :

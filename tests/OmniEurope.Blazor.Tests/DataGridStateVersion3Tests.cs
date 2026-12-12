@@ -55,7 +55,7 @@ public sealed class DataGridStateVersion3Tests : OmniBunitContext
         await grid.InvokeAsync(() => grid.Instance.Paging.ChangePageSizeAsync(20));
 
         var saved = preferences.Saved("orders")!.Value;
-        Assert.Equal(3, saved.GetProperty("version").GetInt32());
+        Assert.Equal(4, saved.GetProperty("version").GetInt32());
         Assert.Equal(20, saved.GetProperty("pageSize").GetInt32());
 
         var (reloaded, _) = Reload(preferences);
