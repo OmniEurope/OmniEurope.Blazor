@@ -14,11 +14,12 @@
 # =============================================================================
 
 # STD-SDKPIN: the SDK version is derived from global.json by the deployment pipeline (build arg),
-# never written here. The default only serves a bare `docker build` and must match the floor.
+# never written here. The default only serves a bare `docker build` and must match the floor. The digest pins
+# the image of that SDK (the one Aetheus uses); it moves with the floor.
 ARG DOTNET_SDK_VERSION=11.0.101
 
 # --- Stage 1: publish the showcase ---
-FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_VERSION} AS build
+FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_VERSION}@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
 WORKDIR /src
 
 # STD-WASMOPT: the SDK image does NOT ship the wasm-tools workload, and its absence is silent (the publish
@@ -29,6 +30,7 @@ WORKDIR /src
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 \
     && rm -rf /var/lib/apt/lists/*
+
 RUN dotnet workload install wasm-tools
 
 # Repository build settings: central package versions, the pinned implicit SDK packs (Mono runtime pack
@@ -53,7 +55,7 @@ RUN dotnet publish site/OmniEurope.Blazor.Showcase/OmniEurope.Blazor.Showcase.cs
     --configuration Release --no-restore --output /app/publish
 
 # --- Stage 2: build the static host ---
-FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_VERSION} AS server-build
+FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_VERSION}@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS server-build
 WORKDIR /server
 RUN dotnet new web --no-https --name StaticServer
 WORKDIR /server/StaticServer
@@ -63,6 +65,13 @@ RUN dotnet publish -c Release -o /server/publish --nologo
 # --- Stage 3: runtime ---
 FROM mcr.microsoft.com/dotnet/aspnet:11.0.1@sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30 AS runtime
 WORKDIR /app
+
+# Security updates of the base image packages: glibc 2.43-2ubuntu2.7 of this image carries CVE-2026-136270
+# (libc6, libc-bin, libc-gconv-modules-extra; fixed in 2.43-2ubuntu2.8).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libc6 libc-bin libc-gconv-modules-extra \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=server-build /server/publish .
 
 # The published site, owned by the runtime user: the host rewrites appsettings.json at start.
