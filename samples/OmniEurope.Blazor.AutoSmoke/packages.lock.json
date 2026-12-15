@@ -45,7 +45,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.AspNetCore.Components.WebAssembly": "[11.0.1, )",
-          "OmniEurope.Blazor": "[1.15.4, )"
+          "OmniEurope.Blazor": "[1.15.5, )"
         }
       },
       "HtmlSanitizer": {

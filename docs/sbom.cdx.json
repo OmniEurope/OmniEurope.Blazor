@@ -7,7 +7,7 @@
     "component": {
       "type": "library",
       "name": "OmniEurope.Blazor",
-      "version": "1.15.4"
+      "version": "1.15.5"
     },
     "properties": [
       {
@@ -24,9 +24,9 @@
     {
       "type": "library",
       "name": "AngleSharp",
-      "version": "1.11.0",
-      "bom-ref": "pkg:nuget/AngleSharp@1.11.0",
-      "purl": "pkg:nuget/AngleSharp@1.11.0",
+      "version": "1.11.1",
+      "bom-ref": "pkg:nuget/AngleSharp@1.11.1",
+      "purl": "pkg:nuget/AngleSharp@1.11.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -310,9 +310,9 @@
     {
       "type": "library",
       "name": "HtmlSanitizer",
-      "version": "11.0.74",
-      "bom-ref": "pkg:nuget/HtmlSanitizer@11.0.74",
-      "purl": "pkg:nuget/HtmlSanitizer@11.0.74",
+      "version": "11.0.88",
+      "bom-ref": "pkg:nuget/HtmlSanitizer@11.0.88",
+      "purl": "pkg:nuget/HtmlSanitizer@11.0.88",
       "licenses": [
         {
           "expression": "MIT"
@@ -816,9 +816,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.WebView.Maui",
-      "version": "11.0.10",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebView.Maui@11.0.10",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebView.Maui@11.0.10",
+      "version": "11.0.20",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebView.Maui@11.0.20",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebView.Maui@11.0.20",
       "licenses": [
         {
           "expression": "MIT"
@@ -2623,9 +2623,9 @@
     {
       "type": "library",
       "name": "Microsoft.Maui.Controls",
-      "version": "11.0.10",
-      "bom-ref": "pkg:nuget/Microsoft.Maui.Controls@11.0.10",
-      "purl": "pkg:nuget/Microsoft.Maui.Controls@11.0.10",
+      "version": "11.0.20",
+      "bom-ref": "pkg:nuget/Microsoft.Maui.Controls@11.0.20",
+      "purl": "pkg:nuget/Microsoft.Maui.Controls@11.0.20",
       "licenses": [
         {
           "expression": "MIT"
@@ -2645,9 +2645,9 @@
     {
       "type": "library",
       "name": "Microsoft.Maui.Controls.Build.Tasks",
-      "version": "11.0.10",
-      "bom-ref": "pkg:nuget/Microsoft.Maui.Controls.Build.Tasks@11.0.10",
-      "purl": "pkg:nuget/Microsoft.Maui.Controls.Build.Tasks@11.0.10",
+      "version": "11.0.20",
+      "bom-ref": "pkg:nuget/Microsoft.Maui.Controls.Build.Tasks@11.0.20",
+      "purl": "pkg:nuget/Microsoft.Maui.Controls.Build.Tasks@11.0.20",
       "licenses": [
         {
           "expression": "MIT"
@@ -2667,9 +2667,9 @@
     {
       "type": "library",
       "name": "Microsoft.Maui.Controls.Core",
-      "version": "11.0.10",
-      "bom-ref": "pkg:nuget/Microsoft.Maui.Controls.Core@11.0.10",
-      "purl": "pkg:nuget/Microsoft.Maui.Controls.Core@11.0.10",
+      "version": "11.0.20",
+      "bom-ref": "pkg:nuget/Microsoft.Maui.Controls.Core@11.0.20",
+      "purl": "pkg:nuget/Microsoft.Maui.Controls.Core@11.0.20",
       "licenses": [
         {
           "expression": "MIT"
@@ -2689,9 +2689,9 @@
     {
       "type": "library",
       "name": "Microsoft.Maui.Controls.Xaml",
-      "version": "11.0.10",
-      "bom-ref": "pkg:nuget/Microsoft.Maui.Controls.Xaml@11.0.10",
-      "purl": "pkg:nuget/Microsoft.Maui.Controls.Xaml@11.0.10",
+      "version": "11.0.20",
+      "bom-ref": "pkg:nuget/Microsoft.Maui.Controls.Xaml@11.0.20",
+      "purl": "pkg:nuget/Microsoft.Maui.Controls.Xaml@11.0.20",
       "licenses": [
         {
           "expression": "MIT"
@@ -2711,9 +2711,9 @@
     {
       "type": "library",
       "name": "Microsoft.Maui.Core",
-      "version": "11.0.10",
-      "bom-ref": "pkg:nuget/Microsoft.Maui.Core@11.0.10",
-      "purl": "pkg:nuget/Microsoft.Maui.Core@11.0.10",
+      "version": "11.0.20",
+      "bom-ref": "pkg:nuget/Microsoft.Maui.Core@11.0.20",
+      "purl": "pkg:nuget/Microsoft.Maui.Core@11.0.20",
       "licenses": [
         {
           "expression": "MIT"
@@ -2733,9 +2733,9 @@
     {
       "type": "library",
       "name": "Microsoft.Maui.Essentials",
-      "version": "11.0.10",
-      "bom-ref": "pkg:nuget/Microsoft.Maui.Essentials@11.0.10",
-      "purl": "pkg:nuget/Microsoft.Maui.Essentials@11.0.10",
+      "version": "11.0.20",
+      "bom-ref": "pkg:nuget/Microsoft.Maui.Essentials@11.0.20",
+      "purl": "pkg:nuget/Microsoft.Maui.Essentials@11.0.20",
       "licenses": [
         {
           "expression": "MIT"
@@ -2755,9 +2755,9 @@
     {
       "type": "library",
       "name": "Microsoft.Maui.Graphics",
-      "version": "11.0.10",
-      "bom-ref": "pkg:nuget/Microsoft.Maui.Graphics@11.0.10",
-      "purl": "pkg:nuget/Microsoft.Maui.Graphics@11.0.10",
+      "version": "11.0.20",
+      "bom-ref": "pkg:nuget/Microsoft.Maui.Graphics@11.0.20",
+      "purl": "pkg:nuget/Microsoft.Maui.Graphics@11.0.20",
       "licenses": [
         {
           "expression": "MIT"
@@ -2777,9 +2777,9 @@
     {
       "type": "library",
       "name": "Microsoft.Maui.Graphics.Win2D.WinUI.Desktop",
-      "version": "11.0.10",
-      "bom-ref": "pkg:nuget/Microsoft.Maui.Graphics.Win2D.WinUI.Desktop@11.0.10",
-      "purl": "pkg:nuget/Microsoft.Maui.Graphics.Win2D.WinUI.Desktop@11.0.10",
+      "version": "11.0.20",
+      "bom-ref": "pkg:nuget/Microsoft.Maui.Graphics.Win2D.WinUI.Desktop@11.0.20",
+      "purl": "pkg:nuget/Microsoft.Maui.Graphics.Win2D.WinUI.Desktop@11.0.20",
       "licenses": [
         {
           "expression": "MIT"
@@ -2799,9 +2799,9 @@
     {
       "type": "library",
       "name": "Microsoft.Maui.Resizetizer",
-      "version": "11.0.10",
-      "bom-ref": "pkg:nuget/Microsoft.Maui.Resizetizer@11.0.10",
-      "purl": "pkg:nuget/Microsoft.Maui.Resizetizer@11.0.10",
+      "version": "11.0.20",
+      "bom-ref": "pkg:nuget/Microsoft.Maui.Resizetizer@11.0.20",
+      "purl": "pkg:nuget/Microsoft.Maui.Resizetizer@11.0.20",
       "licenses": [
         {
           "expression": "MIT"
@@ -2912,9 +2912,9 @@
     {
       "type": "library",
       "name": "Microsoft.Testing.Extensions.Telemetry",
-      "version": "2.5.2",
-      "bom-ref": "pkg:nuget/Microsoft.Testing.Extensions.Telemetry@2.5.2",
-      "purl": "pkg:nuget/Microsoft.Testing.Extensions.Telemetry@2.5.2",
+      "version": "2.5.3",
+      "bom-ref": "pkg:nuget/Microsoft.Testing.Extensions.Telemetry@2.5.3",
+      "purl": "pkg:nuget/Microsoft.Testing.Extensions.Telemetry@2.5.3",
       "licenses": [
         {
           "expression": "MIT"
@@ -3000,9 +3000,9 @@
     {
       "type": "library",
       "name": "Microsoft.Testing.Platform.MSBuild",
-      "version": "2.5.2",
-      "bom-ref": "pkg:nuget/Microsoft.Testing.Platform.MSBuild@2.5.2",
-      "purl": "pkg:nuget/Microsoft.Testing.Platform.MSBuild@2.5.2",
+      "version": "2.5.3",
+      "bom-ref": "pkg:nuget/Microsoft.Testing.Platform.MSBuild@2.5.3",
+      "purl": "pkg:nuget/Microsoft.Testing.Platform.MSBuild@2.5.3",
       "licenses": [
         {
           "expression": "MIT"
@@ -4290,9 +4290,9 @@
     {
       "type": "library",
       "name": "xunit.analyzers",
-      "version": "2.3.0",
-      "bom-ref": "pkg:nuget/xunit.analyzers@2.3.0",
-      "purl": "pkg:nuget/xunit.analyzers@2.3.0",
+      "version": "2.4.0",
+      "bom-ref": "pkg:nuget/xunit.analyzers@2.4.0",
+      "purl": "pkg:nuget/xunit.analyzers@2.4.0",
       "licenses": [
         {
           "expression": "Apache-2.0"
@@ -4312,9 +4312,9 @@
     {
       "type": "library",
       "name": "xunit.v3",
-      "version": "4.0.3",
-      "bom-ref": "pkg:nuget/xunit.v3@4.0.3",
-      "purl": "pkg:nuget/xunit.v3@4.0.3",
+      "version": "4.0.4",
+      "bom-ref": "pkg:nuget/xunit.v3@4.0.4",
+      "purl": "pkg:nuget/xunit.v3@4.0.4",
       "licenses": [
         {
           "expression": "Apache-2.0"
@@ -4334,9 +4334,9 @@
     {
       "type": "library",
       "name": "xunit.v3.assert",
-      "version": "4.0.3",
-      "bom-ref": "pkg:nuget/xunit.v3.assert@4.0.3",
-      "purl": "pkg:nuget/xunit.v3.assert@4.0.3",
+      "version": "4.0.4",
+      "bom-ref": "pkg:nuget/xunit.v3.assert@4.0.4",
+      "purl": "pkg:nuget/xunit.v3.assert@4.0.4",
       "licenses": [
         {
           "expression": "Apache-2.0"
@@ -4356,9 +4356,9 @@
     {
       "type": "library",
       "name": "xunit.v3.common",
-      "version": "4.0.3",
-      "bom-ref": "pkg:nuget/xunit.v3.common@4.0.3",
-      "purl": "pkg:nuget/xunit.v3.common@4.0.3",
+      "version": "4.0.4",
+      "bom-ref": "pkg:nuget/xunit.v3.common@4.0.4",
+      "purl": "pkg:nuget/xunit.v3.common@4.0.4",
       "licenses": [
         {
           "expression": "Apache-2.0"
@@ -4378,9 +4378,9 @@
     {
       "type": "library",
       "name": "xunit.v3.core.mtp-v2",
-      "version": "4.0.3",
-      "bom-ref": "pkg:nuget/xunit.v3.core.mtp-v2@4.0.3",
-      "purl": "pkg:nuget/xunit.v3.core.mtp-v2@4.0.3",
+      "version": "4.0.4",
+      "bom-ref": "pkg:nuget/xunit.v3.core.mtp-v2@4.0.4",
+      "purl": "pkg:nuget/xunit.v3.core.mtp-v2@4.0.4",
       "licenses": [
         {
           "expression": "Apache-2.0"
@@ -4400,9 +4400,9 @@
     {
       "type": "library",
       "name": "xunit.v3.extensibility.core",
-      "version": "4.0.3",
-      "bom-ref": "pkg:nuget/xunit.v3.extensibility.core@4.0.3",
-      "purl": "pkg:nuget/xunit.v3.extensibility.core@4.0.3",
+      "version": "4.0.4",
+      "bom-ref": "pkg:nuget/xunit.v3.extensibility.core@4.0.4",
+      "purl": "pkg:nuget/xunit.v3.extensibility.core@4.0.4",
       "licenses": [
         {
           "expression": "Apache-2.0"
@@ -4422,9 +4422,9 @@
     {
       "type": "library",
       "name": "xunit.v3.mtp-v2",
-      "version": "4.0.3",
-      "bom-ref": "pkg:nuget/xunit.v3.mtp-v2@4.0.3",
-      "purl": "pkg:nuget/xunit.v3.mtp-v2@4.0.3",
+      "version": "4.0.4",
+      "bom-ref": "pkg:nuget/xunit.v3.mtp-v2@4.0.4",
+      "purl": "pkg:nuget/xunit.v3.mtp-v2@4.0.4",
       "licenses": [
         {
           "expression": "Apache-2.0"
@@ -4444,9 +4444,9 @@
     {
       "type": "library",
       "name": "xunit.v3.runner.common",
-      "version": "4.0.3",
-      "bom-ref": "pkg:nuget/xunit.v3.runner.common@4.0.3",
-      "purl": "pkg:nuget/xunit.v3.runner.common@4.0.3",
+      "version": "4.0.4",
+      "bom-ref": "pkg:nuget/xunit.v3.runner.common@4.0.4",
+      "purl": "pkg:nuget/xunit.v3.runner.common@4.0.4",
       "licenses": [
         {
           "expression": "Apache-2.0"
@@ -4466,9 +4466,9 @@
     {
       "type": "library",
       "name": "xunit.v3.runner.inproc.console",
-      "version": "4.0.3",
-      "bom-ref": "pkg:nuget/xunit.v3.runner.inproc.console@4.0.3",
-      "purl": "pkg:nuget/xunit.v3.runner.inproc.console@4.0.3",
+      "version": "4.0.4",
+      "bom-ref": "pkg:nuget/xunit.v3.runner.inproc.console@4.0.4",
+      "purl": "pkg:nuget/xunit.v3.runner.inproc.console@4.0.4",
       "licenses": [
         {
           "expression": "Apache-2.0"
