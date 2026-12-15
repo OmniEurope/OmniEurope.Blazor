@@ -4,15 +4,22 @@ using OmniEurope.Blazor.Components;
 namespace OmniEurope.Blazor.Tests;
 
 /// <summary>
-/// Liserés (a border or a line on one side only of an element) are forbidden by the owner's rule. These tests
-/// read the shipped stylesheet: the shell surfaces (header, sidebar panel) draw none, and no rule beyond the
-/// allowed table-grid body lines (SingleSideBorderAllowance) may draw one; the header, footer and group-footer lines stay gone.
+/// Liserés are forbidden by the owner's rule, narrowed on 2026-12-15: what is banned is an accent bar on the LEFT
+/// side of an element (the start side, <c>border-left</c> or <c>border-inline-start</c>, the "AI look"), not every
+/// line on one side. An underline under the selected tab, a rule closing a tab strip or the lines of a table grid
+/// are not liserés. These tests read the shipped stylesheet: no rule beyond SingleSideBorderAllowance draws a
+/// line on the left side only, and the shell surfaces (header, sidebar panel) and the grid header, footer and
+/// group footer keep their own decisions (a soft shadow, a tinted band) and draw no line on any one side.
 /// </summary>
 public sealed partial class SingleSideBorderGuardTests
 {
     // A declaration that draws a line on one side: a side shorthand or width with a value other than 0 or none.
     [GeneratedRegex(@"(?<![\w-])border-(?:top|right|bottom|left|inline-start|inline-end|block-start|block-end)(?:-width)?\s*:\s*(?<value>[^;]+)", RegexOptions.CultureInvariant)]
     private static partial Regex SideBorder();
+
+    // A declaration that draws a line on the left side: the physical left or the logical start of the line.
+    [GeneratedRegex(@"(?<![\w-])border-(?:left|inline-start)(?:-width)?\s*:\s*(?<value>[^;]+)", RegexOptions.CultureInvariant)]
+    private static partial Regex LeftBorder();
 
     private static bool DrawsALine(string value)
     {
@@ -54,7 +61,8 @@ public sealed partial class SingleSideBorderGuardTests
         return parts;
     }
 
-    private static bool LeavesOneSideDrawn(string kind, string value)
+    // Whether a four-side shorthand leaves the left side (its fourth value) as the only one drawn.
+    private static bool LeavesOnlyTheLeftSideDrawn(string kind, string value)
     {
         var values = SpaceSeparated(value.Replace("!important", string.Empty, StringComparison.OrdinalIgnoreCase));
         if (values.Count is < 2 or > 4)
@@ -69,30 +77,34 @@ public sealed partial class SingleSideBorderGuardTests
             3 => [values[0], values[1], values[2], values[1]],
             _ => [values[0], values[1], values[2], values[3]],
         };
-        return sides.Count(side => kind switch
+        var drawn = sides.Select(side => kind switch
         {
             "width" => !ZeroLength().IsMatch(side),
             "style" => side is not ("none" or "hidden"),
             _ => side != "transparent",
-        }) == 1;
+        }).ToArray();
+        return drawn[3] && drawn.Count(isDrawn => isDrawn) == 1;
     }
 
-    /// <summary>Whether a rule body draws a line on one side only, through a side property or a four-side shorthand.</summary>
-    internal static bool DrawsALineOnOneSide(string body) =>
-        SideBorder().Matches(body).Any(match => DrawsALine(match.Groups["value"].Value))
-        || FourSideShorthand().Matches(body).Any(match => LeavesOneSideDrawn(match.Groups["kind"].Value, match.Groups["value"].Value));
+    /// <summary>Whether a rule body draws a bar on the left side only, through a side property or a four-side shorthand.</summary>
+    internal static bool DrawsALeftBar(string body) =>
+        LeftBorder().Matches(body).Any(match => DrawsALine(match.Groups["value"].Value))
+        || FourSideShorthand().Matches(body).Any(match => LeavesOnlyTheLeftSideDrawn(match.Groups["kind"].Value, match.Groups["value"].Value));
 
     [Theory]
     [InlineData("border-width: 0 0 0 2px;", true)]
-    [InlineData("border-width: 2px 0 0;", true)]
-    [InlineData("border-width: 0 0 var(--omni-border-width) 0;", true)]
     [InlineData("border-style: none none none solid;", true)]
-    [InlineData("border-style: hidden solid hidden hidden;", true)]
     [InlineData("border-color: transparent transparent transparent var(--omni-color-accent);", true)]
     [InlineData("border-left: 2px solid red;", true)]
+    [InlineData("border-left-width: 3px;", true)]
     [InlineData("border-inline-start: var(--omni-border-width) solid var(--omni-color-border);", true)]
-    [InlineData("border-block-end: 1px solid red;", true)]
-    [InlineData("border-inline-end-width: 3px;", true)]
+    [InlineData("border-inline-start-width: 4px;", true)]
+    [InlineData("border-width: 2px 0 0;", false)]
+    [InlineData("border-width: 0 0 var(--omni-border-width) 0;", false)]
+    [InlineData("border-style: hidden solid hidden hidden;", false)]
+    [InlineData("border-block-end: 1px solid red;", false)]
+    [InlineData("border-block-end: 2px solid transparent; border-block-end-color: red;", false)]
+    [InlineData("border-inline-end-width: 3px;", false)]
     [InlineData("border-width: 1px;", false)]
     [InlineData("border-width: 1px 2px;", false)]
     [InlineData("border-width: 0 2px 2px 0;", false)]
@@ -102,36 +114,37 @@ public sealed partial class SingleSideBorderGuardTests
     [InlineData("border-color: transparent;", false)]
     [InlineData("border-color: color-mix(in srgb, red 5%, transparent);", false)]
     [InlineData("border: 1px solid red;", false)]
+    [InlineData("border-width: 0 2px 0 2px;", false)]
     [InlineData("border-inline-start: 0;", false)]
-    [InlineData("border-block-end-width: 0;", false)]
+    [InlineData("border-left: none;", false)]
     [InlineData("--omni-card-border-width: 0 0 0 2px;", false)]
-    public void TheDetection_SeesEveryWayOfDrawingASingleSide(string body, bool drawsOne) =>
-        Assert.Equal(drawsOne, DrawsALineOnOneSide(body));
+    public void TheDetection_SeesEveryWayOfDrawingALeftBar(string body, bool drawsOne) =>
+        Assert.Equal(drawsOne, DrawsALeftBar(body));
 
     [GeneratedRegex(@"(?<selector>[^{}]+)\{(?<body>[^{}]*)\}", RegexOptions.CultureInvariant)]
     private static partial Regex PlainRule();
 
-    // The showcase stylesheet: the site draws no liseré either.
-    private static string[] SiteSingleSideSelectors()
+    // The showcase stylesheet: the site draws no left bar either.
+    private static string[] SiteLeftBarSelectors()
     {
         var path = Path.Combine(ShippedLookTests.RepositoryRoot(), "site", "OmniEurope.Blazor.Showcase", "wwwroot", "app.css");
         var css = Regex.Replace(File.ReadAllText(path), @"/\*.*?\*/", " ", RegexOptions.Singleline | RegexOptions.CultureInvariant);
         return PlainRule().Matches(css)
-            .Where(match => DrawsALineOnOneSide(match.Groups["body"].Value))
+            .Where(match => DrawsALeftBar(match.Groups["body"].Value))
             .Select(match => Regex.Replace(match.Groups["selector"].Value.Trim(), @"\s+", " "))
             .Order(StringComparer.Ordinal)
             .ToArray();
     }
 
     [Fact]
-    public void NoShowcaseRule_DrawsALineOnOneSide()
+    public void NoShowcaseRule_DrawsALeftBar()
     {
-        var found = SiteSingleSideSelectors();
-        Assert.True(found.Length == 0, "Single-side borders in the showcase stylesheet (liserés are forbidden): " + string.Join(" | ", found));
+        var found = SiteLeftBarSelectors();
+        Assert.True(found.Length == 0, "Left-side bars in the showcase stylesheet (a left accent bar is a forbidden liseré): " + string.Join(" | ", found));
     }
 
-    private static string[] SingleSideSelectors() => ShippedLookTests.Rules()
-        .Where(rule => DrawsALineOnOneSide(rule.Body))
+    private static string[] LeftBarSelectors() => ShippedLookTests.Rules()
+        .Where(rule => DrawsALeftBar(rule.Body))
         .SelectMany(rule => SplitSelectorList(rule.Selector))
         .Distinct(StringComparer.Ordinal)
         .Order(StringComparer.Ordinal)
@@ -180,17 +193,28 @@ public sealed partial class SingleSideBorderGuardTests
     }
 
     [Fact]
-    public void NoRule_StartsDrawingALineOnOneSide()
+    public void NoRule_StartsDrawingALeftBar()
     {
-        var found = SingleSideSelectors();
+        var found = LeftBarSelectors();
         var added = found.Except(SingleSideBorderAllowance.Selectors, StringComparer.Ordinal).ToArray();
-        Assert.True(added.Length == 0, "New single-side borders (liserés are forbidden): " + string.Join(" | ", added));
+        Assert.True(added.Length == 0, "New left-side bars (a left accent bar is a forbidden liseré): " + string.Join(" | ", added));
+    }
+
+    [Fact]
+    public void TheSelectedTab_IsUnderlinedOnAStripClosedByARule()
+    {
+        // Owner decision 2026-12-15: the look before 1.15.0 comes back; an underline is not a liseré.
+        Assert.Equal("2px solid transparent", ShippedLookTests.Value(ShippedLookTests.Rules().Single(rule => rule.Selector == ".omni-tabs__tab" && rule.Body.Contains("cursor", StringComparison.Ordinal)).Body, "border-block-end"));
+        var selected = ShippedLookTests.Body(".omni-tabs__tab[aria-selected=\"true\"]");
+        Assert.Equal("var(--omni-color-accent)", ShippedLookTests.Value(selected, "border-block-end-color"));
+        Assert.DoesNotContain("background", selected, StringComparison.Ordinal);
+        Assert.Equal("var(--omni-border-width) solid var(--omni-color-border)", ShippedLookTests.Value(ShippedLookTests.Body(".omni-tabs__strip"), "border-block-end"));
     }
 
     [Fact]
     public void TheAllowance_ListsOnlyRulesThatStillDrawOne()
     {
-        var found = SingleSideSelectors();
+        var found = LeftBarSelectors();
         var gone = SingleSideBorderAllowance.Selectors.Except(found, StringComparer.Ordinal).ToArray();
         Assert.True(gone.Length == 0, "Remove from SingleSideBorderAllowance, they no longer draw a line (allowance reason: " + SingleSideBorderAllowance.Reason + "): " + string.Join(" | ", gone));
     }
