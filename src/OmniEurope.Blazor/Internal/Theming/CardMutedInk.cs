@@ -18,7 +18,7 @@ namespace OmniEurope.Blazor.Components;
 /// only when it falls short is it replaced by the moved colour. A set whose colours cannot be read (a palette
 /// built by hand with other forms) is left as it is.
 /// </remarks>
-internal static partial class CardMutedInk
+internal static class CardMutedInk
 {
     private const string MutedToken = "--omni-color-text-muted";
     private const double Ratio = 4.5;
@@ -74,18 +74,18 @@ internal static partial class CardMutedInk
         }
 
         var trimmed = value.Trim();
-        if (Hex().IsMatch(trimmed))
+        if (Hex.IsMatch(trimmed))
         {
             return trimmed;
         }
 
-        var reference = Reference().Match(trimmed);
+        var reference = Reference.Match(trimmed);
         if (reference.Success)
         {
             return tokens.TryGetValue(reference.Groups["name"].Value, out var target) ? Read(tokens, target, depth + 1) : null;
         }
 
-        var mix = ColorMix().Match(trimmed);
+        var mix = ColorMix.Match(trimmed);
         if (!mix.Success)
         {
             return null;
@@ -98,12 +98,9 @@ internal static partial class CardMutedInk
         return first is null || second is null ? null : ThemeColor.Mix(first, second, share);
     }
 
-    [GeneratedRegex("^#[0-9a-fA-F]{6}$")]
-    private static partial Regex Hex();
+    private static readonly Regex Hex = new("^#[0-9a-fA-F]{6}$");
 
-    [GeneratedRegex(@"^var\((?<name>--omni-[a-z0-9-]+)\)$")]
-    private static partial Regex Reference();
+    private static readonly Regex Reference = new(@"^var\((?<name>--omni-[a-z0-9-]+)\)$");
 
-    [GeneratedRegex(@"^color-mix\(in srgb, (?<first>var\(--omni-[a-z0-9-]+\)|#[0-9a-fA-F]{6}) (?<share>\d+(?:\.\d+)?)%, (?<second>var\(--omni-[a-z0-9-]+\)|#[0-9a-fA-F]{6}|transparent)\)$")]
-    private static partial Regex ColorMix();
+    private static readonly Regex ColorMix = new(@"^color-mix\(in srgb, (?<first>var\(--omni-[a-z0-9-]+\)|#[0-9a-fA-F]{6}) (?<share>\d+(?:\.\d+)?)%, (?<second>var\(--omni-[a-z0-9-]+\)|#[0-9a-fA-F]{6}|transparent)\)$");
 }

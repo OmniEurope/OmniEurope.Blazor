@@ -10,7 +10,7 @@ namespace OmniEurope.Blazor.Components;
 /// counts from 00 to 23. Reading accepts that shape, the culture's own short date, the ISO shape and,
 /// last, the culture's lenient parser.
 /// </summary>
-internal static partial class PickerFormat
+internal static class PickerFormat
 {
     /// <summary>The current moment of <paramref name="clock"/> in <paramref name="zone"/>, in the clock's local zone when null.</summary>
     internal static DateTime LocalNow(TimeProvider clock, TimeZoneInfo? zone) =>
@@ -19,9 +19,9 @@ internal static partial class PickerFormat
     internal static string DatePattern(CultureInfo culture)
     {
         var pattern = culture.DateTimeFormat.ShortDatePattern;
-        pattern = DayRun().Replace(pattern, "dd");
-        pattern = MonthRun().Replace(pattern, "MM");
-        return YearRun().Replace(pattern, "yyyy");
+        pattern = DayRun.Replace(pattern, "dd");
+        pattern = MonthRun.Replace(pattern, "MM");
+        return YearRun.Replace(pattern, "yyyy");
     }
 
     internal static string TimePattern(bool seconds) => seconds ? "HH:mm:ss" : "HH:mm";
@@ -99,14 +99,11 @@ internal static partial class PickerFormat
             || DateTime.TryParse(trimmed, culture, DateTimeStyles.None, out moment);
     }
 
-    [GeneratedRegex("d+")]
-    private static partial Regex DayRun();
+    private static readonly Regex DayRun = new("d+");
 
-    [GeneratedRegex("M+")]
-    private static partial Regex MonthRun();
+    private static readonly Regex MonthRun = new("M+");
 
-    [GeneratedRegex("y+")]
-    private static partial Regex YearRun();
+    private static readonly Regex YearRun = new("y+");
 }
 
 /// <summary>The letters a placeholder spells each part of a date or a time with.</summary>

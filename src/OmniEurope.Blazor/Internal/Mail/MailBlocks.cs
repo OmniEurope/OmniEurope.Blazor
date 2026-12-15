@@ -14,7 +14,7 @@ namespace OmniEurope.Blazor.Components;
 /// marker's paragraph; <see cref="Build"/> runs after the text variables are written, fills the placeholders with the
 /// sanitised fragments (whose text is never read for tokens) and draws the buttons and banners in presentation tables.
 /// </remarks>
-internal sealed partial class MailBlocks(IReadOnlyDictionary<string, string?> blocks, MailTemplateText text)
+internal sealed class MailBlocks(IReadOnlyDictionary<string, string?> blocks, MailTemplateText text)
 {
     private static readonly string[] SafeSchemes = ["http", "https", "mailto"];
 
@@ -44,7 +44,7 @@ internal sealed partial class MailBlocks(IReadOnlyDictionary<string, string?> bl
         }
 
         var tokens = MailTemplateText.Matches(template).Select(match => (match.Index, Name: match.Groups["name"].Value));
-        var buttons = Marker().Matches(template)
+        var buttons = Marker.Matches(template)
             .Where(match => match.Groups["kind"].Value.Equals("button", StringComparison.OrdinalIgnoreCase) && match.Groups["arg"].Success)
             .Select(match => (match.Index, Name: match.Groups["arg"].Value));
         return [.. tokens.Concat(buttons).OrderBy(found => found.Index).Select(found => found.Name).Distinct(StringComparer.Ordinal)];
@@ -63,14 +63,14 @@ internal sealed partial class MailBlocks(IReadOnlyDictionary<string, string?> bl
 
         foreach (var node in body.Descendants<IText>().ToArray())
         {
-            var match = Marker().Match(node.Data);
+            var match = Marker.Match(node.Data);
             if (!match.Success)
             {
                 continue;
             }
 
             var container = ContainerOf(node, body) ?? Wrap(node, body);
-            node.Data = Marker().Replace(node.Data, string.Empty);
+            node.Data = Marker.Replace(node.Data, string.Empty);
             if (!_markers.Exists(marker => marker.Container == container))
             {
                 _markers.Add((container, match.Groups["kind"].Value.ToLowerInvariant(), match.Groups["arg"].Success ? match.Groups["arg"].Value : null));
@@ -351,6 +351,5 @@ internal sealed partial class MailBlocks(IReadOnlyDictionary<string, string?> bl
 
     private static bool IsInline(INode node) => node is not IElement element || !BlockLevel.Contains(element.LocalName);
 
-    [GeneratedRegex(@"\{\{\s*#(?<kind>button|banner)(?:\s+(?<arg>[A-Za-z][A-Za-z0-9_.\-]*))?\s*\}\}", RegexOptions.IgnoreCase)]
-    private static partial Regex Marker();
+    private static readonly Regex Marker = new(@"\{\{\s*#(?<kind>button|banner)(?:\s+(?<arg>[A-Za-z][A-Za-z0-9_.\-]*))?\s*\}\}", RegexOptions.IgnoreCase);
 }

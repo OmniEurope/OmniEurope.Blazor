@@ -7,7 +7,7 @@ namespace OmniEurope.Blazor.Components;
 /// could close the declaration or the attribute (<c>;</c>, quotes, braces, <c>url(</c>), so a value from a
 /// theme or a host can be written into a mail as it is.
 /// </summary>
-internal static partial class MailCss
+internal static class MailCss
 {
     /// <summary>Fonts every mail client has, after the theme's own.</summary>
     internal const string SafeFontStack = "Arial, Helvetica, sans-serif";
@@ -15,10 +15,10 @@ internal static partial class MailCss
     private static readonly string[] GenericFamilies = ["serif", "sans-serif", "monospace", "cursive", "fantasy"];
 
     /// <summary>A hexadecimal colour, an <c>rgb()</c>, <c>rgba()</c>, <c>hsl()</c> or <c>hsla()</c> of numbers, or a keyword.</summary>
-    internal static bool IsColor(string value) => ColorPattern().IsMatch(value.Trim());
+    internal static bool IsColor(string value) => ColorPattern.IsMatch(value.Trim());
 
     /// <summary>A list of family names, quoted or not.</summary>
-    internal static bool IsFontFamily(string value) => FontPattern().IsMatch(value.Trim());
+    internal static bool IsFontFamily(string value) => FontPattern.IsMatch(value.Trim());
 
     /// <summary>The family list with its double quotes made single (the attribute is double-quoted) and the safe fonts at its end.</summary>
     internal static string WithSafeFallback(string family)
@@ -36,7 +36,7 @@ internal static partial class MailCss
             return null;
         }
 
-        var match = LengthPattern().Match(value.Trim());
+        var match = LengthPattern.Match(value.Trim());
         if (!match.Success)
         {
             return null;
@@ -63,12 +63,9 @@ internal static partial class MailCss
         return value.Trim();
     }
 
-    [GeneratedRegex(@"^(#[0-9a-fA-F]{3,4}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}|(rgb|rgba|hsl|hsla)\(\s*[0-9.%\s,/+-]+\)|[a-zA-Z]{3,20})$")]
-    private static partial Regex ColorPattern();
+    private static readonly Regex ColorPattern = new(@"^(#[0-9a-fA-F]{3,4}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}|(rgb|rgba|hsl|hsla)\(\s*[0-9.%\s,/+-]+\)|[a-zA-Z]{3,20})$");
 
-    [GeneratedRegex(@"^[A-Za-z0-9 \-_""',]{1,200}$")]
-    private static partial Regex FontPattern();
+    private static readonly Regex FontPattern = new(@"^[A-Za-z0-9 \-_""',]{1,200}$");
 
-    [GeneratedRegex(@"^(?<number>[0-9]+(\.[0-9]+)?)(?<unit>px|rem|em)?$")]
-    private static partial Regex LengthPattern();
+    private static readonly Regex LengthPattern = new(@"^(?<number>[0-9]+(\.[0-9]+)?)(?<unit>px|rem|em)?$");
 }

@@ -13,7 +13,7 @@ namespace OmniEurope.Blazor.Components;
 /// forms, images, event handlers (<c>on*</c>), classes and identifiers, and any declaration holding a
 /// <c>url(</c>, an <c>expression(</c>, an <c>@import</c> or a backslash escape.
 /// </summary>
-internal static partial class MailBlockSanitizer
+internal static class MailBlockSanitizer
 {
     private static readonly string[] AllowedTagNames =
     [
@@ -74,13 +74,12 @@ internal static partial class MailBlockSanitizer
             }
 
             // The CSS parser writes every colour as rgba(), which Outlook's Word engine ignores: an opaque one goes back to hexadecimal.
-            element.SetAttribute("style", OpaqueColor().Replace(style, match => "#" + string.Concat(
+            element.SetAttribute("style", OpaqueColor.Replace(style, match => "#" + string.Concat(
                 new[] { "r", "g", "b" }.Select(channel =>
                     Math.Min(255, int.Parse(match.Groups[channel].Value, CultureInfo.InvariantCulture)).ToString("x2", CultureInfo.InvariantCulture)))));
         };
         return sanitizer;
     }
 
-    [GeneratedRegex(@"rgba?\(\s*(?<r>[0-9]{1,3}),\s*(?<g>[0-9]{1,3}),\s*(?<b>[0-9]{1,3})(?:,\s*1(?:\.0+)?)?\s*\)")]
-    private static partial Regex OpaqueColor();
+    private static readonly Regex OpaqueColor = new(@"rgba?\(\s*(?<r>[0-9]{1,3}),\s*(?<g>[0-9]{1,3}),\s*(?<b>[0-9]{1,3})(?:,\s*1(?:\.0+)?)?\s*\)");
 }

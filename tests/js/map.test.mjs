@@ -9,7 +9,7 @@ import { dotnetRecorder, installDom, packageScriptUrl } from './dom-stub.mjs';
 // focus told to .NET). Where the browser really draws the tiles and what real input does stay with the showcase probe
 // (eng/scripts-probe/map.mjs).
 const map = await import(packageScriptUrl('omni-map.js'));
-const { project, unproject, worldSize, clampLatitude, normalizeLongitude, tileRange, tileColumn, tileUrl, fitView, zoomAround, panBy, originOf, pathOf, nearestOnLine } = map;
+const { project, unproject, worldSize, clampLatitude, normalizeLongitude, tileRange, tileColumn, tileUrl, fitView, zoomAround, panBy, originOf, pathOf, nearestOnLine, midpointOf } = map;
 
 const close = (actual, expected, tolerance = 1e-6) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not ${expected} (within ${tolerance})`);
 const BRUSSELS = { latitude: 50.8466, longitude: 4.3528 };
@@ -167,9 +167,34 @@ test('a line is a path through its points in pixels of the view', () => {
     assert.equal(d, 'M28 -72 L92 -72');
 });
 
+test('the middle of a line is at half of its length along it, not the mean of its points', () => {
+    const origin = { x: 100, y: 200 };
+    // Zoom 0: 256 pixels for 360 degrees, so two stretches of about 43 and 78 pixels along the equator.
+    const flat = [0, 0, 0, 60, 0, 170];
+    const first = project(0, 0, 0); const second = project(0, 60, 0); const third = project(0, 170, 0);
+    const lengths = [Math.hypot(second.x - first.x, second.y - first.y), Math.hypot(third.x - second.x, third.y - second.y)];
+    const half = (lengths[0] + lengths[1]) / 2;
+    const middle = midpointOf(flat, 0, origin);
+    // The middle lies on the second stretch, (half - lengths[0]) pixels after its start.
+    close(middle.x, second.x - origin.x + (half - lengths[0]), 1e-6);
+    close(middle.y, second.y - origin.y, 1e-6);
+    assert.ok(Math.abs(middle.x - ((first.x + second.x + third.x) / 3 - origin.x)) > 1, 'it is not the mean of the points');
+});
+
+test('the middle of a two point line is the middle of its segment, a line of one place is that place, an empty one has none', () => {
+    const origin = { x: 0, y: 0 };
+    const a = project(10, 20, 5); const b = project(12, 26, 5);
+    const middle = midpointOf([10, 20, 12, 26], 5, origin);
+    close(middle.x, (a.x + b.x) / 2, 1e-6);
+    close(middle.y, (a.y + b.y) / 2, 1e-6);
+    const same = midpointOf([10, 20, 10, 20], 5, origin);
+    close(same.x, a.x, 1e-6);
+    assert.equal(midpointOf([], 5, origin), null);
+});
+
 // ----- The module on a stand-in map --------------------------------------------------------------------------------
 
-function makeMap(page, { width = 800, height = 400, lines = 1, markers = 2, lineAttributes = [], markerAttributes = [], layers = 0 } = {}) {
+function makeMap(page, { width = 800, height = 400, lines = 1, markers = 2, lineAttributes = [], markerAttributes = [], layers = 0, texts = [] } = {}) {
     const tiles = page.el('div', { class: 'omni-map__tiles' });
     const overlays = Array.from({ length: layers }, () => page.el('div', { class: 'omni-map__layer', 'data-omni-map-layer': '' }));
     const svg = page.el('svg');
@@ -185,13 +210,18 @@ function makeMap(page, { width = 800, height = 400, lines = 1, markers = 2, line
 
     const pull = page.el('path', { class: 'omni-map__pull', 'data-omni-map-pull': '' });
     svg.append(pull);
+    const plates = page.el('div', { class: 'omni-map__labels' });
+    for (const line of texts) {
+        plates.append(page.el('span', { class: 'omni-map__line-text', 'data-omni-map-line-text': String(line) }));
+    }
+
     const layer = page.el('div');
     for (let index = 0; index < markers; index++) {
         layer.append(page.el('button', { 'data-omni-map-marker': '', ...(markerAttributes[index] ?? {}) }));
     }
 
     const controls = page.el('div', { class: 'omni-map__controls' }, page.el('button', { class: 'omni-map__zoom' }));
-    const root = page.el('div', { class: 'omni-map' }, tiles, ...overlays, svg, layer, controls);
+    const root = page.el('div', { class: 'omni-map' }, tiles, ...overlays, svg, plates, layer, controls);
     const listeners = new Map();
     root.addEventListener = (type, handler, options) => listeners.set(type, { handler, options });
     root.removeEventListener = type => listeners.delete(type);
@@ -289,6 +319,24 @@ test('update writes the path of each line on its casing and its stroke, and plac
     assert.deepEqual(placeOf(start), centre);
     assert.ok(start.hasAttribute('data-omni-map-placed'));
     assert.deepEqual(placeOf(end), drawnAt(50.8355, 4.3330, view));
+});
+
+test('update places the permanent text of a line, found by its line index, at the middle of that line along its length', () => {
+    const second = [50.8270, 4.3720, 50.8355, 4.3330, 50.8503, 4.3517];
+    const { stand } = drawnMap({ lines: [LINE, second], shape: { lines: 2, texts: [1] } });
+
+    const view = { ...BRUSSELS, zoom: 13 };
+    const origin = originOf(view, 800, 400);
+    const rounded = { x: Math.round(origin.x), y: Math.round(origin.y) };
+    const expected = midpointOf(second, 13, rounded);
+    const [plate] = stand.svg.parentElement.querySelectorAll('[data-omni-map-line-text]');
+    assert.deepEqual(placeOf(plate), { x: Math.round(expected.x * 100) / 100, y: Math.round(expected.y * 100) / 100 });
+    assert.ok(plate.hasAttribute('data-omni-map-placed'));
+    // The plate of a line the script does not know stays unplaced rather than landing at the corner.
+    const lone = makeMap(installPage().page, { lines: 1, texts: [5] });
+    map.attach(lone.root, dotnetRecorder());
+    map.update(lone.root, TEMPLATE, 2, 19, [LINE], [], [BRUSSELS.latitude, BRUSSELS.longitude, 13], false);
+    assert.equal(lone.root.querySelectorAll('[data-omni-map-line-text]')[0].hasAttribute('data-omni-map-placed'), false);
 });
 
 test('a tile that fails stays hidden, one that loads is shown', () => {

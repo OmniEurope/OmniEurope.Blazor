@@ -27,8 +27,8 @@ repères en vrais boutons.
 
     private readonly IReadOnlyList<OmniMapLine> Lines =
     [
-        new() { Points = [new(50.8270, 4.3720), new(50.8450, 4.3570)], Tone = OmniTone.Success, Tooltip = "08:00 à 08:05, sec" },
-        new() { Points = [new(50.8450, 4.3570), new(50.8600, 4.3610)], Tone = OmniTone.Danger, Width = 7, Tooltip = "08:05 à 08:10, forte pluie" },
+        new() { Points = [new(50.8270, 4.3720), new(50.8450, 4.3570)], Tone = OmniTone.Success, Tooltip = "08:00 à 08:05, sec", Text = "5 min" },
+        new() { Points = [new(50.8450, 4.3570), new(50.8600, 4.3610)], Tone = OmniTone.Danger, Width = 7, Tooltip = "08:05 à 08:10, forte pluie", Text = "5 min" },
     ];
 
     private readonly IReadOnlyList<OmniMapMarker> Markers =
@@ -69,7 +69,11 @@ longitude entre -180 et 180.
 thème ; `Color` la remplace par une couleur littérale (hexadécimale, `rgb()`, `rgba()`, `hsl()` ou `hsla()`), écrite en
 attribut SVG `stroke`, et toute autre valeur est ignorée ; `Width` est l'épaisseur en pixels (`5` par défaut, au-dessus
 de 0 et au plus 40) ; `Tooltip` s'affiche au survol par l'infobulle de la bibliothèque et figure dans la description
-accessible de la carte ; `Class` s'ajoute au groupe SVG du tracé ; `Draggable` (faux par défaut) le laisse tirer quand la carte a un gestionnaire
+accessible de la carte ; `Text` (nul par défaut) est un texte toujours affiché au milieu du tracé, mesuré le long du
+tracé (une durée, une distance, un nom) : une plaque cadrée sur ses quatre côtés aux couleurs de surface, de texte et de
+bordure du thème, lisible en clair comme en sombre, qui ne prend pas le pointeur (le tracé dessous reste cliquable et
+tirable) ; c'est du vrai texte de la page, lu par un lecteur d'écran avec la carte, contrairement à `Tooltip` qui n'apparaît
+qu'au survol ; il s'appelle `Text` et non `Label` : dans cette bibliothèque `Label` est le nom accessible, jamais un texte affiché ; `Class` s'ajoute au groupe SVG du tracé ; `Draggable` (faux par défaut) le laisse tirer quand la carte a un gestionnaire
 `OnLineDrag` ; `Key` le suit d'un rendu à l'autre.
 
 `OmniMapTileLayer` est une couche de tuiles : `TileUrl` (obligatoire, vérifié comme le `TileUrl` de la carte), `Opacity`
@@ -110,6 +114,8 @@ vert), `Waypoint` (étape, petit disque), `End` (arrivée, disque rouge).
 
 ### Limites
 
+- Les étiquettes de deux tracés qui se rejoignent peuvent se recouvrir : l'hôte ne les pose que sur les tracés où elles
+  disent quelque chose.
 - Pas de zoom à deux doigts ; les boutons, la molette et le double clic zooment.
 - Les tracés et les repères ne se répètent pas quand on fait le tour du monde vers l'est ou l'ouest ; les tuiles, si.
 - Chaque clic d'un double clic lève aussi `OnMapClick`.

@@ -3845,6 +3845,7 @@ property public OmniEurope.Blazor.Components.OmniMapLine.Class : System.String? 
 property public OmniEurope.Blazor.Components.OmniMapLine.Color : System.String? {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapLine.Draggable : System.Boolean {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapLine.Key : System.Object? {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniMapLine.Text : System.String? {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapLine.Tone : OmniEurope.Blazor.Components.OmniTone {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapLine.Tooltip : System.String? {get(public);init(public)}
 property public OmniEurope.Blazor.Components.OmniMapLine.Width : System.Double {get(public);init(public)}

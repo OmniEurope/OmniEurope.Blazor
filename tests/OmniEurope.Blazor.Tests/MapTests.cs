@@ -210,6 +210,59 @@ public sealed class MapTests : MapTestContext
         Assert.Equal(["Sec", "Forte pluie"], map.FindAll("#route-lines li").Select(item => item.TextContent));
     }
 
+    [Fact]
+    public void ALineText_IsAPermanentPlateWithRealText_AtTheIndexOfItsLine_NeverInTheHiddenList()
+    {
+        OmniMapLine plain = Line();
+        OmniMapLine withText = plain with { Text = "12 min", Tooltip = "Forte pluie" };
+        var map = RenderMap(parameters => parameters
+            .Add(m => m.Id, "route")
+            .Add(m => m.Lines, [plain, withText, plain with { Text = "   " }, plain with { Text = "3 km" }]));
+
+        var plates = map.FindAll("div.omni-map__labels > span.omni-map__line-text");
+        Assert.Equal(["12 min", "3 km"], plates.Select(plate => plate.TextContent));
+        Assert.Equal(["1", "3"], plates.Select(plate => plate.GetAttribute("data-omni-map-line-text")));
+        // Real text of the page, not hidden from assistive technology, and not repeated in the description of the map.
+        Assert.All(plates, plate => Assert.Null(plate.GetAttribute("aria-hidden")));
+        Assert.Null(map.Find("div.omni-map__labels").GetAttribute("aria-hidden"));
+        Assert.Equal(["Forte pluie"], map.FindAll("#route-lines li").Select(item => item.TextContent));
+        Assert.Null(map.Find("div.omni-map").GetAttribute("style"));
+        Assert.All(plates, plate => Assert.Null(plate.GetAttribute("style")));
+    }
+
+    [Fact]
+    public void ALineText_FollowsItsLineKey_AcrossRenders()
+    {
+        var map = RenderMap(parameters => parameters.Add(m => m.Lines, [Line() with { Key = "a", Text = "1 min" }, Line() with { Key = "b", Text = "2 min" }]));
+
+        map.Render(parameters => parameters.Add(m => m.Lines, [Line() with { Key = "b", Text = "2 min" }, Line() with { Key = "a", Text = "1 min" }]));
+
+        Assert.Equal(["2 min", "1 min"], map.FindAll("span.omni-map__line-text").Select(plate => plate.TextContent));
+        Assert.Equal(["0", "1"], map.FindAll("span.omni-map__line-text").Select(plate => plate.GetAttribute("data-omni-map-line-text")));
+    }
+
+    [Fact]
+    public void WithoutALineText_NoPlateContainerIsRendered()
+    {
+        var map = RenderMap(parameters => parameters.Add(m => m.Lines, [Line(tooltip: "Sec")]));
+
+        Assert.Empty(map.FindAll("div.omni-map__labels"));
+        Assert.Null(new OmniMapLine { Points = [new(0, 0), new(1, 1)] }.Text);
+    }
+
+    [Fact]
+    public void ALineText_ChangedByAnotherList_IsRenderedAndTheContentIsSentAgain()
+    {
+        var map = RenderMap(parameters => parameters.Add(m => m.Lines, [Line()]));
+        var before = MapModule.Invocations["update"].Count;
+
+        map.Render(parameters => parameters.Add(m => m.Lines, [Line() with { Text = "7 min" }]));
+
+        Assert.Equal("7 min", map.Find("span.omni-map__line-text").TextContent);
+        Assert.True(MapModule.Invocations["update"].Count > before);
+        Assert.NotNull(MapModule.Invocations["update"][^1].Arguments[4]);
+    }
+
     // ----- Parameter checks --------------------------------------------------------------------------
 
     [Fact]

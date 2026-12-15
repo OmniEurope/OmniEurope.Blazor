@@ -6,7 +6,7 @@ Les textes de licence distribués dans les paquets tiers sont conservés sous `d
 
 | Package | Version | Licence déclarée | Nature | Source locale |
 |---|---:|---|---|---|
-| `AngleSharp` | `1.11.0` | MIT | `expression` | - |
+| `AngleSharp` | `1.11.1` | MIT | `expression` | - |
 | `AngleSharp.Css` | `1.6.0` | MIT | `expression` | - |
 | `AngleSharp.Diffing` | `1.1.1` | MIT | `expression` | - |
 | `BouncyCastle.Cryptography` | `2.7.0` | MIT | `expression` | - |
@@ -19,7 +19,7 @@ Les textes de licence distribués dans les paquets tiers sont conservés sous `d
 | `Docker.DotNet.Enhanced.NPipe` | `4.3.3` | MIT | `expression` | - |
 | `Docker.DotNet.Enhanced.Unix` | `4.3.3` | MIT | `expression` | - |
 | `Docker.DotNet.Enhanced.X509` | `4.3.3` | MIT | `expression` | - |
-| `HtmlSanitizer` | `11.0.74` | MIT | `expression` | - |
+| `HtmlSanitizer` | `11.0.88` | MIT | `expression` | - |
 | `Humanizer.Core` | `3.0.10` | MIT | `expression` | - |
 | `Microsoft.ApplicationInsights` | `2.23.0` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.App.Internal.Assets` | `11.0.1` | MIT | `expression` | - |
@@ -42,7 +42,7 @@ Les textes de licence distribués dans les paquets tiers sont conservés sous `d
 | `Microsoft.AspNetCore.Components.WebAssembly.Authentication` | `11.0.0` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebAssembly.Server` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebView` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.AspNetCore.Components.WebView.Maui` | `11.0.10` | MIT | `expression` | - |
+| `Microsoft.AspNetCore.Components.WebView.Maui` | `11.0.20` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Metadata` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Metadata` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Mvc.Testing` | `11.0.1` | MIT | `expression` | - |
@@ -124,24 +124,24 @@ Les textes de licence distribués dans les paquets tiers sont conservés sous `d
 | `Microsoft.JSInterop` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.JSInterop.WebAssembly` | `10.0.13` | MIT | `expression` | - |
 | `Microsoft.JSInterop.WebAssembly` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.Maui.Controls` | `11.0.10` | MIT | `expression` | - |
-| `Microsoft.Maui.Controls.Build.Tasks` | `11.0.10` | MIT | `expression` | - |
-| `Microsoft.Maui.Controls.Core` | `11.0.10` | MIT | `expression` | - |
-| `Microsoft.Maui.Controls.Xaml` | `11.0.10` | MIT | `expression` | - |
-| `Microsoft.Maui.Core` | `11.0.10` | MIT | `expression` | - |
-| `Microsoft.Maui.Essentials` | `11.0.10` | MIT | `expression` | - |
-| `Microsoft.Maui.Graphics` | `11.0.10` | MIT | `expression` | - |
-| `Microsoft.Maui.Graphics.Win2D.WinUI.Desktop` | `11.0.10` | MIT | `expression` | - |
-| `Microsoft.Maui.Resizetizer` | `11.0.10` | MIT | `expression` | - |
+| `Microsoft.Maui.Controls` | `11.0.20` | MIT | `expression` | - |
+| `Microsoft.Maui.Controls.Build.Tasks` | `11.0.20` | MIT | `expression` | - |
+| `Microsoft.Maui.Controls.Core` | `11.0.20` | MIT | `expression` | - |
+| `Microsoft.Maui.Controls.Xaml` | `11.0.20` | MIT | `expression` | - |
+| `Microsoft.Maui.Core` | `11.0.20` | MIT | `expression` | - |
+| `Microsoft.Maui.Essentials` | `11.0.20` | MIT | `expression` | - |
+| `Microsoft.Maui.Graphics` | `11.0.20` | MIT | `expression` | - |
+| `Microsoft.Maui.Graphics.Win2D.WinUI.Desktop` | `11.0.20` | MIT | `expression` | - |
+| `Microsoft.Maui.Resizetizer` | `11.0.20` | MIT | `expression` | - |
 | `Microsoft.NET.ILLink.Tasks` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.NET.Sdk.WebAssembly.Pack` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.NET.StringTools` | `18.9.6` | MIT | `expression` | - |
 | `Microsoft.NETCore.Platforms` | `1.1.0` | http://go.microsoft.com/fwlink/?LinkId=329770 | `url` | - |
-| `Microsoft.Testing.Extensions.Telemetry` | `2.5.2` | MIT | `expression` | - |
+| `Microsoft.Testing.Extensions.Telemetry` | `2.5.3` | MIT | `expression` | - |
 | `Microsoft.Testing.Extensions.TrxReport` | `2.5.3` | MIT | `expression` | - |
 | `Microsoft.Testing.Extensions.TrxReport.Abstractions` | `2.5.3` | MIT | `expression` | - |
 | `Microsoft.Testing.Platform` | `2.5.3` | MIT | `expression` | - |
-| `Microsoft.Testing.Platform.MSBuild` | `2.5.2` | MIT | `expression` | - |
+| `Microsoft.Testing.Platform.MSBuild` | `2.5.3` | MIT | `expression` | - |
 | `Microsoft.VisualStudio.SolutionPersistence` | `1.0.52` | MIT | `expression` | - |
 | `Microsoft.Web.WebView2` | `1.0.4370.26` | LICENSE.txt | `file` | `docs/third-party-licenses/Microsoft.Web.WebView2--1.0.4370.26--LICENSE.txt` |
 | `Microsoft.Win32.Registry` | `5.0.0` | MIT | `expression` | - |
@@ -193,15 +193,15 @@ Les textes de licence distribués dans les paquets tiers sont conservés sous `d
 | `System.Threading.Tasks.Extensions` | `4.6.3` | MIT | `expression` | - |
 | `Testcontainers` | `4.17.0` | MIT | `expression` | - |
 | `Testcontainers.PostgreSql` | `4.17.0` | MIT | `expression` | - |
-| `xunit.analyzers` | `2.3.0` | Apache-2.0 | `expression` | - |
-| `xunit.v3` | `4.0.3` | Apache-2.0 | `expression` | - |
-| `xunit.v3.assert` | `4.0.3` | Apache-2.0 | `expression` | - |
-| `xunit.v3.common` | `4.0.3` | Apache-2.0 | `expression` | - |
-| `xunit.v3.core.mtp-v2` | `4.0.3` | Apache-2.0 | `expression` | - |
-| `xunit.v3.extensibility.core` | `4.0.3` | Apache-2.0 | `expression` | - |
-| `xunit.v3.mtp-v2` | `4.0.3` | Apache-2.0 | `expression` | - |
-| `xunit.v3.runner.common` | `4.0.3` | Apache-2.0 | `expression` | - |
-| `xunit.v3.runner.inproc.console` | `4.0.3` | Apache-2.0 | `expression` | - |
+| `xunit.analyzers` | `2.4.0` | Apache-2.0 | `expression` | - |
+| `xunit.v3` | `4.0.4` | Apache-2.0 | `expression` | - |
+| `xunit.v3.assert` | `4.0.4` | Apache-2.0 | `expression` | - |
+| `xunit.v3.common` | `4.0.4` | Apache-2.0 | `expression` | - |
+| `xunit.v3.core.mtp-v2` | `4.0.4` | Apache-2.0 | `expression` | - |
+| `xunit.v3.extensibility.core` | `4.0.4` | Apache-2.0 | `expression` | - |
+| `xunit.v3.mtp-v2` | `4.0.4` | Apache-2.0 | `expression` | - |
+| `xunit.v3.runner.common` | `4.0.4` | Apache-2.0 | `expression` | - |
+| `xunit.v3.runner.inproc.console` | `4.0.4` | Apache-2.0 | `expression` | - |
 
 Pour les licences par URL, la valeur affichée est la déclaration publiée par le paquet NuGet. Les conditions propriétaires, notamment celles de Windows App SDK et des SDK Windows, ne sont pas remplacées par une classification SPDX supposée.
 

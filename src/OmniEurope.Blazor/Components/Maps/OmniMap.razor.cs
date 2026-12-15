@@ -194,6 +194,8 @@ public partial class OmniMap : IMapBridgeHost
 
     private bool HasLineTexts => Lines.Any(line => !string.IsNullOrWhiteSpace(line.Tooltip));
 
+    private bool HasPermanentTexts => Lines.Any(line => !string.IsNullOrWhiteSpace(line.Text));
+
     private IEnumerable<OmniMapTileLayer> VisibleLayers => TileLayers.Where(layer => layer.Visible);
 
     private bool LinesClickable => OnLineClick.HasDelegate;

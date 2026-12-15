@@ -174,7 +174,7 @@ public partial class OmniMailTemplateEditor
         base.OnParametersSet();
         foreach (var variable in Variables ?? [])
         {
-            if (!ValidName().IsMatch(variable.Name))
+            if (!ValidName.IsMatch(variable.Name))
             {
                 throw new ArgumentException(
                     $"The mail variable name '{variable.Name}' must start with a letter and hold only letters, digits, '_', '.' and '-'.",
@@ -383,6 +383,5 @@ public partial class OmniMailTemplateEditor
         GC.SuppressFinalize(this);
     }
 
-    [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9_.\-]*$")]
-    private static partial Regex ValidName();
+    private static readonly Regex ValidName = new(@"^[A-Za-z][A-Za-z0-9_.\-]*$");
 }
