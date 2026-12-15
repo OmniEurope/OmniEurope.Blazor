@@ -1,6 +1,11 @@
 {
   "staleNames": [
     {
+      "token": "OmniNewVersion",
+      "files": ["feedback-components.md"],
+      "reason": "OmniNewVersion is the JavaScript global of omni-new-version-worker.js (handleMessage, respond) that the host's service worker calls, not a .NET type, so the public surface does not list it."
+    },
+    {
       "token": "OmniBoot",
       "files": ["foundation-components.md"],
       "reason": "window.OmniBoot is the JavaScript global the host script publishes (culture, handOverTheme, releaseTheme), not a .NET type, so the public surface does not list it."
