@@ -125,7 +125,7 @@ Pourquoi : les très gros titres gras en tête de page sont un code des pages vi
 | `Internal/Theming/PaletteCatalog.cs:38` | Opale (Givre) | Accent `#4f46e5`, l'indigo des gabarits générés, nuit `#10151f` | Un bleu moins saturé ou une teinte non bleue (ardoise, sarcelle) |
 | `Internal/Theming/PaletteCatalog.cs:24` | Électrique (Néon) | Accent cyan `#008c9e`, information violette `#7c4dff`, nuit `#1a1036` / `#0b0a1a` | Nuit neutre (gris presque noir), un seul accent |
 | `Internal/Theming/PaletteCatalog.cs:22`, `:40` | Lavande (Halo), Pastel (Aplat) | Accents violets `#7c5cbf`, `#b04fd0` | Garder comme choix, ne pas les mettre en avant par défaut |
-| `Internal/Theming/PaletteCatalog.cs:16` | Essentiel (défaut) | Accent indigo `#4340d2` | **Décision du propriétaire** (2026-09-27, indigo de la production Aetheus) : signalé, à ne changer que sur sa décision |
+| `Internal/Theming/PaletteCatalog.cs:16` | Essentiel (défaut) | Accent indigo `#4340d2` | **Décision du propriétaire** (2026-09-27, indigo de la production du propriétaire) : signalé, à ne changer que sur sa décision |
 
 ### Survol qui soulève ou fait briller tout (1)
 
