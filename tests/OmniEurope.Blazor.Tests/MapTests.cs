@@ -231,6 +231,17 @@ public sealed class MapTests : MapTestContext
     }
 
     [Fact]
+    public void ALineText_FollowsItsLineKey_AcrossRenders()
+    {
+        var map = RenderMap(parameters => parameters.Add(m => m.Lines, [Line() with { Key = "a", Text = "1 min" }, Line() with { Key = "b", Text = "2 min" }]));
+
+        map.Render(parameters => parameters.Add(m => m.Lines, [Line() with { Key = "b", Text = "2 min" }, Line() with { Key = "a", Text = "1 min" }]));
+
+        Assert.Equal(["2 min", "1 min"], map.FindAll("span.omni-map__line-text").Select(plate => plate.TextContent));
+        Assert.Equal(["0", "1"], map.FindAll("span.omni-map__line-text").Select(plate => plate.GetAttribute("data-omni-map-line-text")));
+    }
+
+    [Fact]
     public void WithoutALineText_NoPlateContainerIsRendered()
     {
         var map = RenderMap(parameters => parameters.Add(m => m.Lines, [Line(tooltip: "Sec")]));
