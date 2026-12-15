@@ -12,12 +12,12 @@ namespace OmniEurope.Blazor.Components;
 /// <c>--</c> is not mistaken for the header of the next file. Lines outside any file or hunk (a commit
 /// message, a mail header) are skipped. Binary files are reported with no hunk.
 /// </remarks>
-public static partial class OmniUnifiedDiffParser
+public static class OmniUnifiedDiffParser
 {
     /// <summary>The files of <paramref name="diff"/>, in order; none for an empty text.</summary>
     public static IReadOnlyList<OmniDiffFile> Parse(string? diff)
     {
-        var reader = new DiffReader(HunkHeader());
+        var reader = new DiffReader(HunkHeader);
         if (string.IsNullOrEmpty(diff))
         {
             return reader.Files;
@@ -32,8 +32,7 @@ public static partial class OmniUnifiedDiffParser
         return reader.Files;
     }
 
-    [GeneratedRegex("^@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@", RegexOptions.CultureInvariant)]
-    private static partial Regex HunkHeader();
+    private static readonly Regex HunkHeader = new("^@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@", RegexOptions.CultureInvariant);
 
     /// <summary>The reading state of one diff: the file and the hunk being filled, and the lines each side of the hunk still owes.</summary>
     private sealed class DiffReader(Regex hunkHeader)

@@ -12,7 +12,7 @@ namespace OmniEurope.Blazor.Components;
 /// leading as trailing words with the end (English: "November 2 – 8, 2026"), the start drops its tail and the end
 /// drops the head they share, so the month is written once. A week across a new year keeps both whole.
 /// </summary>
-internal static partial class SchedulerPeriodTitle
+internal static class SchedulerPeriodTitle
 {
     private static readonly char[] Separators = [' ', ',', ' '];
 
@@ -54,8 +54,8 @@ internal static partial class SchedulerPeriodTitle
     /// tail tie. The start keeps at least its first word, so a day that differs is never lost.</summary>
     private static (string Start, string End) Shorten(string start, string end)
     {
-        var startWords = Words().Matches(start);
-        var endWords = Words().Matches(end);
+        var startWords = Words.Matches(start);
+        var endWords = Words.Matches(end);
         var most = Math.Min(startWords.Count - 1, endWords.Count);
         var tail = 0;
         while (tail < most && startWords[startWords.Count - 1 - tail].Value == endWords[endWords.Count - 1 - tail].Value)
@@ -81,6 +81,5 @@ internal static partial class SchedulerPeriodTitle
         return (start[startWords[head].Index..], end);
     }
 
-    [GeneratedRegex(@"\S+")]
-    private static partial Regex Words();
+    private static readonly Regex Words = new(@"\S+");
 }

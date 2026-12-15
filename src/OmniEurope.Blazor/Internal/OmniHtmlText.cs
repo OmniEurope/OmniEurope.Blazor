@@ -10,7 +10,7 @@ namespace OmniEurope.Blazor.Components;
 /// Reads sanitised editor HTML as a document: its plain text, its word and character counts, and a
 /// standalone HTML file of it.
 /// </summary>
-internal static partial class OmniHtmlText
+internal static class OmniHtmlText
 {
     private static readonly HtmlParser Parser = new();
 
@@ -34,7 +34,7 @@ internal static partial class OmniHtmlText
 
         var builder = new StringBuilder();
         AppendChildren(Body(html, policy, isSanitized), builder, preformatted: false);
-        return ExtraBlankLines().Replace(builder.ToString().Replace("\r", string.Empty, StringComparison.Ordinal), "\n\n")
+        return ExtraBlankLines.Replace(builder.ToString().Replace("\r", string.Empty, StringComparison.Ordinal), "\n\n")
             .Trim('\n', ' ', '\t');
     }
 
@@ -42,7 +42,7 @@ internal static partial class OmniHtmlText
     internal static (int Words, int Characters) Count(string? html, OmniHtmlSanitizerPolicy? policy = null, bool isSanitized = false)
     {
         var text = ToPlainText(html, policy, isSanitized);
-        var words = WordSeparators().Split(text).Count(token => token.Any(char.IsLetterOrDigit));
+        var words = WordSeparators.Split(text).Count(token => token.Any(char.IsLetterOrDigit));
         var characters = text.Count(character => character is not '\n' and not '\r');
         return (words, characters);
     }
@@ -110,7 +110,7 @@ internal static partial class OmniHtmlText
         {
             if (child is IText text)
             {
-                builder.Append(preformatted ? text.Data : Whitespace().Replace(text.Data, " "));
+                builder.Append(preformatted ? text.Data : Whitespace.Replace(text.Data, " "));
             }
             else if (child is IElement element)
             {
@@ -176,16 +176,13 @@ internal static partial class OmniHtmlText
 
             var cell = new StringBuilder();
             AppendChildren(cells[index], cell, preformatted);
-            builder.Append(Whitespace().Replace(cell.ToString(), " ").Trim());
+            builder.Append(Whitespace.Replace(cell.ToString(), " ").Trim());
         }
     }
 
-    [GeneratedRegex("\\n{3,}")]
-    private static partial Regex ExtraBlankLines();
+    private static readonly Regex ExtraBlankLines = new("\\n{3,}");
 
-    [GeneratedRegex("\\s+")]
-    private static partial Regex WordSeparators();
+    private static readonly Regex WordSeparators = new("\\s+");
 
-    [GeneratedRegex("[ \\t\\r\\n\\f]+")]
-    private static partial Regex Whitespace();
+    private static readonly Regex Whitespace = new("[ \\t\\r\\n\\f]+");
 }
