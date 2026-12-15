@@ -32,6 +32,15 @@ public sealed record OmniMapLine
     public string? Tooltip { get; init; }
 
     /// <summary>
+    /// A visible text always shown on the map at the middle of the line, measured along it (a duration, a distance, a name;
+    /// <c>Text</c>, not <c>Label</c>, which names things for assistive technology in this library): a small
+    /// plate of the theme's surface and text colours, readable in the light and the dark theme, that takes no pointer so the
+    /// line stays clickable and draggable under it. It is real text of the page, so a screen reader reads it with the map
+    /// (unlike <see cref="Tooltip"/>, which only shows on hover). Null or blank by default: no text.
+    /// </summary>
+    public string? Text { get; init; }
+
+    /// <summary>
     /// Whether the reader can pull the line, when the map has an <see cref="OmniMap.OnLineDrag"/> handler: a drag that
     /// starts on the line stretches it from the grabbed stretch to the pointer, the map staying still, and its release
     /// raises <see cref="OmniMap.OnLineDrag"/>. A pointer gesture only: the host also offers another way to add a waypoint

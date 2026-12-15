@@ -34,6 +34,13 @@
 .omni-map__line[data-omni-map-line-drag] .omni-map__hit { cursor: grab; }
 .omni-map--pulling, .omni-map--pulling .omni-map__hit { cursor: grabbing; }
 .omni-map__pull { fill: none; pointer-events: none; stroke: var(--omni-color-accent); stroke-dasharray: 6 4; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
+/* The permanent text of a line, centred on its middle by --omni-map-x and --omni-map-y like a marker (hidden until the
+   script placed it). A plate framed on all four sides in the surface, text and border tokens, so it reads on the tiles in
+   the light and the dark theme; it takes no pointer, so the line under it stays clickable and draggable. Under the
+   markers, over the lines. No bar, no gradient. */
+.omni-map__labels { inset: 0; pointer-events: none; position: absolute; z-index: 2; }
+.omni-map__line-text { background: var(--omni-color-surface); border: 1px solid var(--omni-color-border); border-radius: var(--omni-radius-sm); box-shadow: var(--omni-layer-shadow); box-sizing: border-box; color: var(--omni-color-text); font-size: var(--omni-font-size-xs); font-weight: 600; inset-block-start: 0; inset-inline-start: 0; line-height: 1.25; padding: 0.125rem var(--omni-space-xs); pointer-events: none; position: absolute; text-align: center; transform: translate(calc(var(--omni-map-x, 0px) - 50%), calc(var(--omni-map-y, 0px) - 50%)); visibility: hidden; white-space: nowrap; }
+.omni-map__line-text[data-omni-map-placed] { visibility: visible; }
 .omni-map__markers { inset: 0; pointer-events: none; position: absolute; z-index: 2; }
 .omni-map__marker { --omni-icon-size: 1rem; align-items: center; appearance: none; background: var(--omni-color-accent-fill); block-size: 2rem; border: 2px solid var(--omni-color-surface); border-radius: 50%; box-shadow: var(--omni-layer-shadow); box-sizing: border-box; color: var(--omni-color-on-accent-fill); cursor: pointer; display: inline-flex; inline-size: 2rem; inset-block-start: 0; inset-inline-start: 0; justify-content: center; margin: 0; padding: 0; pointer-events: auto; position: absolute; transform: translate(calc(var(--omni-map-x, 0px) - 50%), calc(var(--omni-map-y, 0px) - 50%)); visibility: hidden; }
 .omni-map__marker[data-omni-map-placed] { visibility: visible; }

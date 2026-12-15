@@ -4,7 +4,7 @@
 
 @* A map drawn by the package itself (no map library): omni-map.js fills .omni-map__tiles with the <img> tiles in view
    and their neighbours, writes the "d" of every line path in pixels of the view, and places every marker button through
-   two custom properties (--omni-map-x, --omni-map-y), all through the DOM and the CSSOM, never a style attribute. The
+   two custom properties (--omni-map-x, --omni-map-y), as does the permanent label of a line at its middle, all through the DOM and the CSSOM, never a style attribute. The
    lines and the markers are rendered here, so their texts, keys, tones and clicks stay .NET's; the script only knows
    where they go. The root is the focusable region the keyboard pans and zooms. *@
 <div @ref="_root"
@@ -44,6 +44,21 @@
         }
         <path class="omni-map__pull" data-omni-map-pull />
     </svg>
+    @if (HasPermanentTexts)
+    {
+        <div class="omni-map__labels">
+            @for (var index = 0; index < Lines.Count; index++)
+            {
+                var line = Lines[index];
+                if (!string.IsNullOrWhiteSpace(line.Text))
+                {
+                    <span @key="line.Key ?? index"
+                          class="omni-map__line-text"
+                          data-omni-map-line-text="@index">@line.Text</span>
+                }
+            }
+        </div>
+    }
     <div class="omni-map__markers">
         @for (var index = 0; index < Markers.Count; index++)
         {

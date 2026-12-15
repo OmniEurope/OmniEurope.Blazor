@@ -14,9 +14,9 @@ public partial class MapExample
 
     private static readonly IReadOnlyList<OmniMapLine> Route =
     [
-        new() { Points = [Flagey, new(50.8300, 4.3680), new(50.8330, 4.3650), PorteDeNamur], Tone = OmniTone.Success, Tooltip = "08:00 to 08:05, dry" },
-        new() { Points = [PorteDeNamur, new(50.8410, 4.3640), new(50.8443, 4.3638), GareCentrale], Tone = OmniTone.Warning, Tooltip = "08:05 to 08:10, light rain" },
-        new() { Points = [GareCentrale, new(50.8467, 4.3525), new(50.8484, 4.3497), new(50.8530, 4.3530), GareDuNord], Tone = OmniTone.Danger, Width = 7, Tooltip = "08:10 to 08:15, heavy rain" }
+        new() { Points = [Flagey, new(50.8300, 4.3680), new(50.8330, 4.3650), PorteDeNamur], Tone = OmniTone.Success, Tooltip = "08:00 to 08:05, dry", Text = "5 min" },
+        new() { Points = [PorteDeNamur, new(50.8410, 4.3640), new(50.8443, 4.3638), GareCentrale], Tone = OmniTone.Warning, Tooltip = "08:05 to 08:10, light rain", Text = "5 min" },
+        new() { Points = [GareCentrale, new(50.8467, 4.3525), new(50.8484, 4.3497), new(50.8530, 4.3530), GareDuNord], Tone = OmniTone.Danger, Width = 7, Tooltip = "08:10 to 08:15, heavy rain", Text = "7 min" }
     ];
 
     private static readonly IReadOnlyList<OmniMapMarker> Stops =
