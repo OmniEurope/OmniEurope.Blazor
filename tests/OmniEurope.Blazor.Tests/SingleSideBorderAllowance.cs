@@ -1,19 +1,15 @@
 namespace OmniEurope.Blazor.Tests;
 
 /// <summary>
-/// The only rules of the shipped stylesheet allowed to draw a line on one side: the body lines of
-/// <c>OmniDataGrid</c> that the app picks through <c>GridLines</c> (lines between rows, lines between columns).
-/// They make a real table grid and are not liserés (owner decision, 2026-11-20). This is a closed allowance,
-/// not a backlog: the header, footer and group-footer lines are gone (a tinted band replaces them) and must
-/// not come back; nothing else may be added.
+/// The rules of the shipped stylesheet allowed to draw a bar on the left side only (owner decision 2026-12-15:
+/// only a left-side accent bar is a liseré). None is allowed: the body lines of <c>OmniDataGrid</c> picked through
+/// <c>GridLines</c> sit at the end and bottom of their cells, and the underline of the selected tab sits under it,
+/// so neither is a left bar and neither needs an entry. This is a closed allowance, not a backlog: an entry needs
+/// an owner decision written in <see cref="Reason"/>.
 /// </summary>
 internal static class SingleSideBorderAllowance
 {
-    internal const string Reason = "real table grid, owner decision 2026-11-20";
+    internal const string Reason = "no left-side bar is allowed, owner decision 2026-12-15";
 
-    internal static readonly string[] Selectors =
-    [
-        ".omni-data-grid:is(.omni-data-grid--lines-vertical, .omni-data-grid--lines-both) :is(th, td)",
-        ":where(.omni-data-grid:not(.omni-data-grid--lines-none):not(.omni-data-grid--lines-vertical), .omni-data-grid--lines-both) tbody :is(td, th)",
-    ];
+    internal static readonly string[] Selectors = [];
 }
