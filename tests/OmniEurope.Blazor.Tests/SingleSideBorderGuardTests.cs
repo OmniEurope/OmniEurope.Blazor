@@ -215,6 +215,8 @@ public sealed partial class SingleSideBorderGuardTests
     [InlineData(".omni-calendar__foot", "border-block-start")]
     [InlineData(".omni-multi-select-compact__footer", "border-block-start")]
     [InlineData(".omni-progress__segment:not(:last-child)", "border-inline-end")]
+    [InlineData(".omni-scheduler-grid__row--next-day > *", "border-block-start-color")]
+    [InlineData(".omni-scheduler-grid__table :is(td, th):has(+ .omni-scheduler-grid__col--next-day)", "border-inline-end-color")]
     public void TheLinesTakenOffByTheOldBlanketBan_AreDrawnAgain(string selector, string property) =>
         Assert.True(DeclaredBy(selector, property) is not null, $"{selector} no longer draws {property}");
 

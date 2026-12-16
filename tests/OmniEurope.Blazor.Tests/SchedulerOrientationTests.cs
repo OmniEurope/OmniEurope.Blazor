@@ -171,26 +171,19 @@ public sealed class SchedulerOrientationTests : OmniBunitContext
     }
 
     [Fact]
-    public void NextDayTint_AndPastHatching_AreLaidTogether_InBothOrientations()
+    public void TheNextDayMarker_IsALineNotATint_SoAPastSlotKeepsItsHatchingAlone()
     {
-        // Both marks are background images, so the later rule would replace the earlier one: a past slot that starts the
-        // next date has a rule of its own carrying both, more specific than either, and placed after the hatching.
-        var css = StylesheetSource.Read();
-        var hatching = css.IndexOf(".omni-scheduler__past { background-image:", StringComparison.Ordinal);
-        Assert.True(hatching >= 0, "The hatching of a past slot is gone from the stylesheet.");
-        foreach (var selector in new[]
-        {
-            ".omni-scheduler-grid__row--next-day > .omni-scheduler__past",
-            ".omni-scheduler-grid__table .omni-scheduler-grid__col--next-day.omni-scheduler__past",
-        })
-        {
-            var at = css.IndexOf(selector, StringComparison.Ordinal);
-            Assert.True(at > hatching, $"No combined rule after the hatching for {selector}.");
-            var open = css.IndexOf('{', at);
-            var declaration = css[open..css.IndexOf('}', open)];
-            Assert.Contains("background-image: linear-gradient(", declaration, StringComparison.Ordinal);
-            Assert.Contains("repeating-linear-gradient(135deg", declaration, StringComparison.Ordinal);
-        }
+        // 1.14.3 marked the first slot of the next date by a line (colour of its top edge, or of the end edge of the slot
+        // before it in the horizontal orientation). The tint that replaced it in 1.15.0 is gone: no rule of the marker
+        // paints a background image, so the hatching of a past slot is the one rule that does.
+        var rules = ShippedLookTests.Rules().Where(rule => rule.Selector.Contains("--next-day", StringComparison.Ordinal)).ToList();
+        Assert.Equal(
+            [".omni-scheduler-grid__row--next-day > *", ".omni-scheduler-grid__table :is(td, th):has(+ .omni-scheduler-grid__col--next-day)"],
+            rules.Select(rule => rule.Selector));
+        Assert.All(rules, rule => Assert.DoesNotContain("background", rule.Body, StringComparison.Ordinal));
+        Assert.Equal("var(--omni-color-text-muted)", ShippedLookTests.Value(rules[0].Body, "border-block-start-color"));
+        Assert.Equal("var(--omni-color-text-muted)", ShippedLookTests.Value(rules[1].Body, "border-inline-end-color"));
+        Assert.Contains(".omni-scheduler__past { background-image:", StylesheetSource.Read(), StringComparison.Ordinal);
     }
 
     [Fact]

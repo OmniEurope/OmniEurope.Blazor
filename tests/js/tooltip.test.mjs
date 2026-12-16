@@ -302,3 +302,177 @@ test('a tooltip placed again while it shows stays in the top layer once', async 
 
     assert.equal(isOpen(), true);
 });
+
+// D16-23: a finger has no hover. The events of a real tap, in the order a browser sends them:
+// pointerover, pointerdown, pointerup, pointerout (the finger leaves everything as it lifts).
+const tapOn = (dom, target, pointerType = 'touch', point = { clientX: 60, clientY: 80 }) => {
+    const touch = { target, pointerType, pointerId: 7, ...point };
+    dom.dispatch('pointerover', touch);
+    dom.dispatch('pointerdown', touch);
+    dom.dispatch('pointerup', touch);
+    dom.dispatch('pointerout', { ...touch, relatedTarget: null });
+};
+
+const isShown = dom => shownTitle(dom)?.classList.contains('omni-title-tooltip--visible') === true;
+
+const tapFixture = async () => {
+    const dom = installDom();
+    const tooltip = await import(`${packageScriptUrl('omni-tooltip.js')}?tooltip${loads++}`);
+    tooltip.installPackageTooltips();
+    tooltip.installTitleTooltips();
+    const part = dom.el('rect', { class: 'omni-chart', 'data-omni-tip': 'Janvier : 12' });
+    const other = dom.el('rect', { class: 'omni-chart', 'data-omni-tip': 'Février : 18' });
+    const titled = dom.el('span', { title: 'Nom complet' });
+    const button = dom.el('button', { title: 'Supprimer' });
+    const empty = dom.el('p');
+    [part, other, titled, button, empty].forEach(element => {
+        element.rect = { left: 40, top: 60, right: 100, bottom: 100, width: 60, height: 40 };
+        dom.body.append(element);
+    });
+    return { dom, part, other, titled, button, empty };
+};
+
+test('a touch on a chart part opens its tip and keeps it, a second later and long after', async () => {
+    const { dom, part } = await tapFixture();
+
+    tapOn(dom, part);
+    assert.ok(isShown(dom), 'open once the finger lifted');
+    assert.equal(shownTitle(dom).textContent, 'Janvier : 12');
+
+    dom.runTimers();
+    dom.runFrames();
+    assert.ok(isShown(dom), 'still open after the hold and the frames');
+});
+
+test('a tap elsewhere closes the tip a tap opened', async () => {
+    const { dom, part, empty } = await tapFixture();
+    tapOn(dom, part);
+
+    tapOn(dom, empty);
+
+    assert.ok(!isShown(dom));
+});
+
+test('a second tap on the same element closes its tip', async () => {
+    const { dom, part } = await tapFixture();
+    tapOn(dom, part);
+
+    tapOn(dom, part);
+
+    assert.ok(!isShown(dom));
+});
+
+test('a tap on another part moves the tip to it', async () => {
+    const { dom, part, other } = await tapFixture();
+    tapOn(dom, part);
+
+    tapOn(dom, other);
+
+    assert.ok(isShown(dom));
+    assert.equal(shownTitle(dom).textContent, 'Février : 18');
+});
+
+test('a touch opens the tip of an element with a title at once, with no pointer delay', async () => {
+    const { dom, titled } = await tapFixture();
+
+    tapOn(dom, titled);
+
+    assert.ok(isShown(dom));
+    assert.equal(shownTitle(dom).textContent, 'Nom complet');
+});
+
+test('a touch on a control only activates it: its title opens no tip', async () => {
+    const { dom, button } = await tapFixture();
+
+    tapOn(dom, button);
+
+    assert.ok(!isShown(dom));
+    assert.equal(button.getAttribute('title'), 'Supprimer');
+});
+
+test('a touch that turns into a scroll (pointercancel) opens nothing', async () => {
+    const { dom, part } = await tapFixture();
+    const touch = { target: part, pointerType: 'touch', pointerId: 7, clientX: 60, clientY: 80 };
+
+    dom.dispatch('pointerover', touch);
+    dom.dispatch('pointerdown', touch);
+    dom.dispatch('pointercancel', touch);
+    dom.dispatch('pointerup', touch);
+
+    assert.ok(!isShown(dom));
+});
+
+test('the focus a tap gives to the element it opened the tip of does not close it', async () => {
+    const { dom, titled } = await tapFixture();
+    tapOn(dom, titled);
+    document.activeElement = titled;
+    document.focusVisible = false;
+
+    dom.dispatch('focusin', { target: titled });
+
+    assert.ok(isShown(dom));
+    assert.equal(shownTitle(dom).textContent, 'Nom complet');
+});
+
+test('a page scroll closes the tip a tap opened', async () => {
+    const { dom, part } = await tapFixture();
+    tapOn(dom, part);
+
+    dom.dispatch('scroll', { target: dom.body });
+
+    assert.ok(!isShown(dom));
+});
+
+test('a pen hovering opens the tip of an element as a mouse does, and its tap keeps it', async () => {
+    const { dom, part, empty } = await tapFixture();
+    const pen = { target: part, pointerType: 'pen', pointerId: 3, clientX: 60, clientY: 80 };
+
+    dom.dispatch('pointerover', pen);
+    assert.ok(isShown(dom), 'hover opens a chart tip at once');
+
+    dom.dispatch('pointerdown', pen);
+    dom.dispatch('pointerup', pen);
+    assert.ok(isShown(dom), 'the tap on a tip the hover opened keeps it');
+
+    tapOn(dom, empty, 'pen');
+    assert.ok(!isShown(dom));
+});
+
+test('a mouse press still closes the tip, and a mouse tip is not held by a tap', async () => {
+    const { dom, part } = await tapFixture();
+    dom.dispatch('pointerover', { target: part, pointerType: 'mouse', clientX: 60, clientY: 80 });
+    assert.ok(isShown(dom));
+
+    dom.dispatch('pointerdown', { target: part, pointerType: 'mouse', clientX: 60, clientY: 80 });
+
+    assert.ok(!isShown(dom));
+});
+
+test('the focus a tap gives to the scrollable box around a chart, or takes from what had it, does not close the tip', async () => {
+    const { dom, part, empty } = await tapFixture();
+    tapOn(dom, part);
+    document.focusVisible = false;
+
+    dom.dispatch('focusout', { target: empty, relatedTarget: null });
+    dom.dispatch('focusin', { target: empty });
+
+    assert.ok(isShown(dom));
+});
+
+test('the keyboard moving the focus to another element closes the tip a tap opened', async () => {
+    const { dom, part, empty } = await tapFixture();
+    tapOn(dom, part);
+
+    dom.dispatch('focusout', { target: part, relatedTarget: empty });
+
+    assert.ok(!isShown(dom));
+});
+
+test('the keyboard focus on another element replaces the tip a tap opened', async () => {
+    const { dom, part, titled } = await tapFixture();
+    tapOn(dom, part);
+
+    dom.dispatch('focusin', { target: titled });
+
+    assert.equal(shownTitle(dom).textContent, 'Nom complet');
+});
