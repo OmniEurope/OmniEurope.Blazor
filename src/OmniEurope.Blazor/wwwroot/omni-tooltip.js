@@ -387,8 +387,9 @@ const leavesChart = event => {
 };
 
 const onPartOut = event => {
-    // A finger lifting leaves everything at once: the tip a tap opened stays (see onTapEnd).
-    if (event.pointerType === 'touch') {
+    // A finger lifting leaves everything at once, and so does a pen leaving the range of the screen after its
+    // tap: the tip a tap opened stays (see onTapEnd).
+    if (event.pointerType === 'touch' || (event.pointerType === 'pen' && tapOpened)) {
         return;
     }
 
@@ -697,11 +698,14 @@ const onTitleScroll = () => {
     hideTitle();
 };
 
-// What a tap opens: a tip target of the page, other than a control (the tap activates the control) and
-// other than a tip that an OmniTooltip around it already gives.
+// What a tap activates: a control, a link or a tab, or the text cut inside one of them (a label in a button).
+const TAP_TARGET = `${CONTROL}, a[href], area[href], [role="link"], [role="tab"]`;
+
+// What a tap opens: a tip target of the page, other than what the tap activates (a control, a link, a tab,
+// or what they hold) and other than a tip that an OmniTooltip around it already gives.
 const tappedTip = target => {
     const element = tipTarget(target);
-    return element !== null && !element.matches(CONTROL) && !element.closest('.omni-tooltip') ? element : null;
+    return element !== null && element.closest(TAP_TARGET) === null && !element.closest('.omni-tooltip') ? element : null;
 };
 
 const isTap = event => event.pointerType === 'touch' || event.pointerType === 'pen';

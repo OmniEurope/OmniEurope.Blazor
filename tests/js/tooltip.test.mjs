@@ -476,3 +476,85 @@ test('the keyboard focus on another element replaces the tip a tap opened', asyn
 
     assert.equal(shownTitle(dom).textContent, 'Nom complet');
 });
+
+// D16-31: the tap activates what it presses, so no tip opens on it, whether the tip comes from the control
+// itself or from a text cut by its ellipsis inside it; the same goes for a link and a tab.
+const cutSpanIn = (dom, parent) => {
+    const label = dom.el('span', { class: 'host-label', text: 'Environnements de production' });
+    label.rect = { left: 10, top: 10, right: 70, bottom: 30, width: 60, height: 20 };
+    Object.defineProperty(label, 'scrollWidth', { value: 160 });
+    parent.append(label);
+    globalThis.getComputedStyle = element => ({ visibility: 'visible', direction: 'ltr', fontFamily: '', textOverflow: element === label ? 'ellipsis' : 'clip' });
+    return label;
+};
+
+test('a touch on a text cut by its ellipsis inside a button only activates the button', async () => {
+    const { dom } = await tapFixture();
+    const button = dom.el('button', { class: 'host-button' });
+    dom.body.append(button);
+    const label = cutSpanIn(dom, button);
+
+    tapOn(dom, label);
+
+    assert.ok(!isShown(dom));
+});
+
+test('a touch on a text cut by its ellipsis outside any control still opens its tip', async () => {
+    const { dom } = await tapFixture();
+    const box = dom.el('div', { class: 'host-box' });
+    dom.body.append(box);
+    const label = cutSpanIn(dom, box);
+
+    tapOn(dom, label);
+
+    assert.ok(isShown(dom));
+    assert.equal(shownTitle(dom).textContent, 'Environnements de production');
+});
+
+test('a touch on a link or a tab that carries a title only activates it', async () => {
+    const { dom } = await tapFixture();
+    const link = dom.el('a', { href: '/docs', title: 'Documentation' });
+    const tab = dom.el('div', { role: 'tab', title: 'Détails' });
+    const roleLink = dom.el('span', { role: 'link', title: 'Aide' });
+    [link, tab, roleLink].forEach(element => dom.body.append(element));
+
+    [link, tab, roleLink].forEach(element => {
+        tapOn(dom, element);
+        assert.ok(!isShown(dom), `${element.localName} opened a tip on tap`);
+    });
+});
+
+test('an anchor without a destination is no link: a touch on its title still opens the tip', async () => {
+    const { dom } = await tapFixture();
+    const anchor = dom.el('a', { title: 'Nom complet de la cible' });
+    dom.body.append(anchor);
+
+    tapOn(dom, anchor);
+
+    assert.ok(isShown(dom));
+});
+
+test('a pen leaving the range of a chart part keeps the tip its tap opened', async () => {
+    const { dom, part } = await tapFixture();
+    const pen = { target: part, pointerType: 'pen', pointerId: 3, clientX: 60, clientY: 80 };
+    dom.dispatch('pointerover', pen);
+    dom.dispatch('pointerdown', pen);
+    dom.dispatch('pointerup', pen);
+
+    dom.dispatch('pointerout', { ...pen, relatedTarget: null });
+    dom.runTimers();
+
+    assert.ok(isShown(dom));
+});
+
+test('a pen leaving the range of a chart part closes the tip its hover alone opened', async () => {
+    const { dom, part } = await tapFixture();
+    const pen = { target: part, pointerType: 'pen', pointerId: 3, clientX: 60, clientY: 80 };
+    dom.dispatch('pointerover', pen);
+    assert.ok(isShown(dom));
+
+    dom.dispatch('pointerout', { ...pen, relatedTarget: null });
+    dom.runTimers();
+
+    assert.ok(!isShown(dom));
+});
