@@ -66,6 +66,15 @@ const matchesCompound = (element, compound) => {
         rest = rest.replace(':hover', '');
     }
 
+    // :focus-visible is true unless a test says the focus came from a pointer (document.focusVisible = false).
+    if (rest.includes(':focus-visible')) {
+        if (globalThis.document?.focusVisible === false) {
+            return false;
+        }
+
+        rest = rest.replace(':focus-visible', '');
+    }
+
     if (rest.includes(':focus-within')) {
         const active = globalThis.document?.activeElement;
         if (!active || !element.contains(active)) {

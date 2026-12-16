@@ -38,8 +38,9 @@ import { treeVirtualSteps } from './scripts-probe/tree-virtual.mjs';
 import { backToTopSteps } from './scripts-probe/back-to-top.mjs';
 import { fileDownloadSteps } from './scripts-probe/file-download.mjs';
 import { veilSteps } from './scripts-probe/veil.mjs';
+import { touchTooltipSteps } from './scripts-probe/touch-tooltips.mjs';
 
-const parts = { overlays: overlaySteps, editor: editorSteps, boards: boardSteps, charts: chartSteps, keys: keySteps, requests: requestSteps, leaks: leakSteps, preferences: preferenceSteps, boot: bootSteps, columns: columnSteps, caret: caretSteps, combo: comboSteps, chevrons: chevronSteps, focus: focusSteps, veil: veilSteps, ink: inkSteps, structured: structuredDocumentSteps, viewer: documentViewerSteps, treevirtual: treeVirtualSteps, mediastage: mediaStageSteps, mediatile: mediaTileSteps, map: mapSteps, sortable: sortableSteps, stathelp: statTileHelpSteps, selectfocus: selectOnFocusSteps, appversion: appMenuVersionSteps, backtotop: backToTopSteps, download: fileDownloadSteps };
+const parts = { overlays: overlaySteps, editor: editorSteps, boards: boardSteps, charts: chartSteps, keys: keySteps, requests: requestSteps, leaks: leakSteps, preferences: preferenceSteps, boot: bootSteps, columns: columnSteps, caret: caretSteps, combo: comboSteps, chevrons: chevronSteps, focus: focusSteps, veil: veilSteps, ink: inkSteps, structured: structuredDocumentSteps, viewer: documentViewerSteps, treevirtual: treeVirtualSteps, mediastage: mediaStageSteps, mediatile: mediaTileSteps, map: mapSteps, sortable: sortableSteps, stathelp: statTileHelpSteps, selectfocus: selectOnFocusSteps, appversion: appMenuVersionSteps, backtotop: backToTopSteps, download: fileDownloadSteps, touchtip: touchTooltipSteps };
 const only = process.env.OMNI_SCRIPTS_ONLY?.split(',').map(name => name.trim()).filter(Boolean);
 // A name that is no part, or a choice that keeps none, would validate a run that drove nothing.
 const unknown = only?.filter(name => !Object.hasOwn(parts, name)) ?? [];

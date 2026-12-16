@@ -351,6 +351,12 @@ const HELD_CLASS = 'omni-chart__part--held';
 let titleHold = 0;
 let heldPart = null;
 let heldTimer = 0;
+// A finger has no hover: a touch (or a pen's tap) opens the tip of the element it presses once it lifts
+// and keeps it until another tap, on that element again or elsewhere. tapOpened says the tip shown now came
+// from a tap, so no pointer leaving ends it; tap is the press under way (the element it began on, and
+// whether that element's tip was already open).
+let tapOpened = false;
+let tap = null;
 
 const releasePart = () => {
     window.clearTimeout(heldTimer);
@@ -381,6 +387,11 @@ const leavesChart = event => {
 };
 
 const onPartOut = event => {
+    // A finger lifting leaves everything at once: the tip a tap opened stays (see onTapEnd).
+    if (event.pointerType === 'touch') {
+        return;
+    }
+
     if (leavesChart(event)) {
         releasePart();
         if (titleTarget?.matches(CHART_TIP) && titleTarget !== document.activeElement) {
@@ -517,6 +528,12 @@ const restoreTitle = element => {
 let unwatchTitle = null;
 
 const hideTitle = () => {
+    if (tapOpened) {
+        // The highlight a tap gave to a part goes with the tip it opened.
+        releasePart();
+        tapOpened = false;
+    }
+
     unwatchTitle?.();
     unwatchTitle = null;
     window.clearTimeout(titleTimer);
@@ -565,6 +582,11 @@ const showAtMark = (element, mark) => {
 
 const onTitleOver = event => {
     titlePointer = { x: event.clientX, y: event.clientY };
+    // A touch has nothing to hover: the tap opens the tip (onTapEnd), the over that comes with it does not.
+    if (event.pointerType === 'touch') {
+        return;
+    }
+
     holdPart(event.target);
     const element = tipTarget(event.target);
     if (element) {
@@ -640,6 +662,12 @@ const cutWithin = target => {
 
 const onTitleFocus = event => {
     const element = tipTarget(event.target) ?? cutWithin(event.target);
+    // The focus a tap gives (to the element it opened the tip of, or to the scrollable box around it) is no
+    // change of mind: only the keyboard's focus replaces the tip of a tap.
+    if (tapOpened && !(event.target instanceof Element && event.target.matches(':focus-visible'))) {
+        return;
+    }
+
     hideTitle();
     if (!element || !event.target.matches(':focus-visible')) {
         return;
@@ -669,6 +697,80 @@ const onTitleScroll = () => {
     hideTitle();
 };
 
+// What a tap opens: a tip target of the page, other than a control (the tap activates the control) and
+// other than a tip that an OmniTooltip around it already gives.
+const tappedTip = target => {
+    const element = tipTarget(target);
+    return element !== null && !element.matches(CONTROL) && !element.closest('.omni-tooltip') ? element : null;
+};
+
+const isTap = event => event.pointerType === 'touch' || event.pointerType === 'pen';
+
+// A mouse press closes the tip, as before. A tap that lands on the element whose tip is open keeps it (it
+// closes or stays when the finger lifts); a tap anywhere else closes it at once.
+const onTitleDown = event => {
+    if (!isTap(event)) {
+        hideTitle();
+        return;
+    }
+
+    const element = tappedTip(event.target);
+    tap = { element, wasOpen: element !== null && element === titleTarget };
+    if (!tap.wasOpen) {
+        hideTitle();
+    }
+};
+
+// The tap completes when the finger lifts (a scroll or a pinch ends in pointercancel, which opens nothing).
+const onTapEnd = event => {
+    const pressed = tap;
+    tap = null;
+    if (!pressed?.element || !isTap(event)) {
+        return;
+    }
+
+    const { element, wasOpen } = pressed;
+    if (wasOpen) {
+        // A second tap closes the tip a tap opened; one the pen's hover opened is kept until the next tap.
+        if (tapOpened) {
+            hideTitle();
+        } else {
+            tapOpened = true;
+        }
+
+        return;
+    }
+
+    adoptTitle(element);
+    const text = titleOf(element);
+    if (!text) {
+        return;
+    }
+
+    titleTarget = element;
+    tapOpened = true;
+    holdPart(event.target);
+    if (element.matches(CHART_TIP) && event.target.matches(CHART_MARK)) {
+        showAtMark(element, event.target);
+    } else {
+        showTitle(text, event.clientX, event.clientY, element);
+    }
+};
+
+const onTapCancel = () => {
+    tap = null;
+};
+
+// The focus leaving: a tap on a place that takes no focus blurs what had it, which is no more a change of mind
+// than the focus a tap gives; the keyboard moving the focus to another element is.
+const onTitleBlur = event => {
+    if (tapOpened && event.relatedTarget === null) {
+        return;
+    }
+
+    hideTitle();
+};
+
 const onTitleKey = event => {
     if (event.key === 'Escape') {
         hideTitle();
@@ -680,9 +782,11 @@ const listen = add => {
     document[method]('pointerover', onTitleOver, { capture: true, passive: true });
     document[method]('pointerout', onPartOut, { capture: true, passive: true });
     document[method]('pointermove', onTitleMove, { capture: true, passive: true });
-    document[method]('pointerdown', hideTitle, { capture: true, passive: true });
+    document[method]('pointerdown', onTitleDown, { capture: true, passive: true });
+    document[method]('pointerup', onTapEnd, { capture: true, passive: true });
+    document[method]('pointercancel', onTapCancel, { capture: true, passive: true });
     document[method]('focusin', onTitleFocus, { capture: true, passive: true });
-    document[method]('focusout', hideTitle, { capture: true, passive: true });
+    document[method]('focusout', onTitleBlur, { capture: true, passive: true });
     document[method]('scroll', onTitleScroll, { capture: true, passive: true });
     document[method]('keydown', onTitleKey, { capture: true });
 };
