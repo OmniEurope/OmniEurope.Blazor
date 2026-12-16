@@ -821,7 +821,7 @@
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Dicke Konturen und harte, versetzte Schatten ohne Unschärfe.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>8-Bit-Konsole: gestufte Rahmen, Bildschirmschrift.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asymmetrische Blattecken und Lagunenspiegelungen.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Von der Akzentfarbe getönte Karten, tiefe Schatten und Schaltflächen, die beim Drücken einsinken.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Fasen, innere Glanzlichter und tiefe Schatten.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>In die Seite modellierte Flächen: weiche helle und dunkle Schatten, beim Drücken eingesenkt.</value></data>
   <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Milchglasflächen über großen Pastellflecken, helle Kontur und große Rundungen.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Flächige Farben ohne Schatten und Verlauf, Pillen-Schaltflächen und volle Karten.</value></data>

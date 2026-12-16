@@ -175,7 +175,7 @@ body:has(.omni-layout > .omni-body > .omni-main-scroll) { margin: 0; }
    height follows the density. Headings in it lose their bottom margin, which a row does not need. A
    theme may let its colour field through the shell, the app bar and the sidebar
    (--omni-shell-background, Givre); the frost that keeps it readable is the one of the cards. */
-.omni-header { align-items: center; background: var(--omni-shell-background, var(--omni-color-surface)); box-shadow: 0 1px 3px var(--omni-elevation-shadow-soft, transparent); box-sizing: border-box; color: var(--omni-color-text); display: flex; flex-wrap: wrap; gap: 0.625rem 1rem; padding: calc(var(--omni-item-pad-y) + 1px) var(--omni-header-pad-x); position: relative; }
+.omni-header { align-items: center; background: var(--omni-shell-background, var(--omni-color-surface)); border-block-end: var(--omni-border-width) solid var(--omni-card-border-color, var(--omni-color-border)); box-shadow: 0 1px 3px var(--omni-elevation-shadow-soft, transparent); box-sizing: border-box; color: var(--omni-color-text); display: flex; flex-wrap: wrap; gap: 0.625rem 1rem; padding: calc(var(--omni-item-pad-y) + 1px) var(--omni-header-pad-x); position: relative; }
 /* The side padding of the bar, which the window controls and the sidebar toggle reach through to the edges. */
 .omni-header { --omni-header-pad-x: 0.75rem; }
 .omni-header .omni-heading { margin: 0; }
@@ -263,9 +263,7 @@ body:has(.omni-layout > .omni-body > .omni-main-scroll) { margin: 0; }
     inline-size: 100%;
     min-inline-size: 0;
 }
-/* Items are told apart by a tint on every other one, not by a line along one edge; the last item follows the corners of the frame. */
-.omni-accordion__item:nth-child(even) { background: var(--omni-color-surface-muted); }
-.omni-accordion__item:last-child { border-end-end-radius: var(--omni-card-radius, var(--omni-radius)); border-end-start-radius: var(--omni-card-radius, var(--omni-radius)); }
+.omni-accordion__item + .omni-accordion__item { border-block-start: var(--omni-border-width) solid var(--omni-color-border); }
 .omni-accordion__header {
     align-items: center;
     box-sizing: border-box;
@@ -429,11 +427,12 @@ body:has(.omni-layout > .omni-body > .omni-main-scroll) { margin: 0; }
 .omni-progress__indicator { background: currentColor; display: block; height: 100%; transition: width var(--omni-duration-medium) ease; width: 0; }
 /* Segments (OmniProgressBar.Segments): several values stacked on one total. The track lays them end to end from the
    inline start (a row follows the direction of the page, so a right-to-left page fills from the right), each segment
-   takes the colour of its tone and the width step of its share (the omni-progress__indicator--N classes), and a ring
-   in the page colour around each later segment (a shadow ring, clipped by the track) at the theme border width tells them apart without a second hue. */
+   takes the colour of its tone and the width step of its share (the omni-progress__indicator--N classes), and a line
+   in the page colour between two segments, at the theme border width, tells them apart without a second hue. The line
+   is the end border of every segment but the last (the end edge is allowed; the start edge of the next one would be a left bar). */
 .omni-progress--segments .omni-progress__track { display: flex; }
 .omni-progress__segment { flex: none; box-sizing: border-box; }
-.omni-progress__segment + .omni-progress__segment { box-shadow: 0 0 0 var(--omni-border-width) var(--omni-color-surface); }
+.omni-progress__segment:not(:last-child) { border-inline-end: var(--omni-border-width) solid var(--omni-color-surface); }
 .omni-progress__segment--neutral { color: var(--omni-color-text-muted); }
 .omni-progress__segment--accent { color: var(--omni-color-accent); }
 .omni-progress__segment--info { color: var(--omni-color-info); }
@@ -720,7 +719,7 @@ body:has(.omni-layout > .omni-body > .omni-main-scroll) { margin: 0; }
 .omni-sidebar[hidden] { display: none; }
 .omni-sidebar__panel {
     background: var(--omni-shell-background, var(--omni-color-surface));
-    box-shadow: 1px 0 3px var(--omni-elevation-shadow-soft, transparent);
+    border-inline-end: var(--omni-border-width) solid var(--omni-color-border);
     box-sizing: border-box;
     display: flex;
     flex: 1 1 auto;
@@ -743,7 +742,8 @@ body:has(.omni-layout > .omni-body > .omni-main-scroll) { margin: 0; }
 .omni-sidebar__scroll[hidden] { display: none; }
 .omni-sidebar__chevron { block-size: calc(var(--omni-control-height) * 0.625); inline-size: calc(var(--omni-control-height) * 0.625); }
 .omni-sidebar--end { order: 2; }
-.omni-sidebar--end > .omni-sidebar__panel { box-shadow: -1px 0 3px var(--omni-elevation-shadow-soft, transparent); }
+/* The end sidebar sits on the right: its content side is its inline-start edge, where a line would be a left bar (forbidden), so it keeps a soft shadow there. */
+.omni-sidebar--end > .omni-sidebar__panel { border-inline-end: 0; box-shadow: -1px 0 3px var(--omni-elevation-shadow-soft, transparent); }
 
 .omni-sidebar--push { flex: 0 0 var(--omni-sidebar-width); max-inline-size: min(var(--omni-sidebar-width), 90vw); }
 .omni-sidebar--push.omni-sidebar--closed.omni-sidebar--collapse-icons { flex-basis: var(--omni-sidebar-rail); max-inline-size: var(--omni-sidebar-rail); }

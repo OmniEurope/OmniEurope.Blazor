@@ -821,7 +821,7 @@
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Paksud piirjooned ja teravad nihutatud varjud, ilma häguta.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>8-bitine konsool: astmelised raamid, ekraanikiri.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asümmeetrilised lehekujulised nurgad ja laguuni peegeldused.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Rõhuvärviga toonitud kaardid, sügavad varjud ja vajutamisel sissevajuvad nupud.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Faasid, sisemised läiked ja sügavad varjud.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Lehele vormitud pinnad: pehmed heledad ja tumedad varjud, vajutades sissepoole.</value></data>
   <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Mattklaasist paneelid suurte pastelllaikude kohal, hele kontuur ja suured ümarused.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Ühtlased värvid ilma varju ja üleminekuta, pillikujulised nupud ja täidetud kaardid.</value></data>
