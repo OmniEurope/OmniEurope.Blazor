@@ -821,7 +821,7 @@
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Tykke konturer og hårde forskudte skygger uden sløring.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>8-bit-konsol: trappede rammer, skærmskrift.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asymmetriske bladformede hjørner og lagunerefleksioner.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Kort tonet af accentfarven, dybe skygger og knapper, der synker ved tryk.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Facetter, indre glanslys og dybe skygger.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Flader formet i siden: bløde lyse og mørke skygger, trykket ind ved klik.</value></data>
   <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Paneler af matteret glas over store pastelpletter, lys kontur og store rundinger.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Flade farver uden skygge eller forløb, pilleknapper og udfyldte kort.</value></data>

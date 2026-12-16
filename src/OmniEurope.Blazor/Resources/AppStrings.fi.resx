@@ -821,7 +821,7 @@
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Paksut ääriviivat ja kovat siirretyt varjot ilman sumennusta.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>8-bittinen konsoli: porrastetut kehykset, näyttöfontti.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Epäsymmetriset lehdenmuotoiset kulmat ja laguunin heijastukset.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Korostusvärillä sävytetyt kortit, syvät varjot ja painettaessa painuvat painikkeet.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Viisteet, sisäiset kiillot ja syvät varjot.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Sivuun muotoillut pinnat: pehmeät vaaleat ja tummat varjot, painuu sisään painettaessa.</value></data>
   <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Himmeälasiset paneelit suurten pastellitäplien päällä, vaalea ääriviiva ja suuret pyöristykset.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Tasaiset värit ilman varjoa tai liukuvärjäystä, pillerinmuotoiset painikkeet ja täytetyt kortit.</value></data>

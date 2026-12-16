@@ -270,14 +270,13 @@ public sealed class ShippedLookDensityTests : OmniBunitContext
     }
 
     [Fact]
-    public void GridHeader_IsThinStickyAndMuted_WithATintAndNoRule()
+    public void GridHeader_IsThinStickyAndMuted_WithARuleAndATintOfItsOwn()
     {
         Assert.Equal("sticky", ShippedLookTests.Value(ShippedLookTests.Body(".omni-data-grid__table thead"), "position"));
         var head = ShippedLookTests.Body(".omni-data-grid thead > tr > *");
         Assert.Equal("var(--omni-header-fill)", ShippedLookTests.Value(head, "background"));
         Assert.Equal("var(--omni-color-text-muted)", ShippedLookTests.Value(head, "color"));
-        Assert.Equal("0", ShippedLookTests.Value(head, "border"));
-        Assert.DoesNotContain("border-block-end", head, StringComparison.Ordinal);
+        Assert.Equal("var(--omni-border-width) solid var(--omni-color-border)", ShippedLookTests.Value(head, "border-block-end"));
         Assert.Equal("600", ShippedLookTests.Value(ShippedLookTests.Body(".omni-data-grid__table th"), "font-weight"));
         Assert.Contains("--omni-header-fill: color-mix(in srgb, var(--omni-color-text) 6%, var(--omni-grid-frame))", ShippedLookTests.Rules().Single(rule => rule.Selector == ".omni-data-grid" && rule.Body.Contains("--omni-header-fill:", StringComparison.Ordinal)).Body, StringComparison.Ordinal);
         // The shadow gradient drawn under the header by a pseudo-element is gone: the rule replaces it.
@@ -722,13 +721,12 @@ public sealed class ShippedLookDensityTests : OmniBunitContext
     }
 
     [Fact]
-    public void AppBar_IsOneWrappingRow_SetApartByItsShadowNotALine_WithAGhostBurger()
+    public void AppBar_IsOneWrappingRow_ClosedByTheCardRule_WithAGhostBurger()
     {
         var header = ShippedLookTests.Body(".omni-header");
         Assert.Equal("flex", ShippedLookTests.Value(header, "display"));
         Assert.Equal("center", ShippedLookTests.Value(header, "align-items"));
-        // No line along its bottom edge only (a liseré is forbidden): the soft shadow sets it apart.
-        Assert.DoesNotContain("border-block-end", header, StringComparison.Ordinal);
+        Assert.Equal("var(--omni-border-width) solid var(--omni-card-border-color, var(--omni-color-border))", ShippedLookTests.Value(header, "border-block-end"));
         Assert.Equal("0 1px 3px var(--omni-elevation-shadow-soft, transparent)", ShippedLookTests.Value(header, "box-shadow"));
 
         var burger = ShippedLookTests.Body(".omni-sidebar-toggle");

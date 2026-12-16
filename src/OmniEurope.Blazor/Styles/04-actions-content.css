@@ -188,8 +188,7 @@
 
 .omni-card__header,
 .omni-card__footer { padding: var(--omni-card-pad); }
-/* The header and the footer are tinted bands, not lines along one edge (a liseré is forbidden): they follow the corners of the card they close. */
-.omni-card__header { background: color-mix(in srgb, var(--omni-color-text) 5%, transparent); border-start-end-radius: inherit; border-start-start-radius: inherit; }
+.omni-card__header { border-bottom: var(--omni-border-width) solid var(--omni-color-border); }
 .omni-card__body { padding: var(--omni-card-pad); }
 /* Règle générale du débordement : un cadre peut devenir plus étroit que son contenu le plus large, et
    c'est ce contenu qui défile (barre de choix, rangée, tableau) au lieu de pousser le cadre hors de sa
@@ -199,16 +198,16 @@
 .omni-settings-tile { min-inline-size: 0; }
 /* The actions of a card, a tile or a form sit at the end of its footer by default, as
    the dialog and wizard ones do, without each page asking for it. */
-.omni-card__footer { align-items: center; background: color-mix(in srgb, var(--omni-color-text) 5%, transparent); border-end-end-radius: inherit; border-end-start-radius: inherit; display: flex; flex-wrap: wrap; gap: var(--omni-space-sm); justify-content: flex-end; }
+.omni-card__footer { align-items: center; border-top: var(--omni-border-width) solid var(--omni-color-border); display: flex; flex-wrap: wrap; gap: var(--omni-space-sm); justify-content: flex-end; }
 
-/* Icon disc of a tile or a menu item: a grey disc of the palette, lifted by a soft shadow (the
-   elevation shadow of the theme, none when the theme sets none). */
+/* Icon disc of a tile or a menu item: a grey disc of the palette, rounded by a highlight and a soft
+   shadow. */
 .omni-disc {
     align-items: center;
     background: var(--omni-color-neutral-fill);
     block-size: var(--omni-icon-box);
     border-radius: var(--omni-radius-circle);
-    box-shadow: 0 1px 2px var(--omni-elevation-shadow-soft, transparent);
+    box-shadow: inset 0 1px 0 var(--omni-elevation-highlight, transparent), 0 1px 2px var(--omni-elevation-shadow-soft, transparent);
     color: var(--omni-color-text-muted);
     display: inline-grid;
     flex: none;
@@ -297,7 +296,7 @@
    a neutral shadow and one tinted by the fill. No pale tint and no gradient. A theme may flatten it
    (--omni-alert-shadow, Aplat) or let its colour field through the fill (--omni-alert-fill-opacity,
    Givre's tinted glass); the fill is whole otherwise. */
-.omni-alert--solid { background: color-mix(in srgb, var(--omni-alert-fill) var(--omni-alert-fill-opacity, 100%), transparent); border: 0; box-shadow: var(--omni-alert-shadow, 0 1px 2px var(--omni-elevation-shadow, rgb(0 0 0 / 20%)), 0 6px 16px -6px color-mix(in srgb, var(--omni-alert-fill) 60%, transparent)); color: var(--omni-alert-on); }
+.omni-alert--solid { background: color-mix(in srgb, var(--omni-alert-fill) var(--omni-alert-fill-opacity, 100%), transparent); border: 0; box-shadow: var(--omni-alert-shadow, inset 0 1px 0 rgb(255 255 255 / 14%), 0 1px 2px var(--omni-elevation-shadow, rgb(0 0 0 / 20%)), 0 6px 16px -6px color-mix(in srgb, var(--omni-alert-fill) 60%, transparent)); color: var(--omni-alert-on); }
 .omni-alert--solid a { color: inherit; }
 /* Outline keeps the message light on the page: the card's surface, a rule in the intention, the page
    text. The intention is carried by the disc, painted with the same fill and ink as the solid alert. */

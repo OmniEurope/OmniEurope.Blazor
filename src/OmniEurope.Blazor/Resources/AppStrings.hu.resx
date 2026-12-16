@@ -821,7 +821,7 @@
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Vastag körvonalak és éles, eltolt árnyékok elmosás nélkül.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Nyolcbites konzol: lépcsőzetes keretek, képernyőbetű.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Aszimmetrikus, levél alakú sarkok és lagúnás tükröződések.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>A kiemelőszínnel árnyalt kártyák, mély árnyékok és lenyomáskor besüllyedő gombok.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Élletörések, belső csillogások és mély árnyékok.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Az oldalba mintázott felületek: lágy világos és sötét árnyékok, megnyomva besüllyednek.</value></data>
   <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Matt üveg panelek nagy pasztell foltok fölött, világos körvonal és nagy lekerekítések.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Egyszínű felületek árnyék és színátmenet nélkül, kapszula alakú gombok és telt kártyák.</value></data>

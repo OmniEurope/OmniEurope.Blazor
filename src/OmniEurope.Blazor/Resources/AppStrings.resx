@@ -821,7 +821,7 @@
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Contours épais et ombres dures décalées, sans flou.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Console à huit bits : cadres en escalier, police d’écran.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Coins asymétriques en feuille et reflets de lagune.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Cartes teintées par l’accent, ombres profondes et boutons qui s’enfoncent sous le clic.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Biseaux, reflets internes et ombres profondes.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Surfaces modelées dans la page : ombres douces claire et sombre, appui en creux.</value></data>
   <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Panneaux de verre dépoli sur un fond de grandes taches pastel, contour clair et grands arrondis.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Aplats de couleur sans ombre ni dégradé, boutons pilule et cartes pleines.</value></data>

@@ -821,7 +821,7 @@
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Thick outlines and hard offset shadows, no blur.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Eight-bit console: stepped frames, screen font.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asymmetric leaf-shaped corners and lagoon reflections.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Accent-tinted cards, deep shadows and buttons that sink when pressed.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Bevels, inner highlights and deep shadows.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Surfaces moulded into the page: soft light and dark shadows, pressed in when held.</value></data>
   <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Frosted glass panels over large pastel blots, light outline and large rounded corners.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Flat colour with no shadow or gradient, pill buttons and solid cards.</value></data>

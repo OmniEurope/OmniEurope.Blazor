@@ -194,9 +194,8 @@
 @media print {
     .omni-back-to-top { display: none; }
 }
-/* The rows are separate surfaces on the muted card, set apart by a gap, not by a line along one edge. */
-.omni-app-menu__card { --omni-app-menu-row: calc(var(--omni-control-height) + 1rem); background: var(--omni-color-surface-muted); display: flex; flex-direction: column; gap: 0.125rem; }
-.omni-app-menu__row, .omni-app-menu__card > .omni-button.omni-app-menu__item { align-items: center; background: var(--omni-color-surface); box-sizing: border-box; display: flex; gap: var(--omni-space-sm); min-block-size: var(--omni-app-menu-row); padding: 0 var(--omni-space-md); }
+.omni-app-menu__card { --omni-app-menu-row: calc(var(--omni-control-height) + 1rem); display: flex; flex-direction: column; }
+.omni-app-menu__row, .omni-app-menu__card > .omni-button.omni-app-menu__item { align-items: center; border-block-end: var(--omni-border-width) solid var(--omni-color-border); box-sizing: border-box; display: flex; gap: var(--omni-space-sm); min-block-size: var(--omni-app-menu-row); padding: 0 var(--omni-space-md); }
 .omni-app-menu__card > .omni-button.omni-app-menu__item { border-radius: 0; inline-size: 100%; justify-content: flex-start; }
 .omni-app-menu__card > .omni-button.omni-app-menu__item:hover, .omni-app-menu__theme-row > .omni-button.omni-app-menu__item:hover { background: var(--omni-color-surface-highlight); }
 /* The Theme row: its button takes the whole row but for the random button at the end, square like the mode buttons. */
@@ -204,7 +203,7 @@
 .omni-app-menu__theme-row > .omni-button.omni-app-menu__item { border-radius: 0; flex: 1 1 auto; justify-content: flex-start; min-block-size: var(--omni-app-menu-row); min-inline-size: 0; padding: 0 var(--omni-space-md); }
 .omni-app-menu__theme-row > .omni-button.omni-app-menu__random { flex: none; inline-size: var(--omni-control-height); margin-inline: var(--omni-space-sm) var(--omni-space-md); min-inline-size: var(--omni-control-height); padding: 0; }
 .omni-app-menu__label { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.omni-app-menu__extra { background: var(--omni-color-surface); display: flex; flex-direction: column; gap: var(--omni-space-xs); padding: var(--omni-space-sm) var(--omni-space-md); }
+.omni-app-menu__extra { border-block-end: var(--omni-border-width) solid var(--omni-color-border); display: flex; flex-direction: column; gap: var(--omni-space-xs); padding: var(--omni-space-sm) var(--omni-space-md); }
 /* The Mode row is one button, like the Theme row: its content fills it, the value (the mode in force) is at the end. */
 .omni-app-menu__card > .omni-button.omni-app-menu__item > .omni-button__content, .omni-app-menu__theme-row > .omni-button.omni-app-menu__item > .omni-button__content { inline-size: 100%; justify-content: flex-start; }
 .omni-app-menu__card > .omni-button.omni-app-menu__item .omni-app-menu__label { text-align: start; }
@@ -238,7 +237,7 @@
 .omni-app-menu__mode[tabindex] { cursor: pointer; }
 .omni-app-menu__mode[tabindex]:hover { background: var(--omni-color-surface-highlight); }
 .omni-app-menu__mode:focus-visible { box-shadow: var(--omni-focus-ring-inset); outline: none; }
-.omni-app-menu__footer { justify-content: space-between; }
+.omni-app-menu__footer { border-block-end: 0; justify-content: space-between; }
 .omni-app-menu__version { color: var(--omni-color-text-muted); font-size: var(--omni-font-size-sm); }
 .omni-profile-menu { display: inline-block; position: relative; }
 /* The trigger is a button that looks like what it shows (the avatar, or the host's Summary). */
@@ -265,8 +264,7 @@
 .omni-profile-menu__popup .omni-menu__icon:not(:empty) { --omni-icon-size: 1.125rem; background: var(--omni-color-neutral-fill); block-size: var(--omni-icon-box); border-radius: var(--omni-radius-circle); color: var(--omni-color-text-muted); inline-size: var(--omni-icon-box); }
 
 .omni-data-list { display: grid; gap: var(--omni-space-sm); }
-.omni-data-list__item { padding: var(--omni-space-md); }
-.omni-data-list__item:nth-child(even) { background: var(--omni-color-surface-muted); }
+.omni-data-list__item { border-block-end: var(--omni-border-width) solid var(--omni-color-border); padding: var(--omni-space-md); }
 .omni-data-list__state { color: var(--omni-color-text-muted); padding: var(--omni-space-lg); text-align: center; }
 .omni-data-list__state--error { color: var(--omni-color-danger); display: grid; gap: var(--omni-space-sm); justify-items: center; }
 /* Virtualised list: the spacers stand in for the items outside the window. Their height comes from
@@ -355,7 +353,7 @@
 /* Rows keep a thin rule even when striped: the alternating tint alone was too faint to follow a row. */
 :where(.omni-data-grid:not(.omni-data-grid--lines-none):not(.omni-data-grid--lines-vertical), .omni-data-grid--lines-both) tbody :is(td, th) { border-block-end: var(--omni-border-width) solid color-mix(in srgb, var(--omni-color-border) 55%, transparent); }
 :where(.omni-data-grid) tbody > tr:last-child > :is(td, th) { border-block-end: 0; }
-:where(.omni-data-grid) tfoot td { background: var(--omni-header-fill); }
+:where(.omni-data-grid) tfoot td { border-block-start: var(--omni-border-width) solid var(--omni-color-border); }
 /* Numbers align at the end in figures of one width, to be compared at a glance. A column whose
    property is numeric gets the class unless its alignment was set. */
 .omni-data-grid .omni-data-grid__cell--numeric { font-variant-numeric: tabular-nums; text-align: end; }
@@ -370,7 +368,7 @@
 /* The header row has a tint of its own, so it reads apart from the rows under it (luminosity only,
    which holds for colour-blind readers too). */
 .omni-data-grid { --omni-header-fill: color-mix(in srgb, var(--omni-color-text) 6%, var(--omni-grid-frame)); --omni-header-fill-hover: color-mix(in srgb, var(--omni-color-text) 10%, var(--omni-grid-frame)); }
-.omni-data-grid thead > tr > * { background: var(--omni-header-fill); border: 0; color: var(--omni-color-text-muted); font-size: var(--omni-grid-header-font-size, 1em); letter-spacing: 0.02em; position: relative; vertical-align: middle; }
+.omni-data-grid thead > tr > * { background: var(--omni-header-fill); border: 0; border-block-end: var(--omni-border-width) solid var(--omni-color-border); color: var(--omni-color-text-muted); font-size: var(--omni-grid-header-font-size, 1em); letter-spacing: 0.02em; position: relative; vertical-align: middle; }
 /* The loading bar row: no height, no fill and no rule of its own; its bar is laid over the foot of the
    headers (the loading bar track sits above its own top edge), in front of the first row. */
 .omni-data-grid thead > .omni-data-grid__progress > td { background: none; block-size: 0; border: 0; line-height: 0; padding: 0; position: relative; }
@@ -493,7 +491,6 @@
 .omni-data-grid tfoot td.omni-data-grid__column--hover { background-image: linear-gradient(var(--omni-column-hover-fill), var(--omni-column-hover-fill)); }
 .omni-data-grid__table .omni-data-grid__column--frozen { inset-inline-start: var(--omni-col-offset, 0px); position: sticky; z-index: 2; }
 .omni-data-grid :is(tbody, tfoot) td.omni-data-grid__column--frozen { background-color: var(--omni-grid-frame); }
-.omni-data-grid tfoot td.omni-data-grid__column--frozen { background-color: var(--omni-header-fill); }
 /* The last frozen column casts a shadow on its trailing edge only while rows scroll under it, so it
    reads as lying above them; at rest the grid stays flat. */
 .omni-data-grid__viewport--scrolled-x .omni-data-grid__column--frozen-last { box-shadow: 0.375rem 0 0.375rem -0.25rem var(--omni-elevation-shadow); }
@@ -557,8 +554,8 @@
 .omni-data-grid__group th { background: var(--omni-color-surface-muted); color: var(--omni-color-text); padding-block: 0; }
 .omni-data-grid__group[data-omni-group-level="1"] th { padding-inline-start: var(--omni-space-lg); }
 .omni-data-grid__group[data-omni-group-level="2"] th { padding-inline-start: var(--omni-space-xl); }
-/* The footer row closing a group: its subtotals on a tinted band, in 600 like the selected rows' text. */
-.omni-data-grid tbody > .omni-data-grid__group-footer > td { background: var(--omni-header-fill); font-weight: 600; }
+/* The footer row closing a group: its subtotals under a rule, in 600 like the selected rows' text. */
+.omni-data-grid tbody > .omni-data-grid__group-footer > td { border-block-start: var(--omni-border-width) solid var(--omni-color-border); font-weight: 600; }
 /* The column alignment (TextAlign) names the table so it outranks the cell default above
    (.omni-data-grid__table :is(th, td), 0,1,1): a bare class (0,1,0) lost to it on every header and cell. */
 .omni-data-grid__table .omni-data-grid__column--align-start { text-align: start; }
@@ -590,8 +587,8 @@
 .omni-data-grid__frame > .omni-data-grid__bar { flex: none; }
 .omni-data-grid__frame > .omni-data-grid__viewport { border: 0; border-radius: 0; box-shadow: none; flex: 1 0 auto; }
 .omni-data-grid__bar { align-items: center; display: flex; flex-wrap: wrap; gap: var(--omni-space-sm); min-block-size: calc(var(--omni-control-height) - 0.25rem); padding: var(--omni-space-xs) var(--omni-space-sm); }
-.omni-data-grid__bar--header { background: var(--omni-color-surface-muted); }
-.omni-data-grid__bar--footer { background: var(--omni-color-surface-muted); }
+.omni-data-grid__bar--header { border-block-end: var(--omni-border-width) solid var(--omni-color-border); }
+.omni-data-grid__bar--footer { border-block-start: var(--omni-border-width) solid var(--omni-color-border); }
 .omni-data-grid__bar-content { flex: 1 1 auto; min-inline-size: 0; }
 .omni-data-grid__export { align-items: center; color: var(--omni-color-text-muted); display: flex; flex: none; flex-wrap: wrap; font-size: var(--omni-font-size-sm); gap: var(--omni-space-xs); }
 /* Icon-only export buttons: a small button (24 px at least, the floor of every button) with a smaller icon, unless the grid
@@ -738,7 +735,7 @@
 .omni-multi-select-compact__list { list-style: none; margin: 0; min-block-size: 0; overflow-y: auto; padding: 0; }
 .omni-multi-select-compact__filter { flex: 0 0 auto; margin-block-end: var(--omni-space-xs); }
 .omni-multi-select-compact__empty { color: var(--omni-color-text-muted); margin: 0; padding: calc(var(--omni-item-pad-y) - 3px) 0.375rem; }
-.omni-multi-select-compact__footer { background: var(--omni-color-surface-muted); border-radius: var(--omni-radius-sm); flex: 0 0 auto; margin-block-start: calc(var(--omni-pop-pad) - 6px); padding: max(0.125rem, calc(var(--omni-item-pad-y) - 0.1875rem)) var(--omni-space-xs); }
+.omni-multi-select-compact__footer { border-block-start: var(--omni-border-width) solid var(--omni-color-border); flex: 0 0 auto; margin-block-start: calc(var(--omni-pop-pad) - 6px); padding-block-start: calc(var(--omni-pop-pad) - 6px); }
 .omni-multi-select-compact__option { align-items: center; border-radius: var(--omni-radius-sm); cursor: pointer; display: flex; gap: var(--omni-space-xs); padding: calc(var(--omni-item-pad-y) - 3px) 0.375rem; white-space: nowrap; }
 .omni-multi-select-compact__option:hover { background: color-mix(in srgb, var(--omni-color-text) 8%, transparent); }
 .omni-multi-select-compact__option input { flex: 0 0 auto; }

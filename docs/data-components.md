@@ -505,7 +505,7 @@ colonne visible porte un `Aggregate` ou un `GroupFooterTemplate`. Elle suit la d
 les groupes intérieurs avant les extérieurs ; un groupe replié garde la sienne sous son en-tête, un groupe
 caché par un ancêtre replié n'en a pas. Comme les compteurs des en-têtes, elle porte sur les lignes de la
 vue : la page affichée d'une grille paginée. L'export n'écrit ni pieds de groupe ni agrégats.
-La ligne de pied de groupe, le pied de tableau et l'en-tête se distinguent par un fond teinté (`--omni-header-fill`), jamais par un trait d'un seul côté (liseré interdit). Seuls les traits entre lignes et entre colonnes que choisit `GridLines` subsistent, ainsi que les traits de cellule de `OmniSpreadsheet` : c'est une vraie grille (décision du propriétaire du 2026-11-20).
+L'en-tête, le pied de tableau et la ligne de pied de groupe se distinguent par un trait côté corps (sous l'en-tête, au-dessus du pied et au-dessus des sous-totaux), l'en-tête gardant en plus son fond teinté (`--omni-header-fill`). Seule la barre sur le côté gauche d'un élément est interdite (liseré, règle du propriétaire du 2026-12-15) : un trait en haut, en bas ou à la fin n'en est pas un. Les traits entre lignes et entre colonnes que choisit `GridLines` et les traits de cellule d'`OmniSpreadsheet` restent ceux d'une vraie grille.
 
 ## Sélection, lignes et édition
 

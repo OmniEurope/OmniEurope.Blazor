@@ -4,19 +4,17 @@ using OmniEurope.Blazor.Components;
 namespace OmniEurope.Blazor.Tests;
 
 /// <summary>
-/// Liserés are forbidden by the owner's rule, narrowed on 2026-12-15: what is banned is an accent bar on the LEFT
-/// side of an element (the start side, <c>border-left</c> or <c>border-inline-start</c>, the "AI look"), not every
-/// line on one side. An underline under the selected tab, a rule closing a tab strip or the lines of a table grid
-/// are not liserés. These tests read the shipped stylesheet: no rule beyond SingleSideBorderAllowance draws a
-/// line on the left side only, and the shell surfaces (header, sidebar panel) and the grid header, footer and
-/// group footer keep their own decisions (a soft shadow, a tinted band) and draw no line on any one side.
+/// Liserés are forbidden by the owner's rule, narrowed on 2026-12-15 and applied to the whole library on 2026-12-16:
+/// what is banned is an accent bar on the LEFT side of an element (the start side, <c>border-left</c> or
+/// <c>border-inline-start</c>, a hard left inset or outer shadow, the "AI look"), not every line on one side. A full
+/// frame, a rule at the bottom, the top or the right (the end side), the underline of the selected tab, the lines of
+/// a table grid and a highlight along a top edge are not liserés. These tests read the shipped stylesheet and the theme
+/// presets: no rule beyond SingleSideBorderAllowance draws a left bar, no sharp shadow draws one either, and the
+/// lines the library drew before 1.14.4 (header, card, dialog, grid header and footer, and the others of
+/// <see cref="TheLinesTakenOffByTheOldBlanketBan_AreDrawnAgain"/>) are drawn again.
 /// </summary>
 public sealed partial class SingleSideBorderGuardTests
 {
-    // A declaration that draws a line on one side: a side shorthand or width with a value other than 0 or none.
-    [GeneratedRegex(@"(?<![\w-])border-(?:top|right|bottom|left|inline-start|inline-end|block-start|block-end)(?:-width)?\s*:\s*(?<value>[^;]+)", RegexOptions.CultureInvariant)]
-    private static partial Regex SideBorder();
-
     // A declaration that draws a line on the left side: the physical left or the logical start of the line.
     [GeneratedRegex(@"(?<![\w-])border-(?:left|inline-start)(?:-width)?\s*:\s*(?<value>[^;]+)", RegexOptions.CultureInvariant)]
     private static partial Regex LeftBorder();
@@ -157,20 +155,84 @@ public sealed partial class SingleSideBorderGuardTests
     [InlineData(".omni-header")]
     [InlineData(".omni-sidebar__panel")]
     [InlineData(".omni-sidebar--end > .omni-sidebar__panel")]
-    public void TheShellSurfaces_DrawNoLineOnOneSide(string selector)
-    {
-        var body = ShippedLookTests.Body(selector);
-        Assert.DoesNotMatch(SideBorder(), body);
-    }
-
-    [Theory]
     [InlineData(".omni-data-grid thead > tr > *")]
     [InlineData(":where(.omni-data-grid) tfoot td")]
     [InlineData(".omni-data-grid tbody > .omni-data-grid__group-footer > td")]
-    public void TheGridHeaderAndFooters_DrawNoLineOnOneSide(string selector)
+    public void TheShellSurfacesAndTheGridBars_DrawNoLeftBar(string selector)
     {
         var body = ShippedLookTests.Body(selector);
-        Assert.DoesNotMatch(SideBorder(), body);
+        Assert.False(DrawsALeftBar(body), $"{selector} draws a bar on the left side: {body.Trim()}");
+    }
+
+    [Fact]
+    public void TheEndSidebar_KeepsASoftShadowOnItsContentSide_NotALeftLine()
+    {
+        // The end sidebar sits on the right: its content side is its start edge, where a line would be a left bar.
+        var panel = ShippedLookTests.Body(".omni-sidebar--end > .omni-sidebar__panel");
+        Assert.Equal("0", ShippedLookTests.Value(panel, "border-inline-end"));
+        Assert.StartsWith("-1px 0 3px", ShippedLookTests.Value(panel, "box-shadow"), StringComparison.Ordinal);
+    }
+
+    // The value a rule with exactly this selector gives to a property (any rule, a media query or a container one included).
+    private static string? DeclaredBy(string selector, string property) => ShippedLookTests.Rules()
+        .Where(rule => rule.Selector == selector && Regex.IsMatch(rule.Body, @"(?:^|;|\{)\s*" + Regex.Escape(property) + @"\s*:"))
+        .Select(rule => ShippedLookTests.Value(rule.Body, property))
+        .FirstOrDefault(value => DrawsALine(value));
+
+    // Every line the old blanket ban took off in 1.14.4 and 1.15.0 though it was not on the left side, restored on 2026-12-16.
+    [Theory]
+    [InlineData(".omni-header", "border-block-end")]
+    [InlineData(".omni-sidebar__panel", "border-inline-end")]
+    [InlineData(".omni-card__header", "border-bottom")]
+    [InlineData(".omni-card__footer", "border-top")]
+    [InlineData(".omni-accordion__item + .omni-accordion__item", "border-block-start")]
+    [InlineData(".omni-dialog__header", "border-block-end")]
+    [InlineData(".omni-dialog__footer", "border-block-start")]
+    [InlineData(".omni-app-menu__extra", "border-block-end")]
+    [InlineData(".omni-settings-section--flat .omni-settings-tile + .omni-settings-tile", "border-block-start")]
+    [InlineData(".omni-wizard__actions", "border-block-start")]
+    [InlineData(".omni-data-list__item", "border-block-end")]
+    [InlineData(".omni-data-grid__bar--header", "border-block-end")]
+    [InlineData(".omni-data-grid__bar--footer", "border-block-start")]
+    [InlineData(".omni-data-grid thead > tr > *", "border-block-end")]
+    [InlineData(":where(.omni-data-grid) tfoot td", "border-block-start")]
+    [InlineData(".omni-data-grid tbody > .omni-data-grid__group-footer > td", "border-block-start")]
+    [InlineData(".omni-gantt__names", "border-inline-end")]
+    [InlineData(".omni-gantt__names > .omni-gantt__names-head", "border-block-end")]
+    [InlineData(".omni-mindmap__menu-separator", "border-top")]
+    [InlineData(".omni-description-list__item", "border-block-start")]
+    [InlineData(".omni-document-viewer__toolbar", "border-block-end")]
+    [InlineData(".omni-html-editor__toolbar, .omni-html-editor__link", "border-block-end")]
+    [InlineData(".omni-html-editor__menu-separator", "border-block-start")]
+    [InlineData(".omni-html-editor__panel", "border-block-end")]
+    [InlineData(".omni-html-editor__palette", "border-block-start")]
+    [InlineData(".omni-html-editor__preview", "border-block-start")]
+    [InlineData(".omni-diff-viewer__bar", "border-block-end")]
+    [InlineData(".omni-code-editor__status", "border-block-start")]
+    [InlineData(".omni-code-block__header", "border-block-end")]
+    [InlineData(".omni-code-viewer__header", "border-block-end")]
+    [InlineData(".omni-unified-diff__body", "border-block-start")]
+    [InlineData(".omni-calendar__foot", "border-block-start")]
+    [InlineData(".omni-multi-select-compact__footer", "border-block-start")]
+    [InlineData(".omni-progress__segment:not(:last-child)", "border-inline-end")]
+    public void TheLinesTakenOffByTheOldBlanketBan_AreDrawnAgain(string selector, string property) =>
+        Assert.True(DeclaredBy(selector, property) is not null, $"{selector} no longer draws {property}");
+
+    [Fact]
+    public void TheSplitButtonSeparator_IsTheEndBorderOfTheMainPart_NotAStartBorderOfTheToggle()
+    {
+        var separator = ShippedLookTests.Rules().Single(rule => rule.Selector == ".omni-split-button:not(.omni-split-button--ghost):not(.omni-split-button--ghostdanger) > .omni-split-button__main");
+        Assert.Contains("color-mix(in srgb, var(--omni-button-ink) 40%, transparent)", ShippedLookTests.Value(separator.Body, "border-inline-end"), StringComparison.Ordinal);
+        Assert.False(DrawsALeftBar(ShippedLookTests.Rules().First(rule => rule.Selector == ".omni-split-button__toggle" && rule.Body.Contains("border-inline-start", StringComparison.Ordinal)).Body));
+    }
+
+    [Fact]
+    public void TheTopHighlights_AreBack_OnTheButtonTheAlertAndTheDefaultLayer()
+    {
+        // A highlight along the top edge is not a left bar (owner decision 2026-12-16).
+        Assert.StartsWith("inset 0 1px 0 var(--omni-elevation-highlight)", ShippedLookTests.Value(ShippedLookTests.Rules().First(rule => rule.Body.Contains("--omni-button-shadow:", StringComparison.Ordinal)).Body, "--omni-button-shadow"), StringComparison.Ordinal);
+        Assert.Contains("inset 0 1px 0 rgb(255 255 255 / 14%)", ShippedLookTests.Value(ShippedLookTests.Body(".omni-alert--solid"), "box-shadow"), StringComparison.Ordinal);
+        Assert.Contains(OmniThemePresets.All, preset => preset.Shape.Concat(preset.DarkShape).Any(token => token.Key.EndsWith("shadow", StringComparison.Ordinal) && token.Value.Contains("inset 0 1px 0", StringComparison.Ordinal)));
     }
 
     [Fact]
@@ -219,7 +281,7 @@ public sealed partial class SingleSideBorderGuardTests
         Assert.True(gone.Length == 0, "Remove from SingleSideBorderAllowance, they no longer draw a line (allowance reason: " + SingleSideBorderAllowance.Reason + "): " + string.Join(" | ", gone));
     }
 
-    // An inset shadow layer: the keyword `inset` with the two offsets that follow the colour-less lengths.
+    // An inset shadow layer: the keyword `inset`.
     [GeneratedRegex(@"(?<![\w-])inset(?![\w-])", RegexOptions.CultureInvariant)]
     private static partial Regex InsetKeyword();
 
@@ -229,36 +291,73 @@ public sealed partial class SingleSideBorderGuardTests
     // The layers of a shadow list: split on the commas outside parentheses (a colour such as rgb(0 0 0 / 5%) stays whole).
     private static IEnumerable<string> ShadowLayers(string value) => SplitSelectorList(value);
 
-    private static bool IsZeroLength(string length) =>
+    private static double LengthNumber(string length) =>
         double.TryParse(new string(length.TakeWhile(ch => char.IsDigit(ch) || ch is '.' or '-' or '+').ToArray()),
-            System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number) && number == 0;
+            System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : double.NaN;
 
-    // A highlight line drawn inside one edge (inset 0 1px 0 ...) is a liseré too: any inset layer with a non-zero offset.
-    private static string[] InsetLines() => OffsetInsetLayers(ShippedLookTests.Rules()
-            .SelectMany(rule => rule.Body.Split(';').Select(declaration => (Source: rule.Selector, Value: declaration[(declaration.IndexOf(':', StringComparison.Ordinal) + 1)..]))))
-        .Select(layer => $"{layer.Source} => {layer.Layer}")
+    // The horizontal offset of a sharp layer (no vertical offset, no blur), the inset ones counted the other way round
+    // so that a positive number always means "drawn against the left edge" and a negative one "against the right edge";
+    // null for any layer that is not sharp and purely horizontal (a top highlight, a ring, a blurred or diagonal shadow).
+    private static double? SharpHorizontalOffset(string layer)
+    {
+        var lengths = Length().Matches(InsetKeyword().Replace(StripColors(layer), " ")).Take(3).Select(match => LengthNumber(match.Value)).ToArray();
+        if (lengths.Length < 2 || lengths[0] == 0 || lengths[1] != 0 || (lengths.Length > 2 && lengths[2] != 0))
+        {
+            return null;
+        }
+
+        return InsetKeyword().IsMatch(layer) ? lengths[0] : -lengths[0];
+    }
+
+    /// <summary>
+    /// Whether a shadow list draws a sharp bar along the left edge only: a layer with no vertical offset and no blur
+    /// that sits against the left edge (inset and moved right, or outside and moved left) with no layer of the list
+    /// against the right edge. A top highlight (<c>inset 0 1px 0</c>), a bottom shade, a ring (<c>0 0 0 1px</c>), a
+    /// blurred or diagonal shadow and a frame drawn with one sharp layer per side (Octet's staircase, a text outline)
+    /// are not left bars.
+    /// </summary>
+    internal static bool DrawsALeftShadowBar(string shadow)
+    {
+        var offsets = ShadowLayers(shadow).Select(SharpHorizontalOffset).Where(offset => offset is not null).Select(offset => offset!.Value).ToArray();
+        return offsets.Any(offset => offset > 0) && !offsets.Any(offset => offset < 0);
+    }
+
+    [Theory]
+    [InlineData("inset 2px 0 0 red", true)]
+    [InlineData("inset 0.25rem 0 0 0 red, 0 1px 2px rgb(0 0 0 / 20%)", true)]
+    [InlineData("-2px 0 0 red", true)]
+    [InlineData("-0.1875rem 0 0 0 var(--omni-color-text), 0 -0.1875rem 0 0 var(--omni-color-text)", true)]
+    [InlineData("-0.1875rem 0 0 0 var(--omni-color-text), 0.1875rem 0 0 0 var(--omni-color-text), 0 -0.1875rem 0 0 var(--omni-color-text), 0 0.1875rem 0 0 var(--omni-color-text)", false)]
+    [InlineData("inset 0 1px 0 rgb(255 255 255 / 14%)", false)]
+    [InlineData("inset 0 -0.125rem 0 rgb(0 0 0 / 10%)", false)]
+    [InlineData("inset 0 0.1875rem 0 rgb(0 0 0 / 35%)", false)]
+    [InlineData("inset -2px 0 0 red", false)]
+    [InlineData("2px 0 0 red", false)]
+    [InlineData("-1px 0 3px rgb(0 0 0 / 20%)", false)]
+    [InlineData("inset 0.25rem 0.25rem 0.5rem rgb(0 0 0 / 30%)", false)]
+    [InlineData("inset 0 0 0 1px red", false)]
+    [InlineData("0 0 0 2px var(--omni-color-surface)", false)]
+    public void TheShadowDetection_SeesALeftBar_AndOnlyThat(string shadow, bool isALeftBar) =>
+        Assert.Equal(isALeftBar, DrawsALeftShadowBar(shadow));
+
+    private static string[] LeftShadowBars(IEnumerable<(string Source, string Value)> values) => values
+        .Where(item => DrawsALeftShadowBar(item.Value))
+        .Select(item => $"{item.Source.Replace("\n", " ", StringComparison.Ordinal)} => {item.Value.Trim()}")
         .Distinct(StringComparer.Ordinal)
         .Order(StringComparer.Ordinal)
         .ToArray();
 
-    // The inset layers of the given shadow values that are moved off centre, with their lengths (x, y, then blur when given).
-    private static IEnumerable<(string Source, string Layer, string[] Lengths)> OffsetInsetLayers(IEnumerable<(string Source, string Value)> values) => values
-        .Where(item => InsetKeyword().IsMatch(item.Value))
-        .SelectMany(item => ShadowLayers(item.Value)
-            .Where(layer => InsetKeyword().IsMatch(layer))
-            .Select(layer => (Source: item.Source.Replace("\n", " ", StringComparison.Ordinal), Layer: layer.Trim(), Lengths: Length().Matches(InsetKeyword().Replace(StripColors(layer), " ")).Take(3).Select(m => m.Value).ToArray()))
-            .Where(layer => layer.Lengths.Length >= 2 && layer.Lengths.Take(2).Any(offset => !IsZeroLength(offset))));
+    // The box-shadow and shadow-token declarations of the shipped stylesheet.
+    private static string[] StylesheetLeftShadowBars() => LeftShadowBars(ShippedLookTests.Rules()
+        .SelectMany(rule => rule.Body.Split(';')
+            .Where(declaration => declaration.Contains(':', StringComparison.Ordinal) && declaration[..declaration.IndexOf(':', StringComparison.Ordinal)].Contains("shadow", StringComparison.Ordinal) && !declaration.Contains("text-shadow", StringComparison.Ordinal))
+            .Select(declaration => (Source: rule.Selector, Value: declaration[(declaration.IndexOf(':', StringComparison.Ordinal) + 1)..]))));
 
-    // The theme presets are written into the page at run time, outside the stylesheet: a sharp inset layer moved off
-    // centre (no blur) draws a line along one edge there too. A blurred one (a pressed or carved relief) shades a
-    // whole side and is not a line.
-    private static string[] PresetInsetLines() => OffsetInsetLayers(OmniThemePresets.All
-            .SelectMany(preset => preset.Shape.Concat(preset.DarkShape).Select(token => (Source: $"{preset.Name} {token.Key}", token.Value))))
-        .Where(layer => layer.Lengths.Length == 2 || IsZeroLength(layer.Lengths[2]))
-        .Select(layer => $"{layer.Source} => {layer.Layer}")
-        .Distinct(StringComparer.Ordinal)
-        .Order(StringComparer.Ordinal)
-        .ToArray();
+    // The theme presets are written into the page at run time, outside the stylesheet: their shadow tokens are read too.
+    private static string[] PresetLeftShadowBars() => LeftShadowBars(OmniThemePresets.All
+        .SelectMany(preset => preset.Shape.Concat(preset.DarkShape)
+            .Where(token => token.Key.Contains("shadow", StringComparison.Ordinal))
+            .Select(token => (Source: $"{preset.Name} {token.Key}", token.Value))));
 
     // Removes functional colours (rgb(...), color-mix(...), var(...)) so their numbers are not read as offsets.
     private static string StripColors(string layer)
@@ -277,16 +376,16 @@ public sealed partial class SingleSideBorderGuardTests
     }
 
     [Fact]
-    public void NoRule_DrawsAnInsetLineOnOneSide()
+    public void NoRule_DrawsALeftShadowBar()
     {
-        var found = InsetLines();
-        Assert.True(found.Length == 0, "Inset box-shadows with a non-zero offset draw a line on one side (liserés are forbidden; use an inset 0 0 0 Npx ring): " + string.Join(" | ", found));
+        var found = StylesheetLeftShadowBars();
+        Assert.True(found.Length == 0, "Shadows that draw a sharp bar along the left edge (a left accent bar is a forbidden liseré; a top highlight is allowed): " + string.Join(" | ", found));
     }
 
     [Fact]
-    public void NoThemePreset_DrawsASharpInsetLineOnOneSide()
+    public void NoThemePreset_DrawsALeftShadowBar()
     {
-        var found = PresetInsetLines();
-        Assert.True(found.Length == 0, "Theme tokens with a sharp inset shadow moved off centre draw a line on one side (liserés are forbidden): " + string.Join(" | ", found));
+        var found = PresetLeftShadowBars();
+        Assert.True(found.Length == 0, "Theme tokens whose shadow draws a sharp bar along the left edge (a left accent bar is a forbidden liseré; a top highlight is allowed): " + string.Join(" | ", found));
     }
 }

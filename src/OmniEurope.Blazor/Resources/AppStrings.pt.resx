@@ -821,7 +821,7 @@
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Contornos espessos e sombras duras desfasadas, sem desfocagem.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Consola de oito bits: molduras em degraus, tipo de letra de ecrã.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Cantos assimétricos em folha e reflexos de laguna.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Cartões tingidos pelo destaque, sombras profundas e botões que afundam ao premir.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Biséis, reflexos internos e sombras profundas.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Superfícies modeladas na página: sombras suaves claras e escuras, afundadas ao premir.</value></data>
   <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Painéis de vidro fosco sobre grandes manchas pastel, contorno claro e grandes arredondamentos.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Cores planas sem sombra nem gradiente, botões em pílula e cartões cheios.</value></data>

@@ -821,7 +821,7 @@
   <data name="ThemeDescriptionRetro" xml:space="preserve"><value>Silné obrysy a ostré posunuté stíny bez rozostření.</value></data>
   <data name="ThemeDescriptionOctet" xml:space="preserve"><value>Osmibitová konzole: stupňovité rámečky, obrazovkové písmo.</value></data>
   <data name="ThemeDescriptionNenuphar" xml:space="preserve"><value>Asymetrické rohy ve tvaru listu a odlesky laguny.</value></data>
-  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Karty tónované barvou zvýraznění, hluboké stíny a tlačítka, která se při stisku zamáčknou.</value></data>
+  <data name="ThemeDescriptionVelours" xml:space="preserve"><value>Zkosení, vnitřní lesky a hluboké stíny.</value></data>
   <data name="ThemeDescriptionRelief" xml:space="preserve"><value>Plochy vymodelované ve stránce: měkké světlé a tmavé stíny, při stisku zamáčknuté.</value></data>
   <data name="ThemeDescriptionGivre" xml:space="preserve"><value>Panely z matného skla nad velkými pastelovými skvrnami, světlý obrys a velká zaoblení.</value></data>
   <data name="ThemeDescriptionAplat" xml:space="preserve"><value>Ploché barvy bez stínu a přechodu, tlačítka ve tvaru pilulky a plné karty.</value></data>

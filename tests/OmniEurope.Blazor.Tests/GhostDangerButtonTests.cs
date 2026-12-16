@@ -114,6 +114,6 @@ public sealed class GhostDangerButtonTests : OmniBunitContext
         const string Parts = ".omni-split-button--ghostdanger > :is(.omni-split-button__main, .omni-split-button__toggle)";
         Assert.Contains(Rules(), rule => rule.Selector.EndsWith(Parts, StringComparison.Ordinal) && rule.Body.Contains("border-color: transparent", StringComparison.Ordinal));
         Assert.Contains(Rules(), rule => rule.Selector.EndsWith(Parts + ":active:not(:disabled)", StringComparison.Ordinal) && rule.Body.Contains("box-shadow: 0 0 #0000", StringComparison.Ordinal));
-        Assert.Contains(".omni-split-button:not(.omni-split-button--ghost):not(.omni-split-button--ghostdanger) > .omni-split-button__toggle", Rules().Select(rule => rule.Selector));
+        Assert.Contains(".omni-split-button:not(.omni-split-button--ghost):not(.omni-split-button--ghostdanger) > .omni-split-button__main", Rules().Select(rule => rule.Selector));
     }
 }
