@@ -4123,6 +4123,7 @@ property public OmniEurope.Blazor.Components.OmniPassword.SelectOnFocus : System
 property public OmniEurope.Blazor.Components.OmniPieSeries.Data : System.Collections.Generic.IReadOnlyList<OmniEurope.Blazor.Components.OmniChartSlice> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniPieSeries.Donut : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniPieSeries.FormatValue : System.Func<System.Double,System.String>? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniPieSeries.InsideLabels : OmniEurope.Blazor.Components.OmniPieLabels {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniPieSeries.OutsideLabels : OmniEurope.Blazor.Components.OmniPieLabels {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniPieSeries.SliceGap : System.Double {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniPieSeries.Title : System.String? {get(public);set(public)} [Parameter]

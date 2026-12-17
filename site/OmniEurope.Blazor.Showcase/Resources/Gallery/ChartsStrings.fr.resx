@@ -104,7 +104,7 @@
   <data name="PieChartsDataTableDescription" xml:space="preserve"><value>Affiche les valeurs et les parts sous le graphique.</value></data>
   <data name="PieChartsPreviewTitle" xml:space="preserve"><value>Graphique en direct</value></data>
   <data name="PieChartsGalleryTitle" xml:space="preserve"><value>Galerie</value></data>
-  <data name="PieChartsLabelsTitle" xml:space="preserve"><value>Étiquettes hors du disque</value></data>
+  <data name="PieChartsLabelsTitle" xml:space="preserve"><value>Étiquettes hors du disque et dans les parts</value></data>
   <data name="GaugesTitle" xml:space="preserve"><value>Jauges</value></data>
   <data name="GaugesDescription" xml:space="preserve"><value>Jauge en arc avec son échelle et sa valeur : bornes, rang de couleur et mise en forme de la valeur.</value></data>
   <data name="GaugesSettingsTitle" xml:space="preserve"><value>Réglages de la jauge</value></data>

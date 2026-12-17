@@ -104,7 +104,7 @@
   <data name="PieChartsDataTableDescription" xml:space="preserve"><value>Shows the values and shares under the chart.</value></data>
   <data name="PieChartsPreviewTitle" xml:space="preserve"><value>Live chart</value></data>
   <data name="PieChartsGalleryTitle" xml:space="preserve"><value>Gallery</value></data>
-  <data name="PieChartsLabelsTitle" xml:space="preserve"><value>Labels outside the disc</value></data>
+  <data name="PieChartsLabelsTitle" xml:space="preserve"><value>Labels outside the disc and in the slices</value></data>
   <data name="GaugesTitle" xml:space="preserve"><value>Gauges</value></data>
   <data name="GaugesDescription" xml:space="preserve"><value>Arc gauge with its scale and value: bounds, colour index and value formatting.</value></data>
   <data name="GaugesSettingsTitle" xml:space="preserve"><value>Gauge settings</value></data>
