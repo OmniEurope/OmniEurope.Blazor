@@ -65,6 +65,10 @@ public partial class OmniHeader
 
     private bool HasName => !string.IsNullOrWhiteSpace(Brand);
 
+    // A mark (logo image or the host's own content) already stands for the application: only then may the
+    // name leave the screen on a narrow window, so the bar keeps one line (it stays the accessible name).
+    private bool HasMark => BrandContent is not null || !string.IsNullOrWhiteSpace(BrandLogo);
+
     // Beside the name, the logo repeats it: an empty alt hides it. Alone, it names the brand, or the
     // link it is: where the link leads.
     private string LogoAlt => HasName ? string.Empty : Localize(SafeBrandHref is null ? "HeaderLogo" : "HeaderHome");

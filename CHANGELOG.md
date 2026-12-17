@@ -4,6 +4,10 @@ Les changements notables de ce projet seront documentés ici selon le format Kee
 
 ## [Unreleased]
 
+### Corrigé
+
+- `OmniHeader` reste sur une seule ligne sur une fenêtre étroite (demande d'une application consommatrice, qui corrigeait ce défaut par deux règles à elle) : à 420 px la barre passait sur deux lignes (83 px de haut) et repoussait le menu de l'utilisateur sur la seconde. La rangée ne revient plus à la ligne (`flex-wrap: nowrap`) ; la marque cède la première : son nom, coupé par des points de suspension s'il manque de place, quitte l'écran sous 40 rem quand un logo ou un `BrandContent` le représente (classe `omni-header--brand-collapsible`, posée par le composant), tout en restant dans la page, donc le nom accessible du lien d'accueil ; les actions, le menu et les boutons de fenêtre gardent leur taille et leur place à la fin. Un nom sans logo ni contenu n'est jamais masqué. Large fenêtre inchangée. Une barre qui contient une `OmniSiteSearch` revient toujours à la ligne, le champ de recherche prenant une ligne à lui sur téléphone. Les applications peuvent retirer leurs règles `flex-wrap: nowrap` sur l'en-tête et le masque du nom de la marque sous 40 rem. Preuve : `HeaderNarrowLayoutTests` et la sonde `Header` de `eng/Test-ShowcaseHost.ps1` (en-tête de la coque de la vitrine à 1280 puis 420 px dans Chromium, avec un contrôle qui retrouve l'ancien défaut).
+
 ## [1.15.6] - 2026-12-16
 
 ### Modifié
