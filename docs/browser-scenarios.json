@@ -51,6 +51,13 @@
       "assertions": ["the grid of /components/data-grid carrying the column chooser, set in a 400 px card that stretches it, grows its frame (or the measurement proves nothing)", "the header bar keeps the height of its content and does not change height when the grid stretches", "the rows' viewport reaches the bottom of the frame and receives all the height gained", "zero CSP violations", "zero browser console errors"]
     },
     {
+      "id": "showcase-header-narrow-single-line",
+      "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its default probes; manual gate, not in CI)",
+      "script": "eng/Test-ShowcaseHeaderProbe.mjs",
+      "components": ["OmniHeader", "OmniWindowControls", "OmniAppMenu"],
+      "assertions": ["the header of the application shell example, copied into a window-wide bar with a long brand name, is one line at 1280 px", "at 420 px it keeps the height it has at 1280 px, does not overflow, and its application menu and window controls end inside the window", "at 420 px the brand name leaves the screen (clipped, 1 px) but stays in the page", "control: with wrapping allowed again and the name shown, the same bar is taller at 420 px", "zero CSP violations", "zero browser console errors"]
+    },
+    {
       "id": "showcase-pickers-keyboard-mouse",
       "host": "Static WebAssembly showcase with strict CSP headers, served by eng/Test-ShowcaseHost.ps1 (one of its eight default probes; manual gate, not in CI)",
       "script": "eng/Test-ShowcasePickerProbe.mjs",
