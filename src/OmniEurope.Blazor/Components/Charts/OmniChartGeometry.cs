@@ -135,7 +135,7 @@ internal static class OmniChartGeometry
         var sweep = endAngle - startAngle;
         if (sweep >= 359.99)
         {
-            return FullRing(radius, donut ? radius * 0.58 : 0);
+            return FullRing(radius, donut ? radius * DonutHole : 0);
         }
 
         // Half a gap off each end, never more than 40 % of the slice, so a small slice stays drawn.
@@ -149,15 +149,19 @@ internal static class OmniChartGeometry
         }
 
         // On the inner rim the same width takes a wider angle: the gap keeps its width across the ring.
-        var inner = radius * 0.58;
-        var innerCut = Math.Min(gap / 2 / 0.58, sweep * MaxGapShare);
+        var inner = radius * DonutHole;
+        var innerCut = Math.Min(gap / 2 / DonutHole, sweep * MaxGapShare);
         var innerEnd = Polar(endAngle - innerCut, inner);
         var innerStart = Polar(startAngle + innerCut, inner);
         var innerLarge = sweep - (2 * innerCut) > 180 ? 1 : 0;
         return $"M {start} A {Number(radius)} {Number(radius)} 0 {large} 1 {end} L {innerEnd} A {Number(inner)} {Number(inner)} 0 {innerLarge} 0 {innerStart} Z";
     }
 
-    private const double MaxGapShare = 0.4;
+    /// <summary>The share of the radius left empty at the centre of a donut.</summary>
+    internal const double DonutHole = 0.58;
+
+    /// <summary>The most of a slice, as a share of its angle, that the gap between slices may take off each end.</summary>
+    internal const double MaxGapShare = 0.4;
 
     /// <summary>
     /// The arc of a gauge filled to <paramref name="value"/> percent: a half circle that starts at its

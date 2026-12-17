@@ -14,6 +14,7 @@ public partial class OmniPieSeries
     private double[] _angles = [0];
     private double _radius = PieLabelLayout.FullRadius;
     private IReadOnlyList<PieLabelLayout.Label> _labels = [];
+    private IReadOnlyList<PieInsideLabelLayout.Label> _insideLabels = [];
 
     [CascadingParameter] private OmniChartContext? ChartContext { get; set; }
 
@@ -35,6 +36,16 @@ public partial class OmniPieSeries
     /// a label too long is shortened, its hover text whole). <see cref="OmniPieLabels.None"/> by default.
     /// </summary>
     [Parameter] public OmniPieLabels OutsideLabels { get; set; }
+
+    /// <summary>
+    /// Writes in each slice, inside the drawing, its name, with its value or its share of the whole if asked:
+    /// centred on the ring of a <see cref="Donut"/>, or two thirds of the way out on a disc. The text is
+    /// black or white, whichever has the better contrast with the colour of its slice (WCAG AA), and sized to the thickness of
+    /// the ring. A slice too thin to hold its text clear of <see cref="SliceGap"/> writes nothing: its name and
+    /// value stay in its tooltip, the legend and the data table. Meant for short names (a letter, a grade).
+    /// May be combined with <see cref="OutsideLabels"/>. <see cref="OmniPieLabels.None"/> by default.
+    /// </summary>
+    [Parameter] public OmniPieLabels InsideLabels { get; set; }
 
     /// <summary>Writes a value, in the tooltip of its slice and for <see cref="OmniPieLabels.NameAndValue"/>; by default the number in the current culture.</summary>
     [Parameter] public Func<double, string>? FormatValue { get; set; }
@@ -63,6 +74,7 @@ public partial class OmniPieSeries
 
         ChartContext?.RegisterPie(this, Title, _slices);
         LayOutLabels(total);
+        LayOutInsideLabels(total);
     }
 
     private void LayOutLabels(double total)
@@ -74,20 +86,36 @@ public partial class OmniPieSeries
             return;
         }
 
-        var texts = _slices.Select(slice => OutsideLabels switch
-        {
-            OmniPieLabels.NameAndValue => $"{slice.Label} {ValueText(slice.Value)}",
-            OmniPieLabels.NameAndPercent => $"{slice.Label} {(slice.Value / total).ToString("P0", CultureInfo.CurrentCulture)}",
-            _ => slice.Label
-        }).ToArray();
+        var texts = _slices.Select(slice => LabelText(slice, OutsideLabels, total)).ToArray();
         var halfWidth = 50 + (ChartContext?.Spread ?? 0);
         _radius = PieLabelLayout.Radius(texts, halfWidth);
         var middles = Enumerable.Range(0, _slices.Count).Select(index => (_angles[index] + _angles[index + 1]) / 2).ToArray();
         _labels = PieLabelLayout.Place(texts, middles, _radius, halfWidth);
     }
 
+    private void LayOutInsideLabels(double total)
+    {
+        if (InsideLabels == OmniPieLabels.None || _slices.Count == 0)
+        {
+            _insideLabels = [];
+            return;
+        }
+
+        var texts = _slices.Select(slice => LabelText(slice, InsideLabels, total)).ToArray();
+        _insideLabels = PieInsideLabelLayout.Place(texts, _angles, _radius, Donut, EffectiveGap);
+    }
+
+    private string LabelText(OmniChartSlice slice, OmniPieLabels labels, double total) => labels switch
+    {
+        OmniPieLabels.NameAndValue => $"{slice.Label} {ValueText(slice.Value)}",
+        OmniPieLabels.NameAndPercent => $"{slice.Label} {(slice.Value / total).ToString("P0", CultureInfo.CurrentCulture)}",
+        _ => slice.Label
+    };
+
+    private double EffectiveGap => SliceGap > 0 ? Math.Min(SliceGap, MaxSliceGap) : 0;
+
     private string SlicePath(int index) =>
-        OmniChartGeometry.Arc(_angles[index], _angles[index + 1], _radius, Donut, SliceGap > 0 ? Math.Min(SliceGap, MaxSliceGap) : 0);
+        OmniChartGeometry.Arc(_angles[index], _angles[index + 1], _radius, Donut, EffectiveGap);
 
     private const double MaxSliceGap = 30;
 

@@ -41,6 +41,17 @@ public static class PieChartData
         new("Other", 7)
     ];
 
+    /// <summary>Projects per quality grade, for the examples that write a letter in each slice. The last grade is thin on purpose.</summary>
+    public static IReadOnlyList<OmniChartSlice> Grades { get; } =
+    [
+        new("A", 14),
+        new("B", 10),
+        new("C", 6),
+        new("D", 3),
+        new("E", 2),
+        new("F", 1)
+    ];
+
     /// <summary>The slices of a distribution.</summary>
     /// <param name="dataset">The distribution.</param>
     /// <returns>Its slices.</returns>

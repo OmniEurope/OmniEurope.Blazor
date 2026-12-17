@@ -40,6 +40,16 @@
 /* Outside labels of a pie: the text of the labels, a thin leader line in the border colour. */
 .omni-chart__pie-labels text { fill: var(--omni-color-text); font-size: 3px; }
 .omni-chart__pie-labels polyline { stroke: var(--omni-color-text-muted); stroke-width: 0.3px; }
+/* Inside labels of a pie (InsideLabels): the size is the font-size attribute of each text, taken from the thickness of
+   the ring. Text takes black or white, whichever has the better WCAG contrast with the slice (--omni-chart-part-color,
+   set by its colour class): white when the relative luminance of the slice (computed on its linear channels) is under
+   0.1791, where both contrast alike (4.58:1 at least, so AA for normal text on every colour). The lightness of OKLCH
+   is not used here: the teal and the red of the light palette have the same lightness and opposite best colours.
+   Without relative colours, the text colour is outlined with the surface. The text never takes the pointer from its slice. */
+.omni-chart__pie-inside text { fill: var(--omni-color-text); font-weight: 600; paint-order: stroke; pointer-events: none; stroke: var(--omni-color-surface); stroke-linejoin: round; stroke-width: 0.6px; }
+@supports (color: color(from red srgb-linear r g b)) {
+    .omni-chart__pie-inside text { fill: color(from var(--omni-chart-part-color) srgb-linear calc((0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000) calc((0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000) calc((0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000)); stroke: none; }
+}
 /* The point of a masked data label: an invisible hover target that carries its value (recette R1-12). */
 .omni-chart__labels .omni-chart__label-hit { fill: transparent; pointer-events: all; stroke: none; }
 .omni-chart__labels--inside text { paint-order: stroke; stroke: var(--omni-color-surface); stroke-linejoin: round; stroke-width: 0.6px; }
