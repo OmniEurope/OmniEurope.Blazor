@@ -19,7 +19,7 @@ Les textes de licence distribués dans les paquets tiers sont conservés sous `d
 | `Docker.DotNet.Enhanced.NPipe` | `4.3.3` | MIT | `expression` | - |
 | `Docker.DotNet.Enhanced.Unix` | `4.3.3` | MIT | `expression` | - |
 | `Docker.DotNet.Enhanced.X509` | `4.3.3` | MIT | `expression` | - |
-| `HtmlSanitizer` | `11.0.88` | MIT | `expression` | - |
+| `HtmlSanitizer` | `11.0.90` | MIT | `expression` | - |
 | `Humanizer.Core` | `3.0.10` | MIT | `expression` | - |
 | `Microsoft.ApplicationInsights` | `2.23.0` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.App.Internal.Assets` | `11.0.1` | MIT | `expression` | - |
