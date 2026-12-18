@@ -13,7 +13,7 @@
       "source": "https://www.nuget.org/packages/coverlet.MTP/"
     },
     "HtmlSanitizer": {
-      "version": "11.0.88",
+      "version": "11.0.90",
       "status": "latest-stable",
       "source": "https://www.nuget.org/packages/HtmlSanitizer/"
     },

@@ -310,9 +310,9 @@
     {
       "type": "library",
       "name": "HtmlSanitizer",
-      "version": "11.0.88",
-      "bom-ref": "pkg:nuget/HtmlSanitizer@11.0.88",
-      "purl": "pkg:nuget/HtmlSanitizer@11.0.88",
+      "version": "11.0.90",
+      "bom-ref": "pkg:nuget/HtmlSanitizer@11.0.90",
+      "purl": "pkg:nuget/HtmlSanitizer@11.0.90",
       "licenses": [
         {
           "expression": "MIT"

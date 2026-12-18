@@ -207,7 +207,7 @@
     },
     {
       "id": "HtmlSanitizer",
-      "version": "11.0.88",
+      "version": "11.0.90",
       "license": {
         "kind": "expression",
         "value": "MIT",
