@@ -158,6 +158,10 @@ public sealed class AppUpdateTests : OmniBunitContext
         var component = RenderBanner();
         component.WaitForAssertion(() => Assert.NotEmpty(component.FindAll(".omni-whats-new__close")));
 
+        component.Find(".omni-whats-new button.omni-dialog__close").Click();
+        component.WaitForAssertion(() => Assert.Empty(component.FindAll(".omni-whats-new__close")));
+        component.Find("button.omni-new-version__whats-new").Click();
+        component.WaitForAssertion(() => Assert.NotEmpty(component.FindAll(".omni-whats-new__close")));
         component.Find("button.omni-whats-new__close").Click();
         component.WaitForAssertion(() => Assert.Empty(component.FindAll(".omni-whats-new__close")));
         component.Find("button.omni-new-version__whats-new").Click();
@@ -216,7 +220,14 @@ public sealed class AppUpdateTests : OmniBunitContext
         Assert.Contains("L'export Excel prend deux fois moins de temps.", dialog.TextContent, StringComparison.Ordinal);
 
         menu.Find("button.omni-release-notes-dialog__close").Click();
-        Assert.Empty(menu.FindAll(".omni-release-notes-dialog .omni-release-notes__entry"));
+        menu.WaitForAssertion(() => Assert.Empty(menu.FindAll(".omni-release-notes-dialog .omni-release-notes__entry")));
+
+        // The cross of the dialog closes it too.
+        menu.Find("button.omni-app-menu__trigger").Click();
+        menu.Find("button.omni-app-menu__release-notes").Click();
+        menu.WaitForAssertion(() => Assert.NotEmpty(menu.FindAll(".omni-release-notes-dialog .omni-release-notes__entry")));
+        menu.Find(".omni-release-notes-dialog button.omni-dialog__close").Click();
+        menu.WaitForAssertion(() => Assert.Empty(menu.FindAll(".omni-release-notes-dialog .omni-release-notes__entry")));
     }
 
     private BunitJSModuleInterop Module(bool unsaved, string? previous = null, string notes = Notes)
