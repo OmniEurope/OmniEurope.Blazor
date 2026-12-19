@@ -368,10 +368,22 @@ export async function mapSteps(session, results) {
     const railAsked = asked.filter(request => request.url.startsWith(RAIL_HOST));
     check(layer.opacity === '0.7' && layer.text.includes('Rail lines © OpenRailwayMap (CC-BY-SA)'), `Calque ferroviaire inattendu : ${JSON.stringify(layer)}.`);
     check(railAsked.length >= 3 && railAsked.every(request => request.zoom === EDIT_ZOOM && request.referer === `${origin}/`), `Tuiles ferroviaires demandées : ${JSON.stringify(railAsked.slice(0, 3))}.`);
+    // Made opaque, the layer keeps its element and its tiles (nothing is asked again) and only its opacity changes.
+    await evaluate("window.__railTile = document.querySelector('#map-edit [data-omni-map-layer] .omni-map__tile--loaded')");
+    const askedBefore = asked.length;
+    await evaluate("document.querySelector('[role=switch][aria-label=\"Opaque rail lines\"]').scrollIntoView({ block: 'center' })");
+    await pause(400);
+    await clickOn('[role=switch][aria-label="Opaque rail lines"]');
+    await waitFor('le calque ferroviaire opaque', "document.querySelector('#map-edit [data-omni-map-layer]')?.style.getPropertyValue('--omni-map-layer-opacity') === '1'");
+    await pause(300);
+    const kept = await evaluate("JSON.stringify({ same: window.__railTile.isConnected && window.__railTile.closest('[data-omni-map-layer]') === document.querySelector('#map-edit [data-omni-map-layer]'), tiles: document.querySelectorAll('#map-edit [data-omni-map-layer] .omni-map__tile').length })").then(JSON.parse);
+    check(kept.same && kept.tiles === layer.tiles && asked.length === askedBefore, `Le calque rendu opaque n'a pas gardé ses tuiles : ${JSON.stringify(kept)} (${layer.tiles} avant), ${asked.length - askedBefore} tuiles redemandées.`);
+    await evaluate("delete window.__railTile; document.querySelector('[role=switch][aria-label=\"Rail lines\"]').scrollIntoView({ block: 'center' })");
+    await pause(400);
     await clickOn('[role=switch][aria-label="Rail lines"]');
     await waitFor('le calque ferroviaire retiré', "document.querySelector('#map-edit [data-omni-map-layer]') === null && !document.querySelector('#map-edit .omni-map__attribution').textContent.includes('OpenRailwayMap')");
     check((await evaluate('window.__omniCsp')).length === 0, `Violations CSP : ${(await evaluate('window.__omniCsp')).join(' | ')}`);
-    step(`${at} : l'interrupteur des voies ferrées pose un second calque de ${layer.tiles} tuiles à ${layer.opacity} d'opacité avec son attribution (${railAsked.length} tuiles demandées à ${RAIL_HOST}), puis le retire, aucune violation CSP`);
+    step(`${at} : l'interrupteur des voies ferrées pose un second calque de ${layer.tiles} tuiles à ${layer.opacity} d'opacité avec son attribution (${railAsked.length} tuiles demandées à ${RAIL_HOST}), rendu opaque il garde ses ${kept.tiles} tuiles et passe à 1 d'opacité, puis le retire, aucune violation CSP`);
   }
 
   try {
