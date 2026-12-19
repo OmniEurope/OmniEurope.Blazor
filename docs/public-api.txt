@@ -1866,8 +1866,10 @@ method public OmniEurope.Blazor.Components.OmniMindMapViewState.Deconstruct(out 
 method public OmniEurope.Blazor.Components.OmniMindMapViewState.Equals(OmniEurope.Blazor.Components.OmniMindMapViewState? other) : System.Boolean
 method public OmniEurope.Blazor.Components.OmniMultiSelect<TValue>.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public OmniEurope.Blazor.Components.OmniNavTile.Dispose() : System.Void
+method public OmniEurope.Blazor.Components.OmniNewVersionBanner.BeginSaveAsync() : System.Threading.Tasks.Task<System.Int64>
 method public OmniEurope.Blazor.Components.OmniNewVersionBanner.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public OmniEurope.Blazor.Components.OmniNewVersionBanner.MarkSavedAsync() : System.Threading.Tasks.Task
+method public OmniEurope.Blazor.Components.OmniNewVersionBanner.MarkSavedAsync(Microsoft.AspNetCore.Components.ElementReference region, System.Int64 since) : System.Threading.Tasks.Task
 method public OmniEurope.Blazor.Components.OmniNotificationMessage.<Clone>$() : OmniEurope.Blazor.Components.OmniNotificationMessage
 method public OmniEurope.Blazor.Components.OmniNotificationMessage.Deconstruct(out System.Guid Id, out System.String Message, out OmniEurope.Blazor.Components.OmniSeverity Severity, out System.String? Title) : System.Void
 method public OmniEurope.Blazor.Components.OmniNotificationMessage.Equals(OmniEurope.Blazor.Components.OmniNotificationMessage? other) : System.Boolean

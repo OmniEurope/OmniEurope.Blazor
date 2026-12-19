@@ -5,7 +5,8 @@
    moment. A name typed into the form holds the reload while it is in the field, even after a submission that the
    validation refuses; a booking added empties the form, and the reload follows. A room typed in the first step of the
    wizard holds it too once Next has taken that step out of the page (its value waits in the model for Finish); Finish
-   stores the request and tells the banner (MarkSavedAsync), and the reload follows. *@
+   stores the request and tells the banner that the wizard's region is saved (BeginSaveAsync, then MarkSavedAsync with
+   the region), and the reload follows, unless a name typed in the form is still there: that save does not cover it. *@
 <OmniStack Gap="OmniSpacing.Medium">
     <OmniText Tone="OmniTextTone.Muted">This page runs version 2.0.0, the one deployed. When a newer one is, it reloads on its own, but never while a name or a room typed below is not added yet.</OmniText>
     <OmniNewVersionBanner @ref="Banner"
@@ -30,18 +31,20 @@
         </OmniStack>
     </EditForm>
     <OmniText Id="auto-reload-state" aria-live="polite">@Status</OmniText>
-    <OmniWizard Id="auto-reload-wizard" @bind-Value="WizardStep" FinishText="Send the request" OnFinish="FinishAsync">
-        <OmniWizardStep Title="Room" CanContinue="@(!string.IsNullOrWhiteSpace(Room))">
-            <OmniFormField For="auto-reload-room" Required="true">
-                <LabelContent>Room</LabelContent>
-                <ChildContent>
-                    <OmniTextBox Id="auto-reload-room" @bind-Value="Room" />
-                </ChildContent>
-            </OmniFormField>
-        </OmniWizardStep>
-        <OmniWizardStep Title="Confirm">
-            <OmniText Id="auto-reload-room-summary">Room: @Room</OmniText>
-        </OmniWizardStep>
-    </OmniWizard>
+    <div id="auto-reload-wizard-region" @ref="WizardRegion">
+        <OmniWizard Id="auto-reload-wizard" @bind-Value="WizardStep" FinishText="Send the request" OnFinish="FinishAsync">
+            <OmniWizardStep Title="Room" CanContinue="@(!string.IsNullOrWhiteSpace(Room))">
+                <OmniFormField For="auto-reload-room" Required="true">
+                    <LabelContent>Room</LabelContent>
+                    <ChildContent>
+                        <OmniTextBox Id="auto-reload-room" @bind-Value="Room" />
+                    </ChildContent>
+                </OmniFormField>
+            </OmniWizardStep>
+            <OmniWizardStep Title="Confirm">
+                <OmniText Id="auto-reload-room-summary">Room: @Room</OmniText>
+            </OmniWizardStep>
+        </OmniWizard>
+    </div>
     <OmniText Id="auto-reload-wizard-state" aria-live="polite">@WizardStatus</OmniText>
 </OmniStack>

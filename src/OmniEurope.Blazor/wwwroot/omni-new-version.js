@@ -20,6 +20,10 @@
 // soon as it answers: the page leaves a few tens of milliseconds after the click, on the build the server holds now,
 // while the new worker finishes installing behind it and takes over at the next start. Without a worker, the page
 // simply reloads.
+import { UNSAVED_INPUT_EVENT } from './shared/unsaved-input.js';
+
+export { UNSAVED_INPUT_EVENT };
+
 const watches = new Map();
 
 // Read when the tab returns to the foreground or online: a check that ran this recently is not repeated.
@@ -55,6 +59,20 @@ export function readVersion(body, property) {
     return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
+// The release a version names: trimmed, without its build metadata (+abc123), in lower case; as
+// OmniReleaseInfo.SameVersion compares them on the .NET side.
+function releaseOf(version) {
+    const text = typeof version === 'string' ? version.trim() : '';
+    const plus = text.indexOf('+');
+    return (plus < 0 ? text : text.slice(0, plus)).toLowerCase();
+}
+
+/** Whether two versions name the same release, build metadata and case ignored; false when either is blank. */
+export function sameVersion(left, right) {
+    const release = releaseOf(left);
+    return release !== '' && release === releaseOf(right);
+}
+
 async function readDeployed(watch) {
     const response = await fetch(watch.url, { cache: 'no-store', credentials: 'same-origin' });
     if (!response.ok) {
@@ -77,7 +95,7 @@ async function check(watch) {
         return null;
     });
     watch.reading = false;
-    if (deployed === null || deployed === watch.current || watch.found || watch.stopped) {
+    if (deployed === null || sameVersion(deployed, watch.current) || watch.found || watch.stopped) {
         return;
     }
 
@@ -208,19 +226,28 @@ export function rememberVersion(version) {
 // first input the reader makes in it (a trusted input or change event), and it is forgotten in three cases only:
 // - its value, while it is in the page, comes back to the one it had before that first input (a save that empties the
 //   form, the reader undoing);
-// - a navigation of the application (forgetDetached, called by the component on every location change) finds it out of
-//   the page: the page it belonged to is gone. A field still in the page (a search box of the layout, a form kept
-//   through a change of address) stays;
-// - the host says what was typed is saved (clearUnsaved, through the component's MarkSavedAsync).
+// - a navigation to another path (forgetDetached, called by the component when the path changes; a change of query or
+//   fragment only keeps the page) finds it out of the page: the page it belonged to is gone. A field still in the page
+//   (a search box of the layout) stays;
+// - the host says its save is done (forgetSaved, through the component's MarkSavedAsync): without a region, the fields
+//   out of the page typed into before that call; with a region and the mark taken when the save began (inputMark,
+//   through BeginSaveAsync), the fields that were in that region when typed into, in the page or not, and only as far
+//   as the mark: a key pressed during the save, or a field of another part of the page, is never forgotten by it.
 // A field taken out of the page otherwise stays unsaved: in Blazor its value often waits in the .NET model (a wizard
 // step not shown, a section collapsed, a grid row back to reading, a dialog whose OK adds to a list not saved yet). Nor
 // does a form submission forget anything: a validation error, a refused or failed save leave the typed value in place.
 // Fields are input, textarea, select and any content-editable element, found through the event's path so that a field
-// inside an open shadow root counts; buttons and hidden inputs never count. Out of reach: fields inside a closed shadow
-// root or an iframe, whose events reach the document without the field (the host sets HoldReload for those), and input
-// made before the banner's first interactive render.
+// inside an open shadow root counts; buttons and hidden inputs never count. A package component whose input no field
+// shows (Monaco) announces it from its host element (UNSAVED_INPUT_EVENT): that host counts as a field changed. Out of
+// reach: fields inside a closed shadow root or an iframe, whose events reach the document without the field (the host
+// sets HoldReload for those), and input made before the banner's first interactive render.
+//
+// Each field keeps the value before its first input (null when unknown: it counts as changed), the number of its last
+// input in the page's sequence of inputs, and the elements it was inside when first typed into (its region, even once
+// out of the page).
 const touched = new Map();
 let tracking = false;
+let sequence = 0;
 
 const NOT_FIELDS = new Set(['button', 'submit', 'reset', 'image', 'hidden']);
 
@@ -231,6 +258,11 @@ function originOf(event) {
 }
 
 function fieldOf(event) {
+    // A component's own announcement names its host; any other input counts only from the reader (a trusted event).
+    if (event.type === UNSAVED_INPUT_EVENT) {
+        return originOf(event) ?? null;
+    }
+
     const target = event.isTrusted ? originOf(event) : null;
     if (!target || typeof target.tagName !== 'string') {
         return null;
@@ -258,20 +290,41 @@ function valueOf(field) {
         : field.textContent;
 }
 
+// The elements a field is inside, its shadow hosts included, up to the document.
+function ancestorsOf(field) {
+    const ancestors = [];
+    for (let node = field.parentNode ?? field.host; node; node = node.parentNode ?? node.host) {
+        ancestors.push(node);
+    }
+
+    return ancestors;
+}
+
+// An input in field: the next number of the sequence; on the first one, the value before it and the field's region.
+function record(field, before) {
+    sequence++;
+    const entry = touched.get(field);
+    if (entry) {
+        entry.last = sequence;
+    } else {
+        touched.set(field, { before, last: sequence, within: ancestorsOf(field) });
+    }
+}
+
 // Before the input lands the value is still the old one: beforeinput records it for text fields. A field whose first
-// event is the input itself (a select, a checkbox, a browser without beforeinput) is recorded as changed for as long
-// as it stays in the page.
+// event is the input itself (a select, a checkbox, a browser without beforeinput, a component's announcement) is
+// recorded as changed.
 function onBeforeInput(event) {
     const field = fieldOf(event);
-    if (field && !touched.has(field)) {
-        touched.set(field, valueOf(field));
+    if (field) {
+        record(field, valueOf(field));
     }
 }
 
 function onInput(event) {
     const field = fieldOf(event);
-    if (field && !touched.has(field)) {
-        touched.set(field, null);
+    if (field) {
+        record(field, null);
     }
 }
 
@@ -285,6 +338,7 @@ export function trackInput() {
     document.addEventListener('beforeinput', onBeforeInput, true);
     document.addEventListener('input', onInput, true);
     document.addEventListener('change', onInput, true);
+    document.addEventListener(UNSAVED_INPUT_EVENT, onInput, true);
 }
 
 /**
@@ -292,8 +346,8 @@ export function trackInput() {
  * it with a value other than the one it had.
  */
 export function hasUnsavedInput() {
-    for (const [field, before] of touched) {
-        if (field.isConnected && before !== null && valueOf(field) === before) {
+    for (const [field, entry] of touched) {
+        if (field.isConnected && entry.before !== null && valueOf(field) === entry.before) {
             touched.delete(field);
         }
     }
@@ -301,7 +355,7 @@ export function hasUnsavedInput() {
     return touched.size > 0;
 }
 
-/** Forgets the fields typed into that are no longer in the page: a navigation of the application left it. */
+/** Forgets the fields typed into that are no longer in the page: a navigation to another path left it. */
 export function forgetDetached() {
     for (const field of touched.keys()) {
         if (!field.isConnected) {
@@ -310,9 +364,25 @@ export function forgetDetached() {
     }
 }
 
-/** Forgets every field typed into, in the page or not: the host saved what was typed. */
-export function clearUnsaved() {
-    touched.clear();
+/** The number of the last input so far: the mark a save takes when it begins (BeginSaveAsync). */
+export function inputMark() {
+    return sequence;
+}
+
+/**
+ * Forgets what a save of the host covered: without a region, the fields out of the page; with a region, the fields that
+ * were inside it when first typed into, in the page or not. Only those whose last input is not after since, the mark the
+ * save took when it began (inputMark; 0 forgets nothing), or this call when since is null. A field of another part of
+ * the page, in it, is never forgotten.
+ */
+export function forgetSaved(region, since) {
+    const upTo = since === null || since === undefined ? sequence : Number(since) || 0;
+    for (const [field, entry] of touched) {
+        const covered = region ? entry.within.includes(region) : !field.isConnected;
+        if (covered && entry.last <= upTo) {
+            touched.delete(field);
+        }
+    }
 }
 
 // The banners whose host holds the reload (HoldReload), by id: the script knows it too, so that a hold set while the
@@ -422,14 +492,43 @@ export async function reload() {
 // The attempt in flight: a second safe moment arriving meanwhile joins it instead of starting another.
 let leaving = null;
 
+// The version the tab's last automatic reload went for, in its session storage. A page that comes back still running
+// an older build (a worker without the helper, a stale cache or CDN, a deployment not finished) finds the same version
+// deployed again: reloading once more would loop, so it is left to the banner's button.
+export const AUTO_RELOAD_KEY = 'omnieurope.release.autoReload';
+
+function alreadyTried(target) {
+    try {
+        return sameVersion(sessionStorage.getItem(AUTO_RELOAD_KEY), target);
+    } catch (error) {
+        // A storage that refuses cannot guard against a loop: no automatic reload, the button stays.
+        console.debug('[omni-new-version] automatic reload not recorded:', error);
+        return true;
+    }
+}
+
+function rememberTarget(target) {
+    try {
+        sessionStorage.setItem(AUTO_RELOAD_KEY, target);
+        return true;
+    } catch (error) {
+        console.debug('[omni-new-version] automatic reload not recorded:', error);
+        return false;
+    }
+}
+
 /**
- * The automatic reload, checked and done in one call: true when the page is leaving, false when something is unsaved
- * (a typed field still in the page, a hold of the host). Under a service worker the check is made again once the
- * worker has answered, so input or a hold arriving during that wait keeps the page.
+ * The automatic reload for the deployed version target, checked and done in one call: true when the page is leaving,
+ * false when something is unsaved (a typed field still in the page, a hold of the host) or when an automatic reload of
+ * this tab already went for that release (build metadata ignored). Under a service worker the check is made again once
+ * the worker has answered, so input or a hold arriving during that wait keeps the page; the target is recorded right
+ * before the page goes.
  */
-export function reloadIfClean() {
+export function reloadIfClean(target) {
     if (!leaving) {
-        leaving = (isClean() ? leave(isClean) : Promise.resolve(false)).finally(() => {
+        const release = releaseOf(target);
+        const allowed = () => release !== '' && !alreadyTried(target) && isClean();
+        leaving = (allowed() ? leave(() => allowed() && rememberTarget(String(target).trim())) : Promise.resolve(false)).finally(() => {
             leaving = null;
         });
     }

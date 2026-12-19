@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using OmniEurope.Blazor.Components;
 
@@ -6,7 +7,8 @@ namespace OmniEurope.Blazor.Showcase.Examples.Feedback;
 /// <summary>
 /// A form and a wizard next to a banner that reloads on its own: a name refused by the validation stays in its field and
 /// holds the reload; a booking added empties the form, and nothing then holds it. A room typed in the wizard's first step
-/// holds it while the step is out of the page; Finish stores the request and tells the banner it is saved.
+/// holds it while the step is out of the page; Finish stores the request and tells the banner that the wizard's region is
+/// saved, which leaves a name typed in the form unsaved.
 /// </summary>
 public partial class AutoReloadExample
 {
@@ -15,6 +17,8 @@ public partial class AutoReloadExample
     private EditContext Context { get; set; } = default!;
 
     private OmniNewVersionBanner? Banner { get; set; }
+
+    private ElementReference WizardRegion { get; set; }
 
     private string? Error { get; set; }
 
@@ -46,16 +50,19 @@ public partial class AutoReloadExample
         Model.Name = string.Empty;
     }
 
-    // The request is stored (here, on the line under the wizard), the wizard starts again, and only then the banner is
-    // told that what was typed is saved: the room of the first step, out of the page since Next, no longer holds it.
+    // The save of the wizard: the mark of the input so far is taken as it begins, the request is stored (here, on the
+    // line under the wizard), the wizard starts again, and only then the banner is told that the wizard's region is
+    // saved up to that mark. The room of the first step, out of the page since Next, no longer holds the reload; a name
+    // typed in the form above is not part of this save and still holds it.
     private async Task FinishAsync()
     {
+        var mark = Banner is null ? 0 : await Banner.BeginSaveAsync();
         WizardStatus = $"Request sent for room {Room}.";
         Room = string.Empty;
         WizardStep = 0;
         if (Banner is not null)
         {
-            await Banner.MarkSavedAsync();
+            await Banner.MarkSavedAsync(WizardRegion, mark);
         }
     }
 }

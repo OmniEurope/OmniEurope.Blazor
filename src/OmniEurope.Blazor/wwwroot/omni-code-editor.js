@@ -10,6 +10,7 @@
 // Events of the editor reach .NET through the package's notify: a call that a lost circuit or a
 // released component rejects is dropped, nothing is left unhandled.
 import { notify } from './shared/notify.js';
+import { UNSAVED_INPUT_EVENT } from './shared/unsaved-input.js';
 
 const editors = new WeakMap();
 const statesByModel = new WeakMap();
@@ -138,9 +139,12 @@ export function mount(host, dotnet, options) {
         theme: themeName(state)
     });
     statesByModel.set(state.editor.getModel(), state);
+    // A change the reader makes (not one .NET pushed through setValue) is also announced from the host: Monaco's hidden
+    // text area has its content reset after each key, so the update banner would otherwise see nothing typed.
     state.disposables.push(state.editor.onDidChangeModelContent(() => {
         if (!state.applying) {
             schedule(state);
+            host.dispatchEvent(new CustomEvent(UNSAVED_INPUT_EVENT, { bubbles: true, composed: true }));
         }
     }));
     state.disposables.push(state.editor.onDidBlurEditorText(() => flush(state)));

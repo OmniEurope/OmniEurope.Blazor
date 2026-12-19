@@ -30,10 +30,15 @@ namespace OmniEurope.Blazor.Components;
 /// the reader typed into is unsaved, whatever was submitted meanwhile (a form submission does not prove the save: a
 /// validation error, a failed save), and even once taken out of the page (a wizard step not shown, a section collapsed:
 /// its value often waits in the model). It is forgotten only when its value, in the page, comes back to the one it had
-/// (a save that empties the form), when a navigation of the application finds it out of the page, or when the host
-/// calls <see cref="MarkSavedAsync"/>. Everything is unsaved while the host sets <see cref="HoldReload"/>; a hold set
-/// on the server reaches the page one render later, a short window in which an attempt already started may still
-/// reload. Input is tracked from the first interactive render, so
+/// (a save that empties the form), when a navigation to another path (a change of query or fragment only keeps the
+/// page) finds it out of the page, or when the host tells its save is done: <see cref="MarkSavedAsync()"/> forgets the
+/// fields out of the page, <see cref="MarkSavedAsync(ElementReference, long)"/> those of a region up to the mark
+/// <see cref="BeginSaveAsync"/> took when the save began; a field elsewhere in the page, or a key pressed during the
+/// save, stays unsaved. OmniCodeEditor with the Monaco engine reports its own changes. Everything is unsaved while the
+/// host sets <see cref="HoldReload"/>; a hold set on the server reaches the page one render later, a short window in
+/// which an attempt already started may still reload. An automatic reload goes once per deployed version in a tab: a
+/// page that comes back still running an older build (a stale cache, a deployment not finished) keeps the banner and
+/// its button instead of reloading again. Input is tracked from the first interactive render, so
 /// <see cref="AutoReload"/> turned on later still sees it. The banner asks again on every occasion where the reader
 /// may have finished (a form submitted, the focus leaving a field, the tab hidden or shown, a navigation,
 /// <see cref="HoldReload"/> going back to false) and every ten seconds; the script checks and reloads in one call, the
@@ -54,6 +59,7 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
     private bool _held;
     private bool _disposed;
     private bool _listening;
+    private string? _path;
 
     [Inject]
     private IJSRuntime JavaScript { get; set; } = default!;
@@ -204,6 +210,7 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
                 await _module.InvokeVoidAsync("holdReload", _watchId, true);
             }
 
+            _path = PathOf(Navigation.Uri);
             Navigation.LocationChanged += OnLocationChanged;
             _listening = true;
 
@@ -279,7 +286,7 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
         _attempting = true;
         try
         {
-            var (outcome, leaving) = await ScriptCall.RunAsync(async () => await module.InvokeAsync<bool>("reloadIfClean"), false);
+            var (outcome, leaving) = await ScriptCall.RunAsync(async () => await module.InvokeAsync<bool>("reloadIfClean", DeployedVersion), false);
             if (outcome == ScriptCallOutcome.Completed && leaving)
             {
                 _reloading = true;
@@ -302,35 +309,79 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
         _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("reload"));
     }
 
-    // A navigation of the application leaves the page: the typed fields no longer in it go with it (forgetDetached),
-    // a field still in it (the layout's search box, a form kept through a change of address) stays. Then a safe moment
-    // to try. The router's render, which takes the old page's fields out, is applied before this call reaches the page.
+    // A navigation to another path leaves the page: the typed fields no longer in it go with it (forgetDetached), a field
+    // still in it (the layout's search box) stays. A change of query or fragment only (?step=2, a tab synced to the
+    // address, an anchor) keeps the page, whose fields out of the DOM may still wait in its model: nothing is forgotten.
+    // Either way a safe moment to try. The router's render, which takes the old page's fields out, is applied before
+    // this call reaches the page.
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         if (_module is { } module && !_disposed)
         {
+            var path = PathOf(e.Location);
+            var left = !string.Equals(path, _path, StringComparison.Ordinal);
+            _path = path;
             _ = InvokeAsync(async () =>
             {
-                _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("forgetDetached"), () => _disposed);
+                if (left)
+                {
+                    _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("forgetDetached"), () => _disposed);
+                }
+
                 await TryAutoReloadAsync();
             });
         }
     }
 
+    // The address without its query and fragment: what names the page.
+    private string PathOf(string location) => Navigation.ToAbsoluteUri(location).GetLeftPart(UriPartial.Path);
+
     /// <summary>
-    /// Tells the banner that everything the reader typed so far is saved, fields out of the page included (a wizard
-    /// finished, a dialog's list stored, a save made by a button outside any form): they no longer hold the automatic
-    /// reload, which is tried at once. Call it after the save succeeded, never before. Typing again counts again.
+    /// Marks the start of a save: the returned mark numbers the reader's input so far, and
+    /// <see cref="MarkSavedAsync(ElementReference, long)"/> forgets no input made after it (a key pressed while the save
+    /// runs stays unsaved). Call it before the save begins.
+    /// </summary>
+    /// <returns>The mark; 0 when the script is not there (prerendering, a lost circuit, disposed), which forgets nothing.</returns>
+    public async Task<long> BeginSaveAsync()
+    {
+        if (_module is not { } module || _disposed)
+        {
+            return 0;
+        }
+
+        var (_, mark) = await ScriptCall.RunAsync(async () => await module.InvokeAsync<long>("inputMark"), 0L);
+        return mark;
+    }
+
+    /// <summary>
+    /// Tells the banner that what the reader typed in fields now out of the page is saved (a wizard finished, its steps
+    /// gone; a dialog's list stored): those fields no longer hold the automatic reload, which is tried at once. A field
+    /// still in the page (another form of the page) is never forgotten; to forget the fields of a region still shown, use
+    /// <see cref="MarkSavedAsync(ElementReference, long)"/>. Call it after the save succeeded, never before.
     /// </summary>
     /// <returns>A task that completes once the script has forgotten the fields and the attempt, if any, is done.</returns>
-    public async Task MarkSavedAsync()
+    public Task MarkSavedAsync() => ForgetSavedAsync(null, null);
+
+    /// <summary>
+    /// Tells the banner that the save of a region of the page succeeded: the fields that were inside
+    /// <paramref name="region"/> when the reader typed into them, in the page or not any more, are forgotten up to
+    /// <paramref name="since"/>, the mark <see cref="BeginSaveAsync"/> gave when the save began. A key pressed after that
+    /// mark, or a field elsewhere in the page, stays unsaved. The automatic reload is tried at once.
+    /// </summary>
+    /// <param name="region">The element around the saved fields (a wizard, a form, a dialog's content); one never rendered forgets nothing.</param>
+    /// <param name="since">The mark of <see cref="BeginSaveAsync"/>; 0 forgets nothing.</param>
+    /// <returns>A task that completes once the script has forgotten the fields and the attempt, if any, is done.</returns>
+    public Task MarkSavedAsync(ElementReference region, long since) =>
+        string.IsNullOrEmpty(region.Id) ? TryAutoReloadAsync() : ForgetSavedAsync(region, since);
+
+    private async Task ForgetSavedAsync(ElementReference? region, long? since)
     {
         if (_module is not { } module || _disposed)
         {
             return;
         }
 
-        _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("clearUnsaved"), () => _disposed);
+        _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("forgetSaved", region, since), () => _disposed);
         await TryAutoReloadAsync();
     }
 

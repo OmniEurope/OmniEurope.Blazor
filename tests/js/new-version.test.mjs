@@ -115,6 +115,24 @@ test('another version is reported once, at the first read, and the watch then st
     installServiceWorker(null);
 });
 
+test('the deployed version is compared as a release: build metadata and case are ignored', async () => {
+    reset();
+    answers = [{ body: '{"version":"2.4.0+def456"}' }];
+    const dotnet = bridge();
+    await page.watch('meta', dotnet, 'version.json', 'version', '2.4.0+ABC123', 60000);
+    for (let i = 0; i < 5; i++) await settle();
+    assert.deepEqual(dotnet.calls, [], 'the same release with another build is not a new version');
+
+    answers = [{ body: '{"version":"2.4.0-RC1"}' }];
+    tick();
+    for (let i = 0; i < 5; i++) await settle();
+    assert.deepEqual(dotnet.calls, [['OnNewVersion', '2.4.0-RC1']]);
+    page.stop('meta');
+    assert.equal(page.sameVersion('2.4.0-rc1', ' 2.4.0-RC1+x '), true);
+    assert.equal(page.sameVersion(null, '2.4.0'), false);
+    assert.equal(page.sameVersion('', ''), false);
+});
+
 test('the timer reads again while the tab is visible, never while it is hidden', async () => {
     reset();
     const dotnet = bridge();
@@ -437,7 +455,43 @@ const gone = (...fields) => {
     page.forgetDetached();
 };
 
-test('a field typed into and then taken out of the page stays unsaved until a navigation or the host clears it', () => {
+// The tab's session storage, where the version an automatic reload went for is kept; each attempt below goes for a
+// deployment of its own, as a tab meets them one after the other.
+const tabSession = new Map();
+globalThis.sessionStorage = {
+    getItem: key => tabSession.get(key) ?? null,
+    setItem: (key, value) => tabSession.set(key, String(value))
+};
+let deployments = 0;
+const nextTarget = () => `9.${++deployments}.0`;
+
+test('an automatic reload goes once for a version: a page that comes back still older waits for the button', async () => {
+    reset();
+    installServiceWorker(null);
+    page.trackInput();
+
+    assert.equal(await page.reloadIfClean('2.5.0+abc'), true);
+    assert.equal(reloads, 1);
+    // The reloaded page still runs the older build (a stale cache, a deployment not finished): same target, no loop.
+    assert.equal(await page.reloadIfClean('2.5.0+def'), false, 'the same release, another build: already tried');
+    assert.equal(await page.reloadIfClean('2.5.0'), false);
+    assert.equal(reloads, 1);
+    assert.equal(await page.reloadIfClean('2.6.0'), true, 'a later deployment is tried once again');
+    assert.equal(reloads, 2);
+    assert.equal(await page.reloadIfClean(''), false, 'no version, no automatic reload');
+
+    // A storage that refuses (private mode, a policy) cannot guard against a loop: the banner's button only.
+    const storage = globalThis.sessionStorage;
+    globalThis.sessionStorage = { getItem: () => { throw new Error('refused'); }, setItem: () => { throw new Error('refused'); } };
+    try {
+        assert.equal(await page.reloadIfClean('2.7.0'), false);
+    } finally {
+        globalThis.sessionStorage = storage;
+    }
+    assert.equal(reloads, 2);
+});
+
+test('a field typed into and then taken out of the page stays unsaved until a navigation or the host marks it saved', () => {
     page.trackInput();
     // A wizard step: the reader types in step 1, Next renders step 2 only, and the step 1 field leaves the DOM while its
     // value waits in the .NET model for Finish.
@@ -460,17 +514,68 @@ test('a field typed into and then taken out of the page stays unsaved until a na
     layout.value = '';
     assert.equal(page.hasUnsavedInput(), false, 'the wizard field went with the navigation');
 
-    // The host says everything typed is saved: every field is forgotten, in the page or not.
-    const kept = fieldNamed('');
+    // The host says its save is done, without a region: only the fields out of the page, typed before, are forgotten; a
+    // field still in the page (another form, "Bob" not saved) stays.
+    const other = fieldNamed('');
     const hidden = fieldNamed('');
-    typeInto(kept, 'a');
+    typeInto(other, 'Bob');
     typeInto(hidden, 'b');
     hidden.isConnected = false;
-    page.clearUnsaved();
-    assert.equal(page.hasUnsavedInput(), false);
-    typeInto(kept, 'ab');
-    assert.equal(page.hasUnsavedInput(), true, 'a later input counts again, from the value saved');
-    kept.value = 'a';
+    page.forgetSaved(null, null);
+    assert.equal(page.hasUnsavedInput(), true, 'the field of the other form is never forgotten by a save it was not part of');
+    other.value = '';
+    assert.equal(page.hasUnsavedInput(), false, 'the field out of the page went with the save');
+});
+
+test('a save of a region forgets the fields typed in it before the save began, and nothing typed after or elsewhere', () => {
+    page.trackInput();
+    const region = { tagName: 'DIV', parentNode: null };
+    const inside = (value, extra = {}) => fieldNamed(value, { parentNode: { tagName: 'DIV', parentNode: region }, ...extra });
+    const saved = inside('');
+    const typedDuringSave = inside('');
+    const stepOut = inside('');
+    const elsewhere = fieldNamed('');
+    const elsewhereOut = fieldNamed('');
+    typeInto(saved, 'a');
+    typeInto(typedDuringSave, 'b');
+    typeInto(stepOut, 'c');
+    typeInto(elsewhere, 'd');
+    typeInto(elsewhereOut, 'e');
+    stepOut.isConnected = false;
+    elsewhereOut.isConnected = false;
+
+    // The save begins: the mark of the input typed so far; the reader keeps typing while it runs.
+    const mark = page.inputMark();
+    typeInto(typedDuringSave, 'bb');
+    page.forgetSaved(region, mark);
+
+    // Left: the field typed into during the save, the field of another part of the page, the field out of the page that
+    // was not in the region.
+    elsewhere.value = '';
+    typedDuringSave.value = '';
+    assert.equal(page.hasUnsavedInput(), true, 'the field out of the page outside the region stays');
+    page.forgetDetached();
+    assert.equal(page.hasUnsavedInput(), false, 'the others were the field typed during the save and the other part');
+    typeInto(typedDuringSave, 'x');
+    typeInto(elsewhere, 'y');
+    page.forgetSaved(region, mark);
+    assert.equal(page.hasUnsavedInput(), true, 'a mark taken before the input forgets none of it');
+    gone(typedDuringSave, elsewhere);
+
+    // Without a mark nothing in the region is forgotten: a save that could not take one keeps everything.
+    const kept = inside('');
+    typeInto(kept, 'k');
+    page.forgetSaved(region, 0);
+    assert.equal(page.hasUnsavedInput(), true);
+    gone(kept);
+});
+
+test('an editor that announces its own unsaved input (Monaco) counts, whatever its hidden text area shows', () => {
+    page.trackInput();
+    const host = { tagName: 'DIV', isConnected: true, parentNode: null };
+    document.dispatch(page.UNSAVED_INPUT_EVENT, { type: page.UNSAVED_INPUT_EVENT, isTrusted: false, target: host, composedPath: () => [host] });
+    assert.equal(page.hasUnsavedInput(), true);
+    gone(host);
     assert.equal(page.hasUnsavedInput(), false);
 });
 
@@ -547,11 +652,11 @@ test('the safe-moment reload checks and leaves in one call, and a field still in
 
     // A navigation takes one field away: only that one is forgotten, the other one, still in the page, holds.
     gone(left);
-    assert.equal(await page.reloadIfClean(), false);
+    assert.equal(await page.reloadIfClean(nextTarget()), false);
     assert.equal(reloads, 0);
 
     gone(kept);
-    assert.equal(await page.reloadIfClean(), true);
+    assert.equal(await page.reloadIfClean(nextTarget()), true);
     assert.equal(reloads, 1);
 });
 
@@ -561,35 +666,35 @@ test('two safe moments at once leave once, and input or a hold arriving while th
     let answer;
     installServiceWorker({ postMessage: (message, [port]) => { answer = () => port.postMessage(true); } });
 
-    const first = page.reloadIfClean();
-    const second = page.reloadIfClean();
+    const first = page.reloadIfClean(nextTarget());
+    const second = page.reloadIfClean(nextTarget());
     answer();
     assert.deepEqual(await Promise.all([first, second]), [true, true]);
     assert.equal(reloads, 1, 'the second signal joins the first attempt instead of reloading again');
 
     const field = fieldNamed('');
-    const typing = page.reloadIfClean();
+    const typing = page.reloadIfClean(nextTarget());
     typeInto(field, 'typed while the worker answered');
     answer();
     assert.equal(await typing, false);
     assert.equal(reloads, 1);
     gone(field);
 
-    const holding = page.reloadIfClean();
+    const holding = page.reloadIfClean(nextTarget());
     page.holdReload('banner', true);
     answer();
     assert.equal(await holding, false, 'a hold set by the host while the worker answered keeps the page');
     assert.equal(reloads, 1);
 
     page.holdReload('banner', false);
-    const released = page.reloadIfClean();
+    const released = page.reloadIfClean(nextTarget());
     answer();
     assert.equal(await released, true);
     assert.equal(reloads, 2);
 
     page.holdReload('stopped', true);
     page.stop('stopped');
-    const afterStop = page.reloadIfClean();
+    const afterStop = page.reloadIfClean(nextTarget());
     answer();
     assert.equal(await afterStop, true, 'a stopped banner holds nothing any more');
     installServiceWorker(null);
