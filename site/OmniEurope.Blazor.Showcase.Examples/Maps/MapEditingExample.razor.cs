@@ -20,6 +20,8 @@ public partial class MapEditingExample
 
     private bool _rails;
 
+    private bool _strongRails;
+
     private IReadOnlyList<OmniGeoPoint> Points => _points;
 
     private bool Detour { get; set; }
@@ -38,16 +40,17 @@ public partial class MapEditingExample
         set
         {
             _rails = value;
-            Layers =
-            [
-                new()
-                {
-                    TileUrl = RailTiles,
-                    Opacity = 0.7,
-                    Visible = value,
-                    Attribution = "Rail lines © OpenRailwayMap (CC-BY-SA)"
-                }
-            ];
+            RebuildLayers();
+        }
+    }
+
+    private bool StrongRails
+    {
+        get => _strongRails;
+        set
+        {
+            _strongRails = value;
+            RebuildLayers();
         }
     }
 
@@ -57,6 +60,18 @@ public partial class MapEditingExample
         Rails = false;
         Redraw();
     }
+
+    private void RebuildLayers()
+        => Layers =
+        [
+            new()
+            {
+                TileUrl = RailTiles,
+                Opacity = _strongRails ? 1 : 0.7,
+                Visible = _rails,
+                Attribution = "Rail lines © OpenRailwayMap (CC-BY-SA)"
+            }
+        ];
 
     private void MoveStop(OmniMapMarkerMove move)
     {

@@ -16,10 +16,17 @@
 // - the package tooltip shows the text of a line under the pointer;
 // - the attribution is visible in a corner, a link to the OpenStreetMap copyright; the controls, the attribution and the
 //   markers follow the theme in the dark mode (contrast measured) while the lines stay readable on their casing;
+// - on the editing map (#map-edit, MapEditingExample): a real drag of a marker moves it to where it is dropped and tells
+//   OnMarkerMoved with that place (computed here with Web Mercator written again), without panning the map; the arrows move a
+//   focused marker 10 pixels, Shift and an arrow 50, Ctrl and an arrow nothing; a cancelled touch puts a marker back; a line
+//   pulled from its stretch shows the dashed bend, then adds a stop at the place of the release (OnLineDrag), on the direct
+//   route and on the detour (the stretch tells where); a line pressed without a drag is clicked, the other route chosen;
+//   the rail layer switch lays a second tile layer at 70 % opacity with its attribution, and removes it;
 // - no CSP violation and a clean console (checked by the session at the end, and here after each step).
 import { crc32, deflateSync } from 'node:zlib';
 
 const TILE_HOST = 'https://tile.openstreetmap.org/';
+const RAIL_HOST = 'https://tiles.openrailwaymap.org/';
 const SIZE = 256;
 
 // A 256 x 256 RGB PNG: a light paper colour with a 2-pixel darker frame, so the edges of the tiles can be seen.
@@ -101,7 +108,7 @@ export async function mapSteps(session, results) {
       body: fails ? broken : png
     }).catch(error => console.warn(`Fetch.fulfillRequest refusé (${params.request.url}) : ${error.message}`));
   });
-  await send('Fetch.enable', { patterns: [{ urlPattern: `${TILE_HOST}*`, requestStage: 'Request' }] });
+  await send('Fetch.enable', { patterns: [{ urlPattern: `${TILE_HOST}*`, requestStage: 'Request' }, { urlPattern: `${RAIL_HOST}*`, requestStage: 'Request' }] });
 
   const viewport = width => send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
   const { pickMode } = session;
@@ -155,6 +162,229 @@ export async function mapSteps(session, results) {
     await mouse('mouseReleased', to);
   };
   const marker = (geo, label) => geo.markers.find(item => item.label === label);
+
+  // ----- The editing map (#map-edit): draggable stops, a pullable route, a clickable alternative, a rail layer -----------
+
+  // The stops of MapEditingExample at the start, and the zoom of its fixed frame.
+  const EDIT_ZOOM = 13;
+  const START = [50.8355, 4.3330];
+  const STOP_ONE = [50.8466, 4.3528];
+  const editMap = '#map-edit';
+  const editText = id => evaluate(`document.getElementById(${JSON.stringify(id)}).textContent.trim()`);
+  const lastChange = () => editText('map-edit-last');
+  const routeBadge = () => editText('map-edit-route');
+  const numbersOf = text => (text.match(/-?\d+\.\d+/g) ?? []).map(Number);
+
+  const editGeometry = () => evaluate(`(() => {
+    const map = document.querySelector('#map-edit');
+    const rect = element => { const r = element.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    return JSON.stringify({
+      box: rect(map),
+      svg: rect(map.querySelector('.omni-map__lines')),
+      markers: [...map.querySelectorAll('[data-omni-map-marker]')].map(item => ({ label: item.getAttribute('aria-label'), ...rect(item) })),
+      lines: [...map.querySelectorAll('g[data-omni-map-line]')].map(group => ({ drag: group.hasAttribute('data-omni-map-line-drag'), d: group.querySelector('.omni-map__stroke').getAttribute('d') })),
+      pull: map.querySelector('[data-omni-map-pull]').getAttribute('d'),
+      pulling: map.classList.contains('omni-map--pulling'),
+      tileZooms: [...new Set([...map.querySelectorAll('.omni-map__tiles .omni-map__tile')].map(tile => tile.src.match(/\\/(\\d+)\\/\\d+\\/\\d+\\.png$/)?.[1]))]
+    });
+  })()`).then(JSON.parse);
+  const verticesOf = d => [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(match => ({ x: Number(match[1]), y: Number(match[2]) }));
+
+  // A press, a move in 8 steps (onMiddle runs after the fifth), a release: the mouse, with the left button held.
+  const dragThrough = async (from, to, onMiddle) => {
+    await mouse('mouseMoved', from, { button: 'none' });
+    await mouse('mousePressed', from);
+    for (let index = 1; index <= 8; index++) {
+      await mouse('mouseMoved', { x: from.x + (to.x - from.x) * index / 8, y: from.y + (to.y - from.y) * index / 8 }, { buttons: 1 });
+      await pause(20);
+      if (index === 5 && onMiddle) await onMiddle();
+    }
+    await mouse('mouseReleased', to);
+  };
+
+  // A point on the stroke of the route (the pullable one when `draggable`, else the other one) where the pointer reaches
+  // that route and nothing else: on `segment` when given, else on any of its stretches.
+  const pointOnRoute = (draggable, segment = null) => evaluate(`(() => {
+    const svg = document.querySelector('#map-edit .omni-map__lines').getBoundingClientRect();
+    const group = [...document.querySelectorAll('#map-edit g[data-omni-map-line]')].find(item => item.hasAttribute('data-omni-map-line-drag') === ${draggable});
+    const vertices = [...group.querySelector('.omni-map__stroke').getAttribute('d').matchAll(/[ML](-?[\\d.]+) (-?[\\d.]+)/g)].map(match => [Number(match[1]), Number(match[2])]);
+    const segments = ${segment === null ? 'vertices.slice(1).map((_, index) => index)' : `[${segment}]`};
+    for (const index of segments) {
+      for (const part of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
+        const x = svg.left + vertices[index][0] + (vertices[index + 1][0] - vertices[index][0]) * part;
+        const y = svg.top + vertices[index][1] + (vertices[index + 1][1] - vertices[index][1]) * part;
+        if (document.elementFromPoint(x, y)?.closest('g[data-omni-map-line]') === group) return JSON.stringify({ x: Math.round(x), y: Math.round(y) });
+      }
+    }
+    return 'null';
+  })()`).then(JSON.parse);
+
+  // The place of a pixel of the map, from the pixel of the first stop (the route starts at it, and it is never moved here).
+  const placeOf = (geo, point) => {
+    const first = verticesOf(geo.lines.find(line => line.drag).d)[0];
+    const anchor = project(START[0], START[1], EDIT_ZOOM);
+    const origin = { x: anchor.x - (first.x + geo.svg.left - geo.box.left), y: anchor.y - (first.y + geo.svg.top - geo.box.top) };
+    return unproject(origin.x + point.x - geo.box.left, origin.y + point.y - geo.box.top, EDIT_ZOOM);
+  };
+  const degrees = 360 / (256 * 2 ** EDIT_ZOOM);
+  const sameSpot = (reported, wanted, pixels = 3) => Math.abs(reported[0] - wanted.latitude) <= degrees * pixels && Math.abs(reported[1] - wanted.longitude) <= degrees * pixels;
+
+  async function editingMap(width, at) {
+    await evaluate("document.getElementById('map-edit').scrollIntoView({ block: 'center' })");
+    await waitFor('les repères de la carte à éditer placés', "document.querySelectorAll('#map-edit .omni-map__marker[data-omni-map-placed]').length === 3");
+    await waitFor('les tuiles de la carte à éditer', "document.querySelectorAll('#map-edit .omni-map__tile--loaded').length >= 4");
+    await waitFor('les tronçons de la carte à éditer tracés', "[...document.querySelectorAll('#map-edit g[data-omni-map-line] .omni-map__stroke')].every(path => path.getAttribute('d')?.startsWith('M'))");
+    await pause(400);
+    let geo = await editGeometry();
+    check(geo.tileZooms.join() === String(EDIT_ZOOM), `La carte à éditer n'est pas au zoom ${EDIT_ZOOM} : ${geo.tileZooms}.`);
+    check(geo.markers.map(item => item.label).join() === 'Start,Stop 1,End' && geo.lines.length === 2 && geo.lines.filter(line => line.drag).length === 1, `Carte à éditer inattendue : ${JSON.stringify({ markers: geo.markers.map(item => item.label), lines: geo.lines.length })}.`);
+    check((await routeBadge()) === 'Route: direct, 3 stops' && (await lastChange()) === 'Last change: none yet', `Pastilles initiales inattendues : ${await routeBadge()} | ${await lastChange()}.`);
+
+    // 13a. A real drag of a stop moves it where it is dropped, and the map stays where it was.
+    const stop = geo.markers.find(item => item.label === 'Stop 1');
+    const startBefore = geo.markers.find(item => item.label === 'Start');
+    const shift = { x: 40, y: -45 };
+    let during = null;
+    await dragThrough({ x: stop.x, y: stop.y }, { x: stop.x + shift.x, y: stop.y + shift.y }, async () => {
+      during = await evaluate("JSON.stringify({ moving: document.querySelector('#map-edit [aria-label=\"Stop 1\"]').classList.contains('omni-map__marker--moving'), dragging: document.getElementById('map-edit').classList.contains('omni-map--dragging') })").then(JSON.parse);
+    });
+    await waitFor('le repère déplacé rapporté', "document.getElementById('map-edit-last').textContent.includes('Stop 1 moved to')");
+    await pause(200);
+    check(during.moving === true && during.dragging === false, `Pendant le glisser du repère : ${JSON.stringify(during)} (attendu : repère en mouvement, carte immobile).`);
+    geo = await editGeometry();
+    const dropped = geo.markers.find(item => item.label === 'Stop 1');
+    check(Math.abs(dropped.x - stop.x - shift.x) <= 1.5 && Math.abs(dropped.y - stop.y - shift.y) <= 1.5, `Le repère n'est pas où il a été lâché : ${JSON.stringify({ stop, dropped, shift })}.`);
+    const startAfter = geo.markers.find(item => item.label === 'Start');
+    check(Math.abs(startAfter.x - startBefore.x) <= 1 && Math.abs(startAfter.y - startBefore.y) <= 1, `La carte a bougé avec le glisser du repère : ${JSON.stringify({ startBefore, startAfter })}.`);
+    check(await evaluate("!document.querySelector('#map-edit [aria-label=\"Stop 1\"]').classList.contains('omni-map__marker--moving')"), 'Le repère reste en mouvement après le lâcher.');
+    const anchor = project(STOP_ONE[0], STOP_ONE[1], EDIT_ZOOM);
+    const wantedDrop = unproject(anchor.x + shift.x, anchor.y + shift.y, EDIT_ZOOM);
+    const reportedDrop = numbersOf(await lastChange());
+    check(reportedDrop.length === 2 && sameSpot(reportedDrop, wantedDrop), `Lieu rapporté ${reportedDrop} au lieu de ${wantedDrop.latitude}, ${wantedDrop.longitude}.`);
+    step(`${at} : un vrai glisser de ${shift.x}, ${shift.y} déplace le repère « Stop 1 » où il est lâché (au pixel), la carte reste en place, OnMarkerMoved rapporte ${reportedDrop.join(', ')} (à 3 pixels près)`);
+
+    // 13b. The arrows move a focused stop: 10 pixels, 50 with Shift, nothing with Ctrl or another key.
+    await evaluate("document.querySelector('#map-edit [aria-label=\"Stop 1\"]').focus()");
+    let placed = (await editGeometry()).markers.find(item => item.label === 'Stop 1');
+    let reported = await lastChange();
+    const nudge = async (name, code, virtualKey, modifiers, dx, dy) => {
+      const before = (await editGeometry()).markers.find(item => item.label === 'Stop 1');
+      const textBefore = await lastChange();
+      const toldBefore = numbersOf(textBefore);
+      await key(name, code, virtualKey, modifiers);
+      await waitFor(`${name} sur le repère rapporté`, `document.getElementById('map-edit-last').textContent.trim() !== ${JSON.stringify(textBefore)}`);
+      await pause(150);
+      const after = (await editGeometry()).markers.find(item => item.label === 'Stop 1');
+      check(Math.abs(after.x - before.x - dx) <= 1.5 && Math.abs(after.y - before.y - dy) <= 1.5, `${name}${modifiers ? ' avec Maj' : ''} : le repère a bougé de ${after.x - before.x}, ${after.y - before.y} au lieu de ${dx}, ${dy}.`);
+      const told = numbersOf(await lastChange());
+      const base = project(toldBefore[0], toldBefore[1], EDIT_ZOOM);
+      check(sameSpot(told, unproject(base.x + dx, base.y + dy, EDIT_ZOOM), 1.5), `${name} : lieu rapporté ${told} au lieu de ${dx}, ${dy} pixels après ${toldBefore}.`);
+      check(await evaluate("document.activeElement?.getAttribute('aria-label') === 'Stop 1'"), 'Le repère a perdu le focus après la flèche.');
+    };
+    await nudge('ArrowRight', 'ArrowRight', 39, 0, 10, 0);
+    await nudge('ArrowDown', 'ArrowDown', 40, 8, 0, 50);
+    await nudge('ArrowLeft', 'ArrowLeft', 37, 8, -50, 0);
+    await nudge('ArrowUp', 'ArrowUp', 38, 0, 0, -10);
+    reported = await lastChange();
+    placed = (await editGeometry()).markers.find(item => item.label === 'Stop 1');
+    await key('ArrowLeft', 'ArrowLeft', 37, 2);
+    await key('x', 'KeyX', 88, 0, 'x');
+    await pause(400);
+    const unchanged = (await editGeometry()).markers.find(item => item.label === 'Stop 1');
+    check(await lastChange() === reported && Math.abs(unchanged.x - placed.x) <= 0.5 && Math.abs(unchanged.y - placed.y) <= 0.5, 'Ctrl et flèche, ou une autre touche, ont déplacé le repère.');
+    step(`${at} : les flèches déplacent le repère focalisé de 10 pixels (50 avec Maj) et le rapportent, Ctrl et flèche ou une autre touche ne font rien, le focus reste sur le repère`);
+
+    // 13c. A touch the browser cancels puts a stop back where it was, without a report.
+    geo = await editGeometry();
+    const held = geo.markers.find(item => item.label === 'End');
+    const toldHeld = await lastChange();
+    const finger = index => ({ x: held.x - 6 * index, y: held.y + 5 * index, id: 1 });
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger(0)] });
+    for (let index = 1; index <= 4; index++) {
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [finger(index)] });
+      await pause(20);
+    }
+    await send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await pause(300);
+    const back = (await editGeometry()).markers.find(item => item.label === 'End');
+    check(Math.abs(back.x - held.x) <= 1 && Math.abs(back.y - held.y) <= 1 && await lastChange() === toldHeld, `Un toucher annulé n'a pas rendu le repère à sa place : ${JSON.stringify({ held, back })}.`);
+    check(await evaluate("!document.querySelector('#map-edit [aria-label=\"End\"]').classList.contains('omni-map__marker--moving')"), 'Le repère reste en mouvement après le toucher annulé.');
+    step(`${at} : un toucher annulé pendant le glisser d'un repère le laisse à sa place, sans rapport`);
+
+    // 13d. The chosen route, pulled from a stretch: the dashed bend while pulling, a stop added where it is released.
+    const pull = async (draggableSegment, offset, stops, vertexIndex, text) => {
+      await evaluate("document.getElementById('map-edit').scrollIntoView({ block: 'center' })");
+      await pause(250);
+      const from = await pointOnRoute(true, draggableSegment);
+      check(from !== null, `Aucun point de la route choisie (tronçon ${draggableSegment}) sous le pointeur.`);
+      const to = { x: from.x + offset.x, y: from.y + offset.y };
+      let bend = null;
+      await dragThrough(from, to, async () => { bend = await editGeometry(); });
+      await waitFor(text, `document.getElementById('map-edit-route').textContent.trim().endsWith(', ${stops} stops') && document.getElementById('map-edit-last').textContent.trim().startsWith('Last change: stop added at')`);
+      await pause(250);
+      const bendPoints = verticesOf(bend.pull);
+      check(bend.pulling === true && bendPoints.length === 3, `Pendant le tirage : tracé pointillé ${bend.pull} (attendu M, L, L), carte en tirage ${bend.pulling}.`);
+      const origin = { x: bend.svg.left - bend.box.left, y: bend.svg.top - bend.box.top };
+      // The bend was read after the fifth of the eight moves.
+      const middle = { x: from.x + offset.x * 5 / 8 - bend.box.left, y: from.y + offset.y * 5 / 8 - bend.box.top };
+      check(Math.abs(bendPoints[1].x + origin.x - middle.x) <= 1.5 && Math.abs(bendPoints[1].y + origin.y - middle.y) <= 1.5, `Le coude pointillé ${JSON.stringify(bendPoints[1])} n'est pas sous le pointeur ${JSON.stringify(middle)}.`);
+      const local = { x: to.x - bend.box.left, y: to.y - bend.box.top };
+      const after = await editGeometry();
+      check(after.pull === '' && after.pulling === false, `Le tracé pointillé reste après le lâcher : ${after.pull}, ${after.pulling}.`);
+      const told = numbersOf(await lastChange());
+      const wanted = placeOf(after, to);
+      check(told.length === 2 && sameSpot(told, wanted), `Arrêt ajouté en ${told} au lieu de ${wanted.latitude}, ${wanted.longitude}.`);
+      const vertex = verticesOf(after.lines.find(line => line.drag).d)[vertexIndex];
+      check(Math.abs(vertex.x + origin.x - local.x) <= 2 && Math.abs(vertex.y + origin.y - local.y) <= 2, `Le nouvel arrêt n'est pas où la route a été lâchée : ${JSON.stringify({ vertex, local })}.`);
+      check(after.markers.length === stops, `${after.markers.length} repères pour ${stops} arrêts.`);
+      return { told, stops };
+    };
+    const first = await pull(0, { x: -35, y: 40 }, 4, 1, 'le premier arrêt ajouté');
+    step(`${at} : une route tirée depuis son premier tronçon montre le coude pointillé sous le pointeur, puis ajoute un arrêt au lieu du lâcher (${first.told.join(', ')}, à 3 pixels près), 4 arrêts`);
+
+    // 13e. Pressed without a drag, the chosen route is clicked (nothing to choose); the other one is chosen, then pulled on its detour stretch.
+    const chosenPoint = await pointOnRoute(true);
+    check(chosenPoint !== null, 'Aucun point de la route choisie à presser.');
+    const routeBefore = await routeBadge();
+    await session.click(chosenPoint);
+    await pause(400);
+    check(await routeBadge() === routeBefore && !(await lastChange()).includes('chose'), `Un clic sur la route choisie a changé le choix : ${await routeBadge()} | ${await lastChange()}.`);
+    const otherPoint = await pointOnRoute(false);
+    check(otherPoint !== null, "Aucun point de l'autre route sous le pointeur.");
+    await session.click(otherPoint);
+    await waitFor("l'autre route choisie", "document.getElementById('map-edit-route').textContent.trim() === 'Route: through the park, 4 stops' && document.getElementById('map-edit-last').textContent.trim() === 'Last change: chose the route through the park'");
+    await pause(250);
+    geo = await editGeometry();
+    check(geo.lines.filter(line => line.drag).length === 1 && verticesOf(geo.lines.find(line => line.drag).d).length === 5, `La route choisie n'est pas le détour (5 points) : ${JSON.stringify(geo.lines.map(line => [line.drag, verticesOf(line.d).length]))}.`);
+    const second = await pull(1, { x: 0, y: -55 }, 5, 2, 'le second arrêt ajouté');
+    step(`${at} : un clic sur la route choisie ne change rien, un clic sur l'autre la choisit (« through the park »), tirée sur le tronçon du détour elle ajoute un arrêt entre les deux premiers (${second.told.join(', ')}), 5 arrêts`);
+
+    // 13f. The rail layer switch lays a second tile layer at 70 % opacity under its own attribution, and removes it.
+    asked.length = 0;
+    await clickOn('[role=switch][aria-label="Rail lines"]');
+    await waitFor('les tuiles du calque ferroviaire', "document.querySelectorAll('#map-edit [data-omni-map-layer] .omni-map__tile--loaded').length >= 3");
+    const layer = await evaluate(`(() => { const element = document.querySelector('#map-edit [data-omni-map-layer]'); return JSON.stringify({ opacity: element.style.getPropertyValue('--omni-map-layer-opacity'), tiles: element.querySelectorAll('.omni-map__tile').length, shown: getComputedStyle(element.querySelector('.omni-map__tile--loaded')).opacity, text: document.querySelector('#map-edit .omni-map__attribution').textContent }); })()`).then(JSON.parse);
+    const origin = new URL(await evaluate('location.href')).origin;
+    const railAsked = asked.filter(request => request.url.startsWith(RAIL_HOST));
+    check(layer.opacity === '0.7' && layer.text.includes('Rail lines © OpenRailwayMap (CC-BY-SA)'), `Calque ferroviaire inattendu : ${JSON.stringify(layer)}.`);
+    check(railAsked.length >= 3 && railAsked.every(request => request.zoom === EDIT_ZOOM && request.referer === `${origin}/`), `Tuiles ferroviaires demandées : ${JSON.stringify(railAsked.slice(0, 3))}.`);
+    // Made opaque, the layer keeps its element and its tiles (nothing is asked again) and only its opacity changes.
+    await evaluate("window.__railTile = document.querySelector('#map-edit [data-omni-map-layer] .omni-map__tile--loaded')");
+    const askedBefore = asked.length;
+    await evaluate("document.querySelector('[role=switch][aria-label=\"Opaque rail lines\"]').scrollIntoView({ block: 'center' })");
+    await pause(400);
+    await clickOn('[role=switch][aria-label="Opaque rail lines"]');
+    await waitFor('le calque ferroviaire opaque', "document.querySelector('#map-edit [data-omni-map-layer]')?.style.getPropertyValue('--omni-map-layer-opacity') === '1'");
+    await pause(300);
+    const kept = await evaluate("JSON.stringify({ same: window.__railTile.isConnected && window.__railTile.closest('[data-omni-map-layer]') === document.querySelector('#map-edit [data-omni-map-layer]'), tiles: document.querySelectorAll('#map-edit [data-omni-map-layer] .omni-map__tile').length })").then(JSON.parse);
+    check(kept.same && kept.tiles === layer.tiles && asked.length === askedBefore, `Le calque rendu opaque n'a pas gardé ses tuiles : ${JSON.stringify(kept)} (${layer.tiles} avant), ${asked.length - askedBefore} tuiles redemandées.`);
+    await evaluate("delete window.__railTile; document.querySelector('[role=switch][aria-label=\"Rail lines\"]').scrollIntoView({ block: 'center' })");
+    await pause(400);
+    await clickOn('[role=switch][aria-label="Rail lines"]');
+    await waitFor('le calque ferroviaire retiré', "document.querySelector('#map-edit [data-omni-map-layer]') === null && !document.querySelector('#map-edit .omni-map__attribution').textContent.includes('OpenRailwayMap')");
+    check((await evaluate('window.__omniCsp')).length === 0, `Violations CSP : ${(await evaluate('window.__omniCsp')).join(' | ')}`);
+    step(`${at} : l'interrupteur des voies ferrées pose un second calque de ${layer.tiles} tuiles à ${layer.opacity} d'opacité avec son attribution (${railAsked.length} tuiles demandées à ${RAIL_HOST}), rendu opaque il garde ses ${kept.tiles} tuiles et passe à 1 d'opacité, puis le retire, aucune violation CSP`);
+  }
 
   try {
     let first = true;
@@ -413,6 +643,8 @@ export async function mapSteps(session, results) {
       check(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1'), 'La page défile en largeur.');
       check((await evaluate('window.__omniCsp')).length === 0, `Violations CSP : ${(await evaluate('window.__omniCsp')).join(' | ')}`);
       step(`${at} : boutons de zoom dans la carte, page sans défilement latéral, aucune violation CSP`);
+
+      await editingMap(width, at);
     }
   } finally {
     stop();
