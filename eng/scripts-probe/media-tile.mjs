@@ -348,4 +348,6 @@ export async function mediaTileSteps(session, results) {
       step(`${at} : quitter la page ferme la fenêtre séparée (${left} page vierge restante, comme avant son ouverture)`);
     }
   }
+  // The next parts of the scripts probe expect the session's window, not the phone width of the last pass.
+  await viewport(1280);
 }
