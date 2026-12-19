@@ -25,13 +25,17 @@
 //   a new worker script makes the banner read at once; with a drawing in progress (HoldReload) the newer version does
 //   not reload the page, while the worker's update check fails (its script is gone from the host); the banner's button
 //   asks the worker in control, then the page leaves (held off once by a beforeunload handler of the probe to measure the
-//   page); under a worker that never answers, the page leaves after the one-second bound;
+//   page); under a worker that never answers, the page leaves after the one-second bound; under a worker that cannot be
+//   asked (test double: the controller's postMessage replaced by one that throws), the failure is logged at the debug
+//   level and the page leaves at once;
 // - loop: the reloaded page is the showcase again, still running 2.0.0 while the version file stays ahead (a stale
 //   cache, a deployment not finished): it shows the banner and its button, and never reloads on its own again;
 // - an occasion that cannot reach .NET (the bridge's call rejected, as by a circuit reconnecting) is logged at the debug
 //   level and keeps the arming, and a newer version that can no longer be told stops the watch: played on that page with
-//   the real module and bridge doubles whose call rejects; the release history's reads (readText, rememberVersion) are
-//   called directly on that module, the showcase registering no release notes.
+//   the real module and bridge doubles whose call rejects; a refused worker registration (test double: getRegistration
+//   replaced by one that rejects, then put back) is logged and the watch goes on without a worker; the release
+//   history's reads (readText, rememberVersion) are called directly on that module, the showcase registering no release
+//   notes.
 
 import { probeOptions } from '../ShowcaseCdp.mjs';
 
@@ -96,6 +100,21 @@ export async function autoReloadSteps(session, results) {
   const clickField = async selector => {
     await evaluate(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({ block: 'center' }); true`);
     await clickOn(selector);
+  };
+
+  // The page's console.debug lines whose text starts with `prefix`, counted while `action` runs: the module logs at that
+  // level what it handles quietly (a worker not asked, a registration not read).
+  const debugLinesDuring = async (prefix, action) => {
+    let count = 0;
+    const stopDebug = on('Runtime.consoleAPICalled', params => {
+      if (params.type === 'debug' && String(params.args?.[0]?.value ?? '').startsWith(prefix)) count++;
+    });
+    try {
+      await action();
+    } finally {
+      stopDebug();
+    }
+    return count;
   };
 
   // A fresh page under the worker in control, ready for a press of the banner's button: a drawing holds the automatic
@@ -390,9 +409,20 @@ export async function autoReloadSteps(session, results) {
     await heldPress('le bouton, worker muet', 3_000);
     step("rechargement automatique : le bouton du bandeau, sous un service worker qui ne répond pas, attend la borne d'une seconde puis demande à quitter la page (retenue par la sonde pour la mesure)");
 
+    // A worker that cannot be asked (test double: the controller's postMessage replaced on the page by one that throws, as
+    // a message the browser cannot send would): the question fails at once, is logged at the debug level, and the page
+    // still asks to leave, without waiting for the bound (held off and measured as before). The double goes with the page.
+    await pressablePage('9.9.8');
+    check(await evaluate("Object.defineProperty(navigator.serviceWorker.controller, 'postMessage', { configurable: true, value: () => { throw new DOMException('test double: message not sent', 'DataCloneError'); } }); true"), "Le double de postMessage n'a pas été posé.");
+    const pressedAt = Date.now();
+    const notAsked = await debugLinesDuring('[omni-new-version] worker not asked:', () => heldPress('le bouton, worker qui ne peut être interrogé', 3_000));
+    check(notAsked === 1, `L'échec de la question au worker n'a pas été journalisé au niveau debug (${notAsked} ligne(s)).`);
+    check(Date.now() - pressedAt < 5_000, 'La page a attendu avant de partir malgré la question échouée.');
+    step("rechargement automatique : le bouton du bandeau, sous un worker qui ne peut être interrogé (double de postMessage qui lève), journalise l'échec au niveau debug et demande quand même à quitter la page (retenue par la sonde pour la mesure)");
+
     // The press for real, on a fresh page under the silent worker (the held page's button stays busy until it goes):
     // the drawing holds the automatic reload, and the page reloads after the bound.
-    await pressablePage('9.9.8');
+    await pressablePage('9.9.9');
     await clickOn('#auto-reload-demo .omni-new-version__reload');
     await waitFor('la page quittée par le bouton', "window.__omniAutoReloadMark !== 'kept'", 20_000);
     await waitFor('la vitrine rechargée par le bouton', "typeof Blazor === 'object' && performance.getEntriesByType('navigation')[0]?.type === 'reload' && navigator.serviceWorker.controller !== null", 20_000);
@@ -436,6 +466,31 @@ export async function autoReloadSteps(session, results) {
     check(asked === 2, `Une occasion après un appel rejeté n'a pas redemandé .NET (${asked} appel(s) au lieu de 2).`);
     check(reloads === 1, `Les occasions jouées ont rechargé la page (${reloads} rechargements).`);
     step("rechargement automatique : une occasion qui n'atteint pas .NET (pont double dont l'appel est rejeté) est journalisée au niveau debug et garde l'armement");
+
+    // A browser that refuses the service worker registration to the page (test double: getRegistration replaced on the
+    // page by one that rejects with a SecurityError, as when the site's data is blocked, then put back): the refusal is
+    // logged at the debug level, the watch goes on without a worker, and the newer version is still told.
+    let blockedTold = 0;
+    const blocked = await debugLinesDuring('[omni-new-version] no service worker registration:', async () => {
+      blockedTold = await evaluate(`(async () => {
+        const module = await import(new URL('_content/OmniEurope.Blazor/omni-new-version.js', document.baseURI).href);
+        const container = navigator.serviceWorker;
+        container.getRegistration = () => Promise.reject(new DOMException('test double: site data blocked', 'SecurityError'));
+        let told = 0;
+        try {
+          await module.watch('probe-blocked', { invokeMethodAsync: () => { told++; return Promise.resolve(); } }, 'showcase-version.json', 'version', '0.0.1', 60000);
+          await new Promise(resolve => setTimeout(resolve, 300));
+        } finally {
+          module.stop('probe-blocked');
+          delete container.getRegistration;
+        }
+        return told;
+      })()`);
+    });
+    check(blocked === 1, `Le refus de l'inscription du worker n'a pas été journalisé au niveau debug (${blocked} ligne(s)).`);
+    check(blockedTold === 1, `La surveillance sans inscription n'a pas annoncé la nouvelle version (${blockedTold} appel(s)).`);
+    check(await evaluate("typeof navigator.serviceWorker.getRegistration === 'function' && !Object.hasOwn(navigator.serviceWorker, 'getRegistration')"), "getRegistration n'a pas été rendu.");
+    step("rechargement automatique : un navigateur qui refuse l'inscription du worker (double de getRegistration qui rejette) : refus journalisé au niveau debug, surveillance sans worker, nouvelle version annoncée");
 
     // A page that can no longer be told: the real module watches the version address with a bridge double whose call
     // rejects, as a page going away does. The newer version is read, the call rejected, and the watch stops reading.
