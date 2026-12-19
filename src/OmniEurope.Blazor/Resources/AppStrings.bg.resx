@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>Налична е нова версия</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Презаредете страницата, за да я използвате.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Презареждане</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Какво ново</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Обновено до версия {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Вижте новостите</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Бележки по версиите</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Няма описани промени.</value></data>
 </root>

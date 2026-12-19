@@ -391,3 +391,95 @@ test('a redirected navigation is passed on, and only the last clients are kept',
     assert.equal(helper.respond(fetchEvent(request('/app.js'), { clientId: 'page-0' }), cached), null, 'the oldest client is forgotten');
     assert.notEqual(helper.respond(fetchEvent(request('/app.js'), { clientId: 'page-20' }), cached), null);
 });
+
+// The release notes and the automatic reload, on the page module: the notes are read from the network, the version
+// last run is remembered once per version, and a field the reader typed into holds the reload until it is saved,
+// put back, or gone.
+test('the release notes are read from the network, and a failed read gives null', async () => {
+    const asked = [];
+    globalThis.fetch = async (url, options) => {
+        asked.push({ url, options });
+        return { ok: true, text: async () => '{"entries":[]}' };
+    };
+    assert.equal(await page.readText('release-notes.json'), '{"entries":[]}');
+    assert.deepEqual(asked, [{ url: 'release-notes.json', options: { cache: 'no-store', credentials: 'same-origin' } }]);
+
+    globalThis.fetch = async () => ({ ok: false, text: async () => 'not found' });
+    assert.equal(await page.readText('release-notes.json'), null);
+    globalThis.fetch = async () => { throw new Error('offline'); };
+    assert.equal(await page.readText('release-notes.json'), null);
+});
+
+test('the version run is remembered: null on a first visit, the previous one once, then the same one', () => {
+    const store = new Map();
+    globalThis.localStorage = { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
+
+    assert.equal(page.rememberVersion('1.0.0'), null, 'a first visit shows nothing');
+    assert.equal(page.rememberVersion('1.1.0'), '1.0.0', 'the first load of a new version gives the one before');
+    assert.equal(page.rememberVersion('1.1.0'), '1.1.0', 'the next load of it gives itself: nothing new to show');
+    assert.equal(store.get(page.SEEN_VERSION_KEY), '1.1.0');
+
+    globalThis.localStorage = { getItem: () => { throw new Error('refused'); }, setItem: () => { } };
+    assert.equal(page.rememberVersion('1.2.0'), null, 'a refused storage shows nothing rather than every time');
+});
+
+test('a field typed into is unsaved until its value is put back, the form is submitted, the page changes or it goes', () => {
+    page.trackInput();
+    page.clearUnsaved();
+    const field = { tagName: 'INPUT', type: 'text', value: 'Dupont', isConnected: true };
+    const button = { tagName: 'INPUT', type: 'submit', value: 'OK', isConnected: true };
+    assert.equal(page.hasUnsavedInput(), false);
+
+    document.dispatch('beforeinput', { isTrusted: true, target: button });
+    document.dispatch('input', { isTrusted: true, target: button });
+    assert.equal(page.hasUnsavedInput(), false, 'a button is not a field');
+
+    document.dispatch('beforeinput', { isTrusted: false, target: field });
+    document.dispatch('input', { isTrusted: false, target: field });
+    assert.equal(page.hasUnsavedInput(), false, 'a script setting a value is not the reader typing');
+
+    document.dispatch('beforeinput', { isTrusted: true, target: field });
+    field.value = 'Dupond';
+    document.dispatch('input', { isTrusted: true, target: field });
+    assert.equal(page.hasUnsavedInput(), true);
+
+    field.value = 'Dupont';
+    assert.equal(page.hasUnsavedInput(), false, 'the value put back is nothing to lose');
+
+    document.dispatch('beforeinput', { isTrusted: true, target: field });
+    field.value = 'Durand';
+    document.dispatch('input', { isTrusted: true, target: field });
+    document.dispatch('submit', {});
+    assert.equal(page.hasUnsavedInput(), false, 'a submitted form is saved');
+
+    const editor = { tagName: 'P', textContent: 'a', isConnected: true, closest: () => editor };
+    document.dispatch('input', { isTrusted: true, target: editor });
+    assert.equal(page.hasUnsavedInput(), true, 'editable content counts, from its first input');
+    page.clearUnsaved();
+    assert.equal(page.hasUnsavedInput(), false, 'a navigation forgets the fields of the page left');
+
+    const select = { tagName: 'SELECT', value: 'b', isConnected: true };
+    document.dispatch('change', { isTrusted: true, target: select });
+    assert.equal(page.hasUnsavedInput(), true);
+    select.isConnected = false;
+    assert.equal(page.hasUnsavedInput(), false, 'a field no longer in the page holds nothing');
+});
+
+test('the automatic reload asks .NET on every occasion and every ten seconds, until stopped', async () => {
+    const dotnet = bridge();
+    const before = intervals.size;
+    page.armAutoReload('auto', dotnet);
+    assert.equal(intervals.size, before + 1);
+    assert.equal([...intervals.values()].at(-1).ms, 10000);
+
+    document.dispatch('visibilitychange', {});
+    document.dispatch('focusout', {});
+    [...intervals.values()].at(-1).callback();
+    assert.equal(dotnet.calls.length, 3);
+    assert.ok(dotnet.calls.every(call => call[0] === 'OnSafeMoment'));
+
+    page.stop('auto');
+    assert.equal(intervals.size, before);
+    document.dispatch('visibilitychange', {});
+    assert.equal(dotnet.calls.length, 3, 'nothing is asked once stopped');
+});

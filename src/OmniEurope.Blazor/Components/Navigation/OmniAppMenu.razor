@@ -80,16 +80,17 @@
             {
                 <div class="omni-app-menu__row omni-app-menu__footer">
                     @* The deployment moment, when the host knows it, is the version's tooltip, reached by Tab
-                       too; without it the version is plain text and has no tooltip at all. *@
+                       too; without it the version has no tooltip at all. With release notes registered the version is a button\r
+                       that opens them. *@
                     @if (DeployedText is { } deployed && !string.IsNullOrWhiteSpace(Version))
                     {
-                        <OmniTooltip Text="@deployed" Focusable="true">
-                            <span class="omni-app-menu__version">@Version</span>
+                        <OmniTooltip Text="@deployed" Focusable="@(ReleaseNotes is null)">
+                            @VersionLabel
                         </OmniTooltip>
                     }
                     else
                     {
-                        <span class="omni-app-menu__version">@Version</span>
+                        @VersionLabel
                     }
                     @if (OnSignOut.HasDelegate)
                     {
@@ -102,3 +103,17 @@
         </div>
     </ChildContent>
 </OmniPopover>
+@* The release notes, once the application registers them: the version above opens them, outside the menu, which
+   closes first. *@
+@if (ReleaseNotes is not null)
+{
+    <OmniDialog Class="omni-release-notes-dialog" Open="_releaseNotesOpen" OpenChanged="SetReleaseNotesOpen" Title="@Localize("ReleaseNotesTitle")">
+        <ChildContent>@ReleaseNotesMarkup.Render(_releaseNotes, Localize("ReleaseNotesTitle"), Localize("ReleaseNotesEmpty"))</ChildContent>
+        <FooterContent>
+            <OmniButton Class="omni-release-notes-dialog__close" Variant="OmniButtonVariant.Secondary" OnClick="CloseReleaseNotes">
+                <Icon><OmniIcon Name="OmniIconName.Close" /></Icon>
+                <ChildContent>@Localize("Close")</ChildContent>
+            </OmniButton>
+        </FooterContent>
+    </OmniDialog>
+}

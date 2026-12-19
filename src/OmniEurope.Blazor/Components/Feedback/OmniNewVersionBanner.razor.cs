@@ -1,10 +1,14 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 
 namespace OmniEurope.Blazor.Components;
 
 /// <summary>
 /// The "a new version is available" banner: tells a running tab that a newer build of its application is deployed,
-/// and reloads it on that build at once when the reader presses its button. Place it once in the layout.
+/// and reloads it on that build at once when the reader presses its button, or on its own at the first safe moment
+/// with <see cref="AutoReload"/>. When the application registers its release notes (<c>AddOmniEuropeReleaseNotes</c>),
+/// the first load of a new version shows a success alert and a small "what's new" window, once per version. Place it
+/// once in the layout.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -21,17 +25,36 @@ namespace OmniEurope.Blazor.Components;
 /// Without a service worker the page simply reloads. Until the script runs (prerendering, a static page, a lost
 /// circuit) nothing is drawn and nothing is thrown.
 /// </para>
+/// <para>
+/// The safe moment of <see cref="AutoReload"/>: nothing unsaved. A field (input, text area, list, editable content)
+/// the reader typed into since the last navigation or form submission, still in the page with a value other than the
+/// one it had, is unsaved; so is everything while the host sets <see cref="HoldReload"/>. The banner asks again on
+/// every occasion where the reader may have finished (a form submitted, the focus leaving a field, the tab hidden or
+/// shown, <see cref="HoldReload"/> going back to false) and every ten seconds, and reloads the first time nothing is
+/// unsaved. Meanwhile the banner and its button stay, so the reader can reload when they choose.
+/// </para>
 /// </remarks>
 public partial class OmniNewVersionBanner : IAsyncDisposable
 {
     private readonly string _watchId = Guid.NewGuid().ToString("N");
     private IJSObjectReference? _module;
     private DotNetObjectReference<NewVersionInteropBridge>? _bridge;
+    private IReadOnlyList<OmniReleaseNote> _whatsNew = [];
+    private bool _whatsNewOpen;
+    private bool _updatedDismissed;
     private bool _reloading;
+    private bool _held;
     private bool _disposed;
+    private bool _listening;
 
     [Inject]
     private IJSRuntime JavaScript { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
 
     /// <summary>
     /// The version this tab runs, typically the informational version of the application's assembly. A read of
@@ -62,6 +85,20 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
     [Parameter]
     public TimeSpan CheckInterval { get; set; } = TimeSpan.FromMinutes(1);
 
+    /// <summary>
+    /// Whether a newer version reloads the tab on its own at the first safe moment (nothing unsaved, see the remarks)
+    /// rather than waiting for the reader to press the button. False by default.
+    /// </summary>
+    [Parameter]
+    public bool AutoReload { get; set; }
+
+    /// <summary>
+    /// Set by the host while it holds work that is not saved and that no field shows (a drawing, a list being
+    /// reordered): <see cref="AutoReload"/> waits until it is false again. False by default.
+    /// </summary>
+    [Parameter]
+    public bool HoldReload { get; set; }
+
     /// <summary>The title of the banner; null or blank takes the localized "A new version is available".</summary>
     [Parameter]
     public string? Title { get; set; }
@@ -81,11 +118,19 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
     /// <summary>The deployed version once a newer one has been found; null until then.</summary>
     public string? DeployedVersion { get; private set; }
 
+    /// <summary>
+    /// The version this tab runs when it is the first load of it in this browser after another one, with release notes
+    /// registered: the success alert and the "what's new" window then show. Null otherwise.
+    /// </summary>
+    public string? UpdatedTo { get; private set; }
+
     private string EffectiveTitle => LocalizeOr(Title, "NewVersionTitle");
 
     private string EffectiveMessage => LocalizeOr(Message, "NewVersionMessage");
 
     private string EffectiveReloadLabel => LocalizeOr(ReloadLabel, "NewVersionReload");
+
+    private string UpdatedTitle => string.Format(CultureInfo.CurrentCulture, Localize("WhatsNewUpdated"), UpdatedTo);
 
     /// <summary>Refuses a blank <see cref="CurrentVersion"/> or <see cref="VersionUrl"/>, and an interval under one second.</summary>
     protected override void OnParametersSet()
@@ -97,7 +142,22 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
         ArgumentOutOfRangeException.ThrowIfGreaterThan(CheckInterval, TimeSpan.FromMilliseconds(int.MaxValue));
     }
 
-    /// <summary>Loads the script on the first interactive render and starts the watch, whose first read is immediate.</summary>
+    /// <summary>A hold the host releases is a safe moment to try: the reload may follow at once.</summary>
+    /// <returns>A task that completes once the attempt, if any, is done.</returns>
+    protected override async Task OnParametersSetAsync()
+    {
+        var released = _held && !HoldReload;
+        _held = HoldReload;
+        if (released)
+        {
+            await TryAutoReloadAsync();
+        }
+    }
+
+    /// <summary>
+    /// Loads the script on the first interactive render, starts the watch, whose first read is immediate, and shows
+    /// what is new when this is the first load of a new version.
+    /// </summary>
     /// <param name="firstRender">True on the first render of the component.</param>
     /// <returns>A task that completes once the watch has started; a lost circuit is ignored.</returns>
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -116,10 +176,40 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
                 return;
             }
 
-            _bridge = DotNetObjectReference.Create(new NewVersionInteropBridge(ShowAsync));
+            if (AutoReload)
+            {
+                await _module.InvokeVoidAsync("trackInput");
+                Navigation.LocationChanged += OnLocationChanged;
+                _listening = true;
+            }
+
+            _bridge = DotNetObjectReference.Create(new NewVersionInteropBridge(ShowAsync, TryAutoReloadAsync));
             await _module.InvokeVoidAsync(
                 "watch", _watchId, _bridge, VersionUrl, VersionProperty, CurrentVersion, (int)CheckInterval.TotalMilliseconds);
+            await ShowWhatsNewAsync(_module);
         });
+    }
+
+    // The first load of a version other than the one this browser ran last: the success alert, and the window of the
+    // entries the reader has not seen. Only with release notes registered; a first visit records the version silently.
+    private async Task ShowWhatsNewAsync(IJSObjectReference module)
+    {
+        if (Services.GetService<OmniReleaseNotes>() is not { } releaseNotes)
+        {
+            return;
+        }
+
+        var previous = await module.InvokeAsync<string?>("rememberVersion", CurrentVersion);
+        if (previous is null || OmniReleaseInfo.SameVersion(previous, CurrentVersion) || _disposed)
+        {
+            return;
+        }
+
+        var notes = await releaseNotes.GetAsync();
+        _whatsNew = notes.EntriesSince(previous);
+        _whatsNewOpen = _whatsNew.Count > 0;
+        UpdatedTo = CurrentVersion;
+        await InvokeAsync(StateHasChanged);
     }
 
     // Called by the script with the first deployed version that differs from the running one.
@@ -133,6 +223,30 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
         DeployedVersion = version;
         await InvokeAsync(StateHasChanged);
         await OnNewVersion.InvokeAsync(version);
+        if (AutoReload && _module is { } module)
+        {
+            _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("armAutoReload", _watchId, _bridge));
+            await TryAutoReloadAsync();
+        }
+    }
+
+    // The safe moment: a newer version found, automatic reload asked, nothing held by the host and no unsaved field.
+    private async Task TryAutoReloadAsync()
+    {
+        if (!AutoReload || HoldReload || DeployedVersion is null || _reloading || _disposed || _module is not { } module)
+        {
+            return;
+        }
+
+        var (outcome, unsaved) = await ScriptCall.RunAsync(async () => await module.InvokeAsync<bool>("hasUnsavedInput"), true);
+        if (outcome != ScriptCallOutcome.Completed || unsaved || HoldReload || _reloading)
+        {
+            return;
+        }
+
+        await ReloadAsync();
+        // The button shows it is busy until the page goes, as after a click.
+        await InvokeAsync(StateHasChanged);
     }
 
     // Busy from the click until the page goes away; a lost circuit means the page is going anyway. The banner shows
@@ -144,11 +258,37 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
         _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("reload"));
     }
 
+    // A navigation leaves the page the typed fields belonged to: they are no longer unsaved.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (_module is { } module && !_disposed)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("clearUnsaved"), () => _disposed);
+                await TryAutoReloadAsync();
+            });
+        }
+    }
+
+    private void OpenWhatsNew() => _whatsNewOpen = true;
+
+    private void CloseWhatsNew() => _whatsNewOpen = false;
+
+    private void SetWhatsNewOpen(bool open) => _whatsNewOpen = open;
+
+    private void DismissUpdated() => _updatedDismissed = true;
+
     /// <summary>Stops the watch and releases the script.</summary>
     /// <returns>A task that completes once the script is released; a lost circuit is ignored.</returns>
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        if (_listening)
+        {
+            Navigation.LocationChanged -= OnLocationChanged;
+        }
+
         if (_module is not null)
         {
             var module = _module;

@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>Tá leagan nua ar fáil</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Athlódáil an leathanach chun é a úsáid.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Athlódáil</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Cad atá nua</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Nuashonraithe go leagan {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Féach cad atá nua</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Nótaí eisiúna</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Níl aon athrú curtha síos.</value></data>
 </root>

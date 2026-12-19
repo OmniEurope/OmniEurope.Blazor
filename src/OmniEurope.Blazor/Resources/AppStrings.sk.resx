@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>K dispozícii je nová verzia</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Znova načítajte stránku, aby ste ju mohli používať.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Znova načítať</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Čo je nové</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Aktualizované na verziu {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Zobraziť novinky</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Poznámky k verziám</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Nie sú opísané žiadne zmeny.</value></data>
 </root>

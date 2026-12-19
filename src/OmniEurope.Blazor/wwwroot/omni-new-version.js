@@ -157,6 +157,7 @@ export function watch(id, bridge, url, property, current, intervalMs) {
 
 /** Stops the watch of the component identified by id; nothing is read or reported after it. */
 export function stop(id) {
+    disarm(id);
     const state = watches.get(id);
     if (!state) {
         return;
@@ -165,6 +166,162 @@ export function stop(id) {
     state.stopped = true;
     unhook(state);
     watches.delete(id);
+}
+
+/**
+ * The text at url, read from the network (never from a cache), or null when it cannot be read (offline, not found).
+ * The release notes are read this way.
+ */
+export async function readText(url) {
+    try {
+        const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+        return response.ok ? await response.text() : null;
+    } catch (error) {
+        console.debug('[omni-new-version] not read:', url, error);
+        return null;
+    }
+}
+
+// The version this browser last ran, kept to show what is new once per version.
+export const SEEN_VERSION_KEY = 'omnieurope.release.seen';
+
+/**
+ * Records version as the one this browser runs and returns the one it ran before: null on a first visit, or when the
+ * storage is refused (private browsing, a policy), in which case nothing is shown rather than shown on every load.
+ */
+export function rememberVersion(version) {
+    try {
+        const previous = localStorage.getItem(SEEN_VERSION_KEY);
+        if (previous !== version) {
+            localStorage.setItem(SEEN_VERSION_KEY, version);
+        }
+
+        return previous;
+    } catch (error) {
+        console.debug('[omni-new-version] seen version not kept:', error);
+        return null;
+    }
+}
+
+// Unsaved input. An automatic reload must never throw away what the reader typed. A field counts as unsaved from the
+// first input the reader makes in it (a trusted input or change event) while its value differs from the value it had
+// before that first input, as long as it is still in the page; a form submission and a navigation (clearUnsaved,
+// called by the component on every location change) forget every field. Fields are input, textarea, select and any
+// content-editable element; buttons and hidden inputs never count.
+const touched = new Map();
+let tracking = false;
+
+const NOT_FIELDS = new Set(['button', 'submit', 'reset', 'image', 'hidden']);
+
+function fieldOf(target) {
+    if (!target || typeof target.tagName !== 'string') {
+        return null;
+    }
+
+    const tag = target.tagName;
+    if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && !NOT_FIELDS.has((target.type || '').toLowerCase()))) {
+        return target;
+    }
+
+    return target.closest?.('[contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]') ?? null;
+}
+
+function valueOf(field) {
+    if (field.tagName === 'INPUT' && (field.type === 'checkbox' || field.type === 'radio')) {
+        return String(field.checked);
+    }
+
+    if (field.tagName === 'SELECT' && field.multiple) {
+        return Array.from(field.selectedOptions, option => option.value).join('\u0000');
+    }
+
+    return field.tagName === 'INPUT' || field.tagName === 'TEXTAREA' || field.tagName === 'SELECT'
+        ? field.value
+        : field.textContent;
+}
+
+// Before the input lands the value is still the old one: beforeinput records it for text fields. A field whose first
+// event is the input itself (a select, a checkbox, a browser without beforeinput) is recorded as changed.
+function onBeforeInput(event) {
+    const field = event.isTrusted ? fieldOf(event.target) : null;
+    if (field && !touched.has(field)) {
+        touched.set(field, valueOf(field));
+    }
+}
+
+function onInput(event) {
+    const field = event.isTrusted ? fieldOf(event.target) : null;
+    if (field && !touched.has(field)) {
+        touched.set(field, null);
+    }
+}
+
+function onSubmit() {
+    touched.clear();
+}
+
+/** Starts noticing the reader's input; idempotent. */
+export function trackInput() {
+    if (tracking || typeof document === 'undefined') {
+        return;
+    }
+
+    tracking = true;
+    document.addEventListener('beforeinput', onBeforeInput, true);
+    document.addEventListener('input', onInput, true);
+    document.addEventListener('change', onInput, true);
+    document.addEventListener('submit', onSubmit, true);
+}
+
+/** True while a field the reader typed into is still in the page with a value other than the one it had. */
+export function hasUnsavedInput() {
+    for (const [field, before] of touched) {
+        if (!field.isConnected || (before !== null && valueOf(field) === before)) {
+            touched.delete(field);
+        }
+    }
+
+    return touched.size > 0;
+}
+
+/** Forgets every field typed into: the page they belonged to is gone (a navigation). */
+export function clearUnsaved() {
+    touched.clear();
+}
+
+// Automatic reload. Once a newer version is found, the component asks for the next safe moment: the script calls it
+// back on every occasion where the reader may have finished (a form submitted, the tab hidden or shown again, the
+// focus leaving a field) and at least every AUTO_RELOAD_POLL_MS; the component then reloads unless something is unsaved.
+const armed = new Map();
+const AUTO_RELOAD_POLL_MS = 10000;
+
+/** Calls bridge.OnSafeMoment on every occasion to reload, until disarmed or stopped. */
+export function armAutoReload(id, bridge) {
+    disarm(id);
+    const state = { bridge };
+    state.signal = () => {
+        // A page going away cannot be told any more: the arming ends there.
+        void bridge.invokeMethodAsync('OnSafeMoment').catch(() => disarm(id));
+    };
+    state.onSubmit = () => setTimeout(state.signal, 0);
+    state.timer = setInterval(state.signal, AUTO_RELOAD_POLL_MS);
+    document.addEventListener('visibilitychange', state.signal);
+    document.addEventListener('submit', state.onSubmit, true);
+    document.addEventListener('focusout', state.signal, true);
+    armed.set(id, state);
+}
+
+function disarm(id) {
+    const state = armed.get(id);
+    if (!state) {
+        return;
+    }
+
+    clearInterval(state.timer);
+    document.removeEventListener('visibilitychange', state.signal);
+    document.removeEventListener('submit', state.onSubmit, true);
+    document.removeEventListener('focusout', state.signal, true);
+    armed.delete(id);
 }
 
 // The message the worker's helper (omni-new-version-worker.js) answers; the answer comes back on a MessageChannel.

@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>Yra nauja versija</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Įkelkite puslapį iš naujo, kad ja naudotumėtės.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Įkelti iš naujo</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Kas naujo</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Atnaujinta į versiją {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Peržiūrėti naujoves</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Versijos pastabos</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Pakeitimų neaprašyta.</value></data>
 </root>

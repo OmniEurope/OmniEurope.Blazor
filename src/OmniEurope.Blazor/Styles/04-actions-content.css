@@ -324,6 +324,10 @@
 /* OmniNewVersionBanner: the invitation and its button on one line, the button wrapping under it when the line is short. */
 .omni-new-version__body { align-items: center; display: flex; flex-wrap: wrap; gap: var(--omni-space-sm) var(--omni-space-md); justify-content: space-between; }
 .omni-new-version__reload { flex: none; }
+/* The release notes (what's new window, history dialog): the changes of a version as a plain list under its heading. */
+.omni-release-notes__changes { margin: 0; padding-inline-start: var(--omni-space-lg); }
+.omni-release-notes__changes > li + li { margin-block-start: var(--omni-space-xs); }
+.omni-release-notes__empty { color: var(--omni-color-text-muted); margin: 0; }
 @media print {
     .omni-new-version { display: none; }
 }

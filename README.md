@@ -117,6 +117,23 @@ self.addEventListener('fetch', event => {
 
 Without a service worker, nothing more is needed. Details: [docs/feedback-components.md](docs/feedback-components.md).
 
+### Application updates and release notes
+
+One module keeps every tab on the latest deployment and tells the users what changed. An application adopts it in four steps:
+
+1. **Write the release notes** for the users (sentences, not commit messages) in `wwwroot/release-notes.json`, newest first, and serve the file, like the runtime settings, with `Cache-Control: no-store` (`OmniReleaseInfo.CacheControl`):
+
+   ```json
+   { "entries": [
+       { "version": "2.4.0", "date": "2026-12-19", "title": "Exports plus rapides",
+         "changes": [ "L'export Excel d'un grand tableau prend deux fois moins de temps." ] } ] }
+   ```
+
+   A server that prefers an endpoint answers the same format, with the running version and its deployment moment, from `new OmniReleaseInfo(version, deployedAt, entries).ToJson()`.
+2. **Register them**: `builder.Services.AddOmniEuropeReleaseNotes();` (after `AddOmniEuropeBlazor`; `options => options.Url = "..."` for another address).
+3. **Reload on its own**: `<OmniNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" AutoReload="true" />`. A newer deployment then reloads the tab at the first safe moment: no field typed into since the last navigation or form submission still holds a changed value, and the host does not set `HoldReload` (for unsaved work no field shows). The banner and its button stay meanwhile. On the first load of a new version the banner shows a success alert and a small "Quoi de neuf" window listing the entries the user has not seen, once per version (the browser remembers the version it last ran).
+4. **Show the history**: keep `Version` and `DeployedAt` on `OmniAppMenu`. With the release notes registered, the version becomes a button ("Déployé le ..." stays its tooltip) that opens a dialog listing every entry.
+
 ## Content Security Policy
 
 The library targets, at minimum, a policy that grants neither `'unsafe-inline'` to `style-src` nor `'unsafe-eval'` to `script-src`. WebAssembly and Interactive Auto hosts add `'wasm-unsafe-eval'` to `script-src` for the .NET runtime itself; nothing broader is required by the rest of the library.
