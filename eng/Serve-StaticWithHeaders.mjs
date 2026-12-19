@@ -65,6 +65,9 @@ const contentTypes = new Map([
 // once, then answers 404: the update check of a worker registered with that token then fails, as it does for a worker
 // whose script was removed from the server.
 const PROBE_WORKER_PATH = '/__probe/service-worker.js';
+// An address the host drops (the connection closed without an answer), as a network that fails: the probes' worker
+// then gives its own answer for it (eng/scripts-probe/new-version-auto.mjs).
+const PROBE_OFFLINE_PATH = '/__probe/offline';
 const probeWorkerSource = await readFile(new URL('./scripts-probe/probe-service-worker.js', import.meta.url), 'utf8');
 const probeWorkerTokensServed = new Set();
 
@@ -90,6 +93,11 @@ const server = createServer(async (request, response) => {
   } catch {
     // Malformed percent-encoding: answer once, never decode the same path again.
     response.writeHead(400).end('Bad request');
+    return;
+  }
+
+  if (pathname === PROBE_OFFLINE_PATH) {
+    request.socket.destroy();
     return;
   }
 
