@@ -34,6 +34,8 @@ const listeners = target => {
 };
 globalThis.document = listeners({ visibilityState: 'visible' });
 globalThis.window = listeners({});
+// A real CustomEvent, delivered to the listeners of its type synchronously, as a browser's dispatchEvent does.
+window.dispatchEvent = event => window.dispatch(event.type, event);
 
 // What the scripts log at the debug level, the only level they use, for their failures.
 const debugged = [];
@@ -328,6 +330,62 @@ test('a worker that cannot be asked still lets the page reload', async () => {
 
     assert.equal(reloads, 1);
     installServiceWorker(null);
+});
+
+test('the public reload event is dispatched once on window, synchronously, before the worker is asked and before the page reloads', async () => {
+    reset();
+    const heard = [];
+    const order = [];
+    const listener = event => {
+        heard.push(event);
+        order.push(['heard', reloads, posted.length]);
+    };
+    const posted = [];
+    installServiceWorker({
+        postMessage: (message, [port]) => {
+            posted.push(message);
+            order.push(['asked', reloads, posted.length]);
+            port.postMessage(true);
+        }
+    });
+    window.addEventListener(page.RELOAD_EVENT, listener);
+
+    try {
+        const reloading = page.reload('2.0.0');
+        // reload() is async, yet its first statement ran: the listener has been called before any await.
+        assert.equal(heard.length, 1, 'the listener ran synchronously inside the call');
+        assert.equal(reloads, 0, 'the page has not left');
+        await reloading;
+    } finally {
+        window.removeEventListener(page.RELOAD_EVENT, listener);
+        installServiceWorker(null);
+    }
+
+    assert.equal(page.RELOAD_EVENT, 'omni-new-version:reload');
+    assert.equal(heard.length, 1, 'once per reload');
+    assert.ok(heard[0] instanceof CustomEvent);
+    assert.equal(heard[0].type, 'omni-new-version:reload');
+    assert.deepEqual(heard[0].detail, { version: '2.0.0' });
+    assert.deepEqual(order, [['heard', 0, 0], ['asked', 0, 1]], 'heard first, then the worker, with no reload yet');
+    assert.equal(reloads, 1);
+});
+
+test('the public reload event also fires without a service worker and without a version, and a second reload fires it again', async () => {
+    reset();
+    installServiceWorker(null);
+    const details = [];
+    const listener = event => details.push([event.detail, reloads]);
+    window.addEventListener(page.RELOAD_EVENT, listener);
+
+    try {
+        await page.reload();
+        await page.reload('3.1.0+abc');
+    } finally {
+        window.removeEventListener(page.RELOAD_EVENT, listener);
+    }
+
+    assert.deepEqual(details, [[{ version: null }, 0], [{ version: '3.1.0+abc' }, 1]], 'each event precedes its own reload call');
+    assert.equal(reloads, 2);
 });
 
 // The worker helper, loaded as the application's worker loads it, in a worker scope of its own.
@@ -657,6 +715,23 @@ test('the safe-moment reload checks and leaves in one call, and a field still in
 
     gone(kept);
     assert.equal(await page.reloadIfClean(nextTarget()), true);
+    assert.equal(reloads, 1);
+});
+
+test('an automatic reload does not fire the public reload event', async () => {
+    reset();
+    installServiceWorker(null);
+    let heard = 0;
+    const listener = () => heard++;
+    window.addEventListener(page.RELOAD_EVENT, listener);
+
+    try {
+        assert.equal(await page.reloadIfClean(nextTarget()), true);
+    } finally {
+        window.removeEventListener(page.RELOAD_EVENT, listener);
+    }
+
+    assert.equal(heard, 0);
     assert.equal(reloads, 1);
 });
 

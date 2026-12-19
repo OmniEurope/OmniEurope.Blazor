@@ -26,6 +26,14 @@ namespace OmniEurope.Blazor.Components;
 /// circuit) nothing is drawn and nothing is thrown.
 /// </para>
 /// <para>
+/// The button's reload is announced before it happens. A script of the application that must know it (for example to
+/// remember that the next load is a reload from the network) listens on <c>window</c> for the <c>CustomEvent</c>
+/// <c>omni-new-version:reload</c>, whose <c>detail.version</c> is the deployed version: it is dispatched synchronously,
+/// once per press, so the listener has run before the service worker is asked and before the page reloads. It is the
+/// supported hook: the CSS classes of the banner are not. A .NET host uses <see cref="OnReload"/>, raised at the same
+/// moment. An automatic reload (<see cref="AutoReload"/>) is not announced by either.
+/// </para>
+/// <para>
 /// The safe moment of <see cref="AutoReload"/>: nothing unsaved. A field (input, text area, list, editable content)
 /// the reader typed into is unsaved, whatever was submitted meanwhile (a form submission does not prove the save: a
 /// validation error, a failed save), and even once taken out of the page (a wizard step not shown, a section collapsed:
@@ -128,6 +136,15 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
     /// <summary>Raised once, with the deployed version, when the banner appears.</summary>
     [Parameter]
     public EventCallback<string> OnNewVersion { get; set; }
+
+    /// <summary>
+    /// Raised, with the deployed version, when the reader presses the banner's button, before the script asks the
+    /// service worker or reloads the page. The same moment is announced to plain JavaScript by the
+    /// <c>omni-new-version:reload</c> event on <c>window</c> (see the remarks). An automatic reload
+    /// (<see cref="AutoReload"/>) does not raise it.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> OnReload { get; set; }
 
     /// <summary>The deployed version once a newer one has been found; null until then.</summary>
     public string? DeployedVersion { get; private set; }
@@ -301,12 +318,20 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
     }
 
     // Busy from the click until the page goes away; a lost circuit means the page is going anyway. The banner shows
-    // only once the script has reported a version, so the module is there.
+    // only once the script has reported a version, so the module is there. The host's OnReload is raised first, and a
+    // callback that fails does not stop the reload; the script then announces the reload on window and leaves.
     private async Task ReloadAsync()
     {
         _reloading = true;
         var module = _module!;
-        _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("reload"));
+        try
+        {
+            await OnReload.InvokeAsync(DeployedVersion!);
+        }
+        finally
+        {
+            _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("reload", DeployedVersion));
+        }
     }
 
     // A navigation to another path leaves the page: the typed fields no longer in it go with it (forgetDetached), a field
