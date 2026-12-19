@@ -69,16 +69,22 @@ public partial class AutoReloadExample
     // of SaveDuration stands for the server's answer, then the line under the wizard), the wizard starts again, and only
     // then the banner is told that the wizard's region is saved up to that mark. The room of the first step, out of the
     // page since Next, no longer holds the reload; a note typed while the request is sent, or a name typed in the form
-    // above, is not part of this save and still holds it.
+    // above, is not part of this save and still holds it. Such a note is not discarded either: only the note sent is
+    // emptied, and one typed during the send waits in the model for the next request.
     private async Task FinishAsync()
     {
         var mark = Banner is null ? 0 : await Banner.BeginSaveAsync();
+        var noteSent = Note;
         WizardStatus = $"Sending the request for room {Room}...";
         StateHasChanged();
         await Task.Delay(SaveDuration);
         WizardStatus = $"Request sent for room {Room}.";
         Room = string.Empty;
-        Note = string.Empty;
+        if (string.Equals(Note, noteSent, StringComparison.Ordinal))
+        {
+            Note = string.Empty;
+        }
+
         WizardStep = 0;
         if (Banner is not null)
         {

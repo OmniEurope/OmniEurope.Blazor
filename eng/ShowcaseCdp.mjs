@@ -222,7 +222,7 @@ export async function enableShowcasePage(send, coverage, viewport = { width: 128
 // evaluation, and the wait that polls an expression (made Boolean) every `interval` milliseconds.
 export async function connectProbe(endpoint, probeName, interval = 100) {
   const link = await connectCdp(endpoint);
-  const coverage = createJsCoverage(link.sendCdp, probeName);
+  const coverage = createJsCoverage(link.sendCdp, probeName, link.target.webSocketDebuggerUrl);
   const send = coverage.send;
   const evaluate = createEvaluate(send);
   const waitFor = async (description, expression, timeout = 15_000) => {
@@ -246,14 +246,14 @@ export function probeOptions(probeFile) {
 
 export async function openShowcaseSession(endpoint, probeName) {
   const listeners = new Set();
-  const { socket, sendCdp, consoleErrors } = await connectCdp(endpoint, {
+  const { target, socket, sendCdp, consoleErrors } = await connectCdp(endpoint, {
     onEvent: message => {
       for (const listener of listeners) {
         if (listener.method === message.method) listener.handler(message.params);
       }
     }
   });
-  const coverage = createJsCoverage(sendCdp, probeName);
+  const coverage = createJsCoverage(sendCdp, probeName, target.webSocketDebuggerUrl);
   const send = coverage.send;
 
   const evaluate = createEvaluate(send);

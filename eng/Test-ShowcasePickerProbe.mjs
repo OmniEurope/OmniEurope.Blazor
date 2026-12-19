@@ -141,7 +141,7 @@ const timeToggle = '#dates-form-start ~ .omni-date__toggle';
 const momentToggle = '#dates-form-appointment ~ .omni-date__toggle';
 const results = [];
 
-const coverage = createJsCoverage(sendCdp, 'Pickers');
+const coverage = createJsCoverage(sendCdp, 'Pickers', target.webSocketDebuggerUrl);
 const send = coverage.send;
 await send('Runtime.enable');
 await send('Log.enable');

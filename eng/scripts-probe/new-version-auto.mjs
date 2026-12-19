@@ -25,7 +25,12 @@
 //   a new worker script makes the banner read at once; with a drawing in progress (HoldReload) the newer version does
 //   not reload the page, while the worker's update check fails (its script is gone from the host); the banner's button
 //   asks the worker in control, then the page leaves (held off once by a beforeunload handler of the probe to measure the
-//   page); under a worker that never answers, the page leaves after the one-second bound; under a worker that cannot be
+//   page); the navigation that follows, and the requests of the page it creates, are answered by the worker from the
+//   network (the page's read of the version never reaches the probe's interception); when the network fails (an
+//   address the probe host drops, a real closed connection, not a double), the worker's own answer comes instead (the
+//   probes' worker gives a page of its own for it, standing for an application's cache); with
+//   eng/Test-ShowcaseHost.ps1 -JsCoverage, eng/JsCoverage.mjs measures the worker's own run of
+//   omni-new-version-worker.js; under a worker that never answers, the page leaves after the one-second bound; under a worker that cannot be
 //   asked (test double: the controller's postMessage replaced by one that throws), the failure is logged at the debug
 //   level and the page leaves at once;
 // - loop: the reloaded page is the showcase again, still running 2.0.0 while the version file stays ahead (a stale
@@ -398,11 +403,36 @@ export async function autoReloadSteps(session, results) {
     await heldPress('le bouton, worker qui répond');
     step("rechargement automatique : le bouton du bandeau, sous un service worker qui répond, demande au worker en contrôle puis demande à quitter la page (retenue par la sonde pour la mesure)");
 
+    // The navigation that follows the press, within the worker's ten seconds: the worker answers it from the network
+    // and keeps the page it creates, whose requests it then answers from the network too. Those requests leave from the
+    // worker, out of reach of the probe's Fetch interception, which sees every request of a page the worker does not
+    // keep: the banner of the new page reads the version (the page's own record of its requests shows the read), and
+    // the probe intercepts none.
+    const readsBeforeKept = versionReads;
+    await session.reloadShowcase(siteUrl);
+    await openPage();
+    await waitFor('la lecture de la version par la page servie depuis le réseau', "performance.getEntriesByType('resource').some(entry => entry.name.includes('showcase-version.json'))");
+    await pause(500);
+    check(await evaluate("navigator.serviceWorker.controller?.scriptURL.includes('silent=1') === false"), "La page servie depuis le réseau n'est plus contrôlée par le worker qui a répondu.");
+    check(versionReads === readsBeforeKept, `La lecture de la version de la page gardée par le worker est passée par la page, pas par le worker (${versionReads - readsBeforeKept} lecture(s) interceptée(s)).`);
+    await measure();
+    step("rechargement automatique : après la question au worker, la navigation suivante et les requêtes de la page qu'elle crée sont servies depuis le réseau par le worker (aucune lecture de la version vue par la page)");
+
+    // The same answer when the network fails: a fresh page under the answering worker, its address set to one the probe
+    // host drops (/__probe/offline, connection closed without an answer), and the button pressed for real. The worker's
+    // request to the network fails, is logged in the worker at the debug level, and the worker's own answer comes
+    // instead: the probes' worker gives a page of its own for that address, as an application's worker gives its cache.
+    await pressablePage('9.9.10');
+    await evaluate("history.replaceState(history.state, '', '/__probe/offline')");
+    await clickOn('#auto-reload-demo .omni-new-version__reload');
+    await waitFor("la page de repli du worker après l'échec du réseau", "document.title === 'probe worker fallback'", 20_000);
+    check(await evaluate("location.pathname === '/__probe/offline' && window.__omniAutoReloadMark === undefined"), "La page de repli n'est pas celle de l'adresse coupée par l'hôte.");
+    await measure();
+    step("rechargement automatique : le bouton du bandeau, sous un worker qui répond, quand le réseau échoue : la page reçoit la réponse du worker lui-même (repli), pas une erreur");
+
     // A worker that does not import the helper never answers: the probe's worker in its silent form (served as such
-    // by the probe host) takes control. The worker that answered serves the next navigation of this window and the
-    // requests of its page from the network for ten seconds after the press, out of reach of the probe's Fetch
-    // interception of the version address: the probe lets that window pass first.
-    await pause(10_500);
+    // by the probe host) takes control. The answering worker's ten seconds were spent by the navigation above.
+    await session.reloadShowcase(siteUrl);
     check(await registerWorker(`${token}-3&silent=1`), "Le worker muet de la sonde n'a pas été inscrit.");
     await waitFor('la page contrôlée par le worker muet', "navigator.serviceWorker.controller?.scriptURL.includes('silent=1') === true");
     await pressablePage('9.9.7');
