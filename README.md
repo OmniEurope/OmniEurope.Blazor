@@ -119,7 +119,7 @@ Without a service worker, nothing more is needed. Details: [docs/feedback-compon
 
 ### Application updates and release notes
 
-One module keeps every tab on the latest deployment and tells the users what changed. An application adopts it in four steps:
+One module brings the tabs left open during a deployment onto the new version, without losing what the users typed, and tells them what changed. An application adopts it in four steps:
 
 1. **Write the release notes** for the users (sentences, not commit messages) in `wwwroot/release-notes.json`, newest first, and serve the file, like the runtime settings, with `Cache-Control: no-store` (`OmniReleaseInfo.CacheControl`):
 
@@ -131,7 +131,7 @@ One module keeps every tab on the latest deployment and tells the users what cha
 
    A server that prefers an endpoint answers the same format, with the running version and its deployment moment, from `new OmniReleaseInfo(version, deployedAt, entries).ToJson()`.
 2. **Register them**: `builder.Services.AddOmniEuropeReleaseNotes();` (after `AddOmniEuropeBlazor`; `options => options.Url = "..."` for another address).
-3. **Reload on its own**: `<OmniNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" AutoReload="true" />`. A newer deployment then reloads the tab at the first safe moment: no field typed into since the last navigation or form submission still holds a changed value, and the host does not set `HoldReload` (for unsaved work no field shows). The banner and its button stay meanwhile. On the first load of a new version the banner shows a success alert and a small "Quoi de neuf" window listing the entries the user has not seen, once per version (the browser remembers the version it last ran).
+3. **Reload on its own**: `<OmniNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" AutoReload="true" />`. A newer deployment then reloads the tab at the first safe moment: no field the user typed into is still in the page with a changed value, and the host does not set `HoldReload` (for unsaved work no field shows). Submitting a form does not count as saving (a validation error or a failed save keep the typed value): a field stops counting once its value comes back (a save that empties the form) or it leaves the page (a navigation, a closed dialog), so an edit form that stays filled after its save holds the reload until the user leaves it. Out of reach, so covered by `HoldReload`: fields inside an iframe or a closed shadow root. The banner and its button stay meanwhile. On the first load of a new version the banner shows a success alert and a small "Quoi de neuf" window listing the entries the user has not seen, once per version (the browser remembers the version it last ran).
 4. **Show the history**: keep `Version` and `DeployedAt` on `OmniAppMenu`. With the release notes registered, the version becomes a button ("Déployé le ..." stays its tooltip) that opens a dialog listing every entry.
 
 ## Content Security Policy

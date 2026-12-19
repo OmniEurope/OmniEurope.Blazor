@@ -27,11 +27,14 @@ namespace OmniEurope.Blazor.Components;
 /// </para>
 /// <para>
 /// The safe moment of <see cref="AutoReload"/>: nothing unsaved. A field (input, text area, list, editable content)
-/// the reader typed into since the last navigation or form submission, still in the page with a value other than the
-/// one it had, is unsaved; so is everything while the host sets <see cref="HoldReload"/>. The banner asks again on
-/// every occasion where the reader may have finished (a form submitted, the focus leaving a field, the tab hidden or
-/// shown, <see cref="HoldReload"/> going back to false) and every ten seconds, and reloads the first time nothing is
-/// unsaved. Meanwhile the banner and its button stay, so the reader can reload when they choose.
+/// the reader typed into, still in the page with a value other than the one it had before, is unsaved, whatever was
+/// submitted or navigated meanwhile: a form submission does not prove the save (a validation error, a failed save), so
+/// a field is forgotten only once its value comes back (a save that empties the form) or it leaves the page. Everything
+/// is unsaved while the host sets <see cref="HoldReload"/>. Input is tracked from the first interactive render, so
+/// <see cref="AutoReload"/> turned on later still sees it. The banner asks again on every occasion where the reader
+/// may have finished (a form submitted, the focus leaving a field, the tab hidden or shown, a navigation,
+/// <see cref="HoldReload"/> going back to false) and every ten seconds; the script checks and reloads in one call, the
+/// first time nothing is unsaved. Meanwhile the banner and its button stay, so the reader can reload when they choose.
 /// </para>
 /// </remarks>
 public partial class OmniNewVersionBanner : IAsyncDisposable
@@ -43,6 +46,8 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
     private bool _whatsNewOpen;
     private bool _updatedDismissed;
     private bool _reloading;
+    private bool _attempting;
+    private bool _armed;
     private bool _held;
     private bool _disposed;
     private bool _listening;
@@ -142,13 +147,26 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
         ArgumentOutOfRangeException.ThrowIfGreaterThan(CheckInterval, TimeSpan.FromMilliseconds(int.MaxValue));
     }
 
-    /// <summary>A hold the host releases is a safe moment to try: the reload may follow at once.</summary>
+    /// <summary>
+    /// Tells the script when the host's hold changes, arms the automatic reload when <see cref="AutoReload"/> turns on
+    /// after a newer version was found, and takes a released hold as a safe moment to try: the reload may follow at once.
+    /// </summary>
     /// <returns>A task that completes once the attempt, if any, is done.</returns>
     protected override async Task OnParametersSetAsync()
     {
         var released = _held && !HoldReload;
+        var changed = _held != HoldReload;
         _held = HoldReload;
-        if (released)
+        if (changed && _module is { } module)
+        {
+            _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("holdReload", _watchId, HoldReload), () => _disposed);
+        }
+
+        if (AutoReload && !_armed && DeployedVersion is not null)
+        {
+            await ArmAsync();
+        }
+        else if (released)
         {
             await TryAutoReloadAsync();
         }
@@ -176,12 +194,15 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
                 return;
             }
 
-            if (AutoReload)
+            // Tracked whatever AutoReload says now: the host may turn it on later, and the input typed before counts.
+            await _module.InvokeVoidAsync("trackInput");
+            if (HoldReload)
             {
-                await _module.InvokeVoidAsync("trackInput");
-                Navigation.LocationChanged += OnLocationChanged;
-                _listening = true;
+                await _module.InvokeVoidAsync("holdReload", _watchId, true);
             }
+
+            Navigation.LocationChanged += OnLocationChanged;
+            _listening = true;
 
             _bridge = DotNetObjectReference.Create(new NewVersionInteropBridge(ShowAsync, TryAutoReloadAsync));
             await _module.InvokeVoidAsync(
@@ -223,30 +244,50 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
         DeployedVersion = version;
         await InvokeAsync(StateHasChanged);
         await OnNewVersion.InvokeAsync(version);
-        if (AutoReload && _module is { } module)
+        if (AutoReload && !_armed)
         {
-            _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("armAutoReload", _watchId, _bridge));
-            await TryAutoReloadAsync();
+            await ArmAsync();
         }
     }
 
-    // The safe moment: a newer version found, automatic reload asked, nothing held by the host and no unsaved field.
+    // From now on the script reports every safe moment; the first one is now.
+    private async Task ArmAsync()
+    {
+        if (_module is not { } module || _disposed)
+        {
+            return;
+        }
+
+        _armed = true;
+        _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("armAutoReload", _watchId, _bridge), () => _disposed);
+        await TryAutoReloadAsync();
+    }
+
+    // The safe moment: a newer version found, automatic reload asked, nothing held by the host, and the script, in one
+    // call, finds no unsaved field (and no hold) before it reloads. One attempt at a time: the flag is set before the
+    // first await, so a second signal arriving meanwhile returns at once.
     private async Task TryAutoReloadAsync()
     {
-        if (!AutoReload || HoldReload || DeployedVersion is null || _reloading || _disposed || _module is not { } module)
+        if (!AutoReload || HoldReload || DeployedVersion is null || _reloading || _attempting || _disposed || _module is not { } module)
         {
             return;
         }
 
-        var (outcome, unsaved) = await ScriptCall.RunAsync(async () => await module.InvokeAsync<bool>("hasUnsavedInput"), true);
-        if (outcome != ScriptCallOutcome.Completed || unsaved || HoldReload || _reloading)
+        _attempting = true;
+        try
         {
-            return;
+            var (outcome, leaving) = await ScriptCall.RunAsync(async () => await module.InvokeAsync<bool>("reloadIfClean"), false);
+            if (outcome == ScriptCallOutcome.Completed && leaving)
+            {
+                _reloading = true;
+                // The button shows it is busy until the page goes, as after a click.
+                await InvokeAsync(StateHasChanged);
+            }
         }
-
-        await ReloadAsync();
-        // The button shows it is busy until the page goes, as after a click.
-        await InvokeAsync(StateHasChanged);
+        finally
+        {
+            _attempting = false;
+        }
     }
 
     // Busy from the click until the page goes away; a lost circuit means the page is going anyway. The banner shows
@@ -258,16 +299,14 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
         _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("reload"));
     }
 
-    // A navigation leaves the page the typed fields belonged to: they are no longer unsaved.
+    // A navigation may take typed fields out of the page: a safe moment to try. It forgets nothing itself: a field of
+    // the layout, or of a page that keeps its form through a change of address, is still there, and the script drops
+    // only the fields no longer in the page.
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        if (_module is { } module && !_disposed)
+        if (!_disposed)
         {
-            _ = InvokeAsync(async () =>
-            {
-                _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("clearUnsaved"), () => _disposed);
-                await TryAutoReloadAsync();
-            });
+            _ = InvokeAsync(TryAutoReloadAsync);
         }
     }
 

@@ -403,4 +403,5 @@ public partial class OmniAppMenu : IDisposable
 
     private void CloseReleaseNotes() => _releaseNotesOpen = false;
 
-    private void SetReleaseNotesOpen(bool open) => _releaseNotesOpen = open;}
+    private void SetReleaseNotesOpen(bool open) => _releaseNotesOpen = open;
+}

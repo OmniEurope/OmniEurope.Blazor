@@ -393,8 +393,9 @@ test('a redirected navigation is passed on, and only the last clients are kept',
 });
 
 // The release notes and the automatic reload, on the page module: the notes are read from the network, the version
-// last run is remembered once per version, and a field the reader typed into holds the reload until it is saved,
-// put back, or gone.
+// last run is remembered once per version, and a field the reader typed into holds the reload until its value is put
+// back or it leaves the page (a submission or a navigation alone forgets nothing); the automatic reload checks and
+// leaves in one call.
 test('the release notes are read from the network, and a failed read gives null', async () => {
     const asked = [];
     globalThis.fetch = async (url, options) => {
@@ -423,10 +424,21 @@ test('the version run is remembered: null on a first visit, the previous one onc
     assert.equal(page.rememberVersion('1.2.0'), null, 'a refused storage shows nothing rather than every time');
 });
 
-test('a field typed into is unsaved until its value is put back, the form is submitted, the page changes or it goes', () => {
+// A field of the page, as the tracking sees it; gone() takes it out of the page, which is the only way a test forgets it.
+const fieldNamed = (value, extra = {}) => ({ tagName: 'INPUT', type: 'text', value, isConnected: true, ...extra });
+const typeInto = (field, value, event = {}) => {
+    document.dispatch('beforeinput', { isTrusted: true, target: field, ...event });
+    field.value = value;
+    document.dispatch('input', { isTrusted: true, target: field, ...event });
+};
+const gone = (...fields) => {
+    fields.forEach(field => { field.isConnected = false; });
+    page.hasUnsavedInput();
+};
+
+test('a field typed into is unsaved until its value is put back or it leaves the page', () => {
     page.trackInput();
-    page.clearUnsaved();
-    const field = { tagName: 'INPUT', type: 'text', value: 'Dupont', isConnected: true };
+    const field = fieldNamed('Dupont');
     const button = { tagName: 'INPUT', type: 'submit', value: 'OK', isConnected: true };
     assert.equal(page.hasUnsavedInput(), false);
 
@@ -438,31 +450,111 @@ test('a field typed into is unsaved until its value is put back, the form is sub
     document.dispatch('input', { isTrusted: false, target: field });
     assert.equal(page.hasUnsavedInput(), false, 'a script setting a value is not the reader typing');
 
-    document.dispatch('beforeinput', { isTrusted: true, target: field });
-    field.value = 'Dupond';
-    document.dispatch('input', { isTrusted: true, target: field });
+    typeInto(field, 'Dupond');
     assert.equal(page.hasUnsavedInput(), true);
 
     field.value = 'Dupont';
     assert.equal(page.hasUnsavedInput(), false, 'the value put back is nothing to lose');
 
-    document.dispatch('beforeinput', { isTrusted: true, target: field });
-    field.value = 'Durand';
-    document.dispatch('input', { isTrusted: true, target: field });
-    document.dispatch('submit', {});
-    assert.equal(page.hasUnsavedInput(), false, 'a submitted form is saved');
-
     const editor = { tagName: 'P', textContent: 'a', isConnected: true, closest: () => editor };
     document.dispatch('input', { isTrusted: true, target: editor });
     assert.equal(page.hasUnsavedInput(), true, 'editable content counts, from its first input');
-    page.clearUnsaved();
-    assert.equal(page.hasUnsavedInput(), false, 'a navigation forgets the fields of the page left');
+    gone(editor);
+    assert.equal(page.hasUnsavedInput(), false);
 
     const select = { tagName: 'SELECT', value: 'b', isConnected: true };
     document.dispatch('change', { isTrusted: true, target: select });
     assert.equal(page.hasUnsavedInput(), true);
     select.isConnected = false;
     assert.equal(page.hasUnsavedInput(), false, 'a field no longer in the page holds nothing');
+});
+
+test('a submitted form keeps its typed fields unsaved: a refused or failed save loses nothing', () => {
+    page.trackInput();
+    const form = { tagName: 'FORM', isConnected: true };
+    const name = fieldNamed('', { form });
+    typeInto(name, 'D');
+
+    // A Blazor EditForm with a validation error: the submit event fires, the typed value stays in the field.
+    document.dispatch('submit', { isTrusted: true, target: form });
+    assert.equal(page.hasUnsavedInput(), true, 'the submission alone does not prove the value was saved');
+
+    // The save empties the form (its value comes back to the one before the first input), or the page leaves it.
+    name.value = '';
+    assert.equal(page.hasUnsavedInput(), false);
+    typeInto(name, 'Durand');
+    document.dispatch('submit', { isTrusted: true, target: form });
+    gone(name);
+    assert.equal(page.hasUnsavedInput(), false);
+});
+
+test('a field inside an open shadow root is found through the event path', () => {
+    page.trackInput();
+    const inner = fieldNamed('');
+    const host = { tagName: 'OMNI-FIELD', isConnected: true, closest: () => null };
+    typeInto(inner, 'x', { target: host, composedPath: () => [inner, host] });
+
+    assert.equal(page.hasUnsavedInput(), true, 'the event reaches the document retargeted to the host, the path keeps the field');
+    gone(inner);
+});
+
+test('the safe-moment reload checks and leaves in one call, and a field still in the page holds it', async () => {
+    reset();
+    installServiceWorker(null);
+    page.trackInput();
+    const kept = fieldNamed('');
+    const left = fieldNamed('');
+    typeInto(kept, 'still here');
+    typeInto(left, 'on the page left');
+
+    // A navigation takes one field away: only that one is forgotten, the other one, still in the page, holds.
+    left.isConnected = false;
+    assert.equal(await page.reloadIfClean(), false);
+    assert.equal(reloads, 0);
+
+    gone(kept);
+    assert.equal(await page.reloadIfClean(), true);
+    assert.equal(reloads, 1);
+});
+
+test('two safe moments at once leave once, and input or a hold arriving while the worker answers keeps the page', async () => {
+    reset();
+    page.trackInput();
+    let answer;
+    installServiceWorker({ postMessage: (message, [port]) => { answer = () => port.postMessage(true); } });
+
+    const first = page.reloadIfClean();
+    const second = page.reloadIfClean();
+    answer();
+    assert.deepEqual(await Promise.all([first, second]), [true, true]);
+    assert.equal(reloads, 1, 'the second signal joins the first attempt instead of reloading again');
+
+    const field = fieldNamed('');
+    const typing = page.reloadIfClean();
+    typeInto(field, 'typed while the worker answered');
+    answer();
+    assert.equal(await typing, false);
+    assert.equal(reloads, 1);
+    gone(field);
+
+    const holding = page.reloadIfClean();
+    page.holdReload('banner', true);
+    answer();
+    assert.equal(await holding, false, 'a hold set by the host while the worker answered keeps the page');
+    assert.equal(reloads, 1);
+
+    page.holdReload('banner', false);
+    const released = page.reloadIfClean();
+    answer();
+    assert.equal(await released, true);
+    assert.equal(reloads, 2);
+
+    page.holdReload('stopped', true);
+    page.stop('stopped');
+    const afterStop = page.reloadIfClean();
+    answer();
+    assert.equal(await afterStop, true, 'a stopped banner holds nothing any more');
+    installServiceWorker(null);
 });
 
 test('the automatic reload asks .NET on every occasion and every ten seconds, until stopped', async () => {

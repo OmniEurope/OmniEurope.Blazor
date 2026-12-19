@@ -8,7 +8,9 @@ namespace OmniEurope.Blazor.Tests;
 
 /// <summary>
 /// The update module of an application: a newer deployment reloads the tab on its own only when nothing is unsaved
-/// (no field typed into, nothing the host holds), and tries again on every safe moment the script reports; the first
+/// (no field typed into, nothing the host holds), tries again on every safe moment the script reports (navigations
+/// included, which forget nothing), one attempt at a time, through the script's single check-and-reload call; input is
+/// tracked from the first render, so an AutoReload turned on later arms then; the first
 /// load of a new version, with release notes registered, shows the success alert and the "what's new" window with the
 /// unseen entries, and nothing on a first visit or on a later load of the same version (the script's memory of the
 /// version last run, proved in <c>tests/js/new-version.test.mjs</c>); the version of the app menu opens every entry.
@@ -35,8 +37,9 @@ public sealed class AppUpdateTests : OmniBunitContext
 
         Assert.Single(module.Invocations["trackInput"]);
         Assert.Single(module.Invocations["armAutoReload"]);
-        Assert.Single(module.Invocations["reload"]);
-        Assert.Equal("true", component.Find("button.omni-new-version__reload").GetAttribute("aria-busy"));
+        Assert.Single(module.Invocations["reloadIfClean"]);
+        Assert.Empty(module.Invocations["reload"]);
+        Assert.True(Leaving(component));
     }
 
     [Fact]
@@ -46,50 +49,106 @@ public sealed class AppUpdateTests : OmniBunitContext
         var component = RenderBanner(autoReload: true);
 
         await ReportAsync(component, module, "2.5.0");
-        Assert.Empty(Reloads(module));
-        Assert.Null(component.Find("button.omni-new-version__reload").GetAttribute("aria-busy"));
+        Assert.False(Leaving(component));
 
         await component.InvokeAsync(() => BridgeOf(module).Value.OnSafeMoment());
-        Assert.Empty(Reloads(module));
+        Assert.False(Leaving(component));
 
         SetUnsaved(module, false);
         await component.InvokeAsync(() => BridgeOf(module).Value.OnSafeMoment());
-        Assert.Single(Reloads(module));
+        Assert.True(Leaving(component));
+        Assert.Equal(3, module.Invocations["reloadIfClean"].Count);
+
+        // Once the page is leaving, a later safe moment asks nothing more.
+        await component.InvokeAsync(() => BridgeOf(module).Value.OnSafeMoment());
+        Assert.Equal(3, module.Invocations["reloadIfClean"].Count);
     }
 
     [Fact]
-    public async Task TheHostsHold_HoldsTheReload_EvenWithNoFieldTyped_AndItsReleaseReloads()
+    public async Task TwoSafeMomentsAtOnce_AskTheScriptOnce()
+    {
+        var module = Module(unsaved: false);
+        var pending = module.Setup<bool>("reloadIfClean", _ => true);
+        var component = RenderBanner(autoReload: true);
+        var bridge = BridgeOf(module).Value;
+
+        var report = component.InvokeAsync(() => bridge.OnNewVersion("2.5.0"));
+        var poll = component.InvokeAsync(() => bridge.OnSafeMoment());
+        var focusOut = component.InvokeAsync(() => bridge.OnSafeMoment());
+        Assert.Single(module.Invocations["reloadIfClean"]);
+
+        pending.SetResult(true);
+        await Task.WhenAll(report, poll, focusOut);
+        Assert.Single(module.Invocations["reloadIfClean"]);
+        Assert.True(Leaving(component));
+    }
+
+    [Fact]
+    public async Task TheHostsHold_IsToldToTheScript_HoldsTheReload_AndItsReleaseReloads()
     {
         var module = Module(unsaved: false);
         var component = RenderBanner(autoReload: true, hold: true);
 
         await ReportAsync(component, module, "2.5.0");
         await component.InvokeAsync(() => BridgeOf(module).Value.OnSafeMoment());
-        Assert.Empty(Reloads(module));
+        Assert.Empty(module.Invocations["reloadIfClean"]);
+        var held = Assert.Single(module.Invocations["holdReload"]);
+        Assert.Equal(module.Invocations["watch"][0].Arguments[0], held.Arguments[0]);
+        Assert.Equal(true, held.Arguments[1]);
 
         component.Render(parameters => parameters.Add(banner => banner.HoldReload, false));
 
-        Assert.Single(Reloads(module));
+        Assert.Equal(false, module.Invocations["holdReload"][^1].Arguments[1]);
+        Assert.Single(module.Invocations["reloadIfClean"]);
+        Assert.True(Leaving(component));
     }
 
     [Fact]
-    public async Task ANavigation_ForgetsTheFieldsOfThePageLeft_AndTriesAgain()
+    public async Task ANavigation_ForgetsNothing_AndTriesAgain()
     {
         var module = Module(unsaved: true);
-        module.SetupVoid("clearUnsaved", _ => true).SetVoidResult();
         var component = RenderBanner(autoReload: true);
         await ReportAsync(component, module, "2.5.0");
-        Assert.Empty(Reloads(module));
+        Assert.False(Leaving(component));
+
+        // A field of the layout, or of a page that keeps its form through the change of address, is still unsaved:
+        // the script alone knows which fields left the page.
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/autre-page?page=2");
+        component.WaitForAssertion(() => Assert.Equal(2, module.Invocations["reloadIfClean"].Count));
+        Assert.Empty(module.Invocations["clearUnsaved"]);
+        Assert.False(Leaving(component));
 
         SetUnsaved(module, false);
-        Services.GetRequiredService<NavigationManager>().NavigateTo("/autre-page");
-
-        component.WaitForAssertion(() => Assert.Single(Reloads(module)));
-        Assert.Single(module.Invocations["clearUnsaved"]);
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/autre-page?page=3");
+        component.WaitForAssertion(() => Assert.True(Leaving(component)));
     }
 
     [Fact]
-    public async Task WithoutAutoReload_NothingIsTracked_AndOnlyTheButtonReloads()
+    public async Task AutoReloadTurnedOnLater_FindsTheInputTypedBefore_AndArmsThen()
+    {
+        var module = Module(unsaved: true);
+        var component = RenderBanner(autoReload: false);
+
+        // Input is tracked from the first render, so what the reader types before the host turns AutoReload on counts.
+        Assert.Single(module.Invocations["trackInput"]);
+        await ReportAsync(component, module, "2.5.0");
+        Assert.Empty(module.Invocations["armAutoReload"]);
+        Assert.Empty(module.Invocations["reloadIfClean"]);
+
+        component.Render(parameters => parameters.Add(banner => banner.AutoReload, true));
+
+        Assert.Single(module.Invocations["armAutoReload"]);
+        Assert.Single(module.Invocations["reloadIfClean"]);
+        Assert.False(Leaving(component));
+        Assert.Single(module.Invocations["trackInput"]);
+
+        // A second render with AutoReload still on arms nothing more.
+        component.Render(parameters => parameters.Add(banner => banner.Title, "Mise à jour"));
+        Assert.Single(module.Invocations["armAutoReload"]);
+    }
+
+    [Fact]
+    public async Task WithoutAutoReload_InputIsTracked_ButOnlyTheButtonReloads()
     {
         var module = Module(unsaved: false);
         var component = RenderBanner(autoReload: false);
@@ -97,9 +156,13 @@ public sealed class AppUpdateTests : OmniBunitContext
         await ReportAsync(component, module, "2.5.0");
         await component.InvokeAsync(() => BridgeOf(module).Value.OnSafeMoment());
 
-        Assert.Empty(module.Invocations["trackInput"]);
-        Assert.Empty(module.Invocations["hasUnsavedInput"]);
-        Assert.Empty(Reloads(module));
+        Assert.Single(module.Invocations["trackInput"]);
+        Assert.Empty(module.Invocations["reloadIfClean"]);
+        Assert.False(Leaving(component));
+
+        await component.Find("button.omni-new-version__reload").ClickAsync(new());
+        Assert.Single(module.Invocations["reload"]);
+        Assert.True(Leaving(component));
     }
 
     [Fact]
@@ -237,15 +300,18 @@ public sealed class AppUpdateTests : OmniBunitContext
         module.SetupVoid("trackInput", _ => true).SetVoidResult();
         module.SetupVoid("armAutoReload", _ => true).SetVoidResult();
         module.SetupVoid("reload", _ => true).SetVoidResult();
+        module.SetupVoid("holdReload", _ => true).SetVoidResult();
         module.Setup<string?>("rememberVersion", _ => true).SetResult(previous);
         module.Setup<string?>("readText", _ => true).SetResult(notes);
         SetUnsaved(module, unsaved);
         return module;
     }
 
-    // The latest setup answers: the reader saved, or typed again, between two safe moments.
+    // The latest setup answers: the reader saved, or typed again, between two safe moments. The script leaves only when
+    // nothing is unsaved, and says so.
     private static void SetUnsaved(BunitJSModuleInterop module, bool unsaved) =>
-        module.Setup<bool>("hasUnsavedInput", _ => true).SetResult(unsaved);
+        module.Setup<bool>("reloadIfClean", _ => true).SetResult(!unsaved);
+
     private IRenderedComponent<OmniNewVersionBanner> RenderBanner(bool autoReload = false, bool hold = false) =>
         Render<OmniNewVersionBanner>(parameters => parameters
             .Add(banner => banner.CurrentVersion, Current)
@@ -253,8 +319,9 @@ public sealed class AppUpdateTests : OmniBunitContext
             .Add(banner => banner.AutoReload, autoReload)
             .Add(banner => banner.HoldReload, hold));
 
-    private static IReadOnlyList<JSRuntimeInvocation> Reloads(BunitJSModuleInterop module) =>
-        [.. module.Invocations["reload"]];
+    // The page is leaving: the button shows it is busy until the page goes, as after a click.
+    private static bool Leaving(IRenderedComponent<OmniNewVersionBanner> component) =>
+        component.Find("button.omni-new-version__reload").GetAttribute("aria-busy") == "true";
 
     private static DotNetObjectReference<NewVersionInteropBridge> BridgeOf(BunitJSModuleInterop module) =>
         (DotNetObjectReference<NewVersionInteropBridge>)module.Invocations["watch"][0].Arguments[1]!;

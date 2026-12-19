@@ -158,6 +158,7 @@ export function watch(id, bridge, url, property, current, intervalMs) {
 /** Stops the watch of the component identified by id; nothing is read or reported after it. */
 export function stop(id) {
     disarm(id);
+    holds.delete(id);
     const state = watches.get(id);
     if (!state) {
         return;
@@ -204,16 +205,28 @@ export function rememberVersion(version) {
 }
 
 // Unsaved input. An automatic reload must never throw away what the reader typed. A field counts as unsaved from the
-// first input the reader makes in it (a trusted input or change event) while its value differs from the value it had
-// before that first input, as long as it is still in the page; a form submission and a navigation (clearUnsaved,
-// called by the component on every location change) forget every field. Fields are input, textarea, select and any
-// content-editable element; buttons and hidden inputs never count.
+// first input the reader makes in it (a trusted input or change event) for as long as it is in the page with a value
+// other than the one it had before that first input. Nothing else forgets it: a form submission proves nothing (a
+// validation error, a refused or failed save leave the typed value in place), nor does a navigation (a field of the
+// layout, a search box, a page that keeps its form through a change of address stay). So a field is forgotten when its
+// value comes back (a save that empties the form, the reader undoing) or when it leaves the page (a navigation to
+// another page, a dialog closed). Fields are input, textarea, select and any content-editable element, found through
+// the event's path so that a field inside an open shadow root counts; buttons and hidden inputs never count. Out of
+// reach: fields inside a closed shadow root or an iframe, whose events reach the document without the field (the host
+// sets HoldReload for those), and input made before the banner's first interactive render.
 const touched = new Map();
 let tracking = false;
 
 const NOT_FIELDS = new Set(['button', 'submit', 'reset', 'image', 'hidden']);
 
-function fieldOf(target) {
+// The element the reader acted on: the first of the event's path, inside an open shadow root too, where event.target
+// is the shadow host by the time the event reaches the document.
+function originOf(event) {
+    return (typeof event.composedPath === 'function' ? event.composedPath()[0] : null) ?? event.target;
+}
+
+function fieldOf(event) {
+    const target = event.isTrusted ? originOf(event) : null;
     if (!target || typeof target.tagName !== 'string') {
         return null;
     }
@@ -241,26 +254,23 @@ function valueOf(field) {
 }
 
 // Before the input lands the value is still the old one: beforeinput records it for text fields. A field whose first
-// event is the input itself (a select, a checkbox, a browser without beforeinput) is recorded as changed.
+// event is the input itself (a select, a checkbox, a browser without beforeinput) is recorded as changed for as long
+// as it stays in the page.
 function onBeforeInput(event) {
-    const field = event.isTrusted ? fieldOf(event.target) : null;
+    const field = fieldOf(event);
     if (field && !touched.has(field)) {
         touched.set(field, valueOf(field));
     }
 }
 
 function onInput(event) {
-    const field = event.isTrusted ? fieldOf(event.target) : null;
+    const field = fieldOf(event);
     if (field && !touched.has(field)) {
         touched.set(field, null);
     }
 }
 
-function onSubmit() {
-    touched.clear();
-}
-
-/** Starts noticing the reader's input; idempotent. */
+/** Starts noticing the reader's input; idempotent. The banner calls it on its first render, whatever AutoReload says. */
 export function trackInput() {
     if (tracking || typeof document === 'undefined') {
         return;
@@ -270,7 +280,6 @@ export function trackInput() {
     document.addEventListener('beforeinput', onBeforeInput, true);
     document.addEventListener('input', onInput, true);
     document.addEventListener('change', onInput, true);
-    document.addEventListener('submit', onSubmit, true);
 }
 
 /** True while a field the reader typed into is still in the page with a value other than the one it had. */
@@ -284,14 +293,23 @@ export function hasUnsavedInput() {
     return touched.size > 0;
 }
 
-/** Forgets every field typed into: the page they belonged to is gone (a navigation). */
-export function clearUnsaved() {
-    touched.clear();
+// The banners whose host holds the reload (HoldReload), by id: the script knows it too, so that a hold set while the
+// worker is being asked still keeps the page.
+const holds = new Set();
+
+/** Records whether the host of the banner identified by id holds the reload (HoldReload). */
+export function holdReload(id, held) {
+    if (held) {
+        holds.add(id);
+    } else {
+        holds.delete(id);
+    }
 }
 
 // Automatic reload. Once a newer version is found, the component asks for the next safe moment: the script calls it
 // back on every occasion where the reader may have finished (a form submitted, the tab hidden or shown again, the
-// focus leaving a field) and at least every AUTO_RELOAD_POLL_MS; the component then reloads unless something is unsaved.
+// focus leaving a field) and at least every AUTO_RELOAD_POLL_MS; the component then calls reloadIfClean, which leaves
+// unless something is unsaved.
 const armed = new Map();
 const AUTO_RELOAD_POLL_MS = 10000;
 
@@ -347,18 +365,48 @@ function askController(controller) {
     });
 }
 
-/**
- * Reloads the page on the build the server holds now. Under a service worker, the worker in control is first asked
- * to answer that one navigation, then the requests of the page it creates, from the network rather than from the
- * running build's cache; the page leaves as soon as it answers. Without a worker, the page reloads at once.
- */
-export async function reload() {
+// Leaves for the build the server holds now. Under a service worker, the worker in control is first asked to answer
+// that one navigation, then the requests of the page it creates, from the network rather than from the running build's
+// cache; a worker that cannot be asked leaves the plain reload: at worst it comes back on the running build, and the
+// banner shows again. stillSafe is asked last, right before the page goes, after the only wait.
+async function leave(stillSafe) {
     const controller = serviceWorkers()?.controller;
     if (controller) {
-        // A worker that cannot be asked leaves the plain reload: at worst it comes back on the running build, and the
-        // banner shows again.
         await askController(controller).catch(error => console.debug('[omni-new-version] worker not asked:', error));
     }
 
+    if (!stillSafe()) {
+        return false;
+    }
+
     location.reload();
+    return true;
+}
+
+const isClean = () => holds.size === 0 && !hasUnsavedInput();
+
+/**
+ * Reloads the page on the build the server holds now, as the reader asked (the button). Without a worker, the page
+ * reloads at once; under one, as soon as the worker answers.
+ */
+export async function reload() {
+    await leave(() => true);
+}
+
+// The attempt in flight: a second safe moment arriving meanwhile joins it instead of starting another.
+let leaving = null;
+
+/**
+ * The automatic reload, checked and done in one call: true when the page is leaving, false when something is unsaved
+ * (a typed field still in the page, a hold of the host). Under a service worker the check is made again once the
+ * worker has answered, so input or a hold arriving during that wait keeps the page.
+ */
+export function reloadIfClean() {
+    if (!leaving) {
+        leaving = (isClean() ? leave(isClean) : Promise.resolve(false)).finally(() => {
+            leaving = null;
+        });
+    }
+
+    return leaving;
 }
