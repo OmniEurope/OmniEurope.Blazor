@@ -165,7 +165,10 @@ export async function mapSteps(session, results) {
       asked.length = 0;
       await session.visit('/components/map', '#map-demo');
       await waitFor('les tuiles chargées', "document.querySelectorAll('#map-demo .omni-map__tile--loaded').length >= 4");
-      await waitFor('les repères placés', "document.querySelectorAll('#map-demo [data-omni-map-placed]').length === 4");
+      // The script marks every element it positions: the four markers and, since OmniMapLine.Text, the plate of each of
+      // the three lines of the example.
+      await waitFor('les repères placés', "document.querySelectorAll('#map-demo .omni-map__marker[data-omni-map-placed]').length === 4");
+      await waitFor('les textes des tracés placés', "document.querySelectorAll('#map-demo .omni-map__line-text[data-omni-map-placed]').length === 3");
       await evaluate("document.getElementById('map-demo').scrollIntoView({ block: 'center' })");
       await pause(400);
 
@@ -413,6 +416,8 @@ export async function mapSteps(session, results) {
     }
   } finally {
     stop();
+    // The next parts of the scripts probe expect the session's window, not the phone width of the last pass.
+    await viewport(1280);
     await send('Fetch.disable').catch(error => console.warn(`Nettoyage : Fetch.disable refusé : ${error.message}`));
   }
 }

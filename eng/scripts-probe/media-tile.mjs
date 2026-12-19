@@ -102,6 +102,10 @@ export async function mediaTileSteps(session, results) {
     await pause(150);
     const { picture } = await geometry(tile);
     const points = fractions.map(([x, y]) => ({ x: picture.left + picture.width * x, y: picture.top + picture.height * y }));
+    // The actions bar (zoom, pop-out, full screen) lies over the top of the picture and takes the pointer there, as it
+    // should: a path that starts under it presses a button instead of drawing. Every point must reach the drawing surface.
+    const covered = JSON.parse(await evaluate(`JSON.stringify(${JSON.stringify(points)}.map(point => document.elementFromPoint(point.x, point.y)).map(element => element?.matches(${JSON.stringify(surface(tile))}) ? null : (element?.className?.baseVal ?? element?.className ?? 'rien')))`));
+    check(covered.every(name => name === null), `${tile} : le tracé ${JSON.stringify(fractions)} passe sur un autre élément que la surface de dessin (${JSON.stringify(covered)}).`);
     await mouse('mouseMoved', points[0], { button: 'none' });
     await mouse('mousePressed', points[0]);
     for (const point of points.slice(1)) {
@@ -175,7 +179,8 @@ export async function mediaTileSteps(session, results) {
     await clickOn(toolbarButton('media-tile-a', 'Eraser'));
     await waitFor('la gomme pressée', `document.querySelector('${toolbarButton('media-tile-a', 'Eraser')}').getAttribute('aria-pressed') === 'true'`);
     // The V of the first stroke is crossed at its lowest point; the second stroke (a nearly flat line at mid-height) at 0.5.
-    await drag('media-tile-a', [[0.5, 0.2], [0.5, 0.45], [0.5, 0.75]]);
+    // The path starts at 0.35, below the actions bar that covers the top middle of the picture since the zoom buttons.
+    await drag('media-tile-a', [[0.5, 0.35], [0.5, 0.45], [0.5, 0.75]]);
     await waitFor('les traits effacés des deux tuiles', "document.getElementById('media-tile-count-a').textContent.includes(' 0 ') && document.getElementById('media-tile-count-b').textContent.includes(' 0 ')");
     check((await opaque('media-tile-a')).count === 0 && (await opaque('media-tile-b')).count === 0, 'Un canevas garde des pixels après la gomme.');
     await clickOn(toolbarButton('media-tile-a', 'Pen'));
@@ -343,4 +348,6 @@ export async function mediaTileSteps(session, results) {
       step(`${at} : quitter la page ferme la fenêtre séparée (${left} page vierge restante, comme avant son ouverture)`);
     }
   }
+  // The next parts of the scripts probe expect the session's window, not the phone width of the last pass.
+  await viewport(1280);
 }

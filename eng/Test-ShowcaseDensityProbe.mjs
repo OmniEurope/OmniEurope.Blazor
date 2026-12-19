@@ -93,6 +93,10 @@ const EXEMPT = [
   // a form field is. The frame itself and its zoom buttons are not exempted here (see EXEMPT_SELF).
   ['.omni-map__tile, .omni-map__lines, .omni-map__marker', 'dessin de la carte : tuiles de 256 px, tracés à la taille de la carte, repères posés sur la carte, que la densité ne redimensionne pas'],
   ['.omni-map__attribution', 'attribution de la carte : une ligne de texte xs, que la densité ne redimensionne pas'],
+  // The text of an OmniMapLine (Text) is a label of the drawing, set at the middle of its line: one line of xs text in a
+  // thin plate (padding 0.125rem), without pointer, as the attribution is. A page density would make the labels of
+  // the map grow while its tiles, lines and markers keep their size.
+  ['.omni-map__line-text', 'texte d\x27un tracé de la carte : une ligne de texte xs posée sur le dessin, sans pointeur, que la densité ne redimensionne pas'],
   // A section with a Density of its own keeps it by contract (T21): the page density does not reach it.
   ['[data-omni-density]:not(#showcase-theme)', 'densité propre au composant (T21), qui l\'emporte sur celle de la page']
 ];
@@ -138,10 +142,17 @@ const { socket, consoleErrors, coverage, send, evaluate, waitFor } = await conne
 
 // Runs in the page: tags every candidate of the scope and returns its height in the density asked.
 const measureSource = `
-window.__omniDensityMeasure = (density, exempt, exemptSelf) => {
+window.__omniDensityMeasure = async (density, exempt, exemptSelf) => {
   const scope = document.getElementById('showcase-theme');
   scope.setAttribute('data-omni-density', density);
   void scope.offsetHeight;
+  // The package scripts follow the new sizes through their resize observers (the chevrons of a scrolling
+  // sidebar, tab strip or stack, shown only while items are hidden that way), which run with the next
+  // frames: the page is measured once they have, as a reader sees it, not in the instant between.
+  const frame = () => new Promise(resolve => requestAnimationFrame(() => resolve()));
+  await frame();
+  await frame();
+  await new Promise(resolve => setTimeout(resolve, 100));
   const blockProperties = ['height', 'min-height', 'block-size', 'min-block-size', 'padding-top', 'padding-bottom', 'padding-block-start', 'padding-block-end'];
   // A declaration that sets nothing (padding: 0, height: auto) gives the element no size of its own.
   const neutral = new Set(['', '0', '0px', 'auto', 'none', 'initial', 'inherit', 'unset']);
