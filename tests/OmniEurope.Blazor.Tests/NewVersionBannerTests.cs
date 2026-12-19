@@ -91,6 +91,72 @@ public sealed class NewVersionBannerTests : OmniBunitContext
         Assert.Equal("true", component.Find("button.omni-new-version__reload").GetAttribute("aria-busy"));
     }
 
+    [Fact]
+    public async Task TheButton_PassesTheDeployedVersionToTheScript_ForTheReloadEvent()
+    {
+        var module = WatchingModule();
+        module.SetupVoid("reload", _ => true).SetVoidResult();
+        var component = RenderBanner();
+        await ReportAsync(component, module, "2.0.0");
+
+        await component.Find("button.omni-new-version__reload").ClickAsync(new());
+
+        Assert.Equal("2.0.0", Assert.Single(module.Invocations["reload"]).Arguments[0]);
+    }
+
+    [Fact]
+    public async Task OnReload_IsRaisedOnceWithTheDeployedVersion_BeforeTheScriptReloads()
+    {
+        var module = WatchingModule();
+        module.SetupVoid("reload", _ => true).SetVoidResult();
+        var raised = new List<(string Version, int ScriptReloads)>();
+        var component = RenderBanner(parameters => parameters.Add(
+            banner => banner.OnReload,
+            EventCallback.Factory.Create<string>(this, version => raised.Add((version, module.Invocations["reload"].Count)))));
+        await ReportAsync(component, module, "2.0.0");
+        Assert.Empty(raised);
+
+        await component.Find("button.omni-new-version__reload").ClickAsync(new());
+
+        Assert.Equal([("2.0.0", 0)], raised);
+        Assert.Single(module.Invocations["reload"]);
+    }
+
+    [Fact]
+    public async Task OnReload_IsNotRaisedByTheAutomaticReload()
+    {
+        var module = WatchingModule();
+        module.SetupVoid("reload", _ => true).SetVoidResult();
+        module.SetupVoid("armAutoReload", _ => true).SetVoidResult();
+        module.Setup<bool>("reloadIfClean", _ => true).SetResult(true);
+        var raised = 0;
+        var component = RenderBanner(parameters => parameters
+            .Add(banner => banner.AutoReload, true)
+            .Add(banner => banner.OnReload, EventCallback.Factory.Create<string>(this, _ => raised++)));
+
+        await ReportAsync(component, module, "2.0.0");
+
+        Assert.Single(module.Invocations["reloadIfClean"]);
+        Assert.Equal(0, raised);
+        Assert.Empty(module.Invocations["reload"]);
+    }
+
+    [Fact]
+    public async Task AFailingOnReload_DoesNotStopTheReload()
+    {
+        var module = WatchingModule();
+        module.SetupVoid("reload", _ => true).SetVoidResult();
+        var component = RenderBanner(parameters => parameters.Add(
+            banner => banner.OnReload,
+            EventCallback.Factory.Create<string>(this, _ => throw new InvalidOperationException("host failed"))));
+        await ReportAsync(component, module, "2.0.0");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => component.Find("button.omni-new-version__reload").ClickAsync(new()));
+
+        Assert.Single(module.Invocations["reload"]);
+    }
+
     [Theory]
     [InlineData("en-US", "A new version is available", "Reload")]
     [InlineData("de-DE", "Eine neue Version ist verfügbar", "Neu laden")]

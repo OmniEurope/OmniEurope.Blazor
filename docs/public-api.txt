@@ -4034,6 +4034,7 @@ property public OmniEurope.Blazor.Components.OmniNewVersionBanner.DeployedVersio
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.HoldReload : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.Message : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.OnNewVersion : Microsoft.AspNetCore.Components.EventCallback<System.String> {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.OnReload : Microsoft.AspNetCore.Components.EventCallback<System.String> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.ReloadLabel : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.Title : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.UpdatedTo : System.String? {get(public)}

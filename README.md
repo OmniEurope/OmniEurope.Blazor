@@ -114,6 +114,8 @@ Several checkouts (or worktrees) that build the same OmniEurope.Blazor sources a
 
 It reads the address on its first render, then every minute (`CheckInterval`) while the tab is visible, and shows its Reload button as soon as another version is read. Under a service worker, the button asks the running worker to serve that reload from the network, so the page leaves at once on the new build. The application's worker imports the package's worker script and lets it go first:
 
+A script of the application that must know the button's reload is about to happen (for example to note that the next load comes from the network) listens to the public `omni-new-version:reload` event on `window`, never to the banner's CSS classes: `window.addEventListener('omni-new-version:reload', event => { /* event.detail.version: the deployed version */ });`. It is a `CustomEvent` dispatched synchronously, once per button press, before the service worker is asked and before the page reloads; `OnReload` (`EventCallback<string>`) is raised at the same moment for a .NET host. An automatic reload (`AutoReload`) does not dispatch it.
+
 ```js
 self.importScripts('_content/OmniEurope.Blazor/omni-new-version-worker.js');
 self.addEventListener('message', event => OmniNewVersion.handleMessage(event));

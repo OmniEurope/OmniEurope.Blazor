@@ -19,7 +19,8 @@
 // it creates, from the network (omni-new-version-worker.js, which the application's worker imports), and reloads as
 // soon as it answers: the page leaves a few tens of milliseconds after the click, on the build the server holds now,
 // while the new worker finishes installing behind it and takes over at the next start. Without a worker, the page
-// simply reloads.
+// simply reloads. The button's reload first dispatches the public event RELOAD_EVENT on window (see reload()), the
+// supported hook for a script of the application that must know a reload is coming.
 import { UNSAVED_INPUT_EVENT } from './shared/unsaved-input.js';
 
 export { UNSAVED_INPUT_EVENT };
@@ -474,11 +475,20 @@ async function leave(stillSafe) {
 
 const isClean = () => holds.size === 0 && !hasUnsavedInput();
 
+// The public hook of the button: a consumer's own script (window.addEventListener(RELOAD_EVENT, ...)) hears it before
+// anything else happens, for example to note that the coming reload is a reload from the network. It is the
+// component's contract, so the CSS classes of the banner are never the way to detect the click.
+export const RELOAD_EVENT = 'omni-new-version:reload';
+
 /**
- * Reloads the page on the build the server holds now, as the reader asked (the button). Without a worker, the page
- * reloads at once; under one, as soon as the worker answers.
+ * Reloads the page on the build the server holds now, as the reader asked (the button). First it dispatches
+ * RELOAD_EVENT on window, a CustomEvent whose detail is { version }, the deployed version the banner shows (null when
+ * the caller does not give one); the event is dispatched synchronously, so every listener has run before the worker is
+ * asked and before the page reloads. A listener that throws is reported by the browser and stops nothing. Without a
+ * worker, the page then reloads at once; under one, as soon as the worker answers.
  */
-export async function reload() {
+export async function reload(version) {
+    window.dispatchEvent(new CustomEvent(RELOAD_EVENT, { detail: { version: version ?? null } }));
     await leave(() => true);
 }
 
