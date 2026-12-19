@@ -17,10 +17,21 @@
 //   submission refused again, the focus leaving the field and the ten-second poll do not reload the page; the name
 //   completed and the booking added empties the field (its value back to the one before the first key), and the page
 //   then reloads on its own, once;
+// - save in flight: a note typed while the wizard's request is sent (the example's 1.5 s pause), after the mark of
+//   BeginSaveAsync, is not forgotten by MarkSavedAsync and holds the page; the same page opened at another address keeps
+//   its banner, forgets the note now out of the page, and reloads once;
+// - service worker: the probes' own worker (eng/scripts-probe/probe-service-worker.js, served by the probe host only)
+//   controls the page; a version read the network drops shows nothing; the one-minute timer reads again, in real time;
+//   a new worker script makes the banner read at once; with a drawing in progress (HoldReload) the newer version does
+//   not reload the page, while the worker's update check fails (its script is gone from the host); the banner's button
+//   asks the worker in control, then the page leaves (held off once by a beforeunload handler of the probe to measure the
+//   page); under a worker that never answers, the page leaves after the one-second bound;
 // - loop: the reloaded page is the showcase again, still running 2.0.0 while the version file stays ahead (a stale
 //   cache, a deployment not finished): it shows the banner and its button, and never reloads on its own again;
 // - an occasion that cannot reach .NET (the bridge's call rejected, as by a circuit reconnecting) is logged at the debug
-//   level and keeps the arming: played on that page with the real module and a bridge double whose call rejects.
+//   level and keeps the arming, and a newer version that can no longer be told stops the watch: played on that page with
+//   the real module and bridge doubles whose call rejects; the release history's reads (readText, rememberVersion) are
+//   called directly on that module, the showcase registering no release notes.
 
 import { probeOptions } from '../ShowcaseCdp.mjs';
 
@@ -39,6 +50,13 @@ export async function autoReloadSteps(session, results) {
   let reloads = 0;
   // The loop pass: the reload's document is the showcase itself, as a host serving its deep links would answer.
   let servesTheApplication = false;
+  // Reads of the version address, and whether the next ones fail as a network that drops them would.
+  let versionReads = 0;
+  let failingRead = false;
+  // The next reload's document is held off (its request aborted, the page staying): what ran in the page until it asked
+  // to leave is then measured before the probe lets a reload through. JsCoverage loses a page's scripts with the page.
+  let holdDocument = false;
+  let heldDocument = null;
   const field = "document.getElementById('auto-reload-name')";
   const summary = "document.getElementById('auto-reload-room-summary')?.textContent.trim()";
 
@@ -55,6 +73,65 @@ export async function autoReloadSteps(session, results) {
   // scripts are gone once the reload commits, and a take asked while the reload's document request waits is not
   // answered until the request goes on (tried on 2026-12-19), by which time it reports the new page only.
   const measure = () => session.takeCoverage();
+
+  // Runs an action whose browser errors are expected (a read the probe makes fail, a worker script it removed): the
+  // errors it adds that match `expected` are taken out of the console record, any other stays and fails the next step;
+  // `required` asks for at least one.
+  const withExpectedErrors = async (expected, what, required, action) => {
+    const errors = session.consoleErrors;
+    const start = errors.length;
+    await action();
+    const added = errors.splice(start);
+    errors.push(...added.filter(text => !expected.test(text)));
+    check(!required || added.some(text => expected.test(text)), `${what} : l'erreur attendue n'est pas apparue dans la console.`);
+  };
+
+  // The probes' service worker (eng/scripts-probe/probe-service-worker.js), served by the probe host, registered for the
+  // whole site; `once` names the token after which the host stops serving it.
+  const registerWorker = once => evaluate(`navigator.serviceWorker.register('/__probe/service-worker.js?once=${once}', { scope: '/' }).then(() => true)`);
+  const unregisterWorkers = () => evaluate('navigator.serviceWorker.getRegistrations().then(registrations => Promise.all(registrations.map(registration => registration.unregister()))).then(() => true)');
+
+  // A field of the wizard, brought to the middle of its scrolling area first: at the bottom of the preview card, the
+  // wizard's sticky foot covers it while its box is still inside the window, where clickOn does not scroll.
+  const clickField = async selector => {
+    await evaluate(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({ block: 'center' }); true`);
+    await clickOn(selector);
+  };
+
+  // A fresh page under the worker in control, ready for a press of the banner's button: a drawing holds the automatic
+  // reload, the version is deployed, and the address is put back to the root, which the probe host serves (the reload's
+  // request goes through the worker, out of reach of the probe's Fetch interception, and the host serves no deep link).
+  const pressablePage = async version => {
+    await session.reloadShowcase(siteUrl);
+    await openPage();
+    await clickOn('#auto-reload-hold');
+    await waitFor('le dessin en cours', "document.getElementById('auto-reload-drawing')?.textContent.includes('drawing is in progress')");
+    await withExpectedErrors(/service-worker\.js/, 'contrôle de mise à jour du worker', false, () => deploy(version));
+    await evaluate("history.replaceState(history.state, '', '/')");
+  };
+
+  // A press of the banner's button whose leaving is held off by a beforeunload handler of the probe: the dialog it
+  // opens is dismissed and the page stays, so the coverage of what the press ran is taken on the page itself.
+  const heldPress = async (what, within = 10_000) => {
+    let leaving = 0;
+    const stopDialogs = on('Page.javascriptDialogOpening', params => {
+      if (params.type !== 'beforeunload') return;
+      leaving++;
+      send('Page.handleJavaScriptDialog', { accept: false }).catch(error => console.warn(`Boîte beforeunload : ${error.message}`));
+    });
+    try {
+      await evaluate("window.__probeHoldLeave = event => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload', window.__probeHoldLeave); true");
+      await clickOn('#auto-reload-demo .omni-new-version__reload');
+      for (const until = Date.now() + within; leaving === 0 && Date.now() < until;) await pause(100);
+      check(leaving === 1, `${what} : la page n'a pas demandé à partir (${leaving} demande(s)).`);
+      await pause(300);
+      check(await evaluate("window.__omniAutoReloadMark === 'kept'"), `${what} : la page retenue a été remplacée.`);
+      await measure();
+      await evaluate("window.removeEventListener('beforeunload', window.__probeHoldLeave); true");
+    } finally {
+      stopDialogs();
+    }
+  };
 
   // A fresh page of the gallery, the mark set, the version address answered by the showcase itself (2.0.0).
   const openPage = async () => {
@@ -96,7 +173,10 @@ export async function autoReloadSteps(session, results) {
     let command;
     if (params.resourceType === 'Document') {
       reloads++;
-      command = servesTheApplication
+      if (holdDocument) heldDocument = params.request.url;
+      command = holdDocument
+        ? send('Fetch.failRequest', { requestId: params.requestId, errorReason: 'Aborted' })
+        : servesTheApplication
         ? send('Fetch.continueRequest', { requestId: params.requestId, url: new URL('/', siteUrl).href })
         : send('Fetch.fulfillRequest', {
           requestId: params.requestId,
@@ -104,7 +184,11 @@ export async function autoReloadSteps(session, results) {
           responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }, { name: 'Cache-Control', value: 'no-store' }],
           body: RELOADED_PAGE
         });
+    } else if (failingRead) {
+      versionReads++;
+      command = send('Fetch.failRequest', { requestId: params.requestId, errorReason: 'ConnectionRefused' });
     } else if (deployed) {
+      versionReads++;
       command = send('Fetch.fulfillRequest', {
         requestId: params.requestId,
         responseCode: 200,
@@ -112,6 +196,7 @@ export async function autoReloadSteps(session, results) {
         body: Buffer.from(JSON.stringify({ version: deployed })).toString('base64')
       });
     } else {
+      versionReads++;
       command = send('Fetch.continueRequest', { requestId: params.requestId });
     }
 
@@ -129,7 +214,7 @@ export async function autoReloadSteps(session, results) {
 
     // The wizard: a room typed in step 1, then Next, which takes step 1 and its field out of the page.
     await openPage();
-    await clickOn('#auto-reload-room');
+    await clickField('#auto-reload-room');
     await typeText('Lilas');
     await clickOn('#auto-reload-wizard .omni-wizard__next');
     await waitFor("l'étape de confirmation de l'assistant", `${summary} === 'Room: Lilas'`);
@@ -152,7 +237,7 @@ export async function autoReloadSteps(session, results) {
     await openPage();
     await clickOn('#auto-reload-name');
     await typeText('Bob');
-    await clickOn('#auto-reload-room');
+    await clickField('#auto-reload-room');
     await typeText('Lilas');
     await clickOn('#auto-reload-wizard .omni-wizard__next');
     await waitFor("l'étape de confirmation de l'assistant", `${summary} === 'Room: Lilas'`);
@@ -199,6 +284,121 @@ export async function autoReloadSteps(session, results) {
     await reloadedOnce("l'ajout de la réservation");
     step('rechargement automatique : la réservation ajoutée vide le champ et la page se recharge seule, une fois');
 
+    // A key pressed during the save: the wizard's request takes 1.5 s to send (the example's pause, as a server's
+    // answer); a note typed meanwhile, after the mark BeginSaveAsync took, is not covered by that save and holds the page.
+    await session.reloadShowcase(siteUrl);
+    await openPage();
+    await clickField('#auto-reload-room');
+    await typeText('Iris');
+    await clickOn('#auto-reload-wizard .omni-wizard__next');
+    await waitFor("l'étape de confirmation de l'assistant", `${summary} === 'Room: Iris'`);
+    await deploy('9.9.5');
+    await clickOn('#auto-reload-wizard .omni-wizard__finish');
+    await waitFor("l'envoi de la demande de l'assistant", "document.getElementById('auto-reload-wizard-state')?.textContent.includes('Sending the request for room Iris')");
+    await clickField('#auto-reload-note');
+    await typeText('late');
+    check(await evaluate("document.getElementById('auto-reload-wizard-state')?.textContent.includes('Sending the request')"), "La note a été saisie après la fin de l'envoi : le cas visé (frappe pendant l'enregistrement) n'est pas reproduit.");
+    const wizardState = "document.getElementById('auto-reload-wizard-state')?.textContent.trim()";
+    await waitFor("la demande de l'assistant enregistrée", `${wizardState} === 'Request sent for room Iris.'`);
+    await safeMoments();
+    await stillHere("frappe pendant l'enregistrement, après la fin de l'assistant, une sortie de focus et le relevé de dix secondes", wizardState, 'Request sent for room Iris.');
+    step("rechargement automatique : une note saisie pendant l'envoi de la demande de l'assistant (après la marque de BeginSaveAsync) n'est pas oubliée par MarkSavedAsync et retient le rechargement");
+
+    // The same page at another address: the banner stays, the navigation to another path forgets the note, out of the
+    // page since the wizard started again, and the page reloads on its own.
+    // The reload it asks for is first held off, so the coverage of what ran (the forgetting of the fields left, the
+    // reload asked) is taken on the page itself; the request held is the reload of that address.
+    holdDocument = true;
+    await withExpectedErrors(/ERR_ABORTED/, 'rechargement retenu par la sonde', false, async () => {
+      await clickOn('#auto-reload-elsewhere');
+      await waitForReload("l'ouverture de la page à une autre adresse (retenue)");
+      await pause(300);
+    });
+    check(await evaluate("location.pathname === '/components/new-version/elsewhere' && window.__omniAutoReloadMark === 'kept'"), "La page retenue n'est plus celle de l'autre adresse.");
+    await measure();
+    holdDocument = false;
+    check(heldDocument === new URL('/components/new-version/elsewhere', siteUrl).href, `Le document demandé n'est pas le rechargement de la page (${heldDocument}).`);
+    check(await evaluate(`sessionStorage.getItem('${AUTO_RELOAD_KEY}') === '9.9.5'`), "La version visée par le rechargement n'est pas retenue dans la session.");
+    step("rechargement automatique : la page ouverte à une autre adresse garde son bandeau, oublie la note sortie de la page et se recharge seule, une fois (rechargement retenu par la sonde pour la mesure)");
+
+    // Under a service worker: the probes' own worker takes control of the page, and a fresh page then runs under it, so
+    // the banner's watch finds its registration.
+    await session.reloadShowcase(siteUrl);
+    const token = `probe-${Date.now()}`;
+    check(await registerWorker(`${token}-1`), "Le worker de la sonde n'a pas été inscrit.");
+    await waitFor('la page contrôlée par le worker de la sonde', 'navigator.serviceWorker.controller !== null');
+    await session.reloadShowcase(siteUrl);
+    await openPage();
+    check(await evaluate('navigator.serviceWorker.controller !== null'), "La page n'est pas contrôlée par le worker de la sonde.");
+
+    // A read of the version that the network drops is not a new version, and the banner keeps watching.
+    await pause(5_200);
+    await withExpectedErrors(/ERR_CONNECTION_REFUSED/, 'lecture de la version coupée', true, async () => {
+      failingRead = true;
+      const before = versionReads;
+      await evaluate("window.dispatchEvent(new Event('online'))");
+      for (const until = Date.now() + 5_000; versionReads === before && Date.now() < until;) await pause(100);
+      check(versionReads > before, "Le retour en ligne n'a pas relu la version.");
+      await pause(500);
+      failingRead = false;
+    });
+    check(await evaluate("document.querySelector('#auto-reload-demo.omni-new-version') === null"), 'Une lecture de la version coupée par le réseau a montré le bandeau.');
+    step('rechargement automatique : une lecture de la version coupée par le réseau ne montre rien et la surveillance continue');
+
+    // The minute of the watch's timer, in real time: the version is read again without any event.
+    const beforeMinute = versionReads;
+    await pause(61_000);
+    check(versionReads > beforeMinute, "Le relevé d'une minute n'a pas relu la version.");
+    step("rechargement automatique : le relevé d'une minute relit la version, en temps réel, sans autre événement");
+
+    // A new worker found (a new script registered for the same scope): the banner reads the version at once.
+    const beforeWorker = versionReads;
+    check(await registerWorker(`${token}-2`), "Le second script du worker n'a pas été inscrit.");
+    for (const until = Date.now() + 10_000; versionReads === beforeWorker && Date.now() < until;) await pause(100);
+    check(versionReads > beforeWorker, "L'installation d'un nouveau worker n'a pas relu la version.");
+    step("rechargement automatique : un nouveau worker trouvé par le navigateur fait relire la version aussitôt");
+
+    // A drawing in progress (HoldReload): the newer version is found, the worker is asked to check for its update (its
+    // script is gone from the host: the check fails, logged at the debug level), and nothing reloads.
+    await clickOn('#auto-reload-hold');
+    await waitFor('le dessin en cours', "document.getElementById('auto-reload-drawing')?.textContent.includes('drawing is in progress')");
+    await withExpectedErrors(/service-worker\.js/, 'contrôle de mise à jour du worker', false, async () => {
+      await deploy('9.9.6');
+      await safeMoments();
+    });
+    await stillHere('dessin en cours, après la nouvelle version trouvée, une sortie de focus et le relevé de dix secondes', "document.getElementById('auto-reload-drawing')?.textContent.trim()", 'A drawing is in progress: nothing reloads until it is saved.');
+    step("rechargement automatique : un dessin en cours (HoldReload) retient le rechargement malgré la nouvelle version trouvée, une sortie de focus et le relevé de dix secondes");
+
+    // The reader's button: the worker in control is asked first, then the page leaves. Under the worker the reload's
+    // request goes through it, out of reach of the probe's Fetch interception, and the probe host serves no deep link:
+    // the address is put back to the root, which the host serves, before the click (the page is about to leave).
+    await evaluate("history.replaceState(history.state, '', '/')");
+    // A first press is held off by a beforeunload handler of the probe (the dialog it opens is dismissed, the page
+    // stays), so the coverage of the press (the question to the worker and its answer, the reload asked) is taken on the
+    // page itself.
+    await heldPress('le bouton, worker qui répond');
+    step("rechargement automatique : le bouton du bandeau, sous un service worker qui répond, demande au worker en contrôle puis demande à quitter la page (retenue par la sonde pour la mesure)");
+
+    // A worker that does not import the helper never answers: the probe's worker in its silent form (served as such
+    // by the probe host) takes control. The worker that answered serves the next navigation of this window and the
+    // requests of its page from the network for ten seconds after the press, out of reach of the probe's Fetch
+    // interception of the version address: the probe lets that window pass first.
+    await pause(10_500);
+    check(await registerWorker(`${token}-3&silent=1`), "Le worker muet de la sonde n'a pas été inscrit.");
+    await waitFor('la page contrôlée par le worker muet', "navigator.serviceWorker.controller?.scriptURL.includes('silent=1') === true");
+    await pressablePage('9.9.7');
+    await heldPress('le bouton, worker muet', 3_000);
+    step("rechargement automatique : le bouton du bandeau, sous un service worker qui ne répond pas, attend la borne d'une seconde puis demande à quitter la page (retenue par la sonde pour la mesure)");
+
+    // The press for real, on a fresh page under the silent worker (the held page's button stays busy until it goes):
+    // the drawing holds the automatic reload, and the page reloads after the bound.
+    await pressablePage('9.9.8');
+    await clickOn('#auto-reload-demo .omni-new-version__reload');
+    await waitFor('la page quittée par le bouton', "window.__omniAutoReloadMark !== 'kept'", 20_000);
+    await waitFor('la vitrine rechargée par le bouton', "typeof Blazor === 'object' && performance.getEntriesByType('navigation')[0]?.type === 'reload' && navigator.serviceWorker.controller !== null", 20_000);
+    step("rechargement automatique : le bouton du bandeau, sous un service worker qui ne répond pas, recharge la page après la borne d'une seconde");
+    check(await unregisterWorkers(), "Le worker de la sonde n'a pas été désinscrit.");
+
     // The loop: the reload brings the showcase back, still on 2.0.0, while the version file stays ahead. The reloaded
     // page finds the newer version again and shows the banner, but goes no further on its own.
     await session.reloadShowcase(siteUrl);
@@ -236,9 +436,43 @@ export async function autoReloadSteps(session, results) {
     check(asked === 2, `Une occasion après un appel rejeté n'a pas redemandé .NET (${asked} appel(s) au lieu de 2).`);
     check(reloads === 1, `Les occasions jouées ont rechargé la page (${reloads} rechargements).`);
     step("rechargement automatique : une occasion qui n'atteint pas .NET (pont double dont l'appel est rejeté) est journalisée au niveau debug et garde l'armement");
+
+    // A page that can no longer be told: the real module watches the version address with a bridge double whose call
+    // rejects, as a page going away does. The newer version is read, the call rejected, and the watch stops reading.
+    const gone = await evaluate(`(async () => {
+      const module = await import(new URL('_content/OmniEurope.Blazor/omni-new-version.js', document.baseURI).href);
+      let told = 0;
+      await module.watch('probe-gone', { invokeMethodAsync: () => { told++; return Promise.reject(new Error('bridge double: page gone')); } }, 'showcase-version.json', 'version', '0.0.1', 60000);
+      await new Promise(resolve => setTimeout(resolve, 100));
+      module.stop('probe-gone');
+      return told;
+    })()`);
+    check(gone === 1, `La surveillance avec un pont qui rejette n'a pas lu une fois la nouvelle version (${gone} appel(s)).`);
+    step("rechargement automatique : une nouvelle version qui ne peut plus être annoncée à .NET (pont double dont l'appel est rejeté) arrête la surveillance sans erreur");
+
+    // The release history's reads, called directly on the real module of the page (the showcase registers no release
+    // notes, so no banner of it reads them): the text of an address from the network, and the version this browser ran
+    // last, kept in localStorage and put back as it was afterwards.
+    const history = await evaluate(`(async () => {
+      const module = await import(new URL('_content/OmniEurope.Blazor/omni-new-version.js', document.baseURI).href);
+      const kept = localStorage.getItem(module.SEEN_VERSION_KEY);
+      localStorage.removeItem(module.SEEN_VERSION_KEY);
+      try {
+        const text = await module.readText('showcase-version.json');
+        return { text, first: module.rememberVersion('2.0.0'), second: module.rememberVersion('2.1.0'), stored: localStorage.getItem(module.SEEN_VERSION_KEY) };
+      } finally {
+        if (kept === null) localStorage.removeItem(module.SEEN_VERSION_KEY); else localStorage.setItem(module.SEEN_VERSION_KEY, kept);
+      }
+    })()`);
+    check(typeof history.text === 'string' && history.text.includes('version'), `Le texte lu sur le réseau n'est pas celui de l'adresse (${history.text}).`);
+    check(history.first === null && history.second === '2.0.0' && history.stored === '2.1.0', `La version retenue n'est pas la bonne (${JSON.stringify(history)}).`);
+    step("rechargement automatique : la lecture d'un texte sur le réseau et la version retenue par le navigateur (appels directs du module réel)");
   } finally {
     deployed = null;
     servesTheApplication = false;
+    failingRead = false;
+    holdDocument = false;
+    await unregisterWorkers().catch(error => console.warn(`Nettoyage : worker non désinscrit : ${error.message}`));
     await send('Fetch.disable').catch(error => console.warn(`Nettoyage : Fetch.disable refusé : ${error.message}`));
     stop();
     await evaluate(`sessionStorage.removeItem('${AUTO_RELOAD_KEY}')`).catch(error => console.warn(`Nettoyage : session non vidée : ${error.message}`));

@@ -276,18 +276,11 @@ function fieldOf(event) {
     return target.closest?.('[contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]') ?? null;
 }
 
+// The value of a field that receives beforeinput, the only event that records one: a text input, a text area or
+// editable content. A browser never sends beforeinput to a select, a checkbox or a radio (they fire input and change
+// only), so those count as changed without a value to compare and no branch reads theirs.
 function valueOf(field) {
-    if (field.tagName === 'INPUT' && (field.type === 'checkbox' || field.type === 'radio')) {
-        return String(field.checked);
-    }
-
-    if (field.tagName === 'SELECT' && field.multiple) {
-        return Array.from(field.selectedOptions, option => option.value).join('\u0000');
-    }
-
-    return field.tagName === 'INPUT' || field.tagName === 'TEXTAREA' || field.tagName === 'SELECT'
-        ? field.value
-        : field.textContent;
+    return field.tagName === 'INPUT' || field.tagName === 'TEXTAREA' ? field.value : field.textContent;
 }
 
 // The elements a field is inside, its shadow hosts included, up to the document.

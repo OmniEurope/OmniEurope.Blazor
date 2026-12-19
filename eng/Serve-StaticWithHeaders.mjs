@@ -59,6 +59,30 @@ const contentTypes = new Map([
   ['.woff2', 'font/woff2']
 ]);
 
+
+// The probes' own service worker (eng/scripts-probe/probe-service-worker.js), served by this host under /__probe/ and
+// never part of the published showcase. Service-Worker-Allowed lets it control the whole site. A `once` token serves it
+// once, then answers 404: the update check of a worker registered with that token then fails, as it does for a worker
+// whose script was removed from the server.
+const PROBE_WORKER_PATH = '/__probe/service-worker.js';
+const probeWorkerSource = await readFile(new URL('./scripts-probe/probe-service-worker.js', import.meta.url), 'utf8');
+const probeWorkerTokensServed = new Set();
+
+function serveProbeWorker(request, response) {
+  const token = new URL(request.url ?? '/', 'http://127.0.0.1').searchParams.get('once');
+  if (token !== null && probeWorkerTokensServed.has(token)) {
+    response.writeHead(404, { 'Cache-Control': 'no-store' }).end('Not found');
+    return;
+  }
+
+  if (token !== null) probeWorkerTokensServed.add(token);
+  response.writeHead(200, {
+    'Content-Type': 'text/javascript; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Service-Worker-Allowed': '/'
+  });
+  response.end(probeWorkerSource);
+}
 const server = createServer(async (request, response) => {
   let pathname;
   try {
@@ -66,6 +90,11 @@ const server = createServer(async (request, response) => {
   } catch {
     // Malformed percent-encoding: answer once, never decode the same path again.
     response.writeHead(400).end('Bad request');
+    return;
+  }
+
+  if (pathname === PROBE_WORKER_PATH) {
+    serveProbeWorker(request, response);
     return;
   }
 
