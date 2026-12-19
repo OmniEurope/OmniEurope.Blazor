@@ -27,10 +27,13 @@ namespace OmniEurope.Blazor.Components;
 /// </para>
 /// <para>
 /// The safe moment of <see cref="AutoReload"/>: nothing unsaved. A field (input, text area, list, editable content)
-/// the reader typed into, still in the page with a value other than the one it had before, is unsaved, whatever was
-/// submitted or navigated meanwhile: a form submission does not prove the save (a validation error, a failed save), so
-/// a field is forgotten only once its value comes back (a save that empties the form) or it leaves the page. Everything
-/// is unsaved while the host sets <see cref="HoldReload"/>. Input is tracked from the first interactive render, so
+/// the reader typed into is unsaved, whatever was submitted meanwhile (a form submission does not prove the save: a
+/// validation error, a failed save), and even once taken out of the page (a wizard step not shown, a section collapsed:
+/// its value often waits in the model). It is forgotten only when its value, in the page, comes back to the one it had
+/// (a save that empties the form), when a navigation of the application finds it out of the page, or when the host
+/// calls <see cref="MarkSavedAsync"/>. Everything is unsaved while the host sets <see cref="HoldReload"/>; a hold set
+/// on the server reaches the page one render later, a short window in which an attempt already started may still
+/// reload. Input is tracked from the first interactive render, so
 /// <see cref="AutoReload"/> turned on later still sees it. The banner asks again on every occasion where the reader
 /// may have finished (a form submitted, the focus leaving a field, the tab hidden or shown, a navigation,
 /// <see cref="HoldReload"/> going back to false) and every ten seconds; the script checks and reloads in one call, the
@@ -299,15 +302,36 @@ public partial class OmniNewVersionBanner : IAsyncDisposable
         _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("reload"));
     }
 
-    // A navigation may take typed fields out of the page: a safe moment to try. It forgets nothing itself: a field of
-    // the layout, or of a page that keeps its form through a change of address, is still there, and the script drops
-    // only the fields no longer in the page.
+    // A navigation of the application leaves the page: the typed fields no longer in it go with it (forgetDetached),
+    // a field still in it (the layout's search box, a form kept through a change of address) stays. Then a safe moment
+    // to try. The router's render, which takes the old page's fields out, is applied before this call reaches the page.
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        if (!_disposed)
+        if (_module is { } module && !_disposed)
         {
-            _ = InvokeAsync(TryAutoReloadAsync);
+            _ = InvokeAsync(async () =>
+            {
+                _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("forgetDetached"), () => _disposed);
+                await TryAutoReloadAsync();
+            });
         }
+    }
+
+    /// <summary>
+    /// Tells the banner that everything the reader typed so far is saved, fields out of the page included (a wizard
+    /// finished, a dialog's list stored, a save made by a button outside any form): they no longer hold the automatic
+    /// reload, which is tried at once. Call it after the save succeeded, never before. Typing again counts again.
+    /// </summary>
+    /// <returns>A task that completes once the script has forgotten the fields and the attempt, if any, is done.</returns>
+    public async Task MarkSavedAsync()
+    {
+        if (_module is not { } module || _disposed)
+        {
+            return;
+        }
+
+        _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("clearUnsaved"), () => _disposed);
+        await TryAutoReloadAsync();
     }
 
     private void OpenWhatsNew() => _whatsNewOpen = true;

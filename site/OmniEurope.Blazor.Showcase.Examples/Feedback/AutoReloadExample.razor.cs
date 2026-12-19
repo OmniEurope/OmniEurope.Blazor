@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Components.Forms;
+using OmniEurope.Blazor.Components;
 
 namespace OmniEurope.Blazor.Showcase.Examples.Feedback;
 
 /// <summary>
-/// A form next to a banner that reloads on its own: a name refused by the validation stays in its field and holds the
-/// reload; a booking added empties the form, and nothing then holds it.
+/// A form and a wizard next to a banner that reloads on its own: a name refused by the validation stays in its field and
+/// holds the reload; a booking added empties the form, and nothing then holds it. A room typed in the wizard's first step
+/// holds it while the step is out of the page; Finish stores the request and tells the banner it is saved.
 /// </summary>
 public partial class AutoReloadExample
 {
@@ -12,9 +14,17 @@ public partial class AutoReloadExample
 
     private EditContext Context { get; set; } = default!;
 
+    private OmniNewVersionBanner? Banner { get; set; }
+
     private string? Error { get; set; }
 
     private string? Status { get; set; }
+
+    private int WizardStep { get; set; }
+
+    private string Room { get; set; } = string.Empty;
+
+    private string? WizardStatus { get; set; }
 
     /// <inheritdoc />
     protected override void OnInitialized() => Context = new EditContext(Model);
@@ -34,5 +44,18 @@ public partial class AutoReloadExample
         Error = null;
         Status = $"Booking added for {name}.";
         Model.Name = string.Empty;
+    }
+
+    // The request is stored (here, on the line under the wizard), the wizard starts again, and only then the banner is
+    // told that what was typed is saved: the room of the first step, out of the page since Next, no longer holds it.
+    private async Task FinishAsync()
+    {
+        WizardStatus = $"Request sent for room {Room}.";
+        Room = string.Empty;
+        WizardStep = 0;
+        if (Banner is not null)
+        {
+            await Banner.MarkSavedAsync();
+        }
     }
 }

@@ -205,15 +205,20 @@ export function rememberVersion(version) {
 }
 
 // Unsaved input. An automatic reload must never throw away what the reader typed. A field counts as unsaved from the
-// first input the reader makes in it (a trusted input or change event) for as long as it is in the page with a value
-// other than the one it had before that first input. Nothing else forgets it: a form submission proves nothing (a
-// validation error, a refused or failed save leave the typed value in place), nor does a navigation (a field of the
-// layout, a search box, a page that keeps its form through a change of address stay). So a field is forgotten when its
-// value comes back (a save that empties the form, the reader undoing) or when it leaves the page (a navigation to
-// another page, a dialog closed). Fields are input, textarea, select and any content-editable element, found through
-// the event's path so that a field inside an open shadow root counts; buttons and hidden inputs never count. Out of
-// reach: fields inside a closed shadow root or an iframe, whose events reach the document without the field (the host
-// sets HoldReload for those), and input made before the banner's first interactive render.
+// first input the reader makes in it (a trusted input or change event), and it is forgotten in three cases only:
+// - its value, while it is in the page, comes back to the one it had before that first input (a save that empties the
+//   form, the reader undoing);
+// - a navigation of the application (forgetDetached, called by the component on every location change) finds it out of
+//   the page: the page it belonged to is gone. A field still in the page (a search box of the layout, a form kept
+//   through a change of address) stays;
+// - the host says what was typed is saved (clearUnsaved, through the component's MarkSavedAsync).
+// A field taken out of the page otherwise stays unsaved: in Blazor its value often waits in the .NET model (a wizard
+// step not shown, a section collapsed, a grid row back to reading, a dialog whose OK adds to a list not saved yet). Nor
+// does a form submission forget anything: a validation error, a refused or failed save leave the typed value in place.
+// Fields are input, textarea, select and any content-editable element, found through the event's path so that a field
+// inside an open shadow root counts; buttons and hidden inputs never count. Out of reach: fields inside a closed shadow
+// root or an iframe, whose events reach the document without the field (the host sets HoldReload for those), and input
+// made before the banner's first interactive render.
 const touched = new Map();
 let tracking = false;
 
@@ -282,15 +287,32 @@ export function trackInput() {
     document.addEventListener('change', onInput, true);
 }
 
-/** True while a field the reader typed into is still in the page with a value other than the one it had. */
+/**
+ * True while a field the reader typed into is not known to be saved: out of the page since the last navigation, or in
+ * it with a value other than the one it had.
+ */
 export function hasUnsavedInput() {
     for (const [field, before] of touched) {
-        if (!field.isConnected || (before !== null && valueOf(field) === before)) {
+        if (field.isConnected && before !== null && valueOf(field) === before) {
             touched.delete(field);
         }
     }
 
     return touched.size > 0;
+}
+
+/** Forgets the fields typed into that are no longer in the page: a navigation of the application left it. */
+export function forgetDetached() {
+    for (const field of touched.keys()) {
+        if (!field.isConnected) {
+            touched.delete(field);
+        }
+    }
+}
+
+/** Forgets every field typed into, in the page or not: the host saved what was typed. */
+export function clearUnsaved() {
+    touched.clear();
 }
 
 // The banners whose host holds the reload (HoldReload), by id: the script knows it too, so that a hold set while the
@@ -313,13 +335,17 @@ export function holdReload(id, held) {
 const armed = new Map();
 const AUTO_RELOAD_POLL_MS = 10000;
 
-/** Calls bridge.OnSafeMoment on every occasion to reload, until disarmed or stopped. */
+/**
+ * Calls bridge.OnSafeMoment on every occasion to reload, until disarmed or stopped. A call that fails (a Blazor Server
+ * circuit reconnecting) keeps the arming: the next occasion, at the latest the next poll, asks again. Only the
+ * component's disposal (stop) ends it.
+ */
 export function armAutoReload(id, bridge) {
     disarm(id);
     const state = { bridge };
     state.signal = () => {
-        // A page going away cannot be told any more: the arming ends there.
-        void bridge.invokeMethodAsync('OnSafeMoment').catch(() => disarm(id));
+        void bridge.invokeMethodAsync('OnSafeMoment')
+            .catch(error => console.debug('[omni-new-version] safe moment not delivered:', error));
     };
     state.onSubmit = () => setTimeout(state.signal, 0);
     state.timer = setInterval(state.signal, AUTO_RELOAD_POLL_MS);

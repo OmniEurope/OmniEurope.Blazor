@@ -1,12 +1,15 @@
 @using Microsoft.AspNetCore.Components.Forms
 
-@* The automatic reload next to a form. The page runs version 2.0.0 and showcase-version.json says 2.0.0, so nothing
-   happens here until a deployment changes that answer; then the page reloads on its own at the first safe moment.
-   A name typed into the form holds the reload while it is in the field, even after a submission that the validation
-   refuses; a booking added empties the form, and the reload follows. *@
+@* The automatic reload next to a form and a wizard. The page runs version 2.0.0 and showcase-version.json says 2.0.0,
+   so nothing happens here until a deployment changes that answer; then the page reloads on its own at the first safe
+   moment. A name typed into the form holds the reload while it is in the field, even after a submission that the
+   validation refuses; a booking added empties the form, and the reload follows. A room typed in the first step of the
+   wizard holds it too once Next has taken that step out of the page (its value waits in the model for Finish); Finish
+   stores the request and tells the banner (MarkSavedAsync), and the reload follows. *@
 <OmniStack Gap="OmniSpacing.Medium">
-    <OmniText Tone="OmniTextTone.Muted">This page runs version 2.0.0, the one deployed. When a newer one is, it reloads on its own, but never while a name typed below is not added yet.</OmniText>
-    <OmniNewVersionBanner Id="auto-reload-demo"
+    <OmniText Tone="OmniTextTone.Muted">This page runs version 2.0.0, the one deployed. When a newer one is, it reloads on its own, but never while a name or a room typed below is not added yet.</OmniText>
+    <OmniNewVersionBanner @ref="Banner"
+                          Id="auto-reload-demo"
                           CurrentVersion="2.0.0"
                           VersionUrl="showcase-version.json"
                           AutoReload="true" />
@@ -27,4 +30,18 @@
         </OmniStack>
     </EditForm>
     <OmniText Id="auto-reload-state" aria-live="polite">@Status</OmniText>
+    <OmniWizard Id="auto-reload-wizard" @bind-Value="WizardStep" FinishText="Send the request" OnFinish="FinishAsync">
+        <OmniWizardStep Title="Room" CanContinue="@(!string.IsNullOrWhiteSpace(Room))">
+            <OmniFormField For="auto-reload-room" Required="true">
+                <LabelContent>Room</LabelContent>
+                <ChildContent>
+                    <OmniTextBox Id="auto-reload-room" @bind-Value="Room" />
+                </ChildContent>
+            </OmniFormField>
+        </OmniWizardStep>
+        <OmniWizardStep Title="Confirm">
+            <OmniText Id="auto-reload-room-summary">Room: @Room</OmniText>
+        </OmniWizardStep>
+    </OmniWizard>
+    <OmniText Id="auto-reload-wizard-state" aria-live="polite">@WizardStatus</OmniText>
 </OmniStack>

@@ -9,7 +9,8 @@ namespace OmniEurope.Blazor.Tests;
 /// <summary>
 /// The update module of an application: a newer deployment reloads the tab on its own only when nothing is unsaved
 /// (no field typed into, nothing the host holds), tries again on every safe moment the script reports (navigations
-/// included, which forget nothing), one attempt at a time, through the script's single check-and-reload call; input is
+/// included, which forget only the fields out of the page, and the host's MarkSavedAsync, which clears them all), one
+/// attempt at a time, through the script's single check-and-reload call; input is
 /// tracked from the first render, so an AutoReload turned on later arms then; the first
 /// load of a new version, with release notes registered, shows the success alert and the "what's new" window with the
 /// unseen entries, and nothing on a first visit or on a later load of the same version (the script's memory of the
@@ -104,23 +105,59 @@ public sealed class AppUpdateTests : OmniBunitContext
     }
 
     [Fact]
-    public async Task ANavigation_ForgetsNothing_AndTriesAgain()
+    public async Task ANavigation_ForgetsOnlyTheFieldsOutOfThePage_ThenTries()
     {
         var module = Module(unsaved: true);
         var component = RenderBanner(autoReload: true);
         await ReportAsync(component, module, "2.5.0");
         Assert.False(Leaving(component));
 
-        // A field of the layout, or of a page that keeps its form through the change of address, is still unsaved:
-        // the script alone knows which fields left the page.
+        // A navigation asks the script to forget the fields out of the page only, then tries: a field of the layout, or
+        // of a page that keeps its form through the change of address, is still unsaved, and the script alone knows
+        // which fields left the page.
         Services.GetRequiredService<NavigationManager>().NavigateTo("/autre-page?page=2");
         component.WaitForAssertion(() => Assert.Equal(2, module.Invocations["reloadIfClean"].Count));
+        Assert.Single(module.Invocations["forgetDetached"]);
         Assert.Empty(module.Invocations["clearUnsaved"]);
         Assert.False(Leaving(component));
 
-        SetUnsaved(module, false);
+        // The script finds nothing unsaved only once the fields that left are forgotten: the attempt comes after.
+        CleanOnceCalled(module, "forgetDetached", times: 2);
         Services.GetRequiredService<NavigationManager>().NavigateTo("/autre-page?page=3");
         component.WaitForAssertion(() => Assert.True(Leaving(component)));
+        Assert.Equal(2, module.Invocations["forgetDetached"].Count);
+    }
+
+    [Fact]
+    public async Task TheHostMarkingItsWorkSaved_ClearsTheTypedFields_AndTriesAtOnce()
+    {
+        var module = Module(unsaved: true);
+        var component = RenderBanner(autoReload: true);
+        await ReportAsync(component, module, "2.5.0");
+        Assert.False(Leaving(component));
+
+        // A wizard finished and saved: its step fields are out of the page, only the host knows they are saved.
+        // The script finds nothing unsaved only once the fields are cleared: the attempt comes after.
+        CleanOnceCalled(module, "clearUnsaved", times: 1);
+        await component.InvokeAsync(() => component.Instance.MarkSavedAsync());
+
+        Assert.Single(module.Invocations["clearUnsaved"]);
+        Assert.Equal(2, module.Invocations["reloadIfClean"].Count);
+        Assert.True(Leaving(component));
+    }
+
+    [Fact]
+    public async Task MarkingSaved_WithoutAutoReload_ClearsTheFields_AndReloadsNothing()
+    {
+        var module = Module(unsaved: false);
+        var component = RenderBanner(autoReload: false);
+        await ReportAsync(component, module, "2.5.0");
+
+        await component.InvokeAsync(() => component.Instance.MarkSavedAsync());
+
+        Assert.Single(module.Invocations["clearUnsaved"]);
+        Assert.Empty(module.Invocations["reloadIfClean"]);
+        Assert.False(Leaving(component));
     }
 
     [Fact]
@@ -301,6 +338,8 @@ public sealed class AppUpdateTests : OmniBunitContext
         module.SetupVoid("armAutoReload", _ => true).SetVoidResult();
         module.SetupVoid("reload", _ => true).SetVoidResult();
         module.SetupVoid("holdReload", _ => true).SetVoidResult();
+        module.SetupVoid("forgetDetached", _ => true).SetVoidResult();
+        module.SetupVoid("clearUnsaved", _ => true).SetVoidResult();
         module.Setup<string?>("rememberVersion", _ => true).SetResult(previous);
         module.Setup<string?>("readText", _ => true).SetResult(notes);
         SetUnsaved(module, unsaved);
@@ -318,6 +357,11 @@ public sealed class AppUpdateTests : OmniBunitContext
             .Add(banner => banner.VersionUrl, "appsettings.json")
             .Add(banner => banner.AutoReload, autoReload)
             .Add(banner => banner.HoldReload, hold));
+
+    // The script answers "leaving" only once the method that forgets the fields has run that many times; before, the
+    // earlier answer (something unsaved) still holds. So a leave proves the forgetting came first.
+    private static void CleanOnceCalled(BunitJSModuleInterop module, string identifier, int times) =>
+        module.Setup<bool>("reloadIfClean", _ => module.Invocations[identifier].Count >= times).SetResult(true);
 
     // The page is leaving: the button shows it is busy until the page goes, as after a click.
     private static bool Leaving(IRenderedComponent<OmniNewVersionBanner> component) =>

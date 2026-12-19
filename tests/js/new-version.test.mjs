@@ -424,7 +424,8 @@ test('the version run is remembered: null on a first visit, the previous one onc
     assert.equal(page.rememberVersion('1.2.0'), null, 'a refused storage shows nothing rather than every time');
 });
 
-// A field of the page, as the tracking sees it; gone() takes it out of the page, which is the only way a test forgets it.
+// A field of the page, as the tracking sees it; gone() takes it out of the page and navigates away, which is how a
+// test forgets it.
 const fieldNamed = (value, extra = {}) => ({ tagName: 'INPUT', type: 'text', value, isConnected: true, ...extra });
 const typeInto = (field, value, event = {}) => {
     document.dispatch('beforeinput', { isTrusted: true, target: field, ...event });
@@ -433,8 +434,45 @@ const typeInto = (field, value, event = {}) => {
 };
 const gone = (...fields) => {
     fields.forEach(field => { field.isConnected = false; });
-    page.hasUnsavedInput();
+    page.forgetDetached();
 };
+
+test('a field typed into and then taken out of the page stays unsaved until a navigation or the host clears it', () => {
+    page.trackInput();
+    // A wizard step: the reader types in step 1, Next renders step 2 only, and the step 1 field leaves the DOM while its
+    // value waits in the .NET model for Finish.
+    const step1 = fieldNamed('');
+    typeInto(step1, 'Dupont');
+    step1.isConnected = false;
+    assert.equal(page.hasUnsavedInput(), true, 'a field gone from the DOM may still hold its value in the model');
+    assert.equal(page.hasUnsavedInput(), true, 'asking again forgets nothing');
+
+    // Its value put back while out of the page proves nothing either: only a field in the page is compared.
+    step1.value = '';
+    assert.equal(page.hasUnsavedInput(), true);
+
+    // A real navigation leaves the page: the fields out of it go, the ones still in it stay.
+    step1.value = 'Dupont';
+    const layout = fieldNamed('');
+    typeInto(layout, 'recherche');
+    page.forgetDetached();
+    assert.equal(page.hasUnsavedInput(), true, 'the layout field is still in the page');
+    layout.value = '';
+    assert.equal(page.hasUnsavedInput(), false, 'the wizard field went with the navigation');
+
+    // The host says everything typed is saved: every field is forgotten, in the page or not.
+    const kept = fieldNamed('');
+    const hidden = fieldNamed('');
+    typeInto(kept, 'a');
+    typeInto(hidden, 'b');
+    hidden.isConnected = false;
+    page.clearUnsaved();
+    assert.equal(page.hasUnsavedInput(), false);
+    typeInto(kept, 'ab');
+    assert.equal(page.hasUnsavedInput(), true, 'a later input counts again, from the value saved');
+    kept.value = 'a';
+    assert.equal(page.hasUnsavedInput(), false);
+});
 
 test('a field typed into is unsaved until its value is put back or it leaves the page', () => {
     page.trackInput();
@@ -465,8 +503,8 @@ test('a field typed into is unsaved until its value is put back or it leaves the
     const select = { tagName: 'SELECT', value: 'b', isConnected: true };
     document.dispatch('change', { isTrusted: true, target: select });
     assert.equal(page.hasUnsavedInput(), true);
-    select.isConnected = false;
-    assert.equal(page.hasUnsavedInput(), false, 'a field no longer in the page holds nothing');
+    gone(select);
+    assert.equal(page.hasUnsavedInput(), false, 'a field the navigation took out of the page holds nothing');
 });
 
 test('a submitted form keeps its typed fields unsaved: a refused or failed save loses nothing', () => {
@@ -508,7 +546,7 @@ test('the safe-moment reload checks and leaves in one call, and a field still in
     typeInto(left, 'on the page left');
 
     // A navigation takes one field away: only that one is forgotten, the other one, still in the page, holds.
-    left.isConnected = false;
+    gone(left);
     assert.equal(await page.reloadIfClean(), false);
     assert.equal(reloads, 0);
 
@@ -574,4 +612,30 @@ test('the automatic reload asks .NET on every occasion and every ten seconds, un
     assert.equal(intervals.size, before);
     document.dispatch('visibilitychange', {});
     assert.equal(dotnet.calls.length, 3, 'nothing is asked once stopped');
+});
+
+test('a safe moment that cannot reach .NET (a circuit reconnecting) keeps the arming, and the next one asks again', async () => {
+    let reachable = false;
+    const calls = [];
+    const flaky = {
+        invokeMethodAsync: method => {
+            calls.push(method);
+            return reachable ? Promise.resolve() : Promise.reject(new Error('circuit reconnecting'));
+        }
+    };
+    const before = intervals.size;
+    page.armAutoReload('flaky', flaky);
+
+    document.dispatch('focusout', {});
+    await settle();
+    assert.equal(intervals.size, before + 1, 'the ten-second poll is still there');
+    assert.ok(debugged.includes('[omni-new-version] safe moment not delivered:'), 'the failure is logged at the debug level');
+
+    reachable = true;
+    [...intervals.values()].at(-1).callback();
+    document.dispatch('visibilitychange', {});
+    await settle();
+    assert.deepEqual(calls, ['OnSafeMoment', 'OnSafeMoment', 'OnSafeMoment']);
+    page.stop('flaky');
+    assert.equal(intervals.size, before);
 });
