@@ -1,3 +1,13 @@
+```text
+   ██████╗ ██╗      █████╗ ███████╗ ██████╗ ██████╗
+   ██╔══██╗██║     ██╔══██╗╚══███╔╝██╔═══██╗██╔══██╗
+   ██████╔╝██║     ███████║  ███╔╝ ██║   ██║██████╔╝
+   ██╔══██╗██║     ██╔══██║ ███╔╝  ██║   ██║██╔══██╗
+   ██████╔╝███████╗██║  ██║███████╗╚██████╔╝██║  ██║
+   ╚═════╝ ╚══════╝╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═╝  ╚═╝
+Strict CSP  ·  Accessible  ·  Themeable  ·  24 languages
+```
+
 # OmniEurope.Blazor
 
 **Accessible, themeable Blazor components that run under a strict Content Security Policy.**
@@ -5,7 +15,7 @@
 [![NuGet](https://img.shields.io/nuget/v/OmniEurope.Blazor.svg)](https://www.nuget.org/packages/OmniEurope.Blazor)
 [![License: EUPL-1.2](https://img.shields.io/badge/license-EUPL--1.2-blue.svg)](https://github.com/OmniEurope/OmniEurope.Blazor/blob/main/LICENSE)
 
-More than a hundred components, one static stylesheet, no inline style, no `unsafe-eval`, and a theme you drive end to end with CSS variables. Built for teams that lock down their applications and refuse to trade security or accessibility for a nicer widget.
+More than 150 components, one static stylesheet, no inline style, no `unsafe-eval`, and a theme you drive end to end with CSS variables. Built for teams that lock down their applications and refuse to trade security or accessibility for a nicer widget.
 
 - **Demo site**: coming soon
 - **Documentation**: coming soon
@@ -25,20 +35,22 @@ More than a hundred components, one static stylesheet, no inline style, no `unsa
 | Family | Highlights |
 | --- | --- |
 | Actions | Buttons, split buttons, toggle buttons, overflow menus; one `OmniMenuItem` for every menu of the package |
-| Layout | Application shell (layout, header, sidebar, body), rows and columns, stacks, cards, fieldsets, scoped themes |
-| Theming | Appearance settings and a movable appearance window (mode, theme, palette, font, text size, density, control size, content width), remembered per user |
+| Layout | Application shell (layout, header, sidebar, body), rows and columns, stacks, cards, accordions, tile grids, fieldsets, settings sections with a danger zone, boot splash, scoped themes |
+| Theming | Appearance settings and a movable appearance window (mode, theme, palette, font, backdrop, text size, density, control size, content width), remembered per user |
 | Preferences | User preferences service with a browser cache, optional sync to your own database and across tabs; appearance and grid layouts use it |
 | Typography | Headings and text with consistent scale and tone |
 | Forms | Text, multi-line, numeric and password inputs, checkboxes and switches (nullable too), labels, form fields, template forms with an unsaved-changes guard, form action rows, schema-driven forms, validators |
 | Selection | Dropdowns, list boxes, multi-select, autocomplete, radio and checkbox lists, select bars, selectable cards and card groups, rating, sliders, date, time and date-time pickers, colour picker, upload |
-| Data | Data grid with virtualisation, sorting, filtering, grouping, paging, frozen columns, column reorder, hide and reset, editing and a loading bar; data lists, trees, pagers, spreadsheet, kanban board, log viewer, Markdown export |
+| Data | Data grid with virtualisation, sorting, filtering, grouping, paging, frozen columns, column reorder, hide and reset, editing and a loading bar; data lists, trees, pagers, spreadsheet, kanban board, sortable lists and drop zones, log viewer, Markdown export |
 | Navigation | Panel menus, profile menus, application menu, sidebars, tabs, steps, breadcrumbs, links |
 | Overlays | Dialogs, notifications, tooltips, popovers, context and overflow menus |
-| Feedback | Alerts, badges, status badges and strips, icons, images, progress and loading bars, logo loader, skeletons |
+| Feedback | Alerts, badges, status badges and strips, icons, images, country flags, progress and loading bars, logo loader, page veil, skeletons, new-version banner |
 | Charts | Line, area, column and horizontal bar series (stackable), pie and donut, arc gauges, with axes, legends, markers, data labels and an accessible data table |
 | Scheduling | Scheduler with day, week and month views, timelines, Gantt chart, step timeline |
-| Editor | Extensible HTML editor with sanitised output, code editor, diff viewer, code viewer and code block, unified diff |
+| Editor | Extensible HTML editor with sanitised output, code editor, diff viewer, code viewer and code block, unified diff, ink canvas, mail template editor, document editor and viewer, special character palette |
 | Diagram | Mind map, layered graph layout, commit graph |
+| Maps | Tile map without a third-party map library: markers, lines, tile layers, keyboard and touch navigation |
+| Media | Video tile for a `MediaStream` the application owns, drawing layer, media stage with a main item and thumbnails |
 | Pages | Page header with breadcrumb service, detail shell, login shell, connection overlay, empty state, stat tile, wizard, description list, relative time |
 
 ## Getting started
