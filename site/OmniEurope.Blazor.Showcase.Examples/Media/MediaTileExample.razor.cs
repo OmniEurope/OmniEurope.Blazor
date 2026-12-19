@@ -110,6 +110,9 @@ public sealed partial class MediaTileExample : IAsyncDisposable
 
     private int ExportKilobytes { get; set; }
 
+    // The name of the first tile, which titles its pop-out window; the rename button swaps it.
+    private string FirstName { get; set; } = "Ada Lovelace";
+
     private string Message { get; set; } = "The demo stream is an animated canvas captured by captureStream(30): no permission needed.";
 
     private IJSObjectReference? CurrentStream => HasStream ? (_useCamera ? _camera : _demo) : null;
@@ -155,6 +158,8 @@ public sealed partial class MediaTileExample : IAsyncDisposable
             LogStreamsGoneWithCircuit(Logger, exception);
         }
     }
+
+    private void RenameFirst() => FirstName = FirstName == "Ada Lovelace" ? "Ada Byron" : "Ada Lovelace";
 
     private void PopOutChanged(bool open) => PopOutState = open ? "open" : "closed";
 

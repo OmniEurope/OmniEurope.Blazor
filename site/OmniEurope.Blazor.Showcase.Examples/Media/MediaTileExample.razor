@@ -6,13 +6,13 @@
    icons, the connection state, the pop-out and full-screen buttons and the drawing parameters. The first tile can show its
    stream in a window of its own (ShowPopOut): the badge below the tiles follows PopOutChanged and PopOutBlocked. With
    Zoomable, the first tile zooms (Ctrl + wheel, +, - and 0, its buttons, a pinch) up to MaxZoom 5 and is dragged; the badge
-   follows @bind-Zoom. *@
+   follows @bind-Zoom. The rename button changes the first tile's Name: the title of its window, when open, follows. *@
 <OmniStack Gap="OmniSpacing.Medium">
     <div class="gallery-media-tiles">
         <OmniMediaTile @ref="_first"
                        Id="media-tile-a"
                        Stream="CurrentStream"
-                       Name="Ada Lovelace"
+                       Name="@FirstName"
                        Fit="Fit"
                        Muted="Muted"
                        ShowPopOut="ShowPopOut"
@@ -73,6 +73,10 @@
         <OmniButton Id="media-tile-camera" Variant="OmniButtonVariant.Secondary" OnClick="UseCameraAsync">
             <Icon><OmniIcon Name="OmniIconName.VideoCamera" /></Icon>
             <ChildContent><span>Use my camera</span></ChildContent>
+        </OmniButton>
+        <OmniButton Id="media-tile-rename" Variant="OmniButtonVariant.Secondary" OnClick="RenameFirst">
+            <Icon><OmniIcon Name="OmniIconName.Edit" /></Icon>
+            <ChildContent><span>Rename the first tile</span></ChildContent>
         </OmniButton>
         <OmniButton Id="media-tile-demo" Variant="OmniButtonVariant.Secondary" OnClick="UseDemoAsync">
             <Icon><OmniIcon Name="OmniIconName.Monitor" /></Icon>

@@ -17,10 +17,10 @@
 //   button; closed by the user and followed by the tile; closed by a Blazor navigation that removes the tile, and by
 //   leaving the page.
 
-import { probeOptions, screenPixels } from '../ShowcaseCdp.mjs';
+import { createCdpLink, openSocket, probeOptions, screenPixels } from '../ShowcaseCdp.mjs';
 
 export async function mediaTileSteps(session, results) {
-  const { evaluate, waitFor, check, clickOn, pause, mouse, send } = session;
+  const { evaluate, waitFor, check, clickOn, pause, mouse, send, key } = session;
   const step = session.stepRecorder(results);
   const { endpoint, siteUrl } = probeOptions('Test-ShowcaseScriptsProbe.mjs');
 
@@ -117,6 +117,231 @@ export async function mediaTileSteps(session, results) {
   const near = (actual, wanted, tolerance) => Math.abs(actual - wanted) <= tolerance;
   const sameShape = (first, second) => ['left', 'right', 'top', 'bottom'].every(name => near(first[name], second[name], 0.03));
   const toolbarButton = (tile, label) => `#${tile} .omni-media-tile__toolbar button[aria-label="${label}"]`;
+
+  // ----- Zoom and pan of the first tile (Zoomable, MaxZoom 5) ----------------------------------------------------------
+
+  const ZOOM_STEP = 1.25;
+  const zoomRead = () => evaluate(`(() => {
+    const root = document.getElementById('media-tile-a');
+    const stage = root.querySelector('[data-omni-media-stage]');
+    const rect = element => { const r = element.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
+    return JSON.stringify({
+      badge: Number.parseInt(document.getElementById('media-tile-zoom-state').textContent.replace(/\\D+/g, ''), 10),
+      scale: stage.style.getPropertyValue('--omni-media-zoom-scale'),
+      zoomed: 'omniMediaZoomed' in root.dataset,
+      shown: 'omniMediaZoomShown' in root.dataset,
+      picture: rect(root.querySelector('[data-omni-media-picture]')),
+      box: rect(stage),
+      strokes: document.getElementById('media-tile-count-a').textContent.trim()
+    });
+  })()`).then(JSON.parse);
+  // The level a step of the keys reaches, written again here: kept between 1 and 5, to the hundredth.
+  const stepped = (level, command) => Math.round(Math.min(5, Math.max(1, command === 'in' ? level * ZOOM_STEP : command === 'out' ? level / ZOOM_STEP : 1)) * 100) / 100;
+  const waitBadge = async (description, percent) => {
+    try {
+      await waitFor(description, `Number.parseInt(document.getElementById('media-tile-zoom-state').textContent.replace(/\\D+/g, ''), 10) === ${percent}`, 6_000);
+    } catch (error) {
+      throw new Error(`${error.message} État : ${JSON.stringify(await zoomRead())}.`);
+    }
+  };
+  const focusTile = () => evaluate("document.getElementById('media-tile-a').focus()");
+  // The mouse wheel with Ctrl held, at a point: what a trackpad pinch reports.
+  const ctrlWheel = (point, deltaY) => send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: point.x, y: point.y, deltaX: 0, deltaY, modifiers: 2 });
+  // A point of the stage where a press is a grab: not a button, a link, a field or a toolbar.
+  const grabPoint = fractionY => evaluate(`(() => {
+    const stage = document.querySelector('#media-tile-a [data-omni-media-stage]').getBoundingClientRect();
+    for (const fx of [0.5, 0.4, 0.6, 0.3, 0.7]) {
+      const x = stage.left + stage.width * fx; const y = stage.top + stage.height * ${fractionY};
+      const hit = document.elementFromPoint(x, y);
+      if (hit && document.querySelector('#media-tile-a [data-omni-media-stage]').contains(hit) && !hit.closest('button, a, input, select, textarea, [role="toolbar"]')) return JSON.stringify({ x: Math.round(x), y: Math.round(y) });
+    }
+    return 'null';
+  })()`).then(JSON.parse);
+  // A drag with one button held: 0 is the left button, 1 the middle one.
+  const dragWith = async (button, from, to) => {
+    const name = button === 1 ? 'middle' : 'left';
+    const held = button === 1 ? 4 : 1;
+    await mouse('mouseMoved', from, { button: 'none' });
+    await mouse('mousePressed', from, { button: name, buttons: held });
+    for (let index = 1; index <= 6; index++) {
+      await mouse('mouseMoved', { x: from.x + (to.x - from.x) * index / 6, y: from.y + (to.y - from.y) * index / 6 }, { button: name, buttons: held });
+      await pause(15);
+    }
+    await mouse('mouseReleased', to, { button: name, buttons: 0 });
+  };
+
+  // The first tile in view and at rest: the page may still be scrolling smoothly after a scrollIntoView.
+  const stay = async () => {
+    await bringIntoView('media-tile-a');
+    let last = Number.NaN;
+    for (let reads = 0; reads < 40; reads++) {
+      const top = await evaluate("document.querySelector('#media-tile-a [data-omni-media-stage]').getBoundingClientRect().top");
+      if (top === last) return;
+      last = top;
+      await pause(120);
+    }
+  };
+
+  // No empty edge: on an axis where the picture is larger than the stage it covers it, where it is smaller it is centred.
+  const filled = ({ picture, box }) => ['x', 'y'].every(axis => {
+    const [low, high, size] = axis === 'x' ? ['left', 'right', 'width'] : ['top', 'bottom', 'height'];
+    return picture[size] >= box[size] - 0.5
+      ? picture[low] <= box[low] + 1 && picture[high] >= box[high] - 1
+      : Math.abs(picture[low] - box[low] - (box[size] - picture[size]) / 2) <= 1.5;
+  });
+
+  // A switch of the settings, brought to the middle of the window first: at the top it may lie under the sticky header.
+  const flip = async label => {
+    await evaluate(`document.querySelector('[role=switch][aria-label="${label}"]').scrollIntoView({ block: 'center' })`);
+    await pause(500);
+    await toggle(label);
+  };
+
+  async function zoomSteps(at) {
+    // Headless Chromium hands a wheel event with Ctrl held, sent through CDP, to the page only when the document itself
+    // listens to the wheel (seen: with this listener 3 runs in 3 deliver it, without it 4 in 4 do not, whatever the pauses);
+    // this passive listener changes nothing for the tile, whose own listener is the one under test.
+    await evaluate("if (!window.__probeWheel) { window.__probeWheel = true; document.addEventListener('wheel', () => {}, { capture: true, passive: true }); }");
+    await stay();
+    const start = await zoomRead();
+    check(start.badge === 100 && !start.zoomed && start.scale === '', `La première tuile ne commence pas à 100 % : ${JSON.stringify({ badge: start.badge, zoomed: start.zoomed, scale: start.scale })}.`);
+
+    // 1. Ctrl and the wheel zoom around the pointer: the picture point under it stays under it; a plain wheel does nothing.
+    const point = { x: start.picture.left + start.picture.width * 0.55, y: start.picture.top + start.picture.height * 0.55 };
+    const under = await evaluate(`document.elementFromPoint(${point.x}, ${point.y})?.closest('[data-omni-media-stage]') !== null`);
+    check(under, `Le point de la molette n'est pas sur la scène de la tuile : ${JSON.stringify(point)}.`);
+    await mouse('mouseMoved', point, { button: 'none' });
+    await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: point.x, y: point.y, deltaX: 0, deltaY: -100 });
+    await pause(300);
+    check((await zoomRead()).badge === 100, 'Une molette sans Ctrl a zoomé la tuile.');
+    await stay();
+    const before = await zoomRead();
+    const pointer = { x: before.picture.left + before.picture.width * 0.55, y: before.picture.top + before.picture.height * 0.55 };
+    const hit = await evaluate(`(() => { const element = document.elementFromPoint(${pointer.x}, ${pointer.y}); return element ? (element.closest('[data-omni-media-stage]') ? 'stage' : 'hors de la scène') + ' ' + element.tagName + '.' + (element.className?.baseVal ?? element.className) : 'rien'; })()`);
+    check(hit.startsWith('stage'), `Le pointeur ${JSON.stringify(pointer)} n'est pas sur la scène : ${hit}.`);
+    await mouse('mouseMoved', pointer, { button: 'none' });
+    await ctrlWheel(pointer, -300);
+    const wheeled = Math.round(Math.exp(300 * 0.0015) * 100);
+    await waitBadge('le zoom à Ctrl et molette', wheeled);
+    await pause(150);
+    const after = await zoomRead();
+    check(after.zoomed && after.shown && after.scale === String(wheeled / 100), `Après Ctrl et molette : ${JSON.stringify({ zoomed: after.zoomed, shown: after.shown, scale: after.scale })}, attendu l'échelle ${wheeled / 100}.`);
+    const ratio = after.picture.width / before.picture.width;
+    check(Math.abs(ratio - wheeled / 100) <= 0.01, `L'image a grandi de ${ratio} au lieu de ${wheeled / 100}.`);
+    const fixed = { x: after.picture.left + (pointer.x - before.picture.left) / before.picture.width * after.picture.width, y: after.picture.top + (pointer.y - before.picture.top) / before.picture.height * after.picture.height };
+    check(Math.abs(fixed.x - pointer.x) <= 2 && Math.abs(fixed.y - pointer.y) <= 2, `Le point sous le pointeur a bougé : ${JSON.stringify({ pointer, fixed })}.`);
+    check(filled(after), `Un bord vide apparaît après le zoom : ${JSON.stringify({ picture: after.picture, box: after.box })}.`);
+    await waitFor('le niveau de zoom effacé après un moment', "!('omniMediaZoomShown' in document.getElementById('media-tile-a').dataset)", 4_000);
+    await ctrlWheel(pointer, 300);
+    await waitBadge('le zoom arrière à Ctrl et molette', 100);
+    await waitFor('la tuile revenue à 100 %', "!('omniMediaZoomed' in document.getElementById('media-tile-a').dataset) && document.querySelector('#media-tile-a [data-omni-media-stage]').style.getPropertyValue('--omni-media-zoom-scale') === ''");
+    step(`${at} : Ctrl et molette zooment de 100 à ${wheeled} % autour du pointeur (le point sous lui reste dessous à 2 px, aucun bord vide, niveau montré puis effacé), une molette seule ne zoome pas, Ctrl et molette inverse revient à 100 %`);
+
+    // 2. The keys: + and = zoom in, - out, 0 back to 100 %; Ctrl and a key, or a key with the focus outside the tile, do nothing.
+    await focusTile();
+    let level = 1;
+    for (const [name, code, virtualKey, text, command] of [['+', 'Equal', 187, '+', 'in'], ['+', 'Equal', 187, '+', 'in'], ['=', 'Equal', 187, '=', 'in'], ['-', 'Minus', 189, '-', 'out'], ['0', 'Digit0', 48, '0', 'reset']]) {
+      level = stepped(level, command);
+      await key(name, code, virtualKey, 0, text);
+      await waitBadge(`la touche ${name}`, Math.round(level * 100));
+    }
+    check(level === 1 && !(await zoomRead()).zoomed, 'La touche 0 ne rend pas le zoom à 100 %.');
+    await key('+', 'Equal', 187, 0, '+');
+    await waitBadge('la touche + avant les refus', 125);
+    await key('+', 'Equal', 187, 2, '+');
+    await evaluate('document.activeElement.blur()');
+    await key('+', 'Equal', 187, 0, '+');
+    await key('0', 'Digit0', 48, 0, '0');
+    await pause(300);
+    check((await zoomRead()).badge === 125, 'Une touche avec le focus hors de la tuile (ou avec Ctrl) a changé le zoom.');
+    await focusTile();
+    await key('0', 'Digit0', 48, 0, '0');
+    await waitBadge('la touche 0', 100);
+    step(`${at} : les touches +, =, - et 0 zooment de ${ZOOM_STEP} (125, 156, 195, 156 puis 100 %), Ctrl et +, ou une touche avec le focus hors de la tuile, ne font rien`);
+
+    // 3. The upper bound: 5 (500 %), and no further.
+    for (let presses = 0; presses < 12 && (await zoomRead()).badge < 500; presses++) {
+      await key('+', 'Equal', 187, 0, '+');
+      await pause(60);
+    }
+    await waitBadge('le plafond de zoom', 500);
+    await key('+', 'Equal', 187, 0, '+');
+    await pause(250);
+    const top = await zoomRead();
+    check(top.badge === 500 && top.scale === '5', `Le zoom dépasse son plafond : ${top.badge} % (échelle ${top.scale}).`);
+    step(`${at} : les touches + montent le zoom jusqu'à 500 % (MaxZoom 5), une touche de plus ne le dépasse pas`);
+
+    // 4. The middle button pans the zoomed picture over the editable drawing (a left drag draws there), and never leaves an empty edge.
+    const grabbed = await grabPoint(0.55);
+    check(grabbed !== null, 'Aucun point de la scène où saisir l\'image.');
+    const panBefore = await zoomRead();
+    await dragWith(1, grabbed, { x: grabbed.x - 60, y: grabbed.y - 40 });
+    await pause(200);
+    const panned = await zoomRead();
+    check(Math.abs(panned.picture.left - panBefore.picture.left + 60) <= 1.5 && Math.abs(panned.picture.top - panBefore.picture.top + 40) <= 1.5, `L'image a bougé de ${panned.picture.left - panBefore.picture.left}, ${panned.picture.top - panBefore.picture.top} au lieu de -60, -40.`);
+    check(panned.strokes === panBefore.strokes && panned.badge === 500, `Le glisser du bouton du milieu a dessiné ou changé le niveau : ${panned.strokes}, ${panned.badge} %.`);
+    const along = { x: Math.round(panned.box.width - 40), y: Math.round(panned.box.height * 0.4) };
+    for (let drags = 0; drags < 6; drags++) {
+      const from = await grabPoint(0.7);
+      await dragWith(1, { x: from.x + Math.min(along.x / 2, 250), y: from.y }, { x: from.x - Math.min(along.x / 2, 250), y: from.y - along.y });
+    }
+    await pause(200);
+    const far = await zoomRead();
+    check(Math.abs(far.picture.right - far.box.right) <= 1.5 && Math.abs(far.picture.bottom - far.box.bottom) <= 1.5, `L'image n'est pas calée sur le bord bas et droit de la scène : ${JSON.stringify({ picture: far.picture, box: far.box })}.`);
+    for (let drags = 0; drags < 12; drags++) {
+      const from = await grabPoint(0.3);
+      await dragWith(1, { x: from.x - Math.min(along.x / 2, 250), y: from.y }, { x: from.x + Math.min(along.x / 2, 250), y: from.y + along.y });
+    }
+    await pause(200);
+    const near = await zoomRead();
+    check(Math.abs(near.picture.left - near.box.left) <= 1.5 && Math.abs(near.picture.top - near.box.top) <= 1.5, `L'image n'est pas calée sur le bord haut et gauche de la scène : ${JSON.stringify({ picture: near.picture, box: near.box })}.`);
+    step(`${at} : le bouton du milieu saisit l'image zoomée à 500 % (elle suit de -60, -40 à 1,5 px, aucun trait dessiné), puis elle reste calée sur les quatre bords sans jamais montrer de bord vide`);
+
+    // 5. With a read-only drawing the left button pans, and two fingers pinch (the zoom) and pan.
+    await flip('Read-only drawing');
+    await waitFor('le dessin en lecture seule', "document.querySelector('#media-tile-a [data-omni-media-picture]')?.classList.contains('omni-media-tile__picture--readonly') === true");
+    await stay();
+    const readOnlyPoint = await grabPoint(0.5);
+    const leftBefore = await zoomRead();
+    await dragWith(0, readOnlyPoint, { x: readOnlyPoint.x - 30, y: readOnlyPoint.y - 25 });
+    await pause(200);
+    const leftAfter = await zoomRead();
+    check(Math.abs(leftAfter.picture.left - leftBefore.picture.left + 30) <= 1.5 && Math.abs(leftAfter.picture.top - leftBefore.picture.top + 25) <= 1.5, `Le glisser à gauche a bougé l'image de ${leftAfter.picture.left - leftBefore.picture.left}, ${leftAfter.picture.top - leftBefore.picture.top} au lieu de -30, -25.`);
+    await focusTile();
+    await key('0', 'Digit0', 48, 0, '0');
+    await waitBadge('la touche 0 avant le pincement', 100);
+    await key('+', 'Equal', 187, 0, '+');
+    await key('+', 'Equal', 187, 0, '+');
+    await waitBadge('le zoom avant le pincement', 156);
+    const stage = await zoomRead();
+    const centre = { x: stage.box.left + (stage.box.right - stage.box.left) / 2, y: stage.box.top + (stage.box.bottom - stage.box.top) / 2 + 20 };
+    const fingers = (spread, shiftX = 0) => [{ x: centre.x - spread / 2 + shiftX, y: centre.y, id: 1 }, { x: centre.x + spread / 2 + shiftX, y: centre.y, id: 2 }];
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(80) });
+    for (const spread of [90, 100, 110, 120]) {
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(spread) });
+      await pause(30);
+    }
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await pause(250);
+    const pinched = await zoomRead();
+    check(pinched.badge >= 230 && pinched.badge <= 238, `Après un pincement de 80 à 120 px depuis 156 % : ${pinched.badge} % (attendu 234 % environ).`);
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(120) });
+    for (const spread of [100, 80, 60]) {
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(spread) });
+      await pause(30);
+    }
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await pause(250);
+    const pinchedIn = await zoomRead();
+    check(pinchedIn.badge >= 112 && pinchedIn.badge <= 122, `Après un pincement de 120 à 60 px depuis ${pinched.badge} % : ${pinchedIn.badge} % (attendu 117 % environ).`);
+    check(filled(pinchedIn) && filled(pinched), `Un bord vide apparaît après le pincement : ${JSON.stringify({ picture: pinchedIn.picture, box: pinchedIn.box })}.`);
+    await flip('Read-only drawing');
+    await waitFor('le dessin à nouveau modifiable', "document.querySelector('#media-tile-a [data-omni-media-picture]')?.classList.contains('omni-media-tile__picture--readonly') === false");
+    await focusTile();
+    await key('0', 'Digit0', 48, 0, '0');
+    await waitBadge('la touche 0 finale', 100);
+    step(`${at} : dessin en lecture seule, le bouton gauche saisit l'image (-30, -25 à 1,5 px), deux doigts pincent de 156 à ${pinched.badge} % puis ${pinchedIn.badge} % sans bord vide`);
+  }
 
   for (const width of [1440, 375]) {
     const at = `${width} px`;
@@ -255,6 +480,8 @@ export async function mediaTileSteps(session, results) {
     await checkOverlay('media-tile-a', 'contain');
     step(`${at} : sans flux, les initiales AL et GH sur un disque, incrustation sans taille, export refusé, puis le flux revient et l'incrustation avec`);
 
+    await zoomSteps(at);
+
     // 10. The pop-out window (once, at the desktop width): the button of the first tile opens a window of its own showing
     // the same MediaStream object, muted, titled with the name; the stream turned off closes it, and the button reopens and
     // closes it. The handle the module receives from window.open is kept by a wrapper the probe puts around window.open
@@ -290,6 +517,64 @@ export async function mediaTileSteps(session, results) {
       check(second.time > first.time + 0.3, `La vidéo de la fenêtre séparée n'avance pas : ${first.time} puis ${second.time}.`);
       check(await evaluate(`document.querySelector('${popOut}').getAttribute('aria-label') === 'Close the window'`), 'Le bouton ne propose pas « Close the window » quand la fenêtre est ouverte.');
       step(`${at} : fenêtre séparée ouverte par le bouton (titre « ${first.title} », même MediaStream que la tuile, muette, ${first.width} px, currentTime ${first.time.toFixed(2)} puis ${second.time.toFixed(2)}, intérieur ${first.size.join(' par ')}), état « ${await state()} »`);
+
+      // The window is titled with the name of the tile, and follows it when it changes (the rename button of the page).
+      const titled = async (name, description) => {
+        await waitFor(description, `window.__probePopup.document.title === ${JSON.stringify(name)} && window.__probePopup.document.querySelector('video').getAttribute('aria-label') === ${JSON.stringify(name)}`);
+        check((await popupRead()).title === name, `Titre de la fenêtre séparée inattendu après ${description}.`);
+      };
+      await clickOn('#media-tile-rename');
+      await titled('Ada Byron', 'la fenêtre séparée retitrée');
+      await clickOn('#media-tile-rename');
+      await titled('Ada Lovelace', 'la fenêtre séparée retitrée à nouveau');
+      step(`${at} : le bouton qui renomme la première tuile retitre la fenêtre séparée ouverte (« Ada Byron », puis « Ada Lovelace »), titre du document et nom de la vidéo`);
+
+      // The window shows the same part of the picture as the tile, and takes the zoom commands through its own input.
+      const popupTransform = () => evaluate("window.__probePopup.document.querySelector('video').style.getPropertyValue('transform')");
+      const popupScale = async () => Number.parseFloat((await popupTransform()).match(/scale\(([\d.]+)\)/)?.[1] ?? 'NaN');
+      const popupShift = async () => Number.parseFloat((await popupTransform()).match(/translate\((-?[\d.]+)px/)?.[1] ?? 'NaN');
+      await bringIntoView('media-tile-a');
+      await focusTile();
+      await key('+', 'Equal', 187, 0, '+');
+      await key('+', 'Equal', 187, 0, '+');
+      await waitBadge('le zoom de la tuile avec la fenêtre ouverte', 156);
+      await waitFor('le zoom dans la fenêtre séparée', "/^translate\\(.+px, .+px\\) scale\\(1\\.56\\)$/.test(window.__probePopup.document.querySelector('video').style.getPropertyValue('transform'))");
+      const sized = await evaluate("JSON.stringify({ video: window.__probePopup.document.querySelector('video').getBoundingClientRect().width, inner: window.__probePopup.innerWidth, origin: window.__probePopup.document.querySelector('video').style.getPropertyValue('transform-origin') })").then(JSON.parse);
+      check(Math.abs(sized.video - sized.inner * 1.56) <= 2 && /^0(px)? 0(px)?$/.test(sized.origin), `La vidéo de la fenêtre n'est pas agrandie à 156 % depuis son coin : ${JSON.stringify(sized)}.`);
+
+      const popupTarget = (await fetch(`${endpoint}/json/list`).then(response => response.json())).find(target => target.type === 'page' && target.url === 'about:blank' && target.webSocketDebuggerUrl);
+      check(popupTarget !== undefined, 'La fenêtre séparée n\'est pas une cible du navigateur.');
+      const popupSocket = await openSocket(popupTarget.webSocketDebuggerUrl);
+      const popupLink = createCdpLink(popupSocket);
+      try {
+        const [innerWidth, innerHeight] = (await popupRead()).size;
+        const middle = { x: Math.round(innerWidth / 2), y: Math.round(innerHeight / 2) };
+        const input = (type, extra) => popupLink.sendCdp('Input.dispatchMouseEvent', { type, x: middle.x, y: middle.y, ...extra });
+        await popupLink.sendCdp('Page.bringToFront');
+        await input('mouseMoved', { button: 'none' });
+        await input('mouseWheel', { deltaX: 0, deltaY: -300, modifiers: 2 });
+        const wheeled = Math.round(Math.round(1.56 * Math.exp(300 * 0.0015) * 100)) ;
+        await waitBadge('le zoom à Ctrl et molette dans la fenêtre séparée', wheeled);
+        await waitFor('la vidéo de la fenêtre agrandie', `Math.abs(window.__probePopup.document.querySelector('video').style.getPropertyValue('transform').match(/scale\\(([\\d.]+)\\)/)?.[1] - ${wheeled / 100}) < 0.005`);
+        const shiftBefore = await popupShift();
+        await input('mouseMoved', { button: 'none' });
+        await input('mousePressed', { button: 'left', buttons: 1, clickCount: 1 });
+        for (let index = 1; index <= 5; index++) {
+          await popupLink.sendCdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: middle.x - 8 * index, y: middle.y - 6 * index, button: 'left', buttons: 1 });
+          await pause(20);
+        }
+        await popupLink.sendCdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: middle.x - 40, y: middle.y - 30, button: 'left', buttons: 0, clickCount: 1 });
+        await pause(200);
+        const shiftAfter = await popupShift();
+        check(Math.abs(shiftAfter - shiftBefore + 40) <= 2, `Le glisser dans la fenêtre a déplacé la vidéo de ${shiftAfter - shiftBefore} px au lieu de -40.`);
+        await popupLink.sendCdp('Input.dispatchKeyEvent', { type: 'keyDown', key: '0', code: 'Digit0', windowsVirtualKeyCode: 48, text: '0' });
+        await popupLink.sendCdp('Input.dispatchKeyEvent', { type: 'keyUp', key: '0', code: 'Digit0', windowsVirtualKeyCode: 48 });
+        await waitBadge('la touche 0 dans la fenêtre séparée', 100);
+        await waitFor('la vidéo de la fenêtre revenue à 100 %', "window.__probePopup.document.querySelector('video').style.getPropertyValue('transform') === ''");
+        step(`${at} : la fenêtre séparée suit le zoom de la tuile (156 %, vidéo ${sized.video.toFixed(0)} px pour ${sized.inner} px), Ctrl et molette y zooment à ${wheeled} %, un glisser la déplace de ${(shiftAfter - shiftBefore).toFixed(0)} px, la touche 0 revient à 100 % dans la tuile et la fenêtre`);
+      } finally {
+        popupSocket.close();
+      }
 
       await toggle('Stream');
       await waitFor('la fenêtre fermée avec le flux', "window.__probePopup.closed === true && document.getElementById('media-tile-popout-state').textContent.includes('closed')");
