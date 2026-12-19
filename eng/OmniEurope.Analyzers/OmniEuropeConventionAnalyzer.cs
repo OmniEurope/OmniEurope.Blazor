@@ -275,6 +275,8 @@ public sealed class OmniEuropeConventionAnalyzer : DiagnosticAnalyzer
             "Microsoft.Extensions.Logging.LoggerMessageAttribute"
             or "System.Text.RegularExpressions.GeneratedRegexAttribute"
             or "System.Text.Json.Serialization.JsonSerializableAttribute"
-            or "System.Runtime.InteropServices.Marshalling.GeneratedComInterfaceAttribute");
+            or "System.Runtime.InteropServices.Marshalling.GeneratedComInterfaceAttribute"
+            or "System.Runtime.InteropServices.JavaScript.JSExportAttribute"
+            or "System.Runtime.InteropServices.JavaScript.JSImportAttribute");
     }
 }

@@ -156,4 +156,44 @@ public sealed class OmniEuropeConventionAnalyzerTests
             """);
         Assert.Single(diagnostics, diagnostic => diagnostic.Id == "GEN008");
     }
+
+    [Fact]
+    public async Task Gen008_AllowsStaticPartialClassWithJSExportMethod()
+    {
+        var diagnostics = await AnalyzerTestHarness.AnalyzeAsync("""
+            using System.Runtime.InteropServices.JavaScript;
+            public static partial class Exports
+            {
+                [JSExport]
+                internal static string Echo(string value) => value;
+            }
+            """);
+        Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Id == "GEN008");
+    }
+
+    [Fact]
+    public async Task Gen008_AllowsStaticPartialClassWithJSImportMethod()
+    {
+        var diagnostics = await AnalyzerTestHarness.AnalyzeAsync("""
+            using System.Runtime.InteropServices.JavaScript;
+            public static partial class Imports
+            {
+                [JSImport("globalThis.console.log")]
+                internal static partial void Log(string value);
+            }
+            """);
+        Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Id == "GEN008");
+    }
+
+    [Fact]
+    public async Task Gen008_StillReportsPlainPartialClassWithoutGeneratorAttributes()
+    {
+        var diagnostics = await AnalyzerTestHarness.AnalyzeAsync("""
+            public static partial class Plain
+            {
+                internal static string Echo(string value) => value;
+            }
+            """);
+        Assert.Single(diagnostics, diagnostic => diagnostic.Id == "GEN008");
+    }
 }
