@@ -15,7 +15,10 @@
 // - the no-stream state (initials on a disc, no overlay size) and its return;
 // - at 1440 px, the pop-out window: the same MediaStream object, muted, titled, playing; closed with the stream and by the
 //   button; closed by the user and followed by the tile; closed by a Blazor navigation that removes the tile, and by
-//   leaving the page.
+//   leaving the page; with the tile's name changed, the window retitled; the zoom shown in it, and the zoom commands taken
+//   from its own input (Ctrl and wheel, a drag, the 0 key), sent to its own CDP target;
+// - the zoom of the first tile: Ctrl and wheel around the pointer, the keys + = - 0, the upper bound, the middle button and (with
+//   a read-only drawing) the left button and one finger panning, the picture never leaving an empty edge.
 
 import { createCdpLink, openSocket, probeOptions, screenPixels } from '../ShowcaseCdp.mjs';
 
@@ -145,7 +148,7 @@ export async function mediaTileSteps(session, results) {
     }
   };
   const focusTile = () => evaluate("document.getElementById('media-tile-a').focus()");
-  // The mouse wheel with Ctrl held, at a point: what a trackpad pinch reports.
+  // The mouse wheel with Ctrl held, at a point.
   const ctrlWheel = (point, deltaY) => send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: point.x, y: point.y, deltaX: 0, deltaY, modifiers: 2 });
   // A point of the stage where a press is a grab: not a button, a link, a field or a toolbar.
   const grabPoint = fractionY => evaluate(`(() => {
@@ -297,7 +300,7 @@ export async function mediaTileSteps(session, results) {
     check(Math.abs(near.picture.left - near.box.left) <= 1.5 && Math.abs(near.picture.top - near.box.top) <= 1.5, `L'image n'est pas calée sur le bord haut et gauche de la scène : ${JSON.stringify({ picture: near.picture, box: near.box })}.`);
     step(`${at} : le bouton du milieu saisit l'image zoomée à 500 % (elle suit de -60, -40 à 1,5 px, aucun trait dessiné), puis elle reste calée sur les quatre bords sans jamais montrer de bord vide`);
 
-    // 5. With a read-only drawing the left button pans, and two fingers pinch (the zoom) and pan.
+    // 5. With a read-only drawing the left button pans, and so does one finger.
     await flip('Read-only drawing');
     await waitFor('le dessin en lecture seule', "document.querySelector('#media-tile-a [data-omni-media-picture]')?.classList.contains('omni-media-tile__picture--readonly') === true");
     await stay();
@@ -309,38 +312,32 @@ export async function mediaTileSteps(session, results) {
     check(Math.abs(leftAfter.picture.left - leftBefore.picture.left + 30) <= 1.5 && Math.abs(leftAfter.picture.top - leftBefore.picture.top + 25) <= 1.5, `Le glisser à gauche a bougé l'image de ${leftAfter.picture.left - leftBefore.picture.left}, ${leftAfter.picture.top - leftBefore.picture.top} au lieu de -30, -25.`);
     await focusTile();
     await key('0', 'Digit0', 48, 0, '0');
-    await waitBadge('la touche 0 avant le pincement', 100);
+    await waitBadge('la touche 0 avant le glisser au doigt', 100);
     await key('+', 'Equal', 187, 0, '+');
     await key('+', 'Equal', 187, 0, '+');
-    await waitBadge('le zoom avant le pincement', 156);
+    await waitBadge('le zoom avant le glisser au doigt', 156);
+    // One finger pans like the mouse. (Two fingers pinch, proved by tests/js/media-zoom.test.mjs: a two-finger sequence sent
+    // through CDP left the browser in a state where the taps of the touch tooltips part, run later in the same session, no
+    // longer reached the page's pointer handlers, whatever the way the fingers were lifted: run here, it would break that part.)
     const stage = await zoomRead();
-    const centre = { x: stage.box.left + (stage.box.right - stage.box.left) / 2, y: stage.box.top + (stage.box.bottom - stage.box.top) / 2 + 20 };
-    const fingers = (spread, shiftX = 0) => [{ x: centre.x - spread / 2 + shiftX, y: centre.y, id: 1 }, { x: centre.x + spread / 2 + shiftX, y: centre.y, id: 2 }];
-    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(80) });
-    for (const spread of [90, 100, 110, 120]) {
-      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(spread) });
+    const finger = { x: stage.box.left + (stage.box.right - stage.box.left) / 2, y: stage.box.top + (stage.box.bottom - stage.box.top) / 2 + 20 };
+    const touchAt = index => [{ x: finger.x - 3 * index, y: finger.y - 2 * index, id: 1 }];
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touchAt(0) });
+    for (let index = 1; index <= 5; index++) {
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: touchAt(index) });
       await pause(30);
     }
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await pause(250);
-    const pinched = await zoomRead();
-    check(pinched.badge >= 230 && pinched.badge <= 238, `Après un pincement de 80 à 120 px depuis 156 % : ${pinched.badge} % (attendu 234 % environ).`);
-    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(120) });
-    for (const spread of [100, 80, 60]) {
-      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(spread) });
-      await pause(30);
-    }
-    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await pause(250);
-    const pinchedIn = await zoomRead();
-    check(pinchedIn.badge >= 112 && pinchedIn.badge <= 122, `Après un pincement de 120 à 60 px depuis ${pinched.badge} % : ${pinchedIn.badge} % (attendu 117 % environ).`);
-    check(filled(pinchedIn) && filled(pinched), `Un bord vide apparaît après le pincement : ${JSON.stringify({ picture: pinchedIn.picture, box: pinchedIn.box })}.`);
+    const touched = await zoomRead();
+    check(Math.abs(touched.picture.left - stage.picture.left + 15) <= 1.5 && Math.abs(touched.picture.top - stage.picture.top + 10) <= 1.5 && touched.badge === 156, `Un doigt a bougé l'image de ${touched.picture.left - stage.picture.left}, ${touched.picture.top - stage.picture.top} au lieu de -15, -10 (niveau ${touched.badge} %).`);
+    check(filled(touched), `Un bord vide apparaît après le glisser au doigt : ${JSON.stringify({ picture: touched.picture, box: touched.box })}.`);
     await flip('Read-only drawing');
     await waitFor('le dessin à nouveau modifiable', "document.querySelector('#media-tile-a [data-omni-media-picture]')?.classList.contains('omni-media-tile__picture--readonly') === false");
     await focusTile();
     await key('0', 'Digit0', 48, 0, '0');
     await waitBadge('la touche 0 finale', 100);
-    step(`${at} : dessin en lecture seule, le bouton gauche saisit l'image (-30, -25 à 1,5 px), deux doigts pincent de 156 à ${pinched.badge} % puis ${pinchedIn.badge} % sans bord vide`);
+    step(`${at} : dessin en lecture seule, le bouton gauche saisit l'image (-30, -25 à 1,5 px), un doigt la déplace de -15, -10 (à 1,5 px) sans bord vide`);
   }
 
   for (const width of [1440, 375]) {
