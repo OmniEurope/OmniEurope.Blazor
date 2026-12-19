@@ -1,0 +1,30 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* The automatic reload next to a form. The page runs version 2.0.0 and showcase-version.json says 2.0.0, so nothing
+   happens here until a deployment changes that answer; then the page reloads on its own at the first safe moment.
+   A name typed into the form holds the reload while it is in the field, even after a submission that the validation
+   refuses; a booking added empties the form, and the reload follows. *@
+<OmniStack Gap="OmniSpacing.Medium">
+    <OmniText Tone="OmniTextTone.Muted">This page runs version 2.0.0, the one deployed. When a newer one is, it reloads on its own, but never while a name typed below is not added yet.</OmniText>
+    <OmniNewVersionBanner Id="auto-reload-demo"
+                          CurrentVersion="2.0.0"
+                          VersionUrl="showcase-version.json"
+                          AutoReload="true" />
+    <EditForm EditContext="Context" OnSubmit="Submit">
+        <OmniStack Gap="OmniSpacing.Small">
+            <OmniFormField For="auto-reload-name" Required="true" Error="@Error">
+                <LabelContent>Guest name</LabelContent>
+                <ChildContent>
+                    <OmniTextBox Id="auto-reload-name" @bind-Value="Model.Name" />
+                </ChildContent>
+            </OmniFormField>
+            <OmniStack Orientation="OmniOrientation.Horizontal" Gap="OmniSpacing.Small">
+                <OmniButton Id="auto-reload-add" ButtonType="OmniButtonType.Submit" Variant="OmniButtonVariant.Primary">
+                    <Icon><OmniIcon Name="OmniIconName.Add" /></Icon>
+                    <ChildContent>Add the booking</ChildContent>
+                </OmniButton>
+            </OmniStack>
+        </OmniStack>
+    </EditForm>
+    <OmniText Id="auto-reload-state" aria-live="polite">@Status</OmniText>
+</OmniStack>

@@ -108,4 +108,5 @@
   <data name="NewVersionUpToDateDescription" xml:space="preserve"><value>CurrentVersion: the page runs the deployed version, 2.0.0, so nothing is shown.</value></data>
   <data name="NewVersionCustomTexts" xml:space="preserve"><value>Own texts</value></data>
   <data name="NewVersionCustomTextsDescription" xml:space="preserve"><value>Title, Message and ReloadLabel: the page's own words instead of the localized ones.</value></data>
-  <data name="NewVersionPreviewTitle" xml:space="preserve"><value>A page on an older build</value></data></root>
+  <data name="NewVersionPreviewTitle" xml:space="preserve"><value>A page on an older build</value></data>
+  <data name="NewVersionAutoReloadTitle" xml:space="preserve"><value>A page that reloads on its own, never over a name being typed</value></data></root>

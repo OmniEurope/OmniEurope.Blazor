@@ -44,7 +44,8 @@ internal static class FeedbackFamily
         new("new-version", "NewVersionTitle", "NewVersionDescription", OmniIconName.Refresh,
             ["OmniNewVersionBanner"],
             [
-                "Feedback/NewVersionExample.razor", "Feedback/NewVersionExample.razor.cs"
+                "Feedback/NewVersionExample.razor", "Feedback/NewVersionExample.razor.cs",
+                "Feedback/AutoReloadExample.razor", "Feedback/AutoReloadExample.razor.cs", "Feedback/AutoReloadModel.cs"
             ])
     ]);
 }
