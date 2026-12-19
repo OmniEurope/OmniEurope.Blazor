@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>Dostupna je nova verzija</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Ponovno učitajte stranicu da biste je koristili.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Ponovno učitaj</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Što je novo</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Ažurirano na verziju {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Pogledajte novosti</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Napomene o izdanju</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Nema opisanih promjena.</value></data>
 </root>

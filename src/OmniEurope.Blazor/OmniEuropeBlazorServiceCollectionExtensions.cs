@@ -91,6 +91,31 @@ public static class OmniEuropeBlazorServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>
+    /// Registers the application's release notes (<see cref="OmniReleaseNotes"/>, read from
+    /// <see cref="OmniReleaseNotesOptions.Url"/>, <c>release-notes.json</c> by default). Once registered, the version of
+    /// <see cref="OmniAppMenu"/> opens a dialog listing every entry, and <see cref="OmniNewVersionBanner"/> shows what is
+    /// new on the first load of a new version. Replaces options registered before; may be called before or after
+    /// <see cref="AddOmniEuropeBlazor"/>.
+    /// </summary>
+    /// <param name="services">The host's service collection; must not be null.</param>
+    /// <param name="configure">Adjusts where the notes are read; null keeps <c>release-notes.json</c>.</param>
+    /// <returns><paramref name="services"/>, for chaining.</returns>
+    public static IServiceCollection AddOmniEuropeReleaseNotes(this IServiceCollection services, Action<OmniReleaseNotesOptions>? configure = null)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        var options = new OmniReleaseNotesOptions();
+        configure?.Invoke(options);
+        ArgumentException.ThrowIfNullOrWhiteSpace(options.Url);
+        services.Replace(ServiceDescriptor.Singleton(options));
+        // Scoped: the notes are read through one circuit's page.
+        services.TryAddScoped(provider => new OmniReleaseNotes(
+            provider.GetRequiredService<IJSRuntime>(),
+            provider.GetRequiredService<OmniReleaseNotesOptions>(),
+            provider.GetService<ILogger<OmniReleaseNotes>>() ?? NullLogger<OmniReleaseNotes>.Instance));
+        return services;
+    }
+
     private static void AddPreferences(IServiceCollection services)
     {
         services.AddOptions<OmniPreferencesOptions>();

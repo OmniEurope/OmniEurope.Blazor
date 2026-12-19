@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>Ir pieejama jauna versija</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Pārlādējiet lapu, lai to izmantotu.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Pārlādēt</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Jaunumi</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Atjaunināts uz versiju {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Skatīt jaunumus</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Laidiena piezīmes</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Izmaiņas nav aprakstītas.</value></data>
 </root>

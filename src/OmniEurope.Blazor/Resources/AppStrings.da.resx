@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>En ny version er tilgængelig</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Genindlæs siden for at bruge den.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Genindlæs</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Nyheder</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Opdateret til version {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Se nyhederne</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Versionsnoter</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Ingen ændringer er beskrevet.</value></data>
 </root>

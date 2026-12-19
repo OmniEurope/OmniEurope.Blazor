@@ -1,4 +1,5 @@
 @page "/components/new-version"
+@page "/components/new-version/elsewhere"
 @using OmniEurope.Blazor.Showcase.Examples.Feedback
 
 <GalleryPageFrame Slug="new-version">
@@ -23,6 +24,10 @@
         <OmniCard Class="gallery-preview">
             <HeaderContent>@Text["NewVersionPreviewTitle"]</HeaderContent>
             <ChildContent><NewVersionExample UpToDate="UpToDate" CustomTexts="CustomTexts" /></ChildContent>
+        </OmniCard>
+        <OmniCard Class="gallery-preview">
+            <HeaderContent>@Text["NewVersionAutoReloadTitle"]</HeaderContent>
+            <ChildContent><AutoReloadExample /></ChildContent>
         </OmniCard>
     </Preview>
 </GalleryPageFrame>

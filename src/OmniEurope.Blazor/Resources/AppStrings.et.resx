@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>Saadaval on uus versioon</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Selle kasutamiseks laadige leht uuesti.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Laadi uuesti</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Mis on uut</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Uuendatud versioonile {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Vaata uuendusi</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Väljalaske märkmed</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Muudatusi pole kirjeldatud.</value></data>
 </root>

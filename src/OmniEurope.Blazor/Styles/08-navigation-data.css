@@ -239,6 +239,8 @@
 .omni-app-menu__mode:focus-visible { box-shadow: var(--omni-focus-ring-inset); outline: none; }
 .omni-app-menu__footer { border-block-end: 0; justify-content: space-between; }
 .omni-app-menu__version { color: var(--omni-color-text-muted); font-size: var(--omni-font-size-sm); }
+/* With release notes registered the version is a quiet button that opens them: muted, small, its own height. */
+.omni-app-menu__release-notes.omni-button { min-block-size: 0; padding-block: var(--omni-space-xs); padding-inline: var(--omni-space-sm); }
 .omni-profile-menu { display: inline-block; position: relative; }
 /* The trigger is a button that looks like what it shows (the avatar, or the host's Summary). */
 .omni-profile-menu__trigger { align-items: center; background: transparent; border: 0; border-radius: var(--omni-radius); color: inherit; cursor: pointer; display: inline-flex; font: inherit; gap: var(--omni-space-sm); padding: 0; }

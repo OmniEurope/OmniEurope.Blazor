@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>Er is een nieuwe versie beschikbaar</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Laad de pagina opnieuw om die te gebruiken.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Opnieuw laden</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Wat is er nieuw</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Bijgewerkt naar versie {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Bekijk wat er nieuw is</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Versie-informatie</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Er zijn geen wijzigingen beschreven.</value></data>
 </root>

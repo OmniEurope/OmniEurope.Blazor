@@ -384,6 +384,10 @@ ctor public OmniEurope.Blazor.Components.OmniRadioButtonList<TValue>()
 ctor public OmniEurope.Blazor.Components.OmniRangeNavigator()
 ctor public OmniEurope.Blazor.Components.OmniRating()
 ctor public OmniEurope.Blazor.Components.OmniRelativeTime()
+ctor public OmniEurope.Blazor.Components.OmniReleaseInfo(System.String? Version, System.DateTimeOffset? DeployedAt, System.Collections.Generic.IReadOnlyList<OmniEurope.Blazor.Components.OmniReleaseNote> Entries)
+ctor public OmniEurope.Blazor.Components.OmniReleaseNote(System.String Version, System.DateOnly? Date, System.String? Title, System.Collections.Generic.IReadOnlyList<System.String> Changes)
+ctor public OmniEurope.Blazor.Components.OmniReleaseNotes(Microsoft.JSInterop.IJSRuntime javaScript, OmniEurope.Blazor.Components.OmniReleaseNotesOptions options, Microsoft.Extensions.Logging.ILogger<OmniEurope.Blazor.Components.OmniReleaseNotes> logger)
+ctor public OmniEurope.Blazor.Components.OmniReleaseNotesOptions()
 ctor public OmniEurope.Blazor.Components.OmniRequiredValidator<TValue>()
 ctor public OmniEurope.Blazor.Components.OmniRow()
 ctor public OmniEurope.Blazor.Components.OmniRunTextChange(System.String RunId, System.String Text)
@@ -1036,6 +1040,8 @@ field public static OmniEurope.Blazor.Components.OmniPreferences.NoUserScope : S
 field public static OmniEurope.Blazor.Components.OmniPresetRegistry.None : System.String const = "none"
 field public static OmniEurope.Blazor.Components.OmniProgressShape.Circular : OmniEurope.Blazor.Components.OmniProgressShape const = 1
 field public static OmniEurope.Blazor.Components.OmniProgressShape.Linear : OmniEurope.Blazor.Components.OmniProgressShape const = 0
+field public static OmniEurope.Blazor.Components.OmniReleaseInfo.CacheControl : System.String const = "no-store"
+field public static OmniEurope.Blazor.Components.OmniReleaseInfo.ContentType : System.String const = "application/json; charset=utf-8"
 field public static OmniEurope.Blazor.Components.OmniReturnUrl.DefaultParameterName : System.String const = "returnUrl"
 field public static OmniEurope.Blazor.Components.OmniSchedulerSlotHeight.Compact : OmniEurope.Blazor.Components.OmniSchedulerSlotHeight const = 1
 field public static OmniEurope.Blazor.Components.OmniSchedulerSlotHeight.Standard : OmniEurope.Blazor.Components.OmniSchedulerSlotHeight const = 0
@@ -1381,6 +1387,7 @@ method protected override OmniEurope.Blazor.Components.OmniNavTile.OnParametersS
 method protected override OmniEurope.Blazor.Components.OmniNewVersionBanner.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override OmniEurope.Blazor.Components.OmniNewVersionBanner.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
 method protected override OmniEurope.Blazor.Components.OmniNewVersionBanner.OnParametersSet() : System.Void
+method protected override OmniEurope.Blazor.Components.OmniNewVersionBanner.OnParametersSetAsync() : System.Threading.Tasks.Task
 method protected override OmniEurope.Blazor.Components.OmniNotification.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override OmniEurope.Blazor.Components.OmniNumeric<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override OmniEurope.Blazor.Components.OmniNumeric<TValue>.FormatValueAsString(TValue? value) : System.String?
@@ -1859,7 +1866,10 @@ method public OmniEurope.Blazor.Components.OmniMindMapViewState.Deconstruct(out 
 method public OmniEurope.Blazor.Components.OmniMindMapViewState.Equals(OmniEurope.Blazor.Components.OmniMindMapViewState? other) : System.Boolean
 method public OmniEurope.Blazor.Components.OmniMultiSelect<TValue>.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public OmniEurope.Blazor.Components.OmniNavTile.Dispose() : System.Void
+method public OmniEurope.Blazor.Components.OmniNewVersionBanner.BeginSaveAsync() : System.Threading.Tasks.Task<System.Int64>
 method public OmniEurope.Blazor.Components.OmniNewVersionBanner.DisposeAsync() : System.Threading.Tasks.ValueTask
+method public OmniEurope.Blazor.Components.OmniNewVersionBanner.MarkSavedAsync() : System.Threading.Tasks.Task
+method public OmniEurope.Blazor.Components.OmniNewVersionBanner.MarkSavedAsync(Microsoft.AspNetCore.Components.ElementReference region, System.Int64 since) : System.Threading.Tasks.Task
 method public OmniEurope.Blazor.Components.OmniNotificationMessage.<Clone>$() : OmniEurope.Blazor.Components.OmniNotificationMessage
 method public OmniEurope.Blazor.Components.OmniNotificationMessage.Deconstruct(out System.Guid Id, out System.String Message, out OmniEurope.Blazor.Components.OmniSeverity Severity, out System.String? Title) : System.Void
 method public OmniEurope.Blazor.Components.OmniNotificationMessage.Equals(OmniEurope.Blazor.Components.OmniNotificationMessage? other) : System.Boolean
@@ -1913,6 +1923,15 @@ method public OmniEurope.Blazor.Components.OmniProgressSegment.Deconstruct(out S
 method public OmniEurope.Blazor.Components.OmniProgressSegment.Equals(OmniEurope.Blazor.Components.OmniProgressSegment? other) : System.Boolean
 method public OmniEurope.Blazor.Components.OmniRangeNavigator.Dispose() : System.Void
 method public OmniEurope.Blazor.Components.OmniRelativeTime.Dispose() : System.Void
+method public OmniEurope.Blazor.Components.OmniReleaseInfo.<Clone>$() : OmniEurope.Blazor.Components.OmniReleaseInfo
+method public OmniEurope.Blazor.Components.OmniReleaseInfo.Deconstruct(out System.String? Version, out System.DateTimeOffset? DeployedAt, out System.Collections.Generic.IReadOnlyList<OmniEurope.Blazor.Components.OmniReleaseNote> Entries) : System.Void
+method public OmniEurope.Blazor.Components.OmniReleaseInfo.EntriesSince(System.String? seenVersion) : System.Collections.Generic.IReadOnlyList<OmniEurope.Blazor.Components.OmniReleaseNote>
+method public OmniEurope.Blazor.Components.OmniReleaseInfo.Equals(OmniEurope.Blazor.Components.OmniReleaseInfo? other) : System.Boolean
+method public OmniEurope.Blazor.Components.OmniReleaseInfo.ToJson() : System.String
+method public OmniEurope.Blazor.Components.OmniReleaseNote.<Clone>$() : OmniEurope.Blazor.Components.OmniReleaseNote
+method public OmniEurope.Blazor.Components.OmniReleaseNote.Deconstruct(out System.String Version, out System.DateOnly? Date, out System.String? Title, out System.Collections.Generic.IReadOnlyList<System.String> Changes) : System.Void
+method public OmniEurope.Blazor.Components.OmniReleaseNote.Equals(OmniEurope.Blazor.Components.OmniReleaseNote? other) : System.Boolean
+method public OmniEurope.Blazor.Components.OmniReleaseNotes.GetAsync() : System.Threading.Tasks.Task<OmniEurope.Blazor.Components.OmniReleaseInfo>
 method public OmniEurope.Blazor.Components.OmniRunTextChange.<Clone>$() : OmniEurope.Blazor.Components.OmniRunTextChange
 method public OmniEurope.Blazor.Components.OmniRunTextChange.Deconstruct(out System.String RunId, out System.String Text) : System.Void
 method public OmniEurope.Blazor.Components.OmniRunTextChange.Equals(OmniEurope.Blazor.Components.OmniRunTextChange? other) : System.Boolean
@@ -2305,6 +2324,12 @@ method public override OmniEurope.Blazor.Components.OmniPreferenceChangedEventAr
 method public override OmniEurope.Blazor.Components.OmniProgressSegment.Equals(System.Object? obj) : System.Boolean
 method public override OmniEurope.Blazor.Components.OmniProgressSegment.GetHashCode() : System.Int32
 method public override OmniEurope.Blazor.Components.OmniProgressSegment.ToString() : System.String
+method public override OmniEurope.Blazor.Components.OmniReleaseInfo.Equals(System.Object? obj) : System.Boolean
+method public override OmniEurope.Blazor.Components.OmniReleaseInfo.GetHashCode() : System.Int32
+method public override OmniEurope.Blazor.Components.OmniReleaseInfo.ToString() : System.String
+method public override OmniEurope.Blazor.Components.OmniReleaseNote.Equals(System.Object? obj) : System.Boolean
+method public override OmniEurope.Blazor.Components.OmniReleaseNote.GetHashCode() : System.Int32
+method public override OmniEurope.Blazor.Components.OmniReleaseNote.ToString() : System.String
 method public override OmniEurope.Blazor.Components.OmniRunTextChange.Equals(System.Object? obj) : System.Boolean
 method public override OmniEurope.Blazor.Components.OmniRunTextChange.GetHashCode() : System.Int32
 method public override OmniEurope.Blazor.Components.OmniRunTextChange.ToString() : System.String
@@ -2398,6 +2423,7 @@ method public sealed-override OmniEurope.Blazor.Components.OmniDocumentRun.Equal
 method public static Microsoft.Extensions.DependencyInjection.OmniEuropeBlazorServiceCollectionExtensions.AddOmniEuropeBlazor(Microsoft.Extensions.DependencyInjection.IServiceCollection services) : Microsoft.Extensions.DependencyInjection.IServiceCollection
 method public static Microsoft.Extensions.DependencyInjection.OmniEuropeBlazorServiceCollectionExtensions.AddOmniEuropePreferences<TStore>(Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<OmniEurope.Blazor.Components.OmniPreferencesOptions>? configure = null) : Microsoft.Extensions.DependencyInjection.IServiceCollection where TStore : class, OmniEurope.Blazor.Components.IOmniPreferenceStore
 method public static Microsoft.Extensions.DependencyInjection.OmniEuropeBlazorServiceCollectionExtensions.AddOmniEuropePreset(Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Type componentType, System.String name, System.Collections.Generic.IReadOnlyDictionary<System.String,System.Object?> values, System.Boolean isDefault = false) : Microsoft.Extensions.DependencyInjection.IServiceCollection
+method public static Microsoft.Extensions.DependencyInjection.OmniEuropeBlazorServiceCollectionExtensions.AddOmniEuropeReleaseNotes(Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<OmniEurope.Blazor.Components.OmniReleaseNotesOptions>? configure = null) : Microsoft.Extensions.DependencyInjection.IServiceCollection
 method public static Microsoft.Extensions.DependencyInjection.OmniEuropeBlazorServiceCollectionExtensions.AddOmniEuropeTextOverrides<THostResource>(Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.String prefix = "Omni_") : Microsoft.Extensions.DependencyInjection.IServiceCollection
 method public static OmniEurope.Blazor.Components.OmniAnsi.Parse(System.String? text) : System.Collections.Generic.IReadOnlyList<OmniEurope.Blazor.Components.OmniAnsiSegment>
 method public static OmniEurope.Blazor.Components.OmniAnsi.Strip(System.String? text) : System.String
@@ -2577,6 +2603,12 @@ method public static OmniEurope.Blazor.Components.OmniPreferenceChangedEventArgs
 method public static OmniEurope.Blazor.Components.OmniPreferenceChangedEventArgs.op_Inequality(OmniEurope.Blazor.Components.OmniPreferenceChangedEventArgs? left, OmniEurope.Blazor.Components.OmniPreferenceChangedEventArgs? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniProgressSegment.op_Equality(OmniEurope.Blazor.Components.OmniProgressSegment? left, OmniEurope.Blazor.Components.OmniProgressSegment? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniProgressSegment.op_Inequality(OmniEurope.Blazor.Components.OmniProgressSegment? left, OmniEurope.Blazor.Components.OmniProgressSegment? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniReleaseInfo.Parse(System.String json) : OmniEurope.Blazor.Components.OmniReleaseInfo
+method public static OmniEurope.Blazor.Components.OmniReleaseInfo.SameVersion(System.String? left, System.String? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniReleaseInfo.op_Equality(OmniEurope.Blazor.Components.OmniReleaseInfo? left, OmniEurope.Blazor.Components.OmniReleaseInfo? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniReleaseInfo.op_Inequality(OmniEurope.Blazor.Components.OmniReleaseInfo? left, OmniEurope.Blazor.Components.OmniReleaseInfo? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniReleaseNote.op_Equality(OmniEurope.Blazor.Components.OmniReleaseNote? left, OmniEurope.Blazor.Components.OmniReleaseNote? right) : System.Boolean
+method public static OmniEurope.Blazor.Components.OmniReleaseNote.op_Inequality(OmniEurope.Blazor.Components.OmniReleaseNote? left, OmniEurope.Blazor.Components.OmniReleaseNote? right) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniReturnUrl.Append(System.String path, System.String? returnUrl, System.String parameterName = "returnUrl") : System.String
 method public static OmniEurope.Blazor.Components.OmniReturnUrl.IsLocal(System.String? url) : System.Boolean
 method public static OmniEurope.Blazor.Components.OmniReturnUrl.Resolve(System.String? returnUrl, System.String fallback = "/") : System.String
@@ -3995,13 +4027,16 @@ property public OmniEurope.Blazor.Components.OmniNavTile.Tinted : System.Boolean
 property public OmniEurope.Blazor.Components.OmniNavTile.Title : System.String {get(public);set(public)} [Parameter, EditorRequired]
 property public OmniEurope.Blazor.Components.OmniNavTile.TitleAlign : OmniEurope.Blazor.Components.OmniAlignment? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNavTile.Tone : OmniEurope.Blazor.Components.OmniTone {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.AutoReload : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.CheckInterval : System.TimeSpan {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.CurrentVersion : System.String {get(public);set(public)} [Parameter, EditorRequired]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.DeployedVersion : System.String? {get(public)}
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.HoldReload : System.Boolean {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.Message : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.OnNewVersion : Microsoft.AspNetCore.Components.EventCallback<System.String> {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.ReloadLabel : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.Title : System.String? {get(public);set(public)} [Parameter]
+property public OmniEurope.Blazor.Components.OmniNewVersionBanner.UpdatedTo : System.String? {get(public)}
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.VersionProperty : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniNewVersionBanner.VersionUrl : System.String {get(public);set(public)} [Parameter, EditorRequired]
 property public OmniEurope.Blazor.Components.OmniNotification.ActionText : System.String? {get(public);set(public)} [Parameter]
@@ -4197,6 +4232,14 @@ property public OmniEurope.Blazor.Components.OmniRelativeTime.Format : System.St
 property public OmniEurope.Blazor.Components.OmniRelativeTime.RefreshInterval : System.TimeSpan? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniRelativeTime.TimeZone : System.TimeZoneInfo {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniRelativeTime.Value : System.DateTimeOffset {get(public);set(public)} [Parameter, EditorRequired]
+property public OmniEurope.Blazor.Components.OmniReleaseInfo.DeployedAt : System.DateTimeOffset? {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniReleaseInfo.Entries : System.Collections.Generic.IReadOnlyList<OmniEurope.Blazor.Components.OmniReleaseNote> {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniReleaseInfo.Version : System.String? {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniReleaseNote.Changes : System.Collections.Generic.IReadOnlyList<System.String> {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniReleaseNote.Date : System.DateOnly? {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniReleaseNote.Title : System.String? {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniReleaseNote.Version : System.String {get(public);init(public)}
+property public OmniEurope.Blazor.Components.OmniReleaseNotesOptions.Url : System.String {get(public);set(public)}
 property public OmniEurope.Blazor.Components.OmniRequiredValidator<TValue>.Message : System.String? {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniRow.Align : OmniEurope.Blazor.Components.OmniAlignment {get(public);set(public)} [Parameter]
 property public OmniEurope.Blazor.Components.OmniRow.ChildContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter, EditorRequired]
@@ -5093,6 +5136,10 @@ type public OmniEurope.Blazor.Components.OmniRadioButtonList<TValue> [class] : O
 type public OmniEurope.Blazor.Components.OmniRangeNavigator [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IDisposable
 type public OmniEurope.Blazor.Components.OmniRating [class] : OmniEurope.Blazor.Components.OmniInputBase<System.Int32?>, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IDisposable
 type public OmniEurope.Blazor.Components.OmniRelativeTime [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget, System.IDisposable
+type public OmniEurope.Blazor.Components.OmniReleaseInfo [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniReleaseInfo>
+type public OmniEurope.Blazor.Components.OmniReleaseNote [class, sealed] : System.IEquatable<OmniEurope.Blazor.Components.OmniReleaseNote>
+type public OmniEurope.Blazor.Components.OmniReleaseNotes [class, sealed]
+type public OmniEurope.Blazor.Components.OmniReleaseNotesOptions [class, sealed]
 type public OmniEurope.Blazor.Components.OmniRequiredValidator<TValue> [class] : OmniEurope.Blazor.Components.OmniValidatorBase<TValue>, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public OmniEurope.Blazor.Components.OmniReturnUrl [static-class, static]
 type public OmniEurope.Blazor.Components.OmniRow [class] : OmniEurope.Blazor.Components.OmniComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, OmniEurope.Blazor.Components.IOmniPresetTarget

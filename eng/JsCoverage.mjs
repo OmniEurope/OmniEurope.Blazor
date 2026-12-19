@@ -24,6 +24,10 @@ export function createJsCoverage(sendCdp, probeName) {
   }
 
   return {
+    // A take now, for a navigation the page starts itself (a location.reload), caught by the probe before it commits:
+    // the scripts of the page about to be left are still alive.
+    take,
+
     // The probe's own send, which takes the coverage of the page about to be left before a navigation.
     async send(method, params = {}) {
       if (method === 'Page.navigate') {

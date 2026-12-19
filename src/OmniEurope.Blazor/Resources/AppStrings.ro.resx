@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>O nouă versiune este disponibilă</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Reîncărcați pagina pentru a o folosi.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Reîncărcați</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Noutăți</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Actualizat la versiunea {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Vezi noutățile</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Note de versiune</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Nu este descrisă nicio modificare.</value></data>
 </root>

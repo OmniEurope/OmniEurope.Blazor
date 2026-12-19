@@ -117,6 +117,23 @@ self.addEventListener('fetch', event => {
 
 Without a service worker, nothing more is needed. Details: [docs/feedback-components.md](docs/feedback-components.md).
 
+### Application updates and release notes
+
+One module brings the tabs left open during a deployment onto the new version, without losing what the users typed, and tells them what changed. An application adopts it in four steps:
+
+1. **Write the release notes** for the users (sentences, not commit messages) in `wwwroot/release-notes.json`, newest first, and serve the file, like the runtime settings, with `Cache-Control: no-store` (`OmniReleaseInfo.CacheControl`):
+
+   ```json
+   { "entries": [
+       { "version": "2.4.0", "date": "2026-12-19", "title": "Exports plus rapides",
+         "changes": [ "L'export Excel d'un grand tableau prend deux fois moins de temps." ] } ] }
+   ```
+
+   A server that prefers an endpoint answers the same format, with the running version and its deployment moment, from `new OmniReleaseInfo(version, deployedAt, entries).ToJson()`.
+2. **Register them**: `builder.Services.AddOmniEuropeReleaseNotes();` (after `AddOmniEuropeBlazor`; `options => options.Url = "..."` for another address).
+3. **Reload on its own**: `<OmniNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" AutoReload="true" />`. A newer deployment then reloads the tab at the first safe moment: no field the user typed into is still unsaved, and the host does not set `HoldReload` (for unsaved work no field shows). Submitting a form does not count as saving (a validation error or a failed save keep the typed value), and neither does a field leaving the DOM (a wizard step not shown, a collapsed section, a dialog closed: its value often waits in the model). A typed field stops counting only when its value, in the page, comes back to the one it had (a save that empties the form), when a navigation to another path finds it out of the page (a change of query or fragment only keeps the page), or when the host tells its save succeeded: `await banner.MarkSavedAsync()` forgets the fields out of the page, and `var mark = await banner.BeginSaveAsync();` before the save then `await banner.MarkSavedAsync(region, mark)` after it forgets the fields of that region (an `ElementReference` around a wizard, a form, a dialog), still shown or not; a field elsewhere in the page, or a key pressed during the save, still counts. `OmniCodeEditor` with the Monaco engine reports its own changes. A tab reloads on its own once per deployed version: a page that comes back still running an older build (a stale cache, a deployment not finished) keeps the banner and its button instead of reloading again. Otherwise the tab waits, at worst until the user presses the button. Out of reach, so covered by `HoldReload`: fields inside an iframe or a closed shadow root; on Blazor Server a `HoldReload` set on the server reaches the page one render later, so an attempt already under way in that short window may still reload. The banner and its button stay meanwhile. On the first load of a new version the banner shows a success alert and a small "Quoi de neuf" window listing the entries the user has not seen, once per version (the browser remembers the version it last ran).
+4. **Show the history**: keep `Version` and `DeployedAt` on `OmniAppMenu`. With the release notes registered, the version becomes a button ("Déployé le ..." stays its tooltip) that opens a dialog listing every entry.
+
 ## Content Security Policy
 
 The library targets, at minimum, a policy that grants neither `'unsafe-inline'` to `style-src` nor `'unsafe-eval'` to `script-src`. WebAssembly and Interactive Auto hosts add `'wasm-unsafe-eval'` to `script-src` for the .NET runtime itself; nothing broader is required by the rest of the library.

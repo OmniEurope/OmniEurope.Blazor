@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace OmniEurope.Blazor.Components;
 
@@ -24,6 +25,11 @@ public partial class OmniAppMenu : IDisposable
     private bool _open;
     private AppearanceFollower? _shared;
     private bool _decided;
+    private bool _releaseNotesOpen;
+    private IReadOnlyList<OmniReleaseNote> _releaseNotes = [];
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
 
     /// <summary>Accessible name of the trigger and of the panel; the localized "Application menu" when null or blank.</summary>
     [Parameter]
@@ -356,4 +362,46 @@ public partial class OmniAppMenu : IDisposable
         await SetOpenAsync(false);
         await OnSignOut.InvokeAsync();
     }
+
+    // The application's release notes, when it registers them (AddOmniEuropeReleaseNotes): the version then opens them.
+    private OmniReleaseNotes? ReleaseNotes => Services.GetService<OmniReleaseNotes>();
+
+    // The version as plain text, or, with release notes registered, the button that opens them.
+    private RenderFragment VersionLabel => builder =>
+    {
+        if (ReleaseNotes is null)
+        {
+            builder.OpenElement(0, "span");
+            builder.AddAttribute(1, "class", "omni-app-menu__version");
+            builder.AddContent(2, Version);
+            builder.CloseElement();
+            return;
+        }
+
+        builder.OpenComponent<OmniButton>(3);
+        builder.AddComponentParameter(4, nameof(OmniButton.Variant), OmniButtonVariant.Ghost);
+        builder.AddComponentParameter(5, nameof(OmniButton.Class), "omni-app-menu__version omni-app-menu__release-notes");
+        builder.AddComponentParameter(6, nameof(OmniButton.OnClick), EventCallback.Factory.Create<MouseEventArgs>(this, OpenReleaseNotesAsync));
+        builder.AddComponentParameter(7, "aria-haspopup", "dialog");
+        builder.AddComponentParameter(8, nameof(OmniButton.Icon), (RenderFragment)(icon =>
+        {
+            icon.OpenComponent<OmniIcon>(9);
+            icon.AddComponentParameter(10, nameof(OmniIcon.Name), OmniIconName.ListBullets);
+            icon.CloseComponent();
+        }));
+        builder.AddComponentParameter(11, nameof(OmniButton.ChildContent), (RenderFragment)(text => text.AddContent(12, Version)));
+        builder.CloseComponent();
+    };
+
+    // The menu closes first, then the dialog opens on the notes, read once per circuit.
+    private async Task OpenReleaseNotesAsync()
+    {
+        await SetOpenAsync(false);
+        _releaseNotes = (await ReleaseNotes!.GetAsync()).Entries;
+        _releaseNotesOpen = true;
+    }
+
+    private void CloseReleaseNotes() => _releaseNotesOpen = false;
+
+    private void SetReleaseNotesOpen(bool open) => _releaseNotesOpen = open;
 }

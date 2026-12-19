@@ -3,7 +3,9 @@
 @implements IAsyncDisposable
 
 @* Nothing until the script reports a newer deployment, so a prerendered or static page draws nothing; then a live
-   information alert, announced at once, whose button reloads the page on the new build. *@
+   information alert, announced at once, whose button reloads the page on the new build. On the first load of a new
+   version, when the application registers its release notes, a success alert says so and a small window lists what
+   is new, once per version. *@
 @if (DeployedVersion is not null)
 {
     <OmniAlert @attributes="AdditionalAttributes"
@@ -24,4 +26,41 @@
             </div>
         </ChildContent>
     </OmniAlert>
+}
+else if (UpdatedTo is not null && !_updatedDismissed)
+{
+    <OmniAlert @attributes="AdditionalAttributes"
+               Id="@Id"
+               Class="@Css("omni-new-version omni-new-version--updated")"
+               Severity="OmniSeverity.Success"
+               Fill="OmniFill.Tonal"
+               Live="true"
+               Dismissible="true"
+               OnDismiss="DismissUpdated"
+               Title="@UpdatedTitle">
+        <Icon><OmniIcon Name="OmniIconName.Sparkle" /></Icon>
+        <ChildContent>
+            @if (_whatsNew.Count > 0)
+            {
+                <div class="omni-new-version__body">
+                    <OmniButton Class="omni-new-version__whats-new" Variant="OmniButtonVariant.Secondary" OnClick="OpenWhatsNew">
+                        <Icon><OmniIcon Name="OmniIconName.Sparkle" /></Icon>
+                        <ChildContent>@Localize("WhatsNewShow")</ChildContent>
+                    </OmniButton>
+                </div>
+            }
+        </ChildContent>
+    </OmniAlert>
+}
+@if (_whatsNew.Count > 0)
+{
+    <OmniDialog Class="omni-whats-new" Open="_whatsNewOpen" OpenChanged="SetWhatsNewOpen" Title="@Localize("WhatsNewTitle")" Size="OmniDialogSize.Small">
+        <ChildContent>@ReleaseNotesMarkup.Render(_whatsNew, Localize("WhatsNewTitle"), Localize("ReleaseNotesEmpty"))</ChildContent>
+        <FooterContent>
+            <OmniButton Class="omni-whats-new__close" Variant="OmniButtonVariant.Secondary" OnClick="CloseWhatsNew">
+                <Icon><OmniIcon Name="OmniIconName.Close" /></Icon>
+                <ChildContent>@Localize("Close")</ChildContent>
+            </OmniButton>
+        </FooterContent>
+    </OmniDialog>
 }

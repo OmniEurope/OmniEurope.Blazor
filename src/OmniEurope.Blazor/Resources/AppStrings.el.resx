@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>Είναι διαθέσιμη νέα έκδοση</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Φορτώστε ξανά τη σελίδα για να τη χρησιμοποιήσετε.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Επαναφόρτωση</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Τι νέο υπάρχει</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Ενημερώθηκε στην έκδοση {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Δείτε τι νέο υπάρχει</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Σημειώσεις έκδοσης</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Δεν περιγράφονται αλλαγές.</value></data>
 </root>

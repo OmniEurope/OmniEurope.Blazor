@@ -440,5 +440,5 @@ export async function openShowcaseSession(endpoint, probeName) {
     check(consoleErrors.length === 0, `Console navigateur en erreur : ${consoleErrors.join(' | ')}`);
   };
 
-  return { send, on, enable, evaluate, pause, waitFor, check, mouse, click, key, type, centerOf, pointOf, clickOn, hover, interceptedDrag, html5Drag, listenersOf, start, visit, visitAtWidth, finish, consoleErrors, tab, stepRecorder, cspClean, reloadShowcase, pickMode };
+  return { send, on, enable, evaluate, pause, waitFor, check, mouse, click, key, type, centerOf, pointOf, clickOn, hover, interceptedDrag, html5Drag, listenersOf, start, visit, visitAtWidth, finish, consoleErrors, tab, stepRecorder, cspClean, reloadShowcase, pickMode, takeCoverage: coverage.take };
 }

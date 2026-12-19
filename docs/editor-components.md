@@ -545,6 +545,14 @@ Sous la politique stricte, choisissez `Engine="OmniCodeEditorEngine.PlainText"` 
 sans script. Si les fichiers de Monaco ne se chargent pas (absents, réseau coupé, délai de 30 s), le
 composant garde sa zone de texte et le dit dans un message d'état ; la valeur reste éditable et liée.
 
+Avec le rechargement automatique d'`OmniNewVersionBanner` (`AutoReload`) : Monaco tape dans une zone de
+texte cachée dont il remet lui-même le contenu après chaque touche, si bien que le bandeau n'y verrait rien de saisi. Chaque
+changement fait par le lecteur (pas une valeur poussée par .NET) émet donc depuis l'hôte de l'éditeur
+l'événement `omni-unsaved-input` (qui remonte le document et sort d'une racine fantôme) : l'hôte compte
+comme un champ modifié, oublié par une navigation vers un autre chemin qui le sort de la page ou par
+`MarkSavedAsync` du bandeau (sa région, ou l'éditeur sorti de la page). La zone de texte du moteur
+`PlainText` est un champ ordinaire, suivie comme les autres.
+
 ### Paramètres
 
 - `Language` (`string?`) : identifiant Monaco (`yaml`, `json`, `csharp`, `javascript`, `html`, `css`, `sql`,

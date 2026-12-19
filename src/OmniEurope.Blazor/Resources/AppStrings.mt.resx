@@ -892,4 +892,9 @@
   <data name="NewVersionTitle" xml:space="preserve"><value>Hemm verżjoni ġdida disponibbli</value></data>
   <data name="NewVersionMessage" xml:space="preserve"><value>Erġa' tella' l-paġna biex tużaha.</value></data>
   <data name="NewVersionReload" xml:space="preserve"><value>Erġa' tella'</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>X'hemm ġdid</value></data>
+  <data name="WhatsNewUpdated" xml:space="preserve"><value>Aġġornat għall-verżjoni {0}</value></data>
+  <data name="WhatsNewShow" xml:space="preserve"><value>Ara x'hemm ġdid</value></data>
+  <data name="ReleaseNotesTitle" xml:space="preserve"><value>Noti tar-rilaxx</value></data>
+  <data name="ReleaseNotesEmpty" xml:space="preserve"><value>L-ebda bidla ma hija deskritta.</value></data>
 </root>

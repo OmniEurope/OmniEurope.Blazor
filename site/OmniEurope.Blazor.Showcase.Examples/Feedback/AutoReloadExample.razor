@@ -1,0 +1,71 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* The automatic reload next to a form and a wizard. The page runs version 2.0.0 and showcase-version.json says 2.0.0,
+   so nothing happens here until a deployment changes that answer; then the page reloads on its own at the first safe
+   moment. A name typed into the form holds the reload while it is in the field, even after a submission that the
+   validation refuses; a booking added empties the form, and the reload follows. A room typed in the first step of the
+   wizard holds it too once Next has taken that step out of the page (its value waits in the model for Finish); Finish
+   stores the request and tells the banner that the wizard's region is saved (BeginSaveAsync, then MarkSavedAsync with
+   the region), and the reload follows, unless a name typed in the form is still there, or a note typed while the
+   request is sent (the example waits 1.5 s, as a server would): that save does not cover them. A drawing in progress
+   holds the reload too (HoldReload). The second button opens the same page at another address: that navigation forgets
+   the typed fields no longer in the page, and the reload follows. *@
+<OmniStack Gap="OmniSpacing.Medium">
+    <OmniText Tone="OmniTextTone.Muted">This page runs version 2.0.0, the one deployed. When a newer one is, it reloads on its own, but never while a name or a room typed below is not added yet.</OmniText>
+    <OmniNewVersionBanner @ref="Banner"
+                          Id="auto-reload-demo"
+                          CurrentVersion="2.0.0"
+                          VersionUrl="showcase-version.json"
+                          AutoReload="true"
+                          HoldReload="Drawing" />
+    <OmniStack Orientation="OmniOrientation.Horizontal" Gap="OmniSpacing.Small">
+        <OmniButton Id="auto-reload-hold" Variant="OmniButtonVariant.Secondary" OnClick="ToggleDrawing">
+            <Icon><OmniIcon Name="@(Drawing ? OmniIconName.Check : OmniIconName.Edit)" /></Icon>
+            <ChildContent>@(Drawing ? "Save the drawing" : "Start a drawing")</ChildContent>
+        </OmniButton>
+        <OmniButton Id="auto-reload-elsewhere" Variant="OmniButtonVariant.Secondary" OnClick="OpenElsewhere">
+            <Icon><OmniIcon Name="OmniIconName.ArrowRight" /></Icon>
+            <ChildContent>Open this page at another address</ChildContent>
+        </OmniButton>
+    </OmniStack>
+    <OmniText Id="auto-reload-drawing" aria-live="polite">@(Drawing ? "A drawing is in progress: nothing reloads until it is saved." : null)</OmniText>
+    <EditForm EditContext="Context" OnSubmit="Submit">
+        <OmniStack Gap="OmniSpacing.Small">
+            <OmniFormField For="auto-reload-name" Required="true" Error="@Error">
+                <LabelContent>Guest name</LabelContent>
+                <ChildContent>
+                    <OmniTextBox Id="auto-reload-name" @bind-Value="Model.Name" />
+                </ChildContent>
+            </OmniFormField>
+            <OmniStack Orientation="OmniOrientation.Horizontal" Gap="OmniSpacing.Small">
+                <OmniButton Id="auto-reload-add" ButtonType="OmniButtonType.Submit" Variant="OmniButtonVariant.Primary">
+                    <Icon><OmniIcon Name="OmniIconName.Add" /></Icon>
+                    <ChildContent>Add the booking</ChildContent>
+                </OmniButton>
+            </OmniStack>
+        </OmniStack>
+    </EditForm>
+    <OmniText Id="auto-reload-state" aria-live="polite">@Status</OmniText>
+    <div id="auto-reload-wizard-region" @ref="WizardRegion">
+        <OmniWizard Id="auto-reload-wizard" @bind-Value="WizardStep" FinishText="Send the request" OnFinish="FinishAsync">
+            <OmniWizardStep Title="Room" CanContinue="@(!string.IsNullOrWhiteSpace(Room))">
+                <OmniFormField For="auto-reload-room" Required="true">
+                    <LabelContent>Room</LabelContent>
+                    <ChildContent>
+                        <OmniTextBox Id="auto-reload-room" @bind-Value="Room" />
+                    </ChildContent>
+                </OmniFormField>
+            </OmniWizardStep>
+            <OmniWizardStep Title="Confirm">
+                <OmniText Id="auto-reload-room-summary">Room: @Room</OmniText>
+                <OmniFormField For="auto-reload-note">
+                    <LabelContent>Note for the front desk</LabelContent>
+                    <ChildContent>
+                        <OmniTextBox Id="auto-reload-note" @bind-Value="Note" />
+                    </ChildContent>
+                </OmniFormField>
+            </OmniWizardStep>
+        </OmniWizard>
+    </div>
+    <OmniText Id="auto-reload-wizard-state" aria-live="polite">@WizardStatus</OmniText>
+</OmniStack>
