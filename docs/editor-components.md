@@ -1,144 +1,144 @@
-# Éditeurs : WYSIWYG, traitement de texte et code
+# Editors: WYSIWYG, word processing and code
 
-La famille Editor couvre onze composants :
+The Editor family covers eleven components:
 
-| Composant | Rôle |
+| Component | Role |
 | --- | --- |
-| `LyraHtmlEditor` | Éditeur WYSIWYG à face source HTML, barre de commandes extensible, sortie assainie ; sert aussi de traitement de texte léger. |
-| `LyraCodeEditor` | Éditeur de code Monaco servi par l'hôte, avec repli en zone de texte brut. |
-| `LyraDiffViewer` | Comparaison de deux versions d'un texte avec Monaco, repli en deux volets. |
-| `LyraCodeViewer` | Code en lecture seule, numéroté, lignes surlignées et liens, bouton de copie. |
-| `LyraCodeBlock` | Commande, extrait ou jeton à copier ; un secret reste masqué jusqu'à ce qu'on le révèle. |
-| `LyraUnifiedDiff` | Diff unifié (`git diff`) dessiné sans Monaco, un bloc repliable par fichier. |
-| `LyraDocumentViewer` | Document converti par l'hôte, lu page par page : pages image ou HTML assaini, champs `data-oe-field` surlignés sur les pages HTML, zoom et ajustement à la largeur. |
-| `LyraCharacterPalette` | Rangée de caractères fournis par l'hôte (lettres de la langue saisie) ; un clic rend le caractère sans retirer le focus d'un éditeur. |
-| `LyraMailTemplateEditor` | Modèle de mail : objet, corps `LyraHtmlEditor`, variables insérées au curseur, aperçu du mail rendu ; `LyraMailRenderer` rend le modèle côté serveur pour les clients de messagerie. |
-| `LyraInkCanvas` | Zone de dessin à main levée (souris, stylet avec pression, doigt) : traits en coordonnées relatives, crayon et gomme, couleur, épaisseur, Annuler, Effacer, export en PNG transparent ; couche de dessin partagée (identifiant des traits, `StrokeAdded`, `StrokesRemoved`) que l'hôte transporte lui-même entre navigateurs. |
-| `LyraDocumentEditor` | Éditeur structuré minimal d'un document converti par l'hôte (modèle neutre `LyraDocument`) : texte modifié sur place, champs remplis avec la saisie de leur type (texte, date, liste, nombre), dessin sous un paragraphe, jeu de changements rapporté à l'hôte. |
+| `LyraHtmlEditor` | WYSIWYG editor with an HTML source face, extensible command bar, sanitised output; also serves as a light word processor. |
+| `LyraCodeEditor` | Monaco code editor served by the host, with a fallback to a plain text area. |
+| `LyraDiffViewer` | Comparison of two versions of a text with Monaco, two-pane fallback. |
+| `LyraCodeViewer` | Read-only code, numbered, highlighted lines and links, copy button. |
+| `LyraCodeBlock` | Command, snippet or token to copy; a secret stays masked until it is revealed. |
+| `LyraUnifiedDiff` | Unified diff (`git diff`) drawn without Monaco, one collapsible block per file. |
+| `LyraDocumentViewer` | Document converted by the host, read page by page: image pages or sanitised HTML, `data-oe-field` fields highlighted on the HTML pages, zoom and fit to width. |
+| `LyraCharacterPalette` | Row of characters provided by the host (letters of the language being typed); a click returns the character without taking the focus away from an editor. |
+| `LyraMailTemplateEditor` | Mail template: subject, `LyraHtmlEditor` body, variables inserted at the cursor, preview of the rendered mail; `LyraMailRenderer` renders the template on the server side for mail clients. |
+| `LyraInkCanvas` | Freehand drawing area (mouse, stylus with pressure, finger): strokes in relative coordinates, pencil and eraser, colour, thickness, Undo, Clear, export as transparent PNG; shared drawing layer (stroke identifiers, `StrokeAdded`, `StrokesRemoved`) that the host transports itself between browsers. |
+| `LyraDocumentEditor` | Minimal structured editor of a document converted by the host (neutral `LyraDocument` model): text modified in place, fields filled with the input of their type (text, date, list, number), drawing under a paragraph, change set reported to the host. |
 
-`LyraHtmlEditor` produit du HTML assaini ; `LyraMailTemplateEditor` en fait un modèle de mail ; `LyraCodeEditor` édite du texte brut ; `LyraCharacterPalette` fournit des caractères à insérer ; `LyraInkCanvas` recueille un dessin ; `LyraDocumentEditor` modifie un document converti par l'hôte ; les cinq autres affichent sans éditer.
+`LyraHtmlEditor` produces sanitised HTML; `LyraMailTemplateEditor` makes a mail template of it; `LyraCodeEditor` edits plain text; `LyraCharacterPalette` provides characters to insert; `LyraInkCanvas` collects a drawing; `LyraDocumentEditor` modifies a document converted by the host; the other five display without editing.
 
 ## LyraHtmlEditor
 
-### Deux faces
+### Two faces
 
-`Mode` choisit la face affichée, liée dans les deux sens par `ModeChanged` :
+`Mode` chooses the face displayed, two-way bound through `ModeChanged`:
 
-- `LyraHtmlEditorMode.Visual` (défaut) : le document mis en forme, édité sur place dans une surface
-  `contenteditable` (`role="textbox"`, `aria-multiline="true"`) que pilote `lyra-html-editor.js`. La surface
-  n'est modifiable qu'une fois montée par ce script : rendue par Blazor avant son chargement, elle reste
-  `contenteditable="false"` et `aria-busy="true"` jusqu'à la fin du montage, qui l'ouvre (sauf éditeur en
-  lecture seule ou désactivé) et pose `data-lyra-ready="true"`. Ce signal public est celui qu'une
-  application ou ses tests de bout en bout attendent avant de taper (`.lyra-html-editor__surface[data-lyra-ready="true"]`),
-  plutôt qu'une propriété interne de la surface.
-- `LyraHtmlEditorMode.Source` : le HTML dans une zone de texte, avec l'aperçu assaini de `ShowPreview`.
-  Les commandes y entourent le texte sélectionné des balises correspondantes.
+- `LyraHtmlEditorMode.Visual` (default): the formatted document, edited in place in a
+  `contenteditable` surface (`role="textbox"`, `aria-multiline="true"`) driven by `lyra-html-editor.js`. The surface
+  is editable only once mounted by this script: rendered by Blazor before the script loads, it stays
+  `contenteditable="false"` and `aria-busy="true"` until the end of the mounting, which opens it (except for a
+  read-only or disabled editor) and sets `data-lyra-ready="true"`. This public signal is the one an
+  application or its end-to-end tests wait for before typing (`.lyra-html-editor__surface[data-lyra-ready="true"]`),
+  rather than an internal property of the surface.
+- `LyraHtmlEditorMode.Source`: the HTML in a text area, with the sanitised preview of `ShowPreview`.
+  There the commands surround the selected text with the corresponding tags.
 
-Le bouton « Source HTML » de la barre bascule d'une face à l'autre ; ce qui venait d'être tapé est
-repris avant le changement. Un parent qui ne lie pas `Mode` ne ramène pas la face en arrière en se
-redessinant : le paramètre n'est suivi que lorsqu'il change.
+The "HTML source" button of the bar switches from one face to the other; what had just been typed is
+taken over before the change. A parent that does not bind `Mode` does not bring the face back when it
+redraws: the parameter is followed only when it changes.
 
-`Label` (`string?`) nomme la surface ; sans lui, dans un `LyraFormField`, la surface (un élément modifiable
-qu'un `label for` ne peut pas nommer) pose `aria-labelledby` sur le libellé du champ (`{For}-label`).
-`ReadOnly` laisse lire, sélectionner et copier sans modifier : rien ne se tape, la barre est désactivée,
-la surface est annoncée `aria-readonly` et la zone source est `readonly`, sans estomper l'éditeur ; les
-éléments en ligne réagissent toujours au clic. `Disabled` l'emporte : rien ne se fait et l'éditeur est
-estompé.
+`Label` (`string?`) names the surface; without it, inside a `LyraFormField`, the surface (an editable element
+that a `label for` cannot name) sets `aria-labelledby` on the label of the field (`{For}-label`).
+`ReadOnly` lets the user read, select and copy without modifying: nothing can be typed, the bar is disabled,
+the surface is announced `aria-readonly` and the source area is `readonly`, without dimming the editor; the
+inline elements still react to clicks. `Disabled` takes precedence: nothing happens and the editor is
+dimmed.
 
-### Barre de commandes extensible
+### Extensible command bar
 
-La barre est la liste `Commands`, rendue dans l'ordre. Sans valeur, c'est
-`LyraHtmlEditorCommands.Default` : style de paragraphe (paragraphe, titres 1 à 4), gras, italique,
-souligné, barré, indice, exposant, code en ligne, listes à puces et numérotée, retraits, citation, bloc
-de code, lien et retrait du lien, quatre alignements, effacement de la mise en forme, annuler, rétablir
-et bascule de source. `LyraHtmlEditorCommands.Document` est la barre du traitement de texte.
+The bar is the `Commands` list, rendered in order. Without a value, it is
+`LyraHtmlEditorCommands.Default`: paragraph style (paragraph, headings 1 to 4), bold, italic,
+underline, strikethrough, subscript, superscript, inline code, bulleted and numbered lists, indents, quote, code
+block, link and link removal, four alignments, clearing of the formatting, undo, redo
+and source toggle. `LyraHtmlEditorCommands.Document` is the word processor bar.
 
-Une application ajoute, retire ou réordonne des commandes en construisant sa propre liste :
+An application adds, removes or reorders commands by building its own list:
 
 ```csharp
 private static readonly IReadOnlyList<LyraHtmlEditorCommand> Commands =
 [
     .. LyraHtmlEditorCommands.Default,
     LyraHtmlEditorCommands.Separator,
-    LyraHtmlEditorCommand.Create("signature", "Insérer la signature",
+    LyraHtmlEditorCommand.Create("signature", "Insert the signature",
         context => context.InsertHtmlAsync("<p>Le service des dossiers</p>"), LyraIconName.Edit)
 ];
 ```
 
-Chaque contrôle de la barre porte l'infobulle du paquet (son nom), sans le `title` natif du navigateur,
-lent à paraître ; `Description` ajoute sous le nom à quoi sert la commande, aussi donnée aux
-technologies d'assistance (`aria-description`). Une barre longue reste courte : `Overflow = true` range
-une commande secondaire dans le menu « ⋮ » au bout de la barre, et `ToolbarRows` borne la barre à un
-nombre de lignes, les boutons qui ouvriraient une ligne de plus passant, depuis la fin, dans ce menu
-(ils reviennent quand la barre s'élargit ; les listes de style, de taille et de casse restent dans la
-barre). `ToolbarLabels` affiche le nom à côté de l'icône tant que la barre fait au moins 64 rem.
+Each control of the bar carries the tooltip of the package (its name), without the native `title` of the browser,
+which is slow to appear; `Description` adds under the name what the command is for, also given to
+assistive technologies (`aria-description`). A long bar stays short: `Overflow = true` puts
+a secondary command into the "⋮" menu at the end of the bar, and `ToolbarRows` limits the bar to a
+number of rows, the buttons that would open one more row moving, from the end, into that menu
+(they come back when the bar widens; the style, size and case lists stay in the
+bar). `ToolbarLabels` displays the name next to the icon as long as the bar is at least 64 rem wide.
 
-Une commande intégrée n'a besoin que de son `LyraHtmlEditorAction` : libellé localisé et icône viennent
-de l'éditeur, et `Label` ou `Icon` les remplacent. Une commande `Custom` reçoit un
-`LyraHtmlEditorCommandContext` : `Html` (valeur courante, frappe récente comprise), `Mode`,
-`InsertHtmlAsync` (au curseur, en remplaçant la sélection), `SetHtmlAsync` (toute la valeur) et
-`ExecuteAsync` (une action intégrée). Tout ce qu'une commande écrit passe par l'assainissement et
-l'historique. Une commande `Custom` sans `Execute` lève `InvalidOperationException`. Les séparateurs
-en tête, en fin ou répétés ne sont pas dessinés. La barre passe à la ligne par groupes d'outils : un
-séparateur ouvre le groupe qui le suit et reste avec lui, si bien qu'aucune ligne ne se termine par un
-séparateur, et celui d'un groupe qui commence une ligne n'est pas dessiné.
+A built-in command needs only its `LyraHtmlEditorAction`: localised label and icon come
+from the editor, and `Label` or `Icon` replace them. A `Custom` command receives a
+`LyraHtmlEditorCommandContext`: `Html` (current value, recent typing included), `Mode`,
+`InsertHtmlAsync` (at the cursor, replacing the selection), `SetHtmlAsync` (the whole value) and
+`ExecuteAsync` (a built-in action). Everything a command writes goes through sanitisation and
+history. A `Custom` command without `Execute` throws `InvalidOperationException`. Leading,
+trailing or repeated separators are not drawn. The bar wraps by tool groups: a
+separator opens the group that follows it and stays with it, so that no row ends with a
+separator, and that of a group that starts a row is not drawn.
 
-Un hôte qui modifie lui-même le document par son propre script (structure, numérotation) passe
-`context.SurfaceElement` (l'`ElementReference` de la surface, null en face source) à ce script, puis
-appelle `context.CommitDomAsync()` : l'éditeur relit la surface, l'assainit avec la liste blanche et
-la politique des extensions, en fait une étape d'historique et lève `ValueChanged` si la valeur change. Ce que
-l'assainissement a retiré disparaît aussi de la surface, redessinée depuis la valeur. En face source,
-`CommitDomAsync` ne fait rien. Hors d'une commande (clic sur une note en ligne, suggestion acceptée),
-l'hôte appelle `LyraHtmlEditor.CommitDomAsync()` sur la référence du composant (`@ref`), avec le même
-effet ; la méthode passe elle-même par le répartiteur du rendu et peut donc être appelée d'un rappel JS.
-Le script de l'hôte trouve alors la surface par l'`Id` de l'éditeur.
+A host that modifies the document itself with its own script (structure, numbering) passes
+`context.SurfaceElement` (the `ElementReference` of the surface, null in the source face) to that script, then
+calls `context.CommitDomAsync()`: the editor rereads the surface, sanitises it with the allow list and
+the policy of the extensions, makes it a history step and raises `ValueChanged` if the value changes. What
+sanitisation removed also disappears from the surface, redrawn from the value. In the source face,
+`CommitDomAsync` does nothing. Outside a command (click on an inline note, accepted suggestion),
+the host calls `LyraHtmlEditor.CommitDomAsync()` on the reference of the component (`@ref`), with the same
+effect; the method itself goes through the renderer dispatcher and can therefore be called from a JS callback.
+The script of the host then finds the surface by the `Id` of the editor.
 
-Une commande sans icône affiche son libellé en texte ; `context.SetHtmlAsync(...)` réécrit toute la
-valeur, ce qui couvre une transformation de l'ensemble du document.
+A command without an icon displays its label as text; `context.SetHtmlAsync(...)` rewrites the whole
+value, which covers a transformation of the entire document.
 
-Les boutons bascules portent `aria-pressed` selon la mise en forme au curseur (gras, italique,
-souligné, barré, indice, exposant, code, listes, citation, bloc de code, lien, alignement), et les
-listes de style et de taille montrent la valeur au curseur. Ils ne prennent pas le focus à la souris,
-pour que la sélection reste dans le document.
+The toggle buttons carry `aria-pressed` according to the formatting at the cursor (bold, italic,
+underline, strikethrough, subscript, superscript, code, lists, quote, code block, link, alignment), and the
+style and size lists show the value at the cursor. They do not take focus with the mouse,
+so that the selection stays in the document.
 
-### Presse-papiers, paragraphe et tableaux
+### Clipboard, paragraph and tables
 
-Actions intégrées de la seule face visuelle (désactivées en face source), utilisables dans `Commands`
-ou par `LyraHtmlEditorCommandContext.ExecuteAsync` :
+Built-in actions of the visual face only (disabled in the source face), usable in `Commands`
+or through `LyraHtmlEditorCommandContext.ExecuteAsync`:
 
-- `Cut`, `Copy`, `Paste` (liste `LyraHtmlEditorCommands.Clipboard`). Couper et copier passent par le
-  navigateur, avec repli sur le presse-papiers asynchrone (texte seul) s'il refuse. Coller lit le
-  presse-papiers asynchrone : le navigateur peut demander l'autorisation, un refus ne colle rien, et le
-  contenu passe par le même assainissement (politique comprise) que Ctrl+V.
-- `InsertParagraph` : coupe le bloc au curseur en deux paragraphes, comme Entrée.
-- Tableaux (liste `LyraHtmlEditorCommands.Table`, qui commence par `InsertTable`) : `AddRowAbove`,
+- `Cut`, `Copy`, `Paste` (list `LyraHtmlEditorCommands.Clipboard`). Cut and copy go through the
+  browser, with a fallback to the asynchronous clipboard (text only) if it refuses. Paste reads the
+  asynchronous clipboard: the browser may ask for permission, a refusal pastes nothing, and the
+  content goes through the same sanitisation (policy included) as Ctrl+V.
+- `InsertParagraph`: splits the block at the cursor into two paragraphs, like Enter.
+- Tables (list `LyraHtmlEditorCommands.Table`, which starts with `InsertTable`): `AddRowAbove`,
   `AddRowBelow`, `DeleteRow`, `AddColumnBefore`, `AddColumnAfter`, `DeleteColumn`, `MergeCellRight`,
-  `MergeCellDown`, `SplitCell` et, hors de cette liste, l'action `SetCellSpan` (argument
-  `lignesxcolonnes`, `2x3` ; sans argument, la cellule revient à `1x1`). Elles agissent sur la cellule au curseur, tiennent compte des
-  `rowspan`/`colspan` existants, et ne sont actives que le curseur dans une cellule. Une fusion qui
-  couperait une autre cellule fusionnée ne change rien ; le contenu des cellules absorbées rejoint la
-  cellule, séparé par un saut de ligne. Supprimer la dernière ligne ou colonne retire le tableau.
+  `MergeCellDown`, `SplitCell` and, outside this list, the `SetCellSpan` action (argument
+  `lignesxcolonnes`, `2x3`; without an argument, the cell goes back to `1x1`). They act on the cell at the cursor, take
+  the existing `rowspan`/`colspan` into account, and are active only with the cursor in a cell. A merge that
+  would cut another merged cell changes nothing; the content of the absorbed cells joins the
+  cell, separated by a line break. Deleting the last row or column removes the table.
 
-Seules `Copy` et `InsertTable` ont une icône par défaut ; les autres affichent leur libellé localisé, et `Icon`
-en pose une.
+Only `Copy` and `InsertTable` have a default icon; the others display their localised label, and `Icon`
+sets one.
 
-### Position du curseur
+### Cursor position
 
-`SelectionChanged` (`EventCallback<LyraHtmlEditorSelection>`) est levé dans la face visuelle quand le
-curseur ou la sélection s'arrête ailleurs (après 120 ms de calme, et seulement si la réponse
-change). `LyraHtmlEditorSelection` porte `IsCollapsed` (un simple curseur) et `Ancestors`, les
-éléments qui contiennent le début de la sélection, du plus proche au plus lointain, la surface
-exclue : chaque `LyraHtmlEditorSelectionNode` donne `TagName` (minuscules), `CssClasses` et
-`DataAttributes` (clés complètes, `data-eid`). `Closest("aside")` et `ClosestWithClass("akn-note")`
-cherchent dans cette chaîne. La surface ne calcule rien tant que personne n'écoute ; la face source ne
-lève jamais l'événement. Une commande `Custom` lit la dernière position par
-`LyraHtmlEditorCommandContext.Selection` (null en face source ou sans écouteur).
+`SelectionChanged` (`EventCallback<LyraHtmlEditorSelection>`) is raised in the visual face when the
+cursor or the selection stops somewhere else (after 120 ms of calm, and only if the answer
+changes). `LyraHtmlEditorSelection` carries `IsCollapsed` (a simple cursor) and `Ancestors`, the
+elements that contain the start of the selection, from the nearest to the farthest, the surface
+excluded: each `LyraHtmlEditorSelectionNode` gives `TagName` (lowercase), `CssClasses` and
+`DataAttributes` (full keys, `data-eid`). `Closest("aside")` and `ClosestWithClass("akn-note")`
+search in this chain. The surface computes nothing as long as nobody listens; the source face never
+raises the event. A `Custom` command reads the last position through
+`LyraHtmlEditorCommandContext.Selection` (null in the source face or without a listener).
 
-`LyraHtmlEditorCommand.Pressed` (`Func<LyraHtmlEditorSelection?, bool>?`) fait d'une commande une
-bascule : son bouton porte `aria-pressed`, vrai quand la fonction répond vrai pour la position
-courante (null en face source ou avant le premier rapport). Une telle commande suffit à faire
-rapporter la position par la surface, même sans `SelectionChanged`, et remplace l'état enfoncé
-intégré d'une action.
+`LyraHtmlEditorCommand.Pressed` (`Func<LyraHtmlEditorSelection?, bool>?`) makes a command a
+toggle: its button carries `aria-pressed`, true when the function answers true for the current
+position (null in the source face or before the first report). Such a command is enough to make
+the surface report the position, even without `SelectionChanged`, and replaces the built-in
+pressed state of an action.
 
 ```csharp
 LyraHtmlEditorCommand.Create("note", "Note", InsertNoteAsync) with
@@ -147,44 +147,44 @@ LyraHtmlEditorCommand.Create("note", "Note", InsertNoteAsync) with
 };
 ```
 
-### Clavier
+### Keyboard
 
-Dans la surface : Ctrl+B, Ctrl+I, Ctrl+U (navigateur), Ctrl+Z pour annuler, Ctrl+Y ou Ctrl+Maj+Z pour
-rétablir, Ctrl+K pour ouvrir le champ de lien, Tab et Maj+Tab pour passer d'une cellule de tableau à
-l'autre (hors tableau, Tab quitte l'éditeur). Dans le champ de lien, Entrée applique et Échap ferme.
-L'historique vit en .NET : une rafale de frappe (regroupée au quart de seconde) et une commande sont
-chacune une étape, et l'annulation du menu contextuel du navigateur y est aussi renvoyée.
+In the surface: Ctrl+B, Ctrl+I, Ctrl+U (browser), Ctrl+Z to undo, Ctrl+Y or Ctrl+Shift+Z to
+redo, Ctrl+K to open the link field, Tab and Shift+Tab to move from one table cell to
+another (outside a table, Tab leaves the editor). In the link field, Enter applies and Escape closes.
+History lives in .NET: a burst of typing (grouped by quarter second) and a command are
+each one step, and the undo of the browser context menu is redirected to it too.
 
-### Assainissement et CSP
+### Sanitisation and CSP
 
-La valeur est toujours passée par la liste blanche HtmlSanitizer : balises de texte, titres, listes,
-citations, code, liens `http`, `https`, `mailto`, `tel` (avec `rel="noopener noreferrer"`), tableaux
-(`colspan`, `rowspan`) et règle horizontale. Le seul attribut de présentation admis est `class`,
-restreint à `lyra-align-left|center|end|justify` et `lyra-font-size-small|normal|large|xlarge`.
-Les conteneurs de présentation d'un collage (`font`, `section`, `article`...) sont retirés en gardant
-leur texte ; un script, une feuille de style, un document intégré ou un contrôle de formulaire part
-avec son contenu.
+The value is always passed through the HtmlSanitizer allow list: text tags, headings, lists,
+quotes, code, `http`, `https`, `mailto`, `tel` links (with `rel="noopener noreferrer"`), tables
+(`colspan`, `rowspan`) and horizontal rule. The only presentation attribute accepted is `class`,
+restricted to `lyra-align-left|center|end|justify` and `lyra-font-size-small|normal|large|xlarge`.
+The presentation containers of a paste (`font`, `section`, `article`...) are removed while keeping
+their text; a script, a style sheet, an embedded document or a form control goes away
+with its content.
 
-Le collage et le dépôt ne passent jamais tels quels : le HTML du presse-papiers est assaini en .NET
-avant d'être inséré, un texte brut devient des paragraphes échappés. L'alignement et la taille sont
-posés en classes parce que les commandes natives écriraient un attribut `style`. Les jointures de
-paragraphes les plus courantes (effacement en début ou en fin de bloc, suppression ou frappe sur une
-sélection qui traverse des blocs) et le collage de blocs sont faits par le script lui-même, parce que
-le moteur d'édition du navigateur y crée des `span` stylés qu'une CSP stricte refuse. Une jointure
-dans une liste ou un tableau reste au navigateur ; il peut alors écrire un attribut `style`, refusé par
-une CSP stricte (signalé dans la console, jamais appliqué) et retiré par l'éditeur à la normalisation
-suivante.
+Paste and drop never go through as they are: the clipboard HTML is sanitised in .NET
+before being inserted, plain text becomes escaped paragraphs. Alignment and size are
+set as classes because the native commands would write a `style` attribute. The most common paragraph
+joins (deletion at the start or end of a block, deletion or typing over a
+selection that crosses blocks) and the pasting of blocks are done by the script itself, because
+the editing engine of the browser creates styled `span` elements there, which a strict CSP rejects. A join
+in a list or a table is left to the browser; it may then write a `style` attribute, rejected by
+a strict CSP (reported in the console, never applied) and removed by the editor at the next
+normalisation.
 
-Pour afficher ailleurs la valeur avec ses alignements et tailles, placez-la dans un conteneur de classe
-`lyra-rich-text` : la feuille du paquet y porte les règles des classes ci-dessus et des tableaux,
-citations et blocs de code.
+To display the value elsewhere with its alignments and sizes, place it in a container with the class
+`lyra-rich-text`: the sheet of the package carries there the rules of the classes above and of tables,
+quotes and code blocks.
 
-### Politique d'assainissement de l'hôte
+### Sanitisation policy of the host
 
-La politique d'une extension (`LyraHtmlEditorExtension.SanitizerPolicy`, un `LyraHtmlSanitizerPolicy`)
-élargit la liste blanche pour le balisage propre à l'hôte ; une extension peut ne porter que cela,
-et les politiques de plusieurs extensions se fusionnent. Elle s'applique partout où l'éditeur assainit : valeur liée, frappe, collage et dépôt,
-`InsertHtmlAsync`, `SetHtmlAsync`, résultat des commandes, face source et son aperçu.
+The policy of an extension (`LyraHtmlEditorExtension.SanitizerPolicy`, a `LyraHtmlSanitizerPolicy`)
+widens the allow list for the markup specific to the host; an extension may carry only that,
+and the policies of several extensions are merged. It applies everywhere the editor sanitises: bound value, typing, paste and drop,
+`InsertHtmlAsync`, `SetHtmlAsync`, result of the commands, source face and its preview.
 
 ```csharp
 private static readonly LyraHtmlSanitizerPolicy Policy = new()
@@ -192,8 +192,8 @@ private static readonly LyraHtmlSanitizerPolicy Policy = new()
     AdditionalTags = ["aside", "img", "colgroup", "col"],
     AdditionalAttributes = ["contenteditable"],
     AdditionalTagAttributes = new Dictionary<string, IReadOnlyList<string>> { ["img"] = ["src", "alt"] },
-    AdditionalCssClasses = ["akn-authorial-note"],   // ou AllowAnyClass = true
-    AllowDataAttributes = true                       // tous les data-*
+    AdditionalCssClasses = ["akn-authorial-note"],   // or AllowAnyClass = true
+    AllowDataAttributes = true                       // all data-*
 };
 
 
@@ -204,53 +204,53 @@ private sealed class PolicyExtension : LyraHtmlEditorExtension
 // <LyraHtmlEditor Extensions="[new PolicyExtension()]" ... />
 ```
 
-- `AdditionalAttributes` vaut pour tout élément admis ; `AdditionalTagAttributes` pour les seuls
-  éléments nommés (ci-dessus, `src` reste retiré d'un paragraphe).
-- Le script de la surface suit la même politique en rangeant le document : il garde les classes
-  admises (toutes avec `AllowAnyClass`) et ne déballe plus un `span` porteur d'un autre attribut.
-  Un élément de section admis (`aside`, `figure`...) n'est jamais laissé dans un paragraphe.
-- La politique ne peut jamais rouvrir ce que la CSP et la sûreté interdisent : `script`, `style`,
-  `iframe`, `frame`, `object`, `embed`, `base`, `link`, `meta`, `template`, `svg`, `math`, contrôles et
-  formulaires, attributs `on*`, `style`, `srcdoc`, `action`, `formaction`, `http-equiv` et noms à
-  espace de noms. Les nommer lève `ArgumentException` au rendu de l'éditeur plutôt que d'être ignoré.
-- Les adresses de `href`, `src`, `cite`, `poster` et `longdesc` restent limitées à `http`, `https`,
-  `mailto`, `tel` ou relatives : une adresse `javascript:` ou `data:` est retirée. Seule exception,
-  `AllowImageDataUris` admet une image portée par son `src` en `data:` (PNG, JPEG, GIF ou WebP en
-  base 64, sur `img` seulement, qui doit être admis) ; une image SVG reste refusée.
-- L'éditeur garde le sanitiseur construit pour une instance de politique : une instance statique
-  évite de le reconstruire.
+- `AdditionalAttributes` applies to every accepted element; `AdditionalTagAttributes` only to the
+  named elements (above, `src` is still removed from a paragraph).
+- The script of the surface follows the same policy when tidying the document: it keeps the accepted
+  classes (all of them with `AllowAnyClass`) and no longer unwraps a `span` carrying another attribute.
+  An accepted section element (`aside`, `figure`...) is never left inside a paragraph.
+- The policy can never reopen what the CSP and safety forbid: `script`, `style`,
+  `iframe`, `frame`, `object`, `embed`, `base`, `link`, `meta`, `template`, `svg`, `math`, controls and
+  forms, `on*`, `style`, `srcdoc`, `action`, `formaction`, `http-equiv` attributes and namespaced
+  names. Naming them throws `ArgumentException` when the editor renders rather than being ignored.
+- The addresses of `href`, `src`, `cite`, `poster` and `longdesc` stay limited to `http`, `https`,
+  `mailto`, `tel` or relative ones: a `javascript:` or `data:` address is removed. The only exception,
+  `AllowImageDataUris` accepts an image carried by its `src` as `data:` (PNG, JPEG, GIF or WebP in
+  base 64, on `img` only, which must be accepted); an SVG image is still rejected.
+- The editor keeps the sanitiser built for a policy instance: a static instance
+  avoids rebuilding it.
 
-### Casse, caractères spéciaux, import de tableau, blocs
+### Case, special characters, table import, blocks
 
-Cinq commandes intégrées, à placer dans `Commands` comme les autres (aucune n'est dans la barre par
-défaut) :
+Five built-in commands, to be placed in `Commands` like the others (none is in the bar by
+default):
 
-- `ChangeCase` : une liste (majuscules, minuscules, casse de titre) qui réécrit le texte sélectionné
-  nœud de texte par nœud de texte, donc sans toucher au gras, aux liens ni aux éléments autour.
-- `InsertSpecialCharacter` : un panneau de caractères par catégorie (courants, monnaies, flèches,
-  mathématiques, grec, juridique), avec une recherche sur le nom localisé ; le caractère choisi est tapé
-  au curseur (échappé en face source). Échap dans la recherche ferme le panneau, rend le focus à la
-  surface et ne remonte pas (un dialogue qui contient l'éditeur reste ouvert) ; le navigateur ne vide jamais
-  le champ de recherche à cette touche (`lyra-html-editor.js` annule ce vidage). Rouvrir le panneau remet
-  la recherche à zéro.
-- `ImportTable` : un panneau de fichier qui lit un CSV ou un TSV (cellules entre guillemets, guillemets
-  doublés, sauts de ligne dans une cellule), plus les formats des lecteurs d'extension, montre un aperçu,
-  propose la première ligne en en-tête (cochée d'office quand elle ne contient aucun nombre) et insère le
-  tableau au curseur. 100 lignes (plus l'en-tête) et 50 colonnes au plus, 10 Mo.
-- `ShowBlocks` : une bascule qui dessine en pointillé le contour de chaque bloc du document.
-- `Highlight` : surligne le texte sélectionné (élément `mark`, admis par la liste blanche) ; le curseur
-  dans un surlignage, elle le retire.
+- `ChangeCase`: a list (uppercase, lowercase, title case) that rewrites the selected text
+  text node by text node, hence without touching the bold, the links or the elements around.
+- `InsertSpecialCharacter`: a panel of characters by category (common, currencies, arrows,
+  mathematics, Greek, legal), with a search on the localised name; the chosen character is typed
+  at the cursor (escaped in the source face). Escape in the search closes the panel, returns the focus to the
+  surface and does not bubble up (a dialog that contains the editor stays open); the browser never empties
+  the search field on this key (`lyra-html-editor.js` cancels that clearing). Reopening the panel resets
+  the search.
+- `ImportTable`: a file panel that reads a CSV or a TSV (quoted cells, doubled
+  quotes, line breaks within a cell), plus the formats of the extension readers, shows a preview,
+  offers the first row as a header (checked by default when it contains no number) and inserts the
+  table at the cursor. 100 rows (plus the header) and 50 columns at most, 10 MB.
+- `ShowBlocks`: a toggle that draws a dotted outline of each block of the document.
+- `Highlight`: highlights the selected text (`mark` element, accepted by the allow list); with the cursor
+  in a highlight, it removes it.
 
-`ChangeCase` et `ShowBlocks` sont désactivées en face source.
+`ChangeCase` and `ShowBlocks` are disabled in the source face.
 
-### Caractères de la langue saisie
+### Characters of the language being typed
 
-`Characters` (`IReadOnlyList<string>?`, null par défaut, aucune palette) pose une `LyraCharacterPalette` sous la
-surface d'édition : les lettres particulières de la langue que l'utilisateur tape (é è ê à ç œ « » en français,
-ä ö ü ß en allemand). L'hôte fournit le jeu, et le change quand la langue change ; le paquet ne contient aucune
-table de langue. Un clic tape le caractère au curseur par l'insertion de texte de la surface, comme une frappe :
-une seule étape d'historique, `ValueChanged` levé. La palette n'apparaît qu'en face visuelle, liste non vide,
-éditeur modifiable (ni `ReadOnly` ni `Disabled`) ; elle porte `aria-controls` vers la surface.
+`Characters` (`IReadOnlyList<string>?`, null by default, no palette) sets a `LyraCharacterPalette` under the
+editing surface: the particular letters of the language the user is typing (é è ê à ç œ « » in French,
+ä ö ü ß in German). The host provides the set, and changes it when the language changes; the package contains no
+language table. A click types the character at the cursor through the text insertion of the surface, like a keystroke:
+a single history step, `ValueChanged` raised. The palette appears only in the visual face, with a non-empty list and
+an editable editor (neither `ReadOnly` nor `Disabled`); it carries `aria-controls` towards the surface.
 
 ```razor
 <LyraHtmlEditor @bind-Value="Text" Characters="@(["é", "è", "ê", "à", "ç", "œ", "«", "»"])" />
@@ -258,54 +258,54 @@ une seule étape d'historique, `ValueChanged` levé. La palette n'apparaît qu'e
 
 ### Extensions
 
-`Extensions` (`IReadOnlyList<LyraHtmlEditorExtension>`) : ce qu'une application ajoute à l'éditeur, sans
-jamais toucher la surface elle-même. Une extension est une classe qui dérive
-d'`LyraHtmlEditorExtension` et ne redéfinit que ce qu'il lui faut ; plusieurs s'appliquent dans l'ordre.
-Les extensions sont comparées par instance : un parent peut repasser une nouvelle liste à chaque rendu.
+`Extensions` (`IReadOnlyList<LyraHtmlEditorExtension>`): what an application adds to the editor, without
+ever touching the surface itself. An extension is a class that derives
+from `LyraHtmlEditorExtension` and overrides only what it needs; several apply in order.
+Extensions are compared by instance: a parent may pass a new list again at each render.
 
-| Membre | Rôle |
+| Member | Role |
 |---|---|
-| `Commands`, `ArrangeToolbar(toolbar)` | Commandes apportées ; par défaut ajoutées après un séparateur, `ArrangeToolbar` peut réordonner toute la barre. |
-| `SanitizerPolicy` | Fusionnée avec celles des autres extensions (`LyraHtmlSanitizerPolicy.Merge`) ; n'élargit que dans les limites de toute politique. |
-| `Shortcuts` | `new LyraHtmlEditorShortcut("Ctrl+Shift+N", "nom-de-commande")` ; Ctrl vaut aussi Cmd. Ctrl+Z, Ctrl+Y, Ctrl+Maj+Z et Ctrl+K restent à l'éditeur ; une combinaison en double ou une commande introuvable lève une exception au rendu. |
-| `InlineElements` | `new LyraHtmlEditorInlineElement(".note[data-marker]", context => ...)` : un clic sur l'élément (le plus proche qui correspond) appelle la fonction avec l'élément (`Element`, `Text`) ; `SetTextAsync` (texte brut, l'élément et ses attributs gardés), `ReplaceAsync` et `RemoveAsync` le changent en une étape d'historique. |
-| `ContextMenu` | Commandes du menu ouvert au clic droit ou à la touche menu dans la face visuelle, à la place de celui du navigateur, servi par le moteur de menu commun du paquet (`lyra-focus.js`). Un clic droit sur un élément en ligne le sélectionne, pour que les commandes agissent sur lui ; `Enabled` est évalué pour la sélection où le menu s'ouvre. |
-| `TableReaders` | `new LyraHtmlEditorTableReader([".xlsx"], (nom, flux) => ...)` : lignes de cellules pour un format que `ImportTable` ne lit pas lui-même (une feuille lue par un serveur). |
-| `TracksSelection`, `OnSelectionChangedAsync` | Reçoit la position du curseur, comme `SelectionChanged`. |
-| `SuggestsText`, `SuggestAsync(texteAvant)` | Propose la suite après le curseur quand la frappe marque une pause (au moins cinq caractères avant lui dans son texte) : affichée en grisé, Tab la tape, Échap ou toute autre touche l'écarte ; elle n'entre jamais dans la valeur. La première extension qui propose l'emporte. |
-| `Proofreader` | Relecteur d'orthographe ou de grammaire de l'hôte (`LyraHtmlEditorProofreader`), voir [Relecture](#relecture). |
+| `Commands`, `ArrangeToolbar(toolbar)` | Commands brought; by default added after a separator, `ArrangeToolbar` can reorder the whole bar. |
+| `SanitizerPolicy` | Merged with those of the other extensions (`LyraHtmlSanitizerPolicy.Merge`); widens only within the limits of any policy. |
+| `Shortcuts` | `new LyraHtmlEditorShortcut("Ctrl+Shift+N", "nom-de-commande")`; Ctrl also means Cmd. Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z and Ctrl+K stay with the editor; a duplicate combination or a command that cannot be found throws an exception at render. |
+| `InlineElements` | `new LyraHtmlEditorInlineElement(".note[data-marker]", context => ...)`: a click on the element (the nearest that matches) calls the function with the element (`Element`, `Text`); `SetTextAsync` (plain text, the element and its attributes kept), `ReplaceAsync` and `RemoveAsync` change it in one history step. |
+| `ContextMenu` | Commands of the menu opened by right click or the menu key in the visual face, instead of that of the browser, served by the common menu engine of the package (`lyra-focus.js`). A right click on an inline element selects it, so that the commands act on it; `Enabled` is evaluated for the selection where the menu opens. |
+| `TableReaders` | `new LyraHtmlEditorTableReader([".xlsx"], (nom, flux) => ...)`: rows of cells for a format that `ImportTable` does not read itself (a sheet read by a server). |
+| `TracksSelection`, `OnSelectionChangedAsync` | Receives the cursor position, like `SelectionChanged`. |
+| `SuggestsText`, `SuggestAsync(texteAvant)` | Proposes what comes next after the cursor when typing pauses (at least five characters before it in its text): displayed greyed out, Tab types it, Escape or any other key dismisses it; it never enters the value. The first extension that proposes wins. |
+| `Proofreader` | Spelling or grammar proofreader of the host (`LyraHtmlEditorProofreader`), see [Proofreading](#proofreading). |
 
-#### Relecture
+#### Proofreading
 
-L'éditeur ne contient ni moteur ni dictionnaire : un `LyraHtmlEditorProofreader` de l'hôte (correcteur Hunspell,
-liste de mots, vérification grammaticale) relit le texte de la face visuelle. Rien ne change tant qu'aucune
-extension n'en fournit.
+The editor contains neither engine nor dictionary: a `LyraHtmlEditorProofreader` of the host (Hunspell checker,
+word list, grammar check) proofreads the text of the visual face. Nothing changes as long as no
+extension provides one.
 
-- Le texte part bloc par bloc (paragraphe, titre, élément de liste, cellule, citation), le balisage en ligne
-  traversé (un mot en gras reste dans sa phrase), les éléments non éditables (`contenteditable="false"`) et le
-  texte proposé après le curseur exclus. Chaque bloc porte sa langue : l'attribut `lang` de l'élément le plus
-  proche qui en a un, dans la surface ou autour de l'éditeur, puis celle de la page.
-- `CheckAsync(textes, jeton)` est appelé au montage, puis quand la frappe marque une pause (700 ms), pour les seuls
-  blocs dont le texte a changé ; il rend des `LyraHtmlEditorProofreadingIssue` (indice du texte, début, longueur,
-  `Kind`, `Message`). Une exception du relecteur écarte sa réponse sans toucher au document. Quand rien n'a été
-  relu (éditeur verrouillé par `ReadOnly` ou `Disabled`, face source, tous les relecteurs en échec), aucun bloc
-  n'est tenu pour juste : ils sont redemandés à la relecture suivante.
-- Les passages sont soulignés par des surligneurs nommés de la CSS Custom Highlight API (`lyra-proofreading-spelling`
-  en couleur de danger, `lyra-proofreading-grammar` en couleur d'information) : le document n'est jamais modifié et
-  la valeur reste celle de l'utilisateur. Un navigateur sans cette API ne souligne rien.
-- Un clic droit (ou la touche menu) sur un passage souligné ouvre le menu de l'éditeur, même sans `ContextMenu` :
-  le `Message` du passage, puis les corrections de `SuggestAsync` (cinq au plus, demandées à l'ouverture, ce qui
-  laisse les suggestions coûteuses hors de la frappe ; fermer le menu ou retirer l'éditeur annule le jeton d'une
-  demande encore en cours), « Ignorer » (ce passage, tant que son bloc garde son texte),
-  « Tout ignorer » (`CanIgnoreAll`, `IgnoreAllAsync`) et « Ajouter au dictionnaire » (`CanAddToDictionary`,
-  `AddToDictionaryAsync`), suivis des commandes des extensions. Une correction remplace le passage comme une frappe :
-  une étape d'historique et `ValueChanged`. Après « Tout ignorer » ou un ajout au dictionnaire, tout est relu.
+- The text goes block by block (paragraph, heading, list item, cell, quote), the inline markup
+  being crossed (a bold word stays in its sentence), the non-editable elements (`contenteditable="false"`) and the
+  text proposed after the cursor excluded. Each block carries its language: the `lang` attribute of the nearest
+  element that has one, in the surface or around the editor, then that of the page.
+- `CheckAsync(textes, jeton)` is called at mounting, then when typing pauses (700 ms), for only the
+  blocks whose text has changed; it returns `LyraHtmlEditorProofreadingIssue` values (index of the text, start, length,
+  `Kind`, `Message`). An exception of the proofreader discards its answer without touching the document. When nothing has been
+  proofread (editor locked by `ReadOnly` or `Disabled`, source face, all proofreaders failing), no block
+  is held to be correct: they are requested again at the next proofreading.
+- The passages are underlined by named highlighters of the CSS Custom Highlight API (`lyra-proofreading-spelling`
+  in the danger colour, `lyra-proofreading-grammar` in the information colour): the document is never modified and
+  the value remains that of the user. A browser without this API underlines nothing.
+- A right click (or the menu key) on an underlined passage opens the menu of the editor, even without `ContextMenu`:
+  the `Message` of the passage, then the corrections of `SuggestAsync` (five at most, requested at opening, which
+  keeps costly suggestions out of typing; closing the menu or removing the editor cancels the token of a
+  request still in progress), "Ignore" (this passage, as long as its block keeps its text),
+  "Ignore all" (`CanIgnoreAll`, `IgnoreAllAsync`) and "Add to dictionary" (`CanAddToDictionary`,
+  `AddToDictionaryAsync`), followed by the commands of the extensions. A correction replaces the passage like a keystroke:
+  a history step and `ValueChanged`. After "Ignore all" or an addition to the dictionary, everything is proofread again.
 
-Le contexte d'une commande (`LyraHtmlEditorCommandContext`) offre aussi, en face visuelle :
-`ReplaceClosestAsync(selecteur, html)` (remplace l'élément le plus proche autour de la sélection, par
-exemple une formule, et dit s'il l'a trouvé), `GetSelectedTextAsync()` et `InsertTextAsync(texte)` (texte
-brut tapé sur la sélection). La sélection gardée pendant qu'un dialogue était ouvert compte. Pour une
-cellule, `LyraHtmlEditorSelectionNode.ColumnSpan` et `RowSpan` donnent sa fusion.
+The context of a command (`LyraHtmlEditorCommandContext`) also offers, in the visual face:
+`ReplaceClosestAsync(selecteur, html)` (replaces the nearest element around the selection, for
+example a formula, and tells whether it found it), `GetSelectedTextAsync()` and `InsertTextAsync(texte)` (plain
+text typed over the selection). The selection kept while a dialog was open counts. For a
+cell, `LyraHtmlEditorSelectionNode.ColumnSpan` and `RowSpan` give its merge.
 
 ```csharp
 public sealed class NoteExtension : LyraHtmlEditorExtension
@@ -321,174 +321,174 @@ public sealed class NoteExtension : LyraHtmlEditorExtension
 }
 ```
 
-### Traitement de texte
+### Word processing
 
-`LyraHtmlEditor` sert de traitement de texte léger avec trois réglages, désactivés par défaut :
-`Sheet` pose une page blanche centrée sur un fond gris, la barre d'outils collée en haut (classes
-`lyra-document-editor lyra-document-editor--sheet` sur le cadre) ; `ShowStatusBar` ajoute sous
-l'éditeur une barre d'état avec le nombre de mots et de caractères (espaces compris, `WordCount` et
-`CharacterCount`) et deux boutons d'export ; `Commands="LyraHtmlEditorCommands.Document"` donne la barre
-d'un traitement de texte (style du paragraphe, taille du texte, gras, italique, souligné, barré,
-listes, retraits, alignements, tableau de trois lignes sur trois, lien, effacement, historique).
-Sans `Sheet` ni `ShowStatusBar`, l'éditeur est rendu seul, sans cadre. Le cadre porte le nom
-accessible de l'éditeur, « Traitement de texte » par défaut avec `Sheet`.
+`LyraHtmlEditor` serves as a light word processor with three settings, off by default:
+`Sheet` lays a centred white page on a grey background, the toolbar stuck at the top (classes
+`lyra-document-editor lyra-document-editor--sheet` on the frame); `ShowStatusBar` adds under
+the editor a status bar with the number of words and characters (spaces included, `WordCount` and
+`CharacterCount`) and two export buttons; `Commands="LyraHtmlEditorCommands.Document"` gives the bar
+of a word processor (paragraph style, text size, bold, italic, underline, strikethrough,
+lists, indents, alignments, table of three rows by three, link, clearing, history).
+Without `Sheet` or `ShowStatusBar`, the editor is rendered alone, without a frame. The frame carries the accessible
+name of the editor, "Word processor" by default with `Sheet`.
 
 ```razor
 <LyraHtmlEditor @bind-Value="report" Label="Rapport" Sheet="true" ShowStatusBar="true"
                 Commands="LyraHtmlEditorCommands.Document" FileName="rapport" Rows="20" />
 ```
 
-- `ExportHtmlAsync()` rend un fichier HTML complet (`lang` de la culture courante, `title` tiré de
-  `DocumentTitle`, sinon du premier titre de niveau 1). Les classes d'alignement et de taille y
-  deviennent les déclarations équivalentes sur les éléments, pour que le fichier se lise de même dans
-  un navigateur ou un traitement de texte ; ce fichier est remis à l'utilisateur, jamais rendu dans la
+- `ExportHtmlAsync()` renders a complete HTML file (`lang` of the current culture, `title` taken from
+  `DocumentTitle`, otherwise from the first level 1 heading). The alignment and size classes
+  become there the equivalent declarations on the elements, so that the file reads the same in
+  a browser or a word processor; this file is handed to the user, never rendered in the
   page.
-- `ExportTextAsync()` rend le texte brut : blocs séparés par une ligne vide, puces en `- `, listes
-  numérotées en `1. `, cellules séparées par des tabulations.
-- Les boutons de la barre d'état téléchargent `FileName.html` et `FileName.txt` par
-  `lyra-document-editor.js` (un `Blob` et un lien de téléchargement).
-- `Disabled` verrouille la page, `Rows` en donne la hauteur minimale.
+- `ExportTextAsync()` renders the plain text: blocks separated by an empty line, bullets as `- `, numbered
+  lists as `1. `, cells separated by tabs.
+- The buttons of the status bar download `FileName.html` and `FileName.txt` through
+  `lyra-document-editor.js` (a `Blob` and a download link).
+- `Disabled` locks the page, `Rows` gives its minimum height.
 
-## LyraCharacterPalette : lettres de la langue saisie
+## LyraCharacterPalette: letters of the language being typed
 
-Une rangée de boutons, un par caractère fourni par l'hôte ; un clic lève `OnSelect` avec le caractère.
-`LyraHtmlEditor.Characters` en pose une sous l'éditeur ; seule, elle sert tout champ que l'hôte complète
-lui-même.
+A row of buttons, one per character provided by the host; a click raises `OnSelect` with the character.
+`LyraHtmlEditor.Characters` sets one under the editor; on its own, it serves any field that the host fills
+itself.
 
-| Paramètre | Rôle |
+| Parameter | Role |
 | --- | --- |
-| `Characters` | Obligatoire, `IReadOnlyList<string>` : un caractère ou un graphème par élément (`"é"`, `"«"`, `"ß"`, une lettre suivie d'un accent combinant) ; les éléments vides sont ignorés. |
-| `OnSelect` | `EventCallback<string>`, le caractère choisi dans la casse affichée. |
-| `Label` | Nom accessible de la barre ; null donne « Caractères spéciaux » localisé. |
-| `UppercaseLabel` | Nom accessible de la bascule majuscules ; null donne « Majuscules » localisé. |
-| `ShowUppercaseToggle` | Vrai par défaut ; faux retire la bascule (Maj+clic reste actif). |
+| `Characters` | Required, `IReadOnlyList<string>`: one character or grapheme per element (`"é"`, `"«"`, `"ß"`, a letter followed by a combining accent); empty elements are ignored. |
+| `OnSelect` | `EventCallback<string>`, the chosen character in the displayed case. |
+| `Label` | Accessible name of the bar; null gives the localised "Special characters". |
+| `UppercaseLabel` | Accessible name of the uppercase toggle; null gives the localised "Uppercase". |
+| `ShowUppercaseToggle` | True by default; false removes the toggle (Shift+click stays active). |
 
-- Majuscules : la bascule (`aria-pressed`, glyphe ⇧) n'apparaît que si au moins un caractère a une forme
-  majuscule distincte (`ToUpper` en culture invariante). Pressée, les boutons montrent et rendent les
-  majuscules ; Maj+clic rend la majuscule d'un seul caractère. Un caractère sans majuscule (ponctuation, ß,
-  que la culture invariante ne change pas) reste tel quel. `IsUppercase` lit l'état de la bascule.
-- Focus : le `mousedown` de chaque bouton est neutralisé, si bien qu'un clic ne retire ni le focus ni la
-  sélection d'un éditeur voisin. Au clavier : `role="toolbar"` et des boutons natifs atteints par Tab,
-  actionnés par Entrée ou Espace, comme la barre d'`LyraHtmlEditor` (pas de focus itinérant).
-- Chaque bouton est nommé « Insérer é » (`CharacterPaletteInsert`), dans les 24 langues. Chaque cible garde
-  44 px de large et, par une couche transparente, 44 px de haut ; le bouton lui-même suit la densité.
+- Uppercase: the toggle (`aria-pressed`, ⇧ glyph) appears only if at least one character has a distinct
+  uppercase form (`ToUpper` in invariant culture). When pressed, the buttons show and return the
+  uppercase letters; Shift+click returns the uppercase form of a single character. A character without an uppercase form (punctuation, ß,
+  which the invariant culture does not change) stays as it is. `IsUppercase` reads the state of the toggle.
+- Focus: the `mousedown` of each button is neutralised, so that a click takes away neither the focus nor the
+  selection of a neighbouring editor. With the keyboard: `role="toolbar"` and native buttons reached by Tab,
+  activated by Enter or Space, like the bar of `LyraHtmlEditor` (no roving focus).
+- Each button is named "Insert é" (`CharacterPaletteInsert`), in the 24 languages. Each target keeps
+  44 px of width and, through a transparent layer, 44 px of height; the button itself follows the density.
 
 ```razor
 <LyraCharacterPalette Label="Lettres allemandes" Characters="@(["ä", "ö", "ü", "ß"])" OnSelect="Append" />
 ```
 
-## LyraMailTemplateEditor et LyraMailRenderer : modèles de mails
+## LyraMailTemplateEditor and LyraMailRenderer: mail templates
 
-Un modèle de mail est du HTML de l'éditeur où des variables s'écrivent `{{nom}}` (une lettre, puis lettres,
-chiffres, `_`, `.` ou `-`). `LyraMailTemplateEditor` l'écrit ; `LyraMailRenderer`, une classe statique sans
-navigateur ni feuille de style, le rend côté serveur avec les vraies valeurs, au moment d'envoyer le mail.
-Le paquet n'envoie rien : `LyraMailRenderResult` va à l'expéditeur de l'application.
+A mail template is HTML of the editor in which variables are written `{{nom}}` (a letter, then letters,
+digits, `_`, `.` or `-`). `LyraMailTemplateEditor` writes it; `LyraMailRenderer`, a static class without
+a browser or style sheet, renders it on the server side with the real values, at the time of sending the mail.
+The package sends nothing: `LyraMailRenderResult` goes to the sender of the application.
 
-### L'éditeur
+### The editor
 
-| Paramètre | Rôle |
+| Parameter | Role |
 | --- | --- |
-| `Value`, `ValueChanged` | Le corps du modèle (`@bind-Value`), HTML assaini avec ses `{{variables}}`. |
-| `Subject`, `SubjectChanged` | L'objet du modèle (`@bind-Subject`), texte brut avec ses `{{variables}}`. |
-| `ShowSubject` | Vrai par défaut ; faux retire le champ de l'objet et l'objet rendu au-dessus de l'aperçu. |
-| `Variables` | `IReadOnlyList<LyraMailVariable>` : `Name`, `Label`, `SampleValue` (valeur de l'aperçu, le libellé entre crochets sinon), `Description` (ajoutée à l'infobulle du bouton). Un nom invalide lève `ArgumentException`. |
-| `Theme` | `LyraMailTheme` de l'aperçu, celui avec lequel le mail partira ; `LyraMailTheme.Default` sinon. |
-| `Label` | Nom des onglets ; « Modèle de mail » localisé sinon. |
-| `Commands`, `Rows` | Barre et hauteur du corps, comme `LyraHtmlEditor`. |
-| `Disabled`, `ReadOnly` | Verrouillent l'objet, le corps et les boutons de variables et de blocs ; l'aperçu reste lisible. |
-| `OnSendTest` | Affiche « Envoyer un essai » : le mail rendu tel qu'il partira (attributs `style`, valeurs d'exemple, `LyraMailRenderResult`) est remis à l'hôte, qui l'envoie à qui le vérifie dans une vraie messagerie ; le paquet n'envoie rien. Le bouton reste occupé jusqu'à la fin de la tâche ; sans gestionnaire, pas de bouton. |
-| `OnSendTestError` | Reçoit l'exception d'`OnSendTest` ; sans gestionnaire, elle remonte au moteur de rendu. |
+| `Value`, `ValueChanged` | The body of the template (`@bind-Value`), sanitised HTML with its `{{variables}}`. |
+| `Subject`, `SubjectChanged` | The subject of the template (`@bind-Subject`), plain text with its `{{variables}}`. |
+| `ShowSubject` | True by default; false removes the subject field and the rendered subject above the preview. |
+| `Variables` | `IReadOnlyList<LyraMailVariable>`: `Name`, `Label`, `SampleValue` (value of the preview, otherwise the label between square brackets), `Description` (added to the tooltip of the button). An invalid name throws `ArgumentException`. |
+| `Theme` | `LyraMailTheme` of the preview, the one with which the mail will be sent; otherwise `LyraMailTheme.Default`. |
+| `Label` | Name of the tabs; otherwise the localised "Mail template". |
+| `Commands`, `Rows` | Bar and height of the body, like `LyraHtmlEditor`. |
+| `Disabled`, `ReadOnly` | Lock the subject, the body and the variable and block buttons; the preview stays readable. |
+| `OnSendTest` | Displays "Send a test": the mail rendered as it will be sent (`style` attributes, sample values, `LyraMailRenderResult`) is handed to the host, which sends it to whoever checks it in a real mail client; the package sends nothing. The button stays busy until the end of the task; without a handler, no button. |
+| `OnSendTestError` | Receives the exception of `OnSendTest`; without a handler, it goes up to the renderer. |
 
-- Variables : un bouton par variable (« Insérer une variable », icône `Tag`, infobulle `{{nom}}`) écrit le jeton
-  au curseur du dernier champ qui a eu le focus, l'objet ou le corps (le curseur que l'éditeur mémorise, sa fin
-  s'il n'en a jamais eu). Un clic laisse le focus où il est, si bien que le curseur ne bouge pas ; au clavier,
-  le bouton atteint par Tab écrit au curseur mémorisé. Dans la face source du corps, le jeton se tape.
-- Jetons : chaque `{{nom}}` du texte du corps est surligné (fond de la couleur d'accent atténuée) par la CSS Custom
-  Highlight API, comme les passages de la relecture : le document n'est pas modifié et la valeur reste le modèle ;
-  les marqueurs de blocs le sont aussi ;   le surlignage suit la frappe et revient avec la face visuelle. Un navigateur sans cette API ne surligne rien.
-  L'adresse d'un lien n'est pas du texte et n'est donc pas surlignée.
-- Onglets : « Modèle » (le corps) et « Aperçu », les deux panneaux restant rendus, si bien que l'éditeur garde
-  son curseur et qu'une variable s'insère aussi depuis l'aperçu.
-- Aperçu : le mail rendu par `LyraMailRenderer` avec les valeurs d'exemple, refait seulement quand le modèle,
-  l'objet, les variables ou le thème changent, et seulement pendant que l'onglet est affiché. Il est dessiné
-  par `lyra-mail-preview.js` dans une racine fantôme (la feuille de la page ne l'atteint pas), ses déclarations
-  écrites par le serveur dans `data-lyra-mail-look` et rendues par le CSSOM (voir le contrat CSP) ; un lien de
-  l'aperçu ne mène nulle part.
+- Variables: one button per variable ("Insert a variable", `Tag` icon, tooltip `{{nom}}`) writes the token
+  at the cursor of the last field that had the focus, the subject or the body (the cursor that the editor remembers, its end
+  if it never had any). A click leaves the focus where it is, so that the cursor does not move; with the keyboard,
+  the button reached by Tab writes at the remembered cursor. In the source face of the body, the token is typed.
+- Tokens: each `{{nom}}` of the body text is highlighted (background of the muted accent colour) by the CSS Custom
+  Highlight API, like the proofreading passages: the document is not modified and the value remains the template;
+  the block markers are highlighted too; the highlighting follows the typing and comes back with the visual face. A browser without this API highlights nothing.
+  The address of a link is not text and is therefore not highlighted.
+- Tabs: "Template" (the body) and "Preview", both panels staying rendered, so that the editor keeps
+  its cursor and a variable can also be inserted from the preview.
+- Preview: the mail rendered by `LyraMailRenderer` with the sample values, redone only when the template,
+  the subject, the variables or the theme change, and only while the tab is displayed. It is drawn
+  by `lyra-mail-preview.js` in a shadow root (the page sheet does not reach it), its declarations
+  written by the server in `data-lyra-mail-look` and applied through the CSSOM (see the CSP contract); a link of
+  the preview leads nowhere.
 
-### Le rendu
+### The rendering
 
-`LyraMailRenderer.Render(modèle, valeurs, options)` rend un `LyraMailRenderResult` : `Html` (document complet),
-`Text` (texte brut de repli, chaque lien suivi de son adresse), `Subject` (sur une ligne) et `MissingVariables`
-(les noms sans valeur, absents ou nuls, chacun une fois, dans l'ordre d'apparition, remplacés par rien).
-`FindVariables(modèle)` liste les variables d'un modèle.
+`LyraMailRenderer.Render(template, values, options)` returns a `LyraMailRenderResult`: `Html` (complete document),
+`Text` (plain fallback text, each link followed by its address), `Subject` (on one line) and `MissingVariables`
+(the names without a value, absent or null, each once, in order of appearance, replaced by nothing).
+`FindVariables(template)` lists the variables of a template.
 
-- Sûreté : le modèle est assaini comme la valeur de l'éditeur ; une valeur est écrite comme texte, jamais lue
-  comme balisage. L'adresse d'un lien n'est jamais décodée : une variable qui forme toute l'adresse
-  (`href="{{lien}}"`) est remplacée par sa valeur telle quelle ; une variable placée dans une adresse plus
-  longue (`https://exemple.eu/?q={{terme}}`) est remplacée par sa valeur encodée en pourcentage
-  (`Uri.EscapeDataString`), le reste de l'adresse restant tel qu'écrit : un `%26` du modèle garde son sens et
-  une valeur n'ajoute ni paramètre ni fragment. Dans les deux cas l'adresse obtenue n'est gardée que si elle
-  est absolue `http`, `https` ou `mailto`, le lien perdant son adresse sinon.
-- Mise en page : tableaux de présentation, chaque style écrit sur son élément (Gmail et Outlook ignorent les
-  feuilles de style et les classes), classes d'alignement et de taille de l'éditeur changées en déclarations,
-  carte de `Width` pixels (600 par défaut, de 320 à 1200), tenue pour Outlook par un tableau de largeur fixe
-  dans ses commentaires conditionnels. Pas de mode sombre automatique, de police web ni de requête média : peu
-  de clients les suivent, et le mail se lit pareil sans eux.
-- Options (`LyraMailRenderOptions`) : `Theme`, `Subject` et `Preheader` (texte brut avec variables ; la ligne
-  d'aperçu des listes de mails, masquée dans le mail), `Language` (`lang`, culture d'interface sinon), `Width`.
-- Thème (`LyraMailTheme`) : couleurs, police et rayon littéraux, puisqu'un client de messagerie ne résout
-  aucune variable CSS. `LyraMailTheme.From(LyraThemePreset, LyraAppearance)` et `From(LyraThemePalette,
-  LyraAppearance)` les lisent dans un thème ou une palette du paquet, `FromTokens` dans tout jeu de jetons
-  `--lyra-*` ; un jeton absent ou non littéral (`var()`, `color-mix()`) garde la valeur par défaut. La police
-  est suivie d'Arial, Helvetica, sans-serif. Un thème posé à la main dont une valeur n'est pas littérale fait
-  lever `ArgumentException` au rendu.
-  Les bandeaux prennent `Info`, `Success`, `Warning`, `Danger` (le filet, voir `BannerRule`) et leurs `…Subtle` (le fond), lus dans
-  `--lyra-color-info`, `--lyra-color-success`, `--lyra-color-warning`, `--lyra-color-danger` et leurs jetons `-subtle`.
+- Safety: the template is sanitised like the value of the editor; a value is written as text, never read
+  as markup. The address of a link is never decoded: a variable that forms the whole address
+  (`href="{{lien}}"`) is replaced by its value as is; a variable placed in a longer
+  address (`https://exemple.eu/?q={{terme}}`) is replaced by its percent-encoded value
+  (`Uri.EscapeDataString`), the rest of the address staying as written: a `%26` of the template keeps its meaning and
+  a value adds neither parameter nor fragment. In both cases the resulting address is kept only if it
+  is absolute `http`, `https` or `mailto`, the link losing its address otherwise.
+- Layout: presentation tables, each style written on its element (Gmail and Outlook ignore
+  style sheets and classes), alignment and size classes of the editor turned into declarations,
+  card of `Width` pixels (600 by default, from 320 to 1200), held for Outlook by a fixed-width table
+  in its conditional comments. No automatic dark mode, web font or media query: few
+  clients follow them, and the mail reads the same without them.
+- Options (`LyraMailRenderOptions`): `Theme`, `Subject` and `Preheader` (plain text with variables; the preview
+  line of mail lists, hidden in the mail), `Language` (`lang`, otherwise the UI culture), `Width`.
+- Theme (`LyraMailTheme`): literal colours, font and radius, since a mail client resolves
+  no CSS variable. `LyraMailTheme.From(LyraThemePreset, LyraAppearance)` and `From(LyraThemePalette,
+  LyraAppearance)` read them from a theme or a palette of the package, `FromTokens` from any set of
+  `--lyra-*` tokens; an absent or non-literal token (`var()`, `color-mix()`) keeps the default value. The font
+  is followed by Arial, Helvetica, sans-serif. A theme set by hand with a non-literal value makes
+  the rendering throw `ArgumentException`.
+  The banners take `Info`, `Success`, `Warning`, `Danger` (the rule, see `BannerRule`) and their `…Subtle` (the background), read from
+  `--lyra-color-info`, `--lyra-color-success`, `--lyra-color-warning`, `--lyra-color-danger` and their `-subtle` tokens.
 
-### Les blocs
+### The blocks
 
-Trois blocs complètent les variables de texte, tous en HTML statique de tableaux de présentation, chaque style
-écrit sur son élément, sans script : Outlook (moteur Word), Gmail et les clients web les dessinent pareil.
+Three blocks complement the text variables, all in static HTML of presentation tables, each style
+written on its element, without script: Outlook (Word engine), Gmail and web clients draw them the same way.
 
-| Bloc | Écriture dans le modèle | Rendu |
+| Block | Writing in the template | Rendering |
 | --- | --- | --- |
-| Bouton d'action | Un paragraphe qui contient `{{#button nom}}` ; son texte (variables écrites) est le libellé. | Tableau d'une cellule de fond `Accent`, lien `display:inline-block` rembourré de couleur `OnAccent`, rayon du thème ; alignement de l'éditeur (centré, à droite) repris par `align`. L'adresse est la valeur de `nom`, gardée seulement en `http`, `https` ou `mailto` absolue (le bouton perd son lien sinon, comme un lien). Libellé vide : aucun bouton. Texte brut : « libellé (adresse) ». |
-| Bandeau | Un paragraphe qui contient `{{#banner ton}}`, `ton` valant `info` (défaut), `success`, `warning` ou `danger`. | Tableau pleine largeur de la carte, fond `…Subtle` du ton, filet de 4 px du ton au début (aucun avec `LyraMailTheme.BannerRule = false`), texte `Text` ; le contenu du paragraphe (mise en forme et liens) est gardé. Paragraphe vide : aucun bandeau. |
-| Variable de bloc | `{{nom}}` seul dans son paragraphe (ou élément de liste, cellule, citation), `nom` étant une clé de `LyraMailRenderOptions.Blocks`. | Le fragment HTML de l'hôte, assaini, à la place du paragraphe (ou dans l'élément de liste, la cellule, la citation). Écrit au milieu d'une ligne, le jeton prend le texte brut du fragment. |
+| Action button | A paragraph that contains `{{#button nom}}`; its text (variables written) is the label. | One-cell table with `Accent` background, padded `display:inline-block` link in the `OnAccent` colour, radius of the theme; alignment of the editor (centred, right) carried over by `align`. The address is the value of `nom`, kept only as absolute `http`, `https` or `mailto` (otherwise the button loses its link, like a link). Empty label: no button. Plain text: "label (address)". |
+| Banner | A paragraph that contains `{{#banner ton}}`, `ton` being `info` (default), `success`, `warning` or `danger`. | Table over the full width of the card, `…Subtle` background of the tone, 4 px rule of the tone at the start (none with `LyraMailTheme.BannerRule = false`), `Text` text; the content of the paragraph (formatting and links) is kept. Empty paragraph: no banner. |
+| Block variable | `{{nom}}` alone in its paragraph (or list item, cell, quote), `nom` being a key of `LyraMailRenderOptions.Blocks`. | The HTML fragment of the host, sanitised, in place of the paragraph (or inside the list item, the cell, the quote). Written in the middle of a line, the token takes the plain text of the fragment. |
 
-- Déclaration : l'hôte passe ses fragments dans `LyraMailRenderOptions.Blocks` (`IReadOnlyDictionary<string, string?>`) ;
-  un nom présent là est une variable de bloc, un nom des valeurs une variable de texte, toujours échappée ; un
-  nom présent des deux côtés fait lever `ArgumentException`. Un fragment nul ne rend rien et figure dans
-  `MissingVariables`, comme l'adresse absente d'un bouton.
-- Assainissement du fragment, par une liste blanche propre aux mails : éléments de texte, de liste et de
-  tableau (`p`, `div`, `span`, `strong`, `em`, `ul`, `ol`, `li`, `table`, `thead`, `tbody`, `tr`, `th`, `td`,
-  `caption`, `h1` à `h6`, `pre`, `code`, `hr`, `mark`, `small`…), liens `http`, `https`, `mailto` (avec
-  `rel="noopener noreferrer"`), attributs `href`, `colspan`, `rowspan`, `title` et `style`, ce dernier réduit
-  aux propriétés `color`, `background-color`, `font-weight`, `font-style`, `font-size`, `text-align`,
-  `text-decoration`, `vertical-align`, `white-space`, `width`, `padding*`, `border*`. Sont retirés : scripts,
-  `style`, `link`, `iframe`, `object`, formulaires, images, SVG, MathML, gestionnaires `on*`, classes,
-  identifiants, attributs `data-*`, et tout `style` qui contient `url(`, `expression(`, `@import`, une barre
-  oblique inverse ou `javascript:`. Les couleurs opaques sont réécrites en hexadécimal (Outlook ignore `rgba()`).
-  Les déclarations de l'hôte suivent celles du thème sur chaque élément, si bien qu'elles l'emportent.
-- Aucune injection par les valeurs : les marqueurs et les jetons de blocs sont lus dans le modèle avant que les
-  valeurs soient écrites, et le texte d'un fragment n'est jamais relu pour des jetons ; une valeur qui contient
-  `{{#banner danger}}` s'écrit comme texte.
-- `FindVariables` liste aussi les variables de blocs et les adresses de boutons (pas les tons des bandeaux).
-  `MissingVariables` suit l'ordre d'apparition dans l'objet, le préheader puis le corps.
-- Bandeau sans filet : `LyraMailTheme.BannerRule` (`bool`, `true`) à `false` dessine chaque bandeau en simple bande de
-  la couleur pâle de son ton, sans bordure colorée sur aucun côté ; placé dans le premier paragraphe, il fait l'en-tête
-  du mail. Les fonds se règlent par ton avec `InfoSubtle`, `SuccessSubtle`, `WarningSubtle` et `DangerSubtle`
+- Declaration: the host passes its fragments in `LyraMailRenderOptions.Blocks` (`IReadOnlyDictionary<string, string?>`);
+  a name present there is a block variable, a name of the values a text variable, always escaped; a
+  name present on both sides makes `ArgumentException` be thrown. A null fragment renders nothing and appears in
+  `MissingVariables`, like the missing address of a button.
+- Sanitisation of the fragment, by an allow list specific to mails: text, list and
+  table elements (`p`, `div`, `span`, `strong`, `em`, `ul`, `ol`, `li`, `table`, `thead`, `tbody`, `tr`, `th`, `td`,
+  `caption`, `h1` to `h6`, `pre`, `code`, `hr`, `mark`, `small`…), `http`, `https`, `mailto` links (with
+  `rel="noopener noreferrer"`), `href`, `colspan`, `rowspan`, `title` and `style` attributes, the latter reduced
+  to the properties `color`, `background-color`, `font-weight`, `font-style`, `font-size`, `text-align`,
+  `text-decoration`, `vertical-align`, `white-space`, `width`, `padding*`, `border*`. Are removed: scripts,
+  `style`, `link`, `iframe`, `object`, forms, images, SVG, MathML, `on*` handlers, classes,
+  identifiers, `data-*` attributes, and any `style` that contains `url(`, `expression(`, `@import`, a
+  backslash or `javascript:`. Opaque colours are rewritten in hexadecimal (Outlook ignores `rgba()`).
+  The declarations of the host follow those of the theme on each element, so that they take precedence.
+- No injection through the values: the markers and block tokens are read in the template before the
+  values are written, and the text of a fragment is never reread for tokens; a value that contains
+  `{{#banner danger}}` is written as text.
+- `FindVariables` also lists the block variables and the button addresses (not the banner tones).
+  `MissingVariables` follows the order of appearance in the subject, the preheader then the body.
+- Banner without rule: `LyraMailTheme.BannerRule` (`bool`, `true`) set to `false` draws each banner as a simple strip of
+  the pale colour of its tone, without a coloured border on any side; placed in the first paragraph, it makes the header
+  of the mail. The backgrounds are set per tone with `InfoSubtle`, `SuccessSubtle`, `WarningSubtle` and `DangerSubtle`
   (`LyraMailTheme.Default with { BannerRule = false, WarningSubtle = "#fff3e0" }`).
-- Cadre des blocs : `LyraMailTheme.BlockBorder` (`string?`, nul par défaut, donc aucun cadre) est la couleur d'un
-  trait de 1 px aux coins arrondis, avec une marge intérieure, autour de chaque bloc qui délimite une zone : le
-  bandeau et le fragment d'une variable de bloc seule dans son paragraphe, alors posé dans un tableau de
-  présentation pleine largeur. Le bouton d'action et le fragment écrit au milieu d'une ligne ne sont pas encadrés.
-  Avec le filet, celui-ci remplace le cadre au début du bandeau. Une couleur non littérale fait lever
-  `ArgumentException`. Les deux réglages passent par le thème, donc l'aperçu d'`LyraMailTemplateEditor` (`Theme`)
-  les montre aussi.
+- Block frame: `LyraMailTheme.BlockBorder` (`string?`, null by default, hence no frame) is the colour of a
+  1 px line with rounded corners, with padding, around each block that delimits an area: the
+  banner and the fragment of a block variable alone in its paragraph, then placed in a full-width presentation
+  table. The action button and the fragment written in the middle of a line are not framed.
+  With the rule, the latter replaces the frame at the start of the banner. A non-literal colour makes
+  `ArgumentException` be thrown. Both settings go through the theme, so the preview of `LyraMailTemplateEditor` (`Theme`)
+  shows them too.
 
 ```csharp
-// Un mail aux couleurs de l'apparence de son destinataire (son LyraAppearanceState, ou ses préférences lues en base).
+// A mail in the colours of the appearance of its recipient (their LyraAppearanceState, or their preferences read from the database).
 var preset = apparence.Preset ?? LyraThemePresets.All[0];
 var theme = LyraMailTheme.From(apparence.Palette is { } palette ? preset.With(palette) : preset);
 var mail = LyraMailRenderer.Render(modele.Corps,
@@ -497,7 +497,7 @@ var mail = LyraMailRenderer.Render(modele.Corps,
     {
         Subject = modele.Objet,
         Theme = theme,
-        // Le tableau des étapes en échec, rendu par l'application ; écrit {{steps}} seul dans son paragraphe.
+        // The table of the failed steps, rendered by the application; written {{steps}} alone in its paragraph.
         Blocks = new Dictionary<string, string?> { ["steps"] = etapesEnEchecHtml },
     });
 await expediteur.EnvoyerAsync(destinataire, mail.Subject, mail.Html, mail.Text);
@@ -507,78 +507,78 @@ await expediteur.EnvoyerAsync(destinataire, mail.Subject, mail.Html, mail.Text);
 <LyraMailTemplateEditor @bind-Value="corps" @bind-Subject="objet" Variables="variables" Theme="theme" />
 
 @code {
-    // "run.url" est proposé pour les boutons d'action, "steps" s'insère comme bloc.
+    // "run.url" is offered for the action buttons, "steps" is inserted as a block.
     private readonly LyraMailVariable[] variables =
     [
         new("client", "Client"),
         new("run.url", "Lien du run") { Kind = LyraMailVariableKind.Link },
-        new("steps", "Étapes en échec") { Kind = LyraMailVariableKind.Block, SampleValue = "<table><tr><td>build</td></tr></table>" },
+        new("steps", "Failed steps") { Kind = LyraMailVariableKind.Block, SampleValue = "<table><tr><td>build</td></tr></table>" },
     ];
 }
 ```
 
 ## LyraCodeEditor
 
-### Monaco chez l'hôte
+### Monaco at the host
 
-`LyraCodeEditor` enveloppe Monaco (`monaco-editor`, construit AMD `min/vs`) sans l'embarquer : le
-paquet ne contient que `lyra-code-editor.js`. L'hôte sert le dossier `min/vs` depuis sa propre
-origine, à l'adresse `MonacoPath` (défaut `lib/monaco-editor/min/vs`, relative à l'adresse de base de
-la page) ; une adresse sur une autre origine est refusée : un schéma (`https:`, `data:`, `blob:`, `javascript:`),
-un début en `//` ou une barre oblique inverse, un espace ou un caractère de contrôle lèvent une `ArgumentException`
-au rendu, et le script de chargement fait la même vérification. Un chemin relatif (`assets/monaco/vs`, `./vs`) ou
-absolu sur l'hôte (`/_content/x/vs`) reste accepté. Deux raisons à ce partage :
+`LyraCodeEditor` wraps Monaco (`monaco-editor`, AMD `min/vs` build) without embedding it: the
+package contains only `lyra-code-editor.js`. The host serves the `min/vs` folder from its own
+origin, at the address `MonacoPath` (default `lib/monaco-editor/min/vs`, relative to the base address of
+the page); an address on another origin is rejected: a scheme (`https:`, `data:`, `blob:`, `javascript:`),
+a leading `//` or a backslash, a space or a control character throw an `ArgumentException`
+at render, and the loading script performs the same check. A relative path (`assets/monaco/vs`, `./vs`) or
+an absolute one on the host (`/_content/x/vs`) remains accepted. Two reasons for this split:
 
-- Monaco pèse environ 14 Mo, plusieurs fois le budget de 2 Mo du paquet NuGet ;
-- il ne fonctionne pas sous la CSP stricte du paquet : il écrit des éléments `style` à l'exécution.
+- Monaco weighs about 14 MB, several times the 2 MB budget of the NuGet package;
+- it does not work under the strict CSP of the package: it writes `style` elements at run time.
 
-La politique de la page doit donc autoriser `style-src 'unsafe-inline'`. C'est la seule exception :
-les workers sont lancés directement depuis `base/worker/workerMain.js` (et non par l'enveloppe `blob:`
-que Monaco utilise par défaut), si bien que `script-src 'self'` et `worker-src 'self'` suffisent. Un
-`window.MonacoEnvironment` défini par l'hôte est respecté. Vérifié dans Chromium avec Monaco 0.52.2 :
-chargement, frappe, liens, thème et diagnostic JSON (worker) sans aucune violation sous
-`default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'` ; sous
-`style-src 'self'`, l'éditeur se monte mais son rendu est cassé et la console relève les styles
-refusés.
+The policy of the page must therefore allow `style-src 'unsafe-inline'`. It is the only exception:
+the workers are launched directly from `base/worker/workerMain.js` (and not through the `blob:` wrapper
+that Monaco uses by default), so that `script-src 'self'` and `worker-src 'self'` are enough. A
+`window.MonacoEnvironment` defined by the host is respected. Verified in Chromium with Monaco 0.52.2:
+loading, typing, links, theme and JSON diagnostics (worker) without any violation under
+`default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'`; under
+`style-src 'self'`, the editor mounts but its rendering is broken and the console records the rejected
+styles.
 
-Sous la politique stricte, choisissez `Engine="LyraCodeEditorEngine.PlainText"` : une zone de texte,
-sans script. Si les fichiers de Monaco ne se chargent pas (absents, réseau coupé, délai de 30 s), le
-composant garde sa zone de texte et le dit dans un message d'état ; la valeur reste éditable et liée.
+Under the strict policy, choose `Engine="LyraCodeEditorEngine.PlainText"`: a text area,
+without script. If the Monaco files do not load (absent, network down, 30 s timeout), the
+component keeps its text area and says so in a status message; the value stays editable and bound.
 
-Avec le rechargement automatique d'`LyraNewVersionBanner` (`AutoReload`) : Monaco tape dans une zone de
-texte cachée dont il remet lui-même le contenu après chaque touche, si bien que le bandeau n'y verrait rien de saisi. Chaque
-changement fait par le lecteur (pas une valeur poussée par .NET) émet donc depuis l'hôte de l'éditeur
-l'événement `lyra-unsaved-input` (qui remonte le document et sort d'une racine fantôme) : l'hôte compte
-comme un champ modifié, oublié par une navigation vers un autre chemin qui le sort de la page ou par
-`MarkSavedAsync` du bandeau (sa région, ou l'éditeur sorti de la page). La zone de texte du moteur
-`PlainText` est un champ ordinaire, suivie comme les autres.
+With the automatic reload of `LyraNewVersionBanner` (`AutoReload`): Monaco types into a hidden text
+area whose content it resets itself after each key, so that the banner would see nothing typed there. Each
+change made by the reader (not a value pushed by .NET) therefore emits from the host element of the editor
+the event `lyra-unsaved-input` (which bubbles up the document and goes out of a shadow root): the host element counts
+as a modified field, forgotten by a navigation to another path that removes it from the page or by
+`MarkSavedAsync` of the banner (its region, or the editor removed from the page). The text area of the
+`PlainText` engine is an ordinary field, tracked like the others.
 
-### Paramètres
+### Parameters
 
-- `Language` (`string?`) : identifiant Monaco (`yaml`, `json`, `csharp`, `javascript`, `html`, `css`, `sql`,
-  `markdown`, `plaintext`...), changeable à chaud ; nul, l'éditeur est en `plaintext`.
-- `ReadOnly`, `ShowLineNumbers`, `Wrap` (retour à la ligne), `TabSize`, `Label` (`string?`), `AriaDescribedBy`.
-- `Disabled` : Monaco passe en lecture seule, la zone de texte de repli est désactivée et l'éditeur est
-  estompé ; la valeur ne change plus, que Monaco soit chargé ou non.
-- `Height` : longueur CSS (`20rem`, `320px`, `50vh`, `%`), posée par le CSSOM ; toute autre valeur lève.
-- `ShowStatusBar` : ligne, colonne et langage sous l'éditeur.
-- `InteropModulePath` : module JavaScript de même origine qui porte l'interop de l'éditeur. Par défaut c'est celui du paquet, qui utilise Monaco dans le document de l'hôte ; un hôte peut y mettre son propre module, servi de la même origine.
-- Valeur liée dans les deux sens : la frappe remonte au quart de seconde (et à la perte du focus), une
-  valeur changée par l'application entre dans l'historique d'annulation de Monaco au lieu de l'effacer,
-  sans écho.
-- Thème : suit le `data-lyra-theme` de l'`LyraThemeScope` englobant (clair, sombre, ou système) et prend
-  pour fond la couleur de surface du cadre, si bien qu'un thème prédéfini repeint aussi l'éditeur.
-  Monaco n'a qu'un thème par page : avec plusieurs éditeurs sous des portées d'apparence différente, le
-  dernier repeint l'emporte.
-- Localisation de Monaco : la culture courante choisit le paquet `nls.messages.*` quand Monaco en
-  fournit un (allemand, espagnol, français, italien, japonais, coréen, russe, chinois).
+- `Language` (`string?`): Monaco identifier (`yaml`, `json`, `csharp`, `javascript`, `html`, `css`, `sql`,
+  `markdown`, `plaintext`...), changeable on the fly; null, the editor is in `plaintext`.
+- `ReadOnly`, `ShowLineNumbers`, `Wrap` (line wrapping), `TabSize`, `Label` (`string?`), `AriaDescribedBy`.
+- `Disabled`: Monaco becomes read-only, the fallback text area is disabled and the editor is
+  dimmed; the value no longer changes, whether Monaco is loaded or not.
+- `Height`: CSS length (`20rem`, `320px`, `50vh`, `%`), set through the CSSOM; any other value throws.
+- `ShowStatusBar`: line, column and language under the editor.
+- `InteropModulePath`: same-origin JavaScript module that carries the interop of the editor. By default it is that of the package, which uses Monaco in the document of the host; a host can put its own module there, served from the same origin.
+- Two-way bound value: typing goes up every quarter of a second (and on loss of focus), a
+  value changed by the application enters the undo history of Monaco instead of erasing it,
+  without echo.
+- Theme: follows the `data-lyra-theme` of the enclosing `LyraThemeScope` (light, dark, or system) and takes
+  as its background the surface colour of the frame, so that a preset theme also repaints the editor.
+  Monaco has only one theme per page: with several editors under scopes of different appearance, the
+  last repaint wins.
+- Localisation of Monaco: the current culture chooses the `nls.messages.*` bundle when Monaco provides
+  one (German, Spanish, French, Italian, Japanese, Korean, Russian, Chinese).
 
-### Liens
+### Links
 
-`Links` reçoit des `LyraCodeEditorLink(Name, Pattern)` : chaque motif est une expression régulière
-JavaScript appliquée ligne à ligne, dont le premier groupe (ou toute la correspondance) devient un lien
-Ctrl+clic. Le lien n'ouvre rien : `OnLinkActivate` reçoit le nom du motif, le texte lié et la ligne.
-C'est le fournisseur de liens YAML d'une application cliente (`pipeline: nom`) rendu générique :
+`Links` receives `LyraCodeEditorLink(Name, Pattern)` values: each pattern is a JavaScript
+regular expression applied line by line, whose first group (or the whole match) becomes a
+Ctrl+click link. The link opens nothing: `OnLinkActivate` receives the name of the pattern, the linked text and the line.
+It is the YAML link provider of a client application (`pipeline: nom`) made generic:
 
 ```razor
 <LyraCodeEditor @bind-Value="Yaml" Language="yaml"
@@ -586,22 +586,22 @@ C'est le fournisseur de liens YAML d'une application cliente (`pipeline: nom`) r
                 OnLinkActivate="OpenPipeline" />
 ```
 
-## LyraCodeViewer : extrait numéroté
+## LyraCodeViewer: numbered snippet
 
-`LyraCodeViewer` affiche du code en lecture seule, numéros de ligne à côté du texte (jamais dedans,
-une copie à la main ne les prend pas). `FirstLineNumber` (1 par défaut, ramené à 1 en dessous) numérote
-un extrait comme dans son fichier : les lignes 631 à 640 autour d'un constat gardent leurs numéros.
-`HighlightedLines` (`IReadOnlyList<int>?`) et les numéros rapportés par `OnLinkActivate` comptent de la même façon.
-`OnCopy` (`EventCallback<bool>`) est levé après une copie, avec l'acceptation du presse-papiers ;
-`LyraCodeViewer` et `LyraCodeBlock` partagent le même en-tête (titre et bouton de copie).
+`LyraCodeViewer` displays read-only code, line numbers beside the text (never inside it,
+a manual copy does not take them). `FirstLineNumber` (1 by default, brought back to 1 below) numbers
+a snippet as in its file: lines 631 to 640 around a finding keep their numbers.
+`HighlightedLines` (`IReadOnlyList<int>?`) and the numbers reported by `OnLinkActivate` count the same way.
+`OnCopy` (`EventCallback<bool>`) is raised after a copy, with the acceptance of the clipboard;
+`LyraCodeViewer` and `LyraCodeBlock` share the same header (title and copy button).
 
-`ActionsContent` ajoute des boutons à l'en-tête, `SidePanelContent` pose un panneau à côté du code (nommé
-par `SidePanelLabel`). `ShowCopy` (vrai par défaut) et `ShowWrapToggle` montrent ou cachent les boutons Copier et
-Retour à la ligne. `Language` est, comme partout dans la famille, l'identifiant d'un langage (`string?`, `plaintext`
-quand il est nul) ; `LyraCodeBlock.Code` est un `string?` (nul vaut vide) et `LyraCodeBlock.Inline` affiche le code
-dans une ligne de texte.
+`ActionsContent` adds buttons to the header, `SidePanelContent` sets a panel beside the code (named
+by `SidePanelLabel`). `ShowCopy` (true by default) and `ShowWrapToggle` show or hide the Copy and
+Line wrap buttons. `Language` is, as everywhere in the family, the identifier of a language (`string?`, `plaintext`
+when null); `LyraCodeBlock.Code` is a `string?` (null means empty) and `LyraCodeBlock.Inline` displays the code
+within a line of text.
 
-`EmptyText` (`string?`) dit ce que montre un code vide ; nul, le texte localisé du paquet (« Rien à afficher. »). `WrapChanged` (`EventCallback<bool>`) est levé quand le bouton de retour à la ligne est pressé, et `Wrap` se lie par `@bind-Wrap`. `CopiedFeedbackDuration` (`TimeSpan`, 2 secondes par défaut) fixe combien de temps le bouton de copie montre son résultat.
+`EmptyText` (`string?`) says what an empty code shows; null, the localised text of the package ("Nothing to show."). `WrapChanged` (`EventCallback<bool>`) is raised when the line wrap button is pressed, and `Wrap` is bound with `@bind-Wrap`. `CopiedFeedbackDuration` (`TimeSpan`, 2 seconds by default) sets how long the copy button shows its result.
 
 ```razor
 <LyraCodeViewer Code="@Extrait" Title="src/Service.cs" FirstLineNumber="631" HighlightedLines="@([635])" />
@@ -609,255 +609,255 @@ dans une ligne de texte.
 
 ## LyraDiffViewer
 
-`LyraDiffViewer` compare deux versions d'un texte avec l'éditeur de différences de Monaco, côte à côte
-ou en une colonne (`Unified`), les changements marqués ligne par ligne et dans la ligne. Il partage le
-Monaco d'`LyraCodeEditor` et ses conditions : l'hôte sert `min/vs` à `MonacoPath` et autorise
-`style-src 'unsafe-inline'`. Sous la politique stricte, `Engine="LyraCodeEditorEngine.PlainText"` montre
-les deux textes dans deux volets nommés, sans les différences marquées ; c'est aussi ce qui s'affiche
-pendant le chargement de Monaco et, avec un message d'état, s'il ne se charge pas.
+`LyraDiffViewer` compares two versions of a text with the Monaco diff editor, side by side
+or in one column (`Unified`), the changes marked line by line and within the line. It shares the
+Monaco of `LyraCodeEditor` and its conditions: the host serves `min/vs` at `MonacoPath` and allows
+`style-src 'unsafe-inline'`. Under the strict policy, `Engine="LyraCodeEditorEngine.PlainText"` shows
+the two texts in two named panes, without the differences marked; this is also what is displayed
+while Monaco is loading and, with a status message, if it does not load.
 
-- `Original`, `Modified` et `ModifiedChanged` : le texte modifié n'est éditable que si `ReadOnly` est
-  faux (il est vrai par défaut : une comparaison est d'abord une vue, un écran d'édition le passe à faux) ; l'original ne l'est jamais. `Disabled` verrouille aussi le texte modifié,
-  `ReadOnly` faux compris (Monaco en lecture seule, volet de repli désactivé), et estompe la comparaison. Une modification remonte comme dans
-  `LyraCodeEditor`, sans écho.
-- `Language` (`string?`, `plaintext` quand il est nul), `Unified`, `Height` (longueur CSS posée par le CSSOM, toute autre valeur lève), `Label`
-  (« Comparaison »), `OriginalLabel` (« Avant ») et `ModifiedLabel` (« Après ») ; textes et options
-  changent à chaud.
-- Navigation entre les changements : `GoToNextChangeAsync()` et `GoToPreviousChangeAsync()` (demande
-  d'une application cliente, recette R-100) déplacent l'éditeur de différences de Monaco sur le
-  changement suivant ou précédent (`goToDiff('next' | 'previous')`) et l'affichent, pour qu'une page
-  câble ses propres boutons dans sa propre barre. Quand Monaco n'est pas monté (chargement, moteur
-  `PlainText`, échec), que le composant est détruit ou que le circuit est perdu, elles ne font rien et ne
-  lèvent rien. `ShowNavigation` (`bool`, `false`) dessine au-dessus de la comparaison une petite barre de
-  deux boutons à icône seule (`LyraButton` fantôme, petit, chevrons haut et bas), nommés et infobullés
-  « Modification précédente » / « Modification suivante » (clés `DiffViewerPreviousChange` et
-  `DiffViewerNextChange`, traduites dans toutes les langues livrées), désactivés tant que Monaco n'est
-  pas monté. La bibliothèque n'ajoute aucun raccourci clavier : seules les touches de navigation que
-  Monaco lie lui-même dans son éditeur de différences s'appliquent, une fois l'éditeur au focus.
-- `FillAvailableHeight` (`bool`, `false`, nommé comme `LyraDataGrid.FillAvailableHeight` ; demande d'une
-  application cliente, recette R-101) : le composant prend la hauteur libre de son parent (un bloc qui a
-  une hauteur, ou un conteneur flex en colonne), en colonne elle-même : la barre `ShowNavigation` en haut,
-  la comparaison (l'hôte de Monaco, ou les deux volets de repli) sur le reste. `Height` devient alors la
-  hauteur minimale de la comparaison (20rem quand elle est nulle) : en dessous, le composant garde ce
-  plancher et c'est le parent qui défile. La classe est `lyra-diff-viewer--fill`, aucun style en ligne ;
-  Monaco se remet en page quand sa boîte change de taille (`automaticLayout`, déjà actif au montage, aucun
-  observateur ajouté).
-- `InteropModulePath` (`string`, module du paquet par défaut ; même rôle que sur `LyraCodeEditor`) : le
-  module JavaScript de même origine par lequel le composant charge, monte et pilote l'éditeur de
-  différences. Sous une politique de styles stricte, l'hôte y met un module qui monte Monaco dans un cadre
-  à politique propre. Le module exporte `setHeight(root, height)`, `load(basePath, culture, timeout)`
-  (promesse : Monaco disponible ou non), `mountDiff(host, dotnet, options)` (monté ou non ; `options` porte
+- `Original`, `Modified` and `ModifiedChanged`: the modified text is editable only if `ReadOnly` is
+  false (it is true by default: a comparison is first of all a view, an editing screen sets it to false); the original never is. `Disabled` also locks the modified text,
+  `ReadOnly` false included (Monaco read-only, fallback pane disabled), and dims the comparison. A modification goes up as in
+  `LyraCodeEditor`, without echo.
+- `Language` (`string?`, `plaintext` when null), `Unified`, `Height` (CSS length set through the CSSOM, any other value throws), `Label`
+  ("Comparison"), `OriginalLabel` ("Before") and `ModifiedLabel` ("After"); texts and options
+  change on the fly.
+- Navigation between the changes: `GoToNextChangeAsync()` and `GoToPreviousChangeAsync()` (request
+  of a client application, acceptance review R-100) move the Monaco diff editor to the
+  next or previous change (`goToDiff('next' | 'previous')`) and display it, so that a page
+  wires its own buttons in its own bar. When Monaco is not mounted (loading,
+  `PlainText` engine, failure), when the component is destroyed or when the circuit is lost, they do nothing and
+  throw nothing. `ShowNavigation` (`bool`, `false`) draws above the comparison a small bar of
+  two icon-only buttons (ghost `LyraButton`, small, up and down chevrons), named and given the tooltips
+  "Previous change" / "Next change" (keys `DiffViewerPreviousChange` and
+  `DiffViewerNextChange`, translated into all the shipped languages), disabled as long as Monaco is
+  not mounted. The library adds no keyboard shortcut: only the navigation keys that
+  Monaco itself binds in its diff editor apply, once the editor has focus.
+- `FillAvailableHeight` (`bool`, `false`, named like `LyraDataGrid.FillAvailableHeight`; request of a
+  client application, acceptance review R-101): the component takes the free height of its parent (a block that has
+  a height, or a flex container in a column), itself laid out in a column: the `ShowNavigation` bar at the top,
+  the comparison (the Monaco host element, or the two fallback panes) on the rest. `Height` then becomes the
+  minimum height of the comparison (20rem when null): below it, the component keeps this
+  floor and it is the parent that scrolls. The class is `lyra-diff-viewer--fill`, no inline style;
+  Monaco lays itself out again when its box changes size (`automaticLayout`, already active at mounting, no
+  observer added).
+- `InteropModulePath` (`string`, module of the package by default; same role as on `LyraCodeEditor`): the
+  same-origin JavaScript module through which the component loads, mounts and drives the diff
+  editor. Under a strict style policy, the host puts there a module that mounts Monaco in a frame
+  with its own policy. The module exports `setHeight(root, height)`, `load(basePath, culture, timeout)`
+  (promise: Monaco available or not), `mountDiff(host, dotnet, options)` (mounted or not; `options` carries
   `original`, `modified`, `language`, `readOnly`, `inline`, `originalLabel`, `modifiedLabel`),
-  `setDiff(host, original, modified)`, `configureDiff(host, options)` (mêmes clés, textes nuls),
-  `goToDiff(host, 'next' | 'previous')` et `disposeDiff(host)`, et remonte les modifications par
-  `dotnet.invokeMethodAsync('OnModifiedChanged', value)`. Un chemin qui quitte l'origine de la page lève,
-  avec la règle de `MonacoPath`.
-- Le composant est un `group` nommé ; chaque volet de repli est une `section` nommée dont le texte prend
-  le focus pour défiler au clavier. Le thème suit l'`LyraThemeScope` englobant.
-- La référence `DotNetObjectReference` du pont est libérée et l'éditeur détruit à la destruction du
-  composant ; un composant détruit pendant le chargement du script libère aussitôt le module.
-- Preuves : `DiffViewerComponentTests` (volets, saisie de repli, hauteur, chargement, échec, montage,
-  mises à jour, passage au texte brut, libération) et `DiffViewerNavigationTests` (méthodes de
-  navigation, barre `ShowNavigation`, `FillAvailableHeight`, côté .NET avec un module simulé). Monaco
-  lui-même n'a pas été exercé dans un navigateur pour ce composant : la vitrine le montre en texte brut
-  (boutons de navigation désactivés).
+  `setDiff(host, original, modified)`, `configureDiff(host, options)` (same keys, texts null),
+  `goToDiff(host, 'next' | 'previous')` and `disposeDiff(host)`, and sends the modifications back through
+  `dotnet.invokeMethodAsync('OnModifiedChanged', value)`. A path that leaves the origin of the page throws,
+  with the rule of `MonacoPath`.
+- The component is a named `group`; each fallback pane is a named `section` whose text takes
+  focus to be scrolled with the keyboard. The theme follows the enclosing `LyraThemeScope`.
+- The `DotNetObjectReference` of the bridge is released and the editor destroyed when the component
+  is destroyed; a component destroyed while the script is loading releases the module at once.
+- Evidence: `DiffViewerComponentTests` (panes, fallback input, height, loading, failure, mounting,
+  updates, switch to plain text, release) and `DiffViewerNavigationTests` (navigation
+  methods, `ShowNavigation` bar, `FillAvailableHeight`, .NET side with a simulated module). Monaco
+  itself has not been exercised in a browser for this component: the showcase shows it in plain text
+  (navigation buttons disabled).
 
-## LyraCodeBlock : commande ou secret à copier
+## LyraCodeBlock: command or secret to copy
 
-`LyraCodeBlock` affiche en lecture seule un bloc de code, une commande ou un jeton, avec un bouton qui le
-copie dans le presse-papiers ; le résultat est annoncé par une région live polie. Un secret est masqué à
-l'écran (ses premiers et derniers caractères gardés, pour le reconnaître) jusqu'au bouton qui le révèle ;
-la copie prend toujours la valeur entière. `Title` nomme le bloc (classe `lyra-code-block__title`) et
-`OnCopy` rapporte chaque copie. La copie passe par `lyraInterop.js` : l'API asynchrone du
-presse-papiers, ou une zone de texte cachée et la commande de copie quand elle est refusée.
+`LyraCodeBlock` displays read-only a block of code, a command or a token, with a button that
+copies it to the clipboard; the result is announced by a polite live region. A secret is masked on
+screen (its first and last characters kept, to recognise it) until the button that reveals it;
+the copy always takes the whole value. `Title` names the block (class `lyra-code-block__title`) and
+`OnCopy` reports each copy. The copy goes through `lyraInterop.js`: the asynchronous clipboard
+API, or a hidden text area and the copy command when it is refused.
 
-`Secret` (faux par défaut) masque la valeur à l'écran jusqu'au bouton qui la révèle, la copie prenant toujours la valeur entière ; `VisibleCharacters` (4 par défaut) dit combien de caractères restent visibles à chaque bout tant qu'elle est masquée ; `CopiedFeedbackDuration` (`TimeSpan`, 2 secondes par défaut) fixe combien de temps le bouton montre la coche après une copie.
+`Secret` (false by default) masks the value on screen until the button that reveals it, the copy always taking the whole value; `VisibleCharacters` (4 by default) says how many characters stay visible at each end while it is masked; `CopiedFeedbackDuration` (`TimeSpan`, 2 seconds by default) sets how long the button shows the check mark after a copy.
 
-`AnsiMode` (`LyraAnsiMode`, `Render` par défaut, comme sur `LyraLogViewer`) dit ce que le bloc fait des séquences ANSI d'une sortie de commande
-(`systemctl`, `docker`) : `Render` dessine les couleurs et attributs, `Hide` retire les séquences sans rien dessiner, `Raw` montre le texte tel qu'écrit.
-Un code sans séquence ne change dans aucun mode. Le bouton de copie prend le texte sans séquences en `Render` et en `Hide`, et le texte brut en
-`Raw` ; un `Secret` reste masqué dans tous les modes, sans séquence visible, et sa copie suit la même règle. `Inline` et `Wrap` s'appliquent au
-contenu ANSI comme à tout autre. Voir [data-components.md](data-components.md) pour `LyraAnsiText` et `LyraAnsi`.
+`AnsiMode` (`LyraAnsiMode`, `Render` by default, as on `LyraLogViewer`) says what the block does with the ANSI sequences of a command output
+(`systemctl`, `docker`): `Render` draws the colours and attributes, `Hide` removes the sequences without drawing anything, `Raw` shows the text as written.
+A code without sequences does not change in any mode. The copy button takes the text without sequences in `Render` and in `Hide`, and the raw text in
+`Raw`; a `Secret` stays masked in all modes, without a visible sequence, and its copy follows the same rule. `Inline` and `Wrap` apply to ANSI
+content as to any other. See [data-components.md](data-components.md) for `LyraAnsiText` and `LyraAnsi`.
 
-## LyraUnifiedDiff : diff unifié sans Monaco
+## LyraUnifiedDiff: unified diff without Monaco
 
-`LyraUnifiedDiff` dessine un diff unifié (texte brut d'un `git diff`, ou fichiers déjà analysés par
-`LyraUnifiedDiffParser`) sans Monaco ni style en ligne : une section repliable par fichier avec son
-chemin, ce qui lui est arrivé et ses nombres de lignes ajoutées et retirées, puis ses blocs avec les
-numéros d'avant et d'après côte à côte et les lignes ajoutées et retirées teintées. Un en-tête de bloc
-malformé (nombres hors d'un `int`) est ignoré. Il marche donc sous la politique CSP stricte.
-`ExpandedByDefault` (vrai par défaut) ouvre chaque section de fichier ; `FileActionsTemplate` ajoute des
-actions à l'en-tête de chaque fichier.
+`LyraUnifiedDiff` draws a unified diff (plain text of a `git diff`, or files already parsed by
+`LyraUnifiedDiffParser`) without Monaco or inline style: one collapsible section per file with its
+path, what happened to it and its numbers of added and removed lines, then its hunks with the
+before and after numbers side by side and the added and removed lines tinted. A malformed hunk
+header (numbers outside an `int`) is ignored. It therefore works under the strict CSP policy.
+`ExpandedByDefault` (true by default) opens each file section; `FileActionsTemplate` adds
+actions to the header of each file.
 
-`Diff` (`string?`) reçoit le texte du diff ; il est ignoré quand `Files` (`IReadOnlyList<LyraDiffFile>?`) est donné, ce qui sert à passer des fichiers déjà lus par `LyraUnifiedDiffParser.Parse` ou construits par l'hôte. `Collapsible` (vrai par défaut) permet de replier chaque fichier par son en-tête. `EmptyText` (`string?`) dit ce que montre un diff vide ; nul, le texte localisé du paquet (« Aucune modification. »).
+`Diff` (`string?`) receives the text of the diff; it is ignored when `Files` (`IReadOnlyList<LyraDiffFile>?`) is given, which serves to pass files already read by `LyraUnifiedDiffParser.Parse` or built by the host. `Collapsible` (true by default) allows each file to be collapsed by its header. `EmptyText` (`string?`) says what an empty diff shows; null, the localised text of the package ("No changes.").
 
-## LyraInkCanvas : dessin à main levée
+## LyraInkCanvas: freehand drawing
 
-`LyraInkCanvas` est une zone de dessin : la souris, le stylet (avec sa pression) ou le doigt tracent des
-lignes sur un `<canvas>`, que le composant garde comme une liste de traits et sait exporter en PNG
-transparent. Un petit module (`lyra-ink-canvas.js`) lit les événements de pointeur (`touch-action: none`
-dans la feuille de style, pointeur capturé pour que le trait continue hors du canevas) et dessine ;
-.NET garde la valeur. Aucun style en ligne, aucun script en ligne : la taille de la zone passe par des
-propriétés CSS personnalisées posées par le script (CSSOM), comme les autres composants à hauteur réglable.
+`LyraInkCanvas` is a drawing area: the mouse, the stylus (with its pressure) or the finger trace
+lines on a `<canvas>`, which the component keeps as a list of strokes and can export as a transparent
+PNG. A small module (`lyra-ink-canvas.js`) reads the pointer events (`touch-action: none`
+in the style sheet, pointer captured so that the stroke continues outside the canvas) and draws;
+.NET keeps the value. No inline style, no inline script: the size of the area goes through
+custom CSS properties set by the script (CSSOM), like the other components with an adjustable height.
 
-### Le trait : `LyraInkStroke` et `LyraInkPoint`
+### The stroke: `LyraInkStroke` and `LyraInkPoint`
 
-`LyraInkStroke(Color, Width, Points)` est un enregistrement immuable, avec une propriété `Id` (`string?`, `init`,
-`null` par défaut, voir « Dessin partagé ») ; `LyraInkPoint(X, Y, Pressure)` en est un point. `X` et `Y` sont **relatifs** à la zone, de 0 (bord gauche, bord haut) à 1 (bord droit, bord bas) : un
-trait ne dépend pas de la taille à laquelle il a été dessiné, et se redessine à l'identique après un
-redimensionnement. `Pressure` (`double?`, de 0 à 1) est la pression du stylet ; `null` pour une souris ou un
-doigt. Une pression de 0,5 trace la ligne à l'épaisseur du trait, moins de pression l'amincit, plus l'épaissit.
-Un trait d'un seul point est un point (un clic).
+`LyraInkStroke(Color, Width, Points)` is an immutable record, with an `Id` property (`string?`, `init`,
+`null` by default, see "Shared drawing"); `LyraInkPoint(X, Y, Pressure)` is a point of it. `X` and `Y` are **relative** to the area, from 0 (left edge, top edge) to 1 (right edge, bottom edge): a
+stroke does not depend on the size at which it was drawn, and is redrawn identically after a
+resize. `Pressure` (`double?`, from 0 to 1) is the pressure of the stylus; `null` for a mouse or a
+finger. A pressure of 0.5 traces the line at the thickness of the stroke, less pressure thins it, more thickens it.
+A stroke of a single point is a dot (a click).
 
-`Width` est l'épaisseur en pixels CSS **pour une zone large de `LyraInkStroke.ReferenceWidth` (600 pixels)** et
-suit la largeur de la zone : sur une zone de 300 pixels, `Width = 2` trace une ligne de 1 pixel ; sur une zone
-de 1200 pixels, de 4 pixels. Le dessin garde ainsi son aspect à toute taille, comme une image. À l'export,
-une image de `w` pixels de large reçoit des lignes de `Width × w / 600` pixels. `Color` est une couleur CSS
-(`#1a73e8`, `rgb(0 0 0)`, `navy`) ou `LyraInkStroke.ThemeColor` (`currentColor`), la couleur du texte du thème,
-qui suit un changement de thème (clair ou sombre) sans que le dessin soit refait.
+`Width` is the thickness in CSS pixels **for an area `LyraInkStroke.ReferenceWidth` wide (600 pixels)** and
+follows the width of the area: on an area of 300 pixels, `Width = 2` traces a line of 1 pixel; on an area
+of 1200 pixels, of 4 pixels. The drawing thus keeps its appearance at any size, like an image. At export,
+an image `w` pixels wide receives lines of `Width × w / 600` pixels. `Color` is a CSS colour
+(`#1a73e8`, `rgb(0 0 0)`, `navy`) or `LyraInkStroke.ThemeColor` (`currentColor`), the text colour of the theme,
+which follows a theme change (light or dark) without the drawing being redone.
 
-### Paramètres
+### Parameters
 
-- `Value` (`IReadOnlyList<LyraInkStroke>`, vide par défaut, jamais `null`) et `ValueChanged` : le composant ne
-  modifie jamais la liste reçue, il en lève une nouvelle à chaque trait, effacement à la gomme, annulation et
-  effacement du dessin, et dessine celle que l'hôte donne quand ce n'est pas celle qu'il a levée en dernier. Sans
-  liaison, il garde son dessin.
-- `Tool` (`LyraInkTool` : `Pen` par défaut, `Eraser`) et `ToolChanged` : ce que fait le pointeur. Avec `Eraser`, il ne
-  dessine rien : il suit un chemin, et à son relâchement chaque trait **entier** que le chemin a touché est retiré,
-  en un seul `ValueChanged`. Un trait est touché quand le chemin passe à moins de la moitié de sa largeur dessinée
-  (celle que la pression du stylet lui donne par tronçon) plus une tolérance de 5 pixels CSS ; le chemin est balayé
-  segment par segment, un geste rapide ne saute donc pas un trait fin, et un simple clic sur un trait le retire. Les
-  traits touchés s'estompent pendant le geste. Le test se fait dans le script, en pixels, sur la géométrie des
-  traits ; .NET reçoit les indices touchés et le nombre de traits que le script tient, les vérifie contre sa propre
-  liste (liste donnée par l'hôte entre-temps, indice hors limites : rien n'est retiré et le script reçoit les traits
-  courants) puis retire. `ReadOnly` et `Disabled` bloquent la gomme comme le crayon ; le clavier ne change pas. La barre
-  d'outils propose le crayon et la gomme (deux `LyraToggleButton` à `aria-pressed`, icônes `Edit` et `Eraser`) ; un
-  choix de la barre remplace le paramètre jusqu'à ce qu'il change, comme la couleur. Le curseur de la gomme est un
-  cercle (image `data:` de la feuille de style, autorisée par `img-src` du contrat CSP, `cell` en secours), sans style en ligne.
-- `StrokeAdded` (`EventCallback<LyraInkStroke>`) : un trait dessiné **sur cette zone**, levé après `ValueChanged`
-  (c'est le dernier de la nouvelle liste, avec son `Id`). `StrokesRemoved` (`EventCallback<IReadOnlyList<LyraInkStroke>>`) :
-  les traits retirés par la zone, dans l'ordre du dessin, après `ValueChanged`, quel qu'en soit le geste (gomme, Ctrl+Z,
-  Suppr, barre d'outils, `UndoAsync`, `ClearAsync`). Ni l'un ni l'autre n'est levé pour un `Value` donné par l'hôte, ni
-  pour un trait refusé (zone verrouillée, trait mal formé).
-  Exception à la convention d'événement (`On` + sujet + verbe, [public-api-conventions.md](public-api-conventions.md)) :
-  `StrokeAdded` et `StrokesRemoved` gardent les noms demandés par une application consommatrice pour le dessin partagé
-  (décision du propriétaire du 2026-11-18, contrat d'API de PLAN-002).
-- `Color` (`string?`) : la couleur des prochains traits ; `null` (défaut) pour la couleur du texte du thème.
-  `StrokeWidth` (`double`, 2 par défaut, au-dessus de zéro) : leur épaisseur, à la largeur de référence. Le
-  champ couleur et le curseur de la barre d'outils les remplacent jusqu'à ce que le paramètre change.
-- `Width` et `Height` : la taille de la zone, des longueurs CSS validées comme celles de `LyraLogViewer.Height`
-  (chiffres, unité en minuscules ; `Width` : `px`, `rem`, `em`, `ch`, `vw`, `%`, au-dessus de zéro ; `Height` : `px`,
-  `rem`, `em`, `vh`, `%`) ; une autre valeur lève `ArgumentException`. Par défaut 100 % de large et 12rem de
-  haut. `AspectRatio` (`double?`, largeur divisée par hauteur) remplace `Height` : la hauteur suit la largeur
-  (3 pour un cadre de signature trois fois plus large que haut) ; une valeur qui n'est pas un nombre au-dessus de
-  zéro lève `ArgumentOutOfRangeException`.
-- `ShowToolbar` (vrai par défaut) : la barre d'outils au-dessus de la zone, avec les composants du paquet :
-  couleur (`LyraColorPicker`), épaisseur (`LyraSlider`), Annuler et Effacer (`LyraButton`).
-- `Disabled` : rien ne se dessine, la barre est désactivée et la zone sort de l'ordre de tabulation. `ReadOnly` :
-  le dessin reste visible et focalisable, rien ne se trace ni ne s'annule ni ne s'efface, la barre est
-  désactivée (même contrat que les autres composants de saisie).
-- `Label` (`string?`) : le nom accessible de la zone ; `null` donne le texte localisé « Zone de dessin ».
+- `Value` (`IReadOnlyList<LyraInkStroke>`, empty by default, never `null`) and `ValueChanged`: the component never
+  modifies the list received, it raises a new one at each stroke, eraser removal, undo and
+  clearing of the drawing, and draws the one the host gives when it is not the one it last raised. Without
+  a binding, it keeps its drawing.
+- `Tool` (`LyraInkTool`: `Pen` by default, `Eraser`) and `ToolChanged`: what the pointer does. With `Eraser`, it
+  draws nothing: it follows a path, and on release each **whole** stroke that the path touched is removed,
+  in a single `ValueChanged`. A stroke is touched when the path passes within less than half of its drawn width
+  (the one that the stylus pressure gives it per section) plus a tolerance of 5 CSS pixels; the path is swept
+  segment by segment, so a fast gesture does not skip a thin stroke, and a simple click on a stroke removes it. The
+  touched strokes fade during the gesture. The test is done in the script, in pixels, on the geometry of the
+  strokes; .NET receives the touched indices and the number of strokes that the script holds, checks them against its own
+  list (list given by the host in the meantime, index out of bounds: nothing is removed and the script receives the current
+  strokes) then removes. `ReadOnly` and `Disabled` block the eraser like the pencil; the keyboard does not change. The
+  toolbar offers the pencil and the eraser (two `LyraToggleButton` with `aria-pressed`, icons `Edit` and `Eraser`); a
+  choice in the bar replaces the parameter until it changes, like the colour. The cursor of the eraser is a
+  circle (`data:` image of the style sheet, allowed by `img-src` of the CSP contract, `cell` as a fallback), without inline style.
+- `StrokeAdded` (`EventCallback<LyraInkStroke>`): a stroke drawn **on this area**, raised after `ValueChanged`
+  (it is the last of the new list, with its `Id`). `StrokesRemoved` (`EventCallback<IReadOnlyList<LyraInkStroke>>`):
+  the strokes removed by the area, in drawing order, after `ValueChanged`, whatever the gesture (eraser, Ctrl+Z,
+  Delete, toolbar, `UndoAsync`, `ClearAsync`). Neither is raised for a `Value` given by the host, nor
+  for a rejected stroke (locked area, malformed stroke).
+  Exception to the event convention (`On` + subject + verb, [public-api-conventions.md](public-api-conventions.md)):
+  `StrokeAdded` and `StrokesRemoved` keep the names requested by a consuming application for shared drawing
+  (owner's decision of 2026-11-18, API contract of PLAN-002).
+- `Color` (`string?`): the colour of the next strokes; `null` (default) for the text colour of the theme.
+  `StrokeWidth` (`double`, 2 by default, above zero): their thickness, at the reference width. The
+  colour field and the slider of the toolbar replace them until the parameter changes.
+- `Width` and `Height`: the size of the area, CSS lengths validated like those of `LyraLogViewer.Height`
+  (digits, unit in lowercase; `Width`: `px`, `rem`, `em`, `ch`, `vw`, `%`, above zero; `Height`: `px`,
+  `rem`, `em`, `vh`, `%`); another value throws `ArgumentException`. By default 100% wide and 12rem
+  high. `AspectRatio` (`double?`, width divided by height) replaces `Height`: the height follows the width
+  (3 for a signature frame three times wider than high); a value that is not a number above
+  zero throws `ArgumentOutOfRangeException`.
+- `ShowToolbar` (true by default): the toolbar above the area, with the components of the package:
+  colour (`LyraColorPicker`), thickness (`LyraSlider`), Undo and Clear (`LyraButton`).
+- `Disabled`: nothing is drawn, the toolbar is disabled and the area leaves the tab order. `ReadOnly`:
+  the drawing stays visible and focusable, nothing is traced, undone or cleared, the toolbar is
+  disabled (same contract as the other input components).
+- `Label` (`string?`): the accessible name of the area; `null` gives the localised text "Drawing area".
 
-### Méthodes
+### Methods
 
-- `UndoAsync()` retire le dernier trait dessiné sur cette zone qui est encore dans le dessin (à défaut, le dernier
-  trait du dessin : seul, le comportement est celui d'avant) et `ClearAsync()` les retire tous, chacun levant
-  `ValueChanged` puis `StrokesRemoved` ; sur un dessin vide, rien. Ce sont les méthodes de l'hôte : elles marchent aussi en
-  `ReadOnly` ou `Disabled`.
-- `ExportPngAsync(int width, int height, CancellationToken cancellationToken = default)` dessine les traits sur fond **transparent** et rend les octets d'un
-  PNG de `width` par `height` pixels (1 à 8192, sinon `ArgumentOutOfRangeException`). Les positions relatives
-  sont étirées sur l'image : donner le rapport de la zone garde ses proportions. Un trait en couleur de thème
-  est écrit **en noir** (une image n'a pas de thème). `ExportDataUrlAsync(int width, int height, CancellationToken cancellationToken = default)` rend la même
-  image sous forme d'adresse `data:image/png;base64,…`. L'export exige le script : appelé après la fin de vie du
-  composant, il lève `ObjectDisposedException`. Le jeton annule l'export, avant ou pendant le dessin par le script : `OperationCanceledException`, aucun résultat partiel.
+- `UndoAsync()` removes the last stroke drawn on this area that is still in the drawing (failing that, the last
+  stroke of the drawing: on its own, the behaviour is the previous one) and `ClearAsync()` removes them all, each raising
+  `ValueChanged` then `StrokesRemoved`; on an empty drawing, nothing. These are the methods of the host: they also work in
+  `ReadOnly` or `Disabled`.
+- `ExportPngAsync(int width, int height, CancellationToken cancellationToken = default)` draws the strokes on a **transparent** background and returns the bytes of a
+  PNG of `width` by `height` pixels (1 to 8192, otherwise `ArgumentOutOfRangeException`). The relative positions
+  are stretched over the image: giving the ratio of the area keeps its proportions. A stroke in the theme colour
+  is written **in black** (an image has no theme). `ExportDataUrlAsync(int width, int height, CancellationToken cancellationToken = default)` returns the same
+  image as a `data:image/png;base64,…` address. The export requires the script: called after the end of life of the
+  component, it throws `ObjectDisposedException`. The token cancels the export, before or during the drawing by the script: `OperationCanceledException`, no partial result.
 
-### Dessin partagé
+### Shared drawing
 
-La zone ne transporte rien : l'hôte envoie ce qu'elle rapporte aux autres navigateurs (SignalR, WebSocket, autre) et lui
-rend le résultat par `Value`.
+The area transports nothing: the host sends what it reports to the other browsers (SignalR, WebSocket, other) and gives
+it back the result through `Value`.
 
-- **Identifiant.** `LyraInkStroke.Id` (`string?`) est posé par la zone sur chaque trait qu'elle dessine, un `Guid` neuf en
-  32 chiffres hexadécimaux (`Guid.NewGuid().ToString("N")`) ; un trait construit par l'hôte garde l'identifiant qu'il lui
-  donne, ou `null`. La zone ne vérifie pas l'unicité et ne réécrit jamais un identifiant. Elle ne se sert que de ceux des
-  traits qu'elle a dessinés (pour annuler) ; l'égalité de l'enregistrement compare `Color`, `Width`, `Id` et `Points` (par
-  référence) : deux traits dessinés sur une zone ne sont jamais égaux, et c'est `Id` qu'il faut comparer pour reconnaître un
-  trait d'un navigateur à l'autre.
-- **Émettre.** `StrokeAdded` donne le trait à envoyer, `StrokesRemoved` les traits à faire retirer (par leur `Id`) chez les
-  autres. **Recevoir.** L'hôte construit la liste (la sienne plus le trait reçu, ou sans les traits retirés) et la donne par
-  `Value` : la zone la dessine sans lever ni `StrokeAdded` ni `StrokesRemoved`, ce qui évite qu'un trait reçu soit renvoyé en
-  écho.
-- **Annuler.** Ctrl+Z, le bouton et `UndoAsync` retirent le dernier trait **dessiné sur cette zone** qui est encore dans le
-  dessin : un utilisateur n'annule pas le trait qu'un autre a tracé après le sien. Sans trait propre (zone qui n'a rien dessiné,
-  ou dont les traits ont disparu d'une liste donnée par l'hôte), c'est le dernier trait du dessin, comme en usage seul. La
-  gomme, elle, retire n'importe quel trait touché, le sien ou celui d'un autre.
-- **Fond transparent.** Rien dans la zone ne peint de fond : le canevas est transparent entre les traits (l'export PNG aussi).
-  Seul le cadre a un fond et une bordure (complète, sur quatre côtés) ; pour poser la zone sur une image ou une vidéo, une
-  classe du parent règle les propriétés CSS `--lyra-ink-background` (fond du cadre, `transparent` pour le retirer ; par
-  défaut le fond de carte ou de surface du thème) et `--lyra-ink-border-color` (couleur de la bordure du cadre, par défaut
-  `--lyra-color-border`) ; `Class` donne aussi une classe à la racine de la zone. Aucun style en ligne n'est nécessaire :
-  `.ma-video .lyra-ink-canvas { --lyra-ink-background: transparent; }` suffit.
+- **Identifier.** `LyraInkStroke.Id` (`string?`) is set by the area on each stroke it draws, a new `Guid` as
+  32 hexadecimal digits (`Guid.NewGuid().ToString("N")`); a stroke built by the host keeps the identifier the host gives
+  it, or `null`. The area does not check uniqueness and never rewrites an identifier. It only uses those of the
+  strokes it has drawn (to undo); the equality of the record compares `Color`, `Width`, `Id` and `Points` (by
+  reference): two strokes drawn on an area are never equal, and it is `Id` that must be compared to recognise a
+  stroke from one browser to another.
+- **Sending.** `StrokeAdded` gives the stroke to send, `StrokesRemoved` the strokes to have removed (by their `Id`) at the
+  others. **Receiving.** The host builds the list (its own plus the stroke received, or without the removed strokes) and gives it through
+  `Value`: the area draws it without raising either `StrokeAdded` or `StrokesRemoved`, which prevents a received stroke from being sent back as
+  an echo.
+- **Undoing.** Ctrl+Z, the button and `UndoAsync` remove the last stroke **drawn on this area** that is still in the
+  drawing: a user does not undo the stroke that another one traced after theirs. Without a stroke of its own (an area that drew nothing,
+  or whose strokes disappeared from a list given by the host), it is the last stroke of the drawing, as in standalone use. The
+  eraser, for its part, removes any stroke touched, one's own or that of another.
+- **Transparent background.** Nothing in the area paints a background: the canvas is transparent between the strokes (the PNG export too).
+  Only the frame has a background and a border (complete, on all four sides); to lay the area over an image or a video, a
+  class of the parent sets the CSS properties `--lyra-ink-background` (background of the frame, `transparent` to remove it; by
+  default the card or surface background of the theme) and `--lyra-ink-border-color` (colour of the frame border, by default
+  `--lyra-color-border`); `Class` also gives a class to the root of the area. No inline style is needed:
+  `.ma-video .lyra-ink-canvas { --lyra-ink-background: transparent; }` is enough.
 
-### Clavier et accessibilité
+### Keyboard and accessibility
 
-La zone est un `role="img"` nommé par `Label` et décrit par une aide masquée ; elle est focalisable (Tab, et un
-appui dessus lui donne le focus). Quand elle a le focus, **Ctrl+Z** (Cmd+Z) annule le dernier trait (le dernier trait dessiné ici, voir « Dessin partagé ») et
-**Suppr** efface le dessin, quel que soit l'outil ; chaque action, la gomme comprise (« Traits effacés »), est annoncée dans une zone `role="status"`. Les boutons de la barre
-(crayon et gomme à `aria-pressed`, annuler, effacer) sont dans l'ordre de tabulation et nommés (nom et infobulle). Le bouton Effacer
-porte l'icône `Delete` (corbeille) depuis que la gomme a pris l'icône `Eraser`. Les couleurs viennent des jetons du thème
-(clair et sombre) ; le dessin se redessine quand le thème, le schéma de couleur du système ou la taille de la
-zone change. Les textes (zone, aide, barre, crayon, gomme, couleur, épaisseur, Annuler, Effacer, annonces) sont localisés
-dans les 24 langues du paquet.
+The area is a `role="img"` named by `Label` and described by a hidden help text; it is focusable (Tab, and a
+press on it gives it the focus). When it has the focus, **Ctrl+Z** (Cmd+Z) undoes the last stroke (the last stroke drawn here, see "Shared drawing") and
+**Delete** clears the drawing, whatever the tool; each action, the eraser included ("Strokes erased"), is announced in a `role="status"` area. The buttons of the toolbar
+(pencil and eraser with `aria-pressed`, undo, clear) are in the tab order and named (name and tooltip). The Clear button
+has carried the `Delete` icon (trash can) since the eraser took the `Eraser` icon. The colours come from the tokens of the theme
+(light and dark); the drawing is redrawn when the theme, the colour scheme of the system or the size of the
+area changes. The texts (area, help, toolbar, pencil, eraser, colour, thickness, Undo, Clear, announcements) are localised
+in the 24 languages of the package.
 
-### Limites
+### Limits
 
-Le tracé est lissé par des courbes entre les points (souris, doigt) ou segment par segment avec la pression
-(stylet) ; la gomme retire des traits entiers, jamais une partie de trait ; il n'y a ni rétablissement, ni sélection d'un trait. Le dessin à plusieurs doigts
-n'est pas pris en charge : seul le pointeur principal trace.
+The trace is smoothed by curves between the points (mouse, finger) or segment by segment with the pressure
+(stylus); the eraser removes whole strokes, never a part of a stroke; there is neither redo nor selection of a stroke. Multi-finger drawing
+is not supported: only the primary pointer traces.
 
-## LyraDocumentViewer : document page par page
+## LyraDocumentViewer: document page by page
 
-`LyraDocumentViewer` montre, en lecture seule, un document que l'hôte a converti : le composant ne connaît aucun format de fichier. `Pages` (`IReadOnlyList<LyraDocumentPage>`) porte les pages dans l'ordre de lecture ; chaque `LyraDocumentPage(Number, ImageUrl, Image, Html, WidthPt, HeightPt)` a exactement une source : l'adresse d'une image (`ImageUrl`), les octets d'un PNG (`Image`, dessiné par une adresse `data:` : l'hôte autorise `data:` dans `img-src`) ou du HTML (`Html`). Une page sans source, avec deux sources, avec un numéro sous 1, avec des octets qui ne sont pas un PNG ou avec une taille qui n'est pas un nombre positif fait lever `ArgumentException`, qui nomme la page. La liste est relue quand le paramètre reçoit une autre liste : la remplacer, ne pas la modifier sur place. `WidthPt` et `HeightPt` (points, 595,3 par 841,9 pour une page A4) donnent la taille de la page ; sans eux, une image garde sa largeur propre et le HTML prend une largeur A4. `Label` (`string?`) nomme la zone des pages, « Document » quand il est nul ; chaque page est un groupe nommé « Page n sur N ».
+`LyraDocumentViewer` shows, read-only, a document that the host has converted: the component knows no file format. `Pages` (`IReadOnlyList<LyraDocumentPage>`) carries the pages in reading order; each `LyraDocumentPage(Number, ImageUrl, Image, Html, WidthPt, HeightPt)` has exactly one source: the address of an image (`ImageUrl`), the bytes of a PNG (`Image`, drawn through a `data:` address: the host allows `data:` in `img-src`) or HTML (`Html`). A page without a source, with two sources, with a number below 1, with bytes that are not a PNG or with a size that is not a positive number makes `ArgumentException` be thrown, which names the page. The list is reread when the parameter receives another list: replace it, do not modify it in place. `WidthPt` and `HeightPt` (points, 595.3 by 841.9 for an A4 page) give the size of the page; without them, an image keeps its own width and HTML takes an A4 width. `Label` (`string?`) names the pages area, "Document" when null; each page is a group named "Page n sur N".
 
-**HTML assaini une seconde fois.** Le HTML de l'hôte passe par la liste d'autorisations du paquet (celle d'`LyraHtmlEditor`, voir `LyraHtmlSanitizerPolicy`) augmentée d'un seul attribut, `data-oe-field`. Un script, un attribut de gestionnaire (`on*`), un `style`, un cadre intégré ou une adresse `javascript:` sont retirés ; une balise non permise disparaît. `SanitizerPolicy` (`LyraHtmlSanitizerPolicy?`) élargit cette liste (images, classes, attributs) et se fusionne avec la liste par défaut ; elle ne peut jamais autoriser ce qu'aucune politique n'autorise (un nom interdit lève `ArgumentException`). Le HTML n'est pas écrit comme du balisage : il est dessiné élément par élément dans l'arbre de rendu, si bien qu'aucun texte du document n'est lu comme du balisage. Comme `style` est retiré, un convertisseur qui a besoin de classes les déclare dans `SanitizerPolicy.AdditionalCssClasses` et les fournit par la feuille de l'application.
+**HTML sanitised a second time.** The HTML of the host goes through the allow list of the package (that of `LyraHtmlEditor`, see `LyraHtmlSanitizerPolicy`) augmented with a single attribute, `data-oe-field`. A script, a handler attribute (`on*`), a `style`, an embedded frame or a `javascript:` address are removed; a tag that is not allowed disappears. `SanitizerPolicy` (`LyraHtmlSanitizerPolicy?`) widens this list (images, classes, attributes) and merges with the default list; it can never allow what no policy allows (a forbidden name throws `ArgumentException`). The HTML is not written as markup: it is drawn element by element in the render tree, so that no text of the document is read as markup. Since `style` is removed, a converter that needs classes declares them in `SanitizerPolicy.AdditionalCssClasses` and provides them through the sheet of the application.
 
-**Champs.** Un élément de `data-oe-field="tag"` est un champ : surligné, focalisable (`tabindex="0"`), il affiche son libellé dans l'infobulle du paquet (`data-lyra-tip`, le même moteur que le reste du paquet) au survol et au focus, et lève `OnFieldClick` (`EventCallback<string>`, avec le tag) au clic et sur Entrée. `FieldLabels` (`IReadOnlyDictionary<string, string>?`) donne le libellé de chaque tag ; un tag absent ou un libellé vide affiche le tag lui-même. `HighlightFields` (vrai par défaut) à faux dessine un document sans champs et ne lève jamais `OnFieldClick`. **Les champs n'existent que sur les pages HTML** : l'image d'une page n'a pas de coordonnées de champs, rien n'y est surligné ni cliquable (demande de l'application cliente, PLAN-010). Les champs imbriqués lèvent chacun leur propre tag ; un lien dans un champ lève aussi le champ.
+**Fields.** An element with `data-oe-field="tag"` is a field: highlighted, focusable (`tabindex="0"`), it displays its label in the tooltip of the package (`data-lyra-tip`, the same engine as the rest of the package) on hover and on focus, and raises `OnFieldClick` (`EventCallback<string>`, with the tag) on click and on Enter. `FieldLabels` (`IReadOnlyDictionary<string, string>?`) gives the label of each tag; an absent tag or an empty label displays the tag itself. `HighlightFields` (true by default) set to false draws a document without fields and never raises `OnFieldClick`. **The fields exist only on the HTML pages**: the image of a page has no field coordinates, nothing is highlighted or clickable there (request of the client application, PLAN-010). Nested fields each raise their own tag; a link inside a field also raises the field.
 
-**Zoom et ajustement.** `Zoom` (`double`, 1 = 100 %, de 0,25 à 4, 1 si ce n'est pas un nombre) et `ZoomChanged` s'appliquent aux images et au HTML de la même façon (la propriété CSS `zoom` de chaque page). `Fit` (`LyraDocumentFit`, `Width` par défaut) : avec `Width`, le zoom est calculé par `lyra-document-viewer.js` pour que la page la plus large remplisse la zone, à chaque redimensionnement et à chaque image chargée, puis rapporté par `ZoomChanged` ; avec `None`, la page reste au `Zoom` du lecteur. `FitChanged` est levé quand la barre d'outils change l'ajustement : le bouton d'ajustement le passe à `Width`, un zoom avant ou arrière le passe à `None` (les pas tombent sur des multiples de 25 %). Un `Zoom` que l'hôte change met fin à l'ajustement et prend la valeur ; un `Fit` que l'hôte change est pris tel quel. `ShowToolbar` (vrai par défaut) montre zoom arrière, zoom avant, ajustement à la largeur (bouton à bascule, `aria-pressed`) et l'indicateur « Page n / N » ; la page en vue est la page qui remplit le plus la zone, rapportée par le même script au défilement.
+**Zoom and fit.** `Zoom` (`double`, 1 = 100%, from 0.25 to 4, 1 if it is not a number) and `ZoomChanged` apply to images and to HTML in the same way (the CSS `zoom` property of each page). `Fit` (`LyraDocumentFit`, `Width` by default): with `Width`, the zoom is computed by `lyra-document-viewer.js` so that the widest page fills the area, at each resize and at each image loaded, then reported by `ZoomChanged`; with `None`, the page stays at the `Zoom` of the reader. `FitChanged` is raised when the toolbar changes the fit: the fit button sets it to `Width`, a zoom in or out sets it to `None` (the steps fall on multiples of 25%). A `Zoom` that the host changes ends the fit and takes the value; a `Fit` that the host changes is taken as is. `ShowToolbar` (true by default) shows zoom out, zoom in, fit to width (toggle button, `aria-pressed`) and the "Page n / N" indicator; the page in view is the page that fills the most of the area, reported by the same script on scroll.
 
-La différence avec `LyraImage.Fit` est voulue : `LyraImageFit` dit comment une image remplit son cadre (`Contain`, `Cover`, `Natural`), `LyraDocumentFit` dit si le zoom suit la largeur de la visionneuse. Le script n'écrit que le CSSOM (`--lyra-document-zoom` sur la zone, `--lyra-document-page-width` et `--lyra-document-page-height` sur chaque page), jamais un attribut `style` : la CSP stricte tient. Les couleurs sont des jetons (thèmes clair et sombre sans règle propre) ; `--lyra-document-viewer-height` (40rem) plafonne la zone qui défile, `--lyra-document-background` et `--lyra-document-page-background` remplacent le bureau et le papier.
+The difference from `LyraImage.Fit` is intentional: `LyraImageFit` says how an image fills its frame (`Contain`, `Cover`, `Natural`), `LyraDocumentFit` says whether the zoom follows the width of the viewer. The script writes only the CSSOM (`--lyra-document-zoom` on the area, `--lyra-document-page-width` and `--lyra-document-page-height` on each page), never a `style` attribute: the strict CSP holds. The colours are tokens (light and dark themes without a rule of their own); `--lyra-document-viewer-height` (40rem) caps the scrolling area, `--lyra-document-background` and `--lyra-document-page-background` replace the desk and the paper.
 
 ```razor
 <LyraDocumentViewer Pages="@Pages" FieldLabels="@Labels" @bind-Zoom="Zoom" OnFieldClick="OpenField" />
 ```
 
-Limites : l'infobulle d'un champ s'ouvre au clavier comme à la souris (focus visible), mais le tactile n'a pas été éprouvé sur un écran réel. Le calcul de l'ajustement et de la page en vue est vérifié par des tests du script (`tests/js/document-viewer.test.mjs`) ; la page de la vitrine les montre, mais aucune sonde de navigateur ne les mesure encore, et le script reste hors de la couverture JavaScript des sondes tant qu'une sonde ne l'exerce pas.
+Limits: the tooltip of a field opens with the keyboard as with the mouse (visible focus), but touch has not been tested on a real screen. The computation of the fit and of the page in view is verified by tests of the script (`tests/js/document-viewer.test.mjs`); the showcase page shows them, but no browser probe measures them yet, and the script stays outside the JavaScript coverage of the probes as long as no probe exercises it.
 
-## LyraDocumentEditor : document structuré
+## LyraDocumentEditor: structured document
 
-`LyraDocumentEditor` est un éditeur structuré minimal pour un document que l'hôte a converti : le composant ne connaît aucun format de fichier et le paquet ne référence aucune bibliothèque de documents (l'hôte transforme son document, par exemple un fichier de traitement de texte, en `LyraDocument`, puis applique en retour le jeu de changements). Il n'a ni barre de mise en forme ni édition de paragraphe : on modifie le texte des passages, on remplit des champs, on dessine sous un paragraphe.
+`LyraDocumentEditor` is a minimal structured editor for a document that the host has converted: the component knows no file format and the package references no document library (the host turns its document, for example a word processing file, into a `LyraDocument`, then applies the change set back). It has neither a formatting bar nor paragraph editing: you modify the text of the runs, fill in fields, draw under a paragraph.
 
-**Le modèle.** `LyraDocument(Blocks)` porte des `LyraDocumentBlock(Id, Inlines, Drawing?)` (un paragraphe). Un paragraphe est une suite d'`LyraDocumentInline` : `LyraDocumentRun(Id, Text, StyleKey?)`, un passage de texte, ou `LyraDocumentField(Id, Tag, Label, Kind, Value?, Items?, AllowFreeText)`, un champ. `Kind` est un `LyraDocumentFieldKind` (`Text`, `Date`, `List`, `Number`). Une valeur est toujours une chaîne : une date s'écrit `yyyy-MM-dd`, un nombre en culture invariante (`1250.5`), une valeur de liste est l'un des `Items` (ou n'importe quel texte quand `AllowFreeText` est vrai). `LyraDocumentDrawing(Strokes, WidthPt, HeightPt)` est un dessin d'`LyraInkStroke` sur une feuille dont la taille est en points. Les identifiants sont ceux de l'hôte, uniques dans le document (blocs entre eux, passages et champs ensemble) : le jeu de changements les reprend, jamais un index. Le modèle est vérifié quand le document arrive : un identifiant vide ou en double, un champ de liste sans élément qui n'accepte pas le texte libre, une valeur qui ne convient pas au type du champ, un dessin sans taille utilisable lèvent une `ArgumentException` qui dit quoi corriger, `null` une `ArgumentNullException`. Le composant ne modifie jamais le document reçu.
+**The model.** `LyraDocument(Blocks)` carries `LyraDocumentBlock(Id, Inlines, Drawing?)` values (a paragraph). A paragraph is a sequence of `LyraDocumentInline`: `LyraDocumentRun(Id, Text, StyleKey?)`, a run of text, or `LyraDocumentField(Id, Tag, Label, Kind, Value?, Items?, AllowFreeText)`, a field. `Kind` is a `LyraDocumentFieldKind` (`Text`, `Date`, `List`, `Number`). A value is always a string: a date is written `yyyy-MM-dd`, a number in invariant culture (`1250.5`), a list value is one of the `Items` (or any text when `AllowFreeText` is true). `LyraDocumentDrawing(Strokes, WidthPt, HeightPt)` is a drawing of `LyraInkStroke` values on a sheet whose size is in points. The identifiers are those of the host, unique in the document (blocks among themselves, runs and fields together): the change set takes them over, never an index. The model is checked when the document arrives: an empty or duplicate identifier, a list field without items that does not accept free text, a value that does not suit the type of the field, a drawing without a usable size throw an `ArgumentException` that says what to fix, `null` an `ArgumentNullException`. The component never modifies the document received.
 
-**Le texte.** Un passage se modifie sur place, en texte brut sur une seule ligne (`contenteditable="plaintext-only"`, `"true"` dans un navigateur qui ne connaît pas cette valeur) : Entrée ne fait rien, un collage ou un glisser-déposer insère le texte brut du presse-papiers, sauts de ligne remplacés par des espaces. `lyra-structured-document.js` relit le texte à chaque saisie et à la sortie du passage ; .NET dessine le texte une seule fois par document, si bien qu'un rendu n'écrase jamais ce que le lecteur a tapé. `StyleClasses` (`Func<string, string?>`) donne la classe CSS d'un passage d'après sa `StyleKey` opaque : c'est du rendu, le jeu de changements n'en parle pas.
+**The text.** A run is modified in place, as plain text on a single line (`contenteditable="plaintext-only"`, `"true"` in a browser that does not know this value): Enter does nothing, a paste or a drag and drop inserts the plain text of the clipboard, line breaks replaced by spaces. `lyra-structured-document.js` rereads the text at each input and when leaving the run; .NET draws the text only once per document, so that a render never overwrites what the reader has typed. `StyleClasses` (`Func<string, string?>`) gives the CSS class of a run from its opaque `StyleKey`: this is rendering, the change set does not mention it.
 
-**Les champs.** Un champ est une pastille (libellé et valeur, « à renseigner » sans valeur) qui ouvre, au clic, à Entrée ou à Espace, une bulle `LyraPopover` avec la saisie de son type : `LyraTextBox` pour `Text`, `LyraDatePicker` pour `Date` (son calendrier se déplie dans la bulle), `LyraNumeric` pour `Number`, `LyraDropDown` sur les `Items` pour `List`, `LyraAutocomplete` sur les `Items` quand `AllowFreeText` est vrai. Un choix s'applique dès qu'il est fait (un texte ou un nombre à la frappe) et la bulle reste ouverte ; Échap ou un clic dehors la ferme, Échap rendant le focus à la pastille. `Culture` (nulle par défaut : la culture de la page) règle la date et le nombre de la pastille, et elle est transmise au sélecteur de date (texte écrit et lu, noms des mois et des jours, premier jour de la semaine) et au champ numérique (lecture d'un texte sans point : `1,5` vaut 1,5 en `de-DE`) que la pastille ouvre. Le champ numérique écrit toujours sa valeur en culture invariante, la seule forme qu'un `<input type="number">` lit : le séparateur décimal qu'il dessine reste celui du navigateur.
+**The fields.** A field is a badge (label and value, "to fill in" without a value) that opens, on click, Enter or Space, a `LyraPopover` bubble with the input of its type: `LyraTextBox` for `Text`, `LyraDatePicker` for `Date` (its calendar unfolds in the bubble), `LyraNumeric` for `Number`, `LyraDropDown` over the `Items` for `List`, `LyraAutocomplete` over the `Items` when `AllowFreeText` is true. A choice applies as soon as it is made (a text or a number as it is typed) and the bubble stays open; Escape or a click outside closes it, Escape returning the focus to the badge. `Culture` (null by default: the culture of the page) sets the date and the number of the badge, and it is passed to the date picker (text written and read, names of months and days, first day of the week) and to the numeric field (reading of a text without a dot: `1,5` is 1.5 in `de-DE`) that the badge opens. The numeric field always writes its value in invariant culture, the only form that an `<input type="number">` reads: the decimal separator it draws remains that of the browser.
 
-**Les dessins.** Avec `AllowDrawings` (vrai par défaut), chaque paragraphe a un bouton « Insérer un dessin » (puis « Remplacer le dessin ») qui ouvre un `LyraDialog` autour d'un `LyraInkCanvas` aux proportions de la feuille (400 par 150 points pour un dessin neuf). Valider range les traits et un PNG transparent (`ExportPngAsync`, à `points x 96 / 72` pixels) dans le jeu de changements et dessine les traits sous le paragraphe, en SVG en ligne (attributs seuls, aucune adresse `data:`) ; le paragraphe montre chaque trait d'une seule ligne de son épaisseur, la pression du stylet ne façonne que le PNG. `AllowDrawings` faux montre encore les dessins du document.
+**The drawings.** With `AllowDrawings` (true by default), each paragraph has an "Insert a drawing" button (then "Replace the drawing") that opens a `LyraDialog` around a `LyraInkCanvas` with the proportions of the sheet (400 by 150 points for a new drawing). Valider stores the strokes and a transparent PNG (`ExportPngAsync`, at `points x 96 / 72` pixels) in the change set and draws the strokes under the paragraph, as inline SVG (attributes only, no `data:` address); the paragraph shows each stroke as a single line of its thickness, the stylus pressure shapes only the PNG. `AllowDrawings` set to false still shows the drawings of the document.
 
-**Le jeu de changements.** `OnChange` (`EventCallback<LyraDocumentChangeSet>`) est levé après chaque modification avec ce qui a changé depuis le document reçu en dernier : `Runs` (`LyraRunTextChange(RunId, Text)`), `Fields` (`LyraFieldValueChange(FieldId, Tag, Value?)`), `Drawings` (`LyraDrawingChange(BlockId, Drawing, Png)`), chacun dans l'ordre du document, `IsEmpty` disant s'il n'y a rien. Remettre un passage ou un champ à ce que dit le document le retire du jeu, et lève quand même `OnChange`. `GetChangeSet()` rend le jeu courant à tout moment ; `ResetChanges()` le vide et redessine le document tel que reçu. Donner une autre instance de `Document` repart de zéro ; garder la même garde les modifications. `ReadOnly` coupe toute modification (texte, pastilles, boutons de dessin). `Label` nomme la région (« Document » par défaut) ; chaque paragraphe est un groupe nommé « Paragraphe n sur N ».
+**The change set.** `OnChange` (`EventCallback<LyraDocumentChangeSet>`) is raised after each modification with what has changed since the document received last: `Runs` (`LyraRunTextChange(RunId, Text)`), `Fields` (`LyraFieldValueChange(FieldId, Tag, Value?)`), `Drawings` (`LyraDrawingChange(BlockId, Drawing, Png)`), each in document order, `IsEmpty` saying whether there is nothing. Putting a run or a field back to what the document says removes it from the set, and still raises `OnChange`. `GetChangeSet()` returns the current set at any time; `ResetChanges()` empties it and redraws the document as received. Giving another instance of `Document` starts from scratch; keeping the same one keeps the modifications. `ReadOnly` turns off any modification (text, badges, drawing buttons). `Label` names the region ("Document" by default); each paragraph is a group named "Paragraphe n sur N".
 
 ```razor
 <LyraDocumentEditor Document="@Order" StyleClasses="@StyleOf" OnChange="@(changes => Changes = changes)" />
 ```
 
-La feuille de style (`14-document-editor.css`) n'emploie que des jetons : les thèmes clair et sombre n'ont pas de règle propre. Le calendrier d'un champ date est posé dans le flux de la bulle, car le placement fixe du sélecteur n'y tient pas (la bulle crée son propre repère de positionnement, ce qui renvoyait le calendrier hors de la fenêtre, mesuré en navigateur).
+The style sheet (`14-document-editor.css`) uses only tokens: the light and dark themes have no rule of their own. The calendar of a date field is placed in the flow of the bubble, because the fixed placement of the picker does not hold there (the bubble creates its own positioning reference, which sent the calendar outside the window, measured in a browser).
 
-Limites : la saisie est vérifiée dans Chromium par la sonde `structured` (voir [testing.md](testing.md)) ; la composition IME, le tactile et Firefox ou Safari n'ont pas été éprouvés. Le dessin affiché sous un paragraphe est celui du dernier dessin validé : il n'y a ni dessin par passage ni édition d'un trait existant. Le thème sombre n'a pas été contrôlé à l'écran (les couleurs sont des jetons).
+Limits: input is verified in Chromium by the `structured` probe (see [testing.md](testing.md)); IME composition, touch and Firefox or Safari have not been tested. The drawing displayed under a paragraph is that of the last validated drawing: there is neither a drawing per run nor editing of an existing stroke. The dark theme has not been checked on screen (the colours are tokens).
 
-## Limites connues
+## Known limits
 
-- La surface visuelle s'appuie sur `document.execCommand`, déprécié mais sans remplaçant ; le
-  comportement fin (listes imbriquées, fusion de blocs) suit le moteur du navigateur.
-- La composition IME n'a pas été éprouvée sur un clavier asiatique réel.
-- Le fonctionnement dans un navigateur réel est vérifié par une page d'essai hors dépôt ; la sonde CDP
-  du catalogue ne couvre que la face source.
+- The visual surface relies on `document.execCommand`, deprecated but without a replacement; the
+  fine behaviour (nested lists, merging of blocks) follows the engine of the browser.
+- IME composition has not been tested on a real Asian keyboard.
+- Operation in a real browser is verified by a test page outside the repository; the CDP probe
+  of the catalogue covers only the source face.

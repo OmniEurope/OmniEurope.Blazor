@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
-# Contrats
+# Contracts
 
-Les contrats du dépôt, au sens du kit : les engagements vérifiables que la bibliothèque tient
-envers ses consommateurs et que les agents doivent respecter.
+The contracts of the repository, in the sense of the shared rules: the verifiable commitments that the library holds
+toward its consumers and that agents must respect.
 
-- [csp-contract.md](csp-contract.md) : contrat CSP stricte (aucun style ni script en ligne, écritures
-  CSSOM seulement, responsabilités de l'hôte).
-- [accessibility-contract.md](accessibility-contract.md) : contrat d'accessibilité (focus, contrastes,
-  motifs clavier, exceptions documentées).
+- [csp-contract.md](csp-contract.md): strict CSP contract (no inline style or script, CSSOM
+  writes only, host responsibilities).
+- [accessibility-contract.md](accessibility-contract.md): accessibility contract (focus, contrasts,
+  keyboard patterns, documented exceptions).
 
-Les règles de codage (`STD-*`) du dépôt ne sont pas ici : elles restent dans le registre local du
-dépôt, adapté du kit.
+The coding rules of the repository are not here: they remain in the local registry of the
+repository, adapted from the shared rules.

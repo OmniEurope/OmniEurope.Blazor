@@ -1,48 +1,48 @@
-| `LyraText` | Texte rendu en `span`, `p`, `strong`, `em` ou `small`, ou en titre et légende de bloc (`strong` et `small` en `display: block`),# Composants de fondation
+# Foundation components
 
-Ce lot fournit 15 composants. Ils produisent du HTML sémantique, refusent les attributs `style` et les gestionnaires HTML sous forme de chaîne, et utilisent uniquement la feuille CSS statique de la bibliothèque.
+This batch provides 15 components. They produce semantic HTML, reject `style` attributes and HTML handlers in string form, and use only the static CSS sheet of the library.
 
-## Capacités
+## Capabilities
 
-| Besoin | Capacité LyraEuropa |
+| Need | LyraEuropa capability |
 |---|---|
-| Titres et contenu textuel | `LyraText`, `LyraHeading` |
-| Icônes et badges | `LyraIcon`, `LyraBadge` |
-| Piles, rangées et colonnes | `LyraStack`, `LyraRow`, `LyraColumn` |
-| Coque applicative | `LyraLayout`, `LyraBody`, `LyraMain`, `LyraHeader` |
-| Barre latérale et sa bascule | `LyraSidebar`, `LyraSidebarToggle` |
-| Progression linéaire ou circulaire | `LyraProgressBar` avec `Shape` |
-| Thème, palette, densité et apparence | `LyraThemeScope` (`Preset`, un thème de `LyraThemePresets`, `Palette`, une palette de `LyraThemePalettes`, et `Density`) et `LyraAppearanceSettings` |
+| Headings and text content | `LyraText`, `LyraHeading` |
+| Icons and badges | `LyraIcon`, `LyraBadge` |
+| Stacks, rows and columns | `LyraStack`, `LyraRow`, `LyraColumn` |
+| Application shell | `LyraLayout`, `LyraBody`, `LyraMain`, `LyraHeader` |
+| Sidebar and its toggle | `LyraSidebar`, `LyraSidebarToggle` |
+| Linear or circular progress | `LyraProgressBar` with `Shape` |
+| Theme, palette, density and appearance | `LyraThemeScope` (`Preset`, a theme of `LyraThemePresets`, `Palette`, a palette of `LyraThemePalettes`, and `Density`) and `LyraAppearanceSettings` |
 
-| Composant | Rôle |
+| Component | Role |
 | --- | --- |
-| `LyraText` | Texte rendu en `span`, `p`, `strong`, `em` ou `small`, avec tons (`LyraTextTone` : `Neutral`, `Muted`, `Accent`, `Success`, `Danger`, `Info`, `Warning`) et troncature statiques. |
-| `LyraHeading` | Titres `h1` à `h6` déterminés par `LyraHeadingLevel`, sur l'échelle `--lyra-font-size-h1` à `h6` (2, 1,5, 1,25, 1,125, 1 et 0,875 rem), nettement décroissante. Le titre d'`LyraPageHeader` suit son niveau, h1 par défaut. `Help` (`string?`) ajoute après le titre le « ? » d'aide d'`LyraFormField.Help`, même rendu et même comportement : infobulle au survol et au focus clavier, texte hors du nom du titre, id `{Id}-help-content` avec un `Id` ; le titre et la marque sont alors dans un `div.lyra-heading-row` qui porte la marge basse. Sans `Help`, le balisage est inchangé. |
-| `LyraIcon` | Tracés Phosphor `regular` intégrés pour les usages du paquet, décoratifs par défaut ou nommés avec `Label` ; `Glyph` accepte n'importe quel autre tracé sans alourdir le paquet. Sans `Size`, l'icône prend la taille que lui donne son conteneur (badge, bouton partagé, petit bouton), la taille moyenne ailleurs ; `Size` impose une taille fixe. Les icônes de fichier (`FilePdf`, `FileDoc` pour Word, `FileXls`, `FileCsv`, `FileMd`) prennent la couleur de leur format avec `FormatColor` (tons de la palette : PDF danger, Word info, tableurs succès, Markdown atténué) ; seul le tracé change, le bouton garde sa variante. |
-| `LyraBadge` | Étiquette courte, texte en contenu enfant, teintée par `Tone` (`LyraTone` : `Neutral` par défaut, `Accent`, `Info`, `Success`, `Warning`, `Danger`). Par défaut (`Fill="LyraFill.Solid"`), elle porte une seule encre blanche pour tous les tons, en clair comme en sombre (décision du 2026-10-23) sur un fond propre au badge (`--lyra-badge-solid-fill-<ton>` et `--lyra-badge-solid-ink-<ton>`, générés avec chaque palette, encre lue à 4,5:1 au moins ; les boutons ne changent pas) ; `Ink` (`LyraBadgeInk`) choisit les lettres du badge plein : `White` par défaut, `WhiteOutlined` (blanc entouré d'un contour noir de 1 px, huit ombres, une par direction) ou `Black` (noir sans contour, sur `--lyra-badge-solid-black-fill-<ton>`, le même ton éclairci pour que le noir y soit lu à 4,5:1), sans effet sur les autres remplissages ; `Fill="LyraFill.Tonal"` en fait une pastille tonale (fond, trait et texte tirés de l'encre du ton mêlée à la surface et au texte du thème) lisible en clair comme en sombre ; `Fill="LyraFill.Outline"` n'en garde que le trait. `Shape` (`LyraBadgeShape` : `Pill` par défaut, `Rounded`, `Square`) règle les coins, quel que soit le remplissage : `Pill` extrémités entièrement arrondies (`--lyra-radius-pill`), `Rounded` le petit rayon du thème (`--lyra-radius-sm`, l'ancien rendu), `Square` aucun rayon (classes `lyra-badge--rounded` et `lyra-badge--square`, la pilule étant la règle de base). `Size` (`LyraControlSize`, `Medium` par défaut) règle la hauteur du badge (`--lyra-badge-height`, aussi sa largeur minimale et le côté d'un badge d'icône seule) et la taille du texte : `Small` plus bas (1,125 rem), `Large` plus haut (2 rem) avec un texte plus grand, pour une lettre de note ou un score (classes `lyra-badge--small` et `lyra-badge--large`, aucune pour `Medium`). Le texte est dans un `span.lyra-badge__text` rogné à la hauteur des capitales (`text-box: trim-both cap alphabetic`, sous `@supports`) pour que le milieu de la pilule soit celui des lettres ; chiffres `lining-nums tabular-nums`. Il n'existe pas de composant d'étiquette distinct : une étiquette est un badge `Tonal`. `Width` (`LyraBadgeWidth` : `Auto` par défaut, `Small`, `Medium`, `Large`) pose une largeur minimale commune pour que des mots de statut de longueurs différentes (« Échoué », « Annulé », « Succès ») s'alignent sur la même largeur dans une colonne de grille ou une liste : le même pas sur chaque badge de la colonne, un texte plus long élargit son badge sans rien couper, un badge à icône seule reste un carré. Les planchers sont des jetons en `em` du texte du badge (`--lyra-badge-width-small`, `-medium`, `-large`, 5,5, 7,5 et 10 em), que l'hôte règle dans sa feuille ; aucun attribut `style`. Un badge n'est jamais plus étroit que haut : un badge d'un seul caractère (« 1 », « F ») est au moins un carré, un texte plus long l'élargit, et un pas `Width` relève ce plancher sans l'abaisser. `OnClick` (`EventCallback<MouseEventArgs>`) en fait un vrai `<button type="button">` (focalisable, Entrée et Espace l'activent), `Href` un vrai lien `<a>` (adresse validée comme celle d'`LyraNavTile` : schéma `javascript:` ou `data:` et `//hôte` refusés) ; les deux ensemble lèvent une `ArgumentException`. `Label` nomme un badge cliquable dont le texte seul ne dit pas l'action (« 2 » ouvre la liste des 2 utilisateurs) et passe avant un `aria-label` de l'hôte ; un badge simple l'ignore. Un badge cliquable garde la forme et le ton du badge (`Tone` s'applique), montre l'anneau de focus du paquet et, au survol, un soulignement et une teinte légère de sa propre encre, sans relief ni ombre ni changement de fond : il ne se lit pas comme un `LyraButton`. Sans `OnClick` ni `Href`, le badge reste un `<span>`, rendu comme avant. `Removable` (`bool`, faux par défaut) ajoute en fin de badge un petit bouton de fermeture (`button.lyra-badge__remove`, vrai `<button type="button">`, anneau de focus) et `OnRemove` (`EventCallback`) le signale, par clic, Entrée, Espace, ou Suppr et Retour arrière sur le bouton : le badge ne retire rien lui-même, l'hôte retire la pastille de sa liste, de quoi bâtir une liste de pastilles sans balisage ni CSS propres. Le nom du bouton est `RemoveLabel` s'il est donné, sinon « Retirer {`Label`} », sinon « Retirer » suivi du texte du badge (`aria-labelledby`). Un badge amovible est un badge simple : avec `OnClick` ou `Href`, `ArgumentException`. |
-| `LyraLink` | Lien natif, nommé au besoin par `Label` ; un nouvel onglet ajoute automatiquement `noopener noreferrer` (fusionné avec un `rel` de l'hôte), une icône de lien externe et une mention pour les technologies d'assistance. `OnClick` exécute une action au clic en plus de la navigation, sans l'empêcher ; sans lui, aucun gestionnaire n'est attaché. Sans `Href`, le composant est une action : un `<button type="button">` clavier de même apparence (mêmes classes) qui n’exécute que `OnClick`. `StopPropagation` (faux par défaut) arrête la propagation du clic et de la touche vers les ancêtres : dans une cellule de `LyraDataGrid`, activer le lien ne déclenche plus `OnRowClick`. Il est explicite et non automatique, car le composant ne sait pas qu’il est dans une cellule. |
-| `LyraImage` | Image responsive avec texte alternatif, chargement différé et dimensions natives optionnelles. |
-| `LyraSkeleton` | État de chargement décoratif ou région `status` nommée, avec une à dix lignes. |
-| `LyraStack` | Pile flex verticale ou horizontale (`Orientation`, un `LyraOrientation`) avec espacement, alignement et justification typés. `Wrap` (désactivé par défaut) fait passer les éléments à la ligne ; `Overflow` (`Scroll`, `Collapse`) garde au contraire une seule ligne et l'emporte sur `Wrap`. |
-| `LyraRow` | Rangée flex des `LyraColumn`, avec espacement, alignement, justification et retour à la ligne typés. Hors colonnes, une `LyraStack` horizontale (`Wrap="true"` pour passer à la ligne) suffit. |
-| `LyraColumn` | Colonne sur douze unités avec variantes responsive `SmallSpan`, `MediumSpan` et `LargeSpan`. |
-| `LyraLayout` | Conteneur de page pleine largeur (en-tête, corps, barre latérale) ; la largeur du contenu se règle sur `LyraMain.ContentWidth`. |
-| `LyraMain` | Landmark `main`, ciblable par un lien d'évitement grâce à `FocusTarget`. `ContentWidth` centre le contenu seul (`Wide`, 90rem, ou `Content`, 72rem) ; `Scrollable` en fait le conteneur de défilement de la page. |
-| `LyraHeader` | Landmark `header`, avec position collante optionnelle définie dans la feuille statique. `Brand` (nom de l'application, en gras) et `BrandLogo` (logo en image, décoratif) ouvrent la barre ; `BrandHref` en fait un lien vers l'accueil ; `SidebarToggle` reçoit la bascule de barre latérale, que l'en-tête pose lui-même au bord, avant la marque, sur l'axe des icônes du rail. C'est la seule façon fiable de la placer : enveloppée dans un élément de l'application, sa marge intérieure la décalerait de l'axe ; ne pas envelopper la bascule ni la marque. Une bascule posée parmi les enfants reste dessinée au bord, comme avant. |
-| `LyraFieldset` | Groupe de champs natif avec `legend` obligatoire et état désactivé ; `Collapsible` le replie avec l'élément natif `details`, déplié tant que `Expanded` vaut vrai (par défaut). `ExpandedChanged` (facultatif) rapporte l'état quand le lecteur ouvre ou ferme le groupe, ce qui permet `@bind-Expanded` : l'événement natif `toggle` est écouté par `lyra-focus.js`, sans gestionnaire en ligne, et seulement si le paramètre a un délégué ; sans lui, le groupe est rendu et se comporte comme avant, sans script. |
-| `LyraProgressBar` | Progression linéaire ou circulaire, déterminée ou indéterminée, avec valeurs ARIA. L'indéterminée linéaire glisse d'un mouvement continu, sans arrêt ni retour ; sans mouvement demandé, la piste se remplit à demi-teinte. `Segments` (`IReadOnlyList<LyraProgressSegment>?`, nul par défaut) empile plusieurs valeurs sur le même total `Maximum`, voir « Plusieurs valeurs sur un total » plus bas. |
+| `LyraText` | Text rendered as `span`, `p`, `strong`, `em` or `small`, or as a block title and caption (`strong` and `small` with `display: block`), with static tones (`LyraTextTone`: `Neutral`, `Muted`, `Accent`, `Success`, `Danger`, `Info`, `Warning`) and truncation. |
+| `LyraHeading` | Headings `h1` to `h6` set by `LyraHeadingLevel`, on the scale `--lyra-font-size-h1` to `h6` (2, 1.5, 1.25, 1.125, 1 and 0.875 rem), clearly decreasing. The title of `LyraPageHeader` follows its level, h1 by default. `Help` (`string?`) adds after the heading the "?" help of `LyraFormField.Help`, same rendering and same behaviour: tooltip on hover and on keyboard focus, text outside the name of the heading, id `{Id}-help-content` with an `Id`; the heading and the mark are then in a `div.lyra-heading-row` that carries the bottom margin. Without `Help`, the markup is unchanged. |
+| `LyraIcon` | Phosphor `regular` paths built in for the uses of the package, decorative by default or named with `Label`; `Glyph` accepts any other path without making the package heavier. Without `Size`, the icon takes the size its container gives it (badge, shared button, small button), the medium size elsewhere; `Size` imposes a fixed size. The file icons (`FilePdf`, `FileDoc` for Word, `FileXls`, `FileCsv`, `FileMd`) take the colour of their format with `FormatColor` (tones of the palette: PDF danger, Word info, spreadsheets success, Markdown muted); only the path changes, the button keeps its variant. |
+| `LyraBadge` | Short label, text as child content, tinted by `Tone` (`LyraTone`: `Neutral` by default, `Accent`, `Info`, `Success`, `Warning`, `Danger`). By default (`Fill="LyraFill.Solid"`), it carries a single white ink for all tones, in light as in dark mode (decision of 2026-10-23) on a background specific to the badge (`--lyra-badge-solid-fill-<ton>` and `--lyra-badge-solid-ink-<ton>`, generated with each palette, ink read at 4.5:1 at least; the buttons do not change); `Ink` (`LyraBadgeInk`) chooses the letters of the solid badge: `White` by default, `WhiteOutlined` (white surrounded by a 1 px black outline, eight shadows, one per direction) or `Black` (black without outline, on `--lyra-badge-solid-black-fill-<ton>`, the same tone lightened so that black is read on it at 4.5:1), with no effect on the other fills; `Fill="LyraFill.Tonal"` makes it a tonal badge (background, stroke and text drawn from the ink of the tone mixed with the surface and the text of the theme) readable in light as in dark mode; `Fill="LyraFill.Outline"` keeps only the stroke. `Shape` (`LyraBadgeShape`: `Pill` by default, `Rounded`, `Square`) sets the corners, whatever the fill: `Pill` fully rounded ends (`--lyra-radius-pill`), `Rounded` the small radius of the theme (`--lyra-radius-sm`, the former rendering), `Square` no radius (classes `lyra-badge--rounded` and `lyra-badge--square`, the pill being the base rule). `Size` (`LyraControlSize`, `Medium` by default) sets the height of the badge (`--lyra-badge-height`, also its minimum width and the side of an icon-only badge) and the text size: `Small` lower (1.125 rem), `Large` higher (2 rem) with a larger text, for a grade letter or a score (classes `lyra-badge--small` and `lyra-badge--large`, none for `Medium`). The text is in a `span.lyra-badge__text` trimmed to the cap height (`text-box: trim-both cap alphabetic`, under `@supports`) so that the middle of the pill is that of the letters; `lining-nums tabular-nums` digits. There is no separate label component: a label is a `Tonal` badge. `Width` (`LyraBadgeWidth`: `Auto` by default, `Small`, `Medium`, `Large`) sets a common minimum width so that status words of different lengths ("Failed", "Cancelled", "Success") align on the same width in a grid column or a list: the same step on each badge of the column, a longer text widens its badge without cutting anything, an icon-only badge stays a square. The floors are tokens in `em` of the badge text (`--lyra-badge-width-small`, `-medium`, `-large`, 5.5, 7.5 and 10 em), which the host sets in its sheet; no `style` attribute. A badge is never narrower than it is high: a one-character badge ("1", "F") is at least a square, a longer text widens it, and a `Width` step raises that floor without lowering it. `OnClick` (`EventCallback<MouseEventArgs>`) makes it a real `<button type="button">` (focusable, Enter and Space activate it), `Href` a real `<a>` link (address validated like that of `LyraNavTile`: `javascript:` or `data:` scheme and `//hôte` rejected); both together throw an `ArgumentException`. `Label` names a clickable badge whose text alone does not tell the action ("2" opens the list of the 2 users) and takes precedence over an `aria-label` of the host; a simple badge ignores it. A clickable badge keeps the shape and the tone of the badge (`Tone` applies), shows the focus ring of the package and, on hover, an underline and a light tint of its own ink, with no relief, shadow or background change: it does not read like a `LyraButton`. Without `OnClick` or `Href`, the badge stays a `<span>`, rendered as before. `Removable` (`bool`, false by default) adds at the end of the badge a small close button (`button.lyra-badge__remove`, a real `<button type="button">`, focus ring) and `OnRemove` (`EventCallback`) signals it, by click, Enter, Space, or Delete and Backspace on the button: the badge removes nothing itself, the host removes the badge from its list, which is enough to build a list of badges without its own markup or CSS. The name of the button is `RemoveLabel` if given, otherwise "Retirer {`Label`}", otherwise "Retirer" followed by the text of the badge (`aria-labelledby`). A removable badge is a simple badge: with `OnClick` or `Href`, `ArgumentException`. |
+| `LyraLink` | Native link, named by `Label` if needed; a new tab automatically adds `noopener noreferrer` (merged with a `rel` of the host), an external link icon and a mention for assistive technologies. `OnClick` runs an action on click in addition to the navigation, without preventing it; without it, no handler is attached. Without `Href`, the component is an action: a keyboard `<button type="button">` of the same appearance (same classes) that runs only `OnClick`. `StopPropagation` (false by default) stops the propagation of the click and of the key to the ancestors: in a cell of `LyraDataGrid`, activating the link no longer triggers `OnRowClick`. It is explicit and not automatic, because the component does not know it is in a cell. |
+| `LyraImage` | Responsive image with alternative text, lazy loading and optional native dimensions. |
+| `LyraSkeleton` | Decorative loading state or named `status` region, with one to ten lines. |
+| `LyraStack` | Vertical or horizontal flex stack (`Orientation`, a `LyraOrientation`) with typed spacing, alignment and justification. `Wrap` (off by default) wraps the elements to the next line; `Overflow` (`Scroll`, `Collapse`) on the contrary keeps a single line and takes precedence over `Wrap`. |
+| `LyraRow` | Flex row of the `LyraColumn` elements, with typed spacing, alignment, justification and wrapping. Outside columns, a horizontal `LyraStack` (`Wrap="true"` to wrap) is enough. |
+| `LyraColumn` | Column on twelve units with responsive variants `SmallSpan`, `MediumSpan` and `LargeSpan`. |
+| `LyraLayout` | Full-width page container (header, body, sidebar); the width of the content is set on `LyraMain.ContentWidth`. |
+| `LyraMain` | `main` landmark, targetable by a skip link thanks to `FocusTarget`. `ContentWidth` centres the content only (`Wide`, 90rem, or `Content`, 72rem); `Scrollable` makes it the scroll container of the page. |
+| `LyraHeader` | `header` landmark, with an optional sticky position defined in the static sheet. `Brand` (application name, in bold) and `BrandLogo` (logo as an image, decorative) open the bar; `BrandHref` makes it a link to the home page; `SidebarToggle` receives the sidebar toggle, which the header places itself at the edge, before the brand, on the axis of the rail icons. This is the only reliable way to place it: wrapped in an element of the application, that element's padding would shift it off the axis; do not wrap the toggle or the brand. A toggle placed among the children stays drawn at the edge, as before. |
+| `LyraFieldset` | Native field group with a required `legend` and a disabled state; `Collapsible` collapses it with the native `details` element, expanded as long as `Expanded` is true (by default). `ExpandedChanged` (optional) reports the state when the reader opens or closes the group, which allows `@bind-Expanded`: the native `toggle` event is listened to by `lyra-focus.js`, without an inline handler, and only if the parameter has a delegate; without it, the group is rendered and behaves as before, without script. |
+| `LyraProgressBar` | Linear or circular progress, determinate or indeterminate, with ARIA values. The linear indeterminate one slides in a continuous movement, without stopping or going back; when no motion is requested, the track fills in half tint. `Segments` (`IReadOnlyList<LyraProgressSegment>?`, null by default) stacks several values on the same `Maximum` total, see "Several values out of one total" below. |
 
-Paramètres de `LyraText` : `ChildContent` (obligatoire) est le texte ; `Element` (`LyraTextElement` : `Span` par défaut, `Paragraph`, `Strong`, `Emphasis`, `Small`, `Title`, `Caption`) choisit l'élément dessiné ; `Title` (un `strong`) et `Caption` (un `small`) sont des blocs, pour un titre de section posé au-dessus d'une grille ou d'une liste et sa légende : les marges utilitaires (`lyra-u-mb-sm`) s'y appliquent sans `lyra-u-block` (un titre du plan de la page reste un `LyraHeading`) ; `Truncate` (faux par défaut) garde le texte sur une ligne, coupée d'une ellipse quand elle ne tient pas.
+Parameters of `LyraText`: `ChildContent` (required) is the text; `Element` (`LyraTextElement`: `Span` by default, `Paragraph`, `Strong`, `Emphasis`, `Small`, `Title`, `Caption`) chooses the element drawn; `Title` (a `strong`) and `Caption` (a `small`) are blocks, for a section title placed above a grid or a list and its caption: the utility margins (`lyra-u-mb-sm`) apply to them without `lyra-u-block` (a heading of the page outline remains a `LyraHeading`); `Truncate` (false by default) keeps the text on one line, cut with an ellipsis when it does not fit.
 
-## Barre d'application
+## Application bar
 
-Les pièces de la barre supérieure de la maquette de PLAN-004 (`docs/plans/archive/serie-1/PLAN-004-maquette-themes.html`) sont dans le paquet, sans feuille de l'hôte :
+The pieces of the top bar of the PLAN-004 mockup (`docs/plans/archive/serie-1/PLAN-004-maquette-themes.html`) are in the package, without a host sheet:
 
-- logo et nom : `LyraHeader.BrandLogo` et `LyraHeader.Brand` ;
-- recherche : `LyraTextBox` avec `Icon` (voir `docs/form-components.md`) ;
-- pastille de la cloche : `LyraButton.Indicator` pose un point du remplissage de danger au coin haut de fin du bouton, cerné de la surface (de l'accent sur le bandeau). Il est décoratif (`aria-hidden`) : ce qu'il signale va dans le nom accessible, par exemple `Label="Notifications, 3 non lues"` ;
-- menu de l'application : `LyraAppMenu`, le même dans toutes les applications (utilisateur et rôle, lignes de l'application, langue, mode, thème, paramètres, version et déconnexion ; voir `docs/navigation-components.md`) ;
-- avatar et menu de compte : `LyraProfileMenu` sans `SummaryContent`, avec `Initials` et `HeaderContent`, et ses `LyraMenuItem` avec `Icon` (voir `docs/selection-components.md`).
+- logo and name: `LyraHeader.BrandLogo` and `LyraHeader.Brand`;
+- search: `LyraTextBox` with `Icon` (see `docs/form-components.md`);
+- bell badge: `LyraButton.Indicator` places a dot of the danger fill at the top end corner of the button, ringed with the surface colour (with the accent on the banner). It is decorative (`aria-hidden`): what it signals goes into the accessible name, for example `Label="Notifications, 3 non lues"`;
+- application menu: `LyraAppMenu`, the same in all applications (user and role, rows of the application, language, mode, theme, settings, version and sign-out; see `docs/navigation-components.md`);
+- avatar and account menu: `LyraProfileMenu` without `SummaryContent`, with `Initials` and `HeaderContent`, and its `LyraMenuItem` elements with `Icon` (see `docs/selection-components.md`).
 
 ```razor
 <LyraHeader Brand="Boutique" BrandLogo="img/logo.svg">
@@ -61,7 +61,7 @@ Les pièces de la barre supérieure de la maquette de PLAN-004 (`docs/plans/arch
         <ChildContent>
             <LyraMenuItem Href="/parametres">
                 <Icon><LyraIcon Name="LyraIconName.Settings" /></Icon>
-                <ChildContent>Paramètres</ChildContent>
+                <ChildContent>Settings</ChildContent>
             </LyraMenuItem>
         </ChildContent>
     </LyraProfileMenu>
@@ -69,19 +69,19 @@ Les pièces de la barre supérieure de la maquette de PLAN-004 (`docs/plans/arch
 </LyraHeader>
 ```
 
-La mise en page de la barre (où la recherche se place, l'écart entre les actions) reste celle de l'hôte.
+The layout of the bar (where the search goes, the gap between the actions) remains that of the host.
 
-## Icônes
+## Icons
 
-Les tracés intégrés proviennent du poids `regular` de [Phosphor Icons](https://github.com/phosphor-icons/core) `2.1.1` (MIT), repris tels quels, sauf `ShieldX` : le jeu n'a pas de bouclier à croix, son tracé assemble le contour de `shield-check` et la croix de `x-circle`. Le paquet embarque un catalogue choisi : les tracés qu'il dessine lui-même et chaque icône que ses applications affichent, un tracé par valeur d'`LyraIconName`. Le catalogue complet n'est jamais distribué ; une application à qui il manque une icône l'ajoute au catalogue, par son nom : une valeur en fin d'`LyraIconName` et une ligne dans `src/LyraEuropa.Blazor/Internal/PhosphorIcons.txt` (le nom, une tabulation, le tracé). Ce fichier est incorporé tel quel à l'assembly, en UTF-8, et le paquet le lit une fois, au premier rendu d'une icône.
+The built-in paths come from the `regular` weight of [Phosphor Icons](https://github.com/phosphor-icons/core) `2.1.1` (MIT), taken as they are, except `ShieldX`: the set has no shield with a cross, its path assembles the outline of `shield-check` and the cross of `x-circle`. The package embeds a chosen catalogue: the paths it draws itself and each icon its applications display, one path per value of `LyraIconName`. The full catalogue is never distributed; an application that lacks an icon adds it to the catalogue, by its name: a value at the end of `LyraIconName` and a line in `src/LyraEuropa.Blazor/Internal/PhosphorIcons.txt` (the name, a tab, the path). That file is embedded in the assembly without its comment lines, in UTF-8, and the package reads it once, at the first rendering of an icon.
 
-Pour un tracé ponctuel, Phosphor ou non, le paramètre `Glyph` reste disponible.
+For a one-off path, Phosphor or not, the `Glyph` parameter remains available.
 
 ```razor
-@* Une icône du catalogue. *@
+@* An icon from the catalogue. *@
 <LyraIcon Name="LyraIconName.Save" Label="Enregistrer" />
 
-@* Un tracé ponctuel, ici une icône Phosphor absente du catalogue. *@
+@* A one-off path, here a Phosphor icon absent from the catalogue. *@
 <LyraIcon Glyph="@Compass" Label="Boussole" />
 
 @code {
@@ -90,64 +90,64 @@ Pour un tracé ponctuel, Phosphor ou non, le paramètre `Glyph` reste disponible
 }
 ```
 
-`LyraIconGlyph` n'accepte que de la donnée de tracé SVG et rejette tout le reste : un glyphe porte un contour, pas du balisage. `LyraIconGlyph.Phosphor` fixe la grille de 256 unités du jeu ; le constructeur accepte une autre grille carrée.
+`LyraIconGlyph` accepts only SVG path data and rejects everything else: a glyph carries an outline, not markup. `LyraIconGlyph.Phosphor` fixes the 256-unit grid of the set; the constructor accepts another square grid.
 
-Mesure du surcoût des onze tracés Phosphor, publication WebAssembly identique avant et après : **+6656 octets bruts, +1392 octets une fois compressés en brotli**, soit +0,9 % de l'assembly livré. Passage du catalogue à 86 icônes, `LyraEuropa.Blazor.dll` en Release avant et après (2026-09-13) : **+57 856 octets bruts, +11 318 octets en brotli** (niveau maximal), soit +5,9 % de l'assembly compressé. Passage à 162 icônes (2026-09-14) : l'assembly Release mesuré par `eng/Test-Budgets.ps1` passe de 778 240 à 839 168 octets bruts, **+60 928 octets** ; la taille brotli n'a pas été mesurée à cette étape. Passage à 170 icônes (2026-09-14) : huit tracés de plus ; `LyraEuropa.Blazor.dll` de `bin/Release` à 966 144 octets bruts, mesure qui inclut tout ce qui a été fusionné depuis l'étape précédente et ne s'y compare donc pas. Une garde de test échoue si le nombre de tracés intégrés diffère de celui des valeurs d'`LyraIconName`, afin qu'un import massif du catalogue ne passe pas inaperçu. Passage à 232 icônes (2026-09-27) : vingt-neuf tracés de lecture audio pour une application cliente, valeurs ajoutées en fin d'`LyraIconName`. Passage à 243 icônes (2026-09-27) : onze tracés de plus pour une application cliente, en fin d’`LyraIconName`. Passage à 246 icônes (2026-10-01) : `FileMd`, `FileCsv` et `FileXls`, les icônes de format de la barre d'export d'`LyraDataGrid` (recette R2-009). Catalogue sorti du code (2026-09-30, PLAN-010) : écrits en littéraux C#, les tracés coûtaient deux octets par caractère (UTF-16) ; en ressource UTF-8, `LyraEuropa.Blazor.dll` en Release passe de 2 031 104 à 1 900 544 octets bruts avec le lot 2 (attributs de nullabilité réduits, −42 496 octets mesurés à part), soit **−88 064 octets** pour le catalogue. Une ressource compressée en Deflate gagnait 63 000 octets bruts de plus, mais sa lecture charge `System.IO.Compression` dans une application WebAssembly (+11 264 octets en brotli) et l'assembly compressé en brotli, ce que télécharge le navigateur, n'y gagnait que 7 407 octets : au total le téléchargement grossissait. La ressource reste donc non compressée ; `LyraEuropa.Blazor.wasm` publié passe de 510 061 à 500 585 octets en brotli, lot 2 compris.
+Measurement of the extra cost of the eleven Phosphor paths, identical WebAssembly publication before and after: **+6656 raw bytes, +1392 bytes once compressed with brotli**, that is +0.9% of the delivered assembly. Move of the catalogue to 86 icons, `LyraEuropa.Blazor.dll` in Release before and after (2026-09-13): **+57,856 raw bytes, +11,318 bytes in brotli** (maximum level), that is +5.9% of the compressed assembly. Move to 162 icons (2026-09-14): the Release assembly measured by `eng/Test-Budgets.ps1` goes from 778,240 to 839,168 raw bytes, **+60,928 bytes**; the brotli size was not measured at that step. Move to 170 icons (2026-09-14): eight more paths; `LyraEuropa.Blazor.dll` of `bin/Release` at 966,144 raw bytes, a measurement that includes everything merged since the previous step and is therefore not comparable with it. A test guard fails if the number of built-in paths differs from that of the values of `LyraIconName`, so that a massive import of the catalogue does not go unnoticed. Move to 232 icons (2026-09-27): twenty-nine audio playback paths for a client application, values added at the end of `LyraIconName`. Move to 243 icons (2026-09-27): eleven more paths for a client application, at the end of `LyraIconName`. Move to 246 icons (2026-10-01): `FileMd`, `FileCsv` and `FileXls`, the format icons of the export bar of `LyraDataGrid` (acceptance review R2-009). Catalogue taken out of the code (2026-09-30, PLAN-010): written as C# literals, the paths cost two bytes per character (UTF-16); as a UTF-8 resource, `LyraEuropa.Blazor.dll` in Release goes from 2,031,104 to 1,900,544 raw bytes with batch 2 (reduced nullability attributes, −42,496 bytes measured separately), that is **−88,064 bytes** for the catalogue. A Deflate-compressed resource saved 63,000 more raw bytes, but reading it loads `System.IO.Compression` in a WebAssembly application (+11,264 bytes in brotli) and the brotli-compressed assembly, which is what the browser downloads, gained only 7,407 bytes: in total the download grew. The resource therefore stays uncompressed; the published `LyraEuropa.Blazor.wasm` goes from 510,061 to 500,585 bytes in brotli, batch 2 included.
 
-## Thèmes, palettes et densité
+## Themes, palettes and density
 
-Un **thème** décide la forme : arrondis, épaisseur et couleur relative des bordures, ombres et lueurs, polices (piles système ou polices web servies par le paquet, voir le réglage Police), dessin des boutons, des cartes et des titres, et l'effet d'appui des boutons. Il n'écrit aucune couleur en dur : une bordure ou une lueur colorée se dit par rapport à un jeton (`var(--lyra-color-accent)`, `color-mix(...)`), si bien qu'elle suit n'importe quelle palette. Une **palette** décide les couleurs : accent (et accent sombre), succès, information, avertissement, danger, surface et texte des deux modes. La fabrique du paquet en dérive les jetons de chaque mode et les déplace jusqu'aux ratios WCAG.
+A **theme** decides the shape: roundings, thickness and relative colour of the borders, shadows and glows, fonts (system stacks or web fonts served by the package, see the Font setting), drawing of the buttons, cards and headings, and the press effect of the buttons. It writes no colour as a literal: a coloured border or glow is expressed relative to a token (`var(--lyra-color-accent)`, `color-mix(...)`), so that it follows any palette. A **palette** decides the colours: accent (and dark accent), success, information, warning, danger, surface and text of both modes. The package factory derives from them the tokens of each mode and moves them until the WCAG ratios are met.
 
-Toute palette peint tout thème : quinze thèmes par quinze palettes, deux cent vingt-cinq combinaisons, quatre cent cinquante jeux de jetons avec les deux modes. Ces nombres ne sont pas figés : les tests et les sondes lisent le catalogue, et un thème ou une palette de plus n'en casse aucun.
+Any palette paints any theme: fifteen themes by fifteen palettes, two hundred and twenty-five combinations, four hundred and fifty token sets with both modes. These numbers are not frozen: the tests and the probes read the catalogue, and one more theme or palette breaks none of them.
 
-Les noms des thèmes, des palettes, des fonds et des polices du catalogue restent en français dans toutes les langues : ce sont les clés des préférences et de l'instantané de démarrage. Leurs descriptions (`Description` d'`LyraThemePreset`, `LyraThemePalette`, `LyraThemeBackdrop` et `LyraThemeFont`) sont des textes du paquet, traduits dans les 24 langues (clés `ThemeDescription*`, `PaletteDescription*`, `BackdropDescription*` et `FontDescription*` d'`AppStrings`) et lus dans la culture d'interface courante à chaque lecture de la propriété, si bien que les entrées partagées du catalogue suivent la langue de chaque circuit. Un preset combiné par `With` garde la description traduite de son thème. Une description écrite par l'hôte, au constructeur ou par `with { Description = ... }`, est la sienne et n'est jamais remplacée. `AddLyraEuropaTextOverrides` ne s'applique pas à ces descriptions : elles se lisent dans les ressources du paquet, sans passer par le localiseur.
+The names of the themes, palettes, backdrops and fonts of the catalogue stay in French in all languages: they are the keys of the preferences and of the startup snapshot. Their descriptions (`Description` of `LyraThemePreset`, `LyraThemePalette`, `LyraThemeBackdrop` and `LyraThemeFont`) are texts of the package, translated into the 24 languages (keys `ThemeDescription*`, `PaletteDescription*`, `BackdropDescription*` and `FontDescription*` of `AppStrings`) and read in the current UI culture at each read of the property, so that the shared entries of the catalogue follow the language of each circuit. A preset combined by `With` keeps the translated description of its theme. A description written by the host, in the constructor or by `with { Description = ... }`, is its own and is never replaced. `AddLyraEuropaTextOverrides` does not apply to these descriptions: they are read from the resources of the package, without going through the localizer.
 
-| Thème | Signature de forme | Palette par défaut |
+| Theme | Shape signature | Default palette |
 |---|---|---|
-| Essentiel | Un seul arrondi de 2,5 px partout, bordure de 1 px, élévation discrète, sans empattement, titres en 600 | Essentiel |
-| Ardoise | Angles vifs, aucune ombre (cartes, boutons, alertes), boutons et titres en capitales espacées | Océan |
-| Galet | Boutons pilule ombrés par-dessous et posés sur une ombre diffuse, grandes cartes sans bordure, liseré et ombre diffuse neutres, police arrondie | Forêt |
-| Halo | Grandes rondeurs, boutons pilule, liseré et halo des cartes tirés de l'accent, bordure teintée | Lavande |
-| Néon | Rayon court, lueurs d'accent resserrées en clair et larges en sombre, bordure à 45 % d'accent, capitales très espacées | Électrique |
-| Papier | Angles vifs, filets de 2 px couleur du texte, aucune ombre (cartes, boutons, alertes), empattements | Or ancien |
-| Rétro | Contours de 2 px, ombres dures décalées sans flou jusque sous les alertes pleines, capitales grasses | Braise |
-| Octet | Angles vifs, cadres en escalier (cartes, boutons, alertes pleines), police d'écran, titres console en capitales | Mono |
-| Nénuphar | Coins asymétriques en feuille, lueur douce d'accent, cartes sans bordure | Lagune |
-| Velours | Cartes réchauffées par l'accent, reflet en haut et ombre profonde, boutons en coussin (éclairés dessus, ombrés dessous), titres à empattements | Prune |
-| Relief | Néomorphisme : surfaces de la couleur de la page, paire d’ombres douces claire en haut à gauche et sombre en bas à droite, appui et champs en creux, police arrondie | Nuage |
-| Givre | Verre dépoli : grandes taches pastel peintes par la portée sous le contenu, qui dérivent lentement, cartes dépolies (flou et saturation) à liseré clair, barre du haut et menu latéral en verre, calques flottants et voile de dialogue floutés, boutons pilule | Opale |
-| Aplat | Design plat : aucune ombre ni dégradé, cartes pleines sans bordure, boutons pilule, appui qui ne fait que foncer, police géométrique | Pastel |
-| Épure | Minimalisme : angles vifs, filets fins, aucune ombre, action principale à l’encre, très grands titres en 800, Inter | Encre |
-| Trou noir | Les deux modes, le même trou lentillé derrière la page dont le disque d'accrétion tourne lentement (shader WebGL) : en sombre, page noire (noir pur avec Horizon) et disque de lumière, blanc au bord intérieur puis couleur d'accent, boutons qui luisent de l'accent ; en clair, page claire et le même disque à l'encre, couleurs inversées. Cartes à peine voilées fermées par un filet fin, police géométrique | Horizon |
+| Essentiel | A single rounding of 2.5 px everywhere, 1 px border, discreet elevation, sans-serif, headings in 600 | Essentiel |
+| Ardoise | Sharp angles, no shadow (cards, buttons, alerts), buttons and headings in spaced capitals | Océan |
+| Galet | Pill buttons shaded underneath and laid on a diffuse shadow, large cards without border, neutral edge line and diffuse shadow, rounded font | Forêt |
+| Halo | Large roundings, pill buttons, edge line and halo of the cards drawn from the accent, tinted border | Lavande |
+| Néon | Short radius, accent glows tight in light and wide in dark mode, 45% accent border, widely spaced capitals | Électrique |
+| Papier | Sharp angles, 2 px rules in the text colour, no shadow (cards, buttons, alerts), serifs | Or ancien |
+| Rétro | 2 px outlines, hard offset shadows without blur even under the solid alerts, bold capitals | Braise |
+| Octet | Sharp angles, stepped frames (cards, buttons, solid alerts), screen font, console headings in capitals | Mono |
+| Nénuphar | Asymmetric leaf-shaped corners, soft accent glow, cards without border | Lagune |
+| Velours | Cards warmed by the accent, reflection at the top and deep shadow, cushion buttons (lit on top, shaded underneath), headings with serifs | Prune |
+| Relief | Neumorphism: surfaces in the colour of the page, pair of soft shadows, light at the top left and dark at the bottom right, sunken press and fields, rounded font | Nuage |
+| Givre | Frosted glass: large pastel blotches painted by the scope under the content, drifting slowly, frosted cards (blur and saturation) with a light edge line, top bar and side menu in glass, floating layers and dialog veil blurred, pill buttons | Opale |
+| Aplat | Flat design: no shadow or gradient, solid cards without border, pill buttons, a press that only darkens, geometric font | Pastel |
+| Épure | Minimalism: sharp angles, thin rules, no shadow, primary action in ink, very large headings in 800, Inter | Encre |
+| Trou noir | Both modes, the same lensed hole behind the page whose accretion disk turns slowly (WebGL shader): in dark mode, black page (pure black with Horizon) and disk of light, white at the inner edge then accent colour, buttons that glow with the accent; in light mode, light page and the same disk in ink, colours inverted. Barely veiled cards closed by a thin rule, geometric font | Horizon |
 
-| Palette | Accent clair | Allure |
+| Palette | Light accent | Look |
 |---|---|---|
-| Essentiel | `#4340d2` | Indigo dans les deux modes, sévérités franches |
-| Océan | `#0b63ce` | Bleu franc sur fond d'écume, nuit marine en sombre |
-| Forêt | `#2f6f4f` | Vert sapin sur fond de mousse, sous-bois en sombre |
-| Lavande | `#7c5cbf` | Violet lavande sur blanc lilas, nuit mauve en sombre |
-| Électrique | `#008c9e` | Cyan électrique et violet, nuit d'encre en sombre |
-| Or ancien | `#8a6a1c` | Or bruni sur papier crème, brun chaud en sombre |
-| Braise | `#c2410c` | Orange braise sur fond pêche, rougeoiement en sombre |
-| Mono | `#000000` | Noir et blanc purs, seules les sévérités en couleur |
-| Lagune | `#0e8a7a` | Turquoise de lagune, bleu-vert profond en sombre |
-| Prune | `#7b2d6e` | Prune et rose, velours sombre en sombre |
-| Nuage | `#2f6bff` | Bleu vif sur gris nuage, anthracite en sombre, rouge orangé en alerte |
-| Opale | `#4f46e5` | Indigo franc sur blanc nacré, ciel, menthe et pêche en sévérités, nuit bleutée en sombre |
-| Pastel | `#b04fd0` | Lilas et rose sur blanc, bleu marine en sombre, ciel en information |
-| Encre | `#27466f` | Encre noire sur blanc cassé, un seul bleu d’encre discret |
-| Horizon | `#d9660b` | Ambre d'accrétion sur blanc pur, noir absolu en sombre |
+| Essentiel | `#4340d2` | Indigo in both modes, clear-cut severities |
+| Océan | `#0b63ce` | Frank blue on a sea-foam background, navy night in dark mode |
+| Forêt | `#2f6f4f` | Fir green on a moss background, undergrowth in dark mode |
+| Lavande | `#7c5cbf` | Lavender purple on lilac white, mauve night in dark mode |
+| Électrique | `#008c9e` | Electric cyan and purple, ink night in dark mode |
+| Or ancien | `#8a6a1c` | Burnished gold on cream paper, warm brown in dark mode |
+| Braise | `#c2410c` | Ember orange on a peach background, red glow in dark mode |
+| Mono | `#000000` | Pure black and white, only the severities in colour |
+| Lagune | `#0e8a7a` | Lagoon turquoise, deep blue-green in dark mode |
+| Prune | `#7b2d6e` | Plum and pink, dark velvet in dark mode |
+| Nuage | `#2f6bff` | Bright blue on cloud grey, anthracite in dark mode, orange-red for alerts |
+| Opale | `#4f46e5` | Frank indigo on pearly white, sky, mint and peach as severities, bluish night in dark mode |
+| Pastel | `#b04fd0` | Lilac and pink on white, navy blue in dark mode, sky for information |
+| Encre | `#27466f` | Black ink on off-white, a single discreet ink blue |
+| Horizon | `#d9660b` | Accretion amber on pure white, absolute black in dark mode |
 
-### Combiner un thème et une palette
+### Combining a theme and a palette
 
-`LyraThemePresets.All` donne les quinze thèmes, chacun peint de sa palette par défaut, Essentiel en premier ; `LyraThemePalettes.All` donne les quinze palettes. Sur une `LyraThemeScope` :
+`LyraThemePresets.All` gives the fifteen themes, each painted with its default palette, Essentiel first; `LyraThemePalettes.All` gives the fifteen palettes. On a `LyraThemeScope`:
 
-- `Preset` seul : le thème avec sa palette par défaut ;
-- `Preset` et `Palette` : la forme du thème, les couleurs de la palette ;
-- `Palette` seule : les couleurs de la palette sur la forme livrée ;
-- ni l'un ni l'autre : l'apparence livrée, sans aucun jeton peint (le script n'est chargé, en mode `System`, que pour résoudre le mode, voir plus bas).
+- `Preset` alone: the theme with its default palette;
+- `Preset` and `Palette`: the shape of the theme, the colours of the palette;
+- `Palette` alone: the colours of the palette on the delivered shape;
+- neither: the delivered appearance, with no painted token at all (the script is loaded, in `System` mode, only to resolve the mode, see below).
 
-`LyraThemePreset.With(palette)` fait la même combinaison en code : les jetons de la palette, puis `Shape` (la forme, posée sur les deux modes), puis `DarkShape` (les réglages propres au sombre, posés sur le seul mode sombre ; Galet, Halo, Néon, Papier, Nénuphar, Velours, Relief, Givre et Trou noir y relèvent leurs cartes, leurs ombres ou leurs lueurs, et Aplat rapproche ses aplats clairs du texte clair ; Essentiel, Ardoise, Rétro, Octet et Épure n’en ont pas). Le nom et la description restent ceux du thème. Un preset écrit à la main (`new LyraThemePreset(nom, description, clair, sombre)`) a une `Shape` et une `DarkShape` vides.
+`LyraThemePreset.With(palette)` makes the same combination in code: the tokens of the palette, then `Shape` (the shape, laid on both modes), then `DarkShape` (the settings specific to dark mode, laid on the dark mode only; Galet, Halo, Néon, Papier, Nénuphar, Velours, Relief, Givre and Trou noir raise their cards, shadows or glows there, and Aplat brings its light flat fills closer to the light text; Essentiel, Ardoise, Rétro, Octet and Épure have none). The name and the description remain those of the theme. A preset written by hand (`new LyraThemePreset(nom, description, clair, sombre)`) has an empty `Shape` and an empty `DarkShape`.
 
 ```razor
 <LyraThemeScope Appearance="LyraAppearance.System"
@@ -161,43 +161,43 @@ Les noms des thèmes, des palettes, des fonds et des polices du catalogue resten
     private static readonly LyraThemePreset Halo = LyraThemePresets.All.Single(theme => theme.Name == "Halo");
     private static readonly LyraThemePalette Braise = LyraThemePalettes.All.Single(palette => palette.Name == "Braise");
 
-    // Même combinaison, calculée une fois : Preset="@HaloBraise", sans Palette.
+    // Same combination, computed once: Preset="@HaloBraise", without Palette.
     private static readonly LyraThemePreset HaloBraise = Halo.With(Braise);
 }
 ```
 
-Le thème ne repeint que sa portée. Les valeurs sont des surcharges des variables de la feuille, écrites par le CSSOM (`lyra-theme.js`), jamais par un attribut `style` ; le mode suit `Appearance`, et `System` suit le réglage du système quand il change. Sous un thème marqué `LyraThemePreset.DarkOnly` (aucun thème du catalogue ne l'est depuis 1.7.0 ; un hôte peut en composer un), la portée peint toujours sa moitié sombre, quel que soit `Appearance`, et le choix du mode d'`LyraAppearanceSettings` et d'`LyraAppMenu` est figé sur Sombre avec la mention « Ce thème est toujours sombre ». Les variables de forme (`--lyra-button-*`, `--lyra-card-*`, `--lyra-heading-*`, `--lyra-border-width`) valent par défaut l'apparence livrée : une application peut aussi les redéfinir elle-même.
+The theme repaints only its scope. The values are overrides of the variables of the sheet, written through the CSSOM (`lyra-theme.js`), never through a `style` attribute; the mode follows `Appearance`, and `System` follows the system setting when it changes. Under a theme marked `LyraThemePreset.DarkOnly` (no theme of the catalogue is since 1.7.0; a host can compose one), the scope always paints its dark half, whatever `Appearance` is, and the mode choice of `LyraAppearanceSettings` and of `LyraAppMenu` is locked on Sombre with the mention "This theme is always dark". The shape variables (`--lyra-button-*`, `--lyra-card-*`, `--lyra-heading-*`, `--lyra-border-width`) default to the delivered appearance: an application can also redefine them itself.
 
-### Liseré des cartes (`--lyra-card-border-width`)
+### Card edge line (`--lyra-card-border-width`)
 
-L'épaisseur du liseré des cartes est un crochet de forme public, qu'une application règle sans composant ni paramètre. Non réglé, il vaut `--lyra-border-width` (1 px) ; `0` retire le liseré. Six thèmes du catalogue le posent déjà à `0` (Galet, Octet, Nénuphar, Velours, Relief, Aplat, qui dessinent leurs surfaces sans cadre) : le jeton est donc le liseré des **surfaces cadrées comme une carte**, pas celui de la seule `LyraCard`.
+The thickness of the card edge line is a public shape hook, which an application sets without any component or parameter. Unset, it equals `--lyra-border-width` (1 px); `0` removes the edge line. Six themes of the catalogue already set it to `0` (Galet, Octet, Nénuphar, Velours, Relief, Aplat, which draw their surfaces without a frame): the token is therefore the edge line of the **surfaces framed like a card**, not that of `LyraCard` alone.
 
 ```css
-/* Feuille de l'application, après celle du paquet. */
+/* Sheet of the application, after that of the package. */
 :root,
 [data-lyra-theme] {
     --lyra-card-border-width: 0;
 }
 ```
 
-- **Où le poser.** Chaque portée de thème (`[data-lyra-theme]`, donc `LyraThemeScope`) remet le jeton à `initial` : une règle sur `:root` seule ne passe pas la première portée, d'où le sélecteur double ci-dessus (écrit après la feuille du paquet, à spécificité égale). Pour ne retirer le liseré qu'autour d'une partie de la page, la règle va sur une classe de l'hôte posée sur un ancêtre des cartes (`.page-sans-liseré { --lyra-card-border-width: 0; }`), sans portée de thème entre elle et les cartes. Un thème qui pose lui-même une largeur l'emporte sur la feuille de l'application, puisqu'il l'écrit par le CSSOM sur sa portée.
-- **Ce qui change.** Les surfaces qui lisent le jeton : `LyraCard` (et les rubriques de réglages, qui en sont une), `LyraAccordion`, le calendrier des sélecteurs de date, le cadre et la fenêtre de défilement de `LyraDataGrid`, `LyraSpreadsheet` (fenêtre de défilement et barre de formule), le corps de `LyraGantt`, les éditeurs `LyraHtmlEditor` et `LyraCodeEditor`, `LyraDiffViewer` et les fichiers d'`LyraUnifiedDiff`, le cadre et les propriétés d'`LyraMindMap`, `LyraLogViewer`, `LyraCodeBlock`, `LyraCodeViewer`, les cartes d'`LyraKanban` et les éléments d'`LyraSortableList`. Une application qui veut des cartes sans liseré mais des grilles cadrées pose le jeton à `0`, puis le redonne à ces surfaces (`.lyra-data-grid__frame, .lyra-data-grid__viewport { --lyra-card-border-width: 1px; }`) : chacune lit le jeton sur son propre élément.
-- **Ce qui ne change pas.** Les tuiles (`LyraSettingsTile`, `LyraStatTile`, `LyraNavTile`, `LyraFactTile`), les champs, les fichiers déposés, l'en-tête, les menus et les infobulles gardent leur liseré : ils lisent `--lyra-border-width`, et la couleur `--lyra-card-border-color`, partagée par toutes ces surfaces, reste un jeton de thème qu'on ne règle pas pour retirer un cadre. Pour les tuiles de réglages, `LyraSettingsSection.Flat` (voir [layout-components.md](layout-components.md)) retire le cadre.
-- **Garde.** `CardBorderWidthHookTests` fixe la liste des règles de la feuille qui lisent le jeton : en ajouter une exige de mettre cette liste et cette section à jour.
+- **Where to set it.** Each theme scope (`[data-lyra-theme]`, hence `LyraThemeScope`) resets the token to `initial`: a rule on `:root` alone does not get past the first scope, hence the double selector above (written after the package sheet, at equal specificity). To remove the edge line only around a part of the page, the rule goes on a host class set on an ancestor of the cards (`.page-sans-liseré { --lyra-card-border-width: 0; }`), with no theme scope between it and the cards. A theme that sets a width itself takes precedence over the application sheet, since it writes it through the CSSOM on its scope.
+- **What changes.** The surfaces that read the token: `LyraCard` (and the settings sections, which are one), `LyraAccordion`, the calendar of the date pickers, the frame and the scroll viewport of `LyraDataGrid`, `LyraSpreadsheet` (scroll viewport and formula bar), the body of `LyraGantt`, the editors `LyraHtmlEditor` and `LyraCodeEditor`, `LyraDiffViewer` and the files of `LyraUnifiedDiff`, the frame and the properties of `LyraMindMap`, `LyraLogViewer`, `LyraCodeBlock`, `LyraCodeViewer`, the cards of `LyraKanban` and the elements of `LyraSortableList`. An application that wants cards without edge line but framed grids sets the token to `0`, then gives it back to those surfaces (`.lyra-data-grid__frame, .lyra-data-grid__viewport { --lyra-card-border-width: 1px; }`): each one reads the token on its own element.
+- **What does not change.** The tiles (`LyraSettingsTile`, `LyraStatTile`, `LyraNavTile`, `LyraFactTile`), the fields, the dropped files, the header, the menus and the tooltips keep their edge line: they read `--lyra-border-width`, and the colour `--lyra-card-border-color`, shared by all these surfaces, remains a theme token that one does not set to remove a frame. For the settings tiles, `LyraSettingsSection.Flat` (see [layout-components.md](layout-components.md)) removes the frame.
+- **Guard.** `CardBorderWidthHookTests` fixes the list of the sheet rules that read the token: adding one requires updating this list and this section.
 
-### Mode résolu
+### Resolved mode
 
-`data-lyra-theme` garde la valeur demandée (`light`, `dark` ou `system`). La portée porte en plus `data-lyra-theme-resolved`, toujours `light` ou `dark` : le mode réellement dessiné. En clair ou en sombre (et sous un thème `DarkOnly`, toujours `dark`), le balisage le rend directement ; en `System`, seul le navigateur connaît le réglage, si bien que `lyra-theme.js` l'écrit après le rendu et le réécrit quand le réglage du système change. Une règle du site vise ainsi le mode dessiné sans recopier la préférence du système :
+`data-lyra-theme` keeps the requested value (`light`, `dark` or `system`). The scope also carries `data-lyra-theme-resolved`, always `light` or `dark`: the mode actually drawn. In light or dark mode (and under a `DarkOnly` theme, always `dark`), the markup renders it directly; in `System`, only the browser knows the setting, so that `lyra-theme.js` writes it after the render and rewrites it when the system setting changes. A site rule can thus target the drawn mode without copying the system preference:
 
 ```css
 [data-lyra-theme-resolved="dark"] .app-logo { filter: invert(1); }
 ```
 
-Une portée claire ou sombre sans thème, palette, police ni clé d'instantané, et qui ne suit pas `LyraAppearanceState` (au moins un paramètre d'apparence écrit), ne charge toujours aucun script ; une portée qui suit le système charge `lyra-theme.js` pour ce seul attribut. Une portée qui suit l'état, le cas d'une portée posée sans paramètre d'apparence, charge en plus `lyra-appearance.js` à son premier rendu pour la taille du texte et des contrôles (voir « Apparence portée par le paquet »).
+A light or dark scope without theme, palette, font or snapshot key, and that does not follow `LyraAppearanceState` (at least one appearance parameter written), still loads no script; a scope that follows the system loads `lyra-theme.js` for this attribute alone. A scope that follows the state, the case of a scope set without any appearance parameter, also loads `lyra-appearance.js` at its first render for the text and control size (see "Appearance carried by the package").
 
-### Peindre l'apparence avant Blazor
+### Painting the appearance before Blazor
 
-Le thème d'un site est porté entièrement par le paquet, première image comprise, sans aucune clé ni aucun script de l'application. Il suffit d'inclure `lyra-boot.js` une fois dans le `head`, sans attribut :
+The theme of a site is carried entirely by the package, first frame included, without any key or script of the application. It is enough to include `lyra-boot.js` once in the `head`, without any attribute:
 
 ```html
 <head>
@@ -206,13 +206,13 @@ Le thème d'un site est porté entièrement par le paquet, première image compr
 </head>
 ```
 
-**Chemin par défaut : le cache d'`LyraPreferences`** (décision du propriétaire du 2026-11-18). Le script lit la copie locale de l'apparence que `LyraPreferences` tient déjà (`localStorage`, entrée `omni:pref:<portée>:omni.appearance`, voir [preferences.md](preferences.md), « Copie d'amorçage ») et pose sur `<html>`, avant la première image : `data-lyra-theme`, `data-lyra-theme-resolved` (mode `System` résolu par le réglage du système), `data-lyra-density`, `data-lyra-backdrop-motion`, `data-oe-text-size` et `data-oe-control-size`, plus les jetons de la moitié résolue (thème, palette, police, fond) et `data-lyra-theme-boot`. L'écran de démarrage (hors de la racine Blazor) et la première page sont donc dessinés directement dans l'apparence enregistrée. La largeur du contenu n'est pas posée à la racine : `LyraMain` la lit de l'état à son premier rendu.
+**Default path: the cache of `LyraPreferences`** (owner's decision of 2026-11-18). The script reads the local copy of the appearance that `LyraPreferences` already holds (`localStorage`, entry `omni:pref:<portée>:omni.appearance`, see [preferences.md](preferences.md), "Boot copy") and sets on `<html>`, before the first frame: `data-lyra-theme`, `data-lyra-theme-resolved` (`System` mode resolved by the system setting), `data-lyra-density`, `data-lyra-backdrop-motion`, `data-oe-text-size` and `data-oe-control-size`, plus the tokens of the resolved half (theme, palette, font, backdrop) and `data-lyra-theme-boot`. The startup screen (outside the Blazor root) and the first page are therefore drawn directly in the saved appearance. The content width is not set on the root: `LyraMain` reads it from the state at its first render.
 
-Les jetons ne sont pas recalculés : la portée la plus extérieure de la page (aucune portée autour d'elle), qu'elle suive `LyraAppearanceState` ou que son hôte la lie, range à chaque changement d'apparence, une fois la préférence lue, une copie de ce qu'elle a peint (même forme que l'instantané ci-dessous, plus `value`, la préférence pour laquelle elle a été dessinée) dans le membre `Boot` de cette même entrée. Une copie dessinée pour un autre aspect que celui de l'entrée (changé sur un autre poste depuis) est écartée : les attributs viennent alors de la préférence seule, sans les jetons du thème. Au démarrage, la copie peint aussi la portée la plus extérieure dès son insertion (si elle dessine la même moitié). Passation : dans l'appel qui peint ses jetons pour la première fois, ou quand elle range sa copie, la portée appelle `LyraBoot.handOverTheme(true)` ; `LyraBootSplash` appelle `LyraBoot.settleTheme()` en retirant l'écran de démarrage, si bien que la copie part au plus tard avec lui. Aucun jeton n'est en double une fois la portée en place.
+The tokens are not recomputed: the outermost scope of the page (no scope around it), whether it follows `LyraAppearanceState` or its host binds it, stores at each appearance change, once the preference has been read, a copy of what it painted (same form as the snapshot below, plus `value`, the preference for which it was drawn) in the `Boot` member of that same entry. A copy drawn for another look than that of the entry (changed on another computer since) is discarded: the attributes then come from the preference alone, without the theme tokens. At startup, the copy also paints the outermost scope as soon as it is inserted (if it draws the same half). Handover: in the call that paints its tokens for the first time, or when it stores its copy, the scope calls `LyraBoot.handOverTheme(true)`; `LyraBootSplash` calls `LyraBoot.settleTheme()` when removing the startup screen, so that the copy leaves at the latest with it. No token is duplicated once the scope is in place.
 
-Limite honnête : sur un **nouveau poste** (ou un navigateur vidé), rien n'est en local ; la première page s'affiche une fois dans l'apparence par défaut, puis dans celle de l'utilisateur dès que la préférence est lue (de la base pour un utilisateur connecté). Le chargement suivant est juste dès la première image. Sans `localStorage` (données de site bloquées, lecture qui lève), le script ne pose rien et la page démarre sans erreur dans l'apparence par défaut. Quand le navigateur tient les entrées de plusieurs utilisateurs, c'est la dernière dessinée ou changée qui est posée (celui qui se connecte ensuite voit cet aspect au premier affichage, puis le sien). Pour que la première image et la portée concordent, l'application rend sa portée avec les choix enregistrés dès son premier rendu (une portée qui suit l'état le fait d'elle-même ; un hôte qui lie la sienne attend la lecture, comme la mise en page de la vitrine).
+Honest limit: on a **new computer** (or an emptied browser), nothing is stored locally; the first page shows once in the default appearance, then in that of the user as soon as the preference is read (from the database for a signed-in user). The next load is right from the first frame. Without `localStorage` (site data blocked, a read that throws), the script sets nothing and the page starts without error in the default appearance. When the browser holds the entries of several users, the last one drawn or changed is the one set (whoever signs in next sees that look at the first display, then their own). For the first frame and the scope to match, the application renders its scope with the saved choices from its first render (a scope that follows the state does so on its own; a host that binds its own waits for the read, like the layout of the showcase).
 
-**Ancienne forme, toujours honorée : les clés de l'hôte.** La portée qui peint l'application reçoit `SnapshotKey` : à chaque changement d'apparence, elle range dans `localStorage`, sous cette clé, un instantané de ce qu'elle a peint, et le script le rejoue quand il reçoit la même clé (`data-theme-snapshot-key`). Un instantané valide de l'hôte passe avant la copie du paquet ; illisible ou absent, la copie du paquet prend le relais. Les clés simples (`data-appearance-key`, `data-text-size-key`...) s'appliquent d'abord, puis la copie du paquet pose les mêmes attributs par-dessus.
+**Former form, still honoured: the keys of the host.** The scope that paints the application receives `SnapshotKey`: at each appearance change, it stores in `localStorage`, under that key, a snapshot of what it painted, and the script replays it when it receives the same key (`data-theme-snapshot-key`). A valid snapshot of the host takes precedence over the copy of the package; unreadable or absent, the copy of the package takes over. The simple keys (`data-appearance-key`, `data-text-size-key`...) apply first, then the copy of the package sets the same attributes on top.
 
 ```html
 <head>
@@ -229,77 +229,77 @@ Limite honnête : sur un **nouveau poste** (ou un navigateur vidé), rien n'est 
 </LyraThemeScope>
 ```
 
-Contrat de l'instantané (version 1), un objet JSON : `version` (1), `appearance` (`light`, `dark` ou `system`, la valeur de `data-lyra-theme`), `density` (`compact`, `comfortable` ou `spacious`), `backdropMotion` (booléen), `light` et `dark` (les jetons des deux moitiés tels que la portée les pose, ou `null` sans thème, palette ni police), et, pour une portée qui suit `LyraAppearanceState` seulement, `textSize` et `controlSize` (niveaux 1 à 10, rejoués en `data-oe-text-size` et `data-oe-control-size` sur la racine). Les deux moitiés sont gardées : en `System`, le script de démarrage choisit celle du réglage du système au moment du chargement. Un instantané d'une autre version, illisible ou mal formé est ignoré ; seules les propriétés `--*` à valeur texte sont posées.
+Snapshot contract (version 1), a JSON object: `version` (1), `appearance` (`light`, `dark` or `system`, the value of `data-lyra-theme`), `density` (`compact`, `comfortable` or `spacious`), `backdropMotion` (boolean), `light` and `dark` (the tokens of the two halves as the scope sets them, or `null` without theme, palette or font), and, for a scope that follows `LyraAppearanceState` only, `textSize` and `controlSize` (levels 1 to 10, replayed as `data-oe-text-size` and `data-oe-control-size` on the root). Both halves are kept: in `System`, the boot script chooses that of the system setting at load time. A snapshot of another version, unreadable or malformed, is ignored; only the `--*` properties with a text value are set.
 
-Au démarrage, la racine reçoit les attributs de la portée (`data-lyra-theme`, `data-lyra-theme-resolved`, `data-lyra-density`, `data-lyra-backdrop-motion`), les jetons de la moitié résolue et `data-lyra-theme-boot`, sur lequel la feuille peint la page comme la portée se peint (fond de page ou surface, fond de thème, texte et police). Dès que Blazor rend la portée (repérée par `data-lyra-theme-snapshot`, la même clé), les mêmes jetons y sont posés, si elle dessine la même moitié : sa première image est déjà l'apparence enregistrée. En `System`, la copie suit un changement du réglage du système jusqu'à la passation. Le fond animé de Trou noir (WebGL) ne se dessine qu'une fois la portée active ; son fond CSS de repli s'affiche d'ici là.
+At startup, the root receives the attributes of the scope (`data-lyra-theme`, `data-lyra-theme-resolved`, `data-lyra-density`, `data-lyra-backdrop-motion`), the tokens of the resolved half and `data-lyra-theme-boot`, on which the sheet paints the page as the scope paints itself (page background or surface, theme backdrop, text and font). As soon as Blazor renders the scope (identified by `data-lyra-theme-snapshot`, the same key), the same tokens are set on it, if it draws the same half: its first frame is already the saved appearance. In `System`, the copy follows a change of the system setting until the handover. The animated backdrop of Trou noir (WebGL) is drawn only once the scope is active; its CSS fallback backdrop shows until then.
 
-Passation : dans l'appel qui la peint pour la première fois, la portée appelle `LyraBoot.handOverTheme()`. La copie quitte aussitôt la portée, puis la racine dès qu'aucun élément ne correspond au sélecteur `data-theme-hold` (par défaut `.lyra-boot-splash`, l'écran de démarrage du paquet, peint aux couleurs de la copie jusqu'à son retrait ; une valeur vide libère tout de suite ; un site qui a son propre écran donne son sélecteur, par exemple `data-theme-hold="#app-splash"`). Les jetons de la racine sont retirés, `data-lyra-theme-boot` aussi, et chaque attribut posé reprend sa valeur d'avant, sauf si quelque chose d'autre l'a changé entre-temps. `LyraBoot.releaseTheme()` libère tout immédiatement. Aucun jeton n'est donc en double sur la racine une fois la portée en place.
+Handover: in the call that paints it for the first time, the scope calls `LyraBoot.handOverTheme()`. The copy leaves the scope at once, then the root as soon as no element matches the `data-theme-hold` selector (by default `.lyra-boot-splash`, the startup screen of the package, painted in the colours of the copy until its removal; an empty value releases immediately; a site that has its own screen gives its selector, for example `data-theme-hold="#app-splash"`). The tokens of the root are removed, `data-lyra-theme-boot` too, and each attribute set takes back its previous value, unless something else changed it in the meantime. `LyraBoot.releaseTheme()` releases everything immediately. No token is therefore duplicated on the root once the scope is in place.
 
-Pour que la première image et la portée concordent, le site rend la portée avec les choix enregistrés dès son premier rendu : une portée rendue d'abord avec les valeurs par défaut prend la main avec celles-ci, et écrit un instantané par défaut jusqu'au chargement des choix. Sans `data-theme-snapshot-key` ni `SnapshotKey`, rien ne change. `lyra-boot.js` lit aussi, sur les clés que l'hôte nomme, la taille du texte et la taille des contrôles (`data-text-size-key`, `data-control-size-key`, niveau 1 à 10), posées comme `lyra-appearance.js` les pose et laissées en place.
+For the first frame and the scope to match, the site renders the scope with the saved choices from its first render: a scope rendered first with the default values takes over with those, and writes a default snapshot until the choices are loaded. Without `data-theme-snapshot-key` or `SnapshotKey`, nothing changes. `lyra-boot.js` also reads, on the keys the host names, the text size and the control size (`data-text-size-key`, `data-control-size-key`, level 1 to 10), set as `lyra-appearance.js` sets them and left in place.
 
-Preuves : `tests/js/boot.test.mjs` (lecture du cache et de l'instantané, valeurs mal formées, plusieurs utilisateurs, passation, stockage qui lève, aucune écriture), `tests/js/preferences.test.mjs` (copie gardée dans l'entrée, jamais rendue à .NET), `ThemeScopeBootSnapshotTests` et `ThemeScopeBootCopyTests` (bUnit : instantané, copie de la portée la plus extérieure, passation, contrat partagé entre les scripts et la feuille), et la partie `boot` de la sonde des scripts (vitrine réelle : chaque image peinte de l'écran de démarrage et de la première page relevée dès la première, voir [testing.md](testing.md)).
+Evidence: `tests/js/boot.test.mjs` (reading of the cache and of the snapshot, malformed values, several users, handover, storage that throws, no writing), `tests/js/preferences.test.mjs` (copy kept in the entry, never returned to .NET), `ThemeScopeBootSnapshotTests` and `ThemeScopeBootCopyTests` (bUnit: snapshot, copy of the outermost scope, handover, contract shared between the scripts and the sheet), and the `boot` part of the script probe (real showcase: each painted frame of the startup screen and of the first page recorded from the first one, see [testing.md](testing.md)).
 
-### Relief, Givre, Aplat, Épure et Trou noir
+### Relief, Givre, Aplat, Épure and Trou noir
 
-Les quatre premiers reprennent l'esprit de quatre styles d'interface (néomorphisme, verre dépoli, design plat, minimalisme), redessinés avec les jetons du paquet ; Trou noir est une page noire qu'éclaire un disque d'accrétion aux couleurs de l'accent.
+The first four take up the spirit of four interface styles (neumorphism, frosted glass, flat design, minimalism), redrawn with the tokens of the package; Trou noir is a black page lit by an accretion disk in the colours of the accent.
 
-Relief, Givre et Aplat sont marqués **contraste non garanti** (décision du propriétaire du 2026-09-28) : leur style prime sur les seuils de contraste. La raison est déclarée dans le catalogue (`ThemeDefinition.ContrastWaiver`) et exposée par `LyraThemePreset.ContrastWaiver`, que la vitrine affiche sous l'aperçu. Ces thèmes restent mesurés : `ThemeContrastMatrixTests` écrit leurs écarts dans la sortie du test au lieu d'échouer, et la sonde de contraste les compte sous `acceptedContrastWaiver`. Seul l'anneau de focus n'est jamais couvert : il reste plein et à 3:1 au moins dans tous les thèmes et avec toutes les palettes (`ThemePaletteTests`). Le texte et la bordure d'un contrôle focalisé suivent la dérogation comme les autres états (décision du 2026-09-28). La liste des thèmes marqués est figée dans le test : en marquer un de plus est une modification délibérée, et l'apparence livrée (Essentiel) ne peut pas l'être. Une application qui doit garantir les contrastes choisit un thème non marqué. Épure et Trou noir gardent les garanties complètes.
+Relief, Givre and Aplat are marked **contrast not guaranteed** (owner's decision of 2026-09-28): their style takes precedence over the contrast thresholds. The reason is declared in the catalogue (`ThemeDefinition.ContrastWaiver`) and exposed by `LyraThemePreset.ContrastWaiver`, which the showcase displays under the preview. These themes are still measured: `ThemeContrastMatrixTests` writes their gaps in the test output instead of failing, and the contrast probe counts them under `acceptedContrastWaiver`. Only the focus ring is never covered: it stays solid and at 3:1 at least in all themes and with all palettes (`ThemePaletteTests`). The text and the border of a focused control follow the waiver like the other states (decision of 2026-09-28). The list of the marked themes is frozen in the test: marking one more is a deliberate change, and the delivered appearance (Essentiel) cannot be marked. An application that must guarantee contrasts chooses an unmarked theme. Épure and Trou noir keep the full guarantees.
 
-Ils lisent quatorze crochets de la feuille, neutres pour tout autre thème et remis à zéro sur chaque portée (`[data-lyra-theme]`) pour qu'une portée imbriquée ne les hérite pas :
+They read fourteen hooks of the sheet, neutral for any other theme and reset to zero on each scope (`[data-lyra-theme]`) so that a nested scope does not inherit them:
 
-- `--lyra-backdrop` : calques d'image peints par la portée derrière tout son contenu, fixés à la fenêtre (`none` par défaut). Givre y pose quatre très grandes taches en dégradés radiaux sans cœur dur, dimensionnées sur la fenêtre pour se recouvrir sous le contenu : `--lyra-backdrop-middle` (l'accent), `--lyra-backdrop-start` (l'information), `--lyra-backdrop-end` (le succès) et la lueur `--lyra-backdrop-glow` (l'avertissement en clair, le danger en sombre), sur un fond qui glisse de la page vers l'information. Trou noir y pose, pour un navigateur sans WebGL, l'horizon à la couleur de la page, un anneau de photons fin (`--lyra-backdrop-disk`, 9 % du texte) et un halo (`--lyra-backdrop-halo`, 2 % du texte), en haut à droite, là où le shader dessine le trou. Les contrôles de contraste mesurent chaque arrêt `--lyra-backdrop-*` que le fond nomme ;
-- `--lyra-scope-motion` : l'animation de ce fond (`none` par défaut), décrite sous « Fond animé » ;
-- `--lyra-scope-canvas` : un fond qu'un arrière-plan CSS ne sait pas dessiner (`none` par défaut) ; Trou noir y pose `black-hole` (et `white-hole` en clair), Étoiles `pixel-stars`, et la portée rend alors sous son contenu un `canvas` (`lyra-theme-scope__canvas`) que dessine `lyra-black-hole.js` (WebGL) ou `lyra-pixel-stars.js` (canvas 2D), le fond CSS restant visible sans canvas ;
-- `--lyra-shell-background` : fond de la barre du haut (`.lyra-header`) et du menu latéral (`.lyra-sidebar__panel`), repli sur la surface de la page. Givre y pose un verre translucide, si bien que le champ de couleur court d'un bord à l'autre ; la barre et le menu portent alors le même dépoli que les cartes (un `::before` en `z-index: -1` qui applique `--lyra-card-filter`), et un thème qui pose ce crochet pose donc aussi `--lyra-card-filter`. Un menu latéral ouvert en surimpression, hors de ce dépoli, prend le verre dense du dialogue (`--lyra-dialog-background`) ;
-- `--lyra-card-filter` et `--lyra-scope-isolation` : le dépoli des cartes, en un seul crochet (`none` et `auto` par défaut). Toute surface peinte du fond de carte (carte, tuile de statistique, tuile de réglage, ligne d'apparence, carte à choisir, fichier d'un envoi) est positionnée et porte un pseudo-élément `::before` étiré sous elle, en `z-index: -1`, qui applique `--lyra-card-filter` en `backdrop-filter` ; Givre y pose son givre et fait de la portée un contexte d'empilement (`--lyra-scope-isolation: isolate`). Le pseudo-élément floute et sature le fond, et la carte pose par-dessus son remplissage translucide, son liseré et son reflet. Le filtre n'est jamais posé sur la carte, qui deviendrait le bloc conteneur des infobulles, menus et popovers fixes qu'elle contient, et la carte ne crée pas de contexte d'empilement, si bien que ses popovers passent toujours au-dessus des cartes suivantes ;
-- `--lyra-input-shadow` : ombre des champs (`.lyra-input`, `.lyra-password`), gardée sous l'anneau de focus ; Relief y creuse ses champs ;
-- `--lyra-input-border-color` et `--lyra-input-background` : bordure et fond des mêmes champs (la bordure et la surface de la palette par défaut) ; Relief efface la bordure, Givre rend le fond translucide ;
-- `--lyra-grid-background` : fond du cadre d'une grille, repli sur `--lyra-card-background` ; Aplat y garde la surface de la page, Givre un verre plus dense que ses cartes, lu ligne à ligne ;
-- `--lyra-alert-shadow` : ombre d'une alerte pleine, repli sur le relief et la lueur colorée du paquet. Une alerte pleine prend la forme de son thème : Ardoise, Papier, Aplat et Épure, dessinés sans ombre, l'effacent ; Rétro y met son ombre dure décalée et Octet son cadre en escalier. Le rayon suit la même règle par `--lyra-alert-radius` (jeton de forme, 2,5 px livré) : tout thème qui arrondit ses cartes d'au moins 0,5 rem, ou qui a des angles vifs, pose le rayon de ses alertes (`ThemeFieldMotionTests`) ;
-- `--lyra-alert-fill-opacity` : part du remplissage d'une alerte pleine (100 % par défaut) ; Givre la ramène à 82 %, si bien que le fond se devine à travers l'alerte, verre teinté sous un liseré clair ;
-- `--lyra-scrim-filter` : filtre du voile d'un dialogue (`.lyra-overlay`, `none` par défaut) ; le voile couvre toute la fenêtre, un filtre n'y déplace donc aucun descendant fixe ; Givre y floute la page sous un voile clair (`--lyra-color-overlay` à 22 % de noir en clair) ;
-- `--lyra-dialog-background` : fond du dialogue, repli sur `--lyra-card-background` ; Givre, dont les cartes sont translucides, lui donne un verre dense posé sur le voile flouté, et Aplat, dont les cartes sont un aplat de couleur, lui rend la surface de la page. Une fenêtre non modale n'a pas de voile sous elle : son fond est posé sur la surface opaque de la page, pour que la page ne se lise pas à travers.
+- `--lyra-backdrop`: image layers painted by the scope behind all its content, fixed to the window (`none` by default). Givre lays on it four very large blotches as radial gradients without a hard core, sized on the window so as to overlap under the content: `--lyra-backdrop-middle` (the accent), `--lyra-backdrop-start` (information), `--lyra-backdrop-end` (success) and the glow `--lyra-backdrop-glow` (warning in light mode, danger in dark mode), on a background that slides from the page towards information. Trou noir lays on it, for a browser without WebGL, the horizon in the colour of the page, a thin photon ring (`--lyra-backdrop-disk`, 9% of the text) and a halo (`--lyra-backdrop-halo`, 2% of the text), at the top right, where the shader draws the hole. The contrast checks measure each `--lyra-backdrop-*` stop that the backdrop names;
+- `--lyra-scope-motion`: the animation of this backdrop (`none` by default), described under "Animated backdrop";
+- `--lyra-scope-canvas`: a backdrop that a CSS background cannot draw (`none` by default); Trou noir lays `black-hole` on it (and `white-hole` in light mode), Étoiles `pixel-stars`, and the scope then renders under its content a `canvas` (`lyra-theme-scope__canvas`) drawn by `lyra-black-hole.js` (WebGL) or `lyra-pixel-stars.js` (2D canvas), the CSS backdrop remaining visible without a canvas;
+- `--lyra-shell-background`: background of the top bar (`.lyra-header`) and of the side menu (`.lyra-sidebar__panel`), falling back to the surface of the page. Givre lays a translucent glass on it, so that the colour field runs from one edge to the other; the bar and the menu then carry the same frosting as the cards (a `::before` at `z-index: -1` that applies `--lyra-card-filter`), and a theme that sets this hook therefore also sets `--lyra-card-filter`. A side menu opened as an overlay, outside this frosting, takes the dense glass of the dialog (`--lyra-dialog-background`);
+- `--lyra-card-filter` and `--lyra-scope-isolation`: the frosting of the cards, in a single hook (`none` and `auto` by default). Every surface painted with the card background (card, statistic tile, settings tile, appearance row, choice card, file of an upload) is positioned and carries a `::before` pseudo-element stretched under it, at `z-index: -1`, which applies `--lyra-card-filter` as `backdrop-filter`; Givre lays its frost on it and makes the scope a stacking context (`--lyra-scope-isolation: isolate`). The pseudo-element blurs and saturates the backdrop, and the card lays on top its translucent fill, its edge line and its reflection. The filter is never set on the card, which would become the containing block of the fixed tooltips, menus and popovers it contains, and the card creates no stacking context, so that its popovers always go above the following cards;
+- `--lyra-input-shadow`: shadow of the fields (`.lyra-input`, `.lyra-password`), kept under the focus ring; Relief hollows its fields with it;
+- `--lyra-input-border-color` and `--lyra-input-background`: border and background of the same fields (the border and the surface of the palette by default); Relief erases the border, Givre makes the background translucent;
+- `--lyra-grid-background`: background of the frame of a grid, falling back to `--lyra-card-background`; Aplat keeps the surface of the page there, Givre a glass denser than its cards, read row by row;
+- `--lyra-alert-shadow`: shadow of a solid alert, falling back to the relief and the coloured glow of the package. A solid alert takes the shape of its theme: Ardoise, Papier, Aplat and Épure, drawn without shadow, erase it; Rétro puts its hard offset shadow there and Octet its stepped frame. The radius follows the same rule through `--lyra-alert-radius` (shape token, 2.5 px as delivered): every theme that rounds its cards by at least 0.5 rem, or that has sharp angles, sets the radius of its alerts (`ThemeFieldMotionTests`);
+- `--lyra-alert-fill-opacity`: share of the fill of a solid alert (100% by default); Givre brings it down to 82%, so that the backdrop can be made out through the alert, tinted glass under a light edge line;
+- `--lyra-scrim-filter`: filter of the veil of a dialog (`.lyra-overlay`, `none` by default); the veil covers the whole window, so a filter on it moves no fixed descendant; Givre blurs the page under a light veil there (`--lyra-color-overlay` at 22% black in light mode);
+- `--lyra-dialog-background`: background of the dialog, falling back to `--lyra-card-background`; Givre, whose cards are translucent, gives it a dense glass laid on the blurred veil, and Aplat, whose cards are a flat colour, gives it back the surface of the page. A non-modal window has no veil under it: its background is laid on the opaque surface of the page, so that the page cannot be read through it.
 
-Sans `backdrop-filter`, un calque flottant translucide retombe sur la surface opaque (`@supports not`).
+Without `backdrop-filter`, a translucent floating layer falls back to the opaque surface (`@supports not`).
 
-#### Fonds (`LyraThemeBackdrop`)
+#### Backdrops (`LyraThemeBackdrop`)
 
-Le fond dessiné derrière la page est un réglage d'apparence, comme la palette (recette R1-2, décisions du propriétaire du 2026-11-12). `LyraThemeBackdrops.All` est le catalogue : `LyraThemeBackdrops.None` (« Aucun », la page unie) d'abord, puis Givre (les taches pastel en orbite), Trou noir (le disque d'accrétion), Quadrillage, Ricochets, Bokeh, Horizon, Aquarelle, Rayons et Étoiles (voir la liste plus bas), Nénuphar (reflets de l'eau et feuilles à la dérive), Velours (un reflet moiré sur un drapé), Relief (des courbes de niveau qui ondulent), Aplat (des formes pastel façon Memphis qui flottent) et Épure (une trame de points qui pulse doucement). Chaque thème a son fond par défaut, `LyraThemePresets.DefaultBackdropFor` (recette R1-3, validation du propriétaire du 2026-11-12) : Givre, Trou noir, Nénuphar, Velours, Relief, Aplat et Épure le leur, Ardoise Quadrillage, Galet Ricochets, Halo Bokeh, Néon Horizon, Papier Aquarelle, Rétro Rayons et Octet Étoiles ; Essentiel est sur « Aucun ». Tous les thèmes proposent tous les fonds, Essentiel compris (décision du propriétaire du 2026-11-12, qui remplace celle de R1-2 où Essentiel n'en proposait aucun) : `LyraThemePresets.BackdropsFor` rend le catalogue entier, et « Aucun » reste le défaut d'Essentiel, suffixé « (défaut) » dans la liste. Un thème du catalogue porte les jetons de son fond (`LyraThemePreset.Backdrop`), si bien que son rendu par défaut est celui d'avant ; `LyraThemePreset.With(LyraThemeBackdrop)` retire les jetons du fond porté puis pose ceux de l'autre, et `LyraThemeScope.Backdrop` (nul : le fond du thème) le fait pour la portée. Sous « Aucun », le thème garde tout le reste de sa forme (le dépoli de Givre, la page profonde de Trou noir) sur la page unie. Sans thème choisi (`Preset` nul, « Essentiel (défaut) »), la portée dessine quand même le fond choisi : elle n'écrit alors que les jetons de ce fond, si bien que le thème par défaut reste celui de la feuille de styles, avec les surcharges de jetons de l'hôte.
+The backdrop drawn behind the page is an appearance setting, like the palette (acceptance review R1-2, owner's decisions of 2026-11-12). `LyraThemeBackdrops.All` is the catalogue: `LyraThemeBackdrops.None` ("None", the plain page) first, then Givre (the orbiting pastel blotches), Trou noir (the accretion disk), Quadrillage, Ricochets, Bokeh, Horizon, Aquarelle, Rayons and Étoiles (see the list below), Nénuphar (water reflections and drifting leaves), Velours (a moiré reflection on a drape), Relief (rippling contour lines), Aplat (floating Memphis-style pastel shapes) and Épure (a screen of dots that pulses gently). Each theme has its default backdrop, `LyraThemePresets.DefaultBackdropFor` (acceptance review R1-3, approved by the owner on 2026-11-12): Givre, Trou noir, Nénuphar, Velours, Relief, Aplat and Épure their own, Ardoise Quadrillage, Galet Ricochets, Halo Bokeh, Néon Horizon, Papier Aquarelle, Rétro Rayons and Octet Étoiles; Essentiel is on "None". All themes offer all the backdrops, Essentiel included (owner's decision of 2026-11-12, which replaces that of R1-2 where Essentiel offered none): `LyraThemePresets.BackdropsFor` returns the whole catalogue, and "None" remains the default of Essentiel, suffixed "(default)" in the list. A theme of the catalogue carries the tokens of its backdrop (`LyraThemePreset.Backdrop`), so that its default rendering is the previous one; `LyraThemePreset.With(LyraThemeBackdrop)` removes the tokens of the carried backdrop then sets those of the other, and `LyraThemeScope.Backdrop` (null: the backdrop of the theme) does so for the scope. Under "None", the theme keeps all the rest of its shape (the frosting of Givre, the deep page of Trou noir) on the plain page. Without a chosen theme (`Preset` null, "Essentiel (default)"), the scope still draws the chosen backdrop: it then writes only the tokens of that backdrop, so that the default theme remains that of the style sheet, with the token overrides of the host.
 
-La fenêtre de l'apparence montre la ligne « Fond » quand l'hôte lie `BackdropChanged` (`LyraAppearanceSettings` la transmet) : une liste du catalogue, le fond du thème suffixé « (défaut) » comme les palettes, « Aucun » traduit dans les 24 langues, et le bouton « Défaut ». L'interrupteur « Animation » a sa propre ligne sous celle du fond. Un nouveau thème remet le fond à celui du thème (`null`), comme la palette et la police ; « Tout réinitialiser » aussi. Le choix est gardé par nom dans la préférence (`backdrop`, `LyraAppearanceState.Backdrop`, `SetBackdropAsync`) ; un nom absent ou inconnu garde le fond du thème. L'instantané de démarrage (`SnapshotKey`) rejoue les jetons peints, fond compris.
+The appearance window shows the "Background" row when the host binds `BackdropChanged` (`LyraAppearanceSettings` passes it on): a list of the catalogue, the backdrop of the theme suffixed "(default)" like the palettes, "None" translated into the 24 languages, and the "Default" button. The "Animation" switch has its own row under that of the backdrop. A new theme resets the backdrop to that of the theme (`null`), like the palette and the font; "Reset all" too. The choice is kept by name in the preference (`backdrop`, `LyraAppearanceState.Backdrop`, `SetBackdropAsync`); an absent or unknown name keeps the backdrop of the theme. The startup snapshot (`SnapshotKey`) replays the painted tokens, backdrop included.
 
-Les sept fonds de la recette R1-3, chacun le fond par défaut de son thème. Tous se meuvent par le seul mécanisme de la portée (`--lyra-scope-motion`), donc l'interrupteur « Animation » et `prefers-reduced-motion` les figent ; tous sont tirés des jetons de la palette et teintés au plus de ce que les seuils de lisibilité admettent (voir plus bas) :
+The seven backdrops of acceptance review R1-3, each the default backdrop of its theme. All move through the single mechanism of the scope (`--lyra-scope-motion`), so the "Animation" switch and `prefers-reduced-motion` freeze them; all are drawn from the tokens of the palette and tinted at most by what the readability thresholds allow (see below):
 
-- Quadrillage (Ardoise) : une grille d'architecte, un filet de 1 px tous les 24 px et un plus marqué tous les 96 px, qui glisse en diagonale, un grand carreau en 90 s. CSS seul : quatre dégradés linéaires répétés dont le premier arrêt est décalé par `--lyra-scope-sweep`.
-- Ricochets (Galet) : trois galets qui ricochent, chacun envoyant des ondes concentriques (l'information, l'accent pour le troisième) qui s'élargissent et s'effacent, un pas d'écart par cycle de 90 s. CSS seul : un dégradé radial par galet, dont les anneaux lisent `--lyra-scope-sweep` pour leur rayon et leur force (nulle à la naissance et à la fin, sans à-coup).
-- Bokeh (Halo) : huit disques de lumière flous (accent, information, succès, avertissement) qui respirent et dérivent sur de petites orbites, un cycle de 120 s. CSS seul : des dégradés radiaux dont la position et le rayon lisent `--lyra-scope-turn` par multiples entiers.
-- Horizon (Néon) : une grille synthwave en perspective qui file vers un horizon lumineux, une rangée par seconde, un cycle de 90 s. CSS seul : l'éventail des verticales est un dégradé conique répété qui converge à l'horizon, les quatorze horizontales sont placées en fonction du carré de leur profondeur et glissent avec `--lyra-scope-sweep`, une brume de la couleur de la page cache l'éventail au-dessus de l'horizon et fond la grille dedans. Un arrière-plan n'a pas de perspective : celle-ci est dessinée, pas projetée.
-- Aquarelle (Papier) : quatre taches d'encre qui s'étalent comme de l'aquarelle, nées petites et pâles, élargies puis effacées, décalées d'un quart de cycle (120 s). CSS seul : des paires d'ellipses de dégradés radiaux dont la taille et la force suivent `--lyra-scope-sweep` ramené à leur phase (`mod()`), la force valant sin(pi p).
-- Rayons (Rétro) : les rayons d'un soleil des années soixante-dix, vingt-quatre secteurs de l'accent autour d'un disque chaud, qui s'effacent avant les bords et tournent d'un tour en 120 s. CSS seul : un dégradé conique répété dont l'angle de départ est `--lyra-scope-turn`.
-- Étoiles (Octet) : des étoiles en pixels (carrés de 2 px) qui scintillent par paliers et défilent en trois couches de vitesses différentes, vers le bas et la gauche (parallaxe). Un arrière-plan ne sait pas dessiner des carrés alignés sur une grille ni un scintillement propre à chaque étoile : un canvas 2D (`lyra-pixel-stars.js`, 30 images par seconde, en pause quand la page est cachée, une image si le mouvement est coupé) les dessine aux couleurs de deux arrêts du fond CSS (`--lyra-backdrop-star`, `--lyra-backdrop-spark`) et jamais plus claires ; sans canvas, quelques étoiles fixes en CSS.
+- Quadrillage (Ardoise): an architect's grid, a 1 px rule every 24 px and a more marked one every 96 px, sliding diagonally, one large square in 90 s. CSS only: four repeated linear gradients whose first stop is offset by `--lyra-scope-sweep`.
+- Ricochets (Galet): three pebbles skipping, each sending concentric waves (information, the accent for the third one) that widen and fade, one step apart per cycle of 90 s. CSS only: one radial gradient per pebble, whose rings read `--lyra-scope-sweep` for their radius and strength (zero at birth and at the end, without a jolt).
+- Bokeh (Halo): eight blurred discs of light (accent, information, success, warning) that breathe and drift on small orbits, a cycle of 120 s. CSS only: radial gradients whose position and radius read `--lyra-scope-turn` by integer multiples.
+- Horizon (Néon): a synthwave grid in perspective that runs towards a luminous horizon, one row per second, a cycle of 90 s. CSS only: the fan of the verticals is a repeated conic gradient that converges at the horizon, the fourteen horizontals are placed according to the square of their depth and slide with `--lyra-scope-sweep`, a haze in the colour of the page hides the fan above the horizon and melts the grid into it. A CSS background has no perspective: this one is drawn, not projected.
+- Aquarelle (Papier): four ink blotches spreading like watercolour, born small and pale, widened then faded, offset by a quarter of a cycle (120 s). CSS only: pairs of radial gradient ellipses whose size and strength follow `--lyra-scope-sweep` brought back to their phase (`mod()`), the strength being sin(pi p).
+- Rayons (Rétro): the rays of a seventies sun, twenty-four sectors of the accent around a warm disc, fading before the edges and making one turn in 120 s. CSS only: a repeated conic gradient whose starting angle is `--lyra-scope-turn`.
+- Étoiles (Octet): pixel stars (2 px squares) that twinkle in steps and scroll in three layers of different speeds, downwards and to the left (parallax). A CSS background cannot draw squares aligned on a grid or a twinkle specific to each star: a 2D canvas (`lyra-pixel-stars.js`, 30 frames per second, paused when the page is hidden, one frame if motion is off) draws them in the colours of two stops of the CSS backdrop (`--lyra-backdrop-star`, `--lyra-backdrop-spark`) and never lighter; without a canvas, a few fixed stars in CSS.
 
-Ajouter un fond :
+Adding a backdrop:
 
-1. un fichier `src/LyraEuropa.Blazor/Internal/Theming/Backdrops/<Nom>Backdrop.cs` qui expose un `BackdropDefinition` : le nom (en français, jamais traduit, comme les noms de thème : c'est la clé de la préférence), la clé de ressource de sa description (`BackdropDescription<Nom>`, ajoutée à `AppStrings.resx` et à ses 23 traductions), les jetons des deux modes (`Shape`) et ceux du seul mode sombre (`DarkShape`) ;
-2. une ligne dans `BackdropCatalog.All`, puis, pour le thème qui le porte par défaut, `DefaultBackdrop: "<Nom>"` dans `ThemeCatalog`. Rien d'autre : la fenêtre, la préférence, l'instantané et la vitrine le prennent du catalogue ;
-3. le dessin : `--lyra-backdrop` (calques d'image, fixés à la fenêtre par la portée) et ses arrêts `--lyra-backdrop-*`, que les contrôles de contraste mesurent. Les couleurs viennent des jetons de la palette (`var(--lyra-color-*)`, `color-mix`), jamais d'une couleur écrite, hors le noir et le blanc neutres. Une règle que les jetons ne savent pas porter (des `@keyframes` propres) va dans une feuille de `src/LyraEuropa.Blazor/Styles/` ;
-4. le mouvement : `--lyra-scope-motion: lyra-scope-turn <N>s linear infinite` (jamais moins d'une minute) et `var(--lyra-scope-turn)` (un angle, 0 à 360 degrés par cycle) ou `var(--lyra-scope-sweep)` (un nombre, 0 à 1 par cycle, pour ce qui glisse ou s'étale) lus dans `--lyra-backdrop` (ou, pour des formes posées en tuiles, dans `--lyra-scope-backdrop-position`), de façon que le fond de la fin du cycle soit celui du début (multiples entiers de l'angle, décalage d'une période entière, force nulle aux deux bouts). L'interrupteur « Animation » (`data-lyra-backdrop-motion="off"`) et `prefers-reduced-motion: reduce` figent alors le fond sans autre code ; un fond immobile ne pose pas `--lyra-scope-motion`, et l'interrupteur ne s'affiche pas ;
-5. un fond sur un canvas : `--lyra-scope-canvas: <genre>` dans les jetons et `CanvasScript` (le chemin interne d'un module de script du paquet) dans la définition. Le module exporte `start(canvas, scope, motion)` (rend `true` s'il dessine), `refresh(canvas)`, `stop(canvas)` et `sweep()`, lit ses couleurs dans les jetons calculés de la portée, ne dessine qu'une image quand `motion` vaut `false` ou que le mouvement est réduit, et ne touche le DOM que par l'API du canvas et le CSSOM (CSP stricte : aucun attribut `style`, aucune feuille injectée, aucun script en ligne). Le fond CSS reste le repli sans canvas (sans WebGL pour Trou noir) ; la portée s'isole tant que le canvas dessine.
+1. a file `src/LyraEuropa.Blazor/Internal/Theming/Backdrops/<Nom>Backdrop.cs` that exposes a `BackdropDefinition`: the name (in French, never translated, like the theme names: it is the key of the preference), the resource key of its description (`BackdropDescription<Nom>`, added to `AppStrings.resx` and to its 23 translations), the tokens of both modes (`Shape`) and those of the dark mode only (`DarkShape`);
+2. a line in `BackdropCatalog.All`, then, for the theme that carries it by default, `DefaultBackdrop: "<Nom>"` in `ThemeCatalog`. Nothing else: the window, the preference, the snapshot and the showcase take it from the catalogue;
+3. the drawing: `--lyra-backdrop` (image layers, fixed to the window by the scope) and its `--lyra-backdrop-*` stops, which the contrast checks measure. The colours come from the tokens of the palette (`var(--lyra-color-*)`, `color-mix`), never from a literal colour, apart from neutral black and white. A rule that the tokens cannot carry (its own `@keyframes`) goes into a sheet of `src/LyraEuropa.Blazor/Styles/`;
+4. the motion: `--lyra-scope-motion: lyra-scope-turn <N>s linear infinite` (never less than a minute) and `var(--lyra-scope-turn)` (an angle, 0 to 360 degrees per cycle) or `var(--lyra-scope-sweep)` (a number, 0 to 1 per cycle, for what slides or spreads) read in `--lyra-backdrop` (or, for shapes laid as tiles, in `--lyra-scope-backdrop-position`), so that the backdrop at the end of the cycle is that of the start (integer multiples of the angle, offset of a whole period, zero strength at both ends). The "Animation" switch (`data-lyra-backdrop-motion="off"`) and `prefers-reduced-motion: reduce` then freeze the backdrop without other code; a still backdrop does not set `--lyra-scope-motion`, and the switch is not shown;
+5. a backdrop on a canvas: `--lyra-scope-canvas: <genre>` in the tokens and `CanvasScript` (the internal path of a script module of the package) in the definition. The module exports `start(canvas, scope, motion)` (returns `true` if it draws), `refresh(canvas)`, `stop(canvas)` and `sweep()`, reads its colours in the computed tokens of the scope, draws a single frame when `motion` is `false` or motion is reduced, and touches the DOM only through the canvas API and the CSSOM (strict CSP: no `style` attribute, no injected sheet, no inline script). The CSS backdrop remains the fallback without a canvas (without WebGL for Trou noir); the scope is isolated while the canvas draws.
 
-Un fond fait de formes ou de trames donne à chaque calque de `--lyra-backdrop` sa propre tuile par trois listes à une entrée par calque : `--lyra-scope-backdrop-size`, `--lyra-scope-backdrop-position` (qui peut lire l'angle, donc enregistrée non héritée comme `--lyra-backdrop`) et `--lyra-scope-backdrop-repeat`. La portée les lit dans `background-size`, `background-position` et `background-repeat` (`auto`, `0% 0%` et `repeat` sans eux, le dessin de Givre et de Trou noir est inchangé) ; Aplat pose une tuile par forme, sans répétition, qui flotte sur sa propre orbite, Épure la maille de ses deux trames de points.
+A backdrop made of shapes or screens gives each layer of `--lyra-backdrop` its own tile through three lists with one entry per layer: `--lyra-scope-backdrop-size`, `--lyra-scope-backdrop-position` (which may read the angle, hence registered as non-inherited like `--lyra-backdrop`) and `--lyra-scope-backdrop-repeat`. The scope reads them in `background-size`, `background-position` and `background-repeat` (`auto`, `0% 0%` and `repeat` without them, the drawing of Givre and of Trou noir is unchanged); Aplat lays one tile per shape, without repetition, floating on its own orbit, Épure the mesh of its two dot screens.
 
-Chaque couple thème et fond est mesuré par `ThemeContrastMatrixTests.Text_reads_on_every_stop_of_every_backdrop_under_every_theme` : chaque thème, Essentiel compris, sur chaque fond, avec chaque palette, en clair et en sombre. Le texte, le texte atténué et l'accent soutenu doivent y lire à 4,5:1 sur chaque arrêt et sur la carte posée dessus, sauf sous un thème marqué « contraste non garanti » ou pour le fond d'un thème marqué (Givre, Relief, Aplat), dont les arrêts sont le style marqué lui-même ; un fond qui échoue se corrige par un champ plus clair, jamais par un seuil plus bas. C'est ce qui borne la teinte des fonds : au plus 9 % de l'accent en clair et 13 % en sombre, par exemple. Le cadre (la bordure à 1,7:1 au moins sur l'arrêt, le badge neutre plein sur la carte) est mesuré aussi, mais écrit dans la sortie du test comme écart accepté en attendant la décision du propriétaire : les bordures des palettes sont à peine au-dessus du seuil sur la page (palette Essentiel, surface blanche, en clair : 1,71), si bien que toute teinte visible les passe dessous. Seul Trou noir sur son propre fond garde ce contrôle strict.
+Each theme and backdrop pair is measured by `ThemeContrastMatrixTests.Text_reads_on_every_stop_of_every_backdrop_under_every_theme`: each theme, Essentiel included, on each backdrop, with each palette, in light and in dark mode. The text, the muted text and the strong accent must read at 4.5:1 on each stop and on the card laid on it, except under a theme marked "contrast not guaranteed" or for the backdrop of a marked theme (Givre, Relief, Aplat), whose stops are the marked style itself; a backdrop that fails is fixed with a lighter field, never with a lower threshold. This is what bounds the tint of the backdrops: at most 9% of the accent in light mode and 13% in dark mode, for example. The frame (the border at 1.7:1 at least on the stop, the solid neutral badge on the card) is measured too, but written in the test output as an accepted gap pending the owner's decision: the borders of the palettes are barely above the threshold on the page (Essentiel palette, white surface, in light mode: 1.71), so that any visible tint brings them below. Only Trou noir on its own backdrop keeps this strict check.
 
-#### Fond animé
+#### Animated backdrop
 
-Tous les fonds dessinés bougent (décision du propriétaire du 2026-09-30 pour Givre et Trou noir, étendue aux douze fonds de la recette R1-3 le 2026-11-12, figée dans `ThemeFieldMotionTests` pour les thèmes sur leur propre fond : un thème sans fond ne bouge pas). Le mouvement des fonds CSS est en CSS pur, sans script ; celui d'Étoiles est dessiné par `lyra-pixel-stars.js` (canvas 2D, voir sa description) ; celui de Trou noir est dessiné par `lyra-black-hole.js` (WebGL, 30 images par seconde, en pause quand la page est cachée, une seule image si `BackdropMotion` est coupé ou si le mouvement est réduit, réglage suivi quand il change ; un WebGL que le navigateur signale lent, rendu en logiciel, garde le fond CSS, et trois images de suite espacées de plus de 100 ms font passer à l'image fixe). Pour le fond CSS :
+All the drawn backdrops move (owner's decision of 2026-09-30 for Givre and Trou noir, extended to the twelve backdrops of acceptance review R1-3 on 2026-11-12, frozen in `ThemeFieldMotionTests` for the themes on their own backdrop: a theme without a backdrop does not move). The motion of the CSS backdrops is pure CSS, without script; that of Étoiles is drawn by `lyra-pixel-stars.js` (2D canvas, see its description); that of Trou noir is drawn by `lyra-black-hole.js` (WebGL, 30 frames per second, paused when the page is hidden, a single frame if `BackdropMotion` is off or if motion is reduced, the setting being followed when it changes; a WebGL that the browser reports as slow, software-rendered, keeps the CSS backdrop, and three frames in a row spaced by more than 100 ms switch to the still frame). For the CSS backdrop:
 
-- la feuille enregistre un angle, `@property --lyra-scope-turn` (`<angle>`, non hérité, `0deg`), et un nombre, `@property --lyra-scope-sweep` (`<number>`, non hérité, `0`), qu'une même animation `lyra-scope-turn` mène à 360 degrés et à 1 ; `--lyra-backdrop` est enregistré non hérité lui aussi, pour que ni l'angle, ni le nombre, ni le fond ne soient recalculés sur chaque élément de la portée à chaque image ;
-- la portée porte `animation: var(--lyra-scope-motion, none)` ; un fond qui bouge pose `--lyra-scope-motion: lyra-scope-turn <N>s linear infinite` (de 90 à 120 s, jamais moins d'une minute) et lit `var(--lyra-scope-turn)` ou `var(--lyra-scope-sweep)` dans son `--lyra-backdrop` : l'orbite des taches de Givre, le glissement de la grille de Quadrillage ;
-- le fond reste immobile, angle à zéro, quand `LyraThemeScope.BackdropMotion` vaut `false` (la portée pose `data-lyra-backdrop-motion="off"`) et toujours sous `prefers-reduced-motion: reduce`. Un navigateur sans `@property` garde lui aussi le fond immobile.
-- un moteur de rendu trop lent pour le mouvoir le fige aussi : le fond CSS est repeint en entier à chaque image, et sans processeur graphique une image prenait de 130 à 500 ms en 1440 x 900 (Edge sans GPU, 2026-11-24), retenant d'autant les clics et les touches de la page. Comme pour le canvas de Trou noir, trois images de suite espacées de plus de 100 ms et `lyra-theme.js` pose `data-lyra-backdrop-slow` sur la portée, que la feuille fige pour la vie de la portée ; le temps passé page cachée ne compte pas.
+- the sheet registers an angle, `@property --lyra-scope-turn` (`<angle>`, not inherited, `0deg`), and a number, `@property --lyra-scope-sweep` (`<number>`, not inherited, `0`), which a same `lyra-scope-turn` animation drives to 360 degrees and to 1; `--lyra-backdrop` is registered as non-inherited too, so that neither the angle, nor the number, nor the backdrop is recomputed on each element of the scope at each frame;
+- the scope carries `animation: var(--lyra-scope-motion, none)`; a backdrop that moves sets `--lyra-scope-motion: lyra-scope-turn <N>s linear infinite` (from 90 to 120 s, never less than a minute) and reads `var(--lyra-scope-turn)` or `var(--lyra-scope-sweep)` in its `--lyra-backdrop`: the orbit of the blotches of Givre, the sliding of the grid of Quadrillage;
+- the backdrop stays still, angle at zero, when `LyraThemeScope.BackdropMotion` is `false` (the scope sets `data-lyra-backdrop-motion="off"`) and always under `prefers-reduced-motion: reduce`. A browser without `@property` also keeps the backdrop still.
+- a rendering engine too slow to move it freezes it too: the CSS backdrop is repainted in full at each frame, and without a graphics processor a frame took from 130 to 500 ms at 1440 x 900 (Edge without GPU, 2026-11-24), delaying the clicks and keystrokes of the page by as much. As for the canvas of Trou noir, three frames in a row spaced by more than 100 ms and `lyra-theme.js` sets `data-lyra-backdrop-slow` on the scope, which the sheet freezes for the life of the scope; the time spent with the page hidden does not count.
 
-`BackdropMotion` vaut `true` par défaut. `LyraAppearanceWindow` et `LyraAppearanceSettings` exposent `BackdropMotion` et `BackdropMotionChanged` : la ligne « Animation » (un interrupteur, texte dans les 24 langues) est toujours affichée dès que l'hôte lie le changement ; sur un fond qui ne bouge pas (« Aucun » par exemple), l'interrupteur est désactivé et montré à faux, sans toucher à la valeur stockée, qui reparaît sur le prochain fond qui bouge (décision du propriétaire du 2026-11-12, recette R1-4). L'hôte stocke la valeur et la remet à sa portée. Sans liaison, la valeur va dans `LyraAppearanceState`.
+`BackdropMotion` is `true` by default. `LyraAppearanceWindow` and `LyraAppearanceSettings` expose `BackdropMotion` and `BackdropMotionChanged`: the "Animation" row (a switch, text in the 24 languages) is always shown as soon as the host binds the change; on a backdrop that does not move ("None" for example), the switch is disabled and shown as false, without touching the stored value, which reappears on the next backdrop that moves (owner's decision of 2026-11-12, acceptance review R1-4). The host stores the value and hands it back to its scope. Without a binding, the value goes into `LyraAppearanceState`.
 
 ```razor
 <LyraThemeScope Preset="@_preset" BackdropMotion="@_backdropMotion">
@@ -307,182 +307,182 @@ Tous les fonds dessinés bougent (décision du propriétaire du 2026-09-30 pour 
 </LyraThemeScope>
 ```
 
-Coût mesuré dans la vitrine le 2026-09-30 (page Personnalisation, 1440 x 900, 180 images) : image médiane à 6,9 ms avec et sans mouvement sous Givre ; recalcul de style de 0,16 s en mouvement contre 0,05 s à l'arrêt sous Givre, 0,125 s contre 0,052 s sous Trou noir.
+Cost measured in the showcase on 2026-09-30 (Personnalisation page, 1440 x 900, 180 frames): median frame at 6.9 ms with and without motion under Givre; style recalculation of 0.16 s in motion against 0.05 s at rest under Givre, 0.125 s against 0.052 s under Trou noir.
 
-Les cinq fonds de la recette R1-3 sont dessinés en CSS seul (aucun script, aucun canvas : un dégradé suffit) et mus par l'angle, un tour en 120 s ; toutes leurs couleurs sont des `color-mix` des jetons de la palette, en clair et en sombre :
+The five backdrops of acceptance review R1-3 are drawn in CSS only (no script, no canvas: a gradient is enough) and moved by the angle, one turn in 120 s; all their colours are `color-mix` values of the palette tokens, in light and in dark mode:
 
-- Nénuphar : l'eau est un lavis du bleu d'information vers l'accent ; trois familles d'anneaux clairs fins (`repeating-radial-gradient`), centrés sur des points qui errent et dont le pas respire de quelques pixels, se croisent en filet de lumière comme des caustiques ; quatre feuilles de nénuphar (ellipses vertes au liseré pâle) dérivent sur une petite orbite.
-- Velours : un drapé de l'accent fait de deux jeux de plis verticaux de largeurs différentes qui se balancent, sous deux réseaux de traits fins (5 et 5,4 px) dont l'angle respire d'un ou deux degrés, leurs battements étant le moiré d'une soie, et un large reflet diagonal qui balaie l'étoffe.
-- Relief : une carte topographique, trois collines de courbes de niveau elliptiques (un trait d'index plus ferme tous les cinq pour deux d'entre elles) sur un voile d'accent qui monte vers le sommet ; les sommets errent et le pas des courbes respire, si bien que le relief ondule.
-- Aplat : dix formes pastel façon Memphis (disques, anneaux, triangles, un signe plus, un demi-disque, une rangée de tirets, un carré), onze calques (le signe plus en prend deux), chacun dans sa tuile (`--lyra-scope-backdrop-size`, sans répétition) qui flotte sur sa propre orbite (`--lyra-scope-backdrop-position`), une teinte de la palette par forme.
-- Épure : une trame de points très fins en deux mailles (14 et 42 px), dont le rayon enfle et rétrécit de quelques dixièmes de pixel, les deux mailles en opposition de phase, une respiration en vingt secondes ; aucune variation de luminance proche de trois par seconde.
+- Nénuphar: the water is a wash from the information blue towards the accent; three families of thin light rings (`repeating-radial-gradient`), centred on wandering points and whose step breathes by a few pixels, cross in a net of light like caustics; four water lily leaves (green ellipses with a pale edge line) drift on a small orbit.
+- Velours: a drape of the accent made of two sets of vertical folds of different widths that sway, under two lattices of thin lines (5 and 5.4 px) whose angle breathes by one or two degrees, their beats being the moiré of a silk, and a wide diagonal reflection that sweeps the fabric.
+- Relief: a topographic map, three hills of elliptical contour lines (a firmer index line every five for two of them) on a veil of accent that rises towards the summit; the summits wander and the step of the curves breathes, so that the relief ripples.
+- Aplat: ten Memphis-style pastel shapes (discs, rings, triangles, a plus sign, a half-disc, a row of dashes, a square), eleven layers (the plus sign takes two), each in its tile (`--lyra-scope-backdrop-size`, without repetition) that floats on its own orbit (`--lyra-scope-backdrop-position`), one tint of the palette per shape.
+- Épure: a screen of very fine dots in two meshes (14 and 42 px), whose radius swells and shrinks by a few tenths of a pixel, the two meshes in opposite phase, one breath in twenty seconds; no luminance variation anywhere near three per second.
 
-Nénuphar, Velours et Épure ne portent pas de dérogation de contraste : leur fond reste sous les seuils de `ThemeContrastMatrixTests` (le trait `--lyra-color-border` à 1,7 sur chaque arrêt, le texte à 4,5). Le liseré de la palette y est déjà au plancher de 1,7 sur une page blanche, aucune teinte de fond n'aurait pu être plus sombre que la page ; ces trois thèmes durcissent donc le liseré (40 % du texte sur la page en clair, 36 % en sombre, comme Trou noir), ce qui laisse aux arrêts de quoi se teinter de 8 à 15 %.
+Nénuphar, Velours and Épure carry no contrast waiver: their backdrop stays under the thresholds of `ThemeContrastMatrixTests` (the `--lyra-color-border` stroke at 1.7 on each stop, the text at 4.5). The edge line of the palette is already at the floor of 1.7 there on a white page, no backdrop tint could have been darker than the page; these three themes therefore harden the edge line (40% of the text on the page in light mode, 36% in dark mode, like Trou noir), which leaves the stops room to be tinted from 8 to 15%.
 
-Le parti pris de chacun (sous les seuils pour les trois premiers) :
+The design stance of each one (below the thresholds for the first three):
 
-- Relief : cartes, champs et bouton secondaire ont la couleur de la page et ne se détachent que par une paire d'ombres douces marquées (claire en haut à gauche, sombre en bas à droite, la sombre tirée de la page assombrie) ; les champs n'ont plus de bordure et sont creusés par des ombres intérieures, l'appui passe en creux. En sombre, même logique sur l'anthracite de la palette.
-- Givre : verre dépoli aéré. En clair, quatre très grandes taches pastel (lavande, ciel, menthe, pêche) sur un blanc froid, qui se recouvrent sous le contenu au lieu de rester dans les coins ; en sombre, des taches plus profondes sur une nuit bleutée, la lueur chaude prenant la teinte du danger, une aurore. Chaque tache dérive sur une petite orbite, un tour en deux minutes. La barre du haut et le menu latéral sont du même verre. L'accent reste une seule couleur franche et profonde, qui se détache de toutes les teintes du fond. Les cartes sont réellement dépolies : le fond est flouté et saturé sous elles (voir les crochets ci-dessus), puis la carte pose un remplissage laiteux translucide, un liseré clair de 1 px, un reflet en haut et une grande ombre douce ; les champs, le bouton secondaire et les grilles sont du même verre, plus dense pour les grilles. Libéré des seuils, seul l'anneau de focus reste garanti ; le texte atténué est un cran plus clair que le texte et reste lisible à l'œil sur les taches.
-- Aplat : les cartes sont un aplat franc de l'accent, le bouton principal une pastille claire de l'accent à l'encre presque noire, le bouton secondaire un aplat de l'information, les grilles et le dialogue restent des panneaux de la page, cernés comme les menus d'un filet plat de 1 px qui les détache d'elle, et les alertes pleines perdent leur lueur ; le texte atténué reste celui de la palette.
-- Épure : l'action principale est dessinée à l'encre du texte, son survol prend l'accent fort de la palette, seule touche de couleur avec les liens et l'onglet courant.
-- Trou noir : les deux modes (décision du propriétaire du 2026-10-09 ; il était toujours sombre). En sombre, la page est la surface sombre de la palette et rien d'autre (noir pur avec Horizon). En clair, la page est la surface mêlée de blanc (75 % de surface) et le shader dessine le même trou retourné : il reçoit le texte et l'accent inversés et retire sa lumière de la page au lieu de l'ajouter, si bien que l'image est celle du mode sombre inversée, à l'encre sur la page ; les cartes y sont la surface à 78 % d'opacité, le filet 40 % du texte, les arêtes du fond CSS étant plus proches de lui sur une page claire. Les cartes sont un voile de 4 % du texte fermé par un filet fin, si bien que le fond se voit à travers ; grilles et dialogues sont opaques, un cran au-dessus de la page. En haut à droite, un trou noir lentillé : le disque d'accrétion, incliné, passe devant l'horizon et sa face arrière forme un arc au-dessus et un anneau en dessous. Le gaz est blanc au bord intérieur (couleur du texte), puis de la couleur d'accent, puis braise sur le bord ; il s'enroule en filaments striés de poussière sombre, baigne dans un halo, et quelques étoiles pâles se voient autour. Sa lumière s'adoucit sans saturer et reste sous 50 % ; ce calque n'est pas mesuré par les tests de contraste. Le filet est plus ferme que celui de la palette (36 % du texte) pour tenir son plancher sur les arrêts du fond CSS.
+- Relief: cards, fields and secondary button have the colour of the page and stand out only through a pair of marked soft shadows (light at the top left, dark at the bottom right, the dark one drawn from the darkened page); the fields no longer have a border and are hollowed by inner shadows, the press becomes sunken. In dark mode, the same logic on the anthracite of the palette.
+- Givre: airy frosted glass. In light mode, four very large pastel blotches (lavender, sky, mint, peach) on a cold white, overlapping under the content instead of staying in the corners; in dark mode, deeper blotches on a bluish night, the warm glow taking the tint of danger, an aurora. Each blotch drifts on a small orbit, one turn in two minutes. The top bar and the side menu are of the same glass. The accent remains a single frank and deep colour, which stands out from all the tints of the backdrop. The cards are really frosted: the backdrop is blurred and saturated under them (see the hooks above), then the card lays a translucent milky fill, a 1 px light edge line, a reflection at the top and a large soft shadow; the fields, the secondary button and the grids are of the same glass, denser for the grids. Freed from the thresholds, only the focus ring remains guaranteed; the muted text is one notch lighter than the text and remains readable by eye on the blotches.
+- Aplat: the cards are a solid flat fill of the accent, the primary button a light badge of the accent in almost black ink, the secondary button a flat fill of information, the grids and the dialog remain panels of the page, ringed like the menus with a flat 1 px rule that sets them off from it, and the solid alerts lose their glow; the muted text remains that of the palette.
+- Épure: the primary action is drawn in the ink of the text, its hover takes the strong accent of the palette, the only touch of colour along with the links and the current tab.
+- Trou noir: both modes (owner's decision of 2026-10-09; it used to be always dark). In dark mode, the page is the dark surface of the palette and nothing else (pure black with Horizon). In light mode, the page is the surface mixed with white (75% surface) and the shader draws the same hole inverted: it receives the text and the accent inverted and removes its light from the page instead of adding it, so that the image is that of the dark mode inverted, in ink on the page; the cards there are the surface at 78% opacity, the rule 40% of the text, the stops of the CSS backdrop being closer to it on a light page. The cards are a veil of 4% of the text closed by a thin rule, so that the backdrop shows through; grids and dialogs are opaque, one notch above the page. At the top right, a lensed black hole: the accretion disk, tilted, passes in front of the horizon and its far side forms an arc above and a ring below. The gas is white at the inner edge (text colour), then the accent colour, then ember at the rim; it winds in filaments streaked with dark dust, bathes in a halo, and a few pale stars can be seen around. Its light softens without saturating and stays below 50%; this layer is not measured by the contrast tests. The rule is firmer than that of the palette (36% of the text) to hold its floor on the stops of the CSS backdrop.
 
-### L'apparence livrée
+### The delivered appearance
 
-Sans `LyraThemeScope`, ou avec une portée sans thème ni palette, la page a l'aspect du thème Essentiel avec la palette Essentiel. Ces jetons ne sont pas écrits à la main : ils sont générés par la fabrique entre les marqueurs `lyra:theme-tokens` de la feuille, pour le clair (`:root`, `[data-lyra-theme="light"]`), le sombre et le mode système, et `ShippedThemeTokensTests` refuse toute retouche manuelle. Chaque jeton de couleur a donc sa valeur sombre.
+Without `LyraThemeScope`, or with a scope without theme or palette, the page has the look of the Essentiel theme with the Essentiel palette. These tokens are not written by hand: they are generated by the factory between the `lyra:theme-tokens` markers of the sheet, for light (`:root`, `[data-lyra-theme="light"]`), dark and system mode, and `ShippedThemeTokensTests` rejects any manual edit. Each colour token therefore has its dark value.
 
-### Jetons de couleur
+### Colour tokens
 
-Chaque sévérité (succès, information, avertissement, danger) et l'accent ont un jeton de texte (`--lyra-color-X`, tenu à 4,5 sur la page et sur sa teinte pâle `-subtle`) et un jeton de remplissage (`--lyra-color-X-fill`, avec `-fill-hover`, `-fill-active` et son encre `--lyra-color-on-X-fill`) : le remplissage ne bouge que jusqu'à 3 contre la page, et c'est l'encre posée dessus qu'on pousse à 4,5, si bien que la couleur de marque reste reconnaissable. Les intentions ont en plus leurs fonds pleins : `--lyra-color-info-bright` et `--lyra-color-success-bright` avec l'encre `--lyra-color-on-bright`, `--lyra-color-warning-deep` et `--lyra-color-danger-deep` avec `--lyra-color-on-deep`, chacun avec son survol et son appui. Le bouton secondaire lit `--lyra-color-neutral-fill`. Le badge plein a ses propres jetons, `--lyra-badge-solid-fill-<ton>` et `--lyra-badge-solid-ink-<ton>` pour `neutral`, `accent`, `info`, `success`, `warning` et `danger` : une encre unique par mode (`#111111` en clair, `#ffffff` en sombre) sur un fond dérivé de la palette pour que cette encre y soit lue à 4,5:1. La règle d'usage est dans [ui-conventions.md](ui-conventions.md). `ThemeContrastMatrixTests` vérifie 64 paires sur chacun des jeux du catalogue (450 le 2026-09-30 ; 4,5 pour un texte, 3 pour un remplissage ou l’accent contre la page, plancher de 1,7 pour une bordure), et, pour un thème qui peint un fond de couleur (Givre, Trou noir), le texte, le texte atténué et l’accent fort sur chaque arrêt de ce fond et sur la carte translucide posée dessus.
+Each severity (success, information, warning, danger) and the accent have a text token (`--lyra-color-X`, held at 4.5 on the page and on its pale `-subtle` tint) and a fill token (`--lyra-color-X-fill`, with `-fill-hover`, `-fill-active` and its ink `--lyra-color-on-X-fill`): the fill moves only up to 3 against the page, and it is the ink laid on it that is pushed to 4.5, so that the brand colour remains recognisable. The intents additionally have their solid backgrounds: `--lyra-color-info-bright` and `--lyra-color-success-bright` with the ink `--lyra-color-on-bright`, `--lyra-color-warning-deep` and `--lyra-color-danger-deep` with `--lyra-color-on-deep`, each with its hover and its press. The secondary button reads `--lyra-color-neutral-fill`. The solid badge has its own tokens, `--lyra-badge-solid-fill-<ton>` and `--lyra-badge-solid-ink-<ton>` for `neutral`, `accent`, `info`, `success`, `warning` and `danger`: a single ink per mode (`#111111` in light, `#ffffff` in dark) on a background derived from the palette so that this ink is read on it at 4.5:1. The usage rule is in [ui-conventions.md](ui-conventions.md). `ThemeContrastMatrixTests` checks 64 pairs on each of the sets of the catalogue (450 on 2026-09-30; 4.5 for a text, 3 for a fill or the accent against the page, floor of 1.7 for a border), and, for a theme that paints a coloured backdrop (Givre, Trou noir), the text, the muted text and the strong accent on each stop of that backdrop and on the translucent card laid on it.
 
-Les jetons de relief dépendent du mode, pas de la palette : `--lyra-elevation-shadow` et `--lyra-elevation-shadow-soft` colorent les ombres du paquet (boutons, en-tête, barre latérale, alertes, colonnes figées de la grille ; 22 % et 12 % de noir en clair, 60 % et 40 % en sombre). `--lyra-elevation-highlight` (7 % de blanc en sombre, transparent en clair) est le reflet du bord haut des boutons : la première couche de `--lyra-button-shadow` par défaut, et celle du disque d'icône des tuiles. Un reflet sur le bord haut n'est pas une barre à gauche : la règle des liserés ne l'interdit pas.
+The relief tokens depend on the mode, not on the palette: `--lyra-elevation-shadow` and `--lyra-elevation-shadow-soft` colour the shadows of the package (buttons, header, sidebar, alerts, frozen columns of the grid; 22% and 12% black in light mode, 60% and 40% in dark mode). `--lyra-elevation-highlight` (7% white in dark mode, transparent in light mode) is the reflection of the top edge of the buttons: the first layer of `--lyra-button-shadow` by default, and that of the icon disc of the tiles. A reflection on the top edge is not a bar on the left: the rule on edge lines does not forbid it.
 
-### Densité
+### Density
 
-`LyraDensity` a trois valeurs : `Compact`, `Comfortable` (par défaut) et `Spacious`. `LyraThemeScope.Density` règle toute la portée ; `LyraCard`, `LyraAlert`, `LyraTabs`, `LyraPanelMenu`, `LyraProfileMenu`, `LyraContextMenu` et `LyraSettingsTile` ont leur propre `Density`, nulle par défaut pour hériter, qui l'emporte pour le composant et tout ce qu'il contient. `LyraDataGrid.Density` fait de même (nulle par défaut, elle suit la portée de thème). La densité est un attribut `data-lyra-density` qui pose des jetons hérités (hauteur de contrôle de 1,5, 1,75 ou 2,125 rem, soit 24, 28 et 34 px, marges, cases du calendrier, taille des cases à cocher, des interrupteurs et des icônes d'alerte, et `--lyra-tile-height`, le plancher de hauteur d'une rangée d'`LyraTileGrid` avec `UniformSize` : 8,5, 10 ou 11,5 rem), lus par chaque composant qui a une taille propre. La largeur minimale d'une colonne de ces grilles, `--lyra-tile-min-width` (18 rem), ne suit pas la densité : c'est un jeton de l'application sur `:root` (voir [layout-components.md](layout-components.md), « Règle des tuiles »).
+`LyraDensity` has three values: `Compact`, `Comfortable` (by default) and `Spacious`. `LyraThemeScope.Density` sets the whole scope; `LyraCard`, `LyraAlert`, `LyraTabs`, `LyraPanelMenu`, `LyraProfileMenu`, `LyraContextMenu` and `LyraSettingsTile` have their own `Density`, null by default to inherit, which takes precedence for the component and everything it contains. `LyraDataGrid.Density` does the same (null by default, it follows the theme scope). Density is a `data-lyra-density` attribute that sets inherited tokens (control height of 1.5, 1.75 or 2.125 rem, that is 24, 28 and 34 px, margins, calendar cells, size of the checkboxes, switches and alert icons, and `--lyra-tile-height`, the height floor of a row of `LyraTileGrid` with `UniformSize`: 8.5, 10 or 11.5 rem), read by each component that has its own size. The minimum width of a column of these grids, `--lyra-tile-min-width` (18 rem), does not follow the density: it is a token of the application on `:root` (see [layout-components.md](layout-components.md), "Tile rule").
 
-### Réglages d'apparence réutilisables
+### Reusable appearance settings
 
-`LyraAppearanceSettings` porte en ligne le mode clair/sombre/système (groupe radio segmenté), puis une
-ligne « Thème, palette et tailles » dont le bouton Modifier (`Primary`, l'action principale de la ligne)
-ouvre la fenêtre de l'apparence, sans voile et déplaçable. La police ne se règle que dans cette fenêtre,
-quand l'hôte lie `FontChanged` (recette, points 84 et 92) ; le mode y est repris. `WindowOpen` et `WindowOpenChanged` suivent
-l'ouverture de cette fenêtre, ce qui permet à l'hôte de retirer son éventuel voile de menu.
-Cette fenêtre est aussi un composant, `LyraAppearanceWindow`, qu'un hôte ouvre depuis sa propre entrée
-de menu (« Thème ») par `Open`/`OpenChanged`. Présentée en « options de jeu vidéo » (recette R1-1) : une colonne
-étroite (40rem, jamais plus que l'écran), une ligne par réglage, le libellé court au début et le réglage sur toute la largeur
-restante, sous trois sections titrées (un vrai titre `h3` nomme chaque groupe), dans l'ordre de lecture et de tabulation.
-Style : le mode (première ligne, trois boutons icônes collés, figés en sombre sous un thème `DarkOnly`), le thème, la palette, le fond,
-puis l'animation du fond (interrupteur sur sa propre ligne, libellé « Animation »). Texte : la police et la taille. Disposition : la densité,
-les contrôles et la largeur. La structure est la même sur téléphone : la colonne des libellés (9rem au plus) et celle des réglages sont partagées
-par sous-grille, et les icônes des libellés cèdent leur place au réglage sous 40rem. Les lignes qui ont une valeur par défaut portent un bouton
-icône de remise (nom et infobulle « Défaut ») ; les échelles de taille se règlent par un curseur encadré des boutons moins et plus, le pourcentage dessiné au bout du curseur (75 % à 131 %, 100 % au
-niveau 5, les paliers de `data-oe-text-size` et `data-oe-control-size`), puis la remise. Quel que soit le thème, la fenêtre ne défile jamais en largeur : un thème qui élargit ses boutons (Rétro : capitales, graisse 800, ombres décalées) fait passer à la ligne la rangée de contrôles d'un réglage (la liste prend la largeur restante, jusqu'à 8rem, et le bouton de remise garde la sienne), et les deux groupes du pied (Aléatoire et Tout par défaut à gauche, Restaurer et Valider à droite) se partagent la ligne et, quand ils n'y tiennent pas (Octet : capitales espacées, police d'écran), le second passe sous le premier en une deuxième rangée dont chaque bouton s'étire à la largeur de la rangée ; un libellé plus large que sa rangée entière se replie dans son bouton, sans sortir du cadre. Dans le pied de la fenêtre, le bouton « Aléatoire » tire un thème autre que le courant et, si la
-palette est liée, une palette autre que celle en vigueur, et de même une police si elle est liée (`PresetChanged`, `PaletteChanged`, puis
-`FontChanged` avec `null` pour une police choisie pour l'ancien thème), puis, si `BackdropChanged` est lié, un fond autre que celui en vigueur parmi ceux que le nouveau thème propose, « Aucun » compris (`BackdropChanged` reçoit `null` quand le tirage est le fond du thème) ; jamais le mode, la densité, les tailles ni la largeur ; viennent ensuite « Tout par défaut », puis « Restaurer » (`Secondary`, annuler n'est pas destructif) avant « Valider » (`Primary`). 
-Quand l'hôte lie des paramètres d'apparence, chaque ligne n'apparaît que s'il lie son changement
+`LyraAppearanceSettings` carries inline the light/dark/system mode (segmented radio group), then a
+"Theme, palette and sizes" row whose Modifier button (`Primary`, the main action of the row)
+opens the appearance window, without veil and movable. The font is set only in this window,
+when the host binds `FontChanged` (acceptance review, points 84 and 92); the mode is repeated there. `WindowOpen` and `WindowOpenChanged` follow
+the opening of this window, which allows the host to remove its menu veil, if any.
+This window is also a component, `LyraAppearanceWindow`, which a host opens from its own menu
+entry ("Theme") through `Open`/`OpenChanged`. Presented as "video game options" (acceptance review R1-1): a narrow
+column (40rem, never more than the screen), one row per setting, the short label at the start and the setting over all the remaining
+width, under three titled sections (a real `h3` heading names each group), in reading and tab order.
+Style: the mode (first row, three joined icon buttons, locked on dark under a `DarkOnly` theme), the theme, the palette, the backdrop,
+then the animation of the backdrop (switch on its own row, label "Animation"). Texte: the font and the size. Disposition: the density,
+the controls and the width. The structure is the same on a phone: the label column (9rem at most) and that of the settings are shared
+by subgrid, and the label icons give way to the setting under 40rem. The rows that have a default value carry a reset
+icon button (name and tooltip "Default"); the size scales are set by a slider framed by the minus and plus buttons, the percentage drawn at the end of the slider (75% to 131%, 100% at
+level 5, the steps of `data-oe-text-size` and `data-oe-control-size`), then the reset. Whatever the theme, the window never scrolls horizontally: a theme that widens its buttons (Rétro: capitals, weight 800, offset shadows) wraps the control row of a setting to the next line (the list takes the remaining width, down to 8rem, and the reset button keeps its own), and the two groups of the footer (Aléatoire and Tout par défaut on the left, Restaurer and Valider on the right) share the line and, when they do not fit in it (Octet: spaced capitals, screen font), the second goes under the first as a second row in which each button stretches to the width of the row; a label wider than its whole row wraps inside its button, without leaving the frame. In the footer of the window, the "Random" button draws a theme other than the current one and, if the
+palette is bound, a palette other than the one in force, and likewise a font if it is bound (`PresetChanged`, `PaletteChanged`, then
+`FontChanged` with `null` for a font chosen for the former theme), then, if `BackdropChanged` is bound, a backdrop other than the one in force among those the new theme offers, "None" included (`BackdropChanged` receives `null` when the draw is the backdrop of the theme); never the mode, the density, the sizes or the width; then come "Reset all", then "Restore" (`Secondary`, cancelling is not destructive) before "Apply" (`Primary`). 
+When the host binds appearance parameters, each row appears only if it binds its change
 (`AppearanceChanged`, `PresetChanged`, `PaletteChanged`, `FontChanged`, `BackdropChanged`, `TextSizeLevelChanged`, `DensityChanged`,
-`ControlSizeLevelChanged`, `FullWidthChanged`, `BackdropMotionChanged`) ; la ligne « Animation » est désactivée et montrée à faux sur un fond
-qui ne bouge pas (voir « Fond animé »), et une section n'apparaît que si l'une de ses lignes apparaît. Chaque ligne à liste ou à échelle est un groupe nommé par son libellé ; le curseur d'une échelle porte le même nom et énonce le pourcentage, et les boutons moins et plus
-d'une échelle portent des noms distincts.
-La ligne « Largeur » (`FullWidth`, `FullWidthChanged`, recette R1-1) choisit entre « Centré »
-(`false`, par défaut) et « Pleine largeur » (`true`). Le composant ne fait que lever le choix : l'hôte
-garde sa propre colonne centrée et passe `LyraLayoutWidth.FullWidth` à `LyraMain.ContentWidth` quand
-`FullWidth` vaut `true`, par exemple
-`ContentWidth="@(fullWidth ? LyraLayoutWidth.FullWidth : LyraLayoutWidth.Content)"`. Une application qui ne lie
-pas `FullWidthChanged` mais en lie d'autres ne voit pas la ligne et garde sa disposition ; sans aucune liaison, la fenêtre suit `LyraAppearanceState` et la largeur s'applique d'elle-même à l'`LyraMain` le plus externe (voir « Apparence portée par le paquet »). « Tout par défaut » remet
-la largeur par défaut de l'application, `DefaultFullWidth` (`false`, « Centré », par défaut ; `true` pour une application en pleine largeur), « Restaurer » la largeur d'ouverture. `LyraAppearanceSettings` transmet ces trois paramètres à
-sa fenêtre.
-Dans les deux composants, choisir un thème lève `PresetChanged` puis `PaletteChanged` et `FontChanged`
-avec `null` pour une palette ou une police choisie pour le thème précédent : le nouveau thème s'affiche
-avec les siennes, l'hôte ne fait que stocker ce qu'il reçoit.
-En `Compact`, libellés et commandes s'alignent sur deux colonnes et la ligne de l'apparence lit « Thème et
-tailles » suivi d'un résumé (« Essentiel · Texte 5 · Confortable », taille des contrôles comprise quand
-l'hôte la lie).
-Les mesures de la fenêtre sont capturées à l'ouverture (`FreezeScale`) : les commandes restent stables
-pendant les changements de taille et de densité, puis prennent la nouvelle échelle à la prochaine
-ouverture. Le reste de l'application garde son échelle active. Un nouveau thème, une nouvelle palette
-ou une nouvelle police font reprendre ces mesures, à l'échelle du moment : les libellés changent de
-police, de casse et d'espacement, et une largeur capturée pour l'ancien thème les rognerait.
-Le thème et la palette de référence se nomment « Essentiel » ; les hôtes qui ont stocké l'ancien nom « Défaut »
-doivent le traiter comme un alias lors de la restauration de leurs préférences.
-La densité est un `LyraDensity` (`Density`/`DensityChanged`), choisi dans un groupe radio segmenté
-(Compacte, Confortable, Aérée), que l'hôte passe tel quel à `LyraThemeScope.Density`. La taille du texte
-et la taille des contrôles proposent les niveaux 1 à 10, réglés par un curseur (`LyraSlider`, un pas par niveau) que les boutons moins et plus encadrent, avec le pourcentage
-dessiné (le niveau 5, par défaut, est 100 % ; chaque niveau ajoute ou retire 6,25 points, de 75 % à 131,25 %) : une ligne tient sur une
-seule ligne. Les valeurs enregistrées restent les niveaux 1 à 10, avec le même sens. Le contrôle reçoit les valeurs et émet leurs changements ; l'application conserve
-la responsabilité du stockage et les applique à sa portée quand elle lie ces paramètres ; sinon `LyraAppearanceState` les garde et les applique. Les boutons icônes de remise (« Défaut ») restaurent la valeur
-initiale de leur ligne, « Tout par défaut » toutes à la fois : il lève chaque changement lié, y compris `PresetChanged` (avec `null`) même si le thème est déjà celui par défaut, pour que l'hôte qui efface ses propres ajouts au changement de thème remette vraiment tout à zéro (décision du propriétaire du 2026-11-12, R1-7), et le bouton reste actif aux valeurs par défaut. Le pied de la fenêtre range à gauche « Aléatoire » et « Tout par défaut »,
-à droite « Restaurer » (gris, `Secondary` : annuler n'est pas destructif) puis « Valider » (bleu). Les changements s'appliquent en direct pendant
-l'essai ; « Valider », la croix et Échap ferment en gardant l'apparence essayée, seul « Restaurer »
-rétablit l'apparence en vigueur à l'ouverture (mode compris) avant de fermer (recette, point 88).
-Le réglage Police propose les dix polices d'`LyraThemeFonts.All` : six piles système et quatre polices web
-libres (Inter, Lexend, Source Serif 4, JetBrains Mono, OFL 1.1) servies par le paquet depuis `fonts/`, avec repli système ;
-celle du thème est marquée « (défaut) » et `LyraThemePresets.DefaultFontFor(preset)` la fournit.
-`Font` et `FontChanged` la pilotent, `LyraThemeScope.Font` l'applique au texte et aux titres de la portée.
-La palette du thème est nommée dans le sélecteur, par exemple « Océan (défaut) » pour Ardoise ;
-`LyraThemePresets.DefaultPaletteFor(preset)` fournit cette valeur. `Compact` réduit le panneau pour
-un menu d'en-tête. La taille du texte se pilote par les jetons de police
-du site ; le composant ne modifie pas la racine du document à l'insu de son hôte (seul un `LyraThemeScope` qui suit `LyraAppearanceState` la pose, voir ci-dessous). Pour reproduire
-l'échelle d'une application cliente sans CSS propre à l'application, l'hôte pose `data-oe-text-size` (1 à 10) sur
-`<html>` : la feuille OE applique alors 75 % à 131,25 % à la taille racine, 5 valant 100 %.
-Le module `./_content/LyraEuropa.Blazor/lyra-appearance.js` expose `setTextSizeLevel(level)` et
-`clearTextSizeLevel()` pour poser ou retirer cet attribut. La taille des contrôles suit le même
-principe : `data-oe-control-size` (1 à 10) sur `<html>` règle `--lyra-control-scale` de 0,75 à 1,3125,
-que lisent `--lyra-control-height`, `--lyra-control-font` et `--lyra-button-pad-x` dans les trois
-densités, sans toucher au texte de la page ; `setControlSizeLevel(level)` et
-`clearControlSizeLevel()` le posent ou le retirent. Quand l'hôte lie des paramètres d'apparence, la fenêtre n'affiche ce réglage
-que s'il fournit `ControlSizeLevelChanged`, puisque c'est lui qui l'applique ; une fenêtre qui suit `LyraAppearanceState` l'affiche toujours. La démonstration du paquet applique
-le niveau choisi et le retire en quittant la page ; un aperçu vivant montre aussi le thème,
-la palette et la densité sélectionnés, à côté des exemples de combinaisons fixes.
+`ControlSizeLevelChanged`, `FullWidthChanged`, `BackdropMotionChanged`); the "Animation" row is disabled and shown as false on a backdrop
+that does not move (see "Animated backdrop"), and a section appears only if one of its rows appears. Each row with a list or a scale is a group named by its label; the slider of a scale carries the same name and states the percentage, and the minus and plus buttons
+of a scale carry distinct names.
+The "Width" row (`FullWidth`, `FullWidthChanged`, acceptance review R1-1) chooses between "Centred"
+(`false`, by default) and "Full width" (`true`). The component only raises the choice: the host
+keeps its own centred column and passes `LyraLayoutWidth.FullWidth` to `LyraMain.ContentWidth` when
+`FullWidth` is `true`, for example
+`ContentWidth="@(fullWidth ? LyraLayoutWidth.FullWidth : LyraLayoutWidth.Content)"`. An application that does not bind
+`FullWidthChanged` but binds others does not see the row and keeps its layout; without any binding, the window follows `LyraAppearanceState` and the width applies by itself to the outermost `LyraMain` (see "Appearance carried by the package"). "Reset all" restores
+the default width of the application, `DefaultFullWidth` (`false`, "Centred", by default; `true` for a full-width application), "Restore" the width at opening. `LyraAppearanceSettings` passes these three parameters on to
+its window.
+In both components, choosing a theme raises `PresetChanged` then `PaletteChanged` and `FontChanged`
+with `null` for a palette or a font chosen for the previous theme: the new theme is displayed
+with its own, the host only stores what it receives.
+In `Compact`, labels and controls align on two columns and the appearance row reads "Theme
+and sizes" followed by a summary ("Essentiel · Texte 5 · Confortable", control size included when
+the host binds it).
+The measurements of the window are captured at opening (`FreezeScale`): the controls remain stable
+during the changes of size and density, then take the new scale at the next
+opening. The rest of the application keeps its active scale. A new theme, a new palette
+or a new font make these measurements be taken again, at the scale of the moment: the labels change
+font, case and spacing, and a width captured for the former theme would clip them.
+The reference theme and palette are named "Essentiel"; hosts that stored the former name "Default"
+must treat it as an alias when restoring their preferences.
+Density is a `LyraDensity` (`Density`/`DensityChanged`), chosen in a segmented radio group
+(Compact, Comfortable, Spacious), which the host passes as is to `LyraThemeScope.Density`. The text size
+and the control size offer levels 1 to 10, set by a slider (`LyraSlider`, one step per level) framed by the minus and plus buttons, with the percentage
+drawn (level 5, the default, is 100%; each level adds or removes 6.25 points, from 75% to 131.25%): a row fits on a
+single line. The saved values remain the levels 1 to 10, with the same meaning. The control receives the values and emits their changes; the application keeps
+the responsibility for storage and applies them to its scope when it binds these parameters; otherwise `LyraAppearanceState` keeps and applies them. The reset icon buttons ("Default") restore the initial
+value of their row, "Reset all" all of them at once: it raises each bound change, including `PresetChanged` (with `null`) even if the theme is already the default one, so that the host that clears its own additions on a theme change really resets everything (owner's decision of 2026-11-12, R1-7), and the button stays enabled at the default values. The footer of the window places "Random" and "Reset all" on the left,
+"Restore" (grey, `Secondary`: cancelling is not destructive) then "Apply" (blue) on the right. The changes apply live during
+the trial; "Apply", the cross and Escape close while keeping the appearance tried, only "Restore"
+brings back the appearance in force at opening (mode included) before closing (acceptance review, point 88).
+The Font setting offers the ten fonts of `LyraThemeFonts.All`: six system stacks and four free
+web fonts (Inter, Lexend, Source Serif 4, JetBrains Mono, OFL 1.1) served by the package from `fonts/`, with system fallback;
+that of the theme is marked "(default)" and `LyraThemePresets.DefaultFontFor(preset)` provides it.
+`Font` and `FontChanged` drive it, `LyraThemeScope.Font` applies it to the text and headings of the scope.
+The palette of the theme is named in the selector, for example "Océan (default)" for Ardoise;
+`LyraThemePresets.DefaultPaletteFor(preset)` provides this value. `Compact` shrinks the panel for
+a header menu. The text size is driven by the font tokens
+of the site; the component does not modify the document root behind its host's back (only a `LyraThemeScope` that follows `LyraAppearanceState` sets it, see below). To reproduce
+the scale of a client application without CSS specific to the application, the host sets `data-oe-text-size` (1 to 10) on
+`<html>`: the OE sheet then applies 75% to 131.25% to the root size, 5 being 100%.
+The module `./_content/LyraEuropa.Blazor/lyra-appearance.js` exposes `setTextSizeLevel(level)` and
+`clearTextSizeLevel()` to set or remove this attribute. The control size follows the same
+principle: `data-oe-control-size` (1 to 10) on `<html>` sets `--lyra-control-scale` from 0.75 to 1.3125,
+which `--lyra-control-height`, `--lyra-control-font` and `--lyra-button-pad-x` read in the three
+densities, without touching the text of the page; `setControlSizeLevel(level)` and
+`clearControlSizeLevel()` set or remove it. When the host binds appearance parameters, the window shows this setting only
+if it provides `ControlSizeLevelChanged`, since it is the one that applies it; a window that follows `LyraAppearanceState` always shows it. The demo of the package applies
+the chosen level and removes it when leaving the page; a live preview also shows the selected theme,
+palette and density, next to the examples of fixed combinations.
 
-### Apparence portée par le paquet (`LyraAppearanceState`)
+### Appearance carried by the package (`LyraAppearanceState`)
 
-`LyraAppearanceState`, service scoped enregistré par `AddLyraEuropaBlazor`, tient l'apparence de
-l'utilisateur (mode, thème, palette, police, densité, fond animé, taille du texte, taille des contrôles,
-largeur du contenu) et la garde comme une préférence d'`LyraPreferences`, sous la clé
-`LyraAppearanceState.PreferenceKey` (`omni.appearance`) : du JSON versionné, les énumérations et les
-entrées du catalogue par leur nom (`{"version":1,"appearance":"Dark","preset":"Givre","palette":null,…,"textSize":5,"controlSize":5,"fullWidth":false}`).
-Un nom que le catalogue n'a pas, une valeur d'énumération inconnue ou un niveau hors de 1 à 10 garde le
-défaut de ce seul réglage ; une valeur illisible les garde tous. Les défauts sont ceux des paramètres
-des composants (système, Essentiel, `Comfortable`, fond animé, niveaux 5, colonne centrée), si bien
-qu'une application qui passe au service ne voit rien changer tant que l'utilisateur ne choisit rien.
+`LyraAppearanceState`, a scoped service registered by `AddLyraEuropaBlazor`, holds the appearance of
+the user (mode, theme, palette, font, density, animated backdrop, text size, control size,
+content width) and keeps it as a preference of `LyraPreferences`, under the key
+`LyraAppearanceState.PreferenceKey` (`omni.appearance`): versioned JSON, the enumerations and the
+catalogue entries by their name (`{"version":1,"appearance":"Dark","preset":"Givre","palette":null,…,"textSize":5,"controlSize":5,"fullWidth":false}`).
+A name the catalogue does not have, an unknown enumeration value or a level outside 1 to 10 keeps the
+default of that setting alone; an unreadable value keeps them all. The defaults are those of the parameters
+of the components (system, Essentiel, `Comfortable`, animated backdrop, levels 5, centred column), so that
+an application that moves to the service sees nothing change as long as the user chooses nothing.
 
-Membres : dix propriétés en lecture (`Appearance`, `Preset`, `Palette`, `Font`, `Backdrop`, `Density`,
-`BackdropMotion`, `TextSizeLevel`, `ControlSizeLevel`, `FullWidth`), `LoadAsync(CancellationToken)` qui
-lit la préférence, une méthode d'écriture par réglage (`SetAppearanceAsync` … `SetFullWidthAsync`) et
-l'événement `Changed` (`Action`), qui peut être levé hors du fil du rendu (valeur reçue de la base ou
-d'un autre onglet) : un composant passe par `InvokeAsync`.
+Members: ten read properties (`Appearance`, `Preset`, `Palette`, `Font`, `Backdrop`, `Density`,
+`BackdropMotion`, `TextSizeLevel`, `ControlSizeLevel`, `FullWidth`), `LoadAsync(CancellationToken)` which
+reads the preference, one write method per setting (`SetAppearanceAsync` … `SetFullWidthAsync`) and
+the `Changed` event (`Action`), which can be raised outside the renderer thread (value received from the database or
+from another tab): a component goes through `InvokeAsync`.
 
-Les composants le suivent sans câblage quand l'hôte ne les contrôle pas ; le choix se fait au premier
-rendu, d'après ce que le balisage écrit :
+The components follow it without wiring when the host does not control them; the choice is made at the first
+render, according to what the markup writes:
 
-- `LyraThemeScope` qui n'écrit aucun de `Appearance`, `Density`, `Preset`, `Palette`, `Font`, `Backdrop`,
-  `BackdropMotion` : il les prend dans l'état, pose la taille du texte et des contrôles sur la racine du
-  document (`data-oe-text-size`, `data-oe-control-size` ; le niveau 5 retire l'attribut, le dernier
-  scope qui part retire les deux) et les ajoute à son instantané (`SnapshotKey`), qu'`lyra-boot.js` pose
-  avant le premier affichage. Il ne dessine rien tant que la préférence n'est pas lue.
-- `LyraAppearanceWindow` et `LyraAppearanceSettings` qui n'écrivent aucun des dix-huit paramètres
-  d'apparence (les neuf valeurs et leurs `…Changed`) : toutes les lignes s'affichent (« Animation » désactivée sur un fond qui ne bouge pas), les valeurs
-  viennent de l'état et les changements y sont écrits ; l'hôte n'ouvre que la fenêtre (`Open`).
-- `LyraAppMenu` qui n'écrit ni `Appearance`, ni `AppearanceChanged`, ni `Preset` : le mode et le thème
-  viennent de l'état, le mode choisi y est écrit ; `OnThemeOpen` ouvre toujours la fenêtre de l'hôte.
-- L'`LyraMain` le plus externe (pas imbriqué dans un autre) : « Pleine largeur » le dessine en
-  `LyraLayoutWidth.FullWidth` ; « Centré » garde son `ContentWidth`, la colonne de l'hôte. Un élément
-  principal laissé à `FullWidth` n'est donc pas changé par ce réglage.
+- `LyraThemeScope` that writes none of `Appearance`, `Density`, `Preset`, `Palette`, `Font`, `Backdrop`,
+  `BackdropMotion`: it takes them from the state, sets the text and control size on the document
+  root (`data-oe-text-size`, `data-oe-control-size`; level 5 removes the attribute, the last
+  scope to leave removes both) and adds them to its snapshot (`SnapshotKey`), which `lyra-boot.js` sets
+  before the first display. It draws nothing until the preference has been read.
+- `LyraAppearanceWindow` and `LyraAppearanceSettings` that write none of the eighteen appearance
+  parameters (the nine values and their `…Changed`): all rows are shown ("Animation" disabled on a backdrop that does not move), the values
+  come from the state and the changes are written to it; the host only opens the window (`Open`).
+- `LyraAppMenu` that writes neither `Appearance`, nor `AppearanceChanged`, nor `Preset`: the mode and the theme
+  come from the state, the chosen mode is written to it; `OnThemeOpen` still opens the window of the host.
+- The outermost `LyraMain` (not nested in another): "Full width" draws it in
+  `LyraLayoutWidth.FullWidth`; "Centred" keeps its `ContentWidth`, the column of the host. A main
+  element left at `FullWidth` is therefore not changed by this setting.
 
-Un hôte qui écrit ces paramètres garde ses composants exactement comme avant, et ils ne lisent ni
-n'écrivent l'état. Une préférence reçue de la base (`ILyraPreferenceStore`, autre poste) ou d'un autre
-onglet repeint la page sans action. Pendant le prérendu, `LyraPreferences` lit la base directement : un
-hôte qui a une base rend les attributs du scope à l'apparence de l'utilisateur dès le premier octet ; les
-jetons du thème et les tailles de la racine suivent avec le script, l'instantané couvrant le premier
-affichage. La vitrine (Thèmes) en fait la démonstration : son aperçu ne lie rien.
+A host that writes these parameters keeps its components exactly as before, and they neither read nor
+write the state. A preference received from the database (`ILyraPreferenceStore`, other computer) or from another
+tab repaints the page without any action. During prerendering, `LyraPreferences` reads the database directly: a
+host that has a database renders the attributes of the scope with the appearance of the user from the first byte; the
+theme tokens and the root sizes follow with the script, the snapshot covering the first
+display. The showcase (Themes) demonstrates it: its preview binds nothing.
 
-### Jetons d'échelle de la feuille
+### Scale tokens of the sheet
 
-La feuille déclare sur `:root` quelques échelles que les composants lisent et qu'un hôte peut lire pour ses propres surfaces :
+The sheet declares on `:root` a few scales that the components read and that a host can read for its own surfaces:
 
-- Couches, de la plus basse à la plus haute : `--lyra-z-sticky` (10), `--lyra-z-drawer-backdrop` (25), `--lyra-z-drawer` et `--lyra-z-popover` (30), `--lyra-z-progress` (35), `--lyra-z-popover-top` (40, surface flottante ouverte depuis une autre), `--lyra-z-overlay` (100), `--lyra-z-portal` et `--lyra-z-toast` (120), `--lyra-z-window` (1200), `--lyra-z-tooltip` (1300, au-dessus de la fenêtre qui porte son déclencheur), `--lyra-z-blocking` (1400, voile de connexion perdue) et `--lyra-z-splash` (écran de démarrage). Seules ces valeurs empilent une surface contre le reste de la page ; un petit `z-index` interne (1 à 4) ne range que les parties d'un composant.
-- Durées des transitions : `--lyra-duration-press` (80 ms, appui d'un bouton), `--lyra-duration-fast` (120 ms, survol ou fondu), `--lyra-duration-medium` (200 ms, chevron ou remplissage qui bouge) et `--lyra-duration-slow` (300 ms, panneau qui glisse). Les transitions et animations respectent `prefers-reduced-motion`.
-- Anneaux de focus : `--lyra-focus-ring` (un seul anneau pour tous les contrôles), `--lyra-focus-ring-danger` (champ invalide) et `--lyra-focus-ring-inset` (anneau intérieur, pour un élément qu'un anneau extérieur ferait déborder). Ils nomment des jetons de palette et sont redéclarés sur chaque portée de thème.
-- Texte : `--lyra-font-size-xs` (0,6875 rem) et `--lyra-font-size-label` (0,8125 rem, libellés, légendes, aides et compteurs), autour de `--lyra-font-size-sm` et `--lyra-font-size-base` ; `--lyra-font-family-serif` (Source Serif 4 puis piles système), serif de lecture pour la prose longue comme la feuille de document.
-- Les jetons de forme (échelle des titres, épaisseur de bordure, voile, forme des boutons et des titres) sont remis à leur valeur par défaut sur chaque portée `[data-lyra-theme]` : une valeur posée par l'hôte sur `:root` n'atteint pas l'intérieur d'une portée de thème ; la poser sur la portée elle-même.
+- Layers, from the lowest to the highest: `--lyra-z-sticky` (10), `--lyra-z-drawer-backdrop` (25), `--lyra-z-drawer` and `--lyra-z-popover` (30), `--lyra-z-progress` (35), `--lyra-z-popover-top` (40, floating surface opened from another), `--lyra-z-overlay` (100), `--lyra-z-portal` and `--lyra-z-toast` (120), `--lyra-z-window` (1200), `--lyra-z-tooltip` (1300, above the window that carries its trigger), `--lyra-z-blocking` (1400, lost connection veil) and `--lyra-z-splash` (startup screen). Only these values stack a surface against the rest of the page; a small internal `z-index` (1 to 4) only orders the parts of a component.
+- Transition durations: `--lyra-duration-press` (80 ms, press of a button), `--lyra-duration-fast` (120 ms, hover or fade), `--lyra-duration-medium` (200 ms, chevron or fill that moves) and `--lyra-duration-slow` (300 ms, sliding panel). Transitions and animations respect `prefers-reduced-motion`.
+- Focus rings: `--lyra-focus-ring` (a single ring for all controls), `--lyra-focus-ring-danger` (invalid field) and `--lyra-focus-ring-inset` (inner ring, for an element that an outer ring would make overflow). They name palette tokens and are redeclared on each theme scope.
+- Text: `--lyra-font-size-xs` (0.6875 rem) and `--lyra-font-size-label` (0.8125 rem, labels, captions, help texts and counters), around `--lyra-font-size-sm` and `--lyra-font-size-base`; `--lyra-font-family-serif` (Source Serif 4 then system stacks), a reading serif for long prose such as the document sheet.
+- The shape tokens (heading scale, border thickness, veil, shape of the buttons and headings) are reset to their default value on each `[data-lyra-theme]` scope: a value set by the host on `:root` does not reach the inside of a theme scope; set it on the scope itself.
 
-## Largeur du contenu et défilement
+## Content width and scrolling
 
-`LyraTabs.ScrollablePanels` (désactivé par défaut) fait du panneau sélectionné la zone qui défile :
-les onglets prennent toute la hauteur de leur parent, qui doit donc être dimensionné (élément flex
-à minimum nul ou hauteur fixe), et la barre d'onglets reste en place pendant que le contenu défile
-sous elle. Le défilement s'arrête au bord du panneau au lieu de passer à la page. Un onglet placé
-dans un tel panneau ne porte pas de défilement propre.
+`LyraTabs.ScrollablePanels` (off by default) makes the selected panel the area that scrolls:
+the tabs take the whole height of their parent, which must therefore be sized (flex element
+with a zero minimum or fixed height), and the tab bar stays in place while the content scrolls
+under it. Scrolling stops at the edge of the panel instead of passing to the page. A tab placed
+in such a panel does not carry its own scrolling.
 
-La coquille occupe toute la largeur ; `LyraMain.ContentWidth` centre le contenu seul, en-tête et barre latérale restant sur toute la largeur. Avec `Scrollable`, l'élément principal devient le conteneur de défilement de la page : il couvre toute la zone laissée par la barre latérale, si bien que sa barre de défilement reste au bord droit de la fenêtre, jamais au bord de la colonne centrée. La colonne se centre par la marge intérieure de l'élément et comprend sa gouttière, `--lyra-main-gutter` (l'espacement moyen par défaut). Un enfant à `block-size: 100%` remplit exactement la zone ; un contenu plus haut la fait défiler, marge du bas comprise.
+The shell takes the whole width; `LyraMain.ContentWidth` centres the content only, the header and sidebar staying on the whole width. With `Scrollable`, the main element becomes the scroll container of the page: it covers the whole area left by the sidebar, so that its scrollbar stays at the right edge of the window, never at the edge of the centred column. The column is centred by the padding of the element and includes its gutter, `--lyra-main-gutter` (the medium spacing by default). A child at `block-size: 100%` fills the area exactly; taller content makes it scroll, bottom margin included.
 
-`LyraMain.AutoHideScrollbar` (désactivé par défaut, avec `Scrollable`) garde la place de la barre de défilement mais la laisse transparente : elle n'apparaît que pendant le défilement et s'efface peu après, comme une barre en surimpression.
+`LyraMain.AutoHideScrollbar` (off by default, with `Scrollable`) keeps the room of the scrollbar but leaves it transparent: it appears only during scrolling and fades shortly after, like an overlay bar.
 
-`LyraWindowControls`, dernier enfant d'un `LyraHeader`, dessine les boutons de légende d'une fenêtre de bureau sans bordure (MAUI, WebView2) : réduire dans la zone de notification (`OnMinimizeToTray`), réduire (`OnMinimize`), agrandir ou restaurer (`OnMaximizeRestore`, `Maximized`) et fermer (`OnClose`). Seuls les boutons dont le rappel est posé sont rendus. Ils sont carrés, prennent toute la hauteur de l'en-tête en traversant sa marge intérieure, se touchent, et fermer occupe le coin supérieur droit, rouge au survol. `Actions` accueille d'autres boutons d'en-tête (une bascule de thème), carrés à la même hauteur, avant les boutons de légende et séparés d'eux par un petit espace. Le groupe est nommé par `Label` ; libellés des boutons localisés par défaut, remplaçables par `MinimizeToTrayLabel`, `MinimizeLabel`, `MaximizeLabel`, `RestoreLabel` et `CloseLabel` (tous `string?`).
+`LyraWindowControls`, the last child of a `LyraHeader`, draws the caption buttons of a borderless desktop window (MAUI, WebView2): minimise to the notification area (`OnMinimizeToTray`), minimise (`OnMinimize`), maximise or restore (`OnMaximizeRestore`, `Maximized`) and close (`OnClose`). Only the buttons whose callback is set are rendered. They are square, take the whole height of the header by crossing its padding, touch each other, and close occupies the top right corner, red on hover. `Actions` takes other header buttons (a theme toggle), square at the same height, before the caption buttons and separated from them by a small space. The group is named by `Label`; button labels localised by default, replaceable through `MinimizeToTrayLabel`, `MinimizeLabel`, `MaximizeLabel`, `RestoreLabel` and `CloseLabel` (all `string?`).
 
-La coquille doit avoir une hauteur bornée : une `LyraLayout` dont le corps porte un élément principal défilant devient une colonne, et l'hôte lui donne sa hauteur, par exemple celle de la fenêtre. Les deux plafonds se lisent dans `--lyra-layout-wide-width` et `--lyra-layout-content-width`, qu'un hôte peut poser sur un ancêtre.
+The shell must have a bounded height: a `LyraLayout` whose body carries a scrolling main element becomes a column, and the host gives it its height, for example that of the window. The two ceilings are read from `--lyra-layout-wide-width` and `--lyra-layout-content-width`, which a host can set on an ancestor.
 
 ```razor
 <LyraLayout Class="app-shell">  @* .app-shell { block-size: 100dvh; } *@
@@ -494,19 +494,19 @@ La coquille doit avoir une hauteur bornée : une `LyraLayout` dont le corps port
 </LyraLayout>
 ```
 
-## Tailles et durées : `LyraValueFormatter`
+## Sizes and durations: `LyraValueFormatter`
 
-`LyraValueFormatter` (service injectable, enregistré par `AddLyraEuropaBlazor`) écrit une taille de fichier ou une durée de la même façon partout, dans la langue et avec le séparateur décimal d'une culture. Un service plutôt qu'une classe statique : les symboles d'unité sont des textes du paquet, lus par le `IStringLocalizer<AppStrings>` injecté, donc `AddLyraEuropaTextOverrides` les remplace comme les autres, et une culture que le paquet ne livre pas retombe sur les symboles français. `culture` vaut `null` par défaut, la culture d'interface courante.
+`LyraValueFormatter` (injectable service, registered by `AddLyraEuropaBlazor`) writes a file size or a duration the same way everywhere, in the language and with the decimal separator of a culture. A service rather than a static class: the unit symbols are texts of the package, read by the injected `IStringLocalizer<AppStrings>`, so `AddLyraEuropaTextOverrides` replaces them like the others, and a culture the package does not ship falls back to the French symbols. `culture` is `null` by default, the current UI culture.
 
-- `FileSize(long bytes, CultureInfo? culture = null)` : base 1024 (1 Ko = 1024 octets, comme l'Explorateur de Windows), unités o, Ko, Mo, Go, To en français et B, KB, MB, GB, TB en anglais (`FormatByte`, `FormatKilobyte`, `FormatMegabyte`, `FormatGigabyte`, `FormatTerabyte`, dans les 24 langues), un chiffre après la virgule quand il y en a un, un espace entre le nombre et l'unité. `FileSize(3_931_000_000)` donne « 3,7 Go » en français et « 3.7 GB » en anglais ; une décimale qui s'arrondirait à 1024 passe à l'unité suivante (« 1 Mo », jamais « 1024 Ko »). Une taille négative lève `ArgumentOutOfRangeException`. `LyraUpload` l'emploie pour ses tailles de fichiers et gagne les Go et les To.
-- `Duration(TimeSpan value, CultureInfo? culture = null)` : durée tronquée à la seconde, écrite sans espace avec les deux unités les plus utiles. Moins d'une minute : les secondes (`45s`). Moins d'une heure : les minutes, avec les secondes seulement sous dix minutes et quand il y en a (`9min59s`, `10min`, `42min`). Moins d'un jour : les heures et les minutes, minutes omises quand elles valent zéro (`1h44min`, `2h`). Un jour ou plus : les jours et les heures, heures omises quand elles valent zéro (`1j2h`, `3j`). `Duration(TimeSpan.FromSeconds(2532))` donne `42min`, `6260` secondes `1h44min`, `45` secondes `45s`. Symboles `FormatSecond`, `FormatMinute`, `FormatHour`, `FormatDay` dans les 24 langues (français s, min, h, j ; anglais s, min, h, d). Une durée négative lève `ArgumentOutOfRangeException`.
+- `FileSize(long bytes, CultureInfo? culture = null)`: base 1024 (1 KB = 1024 bytes, like Windows Explorer), units o, Ko, Mo, Go, To in French and B, KB, MB, GB, TB in English (`FormatByte`, `FormatKilobyte`, `FormatMegabyte`, `FormatGigabyte`, `FormatTerabyte`, in the 24 languages), one digit after the decimal separator when there is one, a space between the number and the unit. `FileSize(3_931_000_000)` gives "3,7 Go" in French and "3.7 GB" in English; a decimal that would round to 1024 moves to the next unit ("1 Mo", never "1024 Ko"). A negative size throws `ArgumentOutOfRangeException`. `LyraUpload` uses it for its file sizes and gains GB and TB.
+- `Duration(TimeSpan value, CultureInfo? culture = null)`: duration truncated to the second, written without spaces with the two most useful units. Less than a minute: the seconds (`45s`). Less than an hour: the minutes, with the seconds only under ten minutes and when there are any (`9min59s`, `10min`, `42min`). Less than a day: the hours and minutes, minutes omitted when zero (`1h44min`, `2h`). A day or more: the days and hours, hours omitted when zero (`1j2h`, `3j`). `Duration(TimeSpan.FromSeconds(2532))` gives `42min`, `6260` seconds `1h44min`, `45` seconds `45s`. Symbols `FormatSecond`, `FormatMinute`, `FormatHour`, `FormatDay` in the 24 languages (French s, min, h, j; English s, min, h, d). A negative duration throws `ArgumentOutOfRangeException`.
 
 ```razor
 @inject LyraValueFormatter Format
 <span>@Format.FileSize(Run.OutputBytes)</span> <span>@Format.Duration(Run.Elapsed)</span>
 ```
 
-## Exemple
+## Example
 
 ```razor
 <LyraMain Id="content" AriaLabelledBy="page-title">
@@ -514,48 +514,48 @@ La coquille doit avoir une hauteur bornée : une `LyraLayout` dont le corps port
         Importation
     </LyraHeading>
 
-    <LyraProgressBar Label="Importation des données"
+    <LyraProgressBar Label="Importing the data"
                      Value="42"
                      ShowValue="true" />
 </LyraMain>
 ```
 
-### Plusieurs valeurs sur un total
+### Several values out of one total
 
-`LyraProgressBar.Segments` empile plusieurs valeurs sur un seul total, par exemple les mots d'une leçon découverts, connus et maîtrisés. Chaque `LyraProgressSegment` est un enregistrement `(Value, Label, Tone)` : `Value` (`double`) dans l'unité de `Maximum`, `Label` (`string`, obligatoire et non vide) son nom, et `Tone` (`LyraTone`, `Accent` par défaut) sa couleur, prise parmi les teintes de texte de la palette comme celle d'une barre simple.
+`LyraProgressBar.Segments` stacks several values on a single total, for example the words of a lesson discovered, known and mastered. Each `LyraProgressSegment` is a record `(Value, Label, Tone)`: `Value` (`double`) in the unit of `Maximum`, `Label` (`string`, required and non-empty) its name, and `Tone` (`LyraTone`, `Accent` by default) its colour, taken from the text tints of the palette like that of a simple bar.
 
 ```razor
-<LyraProgressBar Label="Avancement de la leçon" Maximum="30" ShowLegend="true"
+<LyraProgressBar Label="Lesson progress" Maximum="30" ShowLegend="true"
                  Segments="@(new LyraProgressSegment[]
                  {
-                     new(12, "Découverts", LyraTone.Info),
-                     new(8, "Connus", LyraTone.Accent),
-                     new(3, "Maîtrisés", LyraTone.Success)
+                     new(12, "Discovered", LyraTone.Info),
+                     new(8, "Known", LyraTone.Accent),
+                     new(3, "Mastered", LyraTone.Success)
                  })" />
 ```
 
-- Les segments se posent bout à bout depuis le début de la piste (le côté de départ de la langue : une page de droite à gauche se remplit par la droite) et ne dépassent jamais `Maximum` : ce qui le dépasserait est coupé, une valeur négative compte pour zéro. `Value` et `Tone` de la barre ne sont pas lus ; une barre `Indeterminate` ne dessine aucun segment, et `Segments` nul ou vide laisse la barre simple inchangée.
-- Une barre linéaire arrondit chaque limite au pas de 5 % le plus proche, comme l'indicateur simple (une classe par pas, jamais un style en ligne, pour rester compatible avec une CSP stricte) ; un segment de moins de 2,5 % du total n'est donc pas dessiné, mais reste dans le texte annoncé et la légende. L'anneau dessine chaque arc à sa valeur exacte.
-- Sémantique : l'élément garde `role="progressbar"`, `aria-valuemax` est `Maximum` et `aria-valuenow` la somme des segments. `aria-valuetext` est `ValueText` s'il est posé, sinon le résumé « Découverts 12, Connus 8, Maîtrisés 3 » (libellé et quantité de chaque segment, dans l'ordre). Un `ValueText` plus parlant (« 23 mots sur 30 ») est donc le bon réglage pour une phrase complète. `ShowValue` écrit le pourcentage de la somme, ou `ValueText`.
-- `ShowLegend` (`bool`, faux par défaut) ajoute sous la barre une liste d'une pastille de couleur, du libellé et de la quantité de chaque segment : la couleur n'est ainsi jamais le seul moyen de les distinguer. Chaque segment porte aussi son libellé en infobulle.
-- Un `Label` vide ou une valeur qui n'est pas un nombre fini lève une `ArgumentException` ; aucun texte n'est localisé par le paquet (les libellés sont ceux de l'hôte).
+- The segments are laid end to end from the start of the track (the starting side of the language: a right-to-left page fills from the right) and never exceed `Maximum`: what would exceed it is cut, a negative value counts as zero. `Value` and `Tone` of the bar are not read; an `Indeterminate` bar draws no segment, and a null or empty `Segments` leaves the simple bar unchanged.
+- A linear bar rounds each boundary to the nearest 5% step, like the simple indicator (one class per step, never an inline style, to stay compatible with a strict CSP); a segment of less than 2.5% of the total is therefore not drawn, but remains in the announced text and the legend. The ring draws each arc at its exact value.
+- Semantics: the element keeps `role="progressbar"`, `aria-valuemax` is `Maximum` and `aria-valuenow` the sum of the segments. `aria-valuetext` is `ValueText` if set, otherwise the summary "Discovered 12, Known 8, Mastered 3" (label and quantity of each segment, in order). A more telling `ValueText` ("23 mots sur 30") is therefore the right setting for a full sentence. `ShowValue` writes the percentage of the sum, or `ValueText`.
+- `ShowLegend` (`bool`, false by default) adds under the bar a list of a colour badge, the label and the quantity of each segment: colour is thus never the only way to tell them apart. Each segment also carries its label as a tooltip.
+- An empty `Label` or a value that is not a finite number throws an `ArgumentException`; no text is localised by the package (the labels are those of the host).
 
-## Bande d'états et écran de démarrage
+## Status strip and startup screen
 
-`LyraStatusStrip` (famille Feedback) aligne des états : les dernières exécutions d'une tâche en points
-(`Shape="LyraStatusStripShape.Dot"`, par défaut) ou les tranches d'une fenêtre de disponibilité en
-segments qui se partagent la largeur (`Segment`). Les états sont les mots de l'hôte (`success`,
-`failed`, `up`...) : `Map` (`LyraStatusMap<string>`) donne le ton de chacun, seul `LyraStatus.Tone` étant lu (`LyraTone.Neutral` pour un état absent, ou pour tous sans `Map`),
-`Pulsing` nomme ceux qui pulsent (ce qui est encore en cours ; le mouvement réduit l'arrête). Chaque
-`LyraStatusStripItem` porte son `Label`, nom accessible et infobulle, et peut mener quelque part :
-`Href` en fait un lien (adresse vérifiée, un schéma dangereux lève), `OnItemClick` fait des autres des
-boutons natifs, sinon ce sont des marques `role="img"`. La liste est nommée par `Label` (« Historique des
-états ») ; sans élément, `EmptyText` (« Aucun état à afficher »). Un lien ou un bouton garde une cible
-de 44 px ; en segments, qui se partagent la largeur, la cible ne garde que ses 44 px de hauteur.
+`LyraStatusStrip` (Feedback family) lines up statuses: the latest runs of a task as dots
+(`Shape="LyraStatusStripShape.Dot"`, by default) or the slices of an availability window as
+segments that share the width (`Segment`). The statuses are the words of the host (`success`,
+`failed`, `up`...): `Map` (`LyraStatusMap<string>`) gives the tone of each, only `LyraStatus.Tone` being read (`LyraTone.Neutral` for an absent status, or for all without `Map`),
+`Pulsing` names those that pulse (what is still in progress; reduced motion stops it). Each
+`LyraStatusStripItem` carries its `Label`, accessible name and tooltip, and can lead somewhere:
+`Href` makes it a link (address checked, a dangerous scheme throws), `OnItemClick` makes the others
+native buttons, otherwise they are `role="img"` marks. The list is named by `Label` ("Status
+history"); without any element, `EmptyText` ("No status to show"). A link or a button keeps a target
+of 44 px; in segments, which share the width, the target keeps only its 44 px of height.
 
-`LyraBootSplash` (famille Layout) retire l'écran de démarrage de la page une fois l'application rendue.
-L'écran est écrit par l'hôte dans sa page, hors de l'élément où Blazor rend, pour paraître dès la
-première image :
+`LyraBootSplash` (Layout family) removes the startup screen from the page once the application is rendered.
+The screen is written by the host in its page, outside the element where Blazor renders, so as to appear from the
+first frame:
 
 ```html
 <div id="lyra-boot-splash" class="lyra-boot-splash" role="status">
@@ -564,35 +564,35 @@ première image :
 </div>
 ```
 
-La feuille du paquet le dessine par-dessus la page, aux couleurs de l'apparence que `lyra-boot.js` a
-posée. Placé une fois dans la mise en page, `<LyraBootSplash />` l'efface en fondu puis le supprime après
-le premier rendu, `OnHide` recevant vrai s'il y en avait un (`SplashId`, `lyra-boot-splash` par
-défaut). Le composant ne rend aucun élément : il ne prend ni `Id`, ni `Class`, ni préréglage, et un
-attribut qu'on lui passe est refusé au rendu plutôt qu'ignoré. Le retrait ne dépend pas de la fin de la transition : un minuteur de 600 ms le garantit dans un
-onglet en arrière-plan, et le mouvement réduit supprime l'écran sans fondu. `lyra-boot.js`, script
-classique à inclure dans le `head` avant Blazor (aucun script en ligne, donc compatible
-`script-src 'self'`), applique avant la première image, sans attribut, l'apparence que le cache
-d'`LyraPreferences` tient (voir « Peindre l'apparence avant Blazor »), et, dans l'ancienne forme, l'apparence,
-le thème et la langue enregistrés sous les clés que l'hôte nomme (`data-appearance-key`, `data-theme-key`,
-`data-text-size-key`, `data-control-size-key`, `data-language-key`) ou l'instantané d'`LyraThemeScope.SnapshotKey`
-(`data-theme-snapshot-key`). Il publie `window.LyraBoot` (`culture`, `handOverTheme()`, `settleTheme()`,
-`releaseTheme()`). En retirant l'écran, `LyraBootSplash` appelle `settleTheme()`. Il ne retire pas l'écran de
-démarrage : seul `LyraBootSplash` le fait, avec ou sans `lyra-boot.js`.
+The package sheet draws it over the page, in the colours of the appearance that `lyra-boot.js`
+set. Placed once in the layout, `<LyraBootSplash />` fades it out then deletes it after
+the first render, `OnHide` receiving true if there was one (`SplashId`, `lyra-boot-splash` by
+default). The component renders no element: it takes neither `Id`, nor `Class`, nor preset, and an
+attribute passed to it is rejected at render rather than ignored. The removal does not depend on the end of the transition: a 600 ms timer guarantees it in a
+background tab, and reduced motion removes the screen without a fade. `lyra-boot.js`, a classic
+script to include in the `head` before Blazor (no inline script, hence compatible with
+`script-src 'self'`), applies before the first frame, without any attribute, the appearance that the cache
+of `LyraPreferences` holds (see "Painting the appearance before Blazor"), and, in the former form, the appearance,
+the theme and the language saved under the keys the host names (`data-appearance-key`, `data-theme-key`,
+`data-text-size-key`, `data-control-size-key`, `data-language-key`) or the snapshot of `LyraThemeScope.SnapshotKey`
+(`data-theme-snapshot-key`). It publishes `window.LyraBoot` (`culture`, `handOverTheme()`, `settleTheme()`,
+`releaseTheme()`). When removing the screen, `LyraBootSplash` calls `settleTheme()`. It does not remove the startup
+screen: only `LyraBootSplash` does so, with or without `lyra-boot.js`.
 
-Preuves : `StatusStripAndBootSplashTests` (rôles et noms, tons, formes, liens, boutons, textes, appel du
-retrait et son résultat).
+Evidence: `StatusStripAndBootSplashTests` (roles and names, tones, shapes, links, buttons, texts, call of the
+removal and its result).
 
 ## Validation
 
-Les tests du lot vérifient le rendu des 15 composants, leur sémantique principale, les classes responsive, les états ARIA, les bornes numériques et l'absence de style inline. Le scanner CSP inspecte l'ensemble des sources Razor, C# et JavaScript de la bibliothèque.
+The tests of the batch check the rendering of the 15 components, their main semantics, the responsive classes, the ARIA states, the numeric bounds and the absence of inline style. The CSP scanner inspects all the Razor, C# and JavaScript sources of the library.
 
-## Classes utilitaires `lyra-u-*`
+## `lyra-u-*` utility classes
 
-Le paquet livre des classes utilitaires préfixées `lyra-u-`, pour mettre en forme le balisage qu'une application écrit autour des composants, pas pour restyler un composant : chaque règle vise une seule classe utilitaire, jamais la classe d'un composant (garde `UtilityClassesTests`). Déclarées en fin de feuille, elles l'emportent sur une règle de composant de même spécificité.
+The package ships utility classes prefixed `lyra-u-`, to format the markup that an application writes around the components, not to restyle a component: each rule targets a single utility class, never the class of a component (guard `UtilityClassesTests`). Declared at the end of the sheet, they take precedence over a component rule of the same specificity.
 
-| Famille | Classes |
+| Family | Classes |
 |---|---|
-| Espacement | `lyra-u-{m,mt,mb,ms,me,mx,my,p,pt,pb,px,py}-{0,xs,sm,md,lg,xl,2xl}`, `lyra-u-mx-auto`. L'échelle est celle des jetons `--lyra-space-*` : elle suit la densité. |
-| Texte | `lyra-u-text-{muted,accent,success,warning,danger}`, `lyra-u-text-center`, `lyra-u-text-end`, `lyra-u-bold`, `lyra-u-mono`, `lyra-u-truncate`, `lyra-u-nowrap`, `lyra-u-small` |
-| Fond et bordure | `lyra-u-bg-muted`, `lyra-u-bg-{accent,success,warning,danger}-subtle`, `lyra-u-border-accent` (couleur de bordure seule) |
-| Mise en page | `lyra-u-w-100`, `lyra-u-grow`, `lyra-u-block`, `lyra-u-rounded`, `lyra-u-pointer` |
+| Spacing | `lyra-u-{m,mt,mb,ms,me,mx,my,p,pt,pb,px,py}-{0,xs,sm,md,lg,xl,2xl}`, `lyra-u-mx-auto`. The scale is that of the `--lyra-space-*` tokens: it follows the density. |
+| Text | `lyra-u-text-{muted,accent,success,warning,danger}`, `lyra-u-text-center`, `lyra-u-text-end`, `lyra-u-bold`, `lyra-u-mono`, `lyra-u-truncate`, `lyra-u-nowrap`, `lyra-u-small` |
+| Background and border | `lyra-u-bg-muted`, `lyra-u-bg-{accent,success,warning,danger}-subtle`, `lyra-u-border-accent` (border colour only) |
+| Layout | `lyra-u-w-100`, `lyra-u-grow`, `lyra-u-block`, `lyra-u-rounded`, `lyra-u-pointer` |

@@ -1,44 +1,44 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
-# Audit de la branche du voile, 2026-10-30
+# Audit of the veil branch, 2026-10-30
 
-Branche `work/veil-k3m9`, commit `80ddc8c8c98048949eabe4bd14e6c9bf6d321f7d`, comparée à `76daf06203bc285a4431823360b113633abd3a18`. Un commit du 30 octobre à 08:58:55 +01:00, 14 fichiers, 148 lignes ajoutées et 42 retirées. Cette synthèse est destinée au dépôt public ; le rapport nominatif et les journaux bruts restent dans les preuves locales de la session.
+Branch `work/veil-k3m9`, commit `80ddc8c8c98048949eabe4bd14e6c9bf6d321f7d`, compared with `76daf06203bc285a4431823360b113633abd3a18`. One commit of 30 October at 08:58:55 +01:00, 14 files, 148 lines added and 42 removed. This summary is intended for the public repository; the report with names and the raw logs stay in the local evidence of the session.
 
-## Périmètre et résultat
+## Scope and result
 
-Diff intégral et appelants immédiats relus selon trois volets : correction/sécurité/authenticité, architecture/performance/qualité et tests/conventions/documentation. Le paramètre `LyraPageVeil.Opacity` est un entier, défaut 85 %, arrondi au pas de 5 et borné de 0 à 100. `Opacity="100"` restitue le fond opaque précédent. La démo présente les deux portées existantes en premier et ajoute le curseur.
+Full diff and immediate callers reread along three strands: correctness/security/authenticity, architecture/performance/quality and tests/conventions/documentation. The `LyraPageVeil.Opacity` parameter is an integer, default 85 %, rounded to steps of 5 and bounded from 0 to 100. `Opacity="100"` restores the previous opaque backdrop. The demo presents the two existing scopes first and adds the slider.
 
-Le fond seul est mélangé au transparent, le logo garde son opacité. Les 21 classes finies préservent la CSP sans attribut style ; la notification au conteneur, le délai, les attributs ARIA et les assertions existantes restent présents. Aucune nouvelle couche ou dépendance. La baseline API reçoit le paramètre ; les baselines de couverture, seuils et exceptions restent inchangés.
+Only the backdrop is mixed with transparent, the logo keeps its opacity. The 21 finished classes preserve the CSP without a style attribute; the notification to the container, the delay, the ARIA attributes and the existing assertions remain present. No new layer or dependency. The API baseline receives the parameter; the coverage baselines, thresholds and exceptions stay unchanged.
 
-Aucun défaut fonctionnel supplémentaire retenu dans ce périmètre ; deux écarts documentaires faibles. Cette revue ne clôt aucun des quinze constats de l’audit initial du 30 octobre et ne remplace pas un nouvel audit 360.
+No additional functional defect retained within this scope; two low documentation gaps. This review closes none of the fifteen findings of the initial audit of 30 October and does not replace a new 360 audit.
 
-## Constats
+## Findings
 
-| Identifiant | Gravité | Source et preuve | Correction proposée |
+| Identifier | Severity | Source and evidence | Proposed fix |
 |---|---|---|---|
-| VEIL-DOC-001 | Faible | `eng/scripts-probe/veil.mjs:108` annonce « opaque » alors que la vraie sonde contrôle et relève `color(srgb 1 1 1 / 0.85)`. Les assertions restent correctes. | Décrire le fond à 85 % et conserver le relevé après nouvelle exécution. |
-| VEIL-DOC-002 | Faible | `CHANGELOG.md:13` classe le défaut passé de 100 à 85 sous Added ; `docs/versioning.md:6` impose Changed ou Breaking changes. La migration `Opacity="100"` est bien présente. | Classer le changement de défaut et sa migration sous Changed, sans choisir de nouvelle version. |
+| VEIL-DOC-001 | Low | `eng/scripts-probe/veil.mjs:108` announces "opaque" whereas the real probe checks and records `color(srgb 1 1 1 / 0.85)`. The assertions remain correct. | Describe the backdrop at 85 % and keep the record after a new run. |
+| VEIL-DOC-002 | Low | `CHANGELOG.md:13` classifies the default that went from 100 to 85 under Added; `docs/versioning.md:6` requires Changed or Breaking changes. The `Opacity="100"` migration is indeed present. | Classify the change of default and its migration under Changed, without choosing a new version. |
 
-Ces deux constats sont suivis au lot 6 du [PLAN-009](../plans/archive/serie-2/PLAN-009-remediation-audit-360-2026-10-30.md). Ils n’ont pas été corrigés pendant l’audit.
+These two findings are followed in lot 6 of [PLAN-009](../plans/archive/serie-2/PLAN-009-remediation-audit-360-2026-10-30.md). They were not fixed during the audit.
 
-## Preuves sur le commit de la branche
+## Evidence on the branch commit
 
-| Contrôle exécuté | Résultat |
+| Check run | Result |
 |---|---|
-| Restore verrouillé et build Release de la solution | Réussis, zéro avertissement et zéro erreur. |
-| Suite Release de la bibliothèque avec TRX et couverture | 10 905 réussis, zéro échec et zéro ignoré. |
-| Garde de couverture | Échec déjà présent : six fichiers, une ligne et vingt branches manquantes ; A360-007 reste ouvert. |
-| Garde CRAP | Accepté, 3 825 méthodes, 13 exceptions existantes conservées. |
-| Gardes API et CSP | Acceptés, respectivement 4 490 signatures et 1 056 fichiers source. |
-| Nupkg local 1.10.0 et symboles | Gardes acceptés : 118 entrées, 60 assets, 23 cultures satellites et ressources neutres ; cinq entrées de symboles. |
-| Budgets | Acceptés : assembly 2 546 176 octets, nupkg 2 177 274 octets, chacun sous 3 145 728. |
-| Publication Release fraîche, partie veil de Scripts, vrai Chromium sous CSP | Réussie en 27 secondes, zéro erreur console et zéro violation CSP. |
-| Tests analyseurs par le lanceur local | Dix tests d’analyseurs réussis, zéro échec et zéro ignoré. |
-| Lancement de develop après fusion avec le lanceur local en mode silencieux | Build Debug sans avertissement ni erreur, hôtes prêts ; vrai clic Content : fond à 85 %, puis fin d’attente et boutons réactivés, console propre. |
+| Locked restore and Release build of the solution | Successful, zero warnings and zero errors. |
+| Release suite of the library with TRX and coverage | 10,905 passed, zero failed and zero skipped. |
+| Coverage guard | Failure already present: six files, one line and twenty branches missing; A360-007 remains open. |
+| CRAP guard | Accepted, 3,825 methods, 13 existing exceptions kept. |
+| API and CSP guards | Accepted, respectively 4,490 signatures and 1,056 source files. |
+| Local 1.10.0 nupkg and symbols | Guards accepted: 118 entries, 60 assets, 23 satellite cultures and neutral resources; five symbol entries. |
+| Budgets | Accepted: assembly 2,546,176 bytes, nupkg 2,177,274 bytes, each under 3,145,728. |
+| Fresh Release publish, veil part of Scripts, real Chromium under CSP | Successful in 27 seconds, zero console errors and zero CSP violations. |
+| Analyzer tests through the local launcher | Ten analyzer tests passed, zero failed and zero skipped. |
+| Launch of develop after the merge with the local launcher in silent mode | Debug build without warnings or errors, hosts ready; real Content click: backdrop at 85 %, then end of wait and buttons re-enabled, clean console. |
 
-La sonde Release mesure les fonds 85 %, 100 % et 50 %, les deux portées, le centrage des logos en balisage, par image chargée, animé ou absent, le délai d’environ 100 ms et le mode sombre. L’attente de 50 ms n’a aucune image visible. La propriété CSS opacity reste à 1. Le réglage du curseur de cette sonde utilise des événements synthétiques ; une vérification distincte du build Debug utilise la vraie touche Home, observe la valeur zéro et le fond transparent après clic Content, puis rétablit 85 par End et trois flèches gauche.
+The Release probe measures the 85 %, 100 % and 50 % backdrops, both scopes, the centering of logos in markup, as a loaded image, animated or absent, the delay of about 100 ms and dark mode. The 50 ms wait has no visible image. The CSS opacity property stays at 1. The slider setting of this probe uses synthetic events; a separate check of the Debug build uses the real Home key, observes the value zero and the transparent backdrop after the Content click, then restores 85 with End and three left arrows.
 
-Fusion explicitement autorisée après audit et exécutée par `git merge --ff-only work/veil-k3m9` : develop passe de `76daf062` à `80ddc8c8`, sans nouveau commit de fusion ni push. L’arbre produit est comparé au commit audité, sans différence. Les corrections ultérieures du PLAN-009 sont tracées séparément.
+Merge explicitly authorized after the audit and performed by `git merge --ff-only work/veil-k3m9`: develop moves from `76daf062` to `80ddc8c8`, with no new merge commit and no push. The resulting tree is compared with the audited commit, with no difference. The later fixes of PLAN-009 are recorded separately.
 
-## Limites
+## Limits
 
-Les preuves sont attachées au commit ci-dessus et conservées localement, sans chemins personnels dans le dépôt public. Les tests bUnit ne prouvent pas des pixels ; les fixtures ne prouvent pas un navigateur. Aucun nouveau consommateur externe du nupkg, parcours interactif complet Hybrid/Auto/Server, audit global de dépendances, SAST, pentest ou certification d’accessibilité n’est revendiqué. La couverture en échec n’est pas présentée comme réussie. Le contrôle générique du kit et les alertes de versions du lanceur restent des signaux à qualifier, pas de nouveaux constats validés par simple comptage.
+The evidence is attached to the commit above and kept locally, with no personal paths in the public repository. bUnit tests do not prove pixels; fixtures do not prove a browser. No new external consumer of the nupkg, full interactive Hybrid/Auto/Server path, global dependency audit, SAST, pentest or accessibility certification is claimed. The failing coverage is not presented as successful. The generic check of the shared rules and the version alerts of the launcher remain signals to qualify, not new findings validated by mere counting.

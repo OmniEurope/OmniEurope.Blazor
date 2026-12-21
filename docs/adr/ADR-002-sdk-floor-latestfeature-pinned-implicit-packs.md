@@ -1,104 +1,104 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
-# ADR-002 : plancher SDK `10.0.100` en `latestFeature`, paquets implicites du SDK épinglés
+# ADR-002: SDK floor `10.0.100` in `latestFeature`, implicit SDK packages pinned
 
-## Statut
+## Status
 
-Accepté. Remplace [ADR-001](ADR-001-global-json-rollforward-latestpatch.md).
+Accepted. Supersedes [ADR-001](ADR-001-global-json-rollforward-latestpatch.md).
 
 ## Date
 
 2026-09-25
 
-## Contexte
+## Context
 
-ADR-001 dérogeait à la règle **`STD-SDKPIN`** du kit (plancher unique, `rollForward:
-latestFeature`) en gardant `version: 10.0.401` et `rollForward: latestPatch`. Son motif était
-constaté, pas théorique : les hôtes WebAssembly du dépôt (vitrine, Catalog, WasmSmoke, AutoSmoke et
-son client) reçoivent du SDK trois références de paquets implicites à la version du runtime qu'il
-embarque, lue dans `Microsoft.NETCoreSdk.BundledVersions.props` :
+ADR-001 overrode the shared one-SDK-floor rule (single floor, `rollForward:
+latestFeature`) by keeping `version: 10.0.401` and `rollForward: latestPatch`. Its reason was
+observed, not theoretical: the WebAssembly hosts of the repository (showcase, Catalog, WasmSmoke, AutoSmoke and
+its client) receive from the SDK three implicit package references at the version of the runtime it
+ships, read from `Microsoft.NETCoreSdk.BundledVersions.props`:
 
-- `Microsoft.NET.ILLink.Tasks` (item `KnownILLinkPack`) ;
-- `Microsoft.NET.Sdk.WebAssembly.Pack` (item `KnownWebAssemblySdkPack`) ;
+- `Microsoft.NET.ILLink.Tasks` (item `KnownILLinkPack`);
+- `Microsoft.NET.Sdk.WebAssembly.Pack` (item `KnownWebAssemblySdkPack`);
 - `Microsoft.AspNetCore.App.Internal.Assets` (item `KnownAspNetCorePack`).
 
-Laissées implicites, ces versions suivent la bande du SDK (`10.0.6` sous `10.0.202`, `10.0.11` sous
-`10.0.303`, `10.0.12` sous `10.0.401`), et chaque `packages.lock.json` ne se restaure en `--locked-mode`
-que sous la bande qui l'a écrit.
+Left implicit, these versions follow the SDK band (`10.0.6` under `10.0.202`, `10.0.11` under
+`10.0.303`, `10.0.12` under `10.0.401`), and each `packages.lock.json` restores in `--locked-mode`
+only under the band that wrote it.
 
-Reproduit le 2026-09-25 avant cette décision, `global.json` passé à `10.0.100` en `latestFeature` et
-une machine autorisée par ce plancher simulée en `10.0.303` puis `10.0.202` : la restauration
-verrouillée échoue sur les cinq hôtes WebAssembly, par exemple
+Reproduced on 2026-09-25 before this decision, with `global.json` moved to `10.0.100` in `latestFeature` and
+a machine allowed by this floor simulated at `10.0.303` then `10.0.202`: the locked
+restore fails on the five WebAssembly hosts, for example
 `error NU1004: The package reference Microsoft.NET.ILLink.Tasks version has changed from [10.0.12, ) to [10.0.11, )`
-sous `10.0.303` et
+under `10.0.303` and
 `error NU1004: The package reference Microsoft.AspNetCore.App.Internal.Assets version has changed from [10.0.12, ) to [10.0.6, )`
-sous `10.0.202`. ADR-001 était donc fondé. Sa condition de sortie prévoyait le cas présent : que les
-hôtes WebAssembly n'aient plus de paquet implicite lié au runtime du SDK.
+under `10.0.202`. ADR-001 was therefore well founded. Its exit condition provided for the present case: that the
+WebAssembly hosts no longer have an implicit package tied to the SDK runtime.
 
-## Décision
+## Decision
 
-1. La cause est levée plutôt que contournée : `Directory.Build.targets` met à jour les trois items
-   `Known*Pack` par leur nom et fixe leur version à `LyraImplicitSdkPackVersion` (`10.0.13`), alignée
-   sur les paquets `Microsoft.AspNetCore.*` de `Directory.Packages.props`. Les versions ne dépendent
-   plus du SDK qui restaure.
-2. `global.json` revient à la forme de la règle : `version: 10.0.100`, `rollForward: latestFeature`,
-   `allowPrerelease: false`. `Microsoft.CodeAnalysis.CSharp` était déjà à `5.0.0`, le compilateur de
-   ce plancher, et ne bouge pas.
-3. Les quatre gardes d'ADR-001 sont réécrites sur cette forme : `ConventionGuardTests`
-   (`GlobalJson_DeclaresTheSdkFloorWithoutAWorkloadVersion`), `eng/Test-SdkBand.ps1` (plancher et même
-   ligne `10.0`, toute bande ultérieure acceptée), le bloc `toolchain` de `eng/dependency-policy.json`
-   et `eng/Test-DependencyPolicy.ps1`, qui compare toujours les deux.
-4. Deux gardes s'ajoutent : `CodeAnalysisPackages_MatchTheCompilerOfTheSdkFloor` (table `STD-SDKPIN`
-   plancher vers Roslyn, pour les trois paquets `Microsoft.CodeAnalysis`) et
-   `ImplicitSdkPacks_ArePinnedToTheCentralAspNetCoreVersion`, qui empêche le pin des paquets implicites
-   de diverger des paquets ASP.NET Core centraux.
-5. `.github/dependabot.yml` excluait des mises à jour les trois paquets `Microsoft.CodeAnalysis`, et
-   seulement eux ; le fichier est retiré le 2026-10-07, plus aucune mise à jour n'est proposée automatiquement. L'exclusion `STD-SDKPIN` de la configuration locale du contrôle des règles est retirée.
+1. The cause is removed rather than worked around: `Directory.Build.targets` updates the three
+   `Known*Pack` items by their name and sets their version to `LyraImplicitSdkPackVersion` (`10.0.13`), aligned
+   with the `Microsoft.AspNetCore.*` packages of `Directory.Packages.props`. The versions no longer
+   depend on the SDK that restores.
+2. `global.json` returns to the form of the rule: `version: 10.0.100`, `rollForward: latestFeature`,
+   `allowPrerelease: false`. `Microsoft.CodeAnalysis.CSharp` was already at `5.0.0`, the compiler of
+   this floor, and does not move.
+3. The four guards of ADR-001 are rewritten on this form: `ConventionGuardTests`
+   (`GlobalJson_DeclaresTheSdkFloorWithoutAWorkloadVersion`), `eng/Test-SdkBand.ps1` (floor and same
+   `10.0` line, any later band accepted), the `toolchain` block of `eng/dependency-policy.json`
+   and `eng/Test-DependencyPolicy.ps1`, which still compares the two.
+4. Two guards are added: `CodeAnalysisPackages_MatchTheCompilerOfTheSdkFloor` (the floor-to-Roslyn table
+   of the one-SDK-floor rule, for the three `Microsoft.CodeAnalysis` packages) and
+   `ImplicitSdkPacks_ArePinnedToTheCentralAspNetCoreVersion`, which prevents the pin of the implicit packages
+   from diverging from the central ASP.NET Core packages.
+5. `.github/dependabot.yml` excluded from updates the three `Microsoft.CodeAnalysis` packages, and
+   only them; the file is removed on 2026-10-07, no update is proposed automatically any more. The one-SDK-floor exclusion of the local configuration of the rules check is removed.
 
-## Preuves
+## Evidence
 
-Relevées le 2026-09-25 avec le pin en place :
+Recorded on 2026-09-25 with the pin in place:
 
-- restauration `--locked-mode` en Release verte sous `10.0.202`, `10.0.303` et `10.0.401` ;
-- sous `10.0.202`, la plus ancienne bande disponible sur le poste : compilation de la solution sans
-  avertissement ni erreur, 1571 tests verts, publication puis sondes navigateur vertes des hôtes
-  WebAssembly (`eng/Test-WasmHost.ps1`), Interactive Auto (`eng/Test-AutoHost.ps1`) et Catalog
-  (`eng/Test-CatalogHost.ps1`) ;
-- un dépôt consommateur par `ProjectReference` (une application cliente) compile sans `CS9057` ni erreur de
-  restauration venue d'OE.
+- green Release `--locked-mode` restore under `10.0.202`, `10.0.303` and `10.0.401`;
+- under `10.0.202`, the oldest band available on the machine: compilation of the solution with no
+  warning or error, 1571 green tests, publish then green browser probes of the
+  WebAssembly (`eng/Test-WasmHost.ps1`), Interactive Auto (`eng/Test-AutoHost.ps1`) and Catalog
+  (`eng/Test-CatalogHost.ps1`) hosts;
+- a consuming repository through `ProjectReference` (a client application) compiles with no `CS9057` and no
+  restore error coming from OE.
 
-Aucun SDK `10.0.1xx` n'est installé sur le poste : le plancher exact n'a pas été exercé localement.
-La CI le dérive par `global-json-file` et en fait foi.
+No `10.0.1xx` SDK is installed on the machine: the exact floor was not exercised locally.
+CI derives it through `global-json-file` and is authoritative on it.
 
-## Conséquences
+## Consequences
 
-Positives :
+Positive:
 
-- Toute station `10.0` à partir du plancher construit le dépôt, sans dérogation au kit.
-- La restauration verrouillée reste reproductible, quelle que soit la bande résolue.
+- Every `10.0` workstation from the floor upwards builds the repository, with no override of the shared rules.
+- The locked restore stays reproducible, whatever band is resolved.
 
-Acceptées :
+Accepted:
 
-- Monter le runtime cible est un commit délibéré : relever `LyraImplicitSdkPackVersion` avec les
-  paquets `Microsoft.AspNetCore.*`, puis régénérer les verrous par une restauration Release. La garde
-  d'alignement le rappelle.
-- Un SDK plus ancien que `10.0.12` compile les hôtes WebAssembly avec des packs `10.0.12` ; prouvé
-  sous `10.0.202` par les sondes navigateur ci-dessus, à revérifier si un écart apparaît.
+- Raising the target runtime is a deliberate commit: raise `LyraImplicitSdkPackVersion` with the
+  `Microsoft.AspNetCore.*` packages, then regenerate the locks with a Release restore. The alignment
+  guard is the reminder.
+- An SDK older than `10.0.12` compiles the WebAssembly hosts with `10.0.12` packs; proved
+  under `10.0.202` by the browser probes above, to be checked again if a discrepancy appears.
 
-## Note du 2026-11-11 : plancher relevé à `11.0.100`
+## Note of 2026-11-11: floor raised to `11.0.100`
 
-Par décision de l'utilisateur du 2026-11-11, le dépôt passe à .NET 11 (GA du 2026-11-10) : `global.json`
-déclare désormais `version: 11.0.100` en `rollForward: latestFeature`, tous les projets visent `net11.0`
-(l'hôte MAUI `net11.0-windows10.0.19041.0`) et `LyraImplicitSdkPackVersion` vaut `11.0.0`, aligné sur les
-paquets `Microsoft.AspNetCore.*`. Le mécanisme décrit ci-dessus est inchangé ; seules ses valeurs bougent.
-Le texte de cet ADR reste celui du 2026-09-25 et décrit la bande `10.0`. Les verrous ont été régénérés et
-la restauration `--locked-mode` en Release repasse sous `11.0.100` (seul SDK 11 disponible sur le poste :
-les bandes `11.0.2xx` et suivantes ne sont pas encore exercées).
+By decision of the user on 2026-11-11, the repository moves to .NET 11 (GA of 2026-11-10): `global.json`
+now declares `version: 11.0.100` in `rollForward: latestFeature`, all projects target `net11.0`
+(the MAUI host `net11.0-windows10.0.19041.0`) and `LyraImplicitSdkPackVersion` is `11.0.0`, aligned with the
+`Microsoft.AspNetCore.*` packages. The mechanism described above is unchanged; only its values move.
+The text of this ADR remains that of 2026-09-25 and describes the `10.0` band. The locks were regenerated and
+the Release `--locked-mode` restore passes again under `11.0.100` (the only SDK 11 available on the machine:
+the `11.0.2xx` bands and later are not yet exercised).
 
-## Note du 2026-12-09 : plancher relevé à `11.0.101`
+## Note of 2026-12-09: floor raised to `11.0.101`
 
-Les paquets ASP.NET Core et `LyraImplicitSdkPackVersion` passent à `11.0.1` (24 vulnérabilités hautes de
-l'image `aspnet:11.0.0`). Le pack `Microsoft.NET.ILLink.Tasks` `11.0.1` s'exécute sur le runtime `11.0.1` :
-sous le SDK `11.0.100`, qui n'embarque que le runtime `11.0.0`, chaque publication élaguée de la vitrine
-échouait (`MSB6006`, code 150) dans l'image Docker. Le plancher de `global.json` et la valeur par défaut de
-`DOTNET_SDK_VERSION` des Dockerfiles passent donc à `11.0.101`. Règle qui en découle : l'épinglage des packs
-implicites ne dépasse jamais le runtime du SDK plancher.
+The ASP.NET Core packages and `LyraImplicitSdkPackVersion` move to `11.0.1` (24 high vulnerabilities of
+the `aspnet:11.0.0` image). The `Microsoft.NET.ILLink.Tasks` `11.0.1` pack runs on the `11.0.1` runtime:
+under SDK `11.0.100`, which ships only the `11.0.0` runtime, every trimmed publish of the showcase
+failed (`MSB6006`, code 150) in the Docker image. The floor of `global.json` and the default value of
+`DOTNET_SDK_VERSION` in the Dockerfiles therefore move to `11.0.101`. Resulting rule: the pinning of the implicit
+packs never exceeds the runtime of the floor SDK.

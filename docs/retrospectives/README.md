@@ -1,20 +1,20 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
-# Rétrospectives
+# Retrospectives
 
-Ce répertoire conserve les retours d'expérience durables issus des incidents, des migrations et des
-travaux importants du dépôt.
+This directory keeps the durable lessons learned from the incidents, migrations and
+significant work of the repository.
 
-## Nomenclature
+## Naming
 
-- Format obligatoire : `RET-NNN-sujet-descriptif.md`.
-- `RET` est le préfixe sur trois lettres des rétrospectives.
-- `NNN` est un numéro séquentiel sur trois chiffres, attribué dans l'ordre du registre ci-dessous.
-- Le sujet est explicite, en minuscules et kebab-case.
-- La date et le contexte appartiennent au contenu du document, pas à son nom de fichier.
+- Mandatory format: `RET-NNN-sujet-descriptif.md`.
+- `RET` is the three-letter prefix of retrospectives.
+- `NNN` is a sequential number on three digits, assigned in the order of the register below.
+- The subject is explicit, in lowercase and kebab-case.
+- The date and context belong to the content of the document, not to its file name.
 
-## Registre
+## Register
 
-| Rétrospective | Sujet | Date |
+| Retrospective | Subject | Date |
 |---|---|---|
 
-Aucune rétrospective enregistrée. Prochain numéro libre : `RET-001`.
+No retrospective recorded. Next free number: `RET-001`.

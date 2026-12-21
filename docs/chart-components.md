@@ -1,198 +1,198 @@
-# Graphiques (famille Charts)
+# Charts (Charts family)
 
-Les graphiques sont dessinés en SVG dans une boîte de 100 sur 100, sans script ni attribut `style`.
-Toutes les parties d'un `LyraChart` (séries, axes, lignes de grille, légende, titres d'axe) lisent
-leurs coordonnées dans un même contexte : elles s'alignent par construction.
+Charts are drawn in SVG in a 100 by 100 box, without script or `style` attribute.
+All the parts of a `LyraChart` (series, axes, grid lines, legend, axis titles) read
+their coordinates from the same context: they align by construction.
 
-## Parties d'un graphique
+## Parts of a chart
 
-| Composant | Rôle |
+| Component | Role |
 | --- | --- |
-| `LyraChart` | Conteneur SVG : nom accessible (`Label`, obligatoire, posé en `aria-label` du SVG et en légende du tableau de données ; ce n'est pas un titre visible, comme le `Label` d'`LyraArcGauge`, `LyraLegend` et `LyraRangeNavigator`), description (`Description`, `string?`, posée en `desc` et `aria-describedby` seulement quand elle est donnée), rapport largeur sur hauteur ; toutes les parties y lisent leurs coordonnées. `DataTableContent` fournit l'alternative en tableau ; sans lui, un tableau des données masqué visuellement est généré depuis les séries. `SharedTooltip` donne un texte de survol par catégorie (voir Disposition). `HighlightOnHover` (`bool`, `true` par défaut) montre ce que le pointeur vise (voir Survol). `FooterContent` reçoit les parties HTML posées sous le dessin, avant une légende du dessous (`LyraRangeNavigator`). `MinWidth` (`LyraChartMinWidth`) : `None`, le défaut, laisse le graphique rétrécir avec sa carte ; `Auto`, à activer graphique par graphique, garde une largeur minimale tirée du rapport largeur sur hauteur (environ 12,5 rem par unité : 12,5 rem pour un graphique carré, 50 rem au-delà de 3,5), sous laquelle le graphique défile en largeur dans sa carte avec ses légendes et son pied ; un hôte pose sa propre longueur par `--lyra-chart-min-width`. `MaxHeight` (`string?`) plafonne la hauteur du dessin, `min(32rem, 70vh)` par défaut (voir Disposition). |
-| `LyraCategoryAxis`, `LyraValueAxis` | Axe des catégories et axe des valeurs (bornes fixes ou automatiques), graduations et libellés. |
-| `LyraAxisTitle` | Titre d'un axe : `Orientation` (`LyraOrientation`) `Horizontal` par défaut, centré en bas du tracé, ou `Vertical`, tout à gauche, tourné. |
-| `LyraGridLines` | Lignes de grille du tracé. |
-| `LyraLineSeries`, `LyraAreaSeries` | Série en courbe, ou en aire, empilable (`Stacked`) ; `Dashed` trace la courbe, ou le contour de l'aire, en tirets. |
-| `LyraColumnSeries` | Colonnes verticales groupées par catégorie, empilables (`Stacked`) ; `Horizontal="true"` en fait des barres horizontales sur axes tournés ; `ColorByPoint="true"` donne à chaque rectangle sa couleur de la palette. |
-| `LyraPieSeries` | Secteurs d'un disque, ou d'un anneau (`Donut`). `FormatValue` écrit la valeur dans l'infobulle de la part et dans `OutsideLabels`. `SliceGap` (`double`, en degrés, 0 par défaut, 30 au plus) écarte les parts, l'écart gardant sa largeur sur tout l'anneau. `OutsideLabels` (`LyraPieLabels` : `Name`, `NameAndValue` avec `FormatValue`, `NameAndPercent`) écrit chaque part hors du disque, reliée au milieu de son secteur par un trait de rappel ; les étiquettes de chaque côté s'empilent sans se chevaucher et le disque rétrécit pour leur laisser la place (une étiquette encore trop longue est coupée, son texte entier au survol). `InsideLabels` (`LyraPieLabels`, mêmes valeurs, `None` par défaut) écrit le nom de chaque part dans la part elle-même, au milieu de l'anneau (`Donut`) ou aux deux tiers du rayon d'un disque : en noir ou en blanc selon ce qui se lit le mieux sur la couleur de la part (luminance relative, contraste de 4,58 au moins, WCAG AA), à une taille tirée de l'épaisseur de l'anneau, sans prendre le pointeur (l'infobulle de la part reste). Une part trop mince pour contenir son texte à l'écart de `SliceGap` n'écrit rien : son nom et sa valeur restent dans l'infobulle, la légende et le tableau de données. Prévu pour des noms courts (une lettre, une note) ; se combine avec `OutsideLabels`. |
-| `LyraMarkers` | Points marqués sur les valeurs d'une série. |
-| `LyraSeriesDataLabels` | Valeurs écrites sur les points d'une série, avec leur format (`FormatValue`) ; `Inside="true"` les écrit dans la barre ; `InsideContrast` (`bool`, `true` par défaut) les y rend lisibles (voir Survol et lisibilité). Une étiquette qui sortirait de la zone de tracé, d'après sa largeur estimée, s'ancre au bord qu'elle franchirait (début à gauche, fin à droite), au lieu de déborder de la moitié de sa largeur au premier et au dernier point. Une étiquette qui chevaucherait la précédente gardée est masquée, la dernière toujours gardée (la règle de l'axe des catégories) ; la valeur masquée reste lisible au survol de son point. |
-| `LyraLegend` | Légende hors du tracé, à droite, dessous ou dessus. |
-| `LyraArcGauge`, `LyraArcGaugeScale`, `LyraArcGaugeScaleValue` | Jauge en demi-cercle, son échelle et la valeur qu'elle montre (`FormatValue`) ; le nom accessible de la jauge porte sa valeur. |
-| `LyraRangeNavigator` | Navigateur de plage sous le graphique, écrit dans `FooterContent` d'`LyraChart` : aperçu de toutes les catégories en petites colonnes et deux poignées, début et fin, qui choisissent les catégories dessinées (voir Navigateur de plage). |
+| `LyraChart` | SVG container: accessible name (`Label`, mandatory, set as `aria-label` of the SVG and as caption of the data table; it is not a visible title, like the `Label` of `LyraArcGauge`, `LyraLegend` and `LyraRangeNavigator`), description (`Description`, `string?`, set as `desc` and `aria-describedby` only when it is given), width to height ratio; all the parts read their coordinates from it. `DataTableContent` provides the table alternative; without it, a visually hidden data table is generated from the series. `SharedTooltip` gives a hover text per category (see Layout). `HighlightOnHover` (`bool`, `true` by default) shows what the pointer targets (see Hover). `FooterContent` receives the HTML parts placed under the drawing, before a bottom legend (`LyraRangeNavigator`). `MinWidth` (`LyraChartMinWidth`): `None`, the default, lets the chart shrink with its card; `Auto`, to be enabled chart by chart, keeps a minimum width derived from the width to height ratio (about 12.5 rem per unit: 12.5 rem for a square chart, 50 rem beyond 3.5), under which the chart scrolls horizontally in its card with its legends and its footer; a host sets its own length through `--lyra-chart-min-width`. `MaxHeight` (`string?`) caps the height of the drawing, `min(32rem, 70vh)` by default (see Layout). |
+| `LyraCategoryAxis`, `LyraValueAxis` | Category axis and value axis (fixed or automatic bounds), ticks and labels. |
+| `LyraAxisTitle` | Title of an axis: `Orientation` (`LyraOrientation`) `Horizontal` by default, centered at the bottom of the plot, or `Vertical`, at the far left, rotated. |
+| `LyraGridLines` | Grid lines of the plot. |
+| `LyraLineSeries`, `LyraAreaSeries` | Line or area series, stackable (`Stacked`); `Dashed` draws the line, or the outline of the area, in dashes. |
+| `LyraColumnSeries` | Vertical columns grouped by category, stackable (`Stacked`); `Horizontal="true"` makes them horizontal bars on rotated axes; `ColorByPoint="true"` gives each rectangle its color from the palette. |
+| `LyraPieSeries` | Sectors of a disc, or of a ring (`Donut`). `FormatValue` writes the value in the tooltip of the slice and in `OutsideLabels`. `SliceGap` (`double`, in degrees, 0 by default, 30 at most) separates the slices, the gap keeping its width across the whole ring. `OutsideLabels` (`LyraPieLabels`: `Name`, `NameAndValue` with `FormatValue`, `NameAndPercent`) writes each slice outside the disc, linked to the middle of its sector by a leader line; the labels on each side stack without overlapping and the disc shrinks to leave them room (a label still too long is cut, its full text on hover). `InsideLabels` (`LyraPieLabels`, same values, `None` by default) writes the name of each slice in the slice itself, in the middle of the ring (`Donut`) or at two thirds of the radius of a disc: in black or white depending on which reads better on the color of the slice (relative luminance, contrast of at least 4.58, WCAG AA), at a size derived from the thickness of the ring, without taking the pointer (the tooltip of the slice remains). A slice too thin to contain its text away from `SliceGap` writes nothing: its name and value remain in the tooltip, the legend and the data table. Intended for short names (a letter, a grade); combines with `OutsideLabels`. |
+| `LyraMarkers` | Points marked on the values of a series. |
+| `LyraSeriesDataLabels` | Values written on the points of a series, with their format (`FormatValue`); `Inside="true"` writes them in the bar; `InsideContrast` (`bool`, `true` by default) makes them readable there (see Hover and readability). A label that would leave the plot area, according to its estimated width, anchors to the edge it would cross (start on the left, end on the right), instead of overflowing by half its width at the first and last points. A label that would overlap the previously kept one is hidden, the last one always kept (the rule of the category axis); the hidden value stays readable on hovering its point. |
+| `LyraLegend` | Legend outside the plot, on the right, below or above. |
+| `LyraArcGauge`, `LyraArcGaugeScale`, `LyraArcGaugeScaleValue` | Semicircular gauge, its scale and the value it shows (`FormatValue`); the accessible name of the gauge carries its value. |
+| `LyraRangeNavigator` | Range navigator under the chart, written in the `FooterContent` of `LyraChart`: overview of all the categories in small columns and two handles, start and end, which choose the categories drawn (see Range navigator). |
 
-Les parties d'un graphique se déclarent par leurs paramètres de contenu et de données. `ChildContent` d'`LyraChart` reçoit ses parties (séries, axes, lignes de grille, légende, titres d'axe) ; celui d'`LyraArcGauge` reçoit l'échelle et ses valeurs, celui d'`LyraArcGaugeScale` les `LyraArcGaugeScaleValue` qu'elle porte. `Labels` d'`LyraCategoryAxis` donne les noms des catégories, dans l'ordre des points ; le tableau de données du graphique les liste tous. `Data` d'`LyraLineSeries`, d'`LyraAreaSeries` et d'`LyraColumnSeries` est une liste d'`LyraChartPoint` : `X` place le point parmi les catégories et `Y` donne sa valeur. `Data` d'`LyraPieSeries` est une liste d'`LyraChartSlice` (un `Label` et une `Value`), dessinée dans le sens horaire à partir du haut. `LyraMarkers` et `LyraSeriesDataLabels` reçoivent par `Data` les mêmes points que la série qu'ils décorent ; `LyraMarkers.Radius` (`double`, 1,5 par défaut) est le rayon de chaque point, dans les unités du dessin (haut de 100). `ColorIndex` (`int`, 0 par défaut) d'`LyraLineSeries`, d'`LyraAreaSeries`, d'`LyraColumnSeries`, d'`LyraMarkers` et d'`LyraArcGaugeScaleValue` est le rang de la couleur dans la palette de huit couleurs de graphique ; un rang plus grand reprend la palette au début.
+The parts of a chart are declared through their content and data parameters. `ChildContent` of `LyraChart` receives its parts (series, axes, grid lines, legend, axis titles); that of `LyraArcGauge` receives the scale and its values, that of `LyraArcGaugeScale` the `LyraArcGaugeScaleValue`s it carries. `Labels` of `LyraCategoryAxis` gives the names of the categories, in the order of the points; the data table of the chart lists them all. `Data` of `LyraLineSeries`, `LyraAreaSeries` and `LyraColumnSeries` is a list of `LyraChartPoint`: `X` places the point among the categories and `Y` gives its value. `Data` of `LyraPieSeries` is a list of `LyraChartSlice` (a `Label` and a `Value`), drawn clockwise from the top. `LyraMarkers` and `LyraSeriesDataLabels` receive through `Data` the same points as the series they decorate; `LyraMarkers.Radius` (`double`, 1.5 by default) is the radius of each point, in the units of the drawing (100 high). `ColorIndex` (`int`, 0 by default) of `LyraLineSeries`, `LyraAreaSeries`, `LyraColumnSeries`, `LyraMarkers` and `LyraArcGaugeScaleValue` is the rank of the color in the palette of eight chart colors; a larger rank starts the palette over.
 
-## Disposition
+## Layout
 
-- La zone de tracé va de 14 à 96 en largeur et de 4 à 86 en hauteur. Les valeurs de l'axe vertical
-  se placent à sa gauche, centrées sur leur graduation ; les catégories dessous ; un titre d'axe
-  horizontal en bas, un titre vertical tout à gauche, tourné.
-- `AspectRatio` non posé, le graphique choisit : 2 pour une série temporelle (plus de 12 catégories,
-  libellés ou points d'une série, sur un graphique vertical), 1 (carré) sinon. Toute valeur posée,
-  1 compris, est respectée. Un dessin plus large que haut porte `lyra-chart__svg--wide` : sous
-  40 rem de fenêtre, le texte de ses axes passe de 3 à 4,5 unités, et l'axe des catégories est
-  éclairci pour cette taille.
-- Le dessin est plafonné en hauteur : `min(32rem, 70vh)` par défaut, propriété `--lyra-chart-max-height`
-  de la feuille de l'hôte pour tous ses graphiques, `MaxHeight` (`string?` : longueur CSS en px, rem,
-  em, vh ou %, ou `none`) pour un seul, écrit par le script d'interop (sans interactivité, le plafond de
-  la feuille reste). Plafonné, le dessin garde ses proportions, ajusté entier au milieu de la largeur
-  de sa carte, son texte réduit avec lui ; les légendes HTML et le pied gardent toute la largeur. Avec
-  `MinWidth`, la largeur minimale reste celle de la boîte du dessin.
-- `LyraLegend.Placement` vaut `Auto` par défaut : la légende occupe la colonne à droite du tracé (24
-  de large, le tracé s'arrête à 76 dans un carré) tant que son entrée la plus longue y tient ou tient
-  dans un cinquième du dessin ; au-delà, elle passe sous le graphique. `Right` la garde à droite et
-  élargit la colonne à l'entrée la plus longue, jusqu'à 40 % du dessin. `Bottom` (ou `Auto` avec des
-  entrées longues) la dessine sous le SVG en liste HTML (`ul.lyra-chart__legend--below`) : elle
-  garde la taille de texte de la page au lieu de rétrécir avec le dessin, passe à la ligne sur un
-  écran étroit, et le tracé reprend toute la largeur. `Top` dessine la même liste au-dessus du SVG
-  (`ul.lyra-chart__legend--above`), le tracé gardant lui aussi toute la largeur. Les entrées se construisent depuis les séries du graphique,
-  chacune avec la teinte de la série qu'elle nomme ; `Items` les remplace. `Label` (`string?`) nomme la
-  légende. `AllowToggle` (`true` par défaut) fait d'une entrée qui nomme une série un
-  interrupteur : un clic masque la série (et ses marqueurs et étiquettes), l'axe se recalcule sans elle,
-  l'entrée reste atténuée et barrée ; un second clic la réaffiche. Sous ou au-dessus du graphique
-  l'entrée est un bouton (`aria-pressed`, clavier) ; à droite, dans le dessin, elle s'atteint aussi par Tab
-  et s'active par Entrée ou Espace (`role="button"`, `aria-pressed`). Une image ne peut pas contenir de
-  contrôle (ses enfants sont présentationnels, règle axe `nested-interactive`) : tant qu'une telle entrée est
-  dans le dessin, le SVG est un groupe nommé (`role="group"`, même `aria-label`) ; sans elle, il reste une
-  image (`role="img"`). Le tableau de données reste l'alternative lue par les technologies d'assistance.
-  Les parts d'un camembert ne basculent pas.
-- La marge à gauche d'un tracé vertical tient la graduation la plus longue de l'axe des valeurs
-  (14 unités au moins, 1,7 par caractère) : un montant long n'est jamais dessiné hors du graphique.
-- `LyraCategoryAxis` n'écrit que les libellés qui tiennent sans se chevaucher : quand tous ne
-  tiennent pas, un sur N, le premier et le dernier toujours gardés. La largeur d'un libellé est
-  estimée à 1,7 unité par caractère (0,57 em), ce qui laisse un peu de marge. Le texte de survol de
-  chaque colonne, barre ou marqueur sans `Label` propre nomme sa catégorie et sa valeur
-  (« 05/09 · 123 »), et le tableau de données du graphique (`DataTableContent`, ou celui généré) reste
-  l'alternative accessible complète. Les nombres (graduations, valeurs, texte de survol) suivent la culture
-  courante, et `FormatValue` d'`LyraValueAxis`, d'`LyraSeriesDataLabels` et d'`LyraArcGaugeScaleValue`
-  remplace leur texte.
-- `LyraChart.SharedTooltip` remplace ces textes par point par un texte par catégorie : une bande
-  transparente par catégorie (`lyra-chart__hover-band`), sur toute la hauteur du tracé (toute sa
-  largeur pour des barres), dessinée après les séries pour recevoir le pointeur partout, porte un
-  texte de la forme « mars », puis « Ventes · 12 » et « Objectif · 15 », une ligne par série dans
-  leur ordre (une série sans titre prend le nom de repli du tableau, « Série 2 »). Les valeurs y sont
-  écrites par le `FormatValue` d'`LyraValueAxis`, sinon dans la culture courante. Les catégories se
-  comptent par rang, comme pour l'axe et le tableau : la bande `i` couvre les points de rang `i` ;
-  avec des colonnes ou des barres elle est exactement leur bande, avec des courbes seules elle va
-  d'un point à mi-chemin des points voisins. Les bandes sont `aria-hidden`, le tableau de données
-  restant l'alternative accessible ; la bande survolée s'assombrit légèrement. Le texte apparaît dans
-  l'infobulle du paquet, sans style inline.
-- Des colonnes ou des barres découpent l'axe des catégories en bandes, une par catégorie, et chaque
-  libellé se place au milieu de sa bande. Plusieurs `LyraColumnSeries` se rangent côte à côte dans la
-  bande ; toutes les séries empilées y partagent une place. Une ligne tracée avec des colonnes passe
-  au-dessus de leurs centres.
-- Une `LyraColumnSeries Horizontal="true"` tourne le graphique : les catégories descendent à gauche, les
-  valeurs courent en bas, les lignes de grille deviennent verticales ; `Stacked` les empile comme des
-  colonnes. Les huit couleurs de série sont fixes, une liste en clair et une en sombre, les mêmes dans tous les thèmes et toutes les palettes.
-- `LyraGridLines` trace `Count` lignes régulières sur la hauteur du tracé : avec autant de lignes que
-  de graduations, chaque ligne passe par une graduation.
-- Les traits (lignes, aires, axes, grille, contours des marqueurs) ont une épaisseur en pixels
-  d'écran (`vector-effect: non-scaling-stroke`) : un graphique petit dans une carte ou large sur une
-  page garde le même trait. Une `LyraLineSeries` n'est jamais remplie, et un marqueur est un cercle de
-  la couleur de surface cerclé de la teinte de sa série.
-- `Dashed` d'`LyraLineSeries` et d'`LyraAreaSeries` trace la courbe, ou le contour de l'aire, en tirets
-  (`lyra-chart__line--dashed` : 8 pixels, 7 d'écart, les bouts arrondis allongeant chaque tiret ;
-  `lyra-chart__area--dashed` : 6 et 4) ; le remplissage d'une aire ne change pas. Le trait restant non
-  mis à l'échelle, les tirets se mesurent aussi en pixels d'écran et gardent leur longueur à toute
-  taille du dessin.
+- The plot area goes from 14 to 96 in width and from 4 to 86 in height. The values of the vertical axis
+  are placed on its left, centered on their tick; the categories below; a horizontal axis
+  title at the bottom, a vertical title at the far left, rotated.
+- When `AspectRatio` is not set, the chart chooses: 2 for a time series (more than 12 categories,
+  labels or points of a series, on a vertical chart), 1 (square) otherwise. Any value set,
+  1 included, is respected. A drawing wider than tall carries `lyra-chart__svg--wide`: below
+  a 40 rem window, the text of its axes goes from 3 to 4.5 units, and the category axis is
+  thinned out for that size.
+- The drawing is capped in height: `min(32rem, 70vh)` by default, the `--lyra-chart-max-height` property
+  of the host's stylesheet for all its charts, `MaxHeight` (`string?`: CSS length in px, rem,
+  em, vh or %, or `none`) for a single one, written by the interop script (without interactivity, the cap of
+  the stylesheet remains). When capped, the drawing keeps its proportions, fitted whole in the middle of the width
+  of its card, its text reduced with it; the HTML legends and the footer keep the whole width. With
+  `MinWidth`, the minimum width remains that of the box of the drawing.
+- `LyraLegend.Placement` is `Auto` by default: the legend occupies the column to the right of the plot (24
+  wide, the plot stops at 76 in a square) as long as its longest entry fits there or fits
+  in a fifth of the drawing; beyond that, it goes below the chart. `Right` keeps it on the right and
+  widens the column to the longest entry, up to 40% of the drawing. `Bottom` (or `Auto` with
+  long entries) draws it under the SVG as an HTML list (`ul.lyra-chart__legend--below`): it
+  keeps the text size of the page instead of shrinking with the drawing, wraps on a
+  narrow screen, and the plot takes back the whole width. `Top` draws the same list above the SVG
+  (`ul.lyra-chart__legend--above`), the plot also keeping the whole width. The entries are built from the series of the chart,
+  each with the hue of the series it names; `Items` replaces them. `Label` (`string?`) names the
+  legend. `AllowToggle` (`true` by default) turns an entry that names a series into a
+  switch: a click hides the series (and its markers and labels), the axis is recomputed without it,
+  the entry stays dimmed and struck through; a second click shows it again. Below or above the chart
+  the entry is a button (`aria-pressed`, keyboard); on the right, inside the drawing, it is also reached by Tab
+  and activated by Enter or Space (`role="button"`, `aria-pressed`). An image cannot contain a
+  control (its children are presentational, axe rule `nested-interactive`): as long as such an entry is
+  in the drawing, the SVG is a named group (`role="group"`, same `aria-label`); without it, it remains an
+  image (`role="img"`). The data table remains the alternative read by assistive technologies.
+  The slices of a pie chart do not toggle.
+- The left margin of a vertical plot holds the longest tick of the value axis
+  (at least 14 units, 1.7 per character): a long amount is never drawn outside the chart.
+- `LyraCategoryAxis` writes only the labels that fit without overlapping: when not all
+  fit, one out of N, the first and last always kept. The width of a label is
+  estimated at 1.7 units per character (0.57 em), which leaves a little margin. The hover text of
+  each column, bar or marker without a `Label` of its own names its category and value
+  ("05/09 · 123"), and the data table of the chart (`DataTableContent`, or the generated one) remains
+  the complete accessible alternative. Numbers (ticks, values, hover text) follow the
+  current culture, and `FormatValue` of `LyraValueAxis`, `LyraSeriesDataLabels` and `LyraArcGaugeScaleValue`
+  replaces their text.
+- `LyraChart.SharedTooltip` replaces these per-point texts with one text per category: a transparent
+  band per category (`lyra-chart__hover-band`), over the whole height of the plot (its whole
+  width for bars), drawn after the series to receive the pointer everywhere, carries a
+  text of the form "March", then "Sales · 12" and "Target · 15", one line per series in
+  their order (a series without a title takes the fallback name of the table, "Series 2"). The values there are
+  written by the `FormatValue` of `LyraValueAxis`, otherwise in the current culture. The categories are
+  counted by rank, as for the axis and the table: band `i` covers the points of rank `i`;
+  with columns or bars it is exactly their band, with lines only it goes from
+  one point halfway to the neighboring points. The bands are `aria-hidden`, the data table
+  remaining the accessible alternative; the hovered band darkens slightly. The text appears in
+  the package tooltip, without inline style.
+- Columns or bars cut the category axis into bands, one per category, and each
+  label is placed in the middle of its band. Several `LyraColumnSeries` are placed side by side in the
+  band; all the stacked series share one place there. A line plotted with columns passes
+  above their centers.
+- A `LyraColumnSeries Horizontal="true"` rotates the chart: the categories go down on the left, the
+  values run along the bottom, the grid lines become vertical; `Stacked` stacks them like
+  columns. The eight series colors are fixed, one list in light and one in dark, the same in all themes and all palettes.
+- `LyraGridLines` draws `Count` regular lines over the height of the plot: with as many lines as
+  ticks, each line passes through a tick.
+- The strokes (lines, areas, axes, grid, marker outlines) have a thickness in screen
+  pixels (`vector-effect: non-scaling-stroke`): a small chart in a card or a wide one on a
+  page keeps the same stroke. A `LyraLineSeries` is never filled, and a marker is a circle of
+  the surface color ringed with the hue of its series.
+- `Dashed` of `LyraLineSeries` and `LyraAreaSeries` draws the line, or the outline of the area, in dashes
+  (`lyra-chart__line--dashed`: 8 pixels, gap of 7, the rounded ends lengthening each dash;
+  `lyra-chart__area--dashed`: 6 and 4); the fill of an area does not change. Since the stroke remains
+  unscaled, the dashes are also measured in screen pixels and keep their length at any
+  size of the drawing.
 
-- `LyraValueAxis.Automatic` cale l'axe sur les séries : bornes arrondies vers l'extérieur (pas de 1, 2, 2,5 ou 5
-  fois une puissance de dix) pour `TickCount` graduations, de zéro (ou de la plus basse valeur) à la plus
-  haute valeur, piles comprises. Sans lui, un axe garde `Minimum` et `Maximum` (0 et 100 par défaut) et un
-  graphique sans axe se cale sur les données sans graduations écrites.
+- `LyraValueAxis.Automatic` fits the axis to the series: bounds rounded outwards (steps of 1, 2, 2.5 or 5
+  times a power of ten) for `TickCount` ticks, from zero (or from the lowest value) to the highest
+  value, stacks included. Without it, an axis keeps `Minimum` and `Maximum` (0 and 100 by default) and a
+  chart without an axis fits to the data without written ticks.
 
-## Survol et lisibilité
+## Hover and readability
 
-Trois comportements actifs par défaut. `LyraChart.HighlightOnHover="false"` retire les deux premiers, et `LyraSeriesDataLabels.InsideContrast="false"` le troisième.
+Three behaviors are active by default. `LyraChart.HighlightOnHover="false"` removes the first two, and `LyraSeriesDataLabels.InsideContrast="false"` the third.
 
-- **Courbes.** Partout sur une `LyraLineSeries`, le point le plus proche prend un disque de la teinte de sa série (rayon 2,5 dans le dessin, cerclé de la couleur de surface) et son texte s'affiche dans l'infobulle du paquet. Le texte est `LyraChartPoint.Label`, tel quel ; sans lui, le titre de la série, la catégorie et la valeur. La ligne est découpée en une zone transparente par point, de 14 pixels d'écran de large, d'un milieu de segment au suivant, dessinée après les parties pour passer aussi au-dessus d'`LyraMarkers`. Le point le plus proche se mesure donc le long de la ligne. Un graphique avec une courbe charge `lyra-tooltip.js` ; sans interactivité, les zones et leur disque restent, sans texte de survol. Chaque point visible ajoute trois éléments au dessin (groupe, zone, disque). Les zones sont `aria-hidden`, le tableau de données restant l'alternative accessible. Le survol ne se joue qu'au pointeur.
-- **Infobulles.** Seules les parties en ont une : un point, une barre, une part, une étiquette masquée. Le texte est porté par `data-lyra-tip`, jamais par un `title` SVG : le navigateur ne dessine aucune boîte à lui, il n'y en a jamais deux. Elle s'affiche tout de suite, au pointeur, et survit 200 ms à la sortie de la partie, le temps d'atteindre la suivante ; quitter le graphique la ferme aussitôt. Sur une courbe, une infobulle ouverte sur la ligne reste où elle s'est ouverte, puis vient sur le point quand le pointeur atteint son disque. Le graphique lui-même n'en a pas, son nom est un `aria-label` ; un hôte qui en veut une pose `data-lyra-tip` sur `LyraChart`. `LyraChart.Tooltips="false"` retire celles des parties. Au doigt, un toucher sur une partie (une bande de `SharedTooltip` comprise) ouvre son infobulle au relevé du doigt ; elle reste là jusqu'à un toucher ailleurs ou un second toucher sur la même partie (détail dans [overlay-components.md](overlay-components.md)).
-- **Colonnes, barres et parts.** Le rectangle ou la part survolé prend un contour de 2 pixels de la couleur du texte, et les autres parts de sa série passent à 60 % d'opacité (`lyra-chart--no-highlight` sur la figure retire ces règles). Le surlignage dure 200 ms après la sortie, ou jusqu'à l'entrée sur la partie suivante : le passage de l'une à l'autre ne clignote pas (`lyra-chart__part--held`, posée par `lyra-tooltip.js`). Quitter le graphique le relâche aussitôt. Une étiquette ne prend jamais le pointeur à la barre sous elle.
-- **`LyraChart.SharedTooltip`.** Ses bandes couvrent les séries : elles remplacent ces deux survols.
-- **`LyraChart.IsolateLineOnClick`.** Désactivé par défaut. Un clic sur une courbe ne garde que sa série : les autres se masquent comme par la légende, un axe de valeurs automatique se recale sur ce qui reste, et `LyraLegend.AllowToggle` les rend. Le clic passe par les zones de survol : il demande `HighlightOnHover`, sans `SharedTooltip`, et de l'interactivité. Sans légende, rien ne ramène les autres séries. Le clavier passe par la légende.
-- **Étiquettes dans les barres.** Avec `Inside`, une étiquette que sa barre contient, d'après sa largeur estimée, s'écrit en noir ou en blanc selon la clarté de la couleur de cette barre dans le thème courant (`ColorByPoint` compris), sans contour : `oklch(from var(--lyra-chart-part-color) ...)`, seuil de clarté 0,58. Un navigateur sans couleurs relatives garde la couleur du texte et son contour. Une étiquette que sa barre ne contient pas passe où elle serait sans `Inside`, après le bout de la barre ou au-dessus de la colonne, dans la couleur du texte. Avec `InsideContrast="false"`, toute étiquette reste dans la barre, couleur du texte et contour de surface, une longue débordant de son bout. Sur une série empilée, l'opacité de 75 % n'entre pas dans le calcul. `Inside` sur une série sans barre (une courbe) garde le contour.
+- **Lines.** Anywhere on a `LyraLineSeries`, the closest point gets a disc of the hue of its series (radius 2.5 in the drawing, ringed with the surface color) and its text is shown in the package tooltip. The text is `LyraChartPoint.Label`, as is; without it, the title of the series, the category and the value. The line is cut into one transparent zone per point, 14 screen pixels wide, from the middle of one segment to the next, drawn after the parts so as to also pass above `LyraMarkers`. The closest point is therefore measured along the line. A chart with a line loads `lyra-tooltip.js`; without interactivity, the zones and their disc remain, without hover text. Each visible point adds three elements to the drawing (group, zone, disc). The zones are `aria-hidden`, the data table remaining the accessible alternative. Hover only applies to a pointer.
+- **Tooltips.** Only the parts have one: a point, a bar, a slice, a hidden label. The text is carried by `data-lyra-tip`, never by an SVG `title`: the browser draws no box of its own, there are never two. It is shown immediately, at the pointer, and survives 200 ms after leaving the part, the time to reach the next one; leaving the chart closes it immediately. On a line, a tooltip opened on the line stays where it opened, then comes onto the point when the pointer reaches its disc. The chart itself has none, its name is an `aria-label`; a host that wants one sets `data-lyra-tip` on `LyraChart`. `LyraChart.Tooltips="false"` removes those of the parts. With a finger, a tap on a part (a `SharedTooltip` band included) opens its tooltip when the finger is lifted; it stays there until a tap elsewhere or a second tap on the same part (details in [overlay-components.md](overlay-components.md)).
+- **Columns, bars and slices.** The hovered rectangle or slice gets a 2-pixel outline in the text color, and the other parts of its series go to 60% opacity (`lyra-chart--no-highlight` on the figure removes these rules). The highlight lasts 200 ms after leaving, or until entering the next part: moving from one to the other does not flicker (`lyra-chart__part--held`, set by `lyra-tooltip.js`). Leaving the chart releases it immediately. A label never takes the pointer from the bar under it.
+- **`LyraChart.SharedTooltip`.** Its bands cover the series: they replace these two hovers.
+- **`LyraChart.IsolateLineOnClick`.** Disabled by default. A click on a line keeps only its series: the others are hidden as through the legend, an automatic value axis readjusts to what remains, and `LyraLegend.AllowToggle` brings them back. The click goes through the hover zones: it requires `HighlightOnHover`, without `SharedTooltip`, and interactivity. Without a legend, nothing brings the other series back. The keyboard goes through the legend.
+- **Labels in bars.** With `Inside`, a label that its bar contains, according to its estimated width, is written in black or white depending on the lightness of the color of that bar in the current theme (`ColorByPoint` included), without outline: `oklch(from var(--lyra-chart-part-color) ...)`, lightness threshold 0.58. A browser without relative colors keeps the text color and its outline. A label that its bar does not contain goes where it would be without `Inside`, after the end of the bar or above the column, in the text color. With `InsideContrast="false"`, every label stays in the bar, text color and surface outline, a long one overflowing from its end. On a stacked series, the 75% opacity does not enter into the calculation. `Inside` on a series without a bar (a line) keeps the outline.
 
-`ChartHoverHighlightTests` fixe les zones (découpe aux milieux, ordre après les marqueurs, texte de l'hôte), l'installation de l'infobulle, les désactivations, le choix dans la barre ou après elle et les règles de feuille. La sonde `charts` d'`eng/Test-ShowcaseScriptsProbe.mjs` (`LYRA_SCRIPTS_ONLY=charts`) mesure dans Chromium, vitrine publiée sous CSP stricte, avec de vrais déplacements de souris : le disque et le texte du point le plus proche à 30 et 70 % des segments et sur un marqueur, le rectangle ressorti sous une étiquette, l'immobilité une fois désactivé, et le contraste réel (au moins 4,5) en clair et en sombre.
+`ChartHoverHighlightTests` pins the zones (cut at the middles, order after the markers, host text), the installation of the tooltip, the deactivations, the choice of inside the bar or after it and the stylesheet rules. The `charts` probe of `eng/Test-ShowcaseScriptsProbe.mjs` (`LYRA_SCRIPTS_ONLY=charts`) measures in Chromium, showcase published under strict CSP, with real mouse movements: the disc and the text of the closest point at 30 and 70% of the segments and on a marker, the rectangle brought out under a label, the immobility once disabled, and the real contrast (at least 4.5) in light and in dark.
 
-## Navigateur de plage
+## Range navigator
 
-`LyraRangeNavigator` (recette R-034) s'écrit dans `FooterContent` de son `LyraChart`, jamais parmi les
-parties du dessin (il y lève `InvalidOperationException`). Il dessine sous le graphique un aperçu de
-toutes les catégories, une petite colonne par catégorie (total des séries non masquées par la légende),
-et deux poignées : le graphique au-dessus ne montre que les catégories choisies et se redessine pendant
-le glissement. Les catégories se comptent par rang, comme l'axe et le tableau de données : l'indice `i`
-est le libellé `i` de l'axe et le point `i` de chaque série.
+`LyraRangeNavigator` (acceptance review R-034) is written in the `FooterContent` of its `LyraChart`, never among the
+parts of the drawing (there it throws `InvalidOperationException`). It draws under the chart an overview of
+all the categories, one small column per category (total of the series not hidden by the legend),
+and two handles: the chart above shows only the chosen categories and is redrawn during
+the drag. The categories are counted by rank, like the axis and the data table: index `i`
+is label `i` of the axis and point `i` of each series.
 
-| Paramètre | Type | Rôle |
+| Parameter | Type | Role |
 | --- | --- | --- |
-| `RangeStart` / `RangeStartChanged` | `int?` / `EventCallback<int?>` | Indice de la première catégorie montrée, liable (`@bind-RangeStart`) ; `null` : la première. |
-| `RangeEnd` / `RangeEndChanged` | `int?` / `EventCallback<int?>` | Indice de la dernière catégorie montrée, incluse, liable ; `null` : la dernière, suivie quand des catégories s'ajoutent. |
-| `Label`, `StartLabel`, `EndLabel` | `string?` | Noms accessibles du groupe et des deux poignées ; `null` : textes localisés (« Plage affichée », « Début de la plage », « Fin de la plage », 24 langues). |
+| `RangeStart` / `RangeStartChanged` | `int?` / `EventCallback<int?>` | Index of the first category shown, bindable (`@bind-RangeStart`); `null`: the first. |
+| `RangeEnd` / `RangeEndChanged` | `int?` / `EventCallback<int?>` | Index of the last category shown, inclusive, bindable; `null`: the last, followed when categories are added. |
+| `Label`, `StartLabel`, `EndLabel` | `string?` | Accessible names of the group and of the two handles; `null`: localized texts ("Displayed range", "Start of the range", "End of the range", 24 languages). |
 
-- La plage initiale est celle donnée : une année sur trois ans de mois s'écrit `RangeStart="24"`. Une
-  valeur hors des catégories est ramenée dedans ; un hôte qui ne lie pas la plage garde les poignées là
-  où le lecteur les a laissées.
-- Chaque poignée est un `input type="range"` natif (`role="slider"`, `aria-valuemin`,
-  `aria-valuemax`, `aria-valuenow`, `aria-valuetext` = nom de la catégorie) : pointeur, doigt et clavier
-  du navigateur (flèches d'une catégorie, Page précédente et Page suivante d'un pas plus grand, Début et
-  Fin aux bornes). Les poignées ne se croisent pas : le début s'arrête à la fin et inversement, une
-  catégorie au moins reste montrée. Les deux entrées se superposent sur l'aperçu, leur piste
-  transparente laisse passer le pointeur et seule la poignée le prend ; une poignée est un trait fin
-  qui marque le bord de la plage et une prise à l'accent striée de trois traits, dans une cible de
-  2,75 rem (44 px) de large et de la hauteur du navigateur, qui suit la densité (hauteur de contrôle
-  plus 1 rem : 44 px en Confortable). Deux poignées sur la même catégorie dans la moitié droite : celle
-  du début passe au-dessus.
-- Sous l'aperçu, des graduations régulières nomment les catégories, éclaircies comme l'axe des
-  catégories (la première et la dernière toujours) ; sous elles, le début et la fin de la plage.
-- Sans script ni style inline : l'aperçu est de la géométrie SVG, les poignées sont stylées par la
-  feuille (`lyra-range-navigator__*`).
-- Pendant qu'une plage est montrée, les séries, l'axe des catégories, les bandes du texte de survol
-  partagé et le tableau de données généré gardent les catégories de la plage ; les domaines X et
-  `LyraValueAxis.Automatic` se calculent sur elles seules. L'aspect du dessin (série temporelle) se
-  décide toujours sur toutes les données, pour qu'il ne change pas pendant un glissement. Les
-  étiquettes de valeur (`LyraSeriesDataLabels`) parcourent tous leurs points : celles hors plage sont
-  envoyées loin au-dessus du dessin, hors du découpage (`clipPath`) que le graphique pose sur ses parties
-  tant qu'une plage est active. Une plage qui couvre toutes les catégories n'en est pas une : le
-  graphique se dessine comme sans navigateur, sans découpage.
+- The initial range is the one given: one year out of three years of months is written `RangeStart="24"`. A
+  value outside the categories is brought back inside; a host that does not bind the range keeps the handles where
+  the reader left them.
+- Each handle is a native `input type="range"` (`role="slider"`, `aria-valuemin`,
+  `aria-valuemax`, `aria-valuenow`, `aria-valuetext` = name of the category): pointer, finger and keyboard
+  of the browser (arrows by one category, Page Up and Page Down by a larger step, Home and
+  End to the bounds). The handles do not cross: the start stops at the end and vice versa, at least one
+  category stays shown. The two inputs are superimposed on the overview, their transparent
+  track lets the pointer through and only the handle takes it; a handle is a thin line
+  that marks the edge of the range and an accent grip striped with three lines, in a target
+  of 2.75 rem (44 px) in width and of the height of the navigator, which follows the density (control height
+  plus 1 rem: 44 px in Confortable). Two handles on the same category in the right half: that
+  of the start goes on top.
+- Under the overview, regular ticks name the categories, thinned out like the category
+  axis (the first and last always); under them, the start and end of the range.
+- Without script or inline style: the overview is SVG geometry, the handles are styled by the
+  stylesheet (`lyra-range-navigator__*`).
+- While a range is shown, the series, the category axis, the bands of the shared
+  hover text and the generated data table keep the categories of the range; the X domains and
+  `LyraValueAxis.Automatic` are computed on them alone. The aspect of the drawing (time series) is
+  always decided on all the data, so that it does not change during a drag. The
+  value labels (`LyraSeriesDataLabels`) go through all their points: those out of range are
+  sent far above the drawing, outside the clipping (`clipPath`) that the chart sets on its parts
+  as long as a range is active. A range that covers all the categories is not one: the
+  chart is drawn as without a navigator, without clipping.
 
-`ChartRangeNavigatorTests` fixe la plage initiale (poignées, axe, tableau, aperçu), la liaison levée par
-une poignée déplacée et le graphique redessiné, les points dessinés limités à la plage (colonnes,
-courbe, marqueurs, bandes de survol, axe des valeurs recalé, étiquettes hors plage hors découpage), les
-poignées qui ne se croisent pas, les bornes, le refus dans le dessin et le retour à toutes les catégories
-quand le navigateur disparaît. bUnit lève l'événement `input` que le navigateur produit pour une touche
-ou un glissement. Contrôlé dans Chromium sur la vitrine publiée en Release et servie sous CSP stricte
-(`/components/line-charts`, console sans erreur) : flèche, Page suivante (3 mois sur 36), Début
-et Fin sur les vraies touches, poignées arrêtées l'une sur l'autre, glissement à la souris (la poignée
-s'arrête sur le mois visé, le graphique se redessine pendant le geste), thème sombre et largeur de
-téléphone sans défilement horizontal. Le glissement au doigt n'a pas été joué (le navigateur de contrôle
-n'envoie que des événements de souris).
+`ChartRangeNavigatorTests` pins the initial range (handles, axis, table, overview), the binding raised by
+a moved handle and the redrawn chart, the drawn points limited to the range (columns,
+line, markers, hover bands, readjusted value axis, out-of-range labels outside the clipping), the
+handles that do not cross, the bounds, the refusal inside the drawing and the return to all the categories
+when the navigator disappears. bUnit raises the `input` event that the browser produces for a key
+or a drag. Checked in Chromium on the showcase published in Release and served under strict CSP
+(`/components/line-charts`, console without error): arrow, Page Down (3 months out of 36), Home
+and End on the real keys, handles stopped one on the other, mouse drag (the handle
+stops on the targeted month, the chart is redrawn during the gesture), dark theme and phone
+width without horizontal scrolling. Finger dragging was not exercised (the control browser
+only sends mouse events).
 
-## Jauge
+## Gauge
 
-`LyraArcGauge` dessine un demi-cercle qui part de son extrémité gauche et passe par le haut ;
-`LyraArcGaugeScale` y inscrit ses bornes sous les deux extrémités, et chaque `LyraArcGaugeScaleValue`
-son arc et sa valeur au centre, en gras. Une valeur prend les bornes de son échelle (0 à 100 hors
-d'une échelle). La valeur est bornée : au-delà du maximum l'arc est
-plein, en deçà du minimum il est vide.
+`LyraArcGauge` draws a semicircle that starts from its left end and passes through the top;
+`LyraArcGaugeScale` writes its bounds in it under both ends, and each `LyraArcGaugeScaleValue`
+its arc and its value at the center, in bold. A value takes the bounds of its scale (0 to 100 outside
+a scale). The value is bounded: beyond the maximum the arc is
+full, below the minimum it is empty.
 
-## Secteurs
+## Sectors
 
-Un secteur unique est un disque (ou un anneau) entier, tracé en deux demi-arcs : un arc seul ne peut
-pas finir là où il commence, et laissait une encoche.
+A single sector is a whole disc (or ring), drawn in two half arcs: a single arc cannot
+end where it starts, and left a notch.
 
-## Preuves
+## Proofs
 
-`ChartLayoutTests` et `ChartComponentTests` fixent la géométrie (jauge, bornes héritées, colonnes
-côte à côte, barres tournées, légende, disque entier) et la règle de feuille qui garde les lignes
-vides. Le rendu des quatre pages de graphiques du module OE Démo d'une application cliente a été contrôlé dans
-Chromium sur des pages statiques produites par bUnit avec la feuille réelle, en clair, et en sombre
-pour les courbes et les jauges.
+`ChartLayoutTests` and `ChartComponentTests` pin the geometry (gauge, inherited bounds, columns
+side by side, rotated bars, legend, whole disc) and the stylesheet rule that keeps lines
+empty. The rendering of the four chart pages of the demo module of a consuming application was checked in
+Chromium on static pages produced by bUnit with the real stylesheet, in light, and in dark
+for the lines and the gauges.
 
-`ChartSeriesOptionsTests` fixe les tirets (classes et règles de feuille), les bandes du texte de
-survol partagé (une par catégorie, dernières du dessin, `aria-hidden`, géométrie en colonnes, en
-courbes seules et en barres, texte et `FormatValue`) et la légende `Top`. Contrôlé dans Chromium sur
-une page statique produite par bUnit avec la feuille réelle, servie sous CSP stricte (console vide) :
-tirets de 8/7 et 6/4 pixels, trait non mis à l'échelle, remplissage de l'aire gardé, légende avant le
-dessin, et le point au centre d'une colonne touche la bande de sa catégorie (dont `data-lyra-tip` porte les
-trois séries) qui s'assombrit au survol. L'infobulle du paquet porte ce texte.
+`ChartSeriesOptionsTests` pins the dashes (classes and stylesheet rules), the bands of the shared hover
+text (one per category, last in the drawing, `aria-hidden`, geometry with columns, with
+lines only and with bars, text and `FormatValue`) and the `Top` legend. Checked in Chromium on
+a static page produced by bUnit with the real stylesheet, served under strict CSP (empty console):
+dashes of 8/7 and 6/4 pixels, unscaled stroke, area fill kept, legend before the
+drawing, and the point at the center of a column hits the band of its category (whose `data-lyra-tip` carries the
+three series) which darkens on hover. The package tooltip carries this text.

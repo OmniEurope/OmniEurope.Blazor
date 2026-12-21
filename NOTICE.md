@@ -1,10 +1,10 @@
-# Notices et licences tierces
+# Third-party notices and licenses
 
-Cet inventaire est généré depuis les verrous NuGet du dépôt. Il recense chaque couple package/version résolu et la déclaration de licence publiée dans son paquet NuGet.
+This inventory is generated from the NuGet lock files of the repository. It lists each resolved package/version pair and the license declaration published in its NuGet package.
 
-Les textes de licence distribués dans les paquets tiers sont conservés sous `docs/third-party-licenses/`. Une licence par URL est signalée explicitement et doit être revue lors de toute mise à jour.
+The license texts distributed in the third-party packages are kept under `docs/third-party-licenses/`. A license given by URL is flagged explicitly and must be reviewed at every update.
 
-| Package | Version | Licence déclarée | Nature | Source locale |
+| Package | Version | Declared license | Kind | Local source |
 |---|---:|---|---|---|
 | `AngleSharp` | `1.11.1` | MIT | `expression` | - |
 | `AngleSharp.Css` | `1.6.0` | MIT | `expression` | - |
@@ -203,16 +203,16 @@ Les textes de licence distribués dans les paquets tiers sont conservés sous `d
 | `xunit.v3.runner.common` | `4.0.4` | Apache-2.0 | `expression` | - |
 | `xunit.v3.runner.inproc.console` | `4.0.4` | Apache-2.0 | `expression` | - |
 
-Pour les licences par URL, la valeur affichée est la déclaration publiée par le paquet NuGet. Les conditions propriétaires, notamment celles de Windows App SDK et des SDK Windows, ne sont pas remplacées par une classification SPDX supposée.
+For licenses given by URL, the value shown is the declaration published by the NuGet package. Proprietary terms, notably those of the Windows App SDK and of the Windows SDKs, are not replaced by an assumed SPDX classification.
 
-## Ressources tierces vendorisées
+## Vendored third-party assets
 
-Ces ressources ne proviennent pas de NuGet : elles sont recopiées dans le dépôt. Elles sont déclarées dans `eng/vendored-assets.json`, qui pilote cette section, la conservation du texte de licence et le SBOM.
+These assets do not come from NuGet: they are copied into the repository. They are declared in `eng/vendored-assets.json`, which drives this section, the retention of the license text and the SBOM.
 
-| Ressource | Version | Licence | Usage | Source locale |
+| Asset | Version | License | Usage | Local source |
 |---|---:|---|---|---|
-| [Inter](https://github.com/rsms/inter) | `5.3.0` | OFL-1.1 | Police web variable (sous-ensemble latin) du catalogue LyraThemeFonts, servie par le paquet. | `docs/third-party-licenses/fontsource-inter--5.3.0--OFL.txt` |
-| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | `5.3.0` | OFL-1.1 | Police web variable (sous-ensemble latin) du catalogue LyraThemeFonts, servie par le paquet. | `docs/third-party-licenses/fontsource-jetbrains-mono--5.3.0--OFL.txt` |
-| [Lexend](https://github.com/googlefonts/lexend) | `5.3.0` | OFL-1.1 | Police web variable (sous-ensemble latin) du catalogue LyraThemeFonts, servie par le paquet. | `docs/third-party-licenses/fontsource-lexend--5.3.0--OFL.txt` |
-| [Source Serif 4](https://github.com/adobe-fonts/source-serif) | `5.3.0` | OFL-1.1 | Police web variable (sous-ensemble latin) du catalogue LyraThemeFonts, servie par le paquet. | `docs/third-party-licenses/fontsource-source-serif-4--5.3.0--OFL.txt` |
-| [Phosphor Icons](https://github.com/phosphor-icons/core) | `2.1.1` | MIT | Tracés intégrés d'LyraIcon, repris tels quels des poids regular et fill (StarFilled) ; ShieldX assemble le contour de shield-check et la croix de x-circle. | `docs/third-party-licenses/phosphor-icons--2.1.1--LICENSE.txt` |
+| [Inter](https://github.com/rsms/inter) | `5.3.0` | OFL-1.1 | Variable web font (Latin subset) of the LyraThemeFonts catalogue, served by the package. | `docs/third-party-licenses/fontsource-inter--5.3.0--OFL.txt` |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | `5.3.0` | OFL-1.1 | Variable web font (Latin subset) of the LyraThemeFonts catalogue, served by the package. | `docs/third-party-licenses/fontsource-jetbrains-mono--5.3.0--OFL.txt` |
+| [Lexend](https://github.com/googlefonts/lexend) | `5.3.0` | OFL-1.1 | Variable web font (Latin subset) of the LyraThemeFonts catalogue, served by the package. | `docs/third-party-licenses/fontsource-lexend--5.3.0--OFL.txt` |
+| [Source Serif 4](https://github.com/adobe-fonts/source-serif) | `5.3.0` | OFL-1.1 | Variable web font (Latin subset) of the LyraThemeFonts catalogue, served by the package. | `docs/third-party-licenses/fontsource-source-serif-4--5.3.0--OFL.txt` |
+| [Phosphor Icons](https://github.com/phosphor-icons/core) | `2.1.1` | MIT | Built-in outlines of LyraIcon, taken as they are from the regular and fill (StarFilled) weights; ShieldX assembles the outline of shield-check and the cross of x-circle. | `docs/third-party-licenses/phosphor-icons--2.1.1--LICENSE.txt` |

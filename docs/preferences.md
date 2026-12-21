@@ -1,26 +1,26 @@
-# Préférences de l'utilisateur
+# User preferences
 
-Une préférence est un réglage qu'un utilisateur choisit et qu'il retrouve d'une visite à l'autre :
-l'apparence (mode, thème, palette, police, densité, fond animé, tailles du texte et des contrôles,
-largeur du contenu), la disposition et l'état d'une grille, ou toute valeur de l'application. Depuis la
-`1.8.0`, le paquet les tient toutes par un seul service, `LyraPreferences`, qui garde chaque valeur dans
-le `localStorage` du navigateur et, quand l'application en fournit une, dans sa base, par utilisateur
-connecté. La base est prioritaire : une valeur plus récente en base remplace celle du navigateur et
-l'affichage se met à jour seul. Sans base, tout reste dans le navigateur, par la même API.
+A preference is a setting that a user chooses and finds again from one visit to the next:
+the appearance (mode, theme, palette, font, density, animated backdrop, text and control sizes,
+content width), the layout and state of a grid, or any application value. Since
+`1.8.0`, the package holds them all through a single service, `LyraPreferences`, which keeps each value in
+the browser's `localStorage` and, when the application provides one, in its database, per signed-in
+user. The database takes priority: a newer value in the database replaces that of the browser and
+the display updates by itself. Without a database, everything stays in the browser, through the same API.
 
-Le paquet n'a pas de base. Il définit le contrat `ILyraPreferenceStore` ; l'application l'implémente sur
-sa propre base et l'enregistre.
+The package has no database. It defines the `ILyraPreferenceStore` contract; the application implements it on
+its own database and registers it.
 
-## Enregistrement
+## Registration
 
-`AddLyraEuropaBlazor` enregistre `LyraPreferences` et `LyraAppearanceState` (scoped : un circuit en
-Blazor Server, l'application en WebAssembly), chacun seulement si l'hôte n'a pas déjà le sien. Sans autre
-appel, les préférences vivent dans le navigateur seul.
+`AddLyraEuropaBlazor` registers `LyraPreferences` and `LyraAppearanceState` (scoped: a circuit in
+Blazor Server, the application in WebAssembly), each only if the host does not already have its own. Without any other
+call, the preferences live in the browser alone.
 
-`AddLyraEuropaPreferences<TStore>` branche la base : `TStore` (une classe qui implémente
-`ILyraPreferenceStore`) est enregistré scoped et remplace un store enregistré avant. L'appel enregistre
-aussi `LyraPreferences`, si bien qu'il se place avant ou après `AddLyraEuropaBlazor`. Son second argument
-règle la synchronisation :
+`AddLyraEuropaPreferences<TStore>` plugs in the database: `TStore` (a class that implements
+`ILyraPreferenceStore`) is registered scoped and replaces a store registered before. The call also
+registers `LyraPreferences`, so that it can be placed before or after `AddLyraEuropaBlazor`. Its second argument
+sets the synchronization:
 
 ```csharp
 builder.Services.AddLyraEuropaBlazor();
@@ -28,271 +28,271 @@ builder.Services.AddLyraEuropaPreferences<EfPreferenceStore>(options =>
     options.SyncInterval = TimeSpan.FromMinutes(5));
 ```
 
-`LyraPreferencesOptions.SyncInterval` vaut une minute par défaut. `Timeout.InfiniteTimeSpan` coupe la
-synchronisation périodique ; toute autre valeur doit être positive, sinon la construction du service lève
-`ArgumentOutOfRangeException`. `LyraPreferencesOptions.MinSyncGap` vaut 30 secondes par défaut : c'est le
-temps minimal entre deux synchronisations au retour sur l'onglet (la première lecture d'une clé n'est pas
-limitée) ; `TimeSpan.Zero` supprime la limite, une valeur négative
-lève `ArgumentOutOfRangeException`. Les dates des valeurs viennent du `TimeProvider` de l'hôte quand il en
-enregistre un, de l'horloge système sinon, toujours en UTC.
+`LyraPreferencesOptions.SyncInterval` is one minute by default. `Timeout.InfiniteTimeSpan` switches off the
+periodic synchronization; any other value must be positive, otherwise the construction of the service throws
+`ArgumentOutOfRangeException`. `LyraPreferencesOptions.MinSyncGap` is 30 seconds by default: it is the
+minimum time between two synchronizations on returning to the tab (the first read of a key is not
+limited); `TimeSpan.Zero` removes the limit, a negative value
+throws `ArgumentOutOfRangeException`. The dates of the values come from the host's `TimeProvider` when it
+registers one, from the system clock otherwise, always in UTC.
 
-`LyraPreferencesOptions.PersistGridState` (`bool`, `false`, 1.15.1) garde l'état de toutes les grilles,
-même sans `StateKey`, sous une clé déduite de la page (voir [data-components.md](data-components.md),
-« Toutes les grilles sans `StateKey` : clé déduite ») ; avec ou sans base :
+`LyraPreferencesOptions.PersistGridState` (`bool`, `false`, 1.15.1) keeps the state of all grids,
+even without `StateKey`, under a key deduced from the page (see [data-components.md](data-components.md),
+"Every grid without `StateKey`: deduced key"); with or without a database:
 `services.Configure<LyraPreferencesOptions>(options => options.PersistGridState = true)`.
 
 ## API
 
-- `GetAsync<T>(key)` : la valeur, ou `default` quand la préférence n'existe pas, a été supprimée ou ne se
-  relit plus comme `T` (sa forme a changé) ; l'appelant garde alors ses propres défauts.
-- `SetAsync<T>(key, value)` : écrit la valeur, sérialisée en JSON (conventions web de `System.Text.Json`).
-  Une valeur égale à la valeur du cache n'écrit rien ; tant que le cache n'est pas ouvert (prérendu, échec de
-  `GetScopeAsync`), chaque appel lève `Changed` et écrit dans la base quand il y en a une.
-- `RemoveAsync(key)` : supprime la préférence, qui se relit ensuite comme `default`.
-- `SyncAsync()` : synchronise tout de suite, comme le fait la synchronisation automatique, mais sans la limite
-  de `MinSyncGap` : l'appel atteint toujours la base. C'est le chemin événementiel : une application qui
-  reçoit elle-même un signal de changement (par exemple par son propre hub SignalR) l'appelle à la réception ;
-  elle peut alors mettre `SyncInterval` à `Timeout.InfiniteTimeSpan` et ne garder que la synchronisation au
-  retour sur l'onglet et ce signal.
-- `Changed` : levé quand une préférence prend une nouvelle valeur, avec un `LyraPreferenceChangedEventArgs` :
-  la clé (`Key`), la valeur JSON (`Value`, null pour une suppression) et l'origine (`Origin`,
-  `LyraPreferenceChangeOrigin` : `Local`, écrit par ce circuit ; `Store`, valeur plus récente lue dans la
-  base ; `OtherTab`, écrit par un autre onglet du même navigateur, levé aussi sans changement de valeur,
-  voir « Autres onglets »).
-  L'événement peut être levé hors du fil du rendu (synchronisation périodique) : un composant passe par
-  `InvokeAsync`. Un gestionnaire qui lève est journalisé et n'empêche pas les autres.
+- `GetAsync<T>(key)`: the value, or `default` when the preference does not exist, has been deleted or no longer
+  reads back as `T` (its shape has changed); the caller then keeps its own defaults.
+- `SetAsync<T>(key, value)`: writes the value, serialized as JSON (web conventions of `System.Text.Json`).
+  A value equal to the cache value writes nothing; as long as the cache is not open (prerender, failure of
+  `GetScopeAsync`), each call raises `Changed` and writes to the database when there is one.
+- `RemoveAsync(key)`: deletes the preference, which then reads back as `default`.
+- `SyncAsync()`: synchronizes right away, as automatic synchronization does, but without the limit
+  of `MinSyncGap`: the call always reaches the database. This is the event-driven path: an application that
+  receives a change signal itself (for example through its own SignalR hub) calls it on reception;
+  it can then set `SyncInterval` to `Timeout.InfiniteTimeSpan` and keep only the synchronization on
+  return to the tab and this signal.
+- `Changed`: raised when a preference takes a new value, with a `LyraPreferenceChangedEventArgs`:
+  the key (`Key`), the JSON value (`Value`, null for a deletion) and the origin (`Origin`,
+  `LyraPreferenceChangeOrigin`: `Local`, written by this circuit; `Store`, newer value read in the
+  database; `OtherTab`, written by another tab of the same browser, raised even without a value change,
+  see "Other tabs").
+  The event can be raised off the render thread (periodic synchronization): a component goes through
+  `InvokeAsync`. A handler that throws is logged and does not block the others.
 
-Une clé ne peut être ni nulle ni blanche. Les clés qui commencent par `omni.` sont celles du paquet ;
-l'application préfixe les siennes de son propre nom.
+A key can be neither null nor blank. The keys that start with `omni.` are those of the package;
+the application prefixes its own with its own name.
 
-## Lecture, écriture et synchronisation
+## Reading, writing and synchronization
 
-Le navigateur sert de cache : une entrée `localStorage` par préférence, sous
-`omni:pref:<portée>:<clé>`, qui porte la valeur JSON, sa date et un drapeau « pas encore confirmée par la
-base » ; la date de la dernière synchronisation est sous `omni:pref-sync:<portée>` et l'instant (horloge du
-poste) où la dernière synchronisation s'est terminée sous `omni:pref-synced:<portée>`. Quand le navigateur
-refuse son stockage (données de site bloquées, quota atteint), les entrées vivent en mémoire le temps de
-la page, sans erreur.
+The browser serves as a cache: one `localStorage` entry per preference, under
+`omni:pref:<scope>:<key>`, which carries the JSON value, its date and a "not yet confirmed by the
+database" flag; the date of the last synchronization is under `omni:pref-sync:<scope>` and the instant (workstation
+clock) at which the last synchronization ended under `omni:pref-synced:<scope>`. When the browser
+refuses its storage (site data blocked, quota reached), the entries live in memory for the duration of
+the page, without error.
 
-- **Lecture : le cache d'abord.** `GetAsync` rend la valeur du cache tout de suite. La première lecture
-  d'une clé dans le circuit interroge aussi la base en arrière-plan ; si elle tient une valeur plus
-  récente, le cache est remplacé et `Changed` est levé (`Store`). Quand le cache n'a rien (nouveau poste,
-  navigateur vidé), la base est lue avant de répondre, pour que le premier affichage soit déjà juste, et
-  sa valeur est mise en cache.
-- **Écriture : le cache, puis la base.** `SetAsync` et `RemoveAsync` écrivent dans le cache, marqué non
-  confirmé, lèvent `Changed` (`Local`), puis écrivent dans la base. Une fois la base d'accord, l'entrée
-  est confirmée. Un échec de la base (une exception) est journalisé ; la valeur reste dans le navigateur,
-  non confirmée.
-- **Rejeu des valeurs non confirmées.** À chaque synchronisation, chaque entrée non confirmée est
-  réécrite dans la base, sauf si la base tient pour cette clé une valeur aussi récente ou plus récente :
-  c'est alors la valeur de la base qui remplace l'entrée (à date égale, la base gagne).
-  Les entrées qu'une page précédente a laissées non confirmées (un rechargement qui a interrompu une
-  écriture) sont aussi envoyées dès l'ouverture du cache, sans attendre `SyncInterval`, sous le même
-  arbitrage par date et sous la barrière de la synchronisation : seules celles lues à l'ouverture, une
-  écriture faite ensuite par la page partant par son propre envoi. Un cache sans entrée non confirmée ne coûte
-  rien de plus à la base.
-- **La base gagne quand elle est plus récente.** La synchronisation demande à la base tout ce qui a
-  changé depuis la dernière (`GetChangedSinceAsync`) et remplace chaque valeur du cache plus ancienne, en
-  levant `Changed` (`Store`) quand la valeur change. La marque de la dernière synchronisation est la date de
-  réception (`ReceivedAt`) la plus récente renvoyée par la base, ou sa date `UpdatedAt` pour une préférence
-  que la base ne date pas à réception, jamais l'horloge du poste : un changement daté par un autre poste
-  n'est pas sauté parce que les deux horloges diffèrent. L'arbitrage entre deux valeurs reste sur `UpdatedAt`.
-- **Synchronisation automatique**, avec une base seulement : toutes les `SyncInterval`, chaque fois que
-  l'onglet redevient visible (`visibilitychange`) et à la première lecture d'une clé que le cache tient déjà
-  (relecture de cette clé seule). Sur Blazor Server, un retour sur l'onglet pendant une coupure du circuit
-  (affichage de reconnexion de Blazor visible) n'est signalé qu'au retour de la connexion, une seule fois,
-  comme les écritures d'une autre fenêtre survenues entre-temps. Une synchronisation déjà en cours n'est pas doublée : les déclencheurs
-  simultanés se partagent celle qui court.
-- **Écart minimal (`MinSyncGap`).** Seule la synchronisation du retour sur l'onglet est limitée : elle ne
-  s'exécute pas quand la dernière synchronisation s'est terminée il y a moins de `MinSyncGap` (30 secondes
-  par défaut). L'instant est gardé dans le cache du navigateur : il vaut donc d'un chargement de page à
-  l'autre et d'un onglet à l'autre du même navigateur et du même utilisateur, si bien que dix bascules
-  d'onglet en une minute ne font pas dix synchronisations. Seule une synchronisation réussie compte : après
-  un échec, le déclencheur suivant réessaie. Un chargement de page relit toujours dans la base chaque clé
-  du cache qu'il lit (une fois), même juste après une synchronisation : après un rechargement, la valeur de
-  la base l'emporte sur le cache. La minuterie (`SyncInterval`) et `SyncAsync()` ne sont jamais limitées.
-  Le prix de la limite : un changement fait sur un autre poste peut mettre jusqu'à `MinSyncGap` de plus à
-  arriver par le retour sur l'onglet ; la minuterie et `SyncAsync()` restent les chemins pour le recevoir
-  plus tôt.
-- **Autres onglets.** Un autre onglet du même navigateur qui écrit une préférence de la même portée est
-  suivi par l'événement `storage` du navigateur : `Changed` est levé (`OtherTab`), sans appel à la base.
-  Il l'est pour toute écriture de l'autre onglet sous la portée, même quand la valeur ne change pas
-  (entrée confirmée par la base, valeur déjà connue) : un gestionnaire compare lui-même s'il y tient.
-  Cela vaut aussi sans base.
-- **Suppressions (pierres tombales).** Une suppression n'efface pas l'entrée : elle l'écrit avec une
-  valeur nulle et sa date, dans le cache et dans la base, pour que les autres postes la reçoivent comme
-  tout changement. La base garde donc ces lignes à valeur nulle et les renvoie dans
+- **Reading: the cache first.** `GetAsync` returns the cache value right away. The first read
+  of a key in the circuit also queries the database in the background; if it holds a newer
+  value, the cache is replaced and `Changed` is raised (`Store`). When the cache has nothing (new workstation,
+  cleared browser), the database is read before answering, so that the first display is already right, and
+  its value is cached.
+- **Writing: the cache, then the database.** `SetAsync` and `RemoveAsync` write to the cache, marked as not
+  confirmed, raise `Changed` (`Local`), then write to the database. Once the database agrees, the entry
+  is confirmed. A database failure (an exception) is logged; the value stays in the browser,
+  unconfirmed.
+- **Replay of unconfirmed values.** At each synchronization, each unconfirmed entry is
+  rewritten to the database, unless the database holds for that key a value as recent or newer:
+  it is then the database value that replaces the entry (at equal date, the database wins).
+  The entries that a previous page left unconfirmed (a reload that interrupted a
+  write) are also sent as soon as the cache is opened, without waiting for `SyncInterval`, under the same
+  arbitration by date and under the synchronization barrier: only those read at opening, a
+  write made afterwards by the page leaving through its own send. A cache without unconfirmed entries costs
+  the database nothing more.
+- **The database wins when it is newer.** The synchronization asks the database for everything that has
+  changed since the last one (`GetChangedSinceAsync`) and replaces each older cache value,
+  raising `Changed` (`Store`) when the value changes. The mark of the last synchronization is the most recent
+  reception date (`ReceivedAt`) returned by the database, or its `UpdatedAt` date for a preference
+  that the database does not date on reception, never the workstation clock: a change dated by another workstation
+  is not skipped because the two clocks differ. Arbitration between two values stays on `UpdatedAt`.
+- **Automatic synchronization**, with a database only: every `SyncInterval`, each time
+  the tab becomes visible again (`visibilitychange`) and at the first read of a key that the cache already holds
+  (re-read of that key alone). On Blazor Server, a return to the tab during a circuit cut
+  (Blazor reconnection display visible) is signalled only when the connection returns, only once,
+  like the writes of another window that happened in the meantime. A synchronization already in progress is not doubled: simultaneous
+  triggers share the one that is running.
+- **Minimum gap (`MinSyncGap`).** Only the synchronization on return to the tab is limited: it does not
+  run when the last synchronization ended less than `MinSyncGap` ago (30 seconds
+  by default). The instant is kept in the browser cache: it therefore holds from one page load to
+  another and from one tab to another of the same browser and the same user, so that ten tab
+  switches in one minute do not make ten synchronizations. Only a successful synchronization counts: after
+  a failure, the next trigger tries again. A page load always re-reads from the database each key
+  of the cache that it reads (once), even right after a synchronization: after a reload, the database
+  value wins over the cache. The timer (`SyncInterval`) and `SyncAsync()` are never limited.
+  The price of the limit: a change made on another workstation can take up to `MinSyncGap` longer to
+  arrive through the return to the tab; the timer and `SyncAsync()` remain the paths to receive it
+  sooner.
+- **Other tabs.** Another tab of the same browser that writes a preference of the same scope is
+  followed through the browser's `storage` event: `Changed` is raised (`OtherTab`), without a database call.
+  It is raised for every write of the other tab under the scope, even when the value does not change
+  (entry confirmed by the database, value already known): a handler compares by itself if it cares.
+  This also applies without a database.
+- **Deletions (tombstones).** A deletion does not erase the entry: it writes it with a
+  null value and its date, in the cache and in the database, so that the other workstations receive it like
+  any change. The database therefore keeps these null-value rows and returns them in
   `GetChangedSinceAsync`.
-- **Partition par utilisateur.** Le préfixe du cache contient la portée que donne la base
-  (`GetScopeAsync`), si bien que deux utilisateurs d'un même navigateur ne lisent jamais les valeurs
-  l'un de l'autre dans ce cache. Sans base, la portée est `local`. La garantie vaut pour le cache des
-  préférences seulement : l'instantané du premier affichage (`LyraThemeScope.SnapshotKey`, rejoué par
-  `lyra-boot.js` avant le rendu, taille du texte et des contrôles comprises) n'est pas partitionné. Il
-  garde le dernier aspect dessiné dans ce navigateur, quel que soit l'utilisateur : le suivant voit cet
-  aspect au premier affichage, puis le sien dès que la page est rendue. Un hôte qui veut l'éviter suffixe
-  `SnapshotKey` par utilisateur. Il en va de même de la copie d'amorçage du chemin par défaut (voir « Copie
-  d'amorçage de l'apparence »), rangée dans l'entrée de chaque utilisateur mais choisie avant Blazor sans savoir
-  qui est connecté. La portée est redemandée à la base à chaque lecture, écriture et
-  synchronisation : si elle a changé (déconnexion puis connexion d'un autre compte, même sans appel à
-  `ResetUserAsync`), le service change de partition au premier usage suivant, comme le fait
-  `ResetUserAsync`. Les valeurs non confirmées de l'ancien utilisateur restent dans sa partition, elles ne
-  sont jamais poussées dans la base du nouveau. Une base occupée par un autre appel n'est pas attendue par une lecture ou une écriture
-  (le cache répond sans délai) ; la synchronisation et l'écriture vers la base revérifient alors la portée.
+- **Partition per user.** The cache prefix contains the scope that the database gives
+  (`GetScopeAsync`), so that two users of the same browser never read each other's
+  values in this cache. Without a database, the scope is `local`. The guarantee holds for the preference
+  cache only: the snapshot of the first display (`LyraThemeScope.SnapshotKey`, replayed by
+  `lyra-boot.js` before rendering, text and control sizes included) is not partitioned. It
+  keeps the last look drawn in this browser, whoever the user: the next one sees that
+  look at first display, then their own as soon as the page is rendered. A host that wants to avoid this suffixes
+  `SnapshotKey` per user. The same goes for the boot copy of the default path (see "Boot
+  copy"), stored in each user's entry but chosen before Blazor without knowing
+  who is signed in. The scope is asked of the database again at each read, write and
+  synchronization: if it has changed (sign-out then sign-in of another account, even without a call to
+  `ResetUserAsync`), the service changes partition at the next use, as
+  `ResetUserAsync` does. The unconfirmed values of the former user stay in their partition, they are
+  never pushed into the new user's database. A database busy with another call is not awaited by a read or a write
+  (the cache answers without delay); the synchronization and the write to the database then check the scope again.
 
-Une valeur illisible (JSON abîmé, forme changée) se relit comme `default` ; une entrée de cache illisible
-est traitée comme absente, la valeur de la base ou le défaut de l'appelant prenant le relais.
+An unreadable value (damaged JSON, changed shape) reads back as `default`; an unreadable cache entry
+is treated as absent, the database value or the caller's default taking over.
 
-### Copie d'amorçage de l'apparence
+### Boot copy
 
-`lyra-boot.js`, inclus sans attribut dans le `head`, lit ce cache avant que Blazor démarre et pose
-l'apparence de l'utilisateur sur `<html>` avant la première image (voir
-[foundation-components.md](foundation-components.md), « Peindre l'apparence avant Blazor ») : l'application
-n'a ni clé `localStorage` ni script d'amorçage à elle, les préférences restent dans `LyraPreferences` seul.
-Le script ne fait que lire ; il n'écrit rien nulle part.
+`lyra-boot.js`, included without an attribute in the `head`, reads this cache before Blazor starts and sets
+the user's appearance on `<html>` before the first frame (see
+[foundation-components.md](foundation-components.md), "Painting the appearance before Blazor"): the application
+has neither a `localStorage` key nor a boot script of its own, the preferences stay in `LyraPreferences` alone.
+The script only reads; it writes nothing anywhere.
 
-- **Ce qu'il lit** : l'entrée `omni:pref:<portée>:omni.appearance`, `{ "Value": "<JSON de l'apparence>",
-  "UpdatedAt": ..., "Dirty": ... }`, dont la valeur donne le mode, la densité, le mouvement du fond et les
-  niveaux de texte et de contrôles (noms comparés sans casse ; une valeur inconnue garde son défaut).
-- **Ce que le paquet y ajoute** : pour les jetons du thème, que le script ne sait pas calculer, la portée
-  `LyraThemeScope` la plus extérieure range dans **la même entrée** un membre `Boot` : la copie de ce qu'elle a
-  peint (`version`, `value` (la préférence pour laquelle elle a été dessinée), `appearance`, `density`,
-  `backdropMotion`, `light`, `dark`, `textSize`, `controlSize`, et `drawnAt`, l'instant du dessin à l'horloge
-  du poste). Ce membre est local au navigateur : `lyra-preferences.js` le retire de tout ce qu'il rend à .NET
-  (`get`, `entries`), il n'est donc jamais envoyé à la base, et il le garde à chaque réécriture de l'entrée
-  (synchronisation, confirmation). Aucune autre clé n'est ajoutée. Si le quota refuse l'entrée avec sa copie,
-  l'entrée est écrite sans elle (le chargement suivant pose alors les attributs seuls).
-- **Copie périmée** : si la préférence a changé depuis le dessin (un autre poste, un autre onglet), la copie
-  est écartée et seuls les attributs tirés de la préférence sont posés ; la portée range une nouvelle copie dès
-  qu'elle a peint.
-- **Plusieurs utilisateurs** dans le même navigateur : la portée connectée n'est pas connue avant Blazor ;
-  le script pose l'entrée dessinée ou changée en dernier. Comme l'instantané `SnapshotKey`, cette copie
-  d'amorçage n'est donc pas une garantie de partition : l'utilisateur suivant voit cet aspect au premier
-  affichage, puis le sien dès que la page est rendue. Le cache lui-même reste partitionné.
-- **Nouveau poste** : un utilisateur connecté sur un poste qui n'a rien en local voit la première page une
-  fois dans l'apparence par défaut, puis la sienne dès qu'elle est lue en base ; dès le chargement suivant,
-  la première image est juste. Ce premier affichage par défaut est inévitable sans donnée locale.
-- **Sans stockage** (`localStorage` qui lève) : rien n'est posé, la page démarre sans erreur dans
-  l'apparence par défaut.
+- **What it reads**: the entry `omni:pref:<scope>:omni.appearance`, `{ "Value": "<appearance JSON>",
+  "UpdatedAt": ..., "Dirty": ... }`, whose value gives the mode, the density, the backdrop motion and the
+  text and control levels (names compared without case; an unknown value keeps its default).
+- **What the package adds to it**: for the theme tokens, which the script cannot compute, the outermost
+  `LyraThemeScope` scope stores in **the same entry** a `Boot` member: the copy of what it has
+  painted (`version`, `value` (the preference for which it was drawn), `appearance`, `density`,
+  `backdropMotion`, `light`, `dark`, `textSize`, `controlSize`, and `drawnAt`, the instant of the drawing on the
+  workstation clock). This member is local to the browser: `lyra-preferences.js` removes it from everything it returns to .NET
+  (`get`, `entries`), so it is never sent to the database, and it keeps it at each rewrite of the entry
+  (synchronization, confirmation). No other key is added. If the quota refuses the entry with its copy,
+  the entry is written without it (the next load then sets the attributes alone).
+- **Stale copy**: if the preference has changed since the drawing (another workstation, another tab), the copy
+  is discarded and only the attributes taken from the preference are set; the scope stores a new copy as soon
+  as it has painted.
+- **Several users** in the same browser: the signed-in scope is not known before Blazor;
+  the script sets the entry drawn or changed last. Like the `SnapshotKey` snapshot, this boot
+  copy is therefore not a partition guarantee: the next user sees that look at first
+  display, then their own as soon as the page is rendered. The cache itself stays partitioned.
+- **New workstation**: a signed-in user on a workstation that has nothing locally sees the first page
+  once in the default appearance, then their own as soon as it is read from the database; from the next load on,
+  the first frame is right. This first default display is unavoidable without local data.
+- **Without storage** (`localStorage` that throws): nothing is set, the page starts without error in
+  the default appearance.
 
-### Prérendu
+### Prerender
 
-Pendant le prérendu, JavaScript n'est pas joignable : avec une base, lectures et écritures vont
-directement à la base et le cache est laissé de côté ; sans base, elles ne lisent rien et ne gardent
-rien. Le cache s'ouvre au premier appel du rendu interactif. Un hôte qui a une base rend donc
-l'apparence de l'utilisateur dès le premier octet (attributs de l'`LyraThemeScope` ; les jetons suivent
-avec le script, l'instantané d'`lyra-boot.js` couvrant le premier affichage), et une grille à
-`StateKey` lit son état dès le prérendu. Sans base, l'état d'une grille est restauré au rendu interactif.
-Cette lecture fait attendre le prérendu : un `LyraThemeScope` qui suit l'état ne rend son contenu
-qu'une fois la préférence lue, et le prérendu attend la réponse de la base aussi longtemps qu'elle tarde
-(le paquet ne pose pas de délai). Une base lente retarde donc la première réponse de la page ; l'hôte
-qui ne le veut pas borne le temps de `GetAsync` dans son `ILyraPreferenceStore` (une base qui échoue ou
-est annulée laisse l'apparence par défaut) ou lie un paramètre d'apparence de son `LyraThemeScope`.
+During prerender, JavaScript is not reachable: with a database, reads and writes go
+directly to the database and the cache is left aside; without a database, they read nothing and keep
+nothing. The cache opens at the first call of the interactive render. A host that has a database therefore renders
+the user's appearance from the first byte (attributes of the `LyraThemeScope`; the tokens follow
+with the script, the snapshot of `lyra-boot.js` covering the first display), and a grid with
+`StateKey` reads its state from the prerender on. Without a database, the state of a grid is restored at the interactive render.
+This read makes the prerender wait: a `LyraThemeScope` that follows the state renders its content only
+once the preference is read, and the prerender waits for the database answer for as long as it takes
+(the package sets no timeout). A slow database therefore delays the first response of the page; a host
+that does not want this bounds the time of `GetAsync` in its `ILyraPreferenceStore` (a database that fails or
+is cancelled leaves the default appearance) or binds an appearance parameter of its `LyraThemeScope`.
 
-## Le contrat `ILyraPreferenceStore`
+## The `ILyraPreferenceStore` contract
 
-L'implémentation est résolue dans la portée de l'utilisateur et ne répond que pour l'utilisateur
-connecté : le paquet ne lui passe jamais d'identité, elle la trouve elle-même.
+The implementation is resolved in the user's scope and answers only for the signed-in
+user: the package never passes it an identity, it finds it itself.
 
-| Membre | Ce qu'il fait |
+| Member | What it does |
 |---|---|
-| `GetAsync(key)` | Une préférence de l'utilisateur, une pierre tombale (`Value` nulle) si elle a été supprimée, ou `null` si la base ne l'a jamais tenue. |
-| `GetChangedSinceAsync(since)` | Toutes les préférences de l'utilisateur reçues à `since` ou après, pierres tombales comprises, dans n'importe quel ordre ; `null` demande tout. `since` est la date de réception la plus récente d'une réponse précédente : un stockage qui renseigne `ReceivedAt` la compare à `ReceivedAt >= since`, un stockage qui le laisse nul à `UpdatedAt >= since`. |
-| `SaveAsync(preference)` | Écrit la préférence en remplaçant celle de même clé, avec la date reçue (`preference.UpdatedAt`) ; une pierre tombale se garde avec sa date. Renvoie la préférence que la base tient ensuite pour cette clé : le stockage fait autorité sur les dates et le cache du navigateur prend cette réponse. Un stockage qui garde la date reçue renvoie `preference` ; un stockage qui la corrige (horloge d'un poste en avance ramenée à l'heure du serveur, précision plus grossière) renvoie la date gardée ; un stockage qui tenait déjà une valeur plus récente et la garde renvoie cette valeur. Un stockage qui renseigne `ReceivedAt` le renvoie avec la préférence qu'il tient. |
-| `GetScopeAsync()` | La partition du cache propre à l'utilisateur (voir plus bas). |
+| `GetAsync(key)` | One preference of the user, a tombstone (`Value` null) if it has been deleted, or `null` if the database has never held it. |
+| `GetChangedSinceAsync(since)` | All the preferences of the user received at `since` or after, tombstones included, in any order; `null` asks for everything. `since` is the most recent reception date of a previous response: a store that fills in `ReceivedAt` compares it as `ReceivedAt >= since`, a store that leaves it null as `UpdatedAt >= since`. |
+| `SaveAsync(preference)` | Writes the preference, replacing the one with the same key, with the date received (`preference.UpdatedAt`); a tombstone is kept with its date. Returns the preference that the database then holds for that key: the store is the authority on dates and the browser cache takes this answer. A store that keeps the received date returns `preference`; a store that corrects it (clock of a workstation running ahead brought back to the server time, coarser precision) returns the kept date; a store that already held a newer value and keeps it returns that value. A store that fills in `ReceivedAt` returns it with the preference it holds. |
+| `GetScopeAsync()` | The user's own cache partition (see below). |
 
-`LyraPreference.ReceivedAt` (facultatif, nul par défaut) est la date à laquelle la base a enregistré la valeur,
-sur sa propre horloge. Il ne sert jamais à arbitrer entre deux valeurs (c'est `UpdatedAt`) : il ne sert que de
-curseur à la synchronisation. Une base qui le renseigne doit l'attribuer de sorte qu'une valeur devenue lisible
-plus tard ne porte jamais un `ReceivedAt` antérieur à celui d'une valeur déjà lisible pour le même
-utilisateur : écritures d'un utilisateur sérialisées (verrou par utilisateur jusqu'au commit), et
-`ReceivedAt` = le plus tard de l'heure du serveur et du dernier `ReceivedAt` de l'utilisateur plus une
-microseconde (le showcase le fait sous un verrou consultatif PostgreSQL par visiteur). Une base qui le
-laisse nul garde le curseur sur `UpdatedAt`, avec une limite : une valeur écrite plus tard mais datée avant
-le curseur (un autre poste dont la date est antérieure à la dernière lue) n'est jamais relue par la
-synchronisation incrémentale, seulement par une lecture complète (un nouveau cache du navigateur).
+`LyraPreference.ReceivedAt` (optional, null by default) is the date at which the database recorded the value,
+on its own clock. It never serves to arbitrate between two values (that is `UpdatedAt`): it only serves as
+the synchronization cursor. A database that fills it in must assign it so that a value that became readable
+later never carries a `ReceivedAt` earlier than that of an already readable value for the same
+user: writes of one user serialized (per-user lock until commit), and
+`ReceivedAt` = the later of the server time and the user's last `ReceivedAt` plus one
+microsecond (the showcase does it under a PostgreSQL advisory lock per visitor). A database that
+leaves it null keeps the cursor on `UpdatedAt`, with one limit: a value written later but dated before
+the cursor (another workstation whose date is earlier than the last one read) is never re-read by the
+incremental synchronization, only by a full read (a new browser cache).
 
-Une exception d'un membre n'interrompt rien : une lecture qui échoue laisse répondre le cache, une
-écriture qui échoue est rejouée à la synchronisation suivante, un `GetScopeAsync` qui échoue fait
-travailler le service avec la base seule, sans cache, jusqu'à ce qu'il réussisse (il est redemandé à
-l'appel suivant). Seul `SyncAsync` appelé par l'application rend l'exception d'un
-`GetChangedSinceAsync` en échec ; la synchronisation automatique la journalise.
+An exception from a member interrupts nothing: a failing read lets the cache answer, a
+failing write is replayed at the next synchronization, a failing `GetScopeAsync` makes
+the service work with the database alone, without cache, until it succeeds (it is asked again at
+the next call). Only `SyncAsync` called by the application returns the exception of a failing
+`GetChangedSinceAsync`; automatic synchronization logs it.
 
 ### `GetScopeAsync`
 
-`GetScopeAsync` est appelée à chaque lecture, écriture et synchronisation : elle doit être peu coûteuse
-(lire l'état d'authentification, sans accès disque ni réseau).
+`GetScopeAsync` is called at each read, write and synchronization: it must be cheap
+(read the authentication state, without disk or network access).
 
-La portée est écrite en clair dans les clés du `localStorage`. Elle ne doit donc pas être une donnée
-personnelle (adresse électronique, nom, identifiant brut) mais une valeur opaque, par exemple une
-empreinte SHA-256 de l'identifiant de l'utilisateur. Elle ne doit être ni blanche ni contenir de
-deux-points (sinon `InvalidOperationException`), et le même utilisateur doit toujours recevoir la même
-valeur.
+The scope is written in clear text in the `localStorage` keys. It must therefore not be personal
+data (email address, name, raw identifier) but an opaque value, for example a
+SHA-256 hash of the user's identifier. It must be neither blank nor contain a
+colon (otherwise `InvalidOperationException`), and the same user must always receive the same
+value.
 
-Tant qu'aucun utilisateur n'est connecté, le magasin rend `LyraPreferences.NoUserScope` (la chaîne vide) : les
-préférences se lisent à leurs valeurs par défaut, sans avertissement, et le magasin n'est appelé pour rien
-d'autre ; une valeur écrite entre-temps reste dans la mémoire du circuit, ni dans le navigateur ni en base. La
-portée est redemandée à la lecture ou à l'écriture suivante.
+As long as no user is signed in, the store returns `LyraPreferences.NoUserScope` (the empty string): the
+preferences read at their default values, without a warning, and the store is called for nothing
+else; a value written in the meantime stays in the circuit memory, neither in the browser nor in the database. The
+scope is asked again at the next read or write.
 
-### Visiteur non connecté : préférences du navigateur
+### Signed-out visitor: browser preferences
 
-`LyraPreferencesOptions.SignedOut` vaut `LyraSignedOutPreferences.Defaults` par défaut (comportement ci-dessus).
-Avec `LyraSignedOutPreferences.Browser`, un visiteur non connecté garde ses préférences dans son navigateur : elles
-se lisent et s'écrivent dans un cache `localStorage` à part (portée `visitor`, clés `omni:pref:visitor:<clé>`), que
-le magasin ne voit jamais (`GetScopeAsync` est seule appelée, pour détecter la connexion). Sans magasin, l'option
-n'a pas d'effet (il n'y a pas d'état déconnecté). Un magasin ne doit pas rendre `visitor` comme portée d'un
-utilisateur dans ce mode (`InvalidOperationException`).
+`LyraPreferencesOptions.SignedOut` is `LyraSignedOutPreferences.Defaults` by default (behaviour above).
+With `LyraSignedOutPreferences.Browser`, a signed-out visitor keeps their preferences in their browser: they
+are read and written in a separate `localStorage` cache (scope `visitor`, keys `omni:pref:visitor:<key>`), which
+the store never sees (only `GetScopeAsync` is called, to detect the sign-in). Without a store, the option
+has no effect (there is no signed-out state). A store must not return `visitor` as the scope of a
+user in this mode (`InvalidOperationException`).
 
 ```csharp
 builder.Services.AddLyraEuropaPreferences<EfPreferenceStore>(options =>
     options.SignedOut = LyraSignedOutPreferences.Browser);
 ```
 
-- **Connexion** (`ResetUserAsync`, ou le premier usage suivant) : clé par clé, la valeur du compte l'emporte si le
-  magasin en a une (elle remplace la valeur locale visible, levée par `Changed` avec l'origine `UserChanged`) ;
-  sinon la valeur que le visiteur a changée est enregistrée dans le compte. Chaque valeur du visiteur n'est
-  fusionnée qu'une fois : elle n'est jamais enregistrée dans un compte qui se connecte plus tard. Un magasin qui
-  échoue pendant la fusion est journalisé ; la fusion est reprise à l'appel suivant.
-- **Valeurs du compte** : tout ce que le cache du compte écrit (synchronisation, écriture) est copié aussi dans le
-  cache du visiteur, si bien que ce navigateur garde les dernières valeurs du compte après la déconnexion.
-- **Déconnexion** : le service retourne au cache du visiteur, qui contient ces dernières valeurs du compte
-  (levées avec l'origine `UserChanged`) ; les changements suivants restent locaux, sans appel au magasin, ni
-  synchronisation, et seront proposés au prochain compte qui se connecte.
+- **Sign-in** (`ResetUserAsync`, or the next use): key by key, the account value wins if the
+  store has one (it replaces the visible local value, raised through `Changed` with the origin `UserChanged`);
+  otherwise the value that the visitor changed is saved into the account. Each visitor value is
+  merged only once: it is never saved into an account that signs in later. A store that
+  fails during the merge is logged; the merge is resumed at the next call.
+- **Account values**: everything that the account cache writes (synchronization, write) is also copied into the
+  visitor cache, so that this browser keeps the last values of the account after sign-out.
+- **Sign-out**: the service returns to the visitor cache, which contains these last account values
+  (raised with the origin `UserChanged`); the following changes stay local, without a store call or
+  synchronization, and will be offered to the next account that signs in.
 
-### Changement d'utilisateur sans recharger la page
+### Changing user without reloading the page
 
-Après une connexion, une déconnexion ou un changement de compte, l'hôte appelle
-`LyraPreferences.ResetUserAsync()` pour que le nouvel utilisateur voie ses préférences tout de suite (sans
-cet appel, le service s'en aperçoit au premier usage suivant, voir la partition par utilisateur plus haut). La portée est redemandée au magasin, le cache du navigateur de l'ancien
-utilisateur est laissé tel quel (il est cloisonné par utilisateur), les valeurs écrites sans utilisateur sont
-abandonnées (fusionnées dans le compte avec `LyraSignedOutPreferences.Browser`), puis chaque préférence lue ou écrite dans le circuit est relue pour le nouvel utilisateur et
-levée par `Changed` avec l'origine `LyraPreferenceChangeOrigin.UserChanged` (valeur nulle quand il n'en a
-pas). `LyraAppearanceState`, les grilles à `StateKey` et tout écouteur de l'hôte qui traite les origines autres
-que `Local` affichent alors les préférences du nouvel utilisateur, ou leurs valeurs par défaut. Une
-synchronisation ou une écriture en cours se termine d'abord, pour l'ancien utilisateur.
+After a sign-in, a sign-out or an account change, the host calls
+`LyraPreferences.ResetUserAsync()` so that the new user sees their preferences right away (without
+this call, the service notices it at the next use, see the partition per user above). The scope is asked of the store again, the browser cache of the former
+user is left as it is (it is partitioned per user), the values written without a user are
+abandoned (merged into the account with `LyraSignedOutPreferences.Browser`), then each preference read or written in the circuit is re-read for the new user and
+raised through `Changed` with the origin `LyraPreferenceChangeOrigin.UserChanged` (null value when they have
+none). `LyraAppearanceState`, the grids with `StateKey` and any host listener that handles origins other
+than `Local` then display the preferences of the new user, or their default values. A
+synchronization or a write in progress completes first, for the former user.
 
 ```csharp
-// Dans le gestionnaire de l'état d'authentification de l'hôte.
+// In the host's authentication state handler.
 authentication.AuthenticationStateChanged += async _ => await preferences.ResetUserAsync();
 ```
 
-### Table conseillée
+### Recommended table
 
-| Colonne | Type | Rôle |
+| Column | Type | Role |
 |---|---|---|
-| `Id` | entier auto-incrémenté | Clé primaire technique. |
-| `UserId` | texte (450) | L'utilisateur, tel que l'application l'identifie. |
-| `Key` | texte (200) | La clé de la préférence (`omni.appearance`, `omni.grid.commandes`). |
-| `Value` | texte long, nullable | La valeur JSON ; nulle pour une pierre tombale. |
-| `UpdatedAt` | date avec fuseau (UTC) | La date reçue de `SaveAsync`. |
-| `ReceivedAt` | date avec fuseau (UTC) | La date d'enregistrement par la base, curseur de `GetChangedSinceAsync` (voir le contrat). |
+| `Id` | auto-incremented integer | Technical primary key. |
+| `UserId` | text (450) | The user, as the application identifies them. |
+| `Key` | text (200) | The preference key (`omni.appearance`, `omni.grid.commandes`). |
+| `Value` | long text, nullable | The JSON value; null for a tombstone. |
+| `UpdatedAt` | date with time zone (UTC) | The date received from `SaveAsync`. |
+| `ReceivedAt` | date with time zone (UTC) | The date of recording by the database, cursor of `GetChangedSinceAsync` (see the contract). |
 
-Index unique sur (`UserId`, `Key`), index sur (`UserId`, `ReceivedAt`) pour `GetChangedSinceAsync`. L'exemple
-qui suit, plus court, ne renseigne pas `ReceivedAt` : il compare `since` à `UpdatedAt` (index sur
-(`UserId`, `UpdatedAt`)) et garde la limite décrite au contrat.
+Unique index on (`UserId`, `Key`), index on (`UserId`, `ReceivedAt`) for `GetChangedSinceAsync`. The example
+that follows, shorter, does not fill in `ReceivedAt`: it compares `since` with `UpdatedAt` (index on
+(`UserId`, `UpdatedAt`)) and keeps the limit described in the contract.
 
-### Exemple EF Core (Blazor Server)
+### EF Core example (Blazor Server)
 
-L'entité et sa configuration :
+The entity and its configuration:
 
 ```csharp
 public sealed class UserPreference
@@ -304,7 +304,7 @@ public sealed class UserPreference
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
-// Dans AppDbContext :
+// In AppDbContext:
 public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
 
 protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -320,7 +320,7 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 }
 ```
 
-Le store, qui trouve l'utilisateur par `AuthenticationStateProvider` :
+The store, which finds the user through `AuthenticationStateProvider`:
 
 ```csharp
 using System.Security.Claims;
@@ -372,7 +372,7 @@ public sealed class EfPreferenceStore(
     {
         if (await UserIdAsync() is not { } userId)
         {
-            // Visiteur anonyme : la valeur reste dans son navigateur.
+            // Anonymous visitor: the value stays in their browser.
             return preference;
         }
 
@@ -388,7 +388,7 @@ public sealed class EfPreferenceStore(
         row.Value = preference.Value;
         row.UpdatedAt = preference.UpdatedAt;
         await db.SaveChangesAsync(cancellationToken);
-        // La date gardée : celle reçue ici. Un stockage qui la corrige renvoie la sienne.
+        // The kept date: the one received here. A store that corrects it returns its own.
         return new LyraPreference(row.Key, row.Value, row.UpdatedAt);
     }
 
@@ -399,7 +399,7 @@ public sealed class EfPreferenceStore(
             return "anonymous";
         }
 
-        // Empreinte opaque : jamais l'identifiant lui-même dans le navigateur.
+        // Opaque hash: never the identifier itself in the browser.
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes("lyra-preferences|" + userId));
         return Convert.ToHexStringLower(hash);
     }
@@ -412,7 +412,7 @@ public sealed class EfPreferenceStore(
 }
 ```
 
-Et son enregistrement :
+And its registration:
 
 ```csharp
 builder.Services.AddDbContextFactory<AppDbContext>(options => options.UseSqlServer(connectionString));
@@ -420,136 +420,136 @@ builder.Services.AddLyraEuropaBlazor();
 builder.Services.AddLyraEuropaPreferences<EfPreferenceStore>();
 ```
 
-Remarques sur l'exemple :
+Notes on the example:
 
-- `IDbContextFactory` plutôt qu'un `DbContext` injecté : un circuit Blazor Server vit longtemps et le
-  service appelle le store en arrière-plan (synchronisation périodique, relecture d'une clé) pendant que
-  l'utilisateur écrit ; un `DbContext` ne supporte pas deux opérations simultanées.
-- `AuthenticationStateProvider` répond pendant le prérendu comme dans le circuit. `IHttpContextAccessor`
-  ne convient qu'au rendu statique et au prérendu : dans un circuit interactif, `HttpContext` n'est pas
-  celui de l'utilisateur courant et peut être nul.
-- Deux onglets qui créent la même clé au même instant peuvent heurter l'index unique ; l'exception est
-  journalisée par `LyraPreferences` et l'écriture rejouée à la synchronisation suivante, qui trouve alors
-  la ligne.
-- Un visiteur anonyme partage la portée `anonymous` de ce navigateur, sans rien en base.
-- SQLite : le fournisseur EF Core ne sait pas comparer ni trier les `DateTimeOffset` en SQL ; y stocker
-  `UpdatedAt` par un convertisseur de valeur (`DateTimeOffsetToBinaryConverter`, par exemple).
+- `IDbContextFactory` rather than an injected `DbContext`: a Blazor Server circuit lives long and the
+  service calls the store in the background (periodic synchronization, re-read of a key) while
+  the user writes; a `DbContext` does not support two simultaneous operations.
+- `AuthenticationStateProvider` answers during prerender as in the circuit. `IHttpContextAccessor`
+  suits only static rendering and prerender: in an interactive circuit, `HttpContext` is not
+  that of the current user and can be null.
+- Two tabs that create the same key at the same instant can hit the unique index; the exception is
+  logged by `LyraPreferences` and the write replayed at the next synchronization, which then finds
+  the row.
+- An anonymous visitor shares the `anonymous` scope of this browser, with nothing in the database.
+- SQLite: the EF Core provider cannot compare or sort `DateTimeOffset` values in SQL; store
+  `UpdatedAt` there through a value converter (`DateTimeOffsetToBinaryConverter`, for example).
 
-### WebAssembly et Interactive Auto
+### WebAssembly and Interactive Auto
 
-En WebAssembly, le service tourne dans le navigateur : le store ne peut pas joindre la base. Il appelle
-une API HTTP de l'application (quatre points d'entrée qui correspondent aux quatre membres), et c'est le
-serveur qui identifie l'utilisateur par son authentification (cookie, jeton), jamais par un identifiant
-envoyé par le client. Le serveur peut aussi calculer la portée et la renvoyer. En Interactive Auto, le
-projet serveur enregistre le store EF Core, le projet client le store HTTP, chacun par
-`AddLyraEuropaPreferences`. En WebAssembly, les dates viennent de l'horloge du navigateur.
+In WebAssembly, the service runs in the browser: the store cannot reach the database. It calls
+an HTTP API of the application (four endpoints that correspond to the four members), and it is the
+server that identifies the user through their authentication (cookie, token), never through an identifier
+sent by the client. The server can also compute the scope and return it. In Interactive Auto, the
+server project registers the EF Core store, the client project the HTTP store, each through
+`AddLyraEuropaPreferences`. In WebAssembly, the dates come from the browser clock.
 
-### Base de démonstration de la vitrine
+### Showcase demo database
 
-Une copie statique de la vitrine, sans adresse d'API, n'a ni serveur ni base (la vitrine déployée garde les préférences du visiteur anonyme dans son API). Ouverte avec `?store=demo` (et `&sync=<secondes>` pour la
-synchronisation périodique, coupée sinon), elle enregistre un store de démonstration
-(`site/LyraEuropa.Blazor.Showcase/Preferences/DemoPreferenceStore.cs`) qui garde ses lignes dans le
-`sessionStorage` de l'onglet, hors du cache `localStorage`, pour que la sonde `preferences` éprouve le
-chemin de la base dans un vrai navigateur. Ce n'est pas un modèle de store de production : il n'a ni
-utilisateur ni base, et sa portée est fixe (`demo`). Sans le paramètre ni adresse d'API, la vitrine n'enregistre aucun
+A static copy of the showcase, without an API address, has neither server nor database (the deployed showcase keeps the anonymous visitor's preferences in its API). Opened with `?store=demo` (and `&sync=<secondes>` for
+periodic synchronization, switched off otherwise), it registers a demo store
+(`site/LyraEuropa.Blazor.Showcase/Preferences/DemoPreferenceStore.cs`) that keeps its rows in the
+tab's `sessionStorage`, outside the `localStorage` cache, so that the `preferences` probe tests the
+database path in a real browser. It is not a model of a production store: it has neither a
+user nor a database, and its scope is fixed (`demo`). Without the parameter or an API address, the showcase registers no
 store.
 
-## Clés utilisées par le paquet
+## Keys used by the package
 
-| Clé | Contenu |
+| Key | Content |
 |---|---|
-| `omni.appearance` (`LyraAppearanceState.PreferenceKey`) | L'apparence tenue par `LyraAppearanceState`, voir [foundation-components.md](foundation-components.md), « Apparence portée par le paquet ». Son entrée de cache porte aussi, dans ce navigateur seulement, la copie d'amorçage (`Boot`, voir « Copie d'amorçage de l'apparence »). |
-| `omni.grid.<StateKey>` | L'état d'une grille à `StateKey` (filtres, tris, taille de page, regroupements, largeurs, ordre, visibilité et colonnes figées), voir [data-components.md](data-components.md), « Enregistrement de l'état ». |
-| `omni.grid.route:<chemin>#id:<Id>`, `omni.grid.route:<chemin>#cols:<signature>` | Le même état pour une grille sans `StateKey`, quand l'application active `LyraPreferencesOptions.PersistGridState` (ou la grille `PersistState`) : chemin de la page sans requête, segments entiers et GUID remplacés par `*`, puis l'`Id` de la grille, sinon une signature de ses colonnes déclarées ; `omni.grid.route:~<hachage>` au-delà de 200 caractères. Voir [data-components.md](data-components.md), « Toutes les grilles sans `StateKey` : clé déduite ». |
+| `omni.appearance` (`LyraAppearanceState.PreferenceKey`) | The appearance held by `LyraAppearanceState`, see [foundation-components.md](foundation-components.md), "Appearance carried by the package". Its cache entry also carries, in this browser only, the boot copy (`Boot`, see "Boot copy"). |
+| `omni.grid.<StateKey>` | The state of a grid with `StateKey` (filters, sorts, page size, groupings, widths, order, visibility and frozen columns), see [data-components.md](data-components.md), "Saving the state". |
+| `omni.grid.route:<chemin>#id:<Id>`, `omni.grid.route:<chemin>#cols:<signature>` | The same state for a grid without `StateKey`, when the application enables `LyraPreferencesOptions.PersistGridState` (or the grid `PersistState`): page path without query, integer and GUID segments replaced with `*`, then the `Id` of the grid, otherwise a signature of its declared columns; `omni.grid.route:~<hachage>` beyond 200 characters. See [data-components.md](data-components.md), "Every grid without `StateKey`: deduced key". |
 
-## Limites
+## Limits
 
-- Pas de détection de conflit entre deux modifications simultanées (décision du propriétaire du
-  2026-10-11) : la valeur la plus récente, d'après sa date, l'emporte entière, même si les deux postes
-  avaient changé des réglages différents de la même clé (l'apparence est une seule préférence). Les dates
-  sont celles des postes qui écrivent (le serveur en Blazor Server, le navigateur en WebAssembly) : une
-  horloge très en avance peut faire gagner une valeur plus ancienne.
-- Le cache suit la base au rythme de `SyncInterval`, au retour sur l'onglet (au plus une fois par
-  `MinSyncGap`) et à la première lecture de chaque clé (non limitée), ou tout de suite sur `SyncAsync()` : un
-  changement fait sur un autre poste n'arrive pas instantanément.
-- Le paquet ne borne ni le nombre ni la taille des préférences, et ne purge pas les pierres tombales :
-  c'est à la base de l'application d'en décider.
+- No conflict detection between two simultaneous modifications (owner's decision of
+  2026-10-11): the most recent value, by its date, wins entirely, even if the two workstations
+  had changed different settings of the same key (the appearance is a single preference). The dates
+  are those of the workstations that write (the server in Blazor Server, the browser in WebAssembly): a
+  clock running far ahead can make an older value win.
+- The cache follows the database at the pace of `SyncInterval`, on return to the tab (at most once per
+  `MinSyncGap`) and at the first read of each key (not limited), or right away on `SyncAsync()`: a
+  change made on another workstation does not arrive instantly.
+- The package bounds neither the number nor the size of preferences, and does not purge tombstones:
+  it is up to the application database to decide.
 
-## Migration vers la 1.8.0
+## Migration to 1.8.0
 
-La `1.8.0` est une rupture assumée en version mineure (décision du propriétaire du 2026-10-11, voir
+`1.8.0` is a deliberate breaking change in a minor version (owner's decision of 2026-10-11, see
 [versioning.md](versioning.md)).
 
-### État des grilles : `ILyraDataGridStateStore` retiré
+### Grid state: `ILyraDataGridStateStore` removed
 
-`ILyraDataGridStateStore`, `LyraLocalStorageDataGridStateStore` et le paramètre
-`LyraDataGrid.StateStore` sont retirés. `StateKey` suffit : l'état passe par `LyraPreferences`, sous la
-clé `omni.grid.<StateKey>`, dans la base si l'application enregistre un `ILyraPreferenceStore`, dans le
-navigateur sinon.
+`ILyraDataGridStateStore`, `LyraLocalStorageDataGridStateStore` and the
+`LyraDataGrid.StateStore` parameter are removed. `StateKey` is enough: the state goes through `LyraPreferences`, under the
+key `omni.grid.<StateKey>`, in the database if the application registers an `ILyraPreferenceStore`, in the
+browser otherwise.
 
-- Retirer `StateStore="…"` du balisage : un paramètre inconnu ne compile plus (`OE0001`).
-- L'ancien magasin par défaut (`LyraLocalStorageDataGridStateStore`) est repris automatiquement : une
-  grille qui ne trouve pas sa préférence mais trouve dans `localStorage`, sous la `StateKey` seule, une
-  entrée de ce magasin (un objet portant `Filters`, `Sorts` et `ColumnWidths`) la reprend une fois comme
-  préférence, puis supprime l'entrée. Toute autre valeur rangée sous cette clé appartient à
-  l'application et n'est pas touchée. Cette reprise n'a lieu que sans base (portée `local`) : la clé nue
-  est commune à tous les utilisateurs du navigateur, et avec un `ILyraPreferenceStore` elle pourrait
-  porter la grille d'un autre utilisateur, que la reprise écrirait dans la base du premier venu. Avec une
-  base, l'entrée est laissée en place ; l'application qui veut la reprendre le fait elle-même, pour
-  l'utilisateur qu'elle sait propriétaire de ce navigateur. Un stockage refusé par le navigateur (mode
-  privé, stockage désactivé) ne reprend rien et n'empêche pas la grille de s'afficher.
-- La visibilité restaurée est bornée à ce que le lecteur peut défaire : sans `AllowColumnHide`, ou pour
-  une colonne `Hideable="false"`, la visibilité déclarée l'emporte sur l'état enregistré (qui est gardé
-  et revaut dès que l'hôte permet de masquer), et un état qui masquerait toutes les colonnes garde la
-  première colonne déclarée visible dans l'ordre affiché.
-- Un `ILyraDataGridStateStore` propre à l'application n'est pas repris automatiquement. Ses données se
-  recopient côté application dans son `ILyraPreferenceStore`, sous la clé `omni.grid.<StateKey>` : la
-  chaîne JSON que la grille confiait à `SaveAsync` devient la `Value` telle quelle (sans numéro de
-  version, elle se relit comme la version 1, sans perte : ordre et visibilité restent ceux déclarés),
-  avec la date de la copie.
+- Remove `StateStore="…"` from the markup: an unknown parameter no longer compiles (`OE0001`).
+- The former default store (`LyraLocalStorageDataGridStateStore`) is taken over automatically: a
+  grid that does not find its preference but finds in `localStorage`, under the `StateKey` alone, an
+  entry of that store (an object carrying `Filters`, `Sorts` and `ColumnWidths`) takes it over once as a
+  preference, then removes the entry. Any other value stored under this key belongs to
+  the application and is not touched. This takeover happens only without a database (`local` scope): the bare key
+  is common to all users of the browser, and with an `ILyraPreferenceStore` it could
+  carry the grid of another user, which the takeover would write into the database of whoever comes first. With a
+  database, the entry is left in place; an application that wants to take it over does it itself, for
+  the user it knows to be the owner of this browser. Storage refused by the browser (private
+  mode, disabled storage) takes nothing over and does not prevent the grid from being displayed.
+- Restored visibility is bounded to what the reader can undo: without `AllowColumnHide`, or for
+  a `Hideable="false"` column, the declared visibility wins over the saved state (which is kept
+  and counts again as soon as the host allows hiding), and a state that would hide all the columns keeps the
+  first column declared visible in displayed order.
+- An `ILyraDataGridStateStore` of the application's own is not taken over automatically. Its data is
+  copied on the application side into its `ILyraPreferenceStore`, under the key `omni.grid.<StateKey>`: the
+  JSON string that the grid entrusted to `SaveAsync` becomes the `Value` as it is (without a version
+  number, it reads back as version 1, without loss: order and visibility stay as declared),
+  with the date of the copy.
 
-### Apparence : `LyraAppearanceState` remplace l'état d'apparence de l'application
+### Appearance: `LyraAppearanceState` replaces the application's appearance state
 
-Une application qui tenait son propre service d'apparence (cookie ou `localStorage`) et le liait aux
-composants peut le retirer :
+An application that held its own appearance service (cookie or `localStorage`) and bound it to the
+components can remove it:
 
-1. Délier les paramètres d'apparence pour que les composants suivent `LyraAppearanceState` :
-   `LyraThemeScope` sans `Appearance`, `Density`, `Preset`, `Palette`, `Font`, `Backdrop`, `BackdropMotion` ;
-   `LyraAppearanceWindow` et `LyraAppearanceSettings` sans aucun des dix-huit paramètres d'apparence
-   (les neuf valeurs et leurs `…Changed`), l'hôte ne gardant que l'ouverture ; `LyraAppMenu` sans
-   `Appearance`, `AppearanceChanged` ni `Preset`. Le choix se fait au premier rendu, composant par
-   composant, et vaut pour tous ses paramètres : un composant qui en écrit un seul est contrôlé par
-   l'hôte pour tous.
-2. Retirer le code qui posait la taille du texte et des contrôles sur la racine du document : un
-   `LyraThemeScope` qui suit l'état pose `data-oe-text-size` et `data-oe-control-size` lui-même.
-3. Reprendre, si on le souhaite, les valeurs de l'ancien stockage : tant que
-   `LyraPreferences.GetAsync<JsonElement?>(LyraAppearanceState.PreferenceKey)` rend `null`, l'application
-   écrit les anciennes valeurs par les méthodes `Set…Async` d'`LyraAppearanceState`, puis efface son
-   ancien cookie ou son entrée. Le paquet ne lit pas l'ancien stockage d'une application.
+1. Unbind the appearance parameters so that the components follow `LyraAppearanceState`:
+   `LyraThemeScope` without `Appearance`, `Density`, `Preset`, `Palette`, `Font`, `Backdrop`, `BackdropMotion`;
+   `LyraAppearanceWindow` and `LyraAppearanceSettings` without any of the eighteen appearance parameters
+   (the nine values and their `…Changed`), the host keeping only the opening; `LyraAppMenu` without
+   `Appearance`, `AppearanceChanged` or `Preset`. The choice is made at the first render, component by
+   component, and applies to all its parameters: a component that writes a single one is controlled by
+   the host for all of them.
+2. Remove the code that set the text and control sizes on the document root: a
+   `LyraThemeScope` that follows the state sets `data-oe-text-size` and `data-oe-control-size` itself.
+3. Take over, if wished, the values of the old storage: as long as
+   `LyraPreferences.GetAsync<JsonElement?>(LyraAppearanceState.PreferenceKey)` returns `null`, the application
+   writes the old values through the `Set…Async` methods of `LyraAppearanceState`, then erases its
+   old cookie or its entry. The package does not read the old storage of an application.
 
-Un composant dont l'hôte lie explicitement les paramètres continue de fonctionner exactement comme
-avant : il ne lit ni n'écrit l'état. `LyraAppMenu.AppearanceChanged` n'est plus `[EditorRequired]` :
-l'omettre ne produit plus d'avertissement, et sans `Appearance` ni `Preset` le menu suit l'état.
+A component whose parameters the host binds explicitly keeps working exactly as
+before: it neither reads nor writes the state. `LyraAppMenu.AppearanceChanged` is no longer `[EditorRequired]`:
+omitting it no longer produces a warning, and without `Appearance` or `Preset` the menu follows the state.
 
-### `LyraThemeScope` sans paramètre d'apparence : il suit désormais l'état enregistré
+### `LyraThemeScope` without an appearance parameter: it now follows the saved state
 
-C'est une rupture de comportement. Un `LyraThemeScope` posé sans aucun de ses six paramètres
-d'apparence (`Appearance`, `Density`, `Preset`, `Palette`, `Font`, `BackdropMotion`) dessinait jusqu'ici
-les défauts ; il suit maintenant `LyraAppearanceState` : il prend l'apparence enregistrée, pose la taille
-du texte et des contrôles sur la racine du document, et ne rend rien, contenu compris, tant que la
-préférence n'est pas lue. Sans base, le prérendu ne lit rien et rend aussitôt les défauts, puis le
-rendu interactif lit le cache du navigateur avant de dessiner le scope ; avec une base, le prérendu attend
-sa réponse (voir « Prérendu »).
+This is a behaviour break. A `LyraThemeScope` placed without any of its six appearance
+parameters (`Appearance`, `Density`, `Preset`, `Palette`, `Font`, `BackdropMotion`) used to draw
+the defaults; it now follows `LyraAppearanceState`: it takes the saved appearance, sets the text
+and control sizes on the document root, and renders nothing, content included, until the
+preference is read. Without a database, the prerender reads nothing and renders the defaults at once, then the
+interactive render reads the browser cache before drawing the scope; with a database, the prerender waits
+for its response (see "Prerender").
 
-Pour garder l'ancien comportement, lier n'importe quel paramètre d'apparence, même à sa valeur par
-défaut (`<LyraThemeScope Appearance="LyraAppearance.System">`) : le scope est alors contrôlé par l'hôte,
-rend son contenu dès le premier rendu et ne lit ni n'écrit l'état.
+To keep the old behaviour, bind any appearance parameter, even to its default
+value (`<LyraThemeScope Appearance="LyraAppearance.System">`): the scope is then controlled by the host,
+renders its content from the first render and neither reads nor writes the state.
 
-### Largeur du contenu
+### Content width
 
-Le réglage « Largeur du contenu » de la fenêtre d'apparence agit sur l'`LyraMain` le plus externe (celui
-qui n'est pas imbriqué dans un autre) : « Pleine largeur » le dessine en `LyraLayoutWidth.FullWidth`,
-« Centré » garde son `ContentWidth`, la colonne de l'hôte. Le défaut de `ContentWidth` étant `FullWidth`, une
-application qui veut que « Centré » centre réellement pose `ContentWidth="LyraLayoutWidth.Wide"` (90 rem)
-ou `ContentWidth="LyraLayoutWidth.Content"` (72 rem) sur son élément principal. Une application qui
-appliquait elle-même `FullWidthChanged` à son `LyraMain` peut retirer ce câblage.
+The "Largeur du contenu" setting of the appearance window acts on the outermost `LyraMain` (the one
+that is not nested in another): "Full width" draws it in `LyraLayoutWidth.FullWidth`,
+"Centred" keeps its `ContentWidth`, the host's column. As the default of `ContentWidth` is `FullWidth`, an
+application that wants "Centred" to really center sets `ContentWidth="LyraLayoutWidth.Wide"` (90 rem)
+or `ContentWidth="LyraLayoutWidth.Content"` (72 rem) on its main element. An application that
+applied `FullWidthChanged` to its `LyraMain` itself can remove that wiring.

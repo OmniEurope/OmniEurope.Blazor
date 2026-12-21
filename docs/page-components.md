@@ -1,18 +1,18 @@
-# Pages (famille Pages)
+# Pages (Pages family)
 
-La famille Pages réunit les compositions qui habillent une page d'application : l'en-tête et son fil
-d'Ariane, la fiche détaillée, la page de connexion, le voile de connexion perdue, l'état vide,
-l'assistant à étapes, la liste de définitions et la date relative. Elles sont faites des composants de
-base du paquet (`LyraBreadcrumb`, `LyraHeading`, `LyraButton`, `LyraIcon`, `LyraSkeleton`,
-`LyraSteps`, `LyraProgressBar`, `LyraTooltip`, `LyraCard`) et restent du côté du navigateur : aucune
-ne fait d'appel réseau, ne tient de connexion, d'authentification ni d'horloge. Les données arrivent
-par paramètres, délégués et fragments ; le temps, par le `TimeProvider` enregistré par l'hôte (l'horloge système sinon).
+The Pages family gathers the compositions that dress an application page: the header and its
+breadcrumb, the detail record, the sign-in page, the lost connection veil, the empty state,
+the step wizard, the description list and the relative date. They are made of the base
+components of the package (`LyraBreadcrumb`, `LyraHeading`, `LyraButton`, `LyraIcon`, `LyraSkeleton`,
+`LyraSteps`, `LyraProgressBar`, `LyraTooltip`, `LyraCard`) and stay on the browser side: none
+makes a network call or holds a connection, authentication or a clock. The data arrives
+through parameters, delegates and fragments; the time, through the `TimeProvider` registered by the host (the system clock otherwise).
 
-## En-tête de page : `LyraPageHeader` et `LyraBreadcrumbService`
+## Page header: `LyraPageHeader` and `LyraBreadcrumbService`
 
 ```razor
 <LyraPageHeader ShowBack="true" Subtitle="@Projet.Description">
-    <Badges><LyraBadge Tone="LyraTone.Warning">Archivé</LyraBadge></Badges>
+    <Badges><LyraBadge Tone="LyraTone.Warning">Archived</LyraBadge></Badges>
     <ActionsContent><LyraButton OnClick="Modifier"><Icon><LyraIcon Name="LyraIconName.Edit" /></Icon><ChildContent><span>Modifier</span></ChildContent></LyraButton></ActionsContent>
     <MenuContent>
         <LyraMenuItem OnClick="Archiver">Archiver</LyraMenuItem>
@@ -22,57 +22,57 @@ par paramètres, délégués et fragments ; le temps, par le `TimeProvider` enre
 </LyraPageHeader>
 ```
 
-Deux lignes de hauteur fixe (R-395, demande de l'équipe d'une application cliente), si bien que toutes les pages
-commencent leur contenu à la même hauteur :
+Two lines of fixed height (R-395, request from the team of a consuming application), so that all pages
+start their content at the same height:
 
-- ligne 1 : bouton retour, icône, titre, badges, actions, puis le menu « ⋮ » (`MenuContent`). Un titre
-  trop long défile entre deux chevrons posés de chaque côté au lieu de passer à la ligne. Sur téléphone,
-  et à toute largeur quand la ligne 1 manque de place, un bouton « Voir plus » (`aria-expanded`)
-  déplie badges et actions, le menu « ⋮ » restant visible. Les actions épinglées
-  (`PinnedActionsContent`) ne se replient jamais ;
-- ligne 2, toujours réservée : le fil d'Ariane sous le titre, dont le dernier maillon est le titre de la
-  page, ou le sous-titre quand la page n'a pas d'ancêtre à montrer (ou avec `ShowTrail="false"`).
+- line 1: back button, icon, title, badges, actions, then the "⋮" menu (`MenuContent`). A title
+  that is too long scrolls between two chevrons placed on each side instead of wrapping. On a phone,
+  and at any width when line 1 lacks room, a "Show more" button (`aria-expanded`)
+  unfolds badges and actions, the "⋮" menu staying visible. The pinned actions
+  (`PinnedActionsContent`) never fold;
+- line 2, always reserved: the breadcrumb under the title, whose last crumb is the title of the
+  page, or the subtitle when the page has no ancestor to show (or with `ShowTrail="false"`).
 
-Le bloc a une marge basse propre, sauf dans un `LyraStack`, dont l'écart espace déjà les blocs : la
-marge s'y ajoutait et éloignait l'en-tête du bloc suivant plus que les blocs entre eux.
+The block has a bottom margin of its own, except inside a `LyraStack`, whose gap already spaces the blocks: the
+margin was added to it and pushed the header further from the next block than the blocks from each other.
 
-Le sous-titre, quand la ligne 2 porte le fil, et les filtres viennent sous le bloc. Le script
-`lyra-page-header.js` (défilement du titre, repli quand la ligne 1 déborde, par l'attribut `data-compact`) est libéré par `DisposeAsync`.
-Le repli et le défilement du titre supposent un conteneur qui borne la largeur de l'en-tête : dans une
-piste de grille `auto` ou un élément flex sans `min-inline-size: 0`, l'en-tête grandit avec son contenu,
-la ligne 1 ne déborde jamais et rien ne se replie. Donner à la piste `minmax(0, 1fr)` ou à l'élément
+The subtitle, when line 2 carries the trail, and the filters come below the block. The script
+`lyra-page-header.js` (title scrolling, folding when line 1 overflows, through the `data-compact` attribute) is released by `DisposeAsync`.
+Folding and title scrolling assume a container that bounds the width of the header: in an
+`auto` grid track or a flex item without `min-inline-size: 0`, the header grows with its content,
+line 1 never overflows and nothing folds. Give the track `minmax(0, 1fr)` or the item
 `min-inline-size: 0`.
 
-| Paramètre | Rôle |
+| Parameter | Role |
 | --- | --- |
-| `Title` | Le titre. Vide, c'est le dernier maillon du fil qui titre la page, et un maillon encore en chargement affiche un squelette à sa place. |
-| `Level` | Niveau du titre, `H1` par défaut. |
-| `Subtitle`, `Filters` | Une ligne d'explication (sur la ligne 2 sans ancêtre, sous le bloc sinon) et une rangée de filtres, sous le bloc. |
-| `ShowTrail`, `TrailLabel` | Le fil d'Ariane sur la ligne 2 (vrai par défaut) et son nom accessible. `false`, la ligne 2 montre le sous-titre. La ligne garde sa hauteur dans tous les cas. |
-| `ShowBack`, `BackHref`, `BackLabel` | Le bouton retour : vers `BackHref`, sinon vers l'ancêtre le plus proche qui porte un lien, sinon un pas en arrière dans l'historique du navigateur. |
-| `BackVariant` | L'aspect du bouton retour : `Primary` par défaut, la même flèche d'accent sur chaque page ; `Ghost` pour un retour discret. |
-| `Badges`, `ActionsContent` | Après le titre, sur la ligne 1. Sur téléphone, et à toute largeur quand la ligne 1 manque de place, ils se replient derrière le bouton « Voir plus » (`aria-expanded`). |
-| `PinnedActionsContent` | Des actions jamais repliées (`null` par défaut, rien de rendu) : ni derrière « Voir plus », ni derrière un chevron, quel que soit le mode compact. À toute largeur, elles terminent la ligne 1 juste avant le menu « ⋮ ». Sous 40rem, elles prennent une ligne sous la ligne 1, alignées à la fin, le bloc grandissant de cette ligne ; le menu « ⋮ » reste sur la ligne 1, à l'extrémité de la ligne du titre, « Voir plus » fermé ou ouvert (badges et actions dépliés viennent après elles). Pour l'action de la page qui doit rester à portée, par exemple « Relancer ». |
-| `MenuContent` | Les `LyraMenuItem` du menu « ⋮ » en fin de ligne 1, un `LyraOverflowMenu` ; aucun menu sans lui. Il reste visible sur téléphone. |
-| `Icon` | Icône avant le titre (`aria-hidden`, couleur primaire). Le titre est alors rogné à ses capitales, si bien que le centre de l'icône tombe sur le centre du texte quelle que soit la police. |
-| `Framed` | `false` par défaut : les deux lignes posées directement sur la page, sans bordure, fond ni marge intérieure, le titre commençant à l'aplomb du contenu. `true` les met dans un bloc bordé sur la surface. Le bloc garde sa hauteur fixe dans les deux cas. |
+| `Title` | The title. When empty, the last crumb of the trail titles the page, and a crumb still loading shows a skeleton in its place. |
+| `Level` | Heading level, `H1` by default. |
+| `Subtitle`, `Filters` | One line of explanation (on line 2 without an ancestor, below the block otherwise) and a row of filters, below the block. |
+| `ShowTrail`, `TrailLabel` | The breadcrumb on line 2 (true by default) and its accessible name. With `false`, line 2 shows the subtitle. The line keeps its height in every case. |
+| `ShowBack`, `BackHref`, `BackLabel` | The back button: to `BackHref`, otherwise to the closest ancestor that carries a link, otherwise one step back in the browser history. |
+| `BackVariant` | The look of the back button: `Primary` by default, the same accent arrow on every page; `Ghost` for a discreet back button. |
+| `Badges`, `ActionsContent` | After the title, on line 1. On a phone, and at any width when line 1 lacks room, they fold behind the "Show more" button (`aria-expanded`). |
+| `PinnedActionsContent` | Actions that are never folded (`null` by default, nothing rendered): neither behind "Show more" nor behind a chevron, whatever the compact mode. At any width, they end line 1 just before the "⋮" menu. Below 40rem, they take a line under line 1, aligned at the end, the block growing by that line; the "⋮" menu stays on line 1, at the far end of the title line, with "Voir plus" closed or open (the unfolded badges and actions come after them). For the page action that must stay within reach, for example "Rerun". |
+| `MenuContent` | The `LyraMenuItem`s of the "⋮" menu at the end of line 1, a `LyraOverflowMenu`; no menu without it. It stays visible on a phone. |
+| `Icon` | Icon before the title (`aria-hidden`, primary color). The title is then trimmed to its capitals, so that the center of the icon falls on the center of the text whatever the font. |
+| `Framed` | `false` by default: the two lines laid directly on the page, without border, backdrop or padding, the title starting flush with the content. `true` puts them in a bordered block on the surface. The block keeps its fixed height in both cases. |
 
-`LyraBreadcrumbService` (inscrit par `AddLyraEuropaBlazor`, portée scoped) tient le fil de la page
-affichée. La bibliothèque ne connaît aucune route : l'hôte inscrit un `ILyraBreadcrumbResolver`, dont
-`Resolve(relativePath)` rend le fil d'une route (chemin relatif à la base, sans requête, fragment ni
-barre oblique de bord). À chaque changement de chemin, le service installe ce fil ; une navigation qui
-ne change que la requête ou le fragment (onglet, filtre, page de résultats), une barre oblique finale ou
-la casse garde le fil que la page a posé. La page le remplace ensuite quand elle en sait plus :
+`LyraBreadcrumbService` (registered by `AddLyraEuropaBlazor`, scoped) holds the trail of the displayed
+page. The library knows no route: the host registers an `ILyraBreadcrumbResolver`, whose
+`Resolve(relativePath)` returns the trail of a route (path relative to the base, without query, fragment or
+edge slash). At each path change, the service installs that trail; a navigation that
+changes only the query or the fragment (tab, filter, results page), a trailing slash or
+the casing keeps the trail that the page set. The page then replaces it when it knows more:
 
 ```csharp
 Breadcrumb.Replace(1, Breadcrumb.Items[1] with { Text = projet.Nom, Loading = false });
 ```
 
-`Set`, `Push`, `Replace` et `Reset` modifient le fil et lèvent `Changed` ; `Items`, `Current`,
-`Ancestors` et `ParentHref` le lisent. Un maillon `LyraBreadcrumbEntry` porte `Text`, `Href` et
-`Loading`. Sans résolveur, le fil de départ est vide.
+`Set`, `Push`, `Replace` and `Reset` modify the trail and raise `Changed`; `Items`, `Current`,
+`Ancestors` and `ParentHref` read it. A `LyraBreadcrumbEntry` crumb carries `Text`, `Href` and
+`Loading`. Without a resolver, the initial trail is empty.
 
-## Fiche détaillée : `LyraDetailShell`
+## Detail record: `LyraDetailShell`
 
 ```razor
 <LyraDetailShell State="Etat" BackHref="/serveurs" NotFoundTitle="Serveur introuvable">
@@ -81,263 +81,263 @@ Breadcrumb.Replace(1, Breadcrumb.Items[1] with { Text = projet.Nom, Loading = fa
 </LyraDetailShell>
 ```
 
-`State` vaut `Loading` (défaut), `Found` ou `NotFound`. En chargement, `HeaderContent` est peint et un
-squelette (ou `LoadingContent`) le suit, le conteneur porte `aria-busy`. Le contenu est toujours rendu,
-masqué par `hidden` tant que l'entité n'est pas là : un enfant qui déclenche le chargement depuis son
-propre cycle de vie doit exister pour le déclencher. `NotFound` remplace l'en-tête par un état vide
-(`NotFoundTitle`, `NotFoundDescription`) et un bouton retour (`BackHref`, `BackText`, sinon
-l'historique) ; `NotFoundContent` remplace cet état entier.
+`State` is `Loading` (default), `Found` or `NotFound`. While loading, `HeaderContent` is painted and a
+skeleton (or `LoadingContent`) follows it, the container carries `aria-busy`. The content is always rendered,
+masked by `hidden` while the entity is not there: a child that triggers the loading from its
+own lifecycle must exist to trigger it. `NotFound` replaces the header with an empty state
+(`NotFoundTitle`, `NotFoundDescription`) and a back button (`BackHref`, `BackText`, otherwise
+the history); `NotFoundContent` replaces that whole state.
 
-## Page de connexion : `LyraLoginShell` et `LyraReturnUrl`
+## Sign-in page: `LyraLoginShell` and `LyraReturnUrl`
 
-`LyraLoginShell` place `Logo` au-dessus d'une carte centrée (25rem au plus) qui porte le titre
-(`Title`, « Connexion » par défaut, niveau `Level`), `Description`, le formulaire (`ChildContent`) et
-`FooterContent`. La carte est nommée par son titre. Aucune authentification n'est embarquée. Le bouton
-Connexion reste dans le formulaire de l'hôte, dans un `LyraFormActions` en fin de formulaire, aligné à
-droite ; le pied de la carte ne le reçoit pas, puisqu'il serait hors du `<form>`.
+`LyraLoginShell` places `Logo` above a centered card (25rem at most) that carries the title
+(`Title`, "Sign in" by default, level `Level`), `Description`, the form (`ChildContent`) and
+`FooterContent`. The card is named by its title. No authentication is embedded. The sign-in
+button stays in the host's form, in a `LyraFormActions` at the end of the form, aligned to the
+right; the card footer does not receive it, since it would be outside the `<form>`.
 
-Un site qui propose l'inscription passe `SignUpHref` : le pied commence alors par une ligne de texte
-discrète, « Pas de compte ? S'inscrire » (`SignUpPrompt`, `SignUpText`), le lien au rang de « Mot de
-passe oublié », jamais un second bouton à côté de Connexion. `SignUpContent` remplace la question et le
-lien (une demande d'accès, un lien qui lance une action) en gardant la place et le style de la ligne.
-Sans l'un ni l'autre, rien n'est rendu. Le pied d'une carte de connexion se lit comme du texte depuis le
-début (liens, ligne de version) : il ne prend pas l'alignement en fin de ligne des actions d'une carte.
+A site that offers registration passes `SignUpHref`: the footer then starts with a discreet line
+of text, "Pas de compte ? S'inscrire" (`SignUpPrompt`, `SignUpText`), the link at the rank of "Forgot
+password", never a second button next to the sign-in button. `SignUpContent` replaces the question and the
+link (an access request, a link that starts an action) while keeping the place and style of the line.
+Without either, nothing is rendered. The footer of a sign-in card reads like text from the
+start (links, version line): it does not take the end-of-line alignment of the actions of a card.
 
-`LyraReturnUrl` garde l'adresse de retour dans l'application : `IsLocal` n'accepte qu'un chemin qui
-commence par une seule barre oblique, sans schéma ni hôte (`//hote`, `/\hote`, `https://hote`), sans
-barre oblique inverse ni caractère de contrôle, de 2048 caractères au plus. `Resolve(returnUrl, "/")`
-rend l'adresse si elle est locale, le repli sinon ; `Append("/login", returnUrl)` l'ajoute en paramètre
-de requête (`returnUrl` par défaut) seulement si elle est locale. L'hôte exclut lui-même ses propres
-pages d'authentification s'il le souhaite.
+`LyraReturnUrl` keeps the return address inside the application: `IsLocal` accepts only a path that
+starts with a single slash, without scheme or host (`//hote`, `/\hote`, `https://hote`), without
+backslash or control character, of 2048 characters at most. `Resolve(returnUrl, "/")`
+returns the address if it is local, the fallback otherwise; `Append("/login", returnUrl)` adds it as a
+query parameter (`returnUrl` by default) only if it is local. The host excludes its own
+authentication pages itself if it wishes.
 
-## Connexion perdue : `LyraConnectionOverlay`
+## Lost connection: `LyraConnectionOverlay`
 
-Un voile bloquant au-dessus de tout (`--lyra-z-blocking`) tant que `State` n'est pas `Connected` :
+A blocking veil above everything (`--lyra-z-blocking`) as long as `State` is not `Connected`:
 
-| État | Titre par défaut | Action |
+| State | Default title | Action |
 | --- | --- | --- |
-| `Reconnecting` | Connexion perdue | « Se reconnecter maintenant », `OnReconnect`. Un indicateur tourne tant que `Busy` est faux, et `TimeUntilRetry` (`TimeSpan`) affiche le compte à rebours. |
-| `Failed` | Connexion impossible | « Se reconnecter maintenant », `OnReconnect`. Plus de compte à rebours. |
-| `Rejected` | Session interrompue | « Recharger la page », `OnReload`, sinon rechargement complet de la page. |
+| `Reconnecting` | "Connection lost" | "Reconnect now", `OnReconnect`. An indicator spins while `Busy` is false, and `TimeUntilRetry` (`TimeSpan`) displays the countdown. |
+| `Failed` | "Unable to connect" | "Reconnect now", `OnReconnect`. No more countdown. |
+| `Rejected` | "Session ended" | "Reload the page", `OnReload`, otherwise a full page reload. |
 
-`Reason` s'affiche tel quel (« Cause : ... »). `Title` et `Description` remplacent les textes de l'état,
-`ReconnectText` et `ReloadText` ceux des deux actions.
-La carte est un `alertdialog` modal nommé et décrit ; elle prend le focus sur son action, garde Tab en
-elle et rend le focus à la reconnexion. Le compte à rebours reste hors de la région vivante, qu'un
-lecteur d'écran lirait sinon à chaque seconde. L'hôte tient le compte : le composant n'a pas d'horloge.
+`Reason` is displayed as is ("Cause : ..."). `Title` and `Description` replace the texts of the state,
+`ReconnectText` and `ReloadText` those of the two actions.
+The card is a named and described modal `alertdialog`; it takes focus on its action, keeps Tab inside
+it and gives focus back on reconnection. The countdown stays outside the live region, which a
+screen reader would otherwise read every second. The host keeps the count: the component has no clock.
 
-## État vide : `LyraEmptyState`
+## Empty state: `LyraEmptyState`
 
-`Icon` (un plateau vide par défaut, décoratif), `Title`, `Description` et `ActionsContent`. Le titre est un
-paragraphe ; `Level` en fait un titre quand l'état vide ouvre une section.
+`Icon` (an empty tray by default, decorative), `Title`, `Description` and `ActionsContent`. The title is a
+paragraph; `Level` makes it a heading when the empty state opens a section.
 
-## Tuile de statistique : `LyraStatTile`
+## Statistic tile: `LyraStatTile`
 
-`Value` (déjà formatée), `Title` (obligatoire, la légende visible, comme `LyraNavTile.Title`), `Detail` (ligne atténuée facultative) et `Icon` (carré
-teinté, décoratif). Avec `OnClick`, la tuile entière devient un bouton, nommé « titre : valeur » ; avec `Href` (`string?`, demande d'une application cliente, recette R1-20), elle devient un seul lien (`a`) de même nom et de même aspect (survol, anneau de focus), l'adresse passant par la politique d'URI du paquet comme `LyraNavTile.Href` (un schéma dangereux tel que `javascript:` lève) ; `Href` et `OnClick` ensemble lèvent `ArgumentException` ; sans l'un ni l'autre, un simple bloc que rien n'active, au rendu inchangé. Ses éléments sont des `span`, valides dans un bouton comme dans un lien ; ne placez aucun élément interactif dans `Icon` (imbrication invalide, non détectée) ; la marque de `Help` est la seule partie interactive prévue (voir ci-dessous). La racine, bouton ou lien, garde les classes de la tuile : dans une `LyraTileGrid`, elle a la même taille que ses voisines et `DoubleWidth` l'étale. La valeur ne passe pas
-à la ligne. Le titre reste sur une ligne : un script le réduit à 0,6875 rem quand il ne tient pas,
-puis le coupe de points de suspension, son texte entier en titre (infobulle), y compris quand `OnClick` ou `Href` apparaît ou disparaît et que la tuile change d'élément ; le détail peut se couper.
-Comme `LyraNavTile`, elle prend la hauteur de sa colonne (`block-size: 100%`) : les tuiles d'une rangée
-`LyraRow` ont la hauteur de la plus haute, celle qui porte un `Detail` comprise ; seule dans un bloc ou
-empilée sur un téléphone, elle garde sa propre hauteur. `DoubleWidth` l'étale sur deux colonnes d'une
-`LyraTileGrid` (voir [layout-components.md](layout-components.md), « Règle des tuiles »).
+`Value` (already formatted), `Title` (mandatory, the visible caption, like `LyraNavTile.Title`), `Detail` (optional muted line) and `Icon` (tinted
+square, decorative). With `OnClick`, the whole tile becomes a button, named "title: value"; with `Href` (`string?`, request from a consuming application, acceptance review R1-20), it becomes a single link (`a`) with the same name and the same look (hover, focus ring), the address going through the package URI policy like `LyraNavTile.Href` (a dangerous scheme such as `javascript:` throws); `Href` and `OnClick` together throw `ArgumentException`; without either, a plain block that nothing activates, rendered unchanged. Its elements are `span`s, valid in a button as in a link; do not place any interactive element in `Icon` (invalid nesting, not detected); the `Help` mark is the only interactive part provided for (see below). The root, button or link, keeps the classes of the tile: in a `LyraTileGrid`, it has the same size as its neighbors and `DoubleWidth` spreads it. The value does not
+wrap. The title stays on one line: a script reduces it to 0.6875 rem when it does not fit,
+then cuts it with an ellipsis, its full text in a title (tooltip), including when `OnClick` or `Href` appears or disappears and the tile changes element; the detail can be cut.
+Like `LyraNavTile`, it takes the height of its column (`block-size: 100%`): the tiles of a
+`LyraRow` row have the height of the tallest, the one that carries a `Detail` included; alone in a block or
+stacked on a phone, it keeps its own height. `DoubleWidth` spreads it over two columns of a
+`LyraTileGrid` (see [layout-components.md](layout-components.md), "Tile rule").
 
-`Help` (`string?`, demande d'une application cliente) ajoute une marque « ? » dans le coin haut de fin de la tuile, dessinée et se comportant comme `LyraHeading.Help` et `LyraFormField.Help` : une `LyraTooltip` focalisable (la marque est dans l'ordre de Tab, le texte s'affiche au survol et au focus clavier, `role="img"` nommée « Aide », texte en description accessible, jamais dans le nom de la tuile). Avec un `Id`, la marque a l'identifiant `{Id}-help` et le texte `{Id}-help-content`. Nul ou vide, rien n'est rendu et le balisage reste ce qu'il était. La marque étant focalisable, elle ne peut pas être dans le bouton ni dans le lien : avec `Help` et `OnClick` ou `Href`, la racine devient un `div.lyra-stat-tile.lyra-stat-tile--action.lyra-stat-tile--help` (mêmes classes de taille, `DoubleWidth`, `WrapTitle`, `Id` et attributs supplémentaires, même élément suivi par le script d'ajustement) qui contient le vrai `button type="button"` (ou `a href`) `lyra-stat-tile__action`, de même nom accessible et de même contenu, étiré sur toute la tuile par un pseudo-élément, et la marque au-dessus : un clic ou Entrée sur la marque ne lève pas `OnClick` et ne suit pas `Href`, un clic ailleurs sur la tuile l'active ; la tuile montre l'anneau de focus quand le bouton ou le lien est focalisé au clavier (`:has()`), pas quand la marque l'est. Sans `OnClick` ni `Href`, le bloc simple gagne la marque. La valeur garde une marge de fin pour ne jamais passer sous la marque (le script de la tuile la compte dans sa mesure). Pas d'emplacement d'actions : `OnClick` et `Href` couvrent « ouvrir le détail ».
+`Help` (`string?`, request from a consuming application) adds a "?" mark in the top end corner of the tile, drawn and behaving like `LyraHeading.Help` and `LyraFormField.Help`: a focusable `LyraTooltip` (the mark is in the Tab order, the text is shown on hover and keyboard focus, `role="img"` named "Help", text as accessible description, never in the name of the tile). With an `Id`, the mark has the identifier `{Id}-help` and the text `{Id}-help-content`. Null or empty, nothing is rendered and the markup stays what it was. The mark being focusable, it cannot be in the button or in the link: with `Help` and `OnClick` or `Href`, the root becomes a `div.lyra-stat-tile.lyra-stat-tile--action.lyra-stat-tile--help` (same size classes, `DoubleWidth`, `WrapTitle`, `Id` and additional attributes, same element followed by the fitting script) that contains the real `button type="button"` (or `a href`) `lyra-stat-tile__action`, with the same accessible name and the same content, stretched over the whole tile by a pseudo-element, and the mark above it: a click or Enter on the mark does not raise `OnClick` and does not follow `Href`, a click elsewhere on the tile activates it; the tile shows the focus ring when the button or the link has keyboard focus (`:has()`), not when the mark has it. Without `OnClick` or `Href`, the plain block gains the mark. The value keeps an end margin so as never to pass under the mark (the tile script counts it in its measurement). No actions slot: `OnClick` and `Href` cover "open the detail".
 
-`WrapTitle` (`bool`, faux par défaut ; demande d'une application cliente) laisse le titre passer à la ligne, à sa
-taille normale, au lieu de le garder sur une ligne qui rétrécit puis se coupe : pour une légende longue comme
-« Meilleure série de bonnes réponses ». Le script de la tuile ne la touche plus (ni réduction, ni coupure, ni
-infobulle de titre) et il suit le changement de la classe `lyra-stat-tile--wrap` si le paramètre bascule. La tuile
-grandit, les mots trop longs se coupent plutôt que de déborder. Dans une `LyraTileGrid` aux hauteurs égales (le
-défaut, `grid-auto-rows: 1fr`), toutes les tuiles de la grille prennent la hauteur de la plus haute, comme avec
-un `Detail` ; avec `EqualHeights="false"`, seules celles de la rangée.
+`WrapTitle` (`bool`, false by default; request from a consuming application) lets the title wrap, at its
+normal size, instead of keeping it on a line that shrinks and then gets cut: for a long caption such as
+"Longest streak of correct answers". The tile script no longer touches it (no reduction, no cut, no
+title tooltip) and it follows the change of the `lyra-stat-tile--wrap` class if the parameter toggles. The tile
+grows, words that are too long break rather than overflow. In a `LyraTileGrid` with equal heights (the
+default, `grid-auto-rows: 1fr`), all the tiles of the grid take the height of the tallest, as with
+a `Detail`; with `EqualHeights="false"`, only those of the row.
 
-La valeur ne se coupe jamais (demande d'une application cliente, recette R-25) : elle part de la taille de la tuile (1,375 rem en `Medium`) et, quand elle ne tient pas dans la largeur, le script de la tuile la marque `data-fit="shrink-1"`, puis `shrink-2`, puis `shrink-3` (la feuille de style l'écrit alors à 84 %, 72 % puis 62 % de la taille de départ, jamais sous 0,8125 rem) ; si elle ne tient toujours pas à la plus petite taille, `data-fit="wrap"` la fait passer à la ligne (les mots trop longs se coupent plutôt que de déborder), sans points de suspension ni infobulle. Une valeur courte garde sa taille. La mesure suit le redimensionnement de la tuile et le changement du texte ; elle dépend du script, comme celle du titre : avant sa première mesure, une valeur trop large est seulement rognée, sans points de suspension. `Size` (`LyraControlSize`, `Medium` par défaut) règle la tuile : `Small` la rend compacte (marges réduites, valeur de départ 1,125 rem), `Large` plus aérée (marges élargies, 1,75 rem) ; classes `lyra-stat-tile--small` et `lyra-stat-tile--large` (aucune pour `Medium`), l'icône et le titre gardent leur taille.
+The value is never cut (request from a consuming application, acceptance review R-25): it starts from the size of the tile (1.375 rem in `Medium`) and, when it does not fit in the width, the tile script marks it `data-fit="shrink-1"`, then `shrink-2`, then `shrink-3` (the stylesheet then writes it at 84%, 72% then 62% of the starting size, never below 0.8125 rem); if it still does not fit at the smallest size, `data-fit="wrap"` makes it wrap (words that are too long break rather than overflow), without ellipsis or tooltip. A short value keeps its size. The measurement follows the resizing of the tile and the change of the text; it depends on the script, like that of the title: before its first measurement, a value that is too wide is only clipped, without ellipsis. `Size` (`LyraControlSize`, `Medium` by default) sets the tile: `Small` makes it compact (reduced margins, starting value 1.125 rem), `Large` airier (widened margins, 1.75 rem); classes `lyra-stat-tile--small` and `lyra-stat-tile--large` (none for `Medium`), the icon and the title keep their size.
 
-## Tuile de faits : `LyraFactTile` et `LyraFactTileRow`
+## Fact tile: `LyraFactTile` and `LyraFactTileRow`
 
-Une tuile de faits sur une chose (la source d'une exécution, son statut, ses durées), sœur d'`LyraStatTile` (demande d'une application cliente, recette R-28) : un titre, puis des lignes `LyraFactTileRow` d'icône, de libellé et de valeur. `LyraFactTile` : `Title` (obligatoire, passe à la ligne plutôt que de déborder), `Icon` (fragment décoratif avant le titre), `TitleAlign` (`LyraAlignment`, `Center` par défaut ; `Stretch` n'a pas de sens pour une ligne de texte et se lit `Start`), `ChildContent` (les lignes), `Href` ou `OnClick` et `DoubleWidth`. `LyraFactTileRow` : `Icon` (fragment décoratif), `Term` (obligatoire, le terme comme `LyraDescriptionItem.Term` : `Label` désigne un nom accessible, jamais un texte affiché), la valeur en `ChildContent` et `Href` facultatif pour une valeur lien (un `LyraLink`, adresse vérifiée par la politique d'URI).
+A tile of facts about one thing (the source of a run, its status, its durations), sister of `LyraStatTile` (request from a consuming application, acceptance review R-28): a title, then `LyraFactTileRow` lines of icon, label and value. `LyraFactTile`: `Title` (mandatory, wraps rather than overflows), `Icon` (decorative fragment before the title), `TitleAlign` (`LyraAlignment`, `Center` by default; `Stretch` has no meaning for a line of text and reads as `Start`), `ChildContent` (the lines), `Href` or `OnClick` and `DoubleWidth`. `LyraFactTileRow`: `Icon` (decorative fragment), `Term` (mandatory, the term like `LyraDescriptionItem.Term`: `Label` designates an accessible name, never a displayed text), the value in `ChildContent` and an optional `Href` for a link value (a `LyraLink`, address checked by the URI policy).
 
 ```razor
 <LyraTileGrid Columns="3">
     <LyraFactTile Title="Source">
         <Icon><LyraIcon Name="LyraIconName.FolderOpen" /></Icon>
         <ChildContent>
-            <LyraFactTileRow Term="Dépôt" Href="depots/blazor">
+            <LyraFactTileRow Term="Repository" Href="repositories/blazor">
                 <Icon><LyraIcon Name="LyraIconName.Database" /></Icon>
                 <ChildContent>lyra-europe-blazor</ChildContent>
             </LyraFactTileRow>
             <LyraFactTileRow Term="Statut">
                 <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
-                <ChildContent><LyraBadge Tone="LyraTone.Success">Réussi</LyraBadge></ChildContent>
+                <ChildContent><LyraBadge Tone="LyraTone.Success">Succeeded</LyraBadge></ChildContent>
             </LyraFactTileRow>
         </ChildContent>
     </LyraFactTile>
 </LyraTileGrid>
 ```
 
-- **Alignement** : dans une tuile de 18 rem de contenu ou plus (voir « Tuile étroite » pour le reste), toutes les lignes partagent trois colonnes : l'icône (`--lyra-fact-tile-icon-width`, 1,25 rem), le libellé, aussi large que le plus long libellé de la tuile mais jamais plus de la moitié du reste (R1-4, puis demande d'un consommateur du 2026-11-15 : un libellé court ne retient plus la moitié de la tuile), et la valeur, sur toute la place restante. Un hôte peut fixer la colonne de libellé avec `--lyra-fact-tile-label-width` (toute taille de piste, `8rem` ou `1fr` par exemple). La valeur est en `--lyra-font-size-label`, un cran sous le texte courant, le libellé en `--lyra-font-size-sm`. Chaque ligne est une sous-grille de ces colonnes (les mêmes pistes là où `subgrid` manque), et la cellule d'icône existe même sans icône : les libellés gardent leur colonne. La colonne de libellé suivant les libellés de chaque tuile, deux tuiles voisines n'alignent leurs valeurs que si l'hôte fixe `--lyra-fact-tile-label-width` sur la grille (`1fr` redonne le partage à parts égales d'avant). La hauteur d'une ligne suit la densité (celle d'un contrôle). Un hôte change les largeurs une fois, sur la grille ou sur une classe d'une tuile, en posant les deux propriétés.
-- **Tuile étroite** : la tuile est un conteneur de taille (`container-type: inline-size`), jamais la fenêtre : sous 18 rem de contenu (quatre tuiles sur une rangée d'`LyraTileGrid`, par exemple), la colonne de libellé partagée mangerait la place de la valeur. Les lignes quittent alors les colonnes partagées et chacune est une ligne flexible qui passe à la ligne, **décidée ligne par ligne** : l'icône (largeur fixe), le libellé (sa propre largeur) et la valeur (tout le reste, texte calé à la fin) restent sur une seule ligne tant que les trois tiennent, même avec un libellé long et une valeur courte (« ID de l'exécution » et « 2 ») ; quand ils ne tiennent pas, la valeur passe entière sur une seconde ligne, depuis le bord de l'icône, aussi large que la ligne. La coupure se fait sur la taille d'une ligne de chaque élément (le libellé, jamais plus que la place à côté de l'icône ; la valeur, jamais plus que la ligne) : la valeur descend entière avant d'être serrée, et les points de suspension restent le dernier recours pour une valeur plus large qu'une ligne entière ou un libellé plus large que la place à côté de l'icône. Dans ce mode, seules les icônes et les débuts de libellés gardent des verticales communes ; les valeurs sont calées sur le bord de fin. Le seuil est en rem, donc il suit la taille du texte, et il ne suit pas `--lyra-fact-tile-label-width`. Une tuile plus large garde les trois colonnes alignées ; un libellé plus long que sa colonne y est coupé (l'infobulle le donne en entier) : un hôte élargit la colonne une fois avec `--lyra-fact-tile-label-width`.
-- **Coupe et infobulle** : le libellé et la valeur d'une ligne restent sur une ligne ; trop longs, ils sont coupés de points de suspension et lus en entier dans l'infobulle du paquet, au survol et au focus clavier, seulement tant qu'ils sont coupés (le même script `lyra-tooltip.js` que les cellules de grille, que la tuile active à son premier rendu et libère à sa fin ; aucun nouveau script). Le texte entier reste dans la page pour les lecteurs d'écran.
-- **Badges** : un `LyraBadge` dans une valeur est dessiné petit (trois quarts de la hauteur d'un contrôle de la densité, police `--lyra-font-size-xs`) par la règle de la cellule, sans paramètre de taille ; il ne dépasse jamais la cellule.
-- **Tuile entière cliquable** : `Href` ou `OnClick` font de la tuile un seul lien ou un seul bouton, au rendu et au focus d'`LyraStatTile` ; la vérification (les deux ensemble lèvent `ArgumentException`, adresse dangereuse lève `InvalidOperationException`) est partagée avec `LyraStatTile`. Le nom accessible est le contenu (le titre, puis chaque libellé et sa valeur) et non le seul titre, pour que les faits soient lus ; sans `Href` ni `OnClick`, la tuile est un groupe nommé par son titre. Les éléments sont des `span`, valides dans un bouton comme dans un lien. Un `Href` de ligne dans une tuile elle-même lien ou bouton lève `InvalidOperationException` (un lien ne peut pas être dans un lien ni dans un bouton) ; aucun autre élément interactif non plus dans une tuile cliquable (non détecté).
-- **Dans une `LyraTileGrid`** : la tuile est un enfant direct et suit la règle des tuiles (même largeur et, par défaut, même hauteur que ses voisines, `EqualHeights="false"` sur la grille lui laissant sa hauteur naturelle ; `DoubleWidth` sur deux colonnes, rien ne déborde, voir [layout-components.md](layout-components.md), « Règle des tuiles »). Les lignes défilent quand la tuile est trop haute, et sont coupées dans une tuile cliquable (une zone qui défile dans un lien ou un bouton est un arrêt de focus imbriqué). Hors grille, la tuile prend la hauteur de sa colonne.
-## Tuile de navigation : `LyraNavTile`
+- **Alignment**: in a tile with 18 rem of content or more (see "Narrow tile" for the rest), all the lines share three columns: the icon (`--lyra-fact-tile-icon-width`, 1.25 rem), the label, as wide as the longest label of the tile but never more than half of the rest (R1-4, then a request from a consumer of 2026-11-15: a short label no longer holds half of the tile), and the value, over all the remaining room. A host can set the label column with `--lyra-fact-tile-label-width` (any track size, `8rem` or `1fr` for example). The value is in `--lyra-font-size-label`, one notch below body text, the label in `--lyra-font-size-sm`. Each line is a subgrid of these columns (the same tracks where `subgrid` is missing), and the icon cell exists even without an icon: the labels keep their column. Since the label column follows the labels of each tile, two neighboring tiles align their values only if the host sets `--lyra-fact-tile-label-width` on the grid (`1fr` restores the previous equal split). The height of a line follows the density (that of a control). A host changes the widths once, on the grid or on a class of a tile, by setting the two properties.
+- **Narrow tile**: the tile is a size container (`container-type: inline-size`), never the window: below 18 rem of content (four tiles on one row of a `LyraTileGrid`, for example), the shared label column would eat the room of the value. The lines then leave the shared columns and each one is a flex line that wraps, **decided line by line**: the icon (fixed width), the label (its own width) and the value (all the rest, text set against the end) stay on a single line as long as all three fit, even with a long label and a short value ("Identifier of the run" and "2"); when they do not fit, the value moves whole to a second line, from the edge of the icon, as wide as the line. The break is made on the one-line size of each item (the label, never more than the room next to the icon; the value, never more than the line): the value goes down whole before being squeezed, and the ellipsis remains the last resort for a value wider than a whole line or a label wider than the room next to the icon. In this mode, only the icons and the starts of the labels keep common verticals; the values are set against the end edge. The threshold is in rem, therefore it follows the text size, and it does not follow `--lyra-fact-tile-label-width`. A wider tile keeps the three aligned columns; a label longer than its column is cut there (the tooltip gives it in full): a host widens the column once with `--lyra-fact-tile-label-width`.
+- **Cut and tooltip**: the label and the value of a line stay on one line; when too long, they are cut with an ellipsis and read in full in the package tooltip, on hover and keyboard focus, only as long as they are cut (the same `lyra-tooltip.js` script as the grid cells, which the tile activates on its first rendering and releases at its end; no new script). The full text stays in the page for screen readers.
+- **Badges**: a `LyraBadge` in a value is drawn small (three quarters of the height of a control of the density, font `--lyra-font-size-xs`) by the rule of the cell, without a size parameter; it never exceeds the cell.
+- **Whole tile clickable**: `Href` or `OnClick` make the tile a single link or a single button, with the rendering and focus of `LyraStatTile`; the check (both together throw `ArgumentException`, a dangerous address throws `InvalidOperationException`) is shared with `LyraStatTile`. The accessible name is the content (the title, then each label and its value) and not the title alone, so that the facts are read; without `Href` or `OnClick`, the tile is a group named by its title. The elements are `span`s, valid in a button as in a link. A line `Href` in a tile that is itself a link or a button throws `InvalidOperationException` (a link cannot be in a link or in a button); no other interactive element either in a clickable tile (not detected).
+- **In a `LyraTileGrid`**: the tile is a direct child and follows the tile rule (same width and, by default, same height as its neighbors, `EqualHeights="false"` on the grid leaving it its natural height; `DoubleWidth` over two columns, nothing overflows, see [layout-components.md](layout-components.md), "Tile rule"). The lines scroll when the tile is too tall, and are cut in a clickable tile (an area that scrolls in a link or a button is a nested focus stop). Outside a grid, the tile takes the height of its column.
+## Navigation tile: `LyraNavTile`
 
-L'accueil d'une administration ou d'un regroupement de rubriques : `Icon` sur un carré teinté du ton
-`Tone` (`Accent` par défaut), `Title` (obligatoire) et `Description` (ligne atténuée facultative), la
-tuile entière étant un vrai lien vers `Href` (clic du milieu, adresse visible au survol ; adresse vérifiée
-par la politique d'URI du paquet comme celle d'`LyraLink`, un schéma dangereux tel que `javascript:` lève). Au survol,
-seule l'ombre change, la tuile ne bouge pas. Elle prend la hauteur de sa colonne : posées dans un
-`LyraRow` d'`LyraColumn`, les tuiles d'une ligne s'alignent quelles que soient leurs descriptions ; dans
-une `LyraTileGrid`, toutes les tuiles ont la même largeur et la même hauteur, et `DoubleWidth` en étale une
-sur deux colonnes (« Règle des tuiles » dans [layout-components.md](layout-components.md)).
+The home page of an administration or of a grouping of sections: `Icon` on a square tinted with the
+`Tone` tone (`Accent` by default), `Title` (mandatory) and `Description` (optional muted line), the
+whole tile being a real link to `Href` (middle click, address visible on hover; address checked
+by the package URI policy like that of `LyraLink`, a dangerous scheme such as `javascript:` throws). On hover,
+only the shadow changes, the tile does not move. It takes the height of its column: placed in a
+`LyraRow` of `LyraColumn`s, the tiles of a line align whatever their descriptions; in
+a `LyraTileGrid`, all tiles have the same width and the same height, and `DoubleWidth` spreads one
+over two columns ("Tile rule" in [layout-components.md](layout-components.md)).
 
-Dans une `LyraTileGrid`, une tuile sans `Tone` (demande d'une application cliente, recette R1-17) prend la teinte
-de son rang parmi les tuiles de la grille, six teintes à tour de rôle (ambre, bleu, rouge, cyan, magenta, vert) :
-aucune tuile n'a la teinte de la précédente, et l'application n'a aucune couleur à choisir. Ce sont les couleurs
-ANSI vives du thème (`--lyra-ansi-9` à `--lyra-ansi-14`), tenues à 4,5:1 sur la tuile et sur leur carré teinté à
-12 %, en clair comme en sombre ; un hôte peut les remplacer par `--lyra-tile-hue-1` à `--lyra-tile-hue-6`. Un
-`Tone` posé explicitement, `Accent` compris, gagne. Une tuile avec `IsFavorite` est enveloppée dans sa boîte
-(`lyra-nav-tile-host`), enfant direct de la grille à sa place : le rang compte ensemble les tuiles et ces boîtes, si bien
-qu'une tuile favorite prend la teinte de sa place comme les autres. Hors grille, ou si la tuile (ou sa boîte) n'est
-pas un enfant direct de la grille, le défaut reste `Accent`.
+In a `LyraTileGrid`, a tile without `Tone` (request from a consuming application, acceptance review R1-17) takes the tint
+of its rank among the tiles of the grid, six tints in turn (amber, blue, red, cyan, magenta, green):
+no tile has the tint of the previous one, and the application has no color to choose. These are the bright
+ANSI colors of the theme (`--lyra-ansi-9` to `--lyra-ansi-14`), held at 4.5:1 on the tile and on their square tinted at
+12%, light and dark alike; a host can replace them with `--lyra-tile-hue-1` to `--lyra-tile-hue-6`. A
+`Tone` set explicitly, `Accent` included, wins. A tile with `IsFavorite` is wrapped in its box
+(`lyra-nav-tile-host`), a direct child of the grid in its place: the rank counts the tiles and these boxes together, so
+a favorite tile takes the tint of its place like the others. Outside a grid, or if the tile (or its box) is not
+a direct child of the grid, the default stays `Accent`.
 
-`Tinted` (`false` par défaut, demande d'une application cliente) teinte toute la tuile de son ton, et non le seul carré de
-l'icône : un dégradé diagonal du ton sur le fond de carte, de 16 % à 8 % au repos et de 34 % à 20 % au survol ou au focus
-en clair, de 12 % à 6 % et de 20 % à 12 % en sombre, et une bordure tirée du ton. Dans une `LyraTileGrid`, c'est la teinte
-du rang : chaque destination d'un menu d'accueil a sa couleur, tuiles favorites comprises. La description prend la
-couleur du texte, le gris atténué tombant vers 3:1 sur une teinte ; le titre et la description tiennent 4,5:1 sur la
-teinte la plus forte de chaque rang, sur chaque thème et palette, en clair comme en sombre (`NavTileTintedTests`).
+`Tinted` (`false` by default, request from a consuming application) tints the whole tile with its tone, and not only the square of
+the icon: a diagonal gradient of the tone over the card backdrop, from 16% to 8% at rest and from 34% to 20% on hover or focus
+in light mode, from 12% to 6% and from 20% to 12% in dark mode, and a border drawn from the tone. In a `LyraTileGrid`, it is the tint
+of the rank: each destination of a home menu has its color, favorite tiles included. The description takes the
+text color, the muted grey falling to around 3:1 on a tint; the title and the description hold 4.5:1 on the
+strongest tint of each rank, on every theme and palette, light and dark alike (`NavTileTintedTests`).
 
-`IsFavorite` (`bool?`, nul par défaut : aucune bascule) dessine une étoile dans le coin de la tuile, pleine pour un
-favori, vide sinon ; `IsFavoriteChanged` (`EventCallback<bool>`) reçoit la nouvelle valeur, d'où `@bind-IsFavorite`. L'étoile est un
-vrai `<button type="button">` avec `aria-pressed` et un nom localisé (« Ajouter aux favoris », « Retirer des favoris »),
-frère du lien et jamais dedans (un bouton dans un lien est une imbrication invalide) : l'activer ne suit jamais le lien. Avec
-`IsFavorite`, le lien et l'étoile sont dans une boîte `div.lyra-nav-tile-host` qui prend la place du lien dans une `LyraTileGrid`
-(`DoubleWidth` passe alors sur la boîte). Sans `IsFavorite`, le balisage est celui d'avant.
+`IsFavorite` (`bool?`, null by default: no toggle) draws a star in the corner of the tile, filled for a
+favorite, empty otherwise; `IsFavoriteChanged` (`EventCallback<bool>`) receives the new value, hence `@bind-IsFavorite`. The star is a
+real `<button type="button">` with `aria-pressed` and a localized name ("Add to favorites", "Remove from favorites"),
+a sibling of the link and never inside it (a button in a link is an invalid nesting): activating it never follows the link. With
+`IsFavorite`, the link and the star are in a `div.lyra-nav-tile-host` box that takes the place of the link in a `LyraTileGrid`
+(`DoubleWidth` then goes on the box). Without `IsFavorite`, the markup is the previous one.
 
-`Disabled` (faux par défaut ; demande d'une application cliente, lot W-8) est pour la tuile qui ne mène nulle
-part pour l'instant (rien à examiner, un droit absent) : elle n'a plus d'attribut `href`, donc ne s'ouvre ni
-au clic ni au clic du milieu et ne prend pas le focus au clavier ; elle porte `role="link"` et
-`aria-disabled="true"` pour être annoncée comme un lien indisponible, et la classe `lyra-nav-tile--disabled`
-l'atténue (opacité de 0,55 comme les autres éléments désactivés du paquet, curseur « interdit », pas de relief
-au survol). Sa taille ne change pas, dans une `LyraColumn` comme dans une `LyraTileGrid`. `Href` reste vérifié.
+`Disabled` (false by default; request from a consuming application, lot W-8) is for the tile that leads
+nowhere for now (nothing to examine, a missing permission): it no longer has an `href` attribute, so it opens neither
+on click nor on middle click and does not take keyboard focus; it carries `role="link"` and
+`aria-disabled="true"` to be announced as an unavailable link, and the `lyra-nav-tile--disabled` class
+dims it (opacity of 0.55 like the other disabled elements of the package, "not allowed" cursor, no raised effect
+on hover). Its size does not change, in a `LyraColumn` as in a `LyraTileGrid`. `Href` is still checked.
 
-`FitTitle` (faux par défaut ; demande d'une application cliente, recette R-57) tient le titre sur une ligne
-dans une colonne étroite, six tuiles par rangée par exemple : la taille de la police du titre diminue avec la
-largeur de la tuile (unités de requête de conteneur, sans script) jusqu'à ce que tout le titre tienne, aucun
-mot n'est coupé, et le titre et la description sont alignés à gauche au lieu d'être centrés. La taille se
-calcule d'après la longueur de `Title`, arrondie à un palier (8, 12, 16, 20, 24, 32 ou 48 caractères, une
-classe et jamais un style en ligne) et s'arrête à 0,75rem ; en dessous, le titre est coupé par des points
-de suspension. Le calcul compte 0,6em par caractère : une police très large peut couper un titre un peu avant.
-Dans une `LyraTileGrid`, les tuiles à `FitTitle` partagent une seule taille de titre (recette R-9) : chacune
-déclare la longueur de son titre à la grille, qui retient la plus longue (exacte jusqu'à 32 caractères, puis les
-paliers 40 et 48) et la porte en classe (`lyra-tile-grid--fit-N`, une propriété CSS que les tuiles héritent). La
-taille se calcule alors d'après la largeur réelle d'une tuile et ce titre le plus long : « Qualité » n'est pas plus
-petit qu'« Environnements » tant que celui-ci tient, puis tous diminuent ensemble, jusqu'au même plancher de
-0,75rem, quand le plus long toucherait le bord. La grille ne se rend de nouveau que si cette longueur change ;
-l'ajout, le retrait ou le changement du titre d'une tuile la met à jour. Hors grille, la tuile garde son palier propre.
+`FitTitle` (false by default; request from a consuming application, acceptance review R-57) keeps the title on one line
+in a narrow column, six tiles per row for example: the font size of the title decreases with the
+width of the tile (container query units, without script) until the whole title fits, no
+word is cut, and the title and the description are left-aligned instead of centered. The size is
+computed from the length of `Title`, rounded to a step (8, 12, 16, 20, 24, 32 or 48 characters, a
+class and never an inline style) and stops at 0.75rem; below that, the title is cut with an
+ellipsis. The calculation counts 0.6em per character: a very wide font can cut a title a little early.
+In a `LyraTileGrid`, the tiles with `FitTitle` share a single title size (acceptance review R-9): each one
+declares the length of its title to the grid, which retains the longest (exact up to 32 characters, then the
+steps 40 and 48) and carries it as a class (`lyra-tile-grid--fit-N`, a CSS property that the tiles inherit). The
+size is then computed from the real width of a tile and this longest title: "Quality" is not
+smaller than "Environments" as long as the latter fits, then all shrink together, down to the same floor
+of 0.75rem, when the longest would touch the edge. The grid renders again only if this length changes;
+adding, removing or changing the title of a tile updates it. Outside a grid, the tile keeps its own step.
 
-`IconAlign` et `TitleAlign` (`LyraAlignment?`, nuls par défaut ; demande d'une application cliente, recette R-57)
-placent séparément l'icône, et le titre avec sa description, en travers de la tuile : `Start`, `Center` ou
-`End`, `Stretch` valant `Start`. Nuls, la tuile garde son placement : centré, ou au début avec `FitTitle`.
-Avec `FitTitle`, le titre continue d'adapter sa taille à sa longueur quel que soit l'alignement.
+`IconAlign` and `TitleAlign` (`LyraAlignment?`, null by default; request from a consuming application, acceptance review R-57)
+place the icon, and the title with its description, separately across the tile: `Start`, `Center` or
+`End`, `Stretch` counting as `Start`. When null, the tile keeps its placement: centered, or at the start with `FitTitle`.
+With `FitTitle`, the title keeps adapting its size to its length whatever the alignment.
 
-Au survol (recette R-58), une tuile qui mène quelque part prend la teinte de son `Tone` sur la bordure et
-le fond, en plus de l'ombre, pour rester visible sur un thème sombre ; une tuile `Disabled` ne change pas.
+On hover (acceptance review R-58), a tile that leads somewhere takes the tint of its `Tone` on the border and
+the backdrop, in addition to the shadow, to stay visible on a dark theme; a `Disabled` tile does not change.
 
 ```razor
 <LyraRow Gap="LyraSpacing.Medium">
     <LyraColumn Span="12" MediumSpan="4">
-        <LyraNavTile Href="admin/utilisateurs" Title="Utilisateurs" Description="Comptes et rôles" Tone="LyraTone.Info">
+        <LyraNavTile Href="admin/users" Title="Users" Description="Accounts and roles" Tone="LyraTone.Info">
             <Icon><LyraIcon Name="LyraIconName.Users" /></Icon>
         </LyraNavTile>
     </LyraColumn>
 </LyraRow>
 ```
 
-## Assistant : `LyraWizard` et `LyraWizardStep`
+## Wizard: `LyraWizard` and `LyraWizardStep`
 
 ```razor
-<LyraWizard @bind-Value="Etape" FinishText="Créer" OnFinish="CreerAsync" OnCancel="Fermer">
-    <LyraWizardStep Title="Identité" CanContinue="@NomSaisi">...</LyraWizardStep>
+<LyraWizard @bind-Value="Etape" FinishText="Create" OnFinish="CreerAsync" OnCancel="Fermer">
+    <LyraWizardStep Title="Identity" CanContinue="@NomSaisi">...</LyraWizardStep>
     <LyraWizardStep Title="Options" Validate="ValiderOptionsAsync">...</LyraWizardStep>
-    <LyraWizardStep Title="Récapitulatif">...</LyraWizardStep>
+    <LyraWizardStep Title="Summary">...</LyraWizardStep>
 </LyraWizard>
 ```
 
-La progression (`LyraProgressBar`, « Étape 2 sur 3 »), la liste des étapes (`LyraSteps`), l'étape
-courante dans un corps unique que les boutons d'étape contrôlent, puis Précédent, Suivant ou
-`FinishText`, et Annuler en `Secondary` si `OnCancel` a un gestionnaire. Revenir en arrière est libre.
-Avancer, par Suivant, Terminer ou une étape déjà atteinte de la liste, demande d'abord l'étape courante :
-`CanContinue` à faux désactive le bouton, `Validate` répond au clic et garde l'étape s'il rend faux
-(l'étape dit pourquoi). Une étape non atteinte ne se clique pas. Quand l'utilisateur change d'étape, le
-focus passe au corps ; une région de statut annonce « Étape 2 sur 3 : Options ». L'assistant ne dessine aucun
-voile : dans un `LyraDialog`, Échap et la croix restent ceux du dialogue.
+The progress (`LyraProgressBar`, "Step 2 of 3"), the list of steps (`LyraSteps`), the current
+step in a single body that the step buttons control, then Previous, Next or
+`FinishText`, and Cancel as `Secondary` if `OnCancel` has a handler. Going back is free.
+Moving forward, through Next, Finish or an already reached step of the list, first asks the current step:
+`CanContinue` set to false disables the button, `Validate` answers the click and keeps the step if it returns false
+(the step says why). A step not yet reached cannot be clicked. When the user changes step, the
+focus moves to the body; a status region announces "Step 2 of 3 : Options". The wizard draws no
+veil: in a `LyraDialog`, Escape and the close cross remain those of the dialog.
 
-`OnFinish` est levé par le bouton `FinishText` une fois que la dernière étape laisse l'utilisateur continuer.
+`OnFinish` is raised by the `FinishText` button once the last step lets the user continue.
 
-Les boutons restent à la même place quelle que soit l'étape : le corps a une hauteur contrôlée,
-`BodyHeight` (longueur CSS comme `24rem`, `400px`, `50vh` ou `100%`), à défaut la propriété
-`--lyra-wizard-body-height` de la feuille de l'hôte, à défaut `min(24rem, 60vh)`. Une étape plus haute
-défile dans le corps, au-dessus du pied (`lyra-wizard__foot`) ; une étape plus courte laisse du vide. La
-valeur est posée par le script d'interop comme propriété personnalisée (jamais en attribut `style`) ; sans
-interactivité, la hauteur de la feuille s'applique. Le même corps sert dans un `LyraDialog`, où la hauteur
-par défaut tient dans la fenêtre (`60vh`). `BodyHeight="auto"` rend l'ancien comportement : le corps suit
-son contenu et, dans un conteneur en colonne, le pied se colle au bord bas. Le bandeau des boutons ne prend un fond
-(`--lyra-wizard-actions-background`, la surface de carte par défaut) que tant qu'il est collé, par une
-requête de conteneur `scroll-state` : une étape courte ne peint aucune barre sur la page. Sans cette
-requête, le bandeau reste transparent. La piste de progression a l'épaisseur commune des barres (2 px).
+The buttons stay in the same place whatever the step: the body has a controlled height,
+`BodyHeight` (CSS length such as `24rem`, `400px`, `50vh` or `100%`), failing that the
+`--lyra-wizard-body-height` property of the host's stylesheet, failing that `min(24rem, 60vh)`. A taller step
+scrolls inside the body, above the footer (`lyra-wizard__foot`); a shorter step leaves empty space. The
+value is set by the interop script as a custom property (never as a `style` attribute); without
+interactivity, the height of the stylesheet applies. The same body is used in a `LyraDialog`, where the default
+height fits in the window (`60vh`). `BodyHeight="auto"` restores the old behavior: the body follows
+its content and, in a column container, the footer sticks to the bottom edge. The button band takes a backdrop
+(`--lyra-wizard-actions-background`, the card surface by default) only while it is stuck, through a
+`scroll-state` container query: a short step paints no bar on the page. Without this
+query, the band stays transparent. The progress track has the common thickness of the bars (2 px).
 
-Les étapes prennent leur rang dans l'ordre de leur premier rendu : une étape affichée plus tard sous
-condition passe en fin de liste. Un assistant aux étapes variables les déclare toutes.
+The steps take their rank in the order of their first rendering: a step shown later under a
+condition goes to the end of the list. A wizard with variable steps declares them all.
 
-L'assistant transmet à ses `LyraStepsItem`, par une valeur en cascade interne, l'identifiant de son
-corps : le bouton de chaque étape contrôle ce panneau et l'élément ne rend pas de panneau à lui. Hors
-d'un assistant, chaque étape garde son propre panneau.
+The wizard passes to its `LyraStepsItem`s, through an internal cascading value, the identifier of its
+body: the button of each step controls that panel and the item renders no panel of its own. Outside
+a wizard, each step keeps its own panel.
 
-`LyraStepsItem.Icon` (fragment, comme l'`Icon` des autres composants, en général un `LyraIcon`) affiche
-une icône dans la pastille de l'étape à la place de son numéro (une étape franchie, par exemple) ;
-l'icône est décorative et le numéro reste lu par les technologies d'assistance.
+`LyraStepsItem.Icon` (fragment, like the `Icon` of the other components, usually a `LyraIcon`) displays
+an icon in the badge of the step in place of its number (a completed step, for example);
+the icon is decorative and the number is still read by assistive technologies.
 
-## Liste de définitions : `LyraDescriptionList` et `LyraDescriptionItem`
+## Description list: `LyraDescriptionList` and `LyraDescriptionItem`
 
-Un `dl` dont chaque `LyraDescriptionItem` (`Term`, la valeur en `ChildContent`, `ActionsContent` après elle)
-est un groupe `dt`/`dd`. `Icon` (en général un `LyraIcon`, décoratif) précède le libellé, à la couleur
-d'accent et à la taille fixée par le paquet, sur la même ligne que le texte. `Columns` range les éléments sur 1 à 4 colonnes (borné) ; sous 40rem d'écran, une
-seule colonne. Côte à côte, le libellé et sa valeur sont centrés verticalement sur la même ligne, même
-quand le libellé passe sur deux lignes.
+A `dl` in which each `LyraDescriptionItem` (`Term`, the value in `ChildContent`, `ActionsContent` after it)
+is a `dt`/`dd` group. `Icon` (usually a `LyraIcon`, decorative) precedes the label, in the accent
+color and at the size set by the package, on the same line as the text. `Columns` arranges the items over 1 to 4 columns (bounded); below a 40rem screen, a
+single column. Side by side, the label and its value are vertically centered on the same line, even
+when the label runs over two lines.
 
-`Responsive` (`true` par défaut) empile chaque libellé au-dessus de sa valeur, tous deux au début, quand
-la liste elle-même mesure moins de 30rem (panneau latéral, carte étroite), quelle que soit la largeur de
-l'écran : c'est une requête de conteneur sur la liste (conteneur nommé `lyra-description-list`), chaque
-élément prend alors une ligne entière, quel que soit `Columns`. La liste se dimensionne alors sur son
-conteneur et non sur son contenu : `Responsive="false"` pour une liste qui doit prendre la largeur de son
-contenu (parent ajusté au contenu). Le seuil est fixe, une requête de conteneur n'acceptant pas de
-variable CSS.
+`Responsive` (`true` by default) stacks each label above its value, both at the start, when
+the list itself measures less than 30rem (side panel, narrow card), whatever the width of
+the screen: it is a container query on the list (container named `lyra-description-list`), each
+item then takes a whole line, whatever `Columns`. The list then sizes itself on its
+container and not on its content: `Responsive="false"` for a list that must take the width of its
+content (parent fitted to the content). The threshold is fixed, since a container query accepts no
+CSS variable.
 
-## Infobulle : largeur et texte long
+## Tooltip: width and long text
 
-`LyraTooltip.MaxWidth` borne la largeur de la boîte ouverte : `Standard` (18 rem, défaut), `Narrow`
-(12 rem) ou `Wide` (28 rem). Au-delà, le texte passe à la ligne ; il n'est jamais coupé par la largeur.
-Un texte plus long que `CompactLength` (240 caractères par défaut) s'ouvre sur un aperçu coupé à la
-dernière frontière de mot, terminé par une ellipse, et une action « Afficher plus » qui déplie tout ;
-« Afficher moins » le replie, et quitter l'infobulle la replie aussi. La boîte d'un tel texte prend le
-pointeur : un pont transparent couvre l'écart entre elle et le pointeur, et elle cesse de le suivre dès
-qu'il y entre. Le texte complet reste la description accessible du déclencheur. `CompactLength` à 0
-ou null garde toujours le texte entier.
+`LyraTooltip.MaxWidth` bounds the width of the open box: `Standard` (18 rem, default), `Narrow`
+(12 rem) or `Wide` (28 rem). Beyond that, the text wraps; it is never cut by the width.
+A text longer than `CompactLength` (240 characters by default) opens on a preview cut at the
+last word boundary, ended with an ellipsis, and an "Show more" action that unfolds everything;
+"Show less" folds it back, and leaving the tooltip folds it back too. The box of such a text takes the
+pointer: a transparent bridge covers the gap between it and the pointer, and it stops following the pointer as soon
+as the pointer enters it. The full text remains the accessible description of the trigger. `CompactLength` set to 0
+or null always keeps the whole text.
 
-## Date relative : `LyraRelativeTime`
+## Relative date: `LyraRelativeTime`
 
-`<LyraRelativeTime Value="Signal" RefreshInterval="TimeSpan.FromMinutes(1)" />` écrit « il y a 2 min »
-(« 2 min ago » en anglais) dans un élément `time` dont `datetime` porte l'instant exact en UTC. La date
-absolue (`Format`, date et heure complètes de la culture par défaut, dans `TimeZone`, le fuseau local
-par défaut) s'affiche dans une infobulle au survol et au focus clavier, et décrit l'élément aux lecteurs
-d'écran. L'unité est la plus grande contenue au moins une fois, arrondie vers le bas : secondes,
-minutes, heures, jours, mois de trente jours, années de 365 jours ; moins de cinq secondes donne « à
-l'instant », une date future « dans 5 min » (ses unités viennent de clés propres au futur,
-`RelativeTimeFutureSeconds` à `RelativeTimeFutureYears`, pour les langues où l'unité s'accorde autrement
-après « dans »). Maintenant est l'heure du `TimeProvider` enregistré dans les services de l'hôte
-(`TimeProvider.System` s'il n'en enregistre aucun). `RefreshInterval` redessine l'étiquette sur un
-minuteur créé par cette horloge, démarré après le rendu, détruit avec le composant.
+`<LyraRelativeTime Value="Signal" RefreshInterval="TimeSpan.FromMinutes(1)" />` writes "il y a 2 min"
+("2 min ago" in English) in a `time` element whose `datetime` carries the exact instant in UTC. The absolute
+date (`Format`, full date and time of the culture by default, in `TimeZone`, the local time zone
+by default) is shown in a tooltip on hover and keyboard focus, and describes the element to screen
+readers. The unit is the largest one contained at least once, rounded down: seconds,
+minutes, hours, days, months of thirty days, years of 365 days; less than five seconds gives "just
+now", a future date "in 5 min" (its units come from keys specific to the future,
+`RelativeTimeFutureSeconds` to `RelativeTimeFutureYears`, for languages where the unit agrees differently
+after the word for "in"). Now is the time of the `TimeProvider` registered in the host's services
+(`TimeProvider.System` if it registers none). `RefreshInterval` redraws the label on a
+timer created by that clock, started after rendering, destroyed with the component.

@@ -1,17 +1,17 @@
-# Média : tuile vidéo et scène de vignettes (famille Media)
+# Media: video tile and thumbnail stage (Media family)
 
-La famille Media regroupe les composants des scènes de vidéo : un appel, un partage d'écran (une tuile vidéo, une scène qui en place plusieurs). Elle ne dépend d'aucun
-service : le flux et ce qui le porte restent dans le navigateur, et l'application relie ses participants à la scène.
+The Media family gathers the components of video scenes: a call, a screen share (a video tile, a stage that places several). It depends on no
+service: the stream and what carries it stay in the browser, and the application connects its participants to the stage.
 
-| Composant | Rôle |
+| Component | Role |
 | --- | --- |
-| `LyraMediaTile` | Une vidéo en direct (un `MediaStream` de l'application) avec son nom, ses icônes d'état, les boutons de l'hôte, le plein écran et un calque de dessin posé exactement sur l'image ; export PNG de l'image avec les traits. |
-| `LyraMediaStage` | Scène d'un grand élément principal et d'au plus six vignettes (au-delà, la bande défile), ou grille d'éléments de même taille : l'élément principal se change d'un clic ou au clavier, sans recréer les éléments qui jouent un flux. |
+| `LyraMediaTile` | A live video (a `MediaStream` of the application) with its name, its status icons, the host's buttons, full screen and a drawing layer placed exactly over the picture; PNG export of the picture with the strokes. |
+| `LyraMediaStage` | Stage of one large main item and at most six thumbnails (beyond that, the strip scrolls), or grid of items of the same size: the main item is changed by a click or from the keyboard, without recreating the items that play a stream. |
 
 ## LyraMediaStage
 
-`LyraMediaStage<TItem>` place des éléments ; il ne dessine rien d'eux. Ce que contient un élément (une vidéo, une
-image, une carte) est le rendu de `ItemTemplate`, qui remplit le cadre 16:9 que la scène lui donne.
+`LyraMediaStage<TItem>` places items; it draws nothing of them. What an item contains (a video, an
+image, a card) is the rendering of `ItemTemplate`, which fills the 16:9 frame that the stage gives it.
 
 ```razor
 <LyraMediaStage TItem="Participant"
@@ -26,110 +26,110 @@ image, une carte) est le rendu de `ItemTemplate`, qui remplit le cadre 16:9 que 
 </LyraMediaStage>
 ```
 
-### Paramètres
+### Parameters
 
-- `Items` (obligatoire) : `IReadOnlyList<TItem>`. Une liste nulle est lue comme une liste vide. Les éléments gardent leur
-  ordre dans le document et au clavier ; l'élément principal n'est pas déplacé dans la liste, il est seulement dessiné
-  en grand.
-- `ItemTemplate` (obligatoire) : `RenderFragment<TItem>`, rendu de chaque élément, principal ou vignette. Sans lui, la
-  scène refuse de s'afficher (`ArgumentNullException`).
-- `KeyOf` : identité stable d'un élément, posée en `@key`. Par défaut l'élément lui-même. Deux éléments ne partagent pas
-  la même clé.
-- `ItemLabel` : nom d'un élément pour le bouton de sa vignette et pour l'annonce (le nom d'un participant). Sans lui, ou
-  avec un texte vide, l'élément est nommé par sa position (« Élément 3 »).
-- `MainItem` et `MainItemChanged` : l'élément principal, lié dans les deux sens (`@bind-MainItem`). `null`, ou un élément
-  qui n'est pas dans `Items` (comparé par `KeyOf` quand il est posé), laisse le premier élément principal. Le choix fait
-  par un clic reste tant que le parent ne donne pas une autre valeur : un parent qui ne lie pas le paramètre ne le
-  reprend pas. L'événement est levé avec l'élément devenu principal ; il ne l'est pas quand c'est le parent qui change la
-  valeur, ni quand l'élément principal disparaît de `Items`.
-- `Label` : nom accessible de la scène (groupe). Un texte localisé « Scène média » par défaut.
-- `Id`, `Class` et les attributs supplémentaires vont sur l'élément le plus externe, comme pour les autres composants.
-- `Layout` : `LyraMediaStageLayout`, `Spotlight` par défaut (un grand élément principal et une bande de vignettes) ou
-  `Grid` (tous les éléments à la même taille, voir « Disposition en grille »). Changer de disposition ne change que des
-  classes : aucun élément n'est recréé, et l'élément principal est gardé pour le retour en `Spotlight`.
-- `Columns` : `int?`, colonnes de la grille, de 1 à 6 (hors de cet intervalle : `ArgumentOutOfRangeException`). `null`,
-  le défaut, choisit selon le nombre d'éléments : autant de colonnes que d'éléments jusqu'à trois, deux pour quatre (deux
-  par deux), trois de cinq à neuf, puis quatre, cinq et six. Les rangées suivent du nombre d'éléments. Sans effet en
+- `Items` (mandatory): `IReadOnlyList<TItem>`. A null list is read as an empty list. The items keep their
+  order in the document and on the keyboard; the main item is not moved in the list, it is only drawn
+  large.
+- `ItemTemplate` (mandatory): `RenderFragment<TItem>`, rendering of each item, main or thumbnail. Without it, the
+  stage refuses to display (`ArgumentNullException`).
+- `KeyOf`: stable identity of an item, set as `@key`. By default the item itself. Two items do not share
+  the same key.
+- `ItemLabel`: name of an item for the button of its thumbnail and for the announcement (the name of a participant). Without it, or
+  with an empty text, the item is named by its position ("Item 3").
+- `MainItem` and `MainItemChanged`: the main item, bound both ways (`@bind-MainItem`). `null`, or an item
+  that is not in `Items` (compared by `KeyOf` when it is set), leaves the first item as main. The choice made
+  by a click remains as long as the parent does not give another value: a parent that does not bind the parameter does not
+  take it back. The event is raised with the item that became main; it is not raised when the parent changes the
+  value, or when the main item disappears from `Items`.
+- `Label`: accessible name of the stage (group). A localized text "Media stage" by default.
+- `Id`, `Class` and the additional attributes go on the outermost element, as for the other components.
+- `Layout`: `LyraMediaStageLayout`, `Spotlight` by default (one large main item and a strip of thumbnails) or
+  `Grid` (all items at the same size, see "Grid layout"). Changing the layout changes only
+  classes: no item is recreated, and the main item is kept for the return to `Spotlight`.
+- `Columns`: `int?`, columns of the grid, from 1 to 6 (outside this range: `ArgumentOutOfRangeException`). `null`,
+  the default, chooses according to the number of items: as many columns as items up to three, two for four (two
+  by two), three from five to nine, then four, five and six. The rows follow from the number of items. No effect in
   `Spotlight`.
 
-### Un conteneur plat, des clés stables
+### A flat container, stable keys
 
-Tous les éléments sont les enfants directs d'un même élément, dans l'ordre de `Items`, chacun sous sa clé. Le rôle
-(principal ou vignette) est une classe, `lyra-media-stage__item--main`, et la place est celle de la feuille de style :
-changer l'élément principal change une classe, jamais la structure. Le navigateur déplace les éléments existants au lieu
-de les recréer : une `<video>` à l'intérieur continue de jouer, sans coupure ni nouveau flux. Les tests le prouvent par
-la durée de vie des composants que rend le gabarit (aucun n'est supprimé ni recréé quand le principal change, et un
-élément suit sa clé quand l'hôte réordonne la liste) et la sonde navigateur par l'identité de l'élément DOM.
+All the items are direct children of the same element, in the order of `Items`, each one under its key. The role
+(main or thumbnail) is a class, `lyra-media-stage__item--main`, and the place is that of the stylesheet:
+changing the main item changes a class, never the structure. The browser moves the existing elements instead
+of recreating them: a `<video>` inside keeps playing, without interruption or a new stream. The tests prove it by
+the lifetime of the components that the template renders (none is removed or recreated when the main one changes, and an
+item follows its key when the host reorders the list) and the browser probe by the identity of the DOM element.
 
-### Une vignette se choisit à la souris, au toucher et au clavier
+### A thumbnail is chosen with the mouse, by touch and from the keyboard
 
-Chaque vignette porte son propre bouton, `<button type="button">` nommé « Afficher … en grand » (traduit dans les
-24 langues), qui couvre la vignette sous son contenu. Un clic sur l'image tombe donc sur ce bouton, alors que les
-contrôles que le contenu dessine (un bouton de micro, un lien, un champ) gardent leurs propres clics : le contenu ne
-reçoit les événements du pointeur que sur ses contrôles interactifs. Le bouton est un frère du contenu et jamais un
-parent ni un enfant d'un autre contrôle : aucun élément interactif n'en contient un autre. Il est dans l'ordre de
-tabulation (Tab pour l'atteindre, Entrée ou Espace pour l'activer) et montre, au survol et au focus, un cadre complet et
-une icône d'agrandissement ; sur un écran sans survol l'icône est toujours visible. L'élément principal n'a pas de bouton : une fois le choix fait, le focus passe à son
-élément (`tabindex="-1"`, cadre de focus visible au clavier), pour qu'un utilisateur du clavier ne perde pas sa place
-quand le bouton qu'il vient d'activer quitte la vignette.
+Each thumbnail carries its own button, `<button type="button">` named "Afficher … en grand" (translated in the
+24 languages), which covers the thumbnail below its content. A click on the picture therefore lands on this button, while the
+controls that the content draws (a microphone button, a link, a field) keep their own clicks: the content
+receives pointer events only on its interactive controls. The button is a sibling of the content and never a
+parent or a child of another control: no interactive element contains another. It is in the tab
+order (Tab to reach it, Enter or Space to activate it) and shows, on hover and focus, a full frame and
+an enlarge icon; on a screen without hover the icon is always visible. The main item has no button: once the choice is made, focus moves to its
+element (`tabindex="-1"`, focus frame visible from the keyboard), so that a keyboard user does not lose their place
+when the button they just activated leaves the thumbnail.
 
-Le changement est annoncé poliment (`role="status"`, `aria-live="polite"`) : « Grace est affiché en grand ».
+The change is announced politely (`role="status"`, `aria-live="polite"`): "Grace is now shown large".
 
-### Disposition
+### Layout
 
-La disposition suit la largeur de la scène elle-même (requêtes de conteneur), pas celle de la fenêtre :
+The layout follows the width of the stage itself (container queries), not that of the window:
 
-- **Large (40rem et plus)** : l'élément principal à gauche en 16:9, jamais plus haut que `40rem`, et les vignettes en une
-  colonne à droite, de la hauteur de l'élément principal ; la colonne défile verticalement quand toutes les vignettes n'y
-  tiennent pas.
-- **Étroit (moins de 40rem, par exemple 375 px)** : l'élément principal en haut, les vignettes en une seule rangée dessous
-  qui défile de côté.
-- Une vignette garde son cadre 16:9. L'élément principal est de 16:9 à la largeur qui lui reste ; plafonné en hauteur, il
-  reste de la même largeur et son contenu s'y centre.
-- **Un seul élément** : il est l'élément principal, sans bande de vignettes. **Aucun élément** : la scène est vide : son
-  élément et son nom accessible sont dessinés, elle ne montre rien.
+- **Wide (40rem and more)**: the main item on the left in 16:9, never taller than `40rem`, and the thumbnails in a
+  column on the right, of the height of the main item; the column scrolls vertically when all the thumbnails do not
+  fit in it.
+- **Narrow (less than 40rem, for example 375 px)**: the main item at the top, the thumbnails in a single row below
+  that scrolls sideways.
+- A thumbnail keeps its 16:9 frame. The main item is 16:9 at the width that remains to it; capped in height, it
+  stays at the same width and its content is centered in it.
+- **A single item**: it is the main item, without a thumbnail strip. **No item**: the stage is empty: its
+  element and its accessible name are drawn, it shows nothing.
 
-La disposition n'emploie ni liseré ni attribut `style` : cadres complets, fond, ombre et espacement, et des longueurs de
-conteneur seulement. Le placement de l'élément principal (hors flux, contre un cadre qui ne défile pas) est ce qui le
-garde en place quand la rangée de vignettes défile.
+The layout uses neither an edge line nor a `style` attribute: full frames, backdrop, shadow and spacing, and container
+lengths only. The placement of the main item (out of flow, against a frame that does not scroll) is what
+keeps it in place when the row of thumbnails scrolls.
 
-Variables CSS (lues avec une valeur de repli, posées sur la scène ou un ancêtre) :
+CSS variables (read with a fallback value, set on the stage or an ancestor):
 
-| Variable | Défaut | Effet |
+| Variable | Default | Effect |
 |---|---|---|
-| `--lyra-media-stage-main-max-height` | `40rem` | Hauteur maximale de l'élément principal. |
-| `--lyra-media-stage-thumb-width` | `9rem` en étroit, `14%` de la scène entre `8rem` et `12rem` en large | Largeur d'une vignette. |
-| `--lyra-media-stage-gap` | l'espace petit du thème (`--lyra-space-sm`) | Espace entre les éléments. |
+| `--lyra-media-stage-main-max-height` | `40rem` | Maximum height of the main item. |
+| `--lyra-media-stage-thumb-width` | `9rem` when narrow, `14%` of the stage between `8rem` and `12rem` when wide | Width of a thumbnail. |
+| `--lyra-media-stage-gap` | the small spacing of the theme (`--lyra-space-sm`) | Space between the items. |
 
-### Disposition en grille
+### Grid layout
 
-Avec `Layout="LyraMediaStageLayout.Grid"`, tous les éléments ont la même taille et se partagent la scène, chacun dans un
-cadre 16:9 : deux côte à côte (2x1), trois (3x1), quatre en deux par deux (2x2), cinq ou six en trois par deux (3x2).
-Un cadre a la largeur de sa colonne, réduite pour que toutes les rangées tiennent dans `--lyra-media-stage-main-max-height`
-(`40rem`, le plafond de l'élément principal) ; les cadres sont alors centrés. Au-delà de six rangées (plus de 36
-éléments, ou peu de colonnes imposées), les cadres gardent la largeur de leur colonne. Rien ne défile et il n'y a pas de
-bande de vignettes, à toutes les largeurs.
+With `Layout="LyraMediaStageLayout.Grid"`, all the items have the same size and share the stage, each in a
+16:9 frame: two side by side (2x1), three (3x1), four in two by two (2x2), five or six in three by two (3x2).
+A frame has the width of its column, reduced so that all the rows fit in `--lyra-media-stage-main-max-height`
+(`40rem`, the cap of the main item); the frames are then centered. Beyond six rows (more than 36
+items, or few columns imposed), the frames keep the width of their column. Nothing scrolls and there is no
+thumbnail strip, at any width.
 
-Aucun élément n'y est principal et aucun n'a de bouton « Afficher en grand » : le contenu reçoit tous ses clics, et
-ses propres contrôles restent dans l'ordre de tabulation. `MainItem` reste défini (la valeur du parent ou le dernier
-choix) et redevient l'élément principal au retour en `Spotlight`. La bascule ne fait qu'ajouter ou retirer des classes
-et les boutons posés à côté des contenus : une `<video>` continue de jouer (sonde `mediastage`).
+No item is main there and none has an "Afficher en grand" button: the content receives all its clicks, and
+its own controls stay in the tab order. `MainItem` stays defined (the value of the parent or the last
+choice) and becomes the main item again on returning to `Spotlight`. The toggle only adds or removes classes
+and the buttons placed beside the contents: a `<video>` keeps playing (probe `mediastage`).
 
-Un choix qui arrive pendant la grille (un clic parti juste avant la bascule) ne change rien et ne lève rien.
+A choice that arrives during the grid (a click sent just before the toggle) changes nothing and raises nothing.
 
-### Limites
+### Limits
 
-- Les vignettes ne sont pas réordonnées selon qui parle, et la scène ne choisit jamais l'élément principal elle-même :
-  c'est le parent, par `MainItem`.
-- Le placement des vignettes à droite ou dessous est celui de la largeur de la scène ; il n'y a pas de paramètre pour
-  forcer l'une des deux.
+- The thumbnails are not reordered according to who is speaking, and the stage never chooses the main item itself:
+  that is the parent, through `MainItem`.
+- The placement of the thumbnails on the right or below follows the width of the stage; there is no parameter to
+  force either one.
 
 ## LyraMediaTile
 
-`LyraMediaTile` montre une vidéo en direct que l'application possède (un pair WebRTC, un partage d'écran, une caméra) :
-son nom, des icônes d'état, les boutons de l'hôte, un bouton plein écran, une fenêtre séparée et, en option, un calque de dessin posé
-exactement sur l'image. Rien ne part vers un serveur : le flux et les traits restent dans le navigateur, et l'hôte
-transporte lui-même les traits d'une tuile à l'autre.
+`LyraMediaTile` shows a live video that the application owns (a WebRTC peer, a screen share, a camera):
+its name, status icons, the host's buttons, a full screen button, a separate window and, optionally, a drawing layer placed
+exactly over the picture. Nothing goes to a server: the stream and the strokes stay in the browser, and the host
+carries the strokes from one tile to another itself.
 
 ```razor
 <LyraMediaTile Stream="peerStream"
@@ -146,180 +146,180 @@ transporte lui-même les traits d'une tuile à l'autre.
 </LyraMediaTile>
 ```
 
-### Le flux appartient à l'application
+### The stream belongs to the application
 
-`Stream` est un `IJSObjectReference` vers un `MediaStream` JavaScript que l'application a créé dans son propre module
-(`getUserMedia`, `getDisplayMedia`, une connexion pair à pair, `canvas.captureStream`) et rendu à .NET comme référence.
-La tuile le pose en `srcObject` de son `<video>`, le remplace quand le paramètre change et vide `srcObject` quand il
-devient nul. **Elle n'arrête, ne clone et n'ajoute aucune piste** : le flux, ses pistes et la référence restent à
-l'application, qui les arrête et les libère, et la référence doit vivre tant qu'elle est le `Stream` d'une tuile.
-Détruire la tuile vide son `srcObject` et libère son module, sans toucher au flux ; plusieurs tuiles peuvent montrer le
-même flux. Un flux qui n'est pas un `MediaStream` est refusé par le navigateur (une `JSException`).
+`Stream` is an `IJSObjectReference` to a JavaScript `MediaStream` that the application created in its own module
+(`getUserMedia`, `getDisplayMedia`, a peer-to-peer connection, `canvas.captureStream`) and returned to .NET as a reference.
+The tile sets it as the `srcObject` of its `<video>`, replaces it when the parameter changes and empties `srcObject` when it
+becomes null. **It stops, clones and adds no track**: the stream, its tracks and the reference stay with
+the application, which stops and releases them, and the reference must live as long as it is the `Stream` of a tile.
+Destroying the tile empties its `srcObject` and releases its module, without touching the stream; several tiles can show the
+same stream. A stream that is not a `MediaStream` is refused by the browser (a `JSException`).
 
-Sans flux, la tuile est dans l'état « pas de flux » : un disque d'initiales sur un fond de surface, avec son nom et ses
-icônes. Les initiales viennent de `Initials`, sinon de `Name` (la première lettre des deux premiers mots, en majuscules) ;
-sans l'un ni l'autre, le disque montre une icône de personne.
+Without a stream, the tile is in the "no stream" state: a disc of initials on a surface backdrop, with its name and its
+icons. The initials come from `Initials`, otherwise from `Name` (the first letter of the first two words, in uppercase);
+without either, the disc shows a person icon.
 
-### Paramètres
+### Parameters
 
-- `Stream` (`IJSObjectReference?`), `Name` (`string?`, affiché dans une pastille sur le bas de la vidéo : un fond sombre
-  translucide, lisible sur toute image) et `Initials` (`string?`).
-- `MicrophoneMuted`, `ScreenSharing`, `CameraActive` (`bool`, faux par défaut) : icônes d'état en haut à gauche
-  (`LyraIconName.MicrophoneSlash`, `Monitor`, `VideoCamera`), chacune avec son nom accessible localisé.
-- `Status` (`string?`) et `StatusTone` (`LyraTone`, `Info` par défaut) : un état court du flux, écrit par l'application
-  dans sa langue (« Connexion… », « Connexion impossible, nouvel essai »), au milieu de la tuile, par-dessus la vidéo, les
-  initiales et le dessin, dans une pastille remplie de la couleur pleine du ton (celle des badges `Solid`, encre blanche
-  lisible à 4.5:1 dans chaque thème, clair ou sombre). La pastille est `role="status"` et `aria-live="polite"` : un lecteur
-  d'écran l'annonce, et un nouveau texte remplace celui de la même région, ce qui est lu comme une mise à jour. Elle laisse
-  passer le pointeur vers le dessin. `null`, la valeur par défaut, ou un texte vide ne rendent rien de plus qu'avant. Pour
-  la négociation d'un flux qui tarde ou échoue : la tuile reste sinon sur les initiales ou une vidéo noire.
-- `Muted` (`bool`, **vrai par défaut**) : la vidéo se joue sans son, ce qui la laisse démarrer seule (la politique de lecture
-  automatique des navigateurs) et évite l'écho de son propre flux. Un hôte le passe à faux pour le flux d'un pair distant ;
-  le navigateur peut alors attendre le premier appui ou la première touche pour jouer le son (la tuile le relance alors).
-  La vidéo est `autoplay` et `playsinline`.
-- `Fit` (`LyraMediaFit`) : `Contain` (par défaut) montre toute l'image avec des bandes là où les proportions diffèrent,
-  `Cover` remplit la tuile et coupe le reste (le `object-fit` de la vidéo).
-- `ShowFullscreen` (`bool`, vrai par défaut) : le bouton plein écran de la barre d'actions. La tuile entière passe en
-  plein écran (calque, pastilles et barre avec elle) ; l'icône et le nom du bouton suivent l'état réel du navigateur
-  (`fullscreenchange`), y compris une sortie par Échap. `ToggleFullscreenAsync()` fait de même depuis le code, que le bouton
-  soit montré ou non ; si le navigateur refuse (pas de geste de l'utilisateur, pas de prise en charge) rien ne change.
-  Ce paramètre s'appelle `ShowFullscreen` et non `AllowFullscreen`, parce que la convention des bascules d'affichage est
-  `Show` + élément ([public-api-conventions.md](public-api-conventions.md)).
-- `ShowPopOut` (`bool`, faux par défaut) : le bouton « Ouvrir dans une nouvelle fenêtre » de la barre d'actions, juste
-  avant le bouton plein écran (voir « Fenêtre séparée » plus bas). Il suffit à afficher la barre, même sans
-  `ShowFullscreen` ni `ActionsContent`, et il est désactivé tant qu'il n'y a pas de `Stream`.
-- `PopOutChanged` (`EventCallback<bool>`) et `PopOutBlocked` (`EventCallback`) : l'ouverture et la fermeture de la
-  fenêtre séparée, et son refus par le navigateur ; `PoppedOut` (`bool`, lecture seule) en donne l'état réel.
-  Exception à la convention d'événement (`On` + sujet + verbe, [public-api-conventions.md](public-api-conventions.md)) :
-  `PopOutBlocked` garde le nom demandé par une application consommatrice pour la fenêtre séparée (décision du propriétaire du
+- `Stream` (`IJSObjectReference?`), `Name` (`string?`, displayed in a badge at the bottom of the video: a translucent
+  dark backdrop, readable on any picture) and `Initials` (`string?`).
+- `MicrophoneMuted`, `ScreenSharing`, `CameraActive` (`bool`, false by default): status icons at the top left
+  (`LyraIconName.MicrophoneSlash`, `Monitor`, `VideoCamera`), each with its localized accessible name.
+- `Status` (`string?`) and `StatusTone` (`LyraTone`, `Info` by default): a short state of the stream, written by the application
+  in its language ("Connecting…", "Connection failed, retrying"), in the middle of the tile, over the video, the
+  initials and the drawing, in a badge filled with the solid color of the tone (that of the `Solid` badges, white ink
+  readable at 4.5:1 in every theme, light or dark). The badge is `role="status"` and `aria-live="polite"`: a screen
+  reader announces it, and a new text replaces that of the same region, which is read as an update. It lets
+  the pointer through to the drawing. `null`, the default value, or an empty text render nothing more than before. For
+  the negotiation of a stream that is slow or fails: the tile otherwise stays on the initials or a black video.
+- `Muted` (`bool`, **true by default**): the video plays without sound, which lets it start on its own (the autoplay
+  policy of browsers) and avoids the echo of one's own stream. A host sets it to false for the stream of a remote peer;
+  the browser may then wait for the first press or key to play the sound (the tile then restarts it).
+  The video is `autoplay` and `playsinline`.
+- `Fit` (`LyraMediaFit`): `Contain` (by default) shows the whole picture with bars where the proportions differ,
+  `Cover` fills the tile and cuts the rest (the `object-fit` of the video).
+- `ShowFullscreen` (`bool`, true by default): the full screen button of the action bar. The whole tile goes
+  full screen (layer, badges and bar with it); the icon and name of the button follow the real state of the browser
+  (`fullscreenchange`), including an exit through Escape. `ToggleFullscreenAsync()` does the same from code, whether the button
+  is shown or not; if the browser refuses (no user gesture, no support) nothing changes.
+  This parameter is called `ShowFullscreen` and not `AllowFullscreen`, because the convention for display toggles is
+  `Show` + element ([public-api-conventions.md](public-api-conventions.md)).
+- `ShowPopOut` (`bool`, false by default): the "Open in a new window" button of the action bar, just
+  before the full screen button (see "Separate window" below). It is enough to display the bar, even without
+  `ShowFullscreen` or `ActionsContent`, and it is disabled as long as there is no `Stream`.
+- `PopOutChanged` (`EventCallback<bool>`) and `PopOutBlocked` (`EventCallback`): the opening and closing of the
+  separate window, and its refusal by the browser; `PoppedOut` (`bool`, read-only) gives its real state.
+  Exception to the event convention (`On` + subject + verb, [public-api-conventions.md](public-api-conventions.md)):
+  `PopOutBlocked` keeps the name requested by a consuming application for the separate window (owner decision of
   2026-12-01).
-- `ActionsContent` (`RenderFragment?`) : les boutons de l'hôte (capturer, enregistrer, arrêter), dans la barre d'actions en
-  haut à droite de la vidéo, avant les boutons fenêtre séparée et plein écran. Un bouton `Ghost` y est blanc sur le fond sombre de la barre.
-- `Label` (`string?`) : nom accessible de la tuile (un groupe). Par défaut « Vidéo de {Name} », ou « Vidéo » sans nom.
-- `Id`, `Class` et les attributs supplémentaires vont sur l'élément le plus externe, comme pour les autres composants.
+- `ActionsContent` (`RenderFragment?`): the host's buttons (capture, record, stop), in the action bar at
+  the top right of the video, before the separate window and full screen buttons. A `Ghost` button there is white on the dark backdrop of the bar.
+- `Label` (`string?`): accessible name of the tile (a group). By default "Video of {Name}", or "Video" without a name.
+- `Id`, `Class` and the additional attributes go on the outermost element, as for the other components.
 
-### Le calque de dessin
+### The drawing layer
 
-`Drawing` (faux par défaut) pose un `LyraInkCanvas` **exactement sur l'image que la vidéo montre** : en `Contain` sur
-l'image seule (les bandes noires sont exclues), en `Cover` sur toute l'image, qui déborde de la tuile et que la tuile
-coupe. Le script de la tuile calcule ce rectangle à partir de `videoWidth` par `videoHeight` et de la boîte de l'élément,
-à `loadedmetadata`, à `resize` (la piste change de taille) et par un `ResizeObserver`, et le pose par des propriétés
-personnalisées écrites dans le CSSOM, jamais par un attribut `style` (CSP stricte). Les coordonnées 0 à 1 d'un trait sont
-donc celles de l'image vidéo : elles sont les mêmes sur toutes les tailles de tuile, et un trait envoyé à une tuile plus
-petite, carrée ou en plein écran se pose au même endroit de l'image. Tant qu'il n'y a pas d'image (pas de flux, ou
-pas encore de taille), le calque n'a pas de taille.
+`Drawing` (false by default) places a `LyraInkCanvas` **exactly over the picture that the video shows**: in `Contain` over
+the picture alone (the black bars are excluded), in `Cover` over the whole picture, which overflows the tile and which the tile
+cuts. The tile script computes this rectangle from `videoWidth` by `videoHeight` and from the box of the element,
+at `loadedmetadata`, at `resize` (the track changes size) and through a `ResizeObserver`, and sets it through custom
+properties written in the CSSOM, never through a `style` attribute (strict CSP). The 0 to 1 coordinates of a stroke are
+therefore those of the video picture: they are the same at all tile sizes, and a stroke sent to a smaller, square
+or full screen tile lands at the same place on the picture. As long as there is no picture (no stream, or
+no size yet), the layer has no size.
 
-Les paramètres sont ceux de la zone de dessin : `Strokes` et `StrokesChanged` (la valeur), `StrokeAdded`, `StrokesRemoved`
-(ce que fait l'utilisateur sur cette tuile, jamais ce que l'hôte donne par `Strokes`), `DrawingTool` (`LyraInkTool`) et
-`DrawingToolChanged`, `StrokeColor` (un rouge vif `#ff3b30` par défaut, lisible sur la plupart des vidéos : la couleur du
-thème de la zone seule serait sombre sur une image) et `StrokeWidth` (2 par défaut). Voir « Dessin partagé » de
-[editor-components.md](editor-components.md) pour le transport des traits : la tuile n'en fait aucun, l'hôte envoie
-chaque `StrokeAdded` aux autres tuiles (avec le même `Id`) et retire par `Id` ce que `StrokesRemoved` annonce.
+The parameters are those of the drawing area: `Strokes` and `StrokesChanged` (the value), `StrokeAdded`, `StrokesRemoved`
+(what the user does on this tile, never what the host gives through `Strokes`), `DrawingTool` (`LyraInkTool`) and
+`DrawingToolChanged`, `StrokeColor` (a bright red `#ff3b30` by default, readable on most videos: the theme
+color of the area alone would be dark on a picture) and `StrokeWidth` (2 by default). See "Shared drawing" of
+[editor-components.md](editor-components.md) for the transport of strokes: the tile does none, the host sends
+each `StrokeAdded` to the other tiles (with the same `Id`) and removes by `Id` what `StrokesRemoved` announces.
 
-`ShowDrawingToolbar` (vrai par défaut) montre la barre de dessin (crayon, gomme, couleur, épaisseur, Annuler, Effacer)
-**au-dessus de la vidéo** et non sur l'image, pour qu'elle ne la couvre jamais. C'est une barre de la tuile, avec les
-textes de la zone de dessin ; le canevas, lui, n'a pas de barre propre. Sans elle, l'hôte pilote le dessin par
-`DrawingTool` et ses propres boutons.
+`ShowDrawingToolbar` (true by default) shows the drawing toolbar (pencil, eraser, color, thickness, Undo, Clear)
+**above the video** and not over the picture, so that it never covers it. It is a toolbar of the tile, with the
+texts of the drawing area; the canvas itself has no toolbar of its own. Without it, the host drives the drawing through
+`DrawingTool` and its own buttons.
 
-`DrawingReadOnly` (faux par défaut) garde les traits visibles sans en accepter : ils sont dessinés exactement comme en
-édition (même place sur l'image, présents dans l'export), mais ni le pointeur ni le clavier ne dessinent, n'effacent,
-n'annulent ou ne vident, donc ni `StrokeAdded`, ni `StrokesChanged`, ni `StrokesRemoved` ne sont levés. La barre de dessin
-est absente et le calque laisse passer le pointeur jusqu'à la tuile : dans un `LyraMediaStage`, un clic sur une vignette
-la choisit toujours comme principale. C'est le mode d'une salle où l'écriture s'active par un bouton de l'hôte tout en
-montrant les traits des autres quand elle est coupée.
+`DrawingReadOnly` (false by default) keeps the strokes visible without accepting any: they are drawn exactly as in
+editing (same place on the picture, present in the export), but neither the pointer nor the keyboard draws, erases,
+undoes or clears, so neither `StrokeAdded`, nor `StrokesChanged`, nor `StrokesRemoved` is raised. The drawing toolbar
+is absent and the layer lets the pointer through to the tile: in a `LyraMediaStage`, a click on a thumbnail
+still chooses it as main. It is the mode of a room where writing is enabled by a host button while
+showing the strokes of others when it is off.
 
-Le cadre du canevas est transparent sur la vidéo (`--lyra-ink-background: transparent`) et sans bordure : un cadre qui
-aurait une bordure rognerait le canevas et décalerait tous les traits.
+The frame of the canvas is transparent over the video (`--lyra-ink-background: transparent`) and without border: a frame that
+had a border would crop the canvas and shift all the strokes.
 
-### Zoom et déplacement
+### Zoom and pan
 
-`Zoomable` (faux par défaut) permet d'agrandir l'image pour lire le détail d'un écran partagé, puis de s'y déplacer.
-Rien ne change tant qu'il est faux.
+`Zoomable` (false by default) allows enlarging the picture to read the detail of a shared screen, then moving around in it.
+Nothing changes as long as it is false.
 
-- `Zoom` (`double`, 1 par défaut, 1 = 100 %) et `ZoomChanged` (`EventCallback<double>`) : le niveau, liable par
-  `@bind-Zoom`. Il est gardé entre 1 et `MaxZoom`, au centième. Les commandes de la tuile le remplacent et lèvent
-  `ZoomChanged`, jusqu'à ce que l'hôte donne une autre valeur à `Zoom`.
-- `MaxZoom` (`double`, 4 par défaut) : le niveau le plus haut ; une valeur sous 1 ou qui n'est pas un nombre fini lève
+- `Zoom` (`double`, 1 by default, 1 = 100%) and `ZoomChanged` (`EventCallback<double>`): the level, bindable through
+  `@bind-Zoom`. It is kept between 1 and `MaxZoom`, to the hundredth. The tile commands replace it and raise
+  `ZoomChanged`, until the host gives another value to `Zoom`.
+- `MaxZoom` (`double`, 4 by default): the highest level; a value below 1 or that is not a finite number throws
   `ArgumentOutOfRangeException`.
-- `ShowZoom` (`bool`, vrai par défaut) : les boutons Zoom arrière, Revenir à 100 % et Zoom avant de la barre d'actions,
-  avant les boutons fenêtre séparée et plein écran, désactivés aux bornes. Sans eux, la molette, les touches et le
-  pincement marchent toujours.
+- `ShowZoom` (`bool`, true by default): the Zoom out, Reset to 100% and Zoom in buttons of the action bar,
+  before the separate window and full screen buttons, disabled at the bounds. Without them, the wheel, the keys and
+  pinching always work.
 
-Les commandes : Ctrl et la molette (ou le pincement du pavé tactile, que le navigateur transmet ainsi) zooment autour du
-pointeur ; `+` (ou `=`), `-` et `0` zooment, dézooment et reviennent à 100 % quand le focus est dans la tuile (elle devient
-alors focalisable) ou sur l'élément principal d'un `LyraMediaStage` qui la contient, jamais dans un champ de saisie. Un
-bouton ou une touche multiplie ou divise le niveau par 1,25. Une image agrandie se déplace en la faisant glisser à la
-souris ou au doigt, et deux doigts la pincent et la déplacent ; elle ne laisse jamais de bord vide (sur un axe où elle
-reste plus petite que la tuile, elle reste centrée). Au-dessus d'un calque de dessin modifiable, le glisser du bouton
-principal dessine : le déplacement se fait alors avec le bouton du milieu, ou à deux doigts. À 100 %, un glisser au doigt
-fait toujours défiler la page.
+The commands: Ctrl and the wheel (or the touchpad pinch, which the browser transmits that way) zoom around the
+pointer; `+` (or `=`), `-` and `0` zoom in, zoom out and return to 100% when focus is in the tile (it then becomes
+focusable) or on the main item of a `LyraMediaStage` that contains it, never in an input field. A
+button or a key multiplies or divides the level by 1.25. An enlarged picture is moved by dragging it with the
+mouse or a finger, and two fingers pinch and move it; it never leaves an empty edge (on an axis where it
+stays smaller than the tile, it stays centered). Over an editable drawing layer, dragging with the primary
+button draws: panning is then done with the middle button, or with two fingers. At 100%, a finger drag
+always scrolls the page.
 
-Le niveau s'affiche un instant en bas de la tuile, dans une pastille `role="status"` annoncée poliment, avec un texte
-localisé (« Zoom 200 % »). Le script pose la même transformation CSS sur la vidéo et sur le calque de dessin, par des
-propriétés personnalisées du CSSOM (`--lyra-media-zoom-x`, `-y` et `-scale`, CSP stricte) : un trait reste sur le même
-point de l'image, ses coordonnées 0 à 1 ne dépendent pas du zoom (un trait dessiné à 200 % se retrouve au même endroit à
-100 % et sur les autres tuiles), et l'export PNG du calque n'en dépend pas non plus. Le zoom est propre à ce navigateur :
-il n'est envoyé à personne. Il marche en `Contain` et en `Cover`, en plein écran, et la fenêtre séparée montre la même
-partie de l'image et accepte les mêmes commandes. Repasser `Zoomable` à faux ramène l'image à 100 %.
+The level is displayed for a moment at the bottom of the tile, in a `role="status"` badge announced politely, with a localized
+text ("Zoom 200 %"). The script sets the same CSS transformation on the video and on the drawing layer, through
+custom properties of the CSSOM (`--lyra-media-zoom-x`, `-y` and `-scale`, strict CSP): a stroke stays on the same
+point of the picture, its 0 to 1 coordinates do not depend on the zoom (a stroke drawn at 200% is found at the same place at
+100% and on the other tiles), and the PNG export of the layer does not depend on it either. The zoom belongs to this browser:
+it is sent to nobody. It works in `Contain` and in `Cover`, in full screen, and the separate window shows the same
+part of the picture and accepts the same commands. Setting `Zoomable` back to false brings the picture back to 100%.
 
-### Fenêtre séparée
+### Separate window
 
-Une salle de conférence met le partage d'écran d'un participant sur un second écran pendant que la salle reste ouverte :
-`PopOutAsync()` (ou le bouton de `ShowPopOut`) ouvre une fenêtre du navigateur à part (`window.open` en `popup`,
-même origine) qui montre **le même objet `MediaStream`** que la tuile : ni clone, ni nouvelle connexion, aucune piste
-arrêtée. La fenêtre est construite par le script avec les API du DOM (aucun balisage, aucun script en ligne, styles par
-le CSSOM, compatible avec la CSP stricte) : fond noir, une seule `<video>` `autoplay`, `playsinline`, en `contain` sur
-toute la fenêtre. Elle prend la `lang` et la `dir` de la page, pour titre le `Name` de la tuile (son nom accessible
-sans nom), tenu à jour quand il change, et pour taille environ 960 px de large aux proportions de la vidéo (16:9 tant
-qu'elles sont inconnues), dans les neuf dixièmes de l'écran. **Elle est toujours muette** : le son reste à la tuile, deux
-lecteurs du même flux feraient écho. Un nouveau `Stream` non nul y est posé aussi.
+A conference room puts a participant's screen share on a second screen while the room stays open:
+`PopOutAsync()` (or the `ShowPopOut` button) opens a separate browser window (`window.open` as a `popup`,
+same origin) that shows **the same `MediaStream` object** as the tile: no clone, no new connection, no track
+stopped. The window is built by the script with the DOM APIs (no markup, no inline script, styles through
+the CSSOM, compatible with the strict CSP): black backdrop, a single `<video>` `autoplay`, `playsinline`, in `contain` over
+the whole window. It takes the `lang` and `dir` of the page, the `Name` of the tile as title (its accessible name
+without a name), kept up to date when it changes, and as size about 960 px wide at the proportions of the video (16:9 while
+they are unknown), within nine tenths of the screen. **It is always muted**: the sound stays with the tile, two
+players of the same stream would echo. A new non-null `Stream` is set there too.
 
-`PopOutAsync()` rend `true` quand une fenêtre est ouverte ensuite (une fenêtre déjà ouverte revient au premier plan),
-`false` quand le navigateur l'a refusée (bloqueur de fenêtres, souvent sans geste de l'utilisateur) : rien ne s'ouvre et
-`PopOutBlocked` est levé, depuis le bouton comme depuis le code, pour que l'hôte demande d'autoriser les fenêtres du
-site. Sans `Stream` elle lève `InvalidOperationException`, après la destruction `ObjectDisposedException`.
-`ClosePopOutAsync()` ferme la fenêtre ouverte et ne fait rien sinon.
+`PopOutAsync()` returns `true` when a window is open afterwards (an already open window comes back to the foreground),
+`false` when the browser refused it (pop-up blocker, often without a user gesture): nothing opens and
+`PopOutBlocked` is raised, from the button as from code, so that the host asks to allow the windows of the
+site. Without a `Stream` it throws `InvalidOperationException`, after destruction `ObjectDisposedException`.
+`ClosePopOutAsync()` closes the open window and does nothing otherwise.
 
-La fenêtre se ferme quand l'utilisateur la ferme (vu par son `pagehide`, et par un contrôle de `closed` chaque seconde
-au cas où), par `ClosePopOutAsync()` ou le bouton, quand `Stream` devient nul, quand la page est quittée (`pagehide`)
-et quand la tuile est détruite. `PopOutChanged` est levé avec `true` à l'ouverture et `false` à chaque fermeture,
-sauf celle de la destruction (le composant n'est plus là). Une fermeture par l'utilisateur pendant une coupure de la
-connexion est signalée au retour de la connexion (attente abandonnée si la tuile est détruite ou si une nouvelle fenêtre
-s'ouvre) ; une fenêtre fermée mais pas encore vue par le contrôle est signalée par `PopOutAsync()` quand le navigateur
-refuse la nouvelle fenêtre. Le libellé du bouton suit l'état : « Ouvrir dans une nouvelle
-fenêtre », puis « Fermer la fenêtre » ; son icône est `LyraIconName.OpenExternal`.
+The window closes when the user closes it (seen through its `pagehide`, and through a check of `closed` every second
+just in case), through `ClosePopOutAsync()` or the button, when `Stream` becomes null, when the page is left (`pagehide`)
+and when the tile is destroyed. `PopOutChanged` is raised with `true` on opening and `false` on each closing,
+except that of the destruction (the component is no longer there). A closing by the user during a loss of
+the connection is reported when the connection returns (the wait is abandoned if the tile is destroyed or if a new window
+opens); a window closed but not yet seen by the check is reported by `PopOutAsync()` when the browser
+refuses the new window. The label of the button follows the state: "Open
+in a new window", then "Close the window"; its icon is `LyraIconName.OpenExternal`.
 
 ### Export
 
-`ExportPngAsync(CancellationToken)` et `ExportDataUrlAsync(CancellationToken)` rendent l'image vidéo courante **à sa
-résolution native** (`videoWidth` par `videoHeight`, ramenée à 8192 au plus sur le grand côté en gardant les proportions)
-avec les traits par-dessus aux mêmes positions relatives et à la même épaisseur proportionnelle que
-`LyraInkCanvas.ExportPngAsync` (le même moteur de tracé, `wwwroot/shared/ink-render.js`, dans le navigateur). Un trait sans
-couleur propre est noir. L'image ne contient ni la pastille du nom, ni les icônes, ni la barre. Avec `Drawing` éteint, les
-traits ne sont pas dessinés. Sans `Stream`, ou tant que la vidéo n'a pas décodé sa première image, l'export lève
-`InvalidOperationException` ; après la destruction de la tuile, `ObjectDisposedException`.
+`ExportPngAsync(CancellationToken)` and `ExportDataUrlAsync(CancellationToken)` return the current video picture **at its
+native resolution** (`videoWidth` by `videoHeight`, brought down to 8192 at most on the long side while keeping the proportions)
+with the strokes on top at the same relative positions and at the same proportional thickness as
+`LyraInkCanvas.ExportPngAsync` (the same drawing engine, `wwwroot/shared/ink-render.js`, in the browser). A stroke without
+a color of its own is black. The image contains neither the name badge, nor the icons, nor the bar. With `Drawing` off, the
+strokes are not drawn. Without a `Stream`, or as long as the video has not decoded its first picture, the export throws
+`InvalidOperationException`; after the destruction of the tile, `ObjectDisposedException`.
 
-### Aspect
+### Look
 
-Une tuile 16:9 aux coins arrondis, sur un fond sombre, dont les pastilles (nom, icônes, barre) sont des boîtes pleines à
-fond sombre translucide : aucun liseré, ni bordure d'un seul côté ni ombre intérieure. Elle ne bouge rien, donc
-`prefers-reduced-motion` n'a rien à calmer, et elle tient à 375 px. Les pastilles laissent passer le pointeur vers le dessin, sauf les boutons.
+A 16:9 tile with rounded corners, on a dark backdrop, whose badges (name, icons, bar) are solid boxes with a
+translucent dark backdrop: no edge line, neither a one-sided border nor an inner shadow. It moves nothing, so
+`prefers-reduced-motion` has nothing to calm down, and it fits in 375 px. The badges let the pointer through to the drawing, except the buttons.
 
-Variables CSS (lues avec une valeur de repli, posées sur la tuile ou un ancêtre) :
+CSS variables (read with a fallback value, set on the tile or an ancestor):
 
-| Variable | Défaut | Effet |
+| Variable | Default | Effect |
 |---|---|---|
-| `--lyra-media-tile-aspect` | `16 / 9` | Proportions de la scène de la tuile (`4 / 3`, `1`). |
-| `--lyra-media-tile-background` | `#0b0d12` | Fond derrière la vidéo (les bandes de `Contain`). |
+| `--lyra-media-tile-aspect` | `16 / 9` | Proportions of the tile stage (`4 / 3`, `1`). |
+| `--lyra-media-tile-background` | `#0b0d12` | Backdrop behind the video (the bars of `Contain`). |
 
-### Limites
+### Limits
 
-- La tuile ne crée aucun flux et ne gère aucune connexion : ni `getUserMedia`, ni WebRTC, ni signalisation. La
-  démonstration de la vitrine fabrique son flux dans un petit module à elle (`canvas.captureStream`), et propose la caméra en option.
-- Pas de sous-titres : la vidéo est un flux en direct. Elle est cachée aux lecteurs d'écran (`aria-hidden`), la tuile est
-  nommée par son `Label` et ses icônes d'état ont un texte.
-- Le son d'un flux non coupé peut attendre un geste de l'utilisateur (politique du navigateur).
-- La fenêtre séparée ne montre que la vidéo : ni nom, ni icônes, ni dessin, ni son. Elle dépend des fenêtres
-  surgissantes du navigateur ; une application MAUI Hybrid (WebView) peut ne pas en ouvrir, `PopOutBlocked` le dit.
-- Le déploiement statique de la vitrine répond `Permissions-Policy: camera=()` : la caméra y est refusée, le bouton « Utiliser ma caméra »
-  de la démonstration le dit au lieu d'échouer en silence.
+- The tile creates no stream and manages no connection: neither `getUserMedia`, nor WebRTC, nor signalling. The
+  showcase demo makes its stream in a small module of its own (`canvas.captureStream`), and offers the camera as an option.
+- No subtitles: the video is a live stream. It is hidden from screen readers (`aria-hidden`), the tile is
+  named by its `Label` and its status icons have a text.
+- The sound of an unmuted stream may wait for a user gesture (browser policy).
+- The separate window shows only the video: no name, no icons, no drawing, no sound. It depends on browser
+  pop-up windows; a MAUI Hybrid application (WebView) may not open any, `PopOutBlocked` says so.
+- The static deployment of the showcase answers `Permissions-Policy: camera=()`: the camera is refused there, the demo's "Use my camera" button
+  says so instead of failing silently.

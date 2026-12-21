@@ -1,48 +1,48 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
-# Recette d'LyraEuropa.Blazor, points à faire
+# Acceptance review of LyraEuropa.Blazor, items to do
 
-> Statut : ouverte le 2026-10-09, R1-24 archivée le 2026-11-12 ; nouvelle passe le 2026-11-12, numérotation repartie à 1 après l'archive ; R1-1 à R1-4 de cette passe faites, prouvées et archivées le 2026-11-12 dans `recette-oe-fait.md`. Nouvelle série de retours le 2026-11-12, numérotée à partir de 1 (R1-1 à R1-7), faite, prouvée et archivée le 2026-11-12. Aucun point ouvert. Prochain numéro : **R1-1** (numérotation repartie à 1 après l'archive).
+> Status: opened on 2026-10-09, R1-24 archived on 2026-11-12; new pass on 2026-11-12, numbering restarted at 1 after the archive; R1-1 to R1-4 of this pass done, proved and archived on 2026-11-12 in `recette-oe-fait.md`. New series of feedback on 2026-11-12, numbered from 1 (R1-1 to R1-7), done, proved and archived on 2026-11-12. No open item. Next number: **R1-1** (numbering restarted at 1 after the archive).
 
-## État
+## State
 
-Le dépôt est le paquet lui-même : chaque point est d'origine paquet (OE). Les demandes viennent du
-propriétaire ou de la recette d'une application cliente, dont le numéro est rappelé dans l'origine.
-Traitement direct demandé par le propriétaire le 2026-10-09.
+The repository is the package itself: each item is of package (OE) origin. The requests come from the
+owner or from the acceptance review of a client application, whose number is recalled in the origin.
+Direct handling requested by the owner on 2026-10-09.
 
-Historique de la passe précédente (anciens R1-1 à R1-29, nettoyage du 2026-10-29 et lots du 2026-10-29) : voir `recette-oe-fait.md` et l'historique Git de ce fichier.
+History of the previous pass (former R1-1 to R1-29, cleanup of 2026-10-29 and lots of 2026-10-29): see `recette-oe-fait.md` and the Git history of this file.
 
-### Lots du 2026-11-12 (R1-1 à R1-3)
+### Lots of 2026-11-12 (R1-1 to R1-3)
 
-Branche `develop`, quatre agents au plus en parallèle.
+Branch `develop`, four agents at most in parallel.
 
-| Lot | Lignes | Modèle | Vague | État |
+| Lot | Lines | Model | Wave | State |
 | --- | --- | --- | --- | --- |
-| A, réglage Fond | R1-2 (modèle du fond, défauts par thème, persistance, lignes Fond et Animation, Givre et Trou noir repris) | opus medium | 1 | Fait, prouvé (8430a58e) |
-| B, fenêtre compacte | R1-1 | sonnet high | 2 | Fait, prouvé (da0b14e0, 5cbe4cec) |
-| C1, fonds Ardoise à Octet | R1-3 (Ardoise, Galet, Halo, Néon, Papier, Rétro, Octet) | sonnet high | 2 | Fait, prouvé (5006db7a, 39f89d03) |
-| C2, fonds Nénuphar à Épure | R1-3 (Nénuphar, Velours, Relief, Aplat, Épure) | sonnet high | 2 | Fait, prouvé (6ca60e28) |
+| A, Backdrop setting | R1-2 (backdrop model, defaults per theme, persistence, Backdrop and Animation rows, Givre and Trou noir reworked) | opus medium | 1 | Done, proved (8430a58e) |
+| B, compact window | R1-1 | sonnet high | 2 | Done, proved (da0b14e0, 5cbe4cec) |
+| C1, backdrops Ardoise to Octet | R1-3 (Ardoise, Galet, Halo, Néon, Papier, Rétro, Octet) | sonnet high | 2 | Done, proved (5006db7a, 39f89d03) |
+| C2, backdrops Nénuphar to Épure | R1-3 (Nénuphar, Velours, Relief, Aplat, Épure) | sonnet high | 2 | Done, proved (6ca60e28) |
 
-### Lots du 2026-11-12, retours sur la fenêtre (deuxième série R1-1 à R1-7)
+### Lots of 2026-11-12, feedback on the window (second series R1-1 to R1-7)
 
-Branche `develop`, deux agents en parallèle, chacun dans son worktree.
+Branch `develop`, two agents in parallel, each in its own worktree.
 
-| Lot | Lignes | Modèle | Vague | État |
+| Lot | Lines | Model | Wave | State |
 | --- | --- | --- | --- | --- |
-| D, fenêtre d'apparence du paquet | R1-1, R1-3, R1-4, R1-5, R1-6, R1-7 | sonnet high | 1 | Fait, prouvé (ac6f5d72, 697073b0) |
-| E, fenêtre principale de la vitrine | R1-2 | sonnet medium | 1 | Fait, prouvé (64d29d6f) |
+| D, appearance window of the package | R1-1, R1-3, R1-4, R1-5, R1-6, R1-7 | sonnet high | 1 | Done, proved (ac6f5d72, 697073b0) |
+| E, main window of the showcase | R1-2 | sonnet medium | 1 | Done, proved (64d29d6f) |
 
-## Légende
+## Legend
 
-- Type : Bug, Moche, Erreur, Autre.
-- État : Ouvert, Ouvert décidé, Question, Fait (prouvé), Écarté, En attente.
+- Type: Bug, Ugly, Error, Other.
+- State: Open, Open decided, Question, Done (proved), Dismissed, Waiting.
 
-## Points
+## Items
 
-| N° | Page / composant | Type | Constat | Origine | Justification | État |
+| No. | Page / component | Type | Finding | Origin | Justification | State |
 | --- | --- | --- | --- | --- | --- | --- |
 
-## Critère de clôture
+## Closing criterion
 
-La recette se ferme quand chaque ligne est faite et prouvée par une observation (mesure, capture,
-test qui échouait avant), archivée dans `recette-oe-fait.md`, et que la compilation, la suite de tests
-et les gardes d'architecture passent réellement.
+The acceptance review closes when each line is done and proved by an observation (measurement, screenshot,
+test that failed before), archived in `recette-oe-fait.md`, and the build, the test suite
+and the architecture guards really pass.
