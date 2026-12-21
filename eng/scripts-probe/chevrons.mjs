@@ -126,6 +126,23 @@ export async function chevronSteps(session, results) {
   await clickOn('#tabs-overflow .lyra-tabs__scroll--end');
   await waitFor('la bande défilée par son chevron', "document.querySelector('#tabs-overflow .lyra-tabs__viewport').scrollLeft > 10");
   step('chevron des onglets cliqué : la bande défile');
+
+  // 5. A select bar on a phone, its last option chosen by the page: in view and clear of the chevrons as soon as
+  // it is shown, the page at its top and the focus where it was.
+  await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 800, deviceScaleFactor: 1, mobile: false });
+  await session.visit('/components/cron-editor', '#cron-custom .lyra-select-bar [role="radio"][aria-checked="true"]');
+  await waitFor('une barre de choix qui déborde et a défilé', "(() => { const view = document.querySelector('#cron-custom .lyra-select-bar__viewport'); return view.scrollWidth - view.clientWidth > 20 && view.scrollLeft > 0; })()");
+  await pause(300);
+  const chosen = await evaluate(`(() => {
+    const bar = document.querySelector('#cron-custom .lyra-select-bar');
+    const view = bar.querySelector('.lyra-select-bar__viewport').getBoundingClientRect();
+    const item = bar.querySelector('[role="radio"][aria-checked="true"]').getBoundingClientRect();
+    const covered = [...bar.querySelectorAll('.lyra-select-bar__scroll')].filter(chevron => !chevron.hidden).map(chevron => chevron.getBoundingClientRect()).filter(box => box.left < item.right - 0.5 && box.right > item.left + 0.5).length;
+    return { inside: item.left >= view.left - 0.5 && item.right <= view.right + 0.5, covered, page: [scrollX, scrollY], focused: bar.contains(document.activeElement) };
+  })()`);
+  check(chosen.inside && chosen.covered === 0, `Le choix retenu d'une barre étroite n'est pas en vue : ${JSON.stringify(chosen)}.`);
+  check(chosen.page.every(offset => offset === 0) && !chosen.focused, `Amener le choix en vue a bougé la page ou le focus : ${JSON.stringify(chosen)}.`);
+  step('barre de choix étroite : choix retenu en vue au chargement, page et focus inchangés');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   await pause(200);
 }
