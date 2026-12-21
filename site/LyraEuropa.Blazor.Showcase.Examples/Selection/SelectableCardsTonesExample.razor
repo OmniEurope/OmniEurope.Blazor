@@ -1,0 +1,28 @@
+@* Tone tells the cards of a group apart: the icon sits on a tinted square at rest, and the chosen card wears the
+   tone in its frame and tint. The last card has no tone and keeps the muted icon and the accent choice. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraSelectableCardGroup Id="cards-tones" TValue="string" TSelection="string" Columns="3" Label="Activity" @bind-Value="Activity">
+        <LyraSelectableCard Choice="@("neutral")" Title="Neutral" Description="Browse the list" Tone="LyraTone.Neutral">
+            <Icon><LyraIcon Name="LyraIconName.Search" /></Icon>
+        </LyraSelectableCard>
+        <LyraSelectableCard Choice="@("accent")" Title="Accent" Description="Learn new words" Tone="LyraTone.Accent">
+            <Icon><LyraIcon Name="LyraIconName.Sparkle" /></Icon>
+        </LyraSelectableCard>
+        <LyraSelectableCard Choice="@("info")" Title="Info" Description="Read a text" Tone="LyraTone.Info">
+            <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+        </LyraSelectableCard>
+        <LyraSelectableCard Choice="@("success")" Title="Success" Description="Review what you know" Tone="LyraTone.Success">
+            <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+        </LyraSelectableCard>
+        <LyraSelectableCard Choice="@("warning")" Title="Warning" Description="Revise weak words" Tone="LyraTone.Warning">
+            <Icon><LyraIcon Name="LyraIconName.Warning" /></Icon>
+        </LyraSelectableCard>
+        <LyraSelectableCard Choice="@("danger")" Title="Danger" Description="Take the hard test" Tone="LyraTone.Danger">
+            <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+        </LyraSelectableCard>
+        <LyraSelectableCard Choice="@("none")" Title="No tone" Description="The default card">
+            <Icon><LyraIcon Name="LyraIconName.Shuffle" /></Icon>
+        </LyraSelectableCard>
+    </LyraSelectableCardGroup>
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <strong>@Activity</strong></LyraText>
+</LyraStack>

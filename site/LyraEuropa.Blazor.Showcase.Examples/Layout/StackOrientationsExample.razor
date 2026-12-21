@@ -1,0 +1,16 @@
+@* The two orientations side by side: the same three blocks in a column (the default) and in a row. *@
+<LyraRow>
+    @foreach (var orientation in Orientations)
+    {
+        <LyraColumn Span="12" MediumSpan="6">
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@orientation</LyraText>
+                <LyraStack Orientation="orientation" Gap="LyraSpacing.Small">
+                    <LayoutBlock Label="1" />
+                    <LayoutBlock Label="2" />
+                    <LayoutBlock Label="3" />
+                </LyraStack>
+            </LyraStack>
+        </LyraColumn>
+    }
+</LyraRow>

@@ -1,0 +1,33 @@
+@* A tile grid (LyraTileGrid): every tile of the package has the same width and, by default, the same height,
+   that of the tallest, whatever its content; DoubleWidth spreads one over two columns. Words that do not fit
+   wrap or are cut inside the tile, nothing overflows. Clickable tiles keep their place in the grid (same size,
+   DoubleWidth honoured): a card with OnClick is a single button, so its content is phrasing content (spans);
+   a stat tile with Href is a single link. *@
+<LyraTileGrid Id="demo-tile-grid" Columns="4">
+    <LyraStatTile Value="@Tokens(12.4)" Title="Tokens today" Detail="@Reset">
+        <Icon><LyraIcon Name="LyraIconName.Database" /></Icon>
+    </LyraStatTile>
+    <LyraStatTile Value="@Tokens(8.2)" Title="Weekly">
+        <Icon><LyraIcon Name="LyraIconName.CalendarCheck" /></Icon>
+    </LyraStatTile>
+    <LyraNavTile Href="components/stacks" Title="Stacks" Description="Items lined up in one direction.">
+        <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+    </LyraNavTile>
+    <LyraCard><ChildContent>Both cards take the same height.</ChildContent></LyraCard>
+    <LyraSelectableCard Title="Linux" Description="Debian, Ubuntu, Fedora" Multiple="true" @bind-Value="TileChoice">
+        <Icon><LyraIcon Name="LyraIconName.TerminalWindow" /></Icon>
+    </LyraSelectableCard>
+    <LyraNavTile Href="components/rows-columns" Title="Rows and columns" Tone="LyraTone.Info" DoubleWidth="true">
+        <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+    </LyraNavTile>
+    <LyraStatTile Value="@Tokens(3.6)" Title="Gain">
+        <Icon><LyraIcon Name="LyraIconName.ChartLineUp" /></Icon>
+    </LyraStatTile>
+    <LyraCard Id="demo-click-card" OnClick="@(() => CardClicks++)" DoubleWidth="true">
+        <HeaderContent>Clickable card</HeaderContent>
+        <ChildContent>Click it or press Enter. <strong id="demo-click-card-count">Clicks: @CardClicks</strong></ChildContent>
+    </LyraCard>
+    <LyraStatTile Id="demo-link-tile" Href="components/stacks" Value="@Tokens(5.1)" Title="Stacks">
+        <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+    </LyraStatTile>
+</LyraTileGrid>

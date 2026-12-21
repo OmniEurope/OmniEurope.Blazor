@@ -1,0 +1,22 @@
+@* The six tones of the gauge, linear or circular. Indeterminate, the gauge shows no number: ShowValue
+   then writes "In progress". *@
+@if (Circular)
+{
+    <LyraRow Gap="LyraSpacing.Large" Align="LyraAlignment.Start">
+        @foreach (var sample in ProgressSample.All)
+        {
+            <LyraProgressBar Shape="LyraProgressShape.Circular" Tone="sample.Tone" Value="sample.Value" ShowValue="true" Label="@sample.Label" />
+        }
+        <LyraProgressBar Shape="LyraProgressShape.Circular" Indeterminate="true" ShowValue="true" Label="Analysis in progress" />
+    </LyraRow>
+}
+else
+{
+    <LyraStack Gap="LyraSpacing.Small">
+        @foreach (var sample in ProgressSample.All)
+        {
+            <LyraProgressBar Tone="sample.Tone" Value="sample.Value" ShowValue="true" Label="@sample.Label" />
+        }
+        <LyraProgressBar Indeterminate="true" ShowValue="true" Label="Analysis in progress" />
+    </LyraStack>
+}

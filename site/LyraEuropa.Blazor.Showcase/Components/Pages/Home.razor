@@ -1,0 +1,30 @@
+@page "/"
+
+<PageTitle>@Text["HomePageTitle"]</PageTitle>
+
+<section class="showcase-hero" aria-labelledby="home-title">
+    <LyraBadge Tone="LyraTone.Accent">@Text["HomeKicker"]</LyraBadge>
+    <LyraHeading Id="home-title" Level="LyraHeadingLevel.H1">@Text["HomeTitle"]</LyraHeading>
+    <p class="showcase-hero__lead">@Text["HomeLead"]</p>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Medium">
+        <LyraLink Href="components">@Text["HomeSeeComponents"]</LyraLink>
+        <LyraLink Href="customizer">@Text["HomeSeeCustomize"]</LyraLink>
+    </LyraStack>
+</section>
+
+<section class="showcase-pillars" aria-labelledby="home-pillars-title">
+    <LyraHeading Id="home-pillars-title" Level="LyraHeadingLevel.H2">@Text["HomePillarsTitle"]</LyraHeading>
+    <div class="showcase-cards">
+        @foreach (var pillar in Pillars)
+        {
+            <LyraCard>
+                <HeaderContent>
+                    <LyraHeading Level="LyraHeadingLevel.H3">@Text[pillar.TitleKey]</LyraHeading>
+                </HeaderContent>
+                <ChildContent>
+                    <p>@Text[pillar.BodyKey]</p>
+                </ChildContent>
+            </LyraCard>
+        }
+    </div>
+</section>

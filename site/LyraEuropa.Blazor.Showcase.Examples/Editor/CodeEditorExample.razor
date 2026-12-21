@@ -1,0 +1,25 @@
+@* A code editor with its language, line numbers, wrapping, Ctrl+click links and height. This example runs the plain text
+   engine, the script-free text area that is also the fallback wherever Monaco is not served by the host: Monaco is
+   loaded from a folder of the host's own origin (MonacoPath) and needs a policy that lets it write styles. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraCodeEditor Id="editor-code"
+                    @bind-Value="Code"
+                    @bind-Value:after="NotifyCodeAsync"
+                    Label="Code"
+                    Language="@Language"
+                    Engine="LyraCodeEditorEngine.PlainText"
+                    ReadOnly="ReadOnly"
+                    ShowLineNumbers="ShowLineNumbers"
+                    Wrap="WordWrap"
+                    TabSize="2"
+                    Height="@Height"
+                    Links="ActiveLinks"
+                    OnLinkActivate="FollowLink" />
+    <LyraText Tone="LyraTextTone.Muted">@LinkState</LyraText>
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="ResetCodeAsync">
+            <LyraIcon Name="LyraIconName.Reset" />
+            <span>Reset the sample</span>
+        </LyraButton>
+    </LyraRow>
+</LyraStack>

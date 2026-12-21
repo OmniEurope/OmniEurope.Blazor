@@ -1,0 +1,53 @@
+@* Four fact tiles on one row (Columns="4"): each is narrow, so each row decides on its own. The term and the
+   value share a line when they fit together (the second rows); the value goes under the term otherwise (the
+   first rows: a term of 16 characters and a value of 20 show whole, without an ellipsis). *@
+<LyraTileGrid Id="demo-fact-tile-narrow-grid" Columns="4">
+    <LyraFactTile Id="demo-fact-tile-narrow-source" Title="Source">
+        <ChildContent>
+            <LyraFactTileRow Term="Started at (UTC)">
+                <Icon><LyraIcon Name="LyraIconName.CalendarBlank" /></Icon>
+                <ChildContent>2026-10-23 08:14:02Z</ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Branch">
+                <Icon><LyraIcon Name="LyraIconName.Graph" /></Icon>
+                <ChildContent>release/1.9.0</ChildContent>
+            </LyraFactTileRow>
+        </ChildContent>
+    </LyraFactTile>
+    <LyraFactTile Id="demo-fact-tile-narrow-run" Title="Run">
+        <ChildContent>
+            <LyraFactTileRow Term="Started at (UTC)">
+                <Icon><LyraIcon Name="LyraIconName.CalendarBlank" /></Icon>
+                <ChildContent>2026-10-23 08:14:02Z</ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Status">
+                <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+                <ChildContent><LyraBadge Tone="LyraTone.Success">Succeeded</LyraBadge></ChildContent>
+            </LyraFactTileRow>
+        </ChildContent>
+    </LyraFactTile>
+    <LyraFactTile Id="demo-fact-tile-narrow-timeline" Title="Timeline">
+        <ChildContent>
+            <LyraFactTileRow Term="Started at (UTC)">
+                <Icon><LyraIcon Name="LyraIconName.CalendarBlank" /></Icon>
+                <ChildContent>2026-10-23 08:14:02Z</ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Duration">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>1h44min</ChildContent>
+            </LyraFactTileRow>
+        </ChildContent>
+    </LyraFactTile>
+    <LyraFactTile Id="demo-fact-tile-narrow-steps" Title="Steps">
+        <ChildContent>
+            <LyraFactTileRow Term="Started at (UTC)">
+                <Icon><LyraIcon Name="LyraIconName.CalendarBlank" /></Icon>
+                <ChildContent>2026-10-23 08:14:02Z</ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Steps">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>5 / 5</ChildContent>
+            </LyraFactTileRow>
+        </ChildContent>
+    </LyraFactTile>
+</LyraTileGrid>

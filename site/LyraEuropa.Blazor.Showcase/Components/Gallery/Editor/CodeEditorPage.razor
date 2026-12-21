@@ -1,0 +1,73 @@
+@page "/components/code-editor"
+@using LyraEuropa.Blazor.Showcase.Examples.Editor
+
+<GalleryPageFrame Slug="code-editor">
+    <Settings>
+        <LyraSettingsSection Title="@Text["CodeEditorSettingsTitle"]" Description="@Text["CodeEditorSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["CodeEditorLanguage"]" Description="@Text["CodeEditorLanguageDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.BracketsCurly" /></Icon>
+                <ChildContent>
+                    <LyraDropDown TValue="string" Options="@LanguageOptions" Value="@Language" ValueChanged="ChangeLanguage" ValueExpression="() => Language" Label="@Text["CodeEditorLanguage"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CodeEditorReadOnly"]" Description="@Text["CodeEditorReadOnlyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ReadOnly" aria-label="@Text["CodeEditorReadOnly"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CodeEditorLineNumbers"]" Description="@Text["CodeEditorLineNumbersDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowLineNumbers" aria-label="@Text["CodeEditorLineNumbers"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CodeEditorWordWrap"]" Description="@Text["CodeEditorWordWrapDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextAlignJustify" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="WordWrap" aria-label="@Text["CodeEditorWordWrap"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CodeEditorLinks"]" Description="@Text["CodeEditorLinksDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Link" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowLinks" aria-label="@Text["CodeEditorLinks"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CodeEditorHeight"]" Description="@Text["CodeEditorHeightDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="HeightValue"
+                                Minimum="10"
+                                Maximum="40"
+                                Step="2"
+                                ShowValue="true"
+                                aria-label="@Text["CodeEditorHeight"]" />
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CodeEditorPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <CodeEditorExample @bind-Code="Code"
+                                   Language="@Language"
+                                   ReadOnly="ReadOnly"
+                                   ShowLineNumbers="ShowLineNumbers"
+                                   WordWrap="WordWrap"
+                                   ShowLinks="ShowLinks"
+                                   HeightRem="HeightRem" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CodeEditorBoundTitle"]</HeaderContent>
+            <ChildContent><CodeEditorBoundExample Code="@Code" /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

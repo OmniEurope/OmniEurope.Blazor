@@ -1,4 +1,4 @@
-// The video tile (OmniMediaTile, PLAN-002 lot 2), driven in a real Chromium under the strict CSP on its showcase page, at
+// The video tile (LyraMediaTile, PLAN-002 lot 2), driven in a real Chromium under the strict CSP on its showcase page, at
 // 1440 and at 375 px. Two tiles show the same demonstration stream (an animated canvas of 640 x 480 captured by
 // captureStream, framed in yellow so the edges of the picture can be seen), the first in a 16:9 tile, the second in a square one.
 // Checked, each time with the real video and real pointer input:
@@ -28,7 +28,7 @@ export async function mediaTileSteps(session, results) {
   const { endpoint, siteUrl } = probeOptions('Test-ShowcaseScriptsProbe.mjs');
 
   const tiles = ['media-tile-a', 'media-tile-b'];
-  const surface = tile => `#${tile} canvas.omni-ink-canvas__surface`;
+  const surface = tile => `#${tile} canvas.lyra-ink-canvas__surface`;
   const viewport = width => send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
   const toggle = label => clickOn(`[role=switch][aria-label="${label}"]`);
   const bringIntoView = tile => evaluate(`document.getElementById(${JSON.stringify(tile)}).scrollIntoView({ block: 'center' })`);
@@ -36,9 +36,9 @@ export async function mediaTileSteps(session, results) {
   const geometry = tile => evaluate(`(() => {
     const root = document.getElementById(${JSON.stringify(tile)});
     const video = root.querySelector('video');
-    const picture = root.querySelector('[data-omni-media-picture]');
+    const picture = root.querySelector('[data-lyra-media-picture]');
     const rect = element => { const box = element.getBoundingClientRect(); return { left: box.left, top: box.top, width: box.width, height: box.height }; };
-    return JSON.stringify({ video: rect(video), picture: picture ? rect(picture) : null, mediaWidth: video.videoWidth, mediaHeight: video.videoHeight, time: video.currentTime, ready: video.readyState, paused: video.paused, fit: root.dataset.omniMediaFit, hasStream: video.srcObject !== null });
+    return JSON.stringify({ video: rect(video), picture: picture ? rect(picture) : null, mediaWidth: video.videoWidth, mediaHeight: video.videoHeight, time: video.currentTime, ready: video.readyState, paused: video.paused, fit: root.dataset.lyraMediaFit, hasStream: video.srcObject !== null });
   })()`).then(JSON.parse);
 
   // What the picture is, from the video element's box and the size of the video: the object-fit arithmetic, written again here.
@@ -55,7 +55,7 @@ export async function mediaTileSteps(session, results) {
 
   // The overlay must be the picture: the same rectangle, to the pixel.
   const checkOverlay = async (tile, fit) => {
-    await waitFor(`l'incrustation de ${tile} placée`, `(() => { const picture = document.querySelector('#${tile} [data-omni-media-picture]'); return picture !== null && picture.getBoundingClientRect().width > 0; })()`);
+    await waitFor(`l'incrustation de ${tile} placée`, `(() => { const picture = document.querySelector('#${tile} [data-lyra-media-picture]'); return picture !== null && picture.getBoundingClientRect().width > 0; })()`);
     await pause(200);
     const geo = await geometry(tile);
     check(geo.fit === fit, `${tile} est en ${geo.fit}, pas en ${fit}.`);
@@ -119,21 +119,21 @@ export async function mediaTileSteps(session, results) {
   };
   const near = (actual, wanted, tolerance) => Math.abs(actual - wanted) <= tolerance;
   const sameShape = (first, second) => ['left', 'right', 'top', 'bottom'].every(name => near(first[name], second[name], 0.03));
-  const toolbarButton = (tile, label) => `#${tile} .omni-media-tile__toolbar button[aria-label="${label}"]`;
+  const toolbarButton = (tile, label) => `#${tile} .lyra-media-tile__toolbar button[aria-label="${label}"]`;
 
   // ----- Zoom and pan of the first tile (Zoomable, MaxZoom 5) ----------------------------------------------------------
 
   const ZOOM_STEP = 1.25;
   const zoomRead = () => evaluate(`(() => {
     const root = document.getElementById('media-tile-a');
-    const stage = root.querySelector('[data-omni-media-stage]');
+    const stage = root.querySelector('[data-lyra-media-stage]');
     const rect = element => { const r = element.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
     return JSON.stringify({
       badge: Number.parseInt(document.getElementById('media-tile-zoom-state').textContent.replace(/\\D+/g, ''), 10),
-      scale: stage.style.getPropertyValue('--omni-media-zoom-scale'),
-      zoomed: 'omniMediaZoomed' in root.dataset,
-      shown: 'omniMediaZoomShown' in root.dataset,
-      picture: rect(root.querySelector('[data-omni-media-picture]')),
+      scale: stage.style.getPropertyValue('--lyra-media-zoom-scale'),
+      zoomed: 'lyraMediaZoomed' in root.dataset,
+      shown: 'lyraMediaZoomShown' in root.dataset,
+      picture: rect(root.querySelector('[data-lyra-media-picture]')),
       box: rect(stage),
       strokes: document.getElementById('media-tile-count-a').textContent.trim()
     });
@@ -152,11 +152,11 @@ export async function mediaTileSteps(session, results) {
   const ctrlWheel = (point, deltaY) => send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: point.x, y: point.y, deltaX: 0, deltaY, modifiers: 2 });
   // A point of the stage where a press is a grab: not a button, a link, a field or a toolbar.
   const grabPoint = fractionY => evaluate(`(() => {
-    const stage = document.querySelector('#media-tile-a [data-omni-media-stage]').getBoundingClientRect();
+    const stage = document.querySelector('#media-tile-a [data-lyra-media-stage]').getBoundingClientRect();
     for (const fx of [0.5, 0.4, 0.6, 0.3, 0.7]) {
       const x = stage.left + stage.width * fx; const y = stage.top + stage.height * ${fractionY};
       const hit = document.elementFromPoint(x, y);
-      if (hit && document.querySelector('#media-tile-a [data-omni-media-stage]').contains(hit) && !hit.closest('button, a, input, select, textarea, [role="toolbar"]')) return JSON.stringify({ x: Math.round(x), y: Math.round(y) });
+      if (hit && document.querySelector('#media-tile-a [data-lyra-media-stage]').contains(hit) && !hit.closest('button, a, input, select, textarea, [role="toolbar"]')) return JSON.stringify({ x: Math.round(x), y: Math.round(y) });
     }
     return 'null';
   })()`).then(JSON.parse);
@@ -178,7 +178,7 @@ export async function mediaTileSteps(session, results) {
     await bringIntoView('media-tile-a');
     let last = Number.NaN;
     for (let reads = 0; reads < 40; reads++) {
-      const top = await evaluate("document.querySelector('#media-tile-a [data-omni-media-stage]').getBoundingClientRect().top");
+      const top = await evaluate("document.querySelector('#media-tile-a [data-lyra-media-stage]').getBoundingClientRect().top");
       if (top === last) return;
       last = top;
       await pause(120);
@@ -211,7 +211,7 @@ export async function mediaTileSteps(session, results) {
 
     // 1. Ctrl and the wheel zoom around the pointer: the picture point under it stays under it; a plain wheel does nothing.
     const point = { x: start.picture.left + start.picture.width * 0.55, y: start.picture.top + start.picture.height * 0.55 };
-    const under = await evaluate(`document.elementFromPoint(${point.x}, ${point.y})?.closest('[data-omni-media-stage]') !== null`);
+    const under = await evaluate(`document.elementFromPoint(${point.x}, ${point.y})?.closest('[data-lyra-media-stage]') !== null`);
     check(under, `Le point de la molette n'est pas sur la scène de la tuile : ${JSON.stringify(point)}.`);
     await mouse('mouseMoved', point, { button: 'none' });
     await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: point.x, y: point.y, deltaX: 0, deltaY: -100 });
@@ -220,7 +220,7 @@ export async function mediaTileSteps(session, results) {
     await stay();
     const before = await zoomRead();
     const pointer = { x: before.picture.left + before.picture.width * 0.55, y: before.picture.top + before.picture.height * 0.55 };
-    const hit = await evaluate(`(() => { const element = document.elementFromPoint(${pointer.x}, ${pointer.y}); return element ? (element.closest('[data-omni-media-stage]') ? 'stage' : 'hors de la scène') + ' ' + element.tagName + '.' + (element.className?.baseVal ?? element.className) : 'rien'; })()`);
+    const hit = await evaluate(`(() => { const element = document.elementFromPoint(${pointer.x}, ${pointer.y}); return element ? (element.closest('[data-lyra-media-stage]') ? 'stage' : 'hors de la scène') + ' ' + element.tagName + '.' + (element.className?.baseVal ?? element.className) : 'rien'; })()`);
     check(hit.startsWith('stage'), `Le pointeur ${JSON.stringify(pointer)} n'est pas sur la scène : ${hit}.`);
     await mouse('mouseMoved', pointer, { button: 'none' });
     await ctrlWheel(pointer, -300);
@@ -234,10 +234,10 @@ export async function mediaTileSteps(session, results) {
     const fixed = { x: after.picture.left + (pointer.x - before.picture.left) / before.picture.width * after.picture.width, y: after.picture.top + (pointer.y - before.picture.top) / before.picture.height * after.picture.height };
     check(Math.abs(fixed.x - pointer.x) <= 2 && Math.abs(fixed.y - pointer.y) <= 2, `Le point sous le pointeur a bougé : ${JSON.stringify({ pointer, fixed })}.`);
     check(filled(after), `Un bord vide apparaît après le zoom : ${JSON.stringify({ picture: after.picture, box: after.box })}.`);
-    await waitFor('le niveau de zoom effacé après un moment', "!('omniMediaZoomShown' in document.getElementById('media-tile-a').dataset)", 4_000);
+    await waitFor('le niveau de zoom effacé après un moment', "!('lyraMediaZoomShown' in document.getElementById('media-tile-a').dataset)", 4_000);
     await ctrlWheel(pointer, 300);
     await waitBadge('le zoom arrière à Ctrl et molette', 100);
-    await waitFor('la tuile revenue à 100 %', "!('omniMediaZoomed' in document.getElementById('media-tile-a').dataset) && document.querySelector('#media-tile-a [data-omni-media-stage]').style.getPropertyValue('--omni-media-zoom-scale') === ''");
+    await waitFor('la tuile revenue à 100 %', "!('lyraMediaZoomed' in document.getElementById('media-tile-a').dataset) && document.querySelector('#media-tile-a [data-lyra-media-stage]').style.getPropertyValue('--lyra-media-zoom-scale') === ''");
     step(`${at} : Ctrl et molette zooment de 100 à ${wheeled} % autour du pointeur (le point sous lui reste dessous à 2 px, aucun bord vide, niveau montré puis effacé), une molette seule ne zoome pas, Ctrl et molette inverse revient à 100 %`);
 
     // 2. The keys: + and = zoom in, - out, 0 back to 100 %; Ctrl and a key, or a key with the focus outside the tile, do nothing.
@@ -302,7 +302,7 @@ export async function mediaTileSteps(session, results) {
 
     // 5. With a read-only drawing the left button pans, and so does one finger.
     await flip('Read-only drawing');
-    await waitFor('le dessin en lecture seule', "document.querySelector('#media-tile-a [data-omni-media-picture]')?.classList.contains('omni-media-tile__picture--readonly') === true");
+    await waitFor('le dessin en lecture seule', "document.querySelector('#media-tile-a [data-lyra-media-picture]')?.classList.contains('lyra-media-tile__picture--readonly') === true");
     await stay();
     const readOnlyPoint = await grabPoint(0.5);
     const leftBefore = await zoomRead();
@@ -333,7 +333,7 @@ export async function mediaTileSteps(session, results) {
     check(Math.abs(touched.picture.left - stage.picture.left + 15) <= 1.5 && Math.abs(touched.picture.top - stage.picture.top + 10) <= 1.5 && touched.badge === 156, `Un doigt a bougé l'image de ${touched.picture.left - stage.picture.left}, ${touched.picture.top - stage.picture.top} au lieu de -15, -10 (niveau ${touched.badge} %).`);
     check(filled(touched), `Un bord vide apparaît après le glisser au doigt : ${JSON.stringify({ picture: touched.picture, box: touched.box })}.`);
     await flip('Read-only drawing');
-    await waitFor('le dessin à nouveau modifiable', "document.querySelector('#media-tile-a [data-omni-media-picture]')?.classList.contains('omni-media-tile__picture--readonly') === false");
+    await waitFor('le dessin à nouveau modifiable', "document.querySelector('#media-tile-a [data-lyra-media-picture]')?.classList.contains('lyra-media-tile__picture--readonly') === false");
     await focusTile();
     await key('0', 'Digit0', 48, 0, '0');
     await waitBadge('la touche 0 finale', 100);
@@ -380,7 +380,7 @@ export async function mediaTileSteps(session, results) {
 
     // 4. Cover: the overlay is the whole picture, overflowing; the stroke stays where it was; the pixels agree.
     await toggle('Fill the tile');
-    await waitFor('les tuiles en Cover', "document.getElementById('media-tile-a').dataset.omniMediaFit === 'cover'");
+    await waitFor('les tuiles en Cover', "document.getElementById('media-tile-a').dataset.lyraMediaFit === 'cover'");
     const covered = await checkOverlay('media-tile-a', 'cover');
     const coveredSquare = await checkOverlay('media-tile-b', 'cover');
     check(covered.geo.picture.height > covered.geo.video.height + 10 && Math.abs(covered.geo.picture.width - covered.geo.video.width) <= 1, `Cover 16:9 : l'image ne remplit pas la largeur en débordant en hauteur (${describe(covered.geo.picture)} dans ${describe(covered.geo.video)}).`);
@@ -395,7 +395,7 @@ export async function mediaTileSteps(session, results) {
 
     // 5. The eraser on the first tile removes the strokes from the second.
     await toggle('Fill the tile');
-    await waitFor('les tuiles en Contain', "document.getElementById('media-tile-a').dataset.omniMediaFit === 'contain'");
+    await waitFor('les tuiles en Contain', "document.getElementById('media-tile-a').dataset.lyraMediaFit === 'contain'");
     await checkOverlay('media-tile-a', 'contain');
     await bringIntoView('media-tile-a');
     await clickOn(toolbarButton('media-tile-a', 'Eraser'));
@@ -453,23 +453,23 @@ export async function mediaTileSteps(session, results) {
     await waitFor('le dessin vidé', "document.getElementById('media-tile-count-a').textContent.includes(' 0 ')");
 
     // 8. Full screen, when the browser grants it: the tile follows it, the overlay is placed on the new box.
-    await clickOn('#media-tile-a .omni-media-tile__fullscreen');
+    await clickOn('#media-tile-a .lyra-media-tile__fullscreen');
     await waitFor('la tuile en plein écran', "document.fullscreenElement?.id === 'media-tile-a'", 5_000);
-    await waitFor('le bouton qui propose de quitter', "document.querySelector('#media-tile-a .omni-media-tile__fullscreen').getAttribute('aria-label') === 'Exit full screen'");
+    await waitFor('le bouton qui propose de quitter', "document.querySelector('#media-tile-a .lyra-media-tile__fullscreen').getAttribute('aria-label') === 'Exit full screen'");
     await pause(300);
     const full = await checkOverlay('media-tile-a', 'contain');
     check(full.geo.video.width >= width - 1 && full.geo.video.height > full.geo.video.width * 0.4, `La vidéo n'occupe pas l'écran en plein écran : ${describe(full.geo.video)}.`);
     await evaluate('document.exitFullscreen()');
-    await waitFor('la sortie du plein écran suivie', "document.fullscreenElement === null && document.querySelector('#media-tile-a .omni-media-tile__fullscreen').getAttribute('aria-label') === 'Full screen'");
+    await waitFor('la sortie du plein écran suivie', "document.fullscreenElement === null && document.querySelector('#media-tile-a .lyra-media-tile__fullscreen').getAttribute('aria-label') === 'Full screen'");
     await checkOverlay('media-tile-a', 'contain');
     step(`${at} : plein écran suivi (bouton « Exit full screen », vidéo ${describe(full.geo.video)}, incrustation replacée sur l'image), sortie suivie`);
 
     // 9. No stream: initials on a disc, no overlay, then the stream comes back.
     await toggle('Stream');
-    await waitFor('les tuiles sans flux', "document.querySelectorAll('.omni-media-tile__avatar').length === 2");
-    const initials = await evaluate("JSON.stringify([...document.querySelectorAll('.omni-media-tile__avatar')].map(element => element.textContent.trim()))").then(JSON.parse);
+    await waitFor('les tuiles sans flux', "document.querySelectorAll('.lyra-media-tile__avatar').length === 2");
+    const initials = await evaluate("JSON.stringify([...document.querySelectorAll('.lyra-media-tile__avatar')].map(element => element.textContent.trim()))").then(JSON.parse);
     check(initials[0] === 'AL' && initials[1] === 'GH', `Initiales ${initials} au lieu de AL (déduites du nom) et GH (données).`);
-    check(await evaluate("(() => { const picture = document.querySelector('#media-tile-a [data-omni-media-picture]'); return picture.getBoundingClientRect().width === 0 && document.querySelector('#media-tile-a video').srcObject === null; })()"), 'Sans flux, l\'incrustation garde une taille ou la vidéo son flux.');
+    check(await evaluate("(() => { const picture = document.querySelector('#media-tile-a [data-lyra-media-picture]'); return picture.getBoundingClientRect().width === 0 && document.querySelector('#media-tile-a video').srcObject === null; })()"), 'Sans flux, l\'incrustation garde une taille ou la vidéo son flux.');
     await clickOn('#media-tile-export');
     await waitFor('le refus de l\'export', "document.getElementById('media-tile-message').textContent.includes('no Stream')");
     await toggle('Stream');
@@ -484,7 +484,7 @@ export async function mediaTileSteps(session, results) {
     // closes it. The handle the module receives from window.open is kept by a wrapper the probe puts around window.open
     // (it only records the returned window), so the window is read from the page, same origin.
     if (width === 1440) {
-      const popOut = '#media-tile-a .omni-media-tile__popout';
+      const popOut = '#media-tile-a .lyra-media-tile__popout';
       const state = () => evaluate("document.getElementById('media-tile-popout-state').textContent.trim()");
       await evaluate(`(() => {
         if (!window.__probeOpen) {

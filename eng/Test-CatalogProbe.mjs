@@ -22,9 +22,9 @@ await send('Log.enable');
 await send('Page.enable');
 await send('Page.addScriptToEvaluateOnNewDocument', {
   source: `
-    globalThis.__omniCspViolations = [];
+    globalThis.__lyraCspViolations = [];
     addEventListener('securitypolicyviolation', event => {
-      globalThis.__omniCspViolations.push({
+      globalThis.__lyraCspViolations.push({
         directive: event.effectiveDirective,
         blockedUri: event.blockedURI,
         sourceFile: event.sourceFile,
@@ -78,17 +78,17 @@ try {
 }
 // Each dialog closes by its own close button, the top one first.
 for (let open = await evaluate(`document.querySelectorAll('[role="dialog"]').length`); open > 0; open--) {
-  await evaluate(`${topDialog}.querySelector('.omni-dialog__close').click()`);
+  await evaluate(`${topDialog}.querySelector('.lyra-dialog__close').click()`);
   await waitFor(`document.querySelectorAll('[role="dialog"]').length === ${open - 1}`, 'Le dialogue ne s\'est pas fermé.');
 }
 
 const notificationDeadline = Date.now() + 10_000;
-while (Date.now() < notificationDeadline && !(await evaluate(`Boolean(document.querySelector('.omni-notification'))`))) {
+while (Date.now() < notificationDeadline && !(await evaluate(`Boolean(document.querySelector('.lyra-notification'))`))) {
   await evaluate(`document.querySelector('#catalog-notify').click()`);
   await new Promise(resolve => setTimeout(resolve, 100));
 }
 await waitFor(
-  `Boolean(document.querySelector('.omni-notification[role="status"], .omni-notification[role="alert"]'))`,
+  `Boolean(document.querySelector('.lyra-notification[role="status"], .lyra-notification[role="alert"]'))`,
   'La notification accessible ne s\'est pas affichée.'
 );
 // On a 390 px screen the region lies along the bottom edge, as wide as the window less its margins,
@@ -96,18 +96,18 @@ await waitFor(
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 1, mobile: false });
 await waitFor(
   `(() => {
-    const region = document.querySelector('.omni-notification-region');
+    const region = document.querySelector('.lyra-notification-region');
     const box = region?.getBoundingClientRect();
     const view = document.documentElement;
     return Boolean(box) && Math.abs(view.clientHeight - box.bottom - 8) <= 2 && Math.abs(box.left - 8) <= 2 && Math.abs(view.clientWidth - box.right - 8) <= 2;
   })()`,
   'La zone des notifications ne se pose pas en bas, sur toute la largeur, à 390 px.'
 ).catch(async error => {
-  const geometry = await evaluate(`JSON.stringify({ view: [document.documentElement.clientWidth, document.documentElement.clientHeight], region: document.querySelector('.omni-notification-region')?.getBoundingClientRect(), classes: document.querySelector('.omni-notification-region')?.className })`);
+  const geometry = await evaluate(`JSON.stringify({ view: [document.documentElement.clientWidth, document.documentElement.clientHeight], region: document.querySelector('.lyra-notification-region')?.getBoundingClientRect(), classes: document.querySelector('.lyra-notification-region')?.className })`);
   throw new Error(`${error.message} ${geometry}`);
 });
 await send('Emulation.clearDeviceMetricsOverride');
-await evaluate(`document.querySelector('.omni-notification__dismiss').click()`);
+await evaluate(`document.querySelector('.lyra-notification__dismiss').click()`);
 await new Promise(resolve => setTimeout(resolve, 500));
 
 await evaluate(`(() => {
@@ -116,7 +116,7 @@ await evaluate(`(() => {
   editor.dispatchEvent(new Event('input', { bubbles: true }));
   editor.focus();
   editor.setSelectionRange(6, 10);
-  editor.closest('.omni-html-editor').querySelector('[role="toolbar"] button').click();
+  editor.closest('.lyra-html-editor').querySelector('[role="toolbar"] button').click();
 })()`);
 await waitFor(
   `(() => { const editor = document.querySelector('#catalog-editor'); return editor.value === 'alpha <strong>beta</strong>' && editor.selectionStart === 14 && editor.selectionEnd === 18; })()`,
@@ -125,14 +125,14 @@ await waitFor(
 await evaluate(`(() => {
   const editor = document.querySelector('#catalog-editor');
   editor.setSelectionRange(0, 0);
-  editor.closest('.omni-html-editor').querySelectorAll('[role="toolbar"] button')[1].click();
+  editor.closest('.lyra-html-editor').querySelectorAll('[role="toolbar"] button')[1].click();
 })()`);
 await waitFor(
   `(() => { const editor = document.querySelector('#catalog-editor'); return editor.value.startsWith('<em></em>') && editor.selectionStart === 4 && editor.selectionEnd === 4; })()`,
   'La commande sans sélection de l\'éditeur n\'a pas conservé un curseur déterministe.'
 );
 
-const cspViolations = await evaluate(`globalThis.__omniCspViolations ?? []`);
+const cspViolations = await evaluate(`globalThis.__lyraCspViolations ?? []`);
 socket.close();
 
 if (consoleErrors.length > 0) {

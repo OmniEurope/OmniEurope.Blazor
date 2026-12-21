@@ -1,0 +1,46 @@
+@* Cards with an icon disc in the header and a figure in the body: the surfaces of the mockup. The disc
+   (lyra-disc) and the progress bar read the shape of the theme: fill, stroke, radius and shadow. *@
+<LyraRow Gap="LyraSpacing.Medium">
+    <LyraColumn Span="12" MediumSpan="4">
+        <LyraCard>
+            <HeaderContent>
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                    <span class="lyra-disc"><LyraIcon Name="LyraIconName.HardDrive" /></span>
+                    <LyraHeading Level="LyraHeadingLevel.H4">Servers</LyraHeading>
+                </LyraStack>
+            </HeaderContent>
+            <ChildContent>
+                <LyraHeading Level="LyraHeadingLevel.H3">1</LyraHeading>
+                <p>Last heartbeat 4 minutes ago.</p>
+            </ChildContent>
+        </LyraCard>
+    </LyraColumn>
+    <LyraColumn Span="12" MediumSpan="4">
+        <LyraCard>
+            <HeaderContent>
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                    <span class="lyra-disc"><LyraIcon Name="LyraIconName.GitFork" /></span>
+                    <LyraHeading Level="LyraHeadingLevel.H4">Pipelines</LyraHeading>
+                </LyraStack>
+            </HeaderContent>
+            <ChildContent>
+                <LyraHeading Level="LyraHeadingLevel.H3">2,400</LyraHeading>
+                <p>Three failed runs out of the last ten.</p>
+            </ChildContent>
+        </LyraCard>
+    </LyraColumn>
+    <LyraColumn Span="12" MediumSpan="4">
+        <LyraCard>
+            <HeaderContent>
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                    <span class="lyra-disc"><LyraIcon Name="LyraIconName.ShieldCheck" /></span>
+                    <LyraHeading Level="LyraHeadingLevel.H4">Coverage</LyraHeading>
+                </LyraStack>
+            </HeaderContent>
+            <ChildContent>
+                <LyraHeading Level="LyraHeadingLevel.H3">87%</LyraHeading>
+                <LyraProgressBar Value="87" Label="Coverage" />
+            </ChildContent>
+        </LyraCard>
+    </LyraColumn>
+</LyraRow>

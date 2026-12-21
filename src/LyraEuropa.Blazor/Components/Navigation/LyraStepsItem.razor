@@ -1,0 +1,22 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-steps__item", Selected ? "lyra-steps__item--selected" : null)" role="listitem">
+    <button id="@ButtonId" type="button" class="lyra-steps__button" aria-current="@(Selected ? "step" : null)" aria-controls="@ControlledPanelId" disabled="@Disabled" @onclick="SelectAsync">
+        @if (Icon is not null)
+        {
+            @* The icon replaces the number on screen; the number stays for assistive technologies. *@
+            <span class="lyra-steps__number"><span class="lyra-steps__icon" aria-hidden="true">@Icon</span><span class="lyra-visually-hidden">@(Position + 1)</span></span>
+        }
+        else
+        {
+            <span class="lyra-steps__number">@(Position + 1)</span>
+        }
+        <span>@Title</span>
+    </button>
+    @if (SharedPanel is null)
+    {
+        <section id="@OwnPanelId" class="lyra-steps__panel" role="region" aria-labelledby="@ButtonId" hidden="@(!Selected)">@ChildContent</section>
+    }
+</div>

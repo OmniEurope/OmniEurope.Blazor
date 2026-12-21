@@ -3,14 +3,14 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-// The zoom of OmniMediaTile: the geometry (shared/media-zoom.js: bounds, the rectangle of the zoomed picture that never
+// The zoom of LyraMediaTile: the geometry (shared/media-zoom.js: bounds, the rectangle of the zoomed picture that never
 // leaves an empty edge, the transform shared by the video and the drawing layer, the zoom around the pointer, the drag,
-// the wheel and the keys), then the tile script on a stand-in tile (omni-media-tile.js: setZoom, Ctrl + wheel, '+', '-'
+// the wheel and the keys), then the tile script on a stand-in tile (lyra-media-tile.js: setZoom, Ctrl + wheel, '+', '-'
 // and '0', the drag, the pinch, the drawing layer left where it is, the pop-out window). What a real browser paints stays
 // with the showcase probe (eng/scripts-probe/media-tile.mjs).
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
 const zoom = await import(pathToFileURL(path.join(wwwroot, 'shared', 'media-zoom.js')).href);
-const mediaTile = await import(pathToFileURL(path.join(wwwroot, 'omni-media-tile.js')).href);
+const mediaTile = await import(pathToFileURL(path.join(wwwroot, 'lyra-media-tile.js')).href);
 const { clampZoom, zoomedRect, zoomTransform, zoomAround, panBy, wheelFactor, zoomKey } = zoom;
 
 const close = (actual, expected, label = '') => assert.ok(Math.abs(actual - expected) < 1e-6, `${label} ${actual} is not ${expected}`);
@@ -179,7 +179,7 @@ class FakeNode {
 }
 
 const NOT_A_DRAG = 'button, a, input, select, textarea, [role="toolbar"]';
-const EDITABLE_DRAWING = '[data-omni-media-picture]:not(.omni-media-tile__picture--readonly)';
+const EDITABLE_DRAWING = '[data-lyra-media-picture]:not(.lyra-media-tile__picture--readonly)';
 const TYPING = 'input, textarea, select, [contenteditable="true"]';
 
 const installPage = () => {
@@ -200,7 +200,7 @@ const installPage = () => {
 const makeTile = ({ drawingReadOnly = false } = {}) => {
     const page = installPage();
     const root = new FakeNode('root');
-    root.dataset = { omniMediaFit: 'contain' };
+    root.dataset = { lyraMediaFit: 'contain' };
     const stage = new FakeNode('stage', { parent: root });
     stage.getBoundingClientRect = () => ({ left: 100, top: 50, width: 1600, height: 900 });
     const video = {
@@ -210,7 +210,7 @@ const makeTile = ({ drawingReadOnly = false } = {}) => {
     const picture = new FakeNode('picture', { parent: stage, matches: drawingReadOnly ? [] : [EDITABLE_DRAWING] });
     const field = new FakeNode('field', { parent: root, matches: [NOT_A_DRAG, TYPING] });
     const button = new FakeNode('button', { parent: root, matches: [NOT_A_DRAG] });
-    root.querySelector = selector => ({ video, '[data-omni-media-stage]': stage, '[data-omni-media-picture]': picture })[selector] ?? null;
+    root.querySelector = selector => ({ video, '[data-lyra-media-stage]': stage, '[data-lyra-media-picture]': picture })[selector] ?? null;
     const told = [];
     mediaTile.attach(root, { invokeMethodAsync: (method, ...values) => { told.push([method, ...values]); return Promise.resolve(); } });
     mediaTile.setStream(root, { id: 'stream' });
@@ -218,9 +218,9 @@ const makeTile = ({ drawingReadOnly = false } = {}) => {
 };
 
 const zoomOf = stage => ({
-    x: stage.properties.get('--omni-media-zoom-x'),
-    y: stage.properties.get('--omni-media-zoom-y'),
-    scale: stage.properties.get('--omni-media-zoom-scale')
+    x: stage.properties.get('--lyra-media-zoom-x'),
+    y: stage.properties.get('--lyra-media-zoom-y'),
+    scale: stage.properties.get('--lyra-media-zoom-scale')
 });
 
 const event = (target, values = {}) => {
@@ -238,10 +238,10 @@ test('setZoom moves the video and the drawing layer through the stage, marks the
     mediaTile.setZoom(root, true, 2, 4);
 
     assert.deepEqual(zoomOf(stage), { x: '-800px', y: '-450px', scale: '2' });
-    assert.ok('omniMediaZoomed' in root.dataset);
-    assert.ok('omniMediaZoomShown' in root.dataset);
+    assert.ok('lyraMediaZoomed' in root.dataset);
+    assert.ok('lyraMediaZoomShown' in root.dataset);
     t.mock.timers.tick(1200);
-    assert.ok(!('omniMediaZoomShown' in root.dataset));
+    assert.ok(!('lyraMediaZoomShown' in root.dataset));
     mediaTile.detach(root);
 });
 
@@ -252,7 +252,7 @@ test('the drawing box keeps its place at 100 %: the zoom only transforms it, so 
     mediaTile.setZoom(root, true, 3, 4);
 
     assert.deepEqual([...picture.properties], before);
-    assert.equal(picture.properties.get('--omni-media-picture-width'), '1200px');
+    assert.equal(picture.properties.get('--lyra-media-picture-width'), '1200px');
     mediaTile.detach(root);
 });
 
@@ -264,7 +264,7 @@ test('setZoom keeps the level within the bounds, and off brings the picture back
 
     mediaTile.setZoom(root, false, 2, 4);
     assert.deepEqual(zoomOf(stage), { x: undefined, y: undefined, scale: undefined });
-    assert.ok(!('omniMediaZoomed' in root.dataset));
+    assert.ok(!('lyraMediaZoomed' in root.dataset));
     mediaTile.detach(root);
 });
 
@@ -306,7 +306,7 @@ test("'+', '-' and '0' zoom while the focus is in the tile or on the stage's mai
     assert.equal(key(root, '-').prevented, true);
     assert.equal(key(field, '+').prevented, false);
     assert.equal(key(new FakeNode('elsewhere'), '+').prevented, false);
-    const main = new FakeNode('main', { classes: ['omni-media-stage__item--main'] });
+    const main = new FakeNode('main', { classes: ['lyra-media-stage__item--main'] });
     root.parent = main;
     assert.equal(key(main, '0').prevented, true);
 

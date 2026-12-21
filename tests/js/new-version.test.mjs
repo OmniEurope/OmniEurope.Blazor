@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { packageScriptUrl } from './dom-stub.mjs';
 
-// OmniNewVersionBanner, its two scripts. The page module (omni-new-version.js) reads the version endpoint at once
+// LyraNewVersionBanner, its two scripts. The page module (lyra-new-version.js) reads the version endpoint at once
 // when the watch starts, then on its timer while the tab is visible, when the tab returns and when a new service
 // worker is found, and reports the first other version once; its reload asks the worker in control to answer from the
-// network and leaves as soon as the worker answers. The worker helper (omni-new-version-worker.js) answers that
+// network and leaves as soon as the worker answers. The worker helper (lyra-new-version-worker.js) answers that
 // message and serves the one navigation, then the requests of the page it created, from the network. Everything the
 // browser provides is a double here; the real reload is proved in a browser on the showcase.
 
@@ -73,7 +73,7 @@ const bridge = () => {
     return { calls, invokeMethodAsync: (method, ...args) => { calls.push([method, ...args]); return Promise.resolve(); } };
 };
 
-const page = await import(packageScriptUrl('omni-new-version.js'));
+const page = await import(packageScriptUrl('lyra-new-version.js'));
 
 const reset = () => {
     reads.length = 0;
@@ -210,7 +210,7 @@ test('a failed read, an error status or an unreadable body is not a new version'
 
     assert.equal(reads.length, 3);
     assert.deepEqual(dotnet.calls, []);
-    assert.ok(debugged.includes('[omni-new-version] version not read:'), 'the failed read is logged at the debug level');
+    assert.ok(debugged.includes('[lyra-new-version] version not read:'), 'the failed read is logged at the debug level');
     page.stop('f');
 });
 
@@ -361,10 +361,10 @@ test('the public reload event is dispatched once on window, synchronously, befor
         installServiceWorker(null);
     }
 
-    assert.equal(page.RELOAD_EVENT, 'omni-new-version:reload');
+    assert.equal(page.RELOAD_EVENT, 'lyra-new-version:reload');
     assert.equal(heard.length, 1, 'once per reload');
     assert.ok(heard[0] instanceof CustomEvent);
-    assert.equal(heard[0].type, 'omni-new-version:reload');
+    assert.equal(heard[0].type, 'lyra-new-version:reload');
     assert.deepEqual(heard[0].detail, { version: '2.0.0' });
     assert.deepEqual(order, [['heard', 0, 0], ['asked', 0, 1]], 'heard first, then the worker, with no reload yet');
     assert.equal(reloads, 1);
@@ -390,8 +390,8 @@ test('the public reload event also fires without a service worker and without a 
 
 // The worker helper, loaded as the application's worker loads it, in a worker scope of its own.
 globalThis.self = { location: { origin: 'https://app.test' } };
-await import(packageScriptUrl('omni-new-version-worker.js'));
-const helper = globalThis.self.OmniNewVersion;
+await import(packageScriptUrl('lyra-new-version-worker.js'));
+const helper = globalThis.self.LyraNewVersion;
 
 const request = (url, mode = 'cors', method = 'GET') => ({ url: `https://app.test${url}`, mode, method });
 const fetchEvent = (req, { clientId = '', resultingClientId = '' } = {}) => ({ request: req, clientId, resultingClientId });
@@ -692,7 +692,7 @@ test('a submitted form keeps its typed fields unsaved: a refused or failed save 
 test('a field inside an open shadow root is found through the event path', () => {
     page.trackInput();
     const inner = fieldNamed('');
-    const host = { tagName: 'OMNI-FIELD', isConnected: true, closest: () => null };
+    const host = { tagName: 'LYRA-FIELD', isConnected: true, closest: () => null };
     typeInto(inner, 'x', { target: host, composedPath: () => [inner, host] });
 
     assert.equal(page.hasUnsavedInput(), true, 'the event reaches the document retargeted to the host, the path keeps the field');
@@ -809,7 +809,7 @@ test('a safe moment that cannot reach .NET (a circuit reconnecting) keeps the ar
     document.dispatch('focusout', {});
     await settle();
     assert.equal(intervals.size, before + 1, 'the ten-second poll is still there');
-    assert.ok(debugged.includes('[omni-new-version] safe moment not delivered:'), 'the failure is logged at the debug level');
+    assert.ok(debugged.includes('[lyra-new-version] safe moment not delivered:'), 'the failure is logged at the debug level');
 
     reachable = true;
     [...intervals.values()].at(-1).callback();

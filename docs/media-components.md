@@ -5,16 +5,16 @@ service : le flux et ce qui le porte restent dans le navigateur, et l'applicatio
 
 | Composant | Rôle |
 | --- | --- |
-| `OmniMediaTile` | Une vidéo en direct (un `MediaStream` de l'application) avec son nom, ses icônes d'état, les boutons de l'hôte, le plein écran et un calque de dessin posé exactement sur l'image ; export PNG de l'image avec les traits. |
-| `OmniMediaStage` | Scène d'un grand élément principal et d'au plus six vignettes (au-delà, la bande défile), ou grille d'éléments de même taille : l'élément principal se change d'un clic ou au clavier, sans recréer les éléments qui jouent un flux. |
+| `LyraMediaTile` | Une vidéo en direct (un `MediaStream` de l'application) avec son nom, ses icônes d'état, les boutons de l'hôte, le plein écran et un calque de dessin posé exactement sur l'image ; export PNG de l'image avec les traits. |
+| `LyraMediaStage` | Scène d'un grand élément principal et d'au plus six vignettes (au-delà, la bande défile), ou grille d'éléments de même taille : l'élément principal se change d'un clic ou au clavier, sans recréer les éléments qui jouent un flux. |
 
-## OmniMediaStage
+## LyraMediaStage
 
-`OmniMediaStage<TItem>` place des éléments ; il ne dessine rien d'eux. Ce que contient un élément (une vidéo, une
+`LyraMediaStage<TItem>` place des éléments ; il ne dessine rien d'eux. Ce que contient un élément (une vidéo, une
 image, une carte) est le rendu de `ItemTemplate`, qui remplit le cadre 16:9 que la scène lui donne.
 
 ```razor
-<OmniMediaStage TItem="Participant"
+<LyraMediaStage TItem="Participant"
                 Items="Participants"
                 KeyOf="participant => participant.Id"
                 ItemLabel="participant => participant.Name"
@@ -23,7 +23,7 @@ image, une carte) est le rendu de `ItemTemplate`, qui remplit le cadre 16:9 que 
     <ItemTemplate Context="participant">
         <ParticipantVideo Participant="participant" />
     </ItemTemplate>
-</OmniMediaStage>
+</LyraMediaStage>
 ```
 
 ### Paramètres
@@ -44,7 +44,7 @@ image, une carte) est le rendu de `ItemTemplate`, qui remplit le cadre 16:9 que 
   valeur, ni quand l'élément principal disparaît de `Items`.
 - `Label` : nom accessible de la scène (groupe). Un texte localisé « Scène média » par défaut.
 - `Id`, `Class` et les attributs supplémentaires vont sur l'élément le plus externe, comme pour les autres composants.
-- `Layout` : `OmniMediaStageLayout`, `Spotlight` par défaut (un grand élément principal et une bande de vignettes) ou
+- `Layout` : `LyraMediaStageLayout`, `Spotlight` par défaut (un grand élément principal et une bande de vignettes) ou
   `Grid` (tous les éléments à la même taille, voir « Disposition en grille »). Changer de disposition ne change que des
   classes : aucun élément n'est recréé, et l'élément principal est gardé pour le retour en `Spotlight`.
 - `Columns` : `int?`, colonnes de la grille, de 1 à 6 (hors de cet intervalle : `ArgumentOutOfRangeException`). `null`,
@@ -55,7 +55,7 @@ image, une carte) est le rendu de `ItemTemplate`, qui remplit le cadre 16:9 que 
 ### Un conteneur plat, des clés stables
 
 Tous les éléments sont les enfants directs d'un même élément, dans l'ordre de `Items`, chacun sous sa clé. Le rôle
-(principal ou vignette) est une classe, `omni-media-stage__item--main`, et la place est celle de la feuille de style :
+(principal ou vignette) est une classe, `lyra-media-stage__item--main`, et la place est celle de la feuille de style :
 changer l'élément principal change une classe, jamais la structure. Le navigateur déplace les éléments existants au lieu
 de les recréer : une `<video>` à l'intérieur continue de jouer, sans coupure ni nouveau flux. Les tests le prouvent par
 la durée de vie des composants que rend le gabarit (aucun n'est supprimé ni recréé quand le principal change, et un
@@ -97,15 +97,15 @@ Variables CSS (lues avec une valeur de repli, posées sur la scène ou un ancêt
 
 | Variable | Défaut | Effet |
 |---|---|---|
-| `--omni-media-stage-main-max-height` | `40rem` | Hauteur maximale de l'élément principal. |
-| `--omni-media-stage-thumb-width` | `9rem` en étroit, `14%` de la scène entre `8rem` et `12rem` en large | Largeur d'une vignette. |
-| `--omni-media-stage-gap` | l'espace petit du thème (`--omni-space-sm`) | Espace entre les éléments. |
+| `--lyra-media-stage-main-max-height` | `40rem` | Hauteur maximale de l'élément principal. |
+| `--lyra-media-stage-thumb-width` | `9rem` en étroit, `14%` de la scène entre `8rem` et `12rem` en large | Largeur d'une vignette. |
+| `--lyra-media-stage-gap` | l'espace petit du thème (`--lyra-space-sm`) | Espace entre les éléments. |
 
 ### Disposition en grille
 
-Avec `Layout="OmniMediaStageLayout.Grid"`, tous les éléments ont la même taille et se partagent la scène, chacun dans un
+Avec `Layout="LyraMediaStageLayout.Grid"`, tous les éléments ont la même taille et se partagent la scène, chacun dans un
 cadre 16:9 : deux côte à côte (2x1), trois (3x1), quatre en deux par deux (2x2), cinq ou six en trois par deux (3x2).
-Un cadre a la largeur de sa colonne, réduite pour que toutes les rangées tiennent dans `--omni-media-stage-main-max-height`
+Un cadre a la largeur de sa colonne, réduite pour que toutes les rangées tiennent dans `--lyra-media-stage-main-max-height`
 (`40rem`, le plafond de l'élément principal) ; les cadres sont alors centrés. Au-delà de six rangées (plus de 36
 éléments, ou peu de colonnes imposées), les cadres gardent la largeur de leur colonne. Rien ne défile et il n'y a pas de
 bande de vignettes, à toutes les largeurs.
@@ -124,15 +124,15 @@ Un choix qui arrive pendant la grille (un clic parti juste avant la bascule) ne 
 - Le placement des vignettes à droite ou dessous est celui de la largeur de la scène ; il n'y a pas de paramètre pour
   forcer l'une des deux.
 
-## OmniMediaTile
+## LyraMediaTile
 
-`OmniMediaTile` montre une vidéo en direct que l'application possède (un pair WebRTC, un partage d'écran, une caméra) :
+`LyraMediaTile` montre une vidéo en direct que l'application possède (un pair WebRTC, un partage d'écran, une caméra) :
 son nom, des icônes d'état, les boutons de l'hôte, un bouton plein écran, une fenêtre séparée et, en option, un calque de dessin posé
 exactement sur l'image. Rien ne part vers un serveur : le flux et les traits restent dans le navigateur, et l'hôte
 transporte lui-même les traits d'une tuile à l'autre.
 
 ```razor
-<OmniMediaTile Stream="peerStream"
+<LyraMediaTile Stream="peerStream"
                Name="Ada Lovelace"
                Muted="false"
                MicrophoneMuted="peer.MicrophoneMuted"
@@ -141,9 +141,9 @@ transporte lui-même les traits d'une tuile à l'autre.
                StrokeAdded="SendToPeers"
                StrokesRemoved="TellPeersRemoved">
     <ActionsContent>
-        <OmniButton Label="Capturer" OnClick="Capture"><Icon><OmniIcon Name="OmniIconName.Image" /></Icon></OmniButton>
+        <LyraButton Label="Capturer" OnClick="Capture"><Icon><LyraIcon Name="LyraIconName.Image" /></Icon></LyraButton>
     </ActionsContent>
-</OmniMediaTile>
+</LyraMediaTile>
 ```
 
 ### Le flux appartient à l'application
@@ -165,8 +165,8 @@ sans l'un ni l'autre, le disque montre une icône de personne.
 - `Stream` (`IJSObjectReference?`), `Name` (`string?`, affiché dans une pastille sur le bas de la vidéo : un fond sombre
   translucide, lisible sur toute image) et `Initials` (`string?`).
 - `MicrophoneMuted`, `ScreenSharing`, `CameraActive` (`bool`, faux par défaut) : icônes d'état en haut à gauche
-  (`OmniIconName.MicrophoneSlash`, `Monitor`, `VideoCamera`), chacune avec son nom accessible localisé.
-- `Status` (`string?`) et `StatusTone` (`OmniTone`, `Info` par défaut) : un état court du flux, écrit par l'application
+  (`LyraIconName.MicrophoneSlash`, `Monitor`, `VideoCamera`), chacune avec son nom accessible localisé.
+- `Status` (`string?`) et `StatusTone` (`LyraTone`, `Info` par défaut) : un état court du flux, écrit par l'application
   dans sa langue (« Connexion… », « Connexion impossible, nouvel essai »), au milieu de la tuile, par-dessus la vidéo, les
   initiales et le dessin, dans une pastille remplie de la couleur pleine du ton (celle des badges `Solid`, encre blanche
   lisible à 4.5:1 dans chaque thème, clair ou sombre). La pastille est `role="status"` et `aria-live="polite"` : un lecteur
@@ -177,7 +177,7 @@ sans l'un ni l'autre, le disque montre une icône de personne.
   automatique des navigateurs) et évite l'écho de son propre flux. Un hôte le passe à faux pour le flux d'un pair distant ;
   le navigateur peut alors attendre le premier appui ou la première touche pour jouer le son (la tuile le relance alors).
   La vidéo est `autoplay` et `playsinline`.
-- `Fit` (`OmniMediaFit`) : `Contain` (par défaut) montre toute l'image avec des bandes là où les proportions diffèrent,
+- `Fit` (`LyraMediaFit`) : `Contain` (par défaut) montre toute l'image avec des bandes là où les proportions diffèrent,
   `Cover` remplit la tuile et coupe le reste (le `object-fit` de la vidéo).
 - `ShowFullscreen` (`bool`, vrai par défaut) : le bouton plein écran de la barre d'actions. La tuile entière passe en
   plein écran (calque, pastilles et barre avec elle) ; l'icône et le nom du bouton suivent l'état réel du navigateur
@@ -200,7 +200,7 @@ sans l'un ni l'autre, le disque montre une icône de personne.
 
 ### Le calque de dessin
 
-`Drawing` (faux par défaut) pose un `OmniInkCanvas` **exactement sur l'image que la vidéo montre** : en `Contain` sur
+`Drawing` (faux par défaut) pose un `LyraInkCanvas` **exactement sur l'image que la vidéo montre** : en `Contain` sur
 l'image seule (les bandes noires sont exclues), en `Cover` sur toute l'image, qui déborde de la tuile et que la tuile
 coupe. Le script de la tuile calcule ce rectangle à partir de `videoWidth` par `videoHeight` et de la boîte de l'élément,
 à `loadedmetadata`, à `resize` (la piste change de taille) et par un `ResizeObserver`, et le pose par des propriétés
@@ -210,7 +210,7 @@ petite, carrée ou en plein écran se pose au même endroit de l'image. Tant qu'
 pas encore de taille), le calque n'a pas de taille.
 
 Les paramètres sont ceux de la zone de dessin : `Strokes` et `StrokesChanged` (la valeur), `StrokeAdded`, `StrokesRemoved`
-(ce que fait l'utilisateur sur cette tuile, jamais ce que l'hôte donne par `Strokes`), `DrawingTool` (`OmniInkTool`) et
+(ce que fait l'utilisateur sur cette tuile, jamais ce que l'hôte donne par `Strokes`), `DrawingTool` (`LyraInkTool`) et
 `DrawingToolChanged`, `StrokeColor` (un rouge vif `#ff3b30` par défaut, lisible sur la plupart des vidéos : la couleur du
 thème de la zone seule serait sombre sur une image) et `StrokeWidth` (2 par défaut). Voir « Dessin partagé » de
 [editor-components.md](editor-components.md) pour le transport des traits : la tuile n'en fait aucun, l'hôte envoie
@@ -224,11 +224,11 @@ textes de la zone de dessin ; le canevas, lui, n'a pas de barre propre. Sans ell
 `DrawingReadOnly` (faux par défaut) garde les traits visibles sans en accepter : ils sont dessinés exactement comme en
 édition (même place sur l'image, présents dans l'export), mais ni le pointeur ni le clavier ne dessinent, n'effacent,
 n'annulent ou ne vident, donc ni `StrokeAdded`, ni `StrokesChanged`, ni `StrokesRemoved` ne sont levés. La barre de dessin
-est absente et le calque laisse passer le pointeur jusqu'à la tuile : dans un `OmniMediaStage`, un clic sur une vignette
+est absente et le calque laisse passer le pointeur jusqu'à la tuile : dans un `LyraMediaStage`, un clic sur une vignette
 la choisit toujours comme principale. C'est le mode d'une salle où l'écriture s'active par un bouton de l'hôte tout en
 montrant les traits des autres quand elle est coupée.
 
-Le cadre du canevas est transparent sur la vidéo (`--omni-ink-background: transparent`) et sans bordure : un cadre qui
+Le cadre du canevas est transparent sur la vidéo (`--lyra-ink-background: transparent`) et sans bordure : un cadre qui
 aurait une bordure rognerait le canevas et décalerait tous les traits.
 
 ### Zoom et déplacement
@@ -247,7 +247,7 @@ Rien ne change tant qu'il est faux.
 
 Les commandes : Ctrl et la molette (ou le pincement du pavé tactile, que le navigateur transmet ainsi) zooment autour du
 pointeur ; `+` (ou `=`), `-` et `0` zooment, dézooment et reviennent à 100 % quand le focus est dans la tuile (elle devient
-alors focalisable) ou sur l'élément principal d'un `OmniMediaStage` qui la contient, jamais dans un champ de saisie. Un
+alors focalisable) ou sur l'élément principal d'un `LyraMediaStage` qui la contient, jamais dans un champ de saisie. Un
 bouton ou une touche multiplie ou divise le niveau par 1,25. Une image agrandie se déplace en la faisant glisser à la
 souris ou au doigt, et deux doigts la pincent et la déplacent ; elle ne laisse jamais de bord vide (sur un axe où elle
 reste plus petite que la tuile, elle reste centrée). Au-dessus d'un calque de dessin modifiable, le glisser du bouton
@@ -256,7 +256,7 @@ fait toujours défiler la page.
 
 Le niveau s'affiche un instant en bas de la tuile, dans une pastille `role="status"` annoncée poliment, avec un texte
 localisé (« Zoom 200 % »). Le script pose la même transformation CSS sur la vidéo et sur le calque de dessin, par des
-propriétés personnalisées du CSSOM (`--omni-media-zoom-x`, `-y` et `-scale`, CSP stricte) : un trait reste sur le même
+propriétés personnalisées du CSSOM (`--lyra-media-zoom-x`, `-y` et `-scale`, CSP stricte) : un trait reste sur le même
 point de l'image, ses coordonnées 0 à 1 ne dépendent pas du zoom (un trait dessiné à 200 % se retrouve au même endroit à
 100 % et sur les autres tuiles), et l'export PNG du calque n'en dépend pas non plus. Le zoom est propre à ce navigateur :
 il n'est envoyé à personne. Il marche en `Contain` et en `Cover`, en plein écran, et la fenêtre séparée montre la même
@@ -287,14 +287,14 @@ sauf celle de la destruction (le composant n'est plus là). Une fermeture par l'
 connexion est signalée au retour de la connexion (attente abandonnée si la tuile est détruite ou si une nouvelle fenêtre
 s'ouvre) ; une fenêtre fermée mais pas encore vue par le contrôle est signalée par `PopOutAsync()` quand le navigateur
 refuse la nouvelle fenêtre. Le libellé du bouton suit l'état : « Ouvrir dans une nouvelle
-fenêtre », puis « Fermer la fenêtre » ; son icône est `OmniIconName.OpenExternal`.
+fenêtre », puis « Fermer la fenêtre » ; son icône est `LyraIconName.OpenExternal`.
 
 ### Export
 
 `ExportPngAsync(CancellationToken)` et `ExportDataUrlAsync(CancellationToken)` rendent l'image vidéo courante **à sa
 résolution native** (`videoWidth` par `videoHeight`, ramenée à 8192 au plus sur le grand côté en gardant les proportions)
 avec les traits par-dessus aux mêmes positions relatives et à la même épaisseur proportionnelle que
-`OmniInkCanvas.ExportPngAsync` (le même moteur de tracé, `wwwroot/shared/ink-render.js`, dans le navigateur). Un trait sans
+`LyraInkCanvas.ExportPngAsync` (le même moteur de tracé, `wwwroot/shared/ink-render.js`, dans le navigateur). Un trait sans
 couleur propre est noir. L'image ne contient ni la pastille du nom, ni les icônes, ni la barre. Avec `Drawing` éteint, les
 traits ne sont pas dessinés. Sans `Stream`, ou tant que la vidéo n'a pas décodé sa première image, l'export lève
 `InvalidOperationException` ; après la destruction de la tuile, `ObjectDisposedException`.
@@ -309,8 +309,8 @@ Variables CSS (lues avec une valeur de repli, posées sur la tuile ou un ancêtr
 
 | Variable | Défaut | Effet |
 |---|---|---|
-| `--omni-media-tile-aspect` | `16 / 9` | Proportions de la scène de la tuile (`4 / 3`, `1`). |
-| `--omni-media-tile-background` | `#0b0d12` | Fond derrière la vidéo (les bandes de `Contain`). |
+| `--lyra-media-tile-aspect` | `16 / 9` | Proportions de la scène de la tuile (`4 / 3`, `1`). |
+| `--lyra-media-tile-background` | `#0b0d12` | Fond derrière la vidéo (les bandes de `Contain`). |
 
 ### Limites
 

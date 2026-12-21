@@ -1,0 +1,10 @@
+@page "/{**Path}"
+@layout MainLayout
+
+<PageTitle>@Text["NotFoundPageTitle"]</PageTitle>
+
+<section aria-labelledby="not-found-title">
+    <LyraHeading Id="not-found-title" Level="LyraHeadingLevel.H1">@Text["NotFoundTitle"]</LyraHeading>
+    <p>@Text["NotFoundDescription"]</p>
+    <LyraLink Href="/">@Text["BackToCatalog"]</LyraLink>
+</section>

@@ -1,0 +1,100 @@
+@page "/components/slider"
+@using LyraEuropa.Blazor.Showcase.Examples.Selection
+
+<GalleryPageFrame Slug="slider">
+    <Settings>
+        <LyraSettingsSection Title="@Text["SliderSettingsTitle"]" Description="@Text["SliderSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["SliderMinimum"]" Description="@Text["SliderMinimumDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ArrowLeft" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="Minimum"
+                                Minimum="0"
+                                Maximum="50"
+                                Step="5"
+                                ShowValue="true"
+                                aria-label="@Text["SliderMinimum"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SliderMaximum"]" Description="@Text["SliderMaximumDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ArrowRight" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="Maximum"
+                                Minimum="60"
+                                Maximum="200"
+                                Step="10"
+                                ShowValue="true"
+                                aria-label="@Text["SliderMaximum"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SliderStep"]" Description="@Text["SliderStepDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="double"
+                                   Options="StepOptions"
+                                   @bind-Value="Step"
+                                   Label="@Text["SliderStep"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SliderFormat"]" Description="@Text["SliderFormatDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="SliderFormat"
+                                   Options="FormatOptions"
+                                   @bind-Value="ValueFormat"
+                                   Label="@Text["SliderFormat"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SliderShowValue"]" Description="@Text["SliderShowValueDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowValue" aria-label="@Text["SliderShowValue"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SliderVertical"]" Description="@Text["SliderVerticalDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Swap" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Vertical" aria-label="@Text["SliderVertical"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SliderDisabled"]" Description="@Text["SliderDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="SliderDisabled" aria-label="@Text["SliderDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview gallery-slider">
+            <HeaderContent>@Text["SliderPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <SliderExample Minimum="Minimum"
+                               Maximum="Maximum"
+                               Step="Step"
+                               ValueFormat="ValueFormat"
+                               ShowValue="ShowValue"
+                               Vertical="Vertical"
+                               Disabled="SliderDisabled" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-slider">
+            <HeaderContent>@Text["SliderGalleryTitle"]</HeaderContent>
+            <ChildContent><SliderGalleryExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SliderSelectableTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Small">
+                    <LyraText Tone="LyraTextTone.Muted">@Text["SliderSelectableHint"]</LyraText>
+                    <SliderSelectableMinimumExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

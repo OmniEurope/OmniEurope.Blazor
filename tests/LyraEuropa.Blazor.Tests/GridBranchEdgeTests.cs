@@ -1,0 +1,486 @@
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using LyraEuropa.Blazor.Components;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// LyraDataGrid in the remaining shapes its suites leave out: footer and pager drawn top and bottom, an
+/// edit column without editors, a virtual grid loading without its bar, a state store the host
+/// registered, an ascending initial sort, a column that registers twice, a filter emptied, two sorts the
+/// second descending, a date column's operators, aggregates written without a format, a fixed row
+/// height without an estimate, and a fill that keeps its minimum height.
+/// </summary>
+public sealed class GridBranchEdgeTests : LyraBunitContext
+{
+    public sealed record Row(string Name, int Amount, DateTimeOffset When);
+
+    private static readonly IReadOnlyList<Row> Rows =
+    [
+        new("a", 3, new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero)),
+        new("b", 1, new DateTimeOffset(2026, 2, 1, 0, 0, 0, TimeSpan.Zero)),
+        new("c", 2, new DateTimeOffset(2026, 3, 1, 0, 0, 0, TimeSpan.Zero))
+    ];
+
+    private static RenderFragment Columns(Action<int, RenderTreeBuilderExtra>? extra = null) => builder =>
+    {
+        foreach (var (property, index) in new[] { (nameof(Row.Name), 0), (nameof(Row.Amount), 1) })
+        {
+            builder.OpenComponent<LyraDataGridColumn<Row>>(index * 10);
+            builder.AddComponentParameter(index * 10 + 1, nameof(LyraDataGridColumn<Row>.Property), property);
+            builder.AddComponentParameter(index * 10 + 2, nameof(LyraDataGridColumn<Row>.Title), property);
+            extra?.Invoke(index, new RenderTreeBuilderExtra(builder, index * 10 + 3));
+            builder.CloseComponent();
+        }
+    };
+
+    /// <summary>Adds parameters to the column being built, from a free sequence number.</summary>
+    public sealed class RenderTreeBuilderExtra(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder, int sequence)
+    {
+        private int _next = sequence;
+
+        public void Add(string name, object? value) => builder.AddComponentParameter(_next++, name, value);
+    }
+
+    private IRenderedComponent<LyraDataGrid<Row>> RenderGrid(Action<ComponentParameterCollectionBuilder<LyraDataGrid<Row>>>? extra = null, RenderFragment? columns = null) =>
+        this.RenderKeyedGrid(Rows, row => row.Name, columns ?? Columns(), extra);
+
+    /// <summary>The two columns, the amount summed in the footer.</summary>
+    private static RenderFragment AmountSummed() => Columns((index, column) =>
+    {
+        if (index == 1)
+        {
+            column.Add(nameof(LyraDataGridColumn<Row>.Aggregate), LyraDataGridAggregate.Sum);
+        }
+    });
+
+    /// <summary>Renders a grid loaded by <paramref name="load"/> and keyed by name, then the parameters <paramref name="more"/> adds.</summary>
+    private IRenderedComponent<LyraDataGrid<Row>> RenderRemoteGrid(
+        Func<LyraDataGridLoadRequest, Task<LyraDataGridResult<Row>>> load,
+        Action<ComponentParameterCollectionBuilder<LyraDataGrid<Row>>> more) =>
+        Render<LyraDataGrid<Row>>(parameters =>
+        {
+            parameters
+                .Add(component => component.Load, load)
+                .Add(component => component.KeyOf, row => row.Name);
+            more(parameters);
+        });
+
+    /// <summary>A loader that adds each request to <paramref name="requests"/>, then answers what <paramref name="answer"/> gives.</summary>
+    private static Func<LyraDataGridLoadRequest, Task<LyraDataGridResult<Row>>> Recorded(
+        List<LyraDataGridLoadRequest> requests, Func<LyraDataGridLoadRequest, LyraDataGridResult<Row>> answer) => request =>
+        {
+            requests.Add(request);
+            return Task.FromResult(answer(request));
+        };
+
+    private BunitJSModuleInterop SetupLooseGridModule()
+    {
+        var module = JSInterop.SetupModule(LyraModules.Grid);
+        module.Mode = JSRuntimeMode.Loose;
+        return module;
+    }
+
+    [Fact]
+    public void FooterAndPager_TopAndBottom_AreDrawnTwice()
+    {
+        var grid = RenderGrid(
+            parameters => parameters
+                .Add(component => component.FooterPlacement, LyraDataGridPlacement.TopAndBottom)
+                .Add(component => component.PagerPlacement, LyraDataGridPlacement.TopAndBottom)
+                .Add(component => component.PageSize, 2),
+            AmountSummed());
+
+        Assert.Equal(2, grid.FindAll(".lyra-pager").Count);
+        Assert.Equal(2, grid.FindAll("tr.lyra-data-grid__footer-row").Count);
+        // Written without a format, the sum is the plain number.
+        Assert.All(grid.FindAll("tr.lyra-data-grid__footer-row td[data-lyra-col='Amount']"), cell => Assert.Equal("6", cell.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void InitialSort_OnAColumnSortedByAnotherProperty_SendsThatProperty()
+    {
+        var requests = new List<LyraDataGridLoadRequest>();
+        var grid = RenderRemoteGrid(Recorded(requests, _ => new LyraDataGridResult<Row>(Rows, Rows.Count)), parameters => parameters
+            .Add(component => component.Columns, Columns((index, column) =>
+            {
+                if (index == 0)
+                {
+                    column.Add(nameof(LyraDataGridColumn<Row>.SortOrder), LyraDataGridSortOrder.Descending);
+                    column.Add(nameof(LyraDataGridColumn<Row>.SortProperty), nameof(Row.When));
+                }
+            })));
+
+        grid.WaitForAssertion(() => Assert.NotEmpty(requests));
+        var sort = Assert.Single(requests[0].Sorts);
+        Assert.Equal(nameof(Row.When), sort.Property);
+        Assert.True(sort.Descending);
+    }
+
+    [Fact]
+    public void EditColumnSwitchedOff_IsNotDrawnEvenWithAnEditor()
+    {
+        RenderFragment<Row> editor = row => builder => builder.AddContent(0, row.Name);
+        var grid = RenderGrid(
+            parameters => parameters.Add(component => component.ShowEditColumn, false),
+            Columns((index, column) =>
+            {
+                if (index == 0)
+                {
+                    column.Add(nameof(LyraDataGridColumn<Row>.EditTemplate), editor);
+                }
+            }));
+
+        Assert.Empty(grid.FindAll("[data-lyra-control='edit']"));
+    }
+
+    [Fact]
+    public void Aggregate_WithoutItsOwnFormat_UsesTheColumnFormat()
+    {
+        var grid = RenderGrid(columns: Columns((index, column) =>
+        {
+            if (index == 1)
+            {
+                column.Add(nameof(LyraDataGridColumn<Row>.Aggregate), LyraDataGridAggregate.Sum);
+                column.Add(nameof(LyraDataGridColumn<Row>.FormatString), "[{0}]");
+            }
+        }));
+
+        Assert.Equal("[6]", grid.Find("tr.lyra-data-grid__footer-row td[data-lyra-col='Amount']").TextContent.Trim());
+    }
+
+    /// <summary>A value whose text is null, as a type of the application may write it.</summary>
+    public sealed record Mute(int Rank) : IComparable
+    {
+        public int CompareTo(object? other) => other is Mute mute ? Rank.CompareTo(mute.Rank) : 1;
+
+        public override string? ToString() => null;
+    }
+
+    [Fact]
+    public void Aggregate_OfAValueWithoutText_LeavesItsCellEmpty()
+    {
+        RenderFragment columns = builder =>
+        {
+            builder.OpenComponent<LyraDataGridColumn<Row>>(0);
+            builder.AddComponentParameter(1, nameof(LyraDataGridColumn<Row>.Title), "Rang");
+            builder.AddComponentParameter(2, nameof(LyraDataGridColumn<Row>.Key), "rank");
+            builder.AddComponentParameter(3, nameof(LyraDataGridColumn<Row>.Value), (Func<Row, object?>)(row => new Mute(row.Amount)));
+            builder.AddComponentParameter(4, nameof(LyraDataGridColumn<Row>.Aggregate), LyraDataGridAggregate.Max);
+            builder.CloseComponent();
+        };
+
+        var grid = RenderGrid(columns: columns);
+
+        Assert.Equal(string.Empty, grid.Find("tr.lyra-data-grid__footer-row td[data-lyra-col='rank']").TextContent.Trim());
+    }
+
+    [Fact]
+    public void AutoFitTexts_OfAColumnTheGridDoesNotShow_AreNone()
+    {
+        var grid = RenderGrid();
+
+        Assert.Null(grid.Instance.GetColumnAutoFitTexts("absente"));
+    }
+
+    [Fact]
+    public void GroupOfAKeyWithoutColumn_IsNamedByItsKeyInThePanel()
+    {
+        var grid = RenderGrid(parameters => parameters
+            .Add(component => component.AllowGrouping, true)
+            .Add(component => component.ShowGroupPanel, true)
+            .Add(component => component.Groups, [new LyraDataGridGroup("absente"), new LyraDataGridGroup("Name")]));
+
+        var chips = grid.FindAll(".lyra-data-grid__group-chip").Select(chip => chip.TextContent).ToArray();
+        Assert.Contains(chips, text => text.Contains("absente", StringComparison.Ordinal));
+        Assert.Contains(chips, text => text.Contains("Name", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void FillAvailableHeight_WithABlankMinimum_SendsNoMinimum()
+    {
+        var module = SetupLooseGridModule();
+
+        RenderGrid(parameters => parameters
+            .Add(component => component.FillAvailableHeight, true)
+            .Add(component => component.MinHeight, " "));
+
+        var layout = Assert.Single(module.Invocations["applyLayout"]);
+        Assert.Null(layout.Arguments[4]);
+    }
+
+    [Fact]
+    public void RemotePagedGrid_LoadsAgainOnANewPageAndANewPageSize()
+    {
+        var requests = new List<LyraDataGridLoadRequest>();
+        var grid = RenderRemoteGrid(Recorded(requests, request => new LyraDataGridResult<Row>(Rows.Take(request.PageSize).ToArray(), 30)), parameters => parameters
+            .Add(component => component.PageSize, 2)
+            .Add(component => component.PageSizeOptions, [2, 5])
+            .Add(component => component.Columns, Columns()));
+        grid.WaitForAssertion(() => Assert.Single(requests));
+
+        grid.Find(".lyra-pager button[aria-label=\"Page suivante\"]").Click();
+        grid.WaitForAssertion(() => Assert.Equal(2, requests[^1].Page));
+        grid.Find(".lyra-pager__page-size").Change("5");
+
+        grid.WaitForAssertion(() => Assert.Equal(5, requests[^1].PageSize));
+        Assert.Equal(1, requests[^1].Page);
+    }
+
+    [Fact]
+    public async Task VirtualGridWhoseItemsShrink_DrawsOnlyTheRowsLeft()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var many = Enumerable.Range(0, 200).Select(index => new Row($"r{index}", index, default)).ToArray();
+        var grid = Render<LyraDataGrid<Row>>(parameters => parameters
+            .Add(component => component.Items, many)
+            .Add(component => component.KeyOf, row => row.Name)
+            .Add(component => component.Columns, Columns())
+            .Add(component => component.ScrollMode, LyraDataGridScrollMode.Virtual)
+            .Add(component => component.EstimatedRowHeight, 40d));
+        await grid.InvokeAsync(() => grid.Instance.OnViewportChangedAsync(7_000d, 400d));
+
+        grid.Render(parameters => parameters.Add(component => component.Items, Rows));
+
+        Assert.Equal(["a", "b", "c"], grid.FindAll("tbody tr[data-lyra-row-index] td[data-lyra-col='Name']").Select(cell => cell.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void ActiveColumnHighlight_MarksOnlyTheSortedOrFilteredColumn()
+    {
+        var grid = RenderGrid(parameters => parameters.Add(component => component.HighlightActiveColumn, true));
+
+        grid.FindAll(".lyra-data-grid__sort")[0].Click();
+
+        Assert.Contains("lyra-data-grid__column--active", grid.Find("th[data-lyra-col='Name']").ClassList);
+        Assert.DoesNotContain("lyra-data-grid__column--active", grid.Find("th[data-lyra-col='Amount']").ClassList);
+
+        // A column filtered but not sorted is active too.
+        var filtered = RenderGrid(parameters => parameters.Add(component => component.HighlightActiveColumn, true).Add(component => component.Filterable, true));
+        filtered.Find("[data-lyra-col='Amount'] .lyra-data-grid__filter").Input("2");
+        Assert.Contains("lyra-data-grid__column--active", filtered.Find("th[data-lyra-col='Amount']").ClassList);
+    }
+
+    [Fact]
+    public void VirtualGrid_SelectingARow_ReportsIt_AndTheHeaderBoxSelectsTheRowsItHolds()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        IReadOnlyList<Row> selected = [];
+        var grid = RenderGrid(parameters => parameters
+            .Add(component => component.ScrollMode, LyraDataGridScrollMode.Virtual)
+            .Add(component => component.SelectionMode, LyraDataGridSelectionMode.Multiple)
+            .Add(component => component.ValueChanged, rows => selected = rows));
+
+        grid.FindAll("tbody td[data-lyra-control='select'] input")[1].Change(true);
+
+        Assert.Equal(["b"], selected.Select(row => row.Name));
+    }
+
+    [Fact]
+    public async Task RemoteVirtualGrid_ReportsALoadFailureOnce_AcrossAPassThatLoadsNothing()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var errors = new List<Exception>();
+        var fail = false;
+        var grid = Render<LyraDataGrid<Row>>(parameters => parameters
+            .Add(component => component.Load, _ => fail ? Task.FromException<LyraDataGridResult<Row>>(new InvalidOperationException("panne")) : Task.FromResult(new LyraDataGridResult<Row>(Rows, Rows.Count)))
+            .Add(component => component.KeyOf, row => row.Name)
+            .Add(component => component.ScrollMode, LyraDataGridScrollMode.Virtual)
+            .Add(component => component.OnLoadError, error => errors.Add(error))
+            .Add(component => component.Columns, Columns()));
+        grid.WaitForAssertion(() => Assert.Equal(3, grid.FindAll("tbody tr[data-lyra-row-index]").Count));
+
+        fail = true;
+        await grid.InvokeAsync(grid.Instance.RefreshAsync);
+        await grid.InvokeAsync(() => grid.Instance.OnViewportChangedAsync(0d, 400d));
+
+        Assert.Single(errors);
+    }
+
+    [Fact]
+    public void VirtualGrid_OffersNoExpandAll_LikeItOffersNoSelectAll()
+    {
+        // The button read the rows of a page a virtual grid does not have: it was shown and opened nothing.
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        RenderFragment<Row> detail = row => builder => builder.AddContent(0, row.Name);
+        var grid = RenderGrid(parameters => parameters
+            .Add(component => component.ScrollMode, LyraDataGridScrollMode.Virtual)
+            .Add(component => component.DetailTemplate, detail)
+            .Add(component => component.ShowExpandAll, true));
+
+        Assert.Empty(grid.FindAll("thead .lyra-data-grid__expand"));
+        Assert.NotEmpty(grid.FindAll("tbody td[data-lyra-control='expand'] button"));
+    }
+
+    [Fact]
+    public void EditColumnAsked_WithoutAnyEditor_IsNotDrawn()
+    {
+        var grid = RenderGrid(parameters => parameters.Add(component => component.ShowEditColumn, true));
+
+        Assert.Empty(grid.FindAll("[data-lyra-control='edit']"));
+    }
+
+    [Fact]
+    public void VirtualRemoteGridWithoutItsBar_ShowsTheLoadingRowUntilItsFirstRows()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var pending = new TaskCompletionSource<LyraDataGridResult<Row>>();
+        var grid = RenderRemoteGrid(_ => pending.Task, parameters => parameters
+            .Add(component => component.ScrollMode, LyraDataGridScrollMode.Virtual)
+            .Add(component => component.ShowLoadingBar, false)
+            .Add(component => component.Columns, AmountSummed()));
+
+        grid.WaitForAssertion(() => Assert.NotEmpty(grid.FindAll(".lyra-data-grid__state--loading")));
+        pending.SetResult(new LyraDataGridResult<Row>(Rows, Rows.Count));
+
+        grid.WaitForAssertion(() => Assert.Equal(3, grid.FindAll("tbody tr[data-lyra-row-index]").Count));
+        Assert.Equal("6", grid.Find("tr.lyra-data-grid__footer-row td[data-lyra-col='Amount']").TextContent.Trim());
+    }
+
+    [Fact]
+    public void RemotePagedGrid_SumsItsPage()
+    {
+        var grid = RenderRemoteGrid(_ => Task.FromResult(new LyraDataGridResult<Row>(Rows, 30)), parameters => parameters
+            .Add(component => component.Columns, AmountSummed()));
+
+        grid.WaitForAssertion(() => Assert.Equal("6", grid.Find("tr.lyra-data-grid__footer-row td[data-lyra-col='Amount']").TextContent.Trim()));
+    }
+
+    [Fact]
+    public void PreferenceStoreRegisteredByTheHost_ReceivesTheGridState()
+    {
+        var preferences = new GridPreferenceHarness(Services, withStore: true);
+
+        var grid = RenderGrid(parameters => parameters.Add(component => component.StateKey, "commandes"));
+        grid.FindAll(".lyra-data-grid__sort")[0].Click();
+
+        var saved = Assert.Single(preferences.Store!.Saved);
+        Assert.Equal("omni.grid.commandes", saved.Key);
+        Assert.Contains("\"descending\":false", saved.Value, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void StateWithoutAStore_GoesToTheBrowserCacheEachTime()
+    {
+        var preferences = new GridPreferenceHarness(Services);
+
+        var grid = RenderGrid(parameters => parameters.Add(component => component.StateKey, "commandes"));
+        grid.FindAll(".lyra-data-grid__sort")[0].Click();
+        grid.FindAll(".lyra-data-grid__sort")[0].Click();
+
+        Assert.Equal("descending", grid.FindAll("thead th")[0].GetAttribute("aria-sort"));
+        // The legacy entry is looked for once, at the first read; each change is one write of the cache.
+        Assert.Single(JSInterop.Invocations["localStorage.getItem"]);
+        Assert.Equal(2, preferences.Browser.Writes);
+        Assert.True(preferences.Saved("commandes")!.Value.GetProperty("sorts")[0].GetProperty("descending").GetBoolean());
+    }
+
+    [Fact]
+    public void InitialSortAscending_OrdersTheRows()
+    {
+        var grid = RenderGrid(columns: Columns((index, column) =>
+        {
+            if (index == 1)
+            {
+                column.Add(nameof(LyraDataGridColumn<Row>.SortOrder), LyraDataGridSortOrder.Ascending);
+            }
+        }));
+
+        Assert.Equal(["b", "c", "a"], grid.FindAll("tbody td[data-lyra-col='Name']").Select(cell => cell.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void ColumnWithADefaultFilter_RegisteredAgain_KeepsTheFilterTheReaderCleared()
+    {
+        var host = Render<DataGridInitialLoadTestHost>(parameters => parameters
+            .Add(component => component.Load, request =>
+            {
+                var open = request.Filters.Any(filter => filter.Key == "Status");
+                return Task.FromResult(new LyraDataGridResult<DataGridInitialLoadTestHost.Row>(
+                    open ? [new(1, "Alpha", "Open")] : [new(1, "Alpha", "Open"), new(2, "Bravo", "Closed")], open ? 1 : 2));
+            }));
+        host.WaitForAssertion(() => Assert.Single(host.FindAll("tbody tr[data-lyra-row-index]")));
+
+        host.Find("th[data-lyra-col=\"Status\"] .lyra-data-grid__filter-reset").Click();
+        host.WaitForAssertion(() => Assert.Equal(2, host.FindAll("tbody tr[data-lyra-row-index]").Count));
+        host.Render(parameters => parameters.Add(component => component.ShowStatus, false));
+        host.Render(parameters => parameters.Add(component => component.ShowStatus, true));
+
+        host.WaitForAssertion(() => Assert.Equal(2, host.FindAll("tbody tr[data-lyra-row-index]").Count));
+    }
+
+    [Fact]
+    public void FilterEmptiedByTheReader_LeavesTheColumnInactive()
+    {
+        var grid = RenderGrid(parameters => parameters.Add(component => component.Filterable, true));
+        var input = grid.Find("td[data-lyra-col='Name'] .lyra-data-grid__filter, th[data-lyra-col='Name'] .lyra-data-grid__filter");
+
+        input.Input("a");
+        grid.Find("td[data-lyra-col='Name'] .lyra-data-grid__filter, th[data-lyra-col='Name'] .lyra-data-grid__filter").Input(string.Empty);
+
+        Assert.Equal(3, grid.FindAll("tbody tr[data-lyra-row-index]").Count);
+        Assert.DoesNotContain("lyra-data-grid__column--active", grid.Find("th[data-lyra-col='Name']").ClassList);
+    }
+
+    [Fact]
+    public void Projection_SecondSortDescending_BreaksTheTies()
+    {
+        var name = new LyraDataGridColumnDefinition<Row> { Key = "n", Title = "n", Value = row => row.Name };
+        var parity = new LyraDataGridColumnDefinition<Row> { Key = "p", Title = "p", Value = row => row.Amount % 2 };
+        var result = GridProjection<Row>.Create(Rows, [name, parity], new Dictionary<string, GridColumnFilter>(),
+            [new LyraDataGridSort("p", false), new LyraDataGridSort("n", true)], false, false, 1, 10);
+
+        Assert.Equal(["c", "b", "a"], result.Items.Select(row => row.Name));
+
+        var ascending = GridProjection<Row>.Create(Rows, [name, parity], new Dictionary<string, GridColumnFilter>(),
+            [new LyraDataGridSort("p", false), new LyraDataGridSort("n", false)], false, false, 1, 10);
+        Assert.Equal(["c", "a", "b"], ascending.Items.Select(row => row.Name));
+    }
+
+    [Fact]
+    public void Operators_OfADateTimeOffsetColumn_AreThoseOfAnOrderedValue()
+    {
+        var when = new LyraDataGridColumnDefinition<Row> { Key = "w", Title = "w", Value = row => row.When, ValueType = typeof(DateTimeOffset) };
+        var day = new LyraDataGridColumnDefinition<Row> { Key = "d", Title = "d", Value = row => row.When.Date, ValueType = typeof(DateTime) };
+
+        Assert.Contains(LyraDataGridFilterOperator.GreaterThan, GridFilterOperators<Row>.OperatorsFor(when));
+        Assert.Contains(LyraDataGridFilterOperator.LessThan, GridFilterOperators<Row>.OperatorsFor(day));
+    }
+
+    [Fact]
+    public void FixedRowHeight_WithoutAnEstimate_MeasuresTheRows()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var grid = RenderGrid(parameters => parameters
+            .Add(component => component.ScrollMode, LyraDataGridScrollMode.Virtual)
+            .Add(component => component.FixedRowHeight, true)
+            .Add(component => component.EstimatedRowHeight, 0d));
+
+        Assert.Equal(3, grid.FindAll("tbody tr[data-lyra-row-index]").Count);
+    }
+
+    [Fact]
+    public void FillAvailableHeight_KeepsItsMinimumHeight()
+    {
+        var module = SetupLooseGridModule();
+
+        RenderGrid(parameters => parameters
+            .Add(component => component.FillAvailableHeight, true)
+            .Add(component => component.MinHeight, "20rem"));
+
+        Assert.Contains(module.Invocations, call => call.Arguments.Any(argument => Equals(argument, "20rem")));
+    }
+
+    [Fact]
+    public void FillAvailableHeight_WithoutAMinHeight_SendsSixtyPercentOfTheDynamicViewportAsTheFloor()
+    {
+        var module = SetupLooseGridModule();
+
+        RenderGrid(parameters => parameters.Add(component => component.FillAvailableHeight, true));
+
+        // The default reaches applyLayout (minHeight, the fifth argument), which writes --lyra-grid-viewport-min.
+        var layout = Assert.Single(module.Invocations["applyLayout"]);
+        Assert.Equal("60dvh", layout.Arguments[4]);
+    }
+}

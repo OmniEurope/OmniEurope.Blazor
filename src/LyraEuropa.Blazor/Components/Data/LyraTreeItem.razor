@@ -1,0 +1,47 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TValue
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+<div @attributes="AdditionalAttributes"
+     id="@Id"
+     class="@Css("lyra-tree__item", Selected ? "lyra-tree__item--selected" : null)"
+     role="treeitem"
+     aria-selected="@(Selected ? "true" : "false")"
+     aria-expanded="@(HasChildren ? (_expanded ? "true" : "false") : null)"
+     tabindex="0"
+     @onkeydown="HandleKeyDownAsync"
+     @onkeydown:stopPropagation="true">
+    @* Dragged with the pointer when the tree allows it (the whole row); a row that accepts the item carried
+       lets it be dropped (dragover default prevented) and is highlighted while the pointer is over it. *@
+    <div class="@RowClass" draggable="@(CanDragThis ? "true" : null)"
+         @ondragstart="DragStart" @ondragend="DragEnd"
+         @ondragenter="DragEnter" @ondragleave="DragLeave"
+         @ondragover:preventDefault="@AcceptsDrop"
+         @ondrop="DropAsync" @ondrop:preventDefault="true">
+        @if (HasChildren)
+        {
+            <button type="button" class="lyra-tree__toggle" @onkeydown="MarkKeyOnButton" aria-label="@(_expanded ? Localize("TreeCollapse") : Localize("TreeExpand"))" @onclick="ToggleExpandedAsync">@(_expanded ? "▾" : "▸")</button>
+        }
+        @if (TextContent is not null)
+        {
+            <button type="button" class="lyra-tree__select" @onkeydown="MarkKeyOnButton" aria-label="@Text" disabled="@Disabled" @onclick="SelectAsync">@TextContent</button>
+        }
+        else
+        {
+            <button type="button" class="lyra-tree__select" @onkeydown="MarkKeyOnButton" disabled="@Disabled" @onclick="SelectAsync">@Text</button>
+        }
+    </div>
+    @if (_expanded && HasChildren)
+    {
+        @if (_loading)
+        {
+            <span class="lyra-tree__state" role="status">@Localize("Loading")</span>
+        }
+        else if (_loadError)
+        {
+            <span class="lyra-tree__state" role="alert">@Localize("TreeLoadFailed")</span>
+        }
+        <div class="lyra-tree__level" role="group"><CascadingValue Value="this" Name="LyraTreeParentItem" IsFixed="true">@ChildContent</CascadingValue></div>
+    }
+</div>

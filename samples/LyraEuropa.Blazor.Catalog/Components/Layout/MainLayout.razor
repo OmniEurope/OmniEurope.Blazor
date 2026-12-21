@@ -1,0 +1,20 @@
+@inherits LayoutComponentBase
+
+<LyraThemeScope Appearance="LyraAppearance.Light" Density="LyraDensity.Comfortable">
+    <LyraLayout>
+        <LyraHeader><a class="catalog-brand" href="/">LyraEuropa.Blazor</a><LyraBadge Tone="LyraTone.Accent">@Text["CatalogBadge"]</LyraBadge></LyraHeader>
+        <ErrorBoundary @ref="_errorBoundary">
+            <ChildContent>
+                <LyraMain ContentWidth="LyraLayoutWidth.Wide">@Body</LyraMain>
+            </ChildContent>
+            <ErrorContent Context="error">
+                <LyraMain ContentWidth="LyraLayoutWidth.Wide">
+                    <LyraAlert Severity="LyraSeverity.Danger" Title="@Text["CatalogErrorTitle"]">
+                        @Text["CatalogErrorMessage"]
+                        <LyraButton OnClick="@(_ => RecoverAsync())">@Text["Retry"]</LyraButton>
+                    </LyraAlert>
+                </LyraMain>
+            </ErrorContent>
+        </ErrorBoundary>
+    </LyraLayout>
+</LyraThemeScope>

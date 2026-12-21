@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 #
-# OmniEurope.Blazor showcase, production and QA stack (Docker Compose): the WebAssembly front, its API and
+# LyraEuropa.Blazor showcase, production and QA stack (Docker Compose): the WebAssembly front, its API and
 # PostgreSQL. Driven by the deployment pipelines of the project (prefix `oe`), which hand Compose every variable
 # below (libraries oe.share / oe.prod / oe.qa, vault entry DB_PASSWORD). Every published port listens on
 # the loopback only: Apache is the public entry (virtual hosts versioned in the configuration repository).

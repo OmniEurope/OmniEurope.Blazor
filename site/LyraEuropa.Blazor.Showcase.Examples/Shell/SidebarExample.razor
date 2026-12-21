@@ -1,0 +1,52 @@
+@* An application shell in miniature: a header with the sidebar toggle, a sidebar holding a panel menu,
+   and the main area. Every setting is a parameter. The toggle is given to the header (SidebarToggle) so
+   it stays on the axis of the menu icons, and it follows Reveal: a hamburger while the menu pushes the
+   page, a cross while it floats over it. The veil (Backdrop) only exists for a floating menu. *@
+<LyraLayout>
+    <LyraHeader Brand="My application">
+        <SidebarToggle>
+            <LyraSidebarToggle Controls="sidebar-example-menu"
+                               Open="MenuOpen"
+                               OpenChanged="@(value => MenuOpen = value)"
+                               Reveal="Reveal"
+                               Label="Toggle the menu" />
+        </SidebarToggle>
+        <ChildContent>
+            <LyraText Tone="LyraTextTone.Muted">Reports</LyraText>
+        </ChildContent>
+    </LyraHeader>
+    <LyraBody>
+        <LyraSidebar Id="sidebar-example-menu"
+                     Open="MenuOpen"
+                     OpenChanged="@(value => MenuOpen = value)"
+                     Placement="Placement"
+                     Reveal="Reveal"
+                     Backdrop="Backdrop"
+                     Collapse="Collapse"
+                     Transition="Transition"
+                     Label="Miniature menu">
+            <LyraPanelMenu Label="Miniature menu" Display="Display">
+                <LyraPanelMenuItem Text="Dashboard" Current="true">
+                    <Icon><LyraIcon Name="LyraIconName.Home" /></Icon>
+                </LyraPanelMenuItem>
+                <LyraPanelMenuItem Text="Folders" Expanded="true">
+                    <Icon><LyraIcon Name="LyraIconName.Archive" /></Icon>
+                    <ChildContent>
+                        <LyraPanelMenuItem Text="In progress">
+                            <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                        </LyraPanelMenuItem>
+                        <LyraPanelMenuItem Text="Archived">
+                            <Icon><LyraIcon Name="LyraIconName.Package" /></Icon>
+                        </LyraPanelMenuItem>
+                    </ChildContent>
+                </LyraPanelMenuItem>
+                <LyraPanelMenuItem Text="Settings">
+                    <Icon><LyraIcon Name="LyraIconName.Settings" /></Icon>
+                </LyraPanelMenuItem>
+            </LyraPanelMenu>
+        </LyraSidebar>
+        <LyraMain FocusTarget="false">
+            <LyraText>The page content sits here: pushed aside or covered, depending on how the menu opens.</LyraText>
+        </LyraMain>
+    </LyraBody>
+</LyraLayout>

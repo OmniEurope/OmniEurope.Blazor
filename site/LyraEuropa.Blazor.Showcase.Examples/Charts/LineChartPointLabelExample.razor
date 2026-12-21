@@ -1,0 +1,8 @@
+@* Anywhere on a line, the nearest point takes a dot and shows the Label the host gave it in the package tooltip. *@
+<LyraChart Id="demo-chart-point-labels" Label="Cost per project" AspectRatio="2">
+    <LyraGridLines />
+    <LyraCategoryAxis Labels="LineChartData.ProjectDays" />
+    <LyraValueAxis Automatic="true" />
+    <LyraLineSeries Title="Cost" Data="LineChartData.ProjectCosts" />
+    <LyraMarkers Data="LineChartData.ProjectCosts" />
+</LyraChart>

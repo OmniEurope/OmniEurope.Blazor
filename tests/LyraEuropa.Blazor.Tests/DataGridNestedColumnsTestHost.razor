@@ -1,0 +1,17 @@
+@using LyraEuropa.Blazor.Components
+@using Row = LyraEuropa.Blazor.Tests.DataGridInitialLoadTestHost.Row
+<LyraDataGrid TItem="Row"
+              Load="@Load"
+              KeyOf="@(row => row.Id)"
+              ScrollMode="@ScrollMode"
+              EstimatedRowHeight="40">
+    <Columns>
+        <DataGridNestedColumns />
+    </Columns>
+</LyraDataGrid>
+
+@code {
+    [Parameter] public LyraDataGridScrollMode ScrollMode { get; set; } = LyraDataGridScrollMode.Paged;
+
+    [Parameter] public Func<LyraDataGridLoadRequest, Task<LyraDataGridResult<Row>>>? Load { get; set; }
+}

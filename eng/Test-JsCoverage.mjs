@@ -1,6 +1,6 @@
 // PLAN-014, lot JavaScript: the zero blind spot gate of the package's scripts. Merges the V8 precise
 // coverage the showcase probes wrote (eng/JsCoverage.mjs, eng/Test-ShowcaseHost.ps1 -JsCoverage) and checks
-// every function of src/OmniEurope.Blazor/wwwroot/**/*.js: a function never called, or a module never
+// every function of src/LyraEuropa.Blazor/wwwroot/**/*.js: a function never called, or a module never
 // loaded, is a gap. A file absent from eng/js-coverage-baseline.json must have none; a listed file may only
 // shrink its count; eng/js-coverage-exceptions.json admits the definitive ones with their reason, as
 // eng/coverage-exceptions.json does for the C#. A file may have both: the exception admits its count,
@@ -15,10 +15,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const engDirectory = path.dirname(fileURLToPath(import.meta.url));
-const wwwroot = path.resolve(engDirectory, '..', 'src', 'OmniEurope.Blazor', 'wwwroot');
+const wwwroot = path.resolve(engDirectory, '..', 'src', 'LyraEuropa.Blazor', 'wwwroot');
 const baselinePath = path.join(engDirectory, 'js-coverage-baseline.json');
 const exceptionsPath = path.join(engDirectory, 'js-coverage-exceptions.json');
-const PackagePath = '/_content/OmniEurope.Blazor/';
+const PackagePath = '/_content/LyraEuropa.Blazor/';
 
 const args = process.argv.slice(2);
 const coverageDirectory = args[args.indexOf('--coverage') + 1];

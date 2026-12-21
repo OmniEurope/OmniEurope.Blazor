@@ -13,35 +13,35 @@ export async function requestSteps(session, results) {
   // Both rules used to be nested under an unrelated diagram selector by a missing closing brace.
   const editorStyles = [];
   const pickEditorMode = async mode => {
-    await clickOn('.omni-header .omni-app-menu__trigger');
-    await waitFor('le menu de choix du mode', "document.querySelector('.omni-app-menu__mode') !== null");
-    await clickOn(`.omni-app-menu__mode .omni-appearance-window__mode:nth-child(${mode === 'light' ? 1 : mode === 'dark' ? 2 : 3})`);
+    await clickOn('.lyra-header .lyra-app-menu__trigger');
+    await waitFor('le menu de choix du mode', "document.querySelector('.lyra-app-menu__mode') !== null");
+    await clickOn(`.lyra-app-menu__mode .lyra-appearance-window__mode:nth-child(${mode === 'light' ? 1 : mode === 'dark' ? 2 : 3})`);
     await key('Escape', 'Escape', 27);
-    await waitFor('le mode appliqué et le menu refermé', `document.documentElement.getAttribute('data-omni-theme') === ${JSON.stringify(mode)} && document.querySelector('.omni-app-menu__mode') === null`);
+    await waitFor('le mode appliqué et le menu refermé', `document.documentElement.getAttribute('data-lyra-theme') === ${JSON.stringify(mode)} && document.querySelector('.lyra-app-menu__mode') === null`);
   };
   for (const width of [1280, 390]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
     for (const mode of ['light', 'dark']) {
-      const previous = await evaluate(`document.documentElement.getAttribute('data-omni-theme')`);
+      const previous = await evaluate(`document.documentElement.getAttribute('data-lyra-theme')`);
       await pickEditorMode(mode);
       try {
         for (const [page, selector] of [
-          ['html-editor', '.gallery-editor-rendered .omni-rich-text'],
-          ['code-reading', '.gallery-code-reading-fill > .omni-stack > .omni-stack']
+          ['html-editor', '.gallery-editor-rendered .lyra-rich-text'],
+          ['code-reading', '.gallery-code-reading-fill > .lyra-stack > .lyra-stack']
         ]) {
           await session.visit(`/components/${page}`, selector);
           await pointOf(selector);
           const measured = await evaluate(`(() => {
             const element = document.querySelector(${JSON.stringify(selector)}), style = getComputedStyle(element);
-            return { blockSize: parseFloat(style.blockSize), border: parseFloat(style.borderTopWidth), padding: parseFloat(style.paddingTop), rootFont: parseFloat(getComputedStyle(document.documentElement).fontSize), height: element.getBoundingClientRect().height, color: style.color, mode: element.closest('[data-omni-theme]').getAttribute('data-omni-theme') };
+            return { blockSize: parseFloat(style.blockSize), border: parseFloat(style.borderTopWidth), padding: parseFloat(style.paddingTop), rootFont: parseFloat(getComputedStyle(document.documentElement).fontSize), height: element.getBoundingClientRect().height, color: style.color, mode: element.closest('[data-lyra-theme]').getAttribute('data-lyra-theme') };
           })()`);
           check(measured.border > 0 && measured.padding > 0 && measured.mode === mode, `Styles de ${page}, ${width} px, ${mode} : ${JSON.stringify(measured)}.`);
           if (page === 'code-reading') check(Math.abs(measured.blockSize - 24 * measured.rootFont) <= 1, `Le cadre du comparateur ne mesure pas 24 rem : ${JSON.stringify(measured)}.`);
           if (mode === 'dark') check(editorStyles.find(item => item.page === page && item.width === width && item.mode === 'light')?.color !== measured.color, `Le texte de ${page} ne change pas réellement de couleur en mode sombre.`);
           editorStyles.push({ page, width, ...measured });
-          if (process.env.OMNI_LAYOUT_EVIDENCE) {
+          if (process.env.LYRA_LAYOUT_EVIDENCE) {
             const { data } = await send('Page.captureScreenshot', { format: 'png' });
-            await writeFile(join(process.env.OMNI_LAYOUT_EVIDENCE, `${page}-${width}-${mode}.png`), Buffer.from(data, 'base64'));
+            await writeFile(join(process.env.LYRA_LAYOUT_EVIDENCE, `${page}-${width}-${mode}.png`), Buffer.from(data, 'base64'));
           }
         }
       } finally {
@@ -50,15 +50,15 @@ export async function requestSteps(session, results) {
     }
   }
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-  if (process.env.OMNI_LAYOUT_EVIDENCE) await writeFile(join(process.env.OMNI_LAYOUT_EVIDENCE, 'editor-styles.json'), JSON.stringify(editorStyles, null, 2));
+  if (process.env.LYRA_LAYOUT_EVIDENCE) await writeFile(join(process.env.LYRA_LAYOUT_EVIDENCE, 'editor-styles.json'), JSON.stringify(editorStyles, null, 2));
   step('styles des deux éditeurs : bordures, espacements et cadre de 24 rem, clair et sombre, 1280 et 390 px');
 
   // Real CSS/JS layout fixtures: a constrained nested scroller takes precedence, while an
   // auto-height wrapper still fills from its owner. This does not simulate a Blazor dialog.
   for (const [ownerClass, bounded, hidden] of [
-    ['omni-main--scrollable', true, false], ['omni-main--scrollable', false, false],
-    ['omni-dialog__content', true, false], ['omni-dialog__content', false, false],
-    ['omni-dialog__content', true, true]
+    ['lyra-main--scrollable', true, false], ['lyra-main--scrollable', false, false],
+    ['lyra-dialog__content', true, false], ['lyra-dialog__content', false, false],
+    ['lyra-dialog__content', true, true]
   ]) {
     try {
       await evaluate(`(async () => {
@@ -72,49 +72,49 @@ export async function requestSteps(session, results) {
         const hint = document.createElement('div');
         hint.textContent = 'Sonde de remplissage';
         const grid = document.createElement('div');
-        grid.className = 'omni-data-grid omni-data-grid--fill';
+        grid.className = 'lyra-data-grid lyra-data-grid--fill';
         grid.style.setProperty('margin-bottom', '7px', 'important');
-        grid.innerHTML = '<div class="omni-data-grid__frame"><div class="omni-data-grid__viewport omni-data-grid__viewport--fill"><input aria-label="Champ de la sonde" /></div></div>';
-        const viewport = grid.querySelector('.omni-data-grid__viewport');
-        viewport.style.setProperty('--omni-grid-viewport-min', '64px');
+        grid.innerHTML = '<div class="lyra-data-grid__frame"><div class="lyra-data-grid__viewport lyra-data-grid__viewport--fill"><input aria-label="Champ de la sonde" /></div></div>';
+        const viewport = grid.querySelector('.lyra-data-grid__viewport');
+        viewport.style.setProperty('--lyra-grid-viewport-min', '64px');
         inner.append(hint, grid);
         owner.append(inner);
         document.getElementById('showcase-theme').append(owner);
         if (${hidden}) owner.style.setProperty('display', 'none');
-        const module = await import('/_content/OmniEurope.Blazor/omni-grid.js');
-        window.__omniFillProbe = { owner, inner, grid, viewport, field: grid.querySelector('input'), module };
+        const module = await import('/_content/LyraEuropa.Blazor/lyra-grid.js');
+        window.__lyraFillProbe = { owner, inner, grid, viewport, field: grid.querySelector('input'), module };
         module.attachFill(viewport);
         if (${hidden}) owner.style.removeProperty('display');
         grid.querySelector('input').focus({ preventScroll: true });
       })()`);
       const state = `(() => {
-        const p = window.__omniFillProbe, container = ${bounded} ? p.inner : p.owner;
+        const p = window.__lyraFillProbe, container = ${bounded} ? p.inner : p.owner;
         const style = getComputedStyle(container), rect = container.getBoundingClientRect();
         const innerBottom = rect.bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom);
         return { gap: innerBottom - p.grid.getBoundingClientRect().bottom - 7, height: p.grid.getBoundingClientRect().height, focus: document.activeElement === p.field, margin: p.grid.style.getPropertyValue('margin-bottom'), priority: p.grid.style.getPropertyPriority('margin-bottom') };
       })()`;
       await waitFor(`le remplissage depuis ${ownerClass}, cadre ${bounded ? 'contraint' : 'automatique'}${hidden ? ', initialement caché' : ''}`, `Math.abs((${state}).gap) <= 1`);
       const before = await evaluate(state);
-      await evaluate(`(window.__omniFillProbe.${bounded ? 'inner' : 'owner'}).style.setProperty('block-size', '${bounded ? 320 : 520}px')`);
+      await evaluate(`(window.__lyraFillProbe.${bounded ? 'inner' : 'owner'}).style.setProperty('block-size', '${bounded ? 320 : 520}px')`);
       await waitFor('le recalcul après redimensionnement du cadre', `Math.abs((${state}).gap) <= 1 && (${state}).height > ${before.height} + 50`);
       const after = await evaluate(state);
       check(before.focus && after.focus && after.margin === '7px' && after.priority === 'important', `Le remplissage change le focus ou la marge de l'hôte : ${JSON.stringify({ before, after })}.`);
     } finally {
-      await evaluate(`(() => { const p = window.__omniFillProbe; if (p) { p.module.detachFill(p.viewport); p.owner.remove(); delete window.__omniFillProbe; } })()`);
+      await evaluate(`(() => { const p = window.__lyraFillProbe; if (p) { p.module.detachFill(p.viewport); p.owner.remove(); delete window.__lyraFillProbe; } })()`);
     }
   }
   step('remplissage : cadres contraints et enveloppes automatiques, surfaces principales et de dialogue, apparition différée, redimensionnement, focus et marge conservés');
 
-  // 1. Title tooltips (OmniTitleTooltips of the Tooltips page): an icon-only button the title alone names
+  // 1. Title tooltips (LyraTitleTooltips of the Tooltips page): an icon-only button the title alone names
   // lends it to aria-label while the title is away, a button named by its text gets nothing.
-  await session.visit('/components/tooltips', '.omni-badge');
+  await session.visit('/components/tooltips', '.lyra-badge');
   // The pointer of the previous steps rests over the page: content moving under it raises a pointerover,
   // and a titled element reached that way rightly takes the title tooltip from the focused button. It is
   // parked on the header first, where nothing carries a title.
-  const parked = await pointOf('.omni-header');
+  const parked = await pointOf('.lyra-header');
   await mouse('mouseMoved', { x: parked.x, y: parked.y }, { button: 'none' });
-  check(await evaluate(`!document.elementFromPoint(${parked.x}, ${parked.y})?.closest('[title], [data-omni-title]')`), 'Le pointeur garé est sur un élément titré.');
-  // OmniTitleTooltips installs its listeners after its first render, a script round trip that the badge
+  check(await evaluate(`!document.elementFromPoint(${parked.x}, ${parked.y})?.closest('[title], [data-lyra-title]')`), 'Le pointeur garé est sur un élément titré.');
+  // LyraTitleTooltips installs its listeners after its first render, a script round trip that the badge
   // above does not wait for: a focus made before then keeps its title and the steps below would race
   // it. Waited for by its effect on a titled element of its own, focused again until the title moves.
   await evaluate(`(() => {
@@ -175,7 +175,7 @@ export async function requestSteps(session, results) {
     document.querySelector('main').append(svg);
   })()`);
   await hover('#probe-title-svg circle');
-  await waitFor('le point du graphique survolé, son titre écarté et montré par le paquet', "(() => { const point = document.querySelector('#probe-title-svg circle'); const box = document.querySelector('.omni-title-tooltip--visible'); return !point.querySelector('title') && point.getAttribute('data-omni-title') === '46 525,85 €' && box?.textContent.includes('46 525,85 €'); })()");
+  await waitFor('le point du graphique survolé, son titre écarté et montré par le paquet', "(() => { const point = document.querySelector('#probe-title-svg circle'); const box = document.querySelector('.lyra-title-tooltip--visible'); return !point.querySelector('title') && point.getAttribute('data-lyra-title') === '46 525,85 €' && box?.textContent.includes('46 525,85 €'); })()");
   await mouse('mouseMoved', { x: parked.x, y: parked.y }, { button: 'none' });
   await waitFor('le titre rendu au point quitté', "document.querySelector('#probe-title-svg circle title')?.textContent === '46 525,85 €'");
   await evaluate("document.getElementById('probe-title-svg').remove()");
@@ -190,7 +190,7 @@ export async function requestSteps(session, results) {
   await evaluate("(() => { document.activeElement?.blur(); window.scrollTo(0, 0); const start = document.createElement('span'); start.id = 'probe-tab-start'; start.tabIndex = -1; document.body.prepend(start); start.focus(); })()");
   await tab();
   await evaluate("document.getElementById('probe-tab-start').remove()");
-  await waitFor('le lien d\'évitement, premier arrêt, visible au focus', "document.activeElement?.classList.contains('omni-skip-link') && document.activeElement.getBoundingClientRect().top >= 0");
+  await waitFor('le lien d\'évitement, premier arrêt, visible au focus', "document.activeElement?.classList.contains('lyra-skip-link') && document.activeElement.getBoundingClientRect().top >= 0");
   await key('Enter', 'Enter', 13, 0, '\r');
   await waitFor('le contenu principal focalisé', "document.activeElement?.tagName === 'MAIN'");
   check(await evaluate(`location.href === ${JSON.stringify(address)}`), 'Le lien d\'évitement a changé l\'adresse de la page.');
@@ -200,15 +200,15 @@ export async function requestSteps(session, results) {
   // on the Country cell of the second file puts the row in edit mode and focuses that cell's field, its
   // text selected whole; the pencil of the third file focuses its first field, Applicant.
   const edit = '#demo-grid-edit';
-  const editorState = row => `(() => { const field = document.activeElement; const cell = field?.closest('td[data-omni-col]'); return JSON.stringify({ row: field?.closest('tr')?.dataset.omniRowIndex, column: cell?.dataset.omniCol, whole: field?.selectionStart === 0 && field?.selectionEnd === field?.value.length && field.value.length > 0 }); })() === ${JSON.stringify(JSON.stringify({ row: String(row.index), column: row.column, whole: true }))}`;
-  const country = await pointOf(`${edit} tbody tr[data-omni-row-index="1"] td[data-omni-col="Country"]`);
+  const editorState = row => `(() => { const field = document.activeElement; const cell = field?.closest('td[data-lyra-col]'); return JSON.stringify({ row: field?.closest('tr')?.dataset.lyraRowIndex, column: cell?.dataset.lyraCol, whole: field?.selectionStart === 0 && field?.selectionEnd === field?.value.length && field.value.length > 0 }); })() === ${JSON.stringify(JSON.stringify({ row: String(row.index), column: row.column, whole: true }))}`;
+  const country = await pointOf(`${edit} tbody tr[data-lyra-row-index="1"] td[data-lyra-col="Country"]`);
   await mouse('mouseMoved', country, { button: 'none' });
   await mouse('mousePressed', country, { clickCount: 1 });
   await mouse('mouseReleased', country, { clickCount: 1 });
   await mouse('mousePressed', country, { clickCount: 2 });
   await mouse('mouseReleased', country, { clickCount: 2 });
   await waitFor('le pays de la ligne double-cliquée focalisé, son texte sélectionné', editorState({ index: 1, column: 'Country' }));
-  await clickOn(`${edit} tbody tr[data-omni-row-index="2"] .omni-data-grid__actions button`);
+  await clickOn(`${edit} tbody tr[data-lyra-row-index="2"] .lyra-data-grid__actions button`);
   await waitFor('le premier champ de la ligne ouverte au crayon focalisé, son texte sélectionné', editorState({ index: 2, column: 'Applicant' }));
   step('édition de ligne : le champ de la cellule double-cliquée, sinon le premier, prend le focus, texte sélectionné');
 
@@ -219,20 +219,20 @@ export async function requestSteps(session, results) {
   // another cell only moves the focus. Tab reaches each cell through its button, the focus drawn on the
   // cell, and Enter, then Space, start the edit on that cell's field.
   const cellGrid = '#demo-grid-edit-cell';
-  const rowOf = index => `${cellGrid} tbody tr[data-omni-row-index="${index}"]`;
-  const cellOf = (index, column) => `${rowOf(index)} td[data-omni-col="${column}"]`;
-  const isEditing = index => `(document.querySelector(${JSON.stringify(rowOf(index))})?.classList.contains('omni-data-grid__row--editing') === true)`;
-  const editingRows = () => evaluate(`document.querySelectorAll(${JSON.stringify(`${cellGrid} tbody tr.omni-data-grid__row--editing`)}).length`);
+  const rowOf = index => `${cellGrid} tbody tr[data-lyra-row-index="${index}"]`;
+  const cellOf = (index, column) => `${rowOf(index)} td[data-lyra-col="${column}"]`;
+  const isEditing = index => `(document.querySelector(${JSON.stringify(rowOf(index))})?.classList.contains('lyra-data-grid__row--editing') === true)`;
+  const editingRows = () => evaluate(`document.querySelectorAll(${JSON.stringify(`${cellGrid} tbody tr.lyra-data-grid__row--editing`)}).length`);
   // The field holding the focus: its row, its column and, unless the value is empty, its text selected whole.
-  const fieldFocus = (index, column, whole = true) => `(() => { const field = document.activeElement; const owner = field?.closest('td[data-omni-col]'); return field?.tagName === 'INPUT' && field.closest('tr')?.dataset.omniRowIndex === '${index}' && owner?.dataset.omniCol === '${column}' && (${!whole} || (field.value.length > 0 && field.selectionStart === 0 && field.selectionEnd === field.value.length)); })()`;
+  const fieldFocus = (index, column, whole = true) => `(() => { const field = document.activeElement; const owner = field?.closest('td[data-lyra-col]'); return field?.tagName === 'INPUT' && field.closest('tr')?.dataset.lyraRowIndex === '${index}' && owner?.dataset.lyraCol === '${column}' && (${!whole} || (field.value.length > 0 && field.selectionStart === 0 && field.selectionEnd === field.value.length)); })()`;
   // A point in the padding at the end of a cell, away from anything the cell holds.
   const paddingOf = async selector => {
     await pointOf(selector);
     return evaluate(`(() => { const box = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: Math.round(box.right - 4), y: Math.round(box.top + box.height / 2) }; })()`);
   };
   await evaluate(`document.querySelector(${JSON.stringify(cellGrid)}).scrollIntoView({ block: 'center' })`);
-  await waitFor('la grille à édition par cellule', `document.querySelectorAll(${JSON.stringify(`${cellGrid} tbody td.omni-data-grid__cell--edit-trigger`)}).length === 6`);
-  check(await evaluate(`document.querySelectorAll(${JSON.stringify(`${cellGrid} tbody td[data-omni-col="Reference"].omni-data-grid__cell--edit-trigger`)}).length`) === 0, 'Une cellule sans EditTemplate est offerte à l\'édition.');
+  await waitFor('la grille à édition par cellule', `document.querySelectorAll(${JSON.stringify(`${cellGrid} tbody td.lyra-data-grid__cell--edit-trigger`)}).length === 6`);
+  check(await evaluate(`document.querySelectorAll(${JSON.stringify(`${cellGrid} tbody td[data-lyra-col="Reference"].lyra-data-grid__cell--edit-trigger`)}).length`) === 0, 'Une cellule sans EditTemplate est offerte à l\'édition.');
   await click(await paddingOf(cellOf(1, 'Country')));
   await waitFor('la ligne de la cellule Pays vide ouverte par un clic dans la cellule', isEditing(1));
   await waitFor('le champ Pays vide focalisé', fieldFocus(1, 'Country', false));
@@ -249,19 +249,19 @@ export async function requestSteps(session, results) {
   await clickOn(cellOf(0, 'Reference'));
   await pause(500);
   check(!(await evaluate(isEditing(0))) && await evaluate(isEditing(2)), 'Une cellule sans EditTemplate a ouvert sa ligne.');
-  await clickOn(`${rowOf(2)} .omni-data-grid__action--cancel`);
+  await clickOn(`${rowOf(2)} .lyra-data-grid__action--cancel`);
   await waitFor('la ligne annulée', `!${isEditing(2)}`);
   // From the last stop of the header (the resize handle of the last column, keyboard-reachable), Tab
   // enters the first row.
-  await evaluate(`[...document.querySelectorAll(${JSON.stringify(`${cellGrid} thead th[data-omni-col] :is(button, summary, [tabindex="0"])`)})].filter(element => element.getClientRects().length > 0).at(-1).focus()`);
+  await evaluate(`[...document.querySelectorAll(${JSON.stringify(`${cellGrid} thead th[data-lyra-col] :is(button, summary, [tabindex="0"])`)})].filter(element => element.getClientRects().length > 0).at(-1).focus()`);
   await tab();
-  await waitFor('Tab : le bouton de la cellule Demandeur de la première ligne', "document.activeElement?.classList.contains('omni-data-grid__edit-cell') && document.activeElement.closest('td')?.dataset.omniCol === 'Applicant' && document.activeElement.closest('tr')?.dataset.omniRowIndex === '0'");
+  await waitFor('Tab : le bouton de la cellule Demandeur de la première ligne', "document.activeElement?.classList.contains('lyra-data-grid__edit-cell') && document.activeElement.closest('td')?.dataset.lyraCol === 'Applicant' && document.activeElement.closest('tr')?.dataset.lyraRowIndex === '0'");
   check(await evaluate("getComputedStyle(document.activeElement.closest('td')).boxShadow !== 'none'"), 'Le focus du bouton de la cellule n\'est pas dessiné sur la cellule.');
   await key('Enter', 'Enter', 13, 0, '\r');
   await waitFor('Entrée : la ligne ouverte, le champ Demandeur focalisé, son texte sélectionné', `${isEditing(0)} && ${fieldFocus(0, 'Applicant')}`);
-  await clickOn(`${rowOf(0)} .omni-data-grid__action--cancel`);
+  await clickOn(`${rowOf(0)} .lyra-data-grid__action--cancel`);
   await waitFor('la ligne annulée', `!${isEditing(0)}`);
-  await evaluate(`document.querySelector(${JSON.stringify(`${cellOf(1, 'Country')} .omni-data-grid__edit-cell`)}).focus()`);
+  await evaluate(`document.querySelector(${JSON.stringify(`${cellOf(1, 'Country')} .lyra-data-grid__edit-cell`)}).focus()`);
   await key(' ', 'Space', 32, 0, ' ');
   await waitFor('Espace : la ligne ouverte, le champ Pays vide focalisé', `${isEditing(1)} && ${fieldFocus(1, 'Country', false)}`);
   await key('Escape', 'Escape', 27);
@@ -274,34 +274,34 @@ export async function requestSteps(session, results) {
   // back to the trigger.
   await session.visit('/components/dialogs', '#dialog-intent-accent');
   await clickOn('#dialog-intent-accent');
-  await waitFor("le dialogue d'intention ouvert, le panneau focalisé", "document.activeElement?.matches('.omni-overlay section.omni-dialog') === true");
+  await waitFor("le dialogue d'intention ouvert, le panneau focalisé", "document.activeElement?.matches('.lyra-overlay section.lyra-dialog') === true");
   // The panel focused looks exactly as it does unfocused (outline and shadow, the library's rings being
   // drawn as box shadows), and no control inside it holds the focus.
   const ring = await evaluate("(() => { const panel = document.activeElement; const look = () => { const style = getComputedStyle(panel); return style.outlineStyle + '|' + style.outlineWidth + '|' + style.boxShadow; }; const focused = look(); const nested = !!panel.querySelector(':focus'); panel.blur(); const rest = look(); panel.focus({ preventScroll: true }); return JSON.stringify({ same: focused === rest, nested, back: panel.matches(':focus') }); })()");
   check(ring === JSON.stringify({ same: true, nested: false, back: true }), `Le panneau focalisé montre un anneau ou un contrôle a le focus : ${ring}`);
   await tab();
-  await waitFor('le premier Tab sur le bouton Fermer', "document.activeElement?.classList.contains('omni-dialog__close') === true");
+  await waitFor('le premier Tab sur le bouton Fermer', "document.activeElement?.classList.contains('lyra-dialog__close') === true");
   await key('Escape', 'Escape', 27);
-  await waitFor('le focus rendu au déclencheur', "document.activeElement?.id === 'dialog-intent-accent' && document.querySelector('.omni-overlay section.omni-dialog') === null");
+  await waitFor('le focus rendu au déclencheur', "document.activeElement?.id === 'dialog-intent-accent' && document.querySelector('.lyra-overlay section.lyra-dialog') === null");
   step('focus initial Panel : le panneau focalisé sans anneau, Tab mène au bouton Fermer, Échap rend le focus');
 
   // 5. The chevron of a filterable drop-down (recette R1-11): drawn at the end of the field, a press opens
   // the whole list unfiltered and leaves the focus in the field, a second press closes it.
   await session.visit('/components/drop-downs', '#dropdown-country');
   await clickOn('#drop-downs-filterable');
-  await waitFor('la liste en champ filtrable', "document.querySelector('#dropdown-country')?.closest('.omni-autocomplete') !== null");
+  await waitFor('la liste en champ filtrable', "document.querySelector('#dropdown-country')?.closest('.lyra-autocomplete') !== null");
   const options = "document.querySelectorAll('#dropdown-country-results [role=option]').length";
-  check(await evaluate("document.querySelector('#dropdown-country').closest('.omni-autocomplete') !== null"), "La liste des pays n'est pas un champ filtrable.");
-  const chevron = await evaluate("(() => { const toggle = document.querySelector('#dropdown-country ~ .omni-autocomplete__toggle'); const field = document.getElementById('dropdown-country').getBoundingClientRect(); const box = toggle?.getBoundingClientRect(); return !!toggle && box.right <= field.right + 0.5 && box.top >= field.top - 0.5 && box.bottom <= field.bottom + 0.5 && getComputedStyle(toggle, '::before').inlineSize !== 'auto'; })()");
+  check(await evaluate("document.querySelector('#dropdown-country').closest('.lyra-autocomplete') !== null"), "La liste des pays n'est pas un champ filtrable.");
+  const chevron = await evaluate("(() => { const toggle = document.querySelector('#dropdown-country ~ .lyra-autocomplete__toggle'); const field = document.getElementById('dropdown-country').getBoundingClientRect(); const box = toggle?.getBoundingClientRect(); return !!toggle && box.right <= field.right + 0.5 && box.top >= field.top - 0.5 && box.bottom <= field.bottom + 0.5 && getComputedStyle(toggle, '::before').inlineSize !== 'auto'; })()");
   check(chevron, 'Le chevron de la liste filtrable manque ou sort du champ.');
-  await clickOn('#dropdown-country ~ .omni-autocomplete__toggle');
+  await clickOn('#dropdown-country ~ .lyra-autocomplete__toggle');
   await waitFor('la liste complète ouverte au chevron, le focus dans le champ', `${options} > 1 && document.activeElement?.id === 'dropdown-country'`);
-  await clickOn('#dropdown-country ~ .omni-autocomplete__toggle');
+  await clickOn('#dropdown-country ~ .lyra-autocomplete__toggle');
   await waitFor('la liste refermée au second appui', `${options} === 0`);
   step('liste filtrable : le chevron ouvre la liste complète puis la referme, le focus reste dans le champ');
 
   // 6. The label of a native drop-down (recette R-70): a real click on the label opens the select's own
-  // list (showPicker, called by omni-focus.js on the click itself, which a .NET round trip would lose).
+  // list (showPicker, called by lyra-focus.js on the click itself, which a .NET round trip would lose).
   await session.visit('/components/data-grid-advanced', '#grid-lines');
   check(await evaluate("document.getElementById('grid-lines')?.localName === 'select' && !document.getElementById('grid-lines').matches(':open')"), "La liste Lignes n'est pas une liste native fermée.");
   await clickOn('label[for="grid-lines"]');
@@ -313,27 +313,27 @@ export async function requestSteps(session, results) {
   // 6. Charts of a client's recette (R1-12, R1-13, R1-16), on the range demo widened to its 36 months:
   // no two value labels drawn overlap and a masked one is read on hover, the navigator is graduated
   // without overlap, its handles follow the density, and the chart keeps a minimum width.
-  await session.visit('/components/line-charts', '#chart-range .omni-range-navigator__ticks text');
-  await evaluate("(() => { const start = document.querySelector('#chart-range .omni-range-navigator__handle--start'); start.value = 0; start.dispatchEvent(new Event('input', { bubbles: true })); })()");
-  await waitFor('les 36 mois affichés', "document.querySelectorAll('#chart-range .omni-range-navigator__column--selected').length === 36");
+  await session.visit('/components/line-charts', '#chart-range .lyra-range-navigator__ticks text');
+  await evaluate("(() => { const start = document.querySelector('#chart-range .lyra-range-navigator__handle--start'); start.value = 0; start.dispatchEvent(new Event('input', { bubbles: true })); })()");
+  await waitFor('les 36 mois affichés', "document.querySelectorAll('#chart-range .lyra-range-navigator__column--selected').length === 36");
   const charts = await evaluate(`(() => {
     const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const figure = document.getElementById('chart-range');
-    const labels = [...figure.querySelectorAll('.omni-chart__labels text')].map(text => text.getBoundingClientRect()).filter(box => box.bottom > figure.getBoundingClientRect().top);
+    const labels = [...figure.querySelectorAll('.lyra-chart__labels text')].map(text => text.getBoundingClientRect()).filter(box => box.bottom > figure.getBoundingClientRect().top);
     let labelOverlaps = 0;
     for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) if (overlap(labels[i], labels[j])) labelOverlaps++;
-    const hits = [...figure.querySelectorAll('.omni-chart__label-hit[data-omni-tip]')].length;
-    const ticks = [...figure.querySelectorAll('.omni-range-navigator__ticks text')].map(text => text.getBoundingClientRect());
+    const hits = [...figure.querySelectorAll('.lyra-chart__label-hit[data-lyra-tip]')].length;
+    const ticks = [...figure.querySelectorAll('.lyra-range-navigator__ticks text')].map(text => text.getBoundingClientRect());
     let tickOverlaps = 0;
     for (let i = 1; i < ticks.length; i++) if (ticks[i].left < ticks[i - 1].right) tickOverlaps++;
-    const track = figure.querySelector('.omni-range-navigator__track').getBoundingClientRect().height;
+    const track = figure.querySelector('.lyra-range-navigator__track').getBoundingClientRect().height;
     // The expected height, the control height of the density plus 1rem, measured on a block of that size.
     const ruler = document.createElement('div');
-    ruler.style.blockSize = 'calc(var(--omni-control-height) + 1rem)';
-    figure.querySelector('.omni-range-navigator').append(ruler);
+    ruler.style.blockSize = 'calc(var(--lyra-control-height) + 1rem)';
+    figure.querySelector('.lyra-range-navigator').append(ruler);
     const expected = ruler.getBoundingClientRect().height;
     ruler.remove();
-    return JSON.stringify({ labelOverlaps, hitsOk: hits === figure.querySelectorAll('.omni-chart__label-hit').length, ticks: ticks.length, tickOverlaps, track, expected, trackOk: expected > 0 && Math.abs(track - expected) < 1, minWidth: figure.className.includes('omni-chart--min-') });
+    return JSON.stringify({ labelOverlaps, hitsOk: hits === figure.querySelectorAll('.lyra-chart__label-hit').length, ticks: ticks.length, tickOverlaps, track, expected, trackOk: expected > 0 && Math.abs(track - expected) < 1, minWidth: figure.className.includes('lyra-chart--min-') });
   })()`);
   const chartState = JSON.parse(charts);
   check(chartState.labelOverlaps === 0, `Des étiquettes de valeur se chevauchent : ${charts}`);
@@ -346,11 +346,11 @@ export async function requestSteps(session, results) {
   // 7. The stat tile keeps its label on one line (R1-15): the long label of the demo stays one line
   // high, smaller or cut, its whole text in the title once cut.
   await session.visit('/components/stat-tiles', '#demo-stat-tile-gain');
-  const tileState = "(() => { const label = document.querySelector('#demo-stat-tile-gain .omni-stat-tile__label'); const line = parseFloat(getComputedStyle(label).lineHeight) || parseFloat(getComputedStyle(label).fontSize) * 1.6; const fits = label.scrollWidth <= label.clientWidth + 1; const fit = label.getAttribute('data-fit'); return label.getBoundingClientRect().height <= line + 1 && (fits || fit === 'clip') && (fit === 'clip') === (label.getAttribute('title') === label.textContent.trim()); })()";
+  const tileState = "(() => { const label = document.querySelector('#demo-stat-tile-gain .lyra-stat-tile__label'); const line = parseFloat(getComputedStyle(label).lineHeight) || parseFloat(getComputedStyle(label).fontSize) * 1.6; const fits = label.scrollWidth <= label.clientWidth + 1; const fit = label.getAttribute('data-fit'); return label.getBoundingClientRect().height <= line + 1 && (fits || fit === 'clip') && (fit === 'clip') === (label.getAttribute('title') === label.textContent.trim()); })()";
   await waitFor('le libellé long de la tuile sur une ligne, entier ou coupé avec son titre', tileState);
   step('tuile de statistique : libellé sur une ligne, réduit ou coupé avec son texte entier en titre');
 
-  // 7b. The fact tile (OmniFactTile, request of 2026-10-23): three tiles of contents of different lengths in
+  // 7b. The fact tile (LyraFactTile, request of 2026-10-23): three tiles of contents of different lengths in
   // one tile grid have the same height, and their icons and labels sit on the same verticals, within a tile and
   // from one tile to the next (the offset from the tile's left edge is the same: side by side the tiles are not
   // at the same x, stacked on a phone they are); the values within a tile only, its label column being as wide
@@ -365,9 +365,9 @@ export async function requestSteps(session, results) {
   const setTextSize = async level => {
     await session.visit('/components/theme', '#demo-appearance-window');
     await clickOn('#demo-appearance-window');
-    await waitFor('la fenêtre d\'apparence', "document.querySelectorAll('.omni-appearance-window .omni-appearance-window__scale').length === 2");
+    await waitFor('la fenêtre d\'apparence', "document.querySelectorAll('.lyra-appearance-window .lyra-appearance-window__scale').length === 2");
     const before = await evaluate(`(async () => {
-      const group = () => document.querySelectorAll('.omni-appearance-window .omni-appearance-window__scale')[0];
+      const group = () => document.querySelectorAll('.lyra-appearance-window .lyra-appearance-window__scale')[0];
       const read = () => Math.round(parseFloat(group().querySelector('input[type="range"]').value));
       const before = read();
       for (let guard = 0; guard < 12 && read() !== ${level}; guard++) {
@@ -376,8 +376,8 @@ export async function requestSteps(session, results) {
       }
       return before;
     })()`);
-    await clickOn('.omni-appearance-window .omni-appearance-window__apply');
-    await waitFor('la fenêtre d\'apparence fermée', "document.querySelector('.omni-appearance-window') === null");
+    await clickOn('.lyra-appearance-window .lyra-appearance-window__apply');
+    await waitFor('la fenêtre d\'apparence fermée', "document.querySelector('.lyra-appearance-window') === null");
     await session.visit('/components/stat-tiles', '#demo-fact-tile-timeline');
     // The default level leaves the attribute out.
     await waitFor(`le texte au niveau ${level}`, `(document.documentElement.dataset.oeTextSize ?? '5') === '${level}'`);
@@ -389,7 +389,7 @@ export async function requestSteps(session, results) {
     const tiles = [...grid.children];
     const problems = [];
     const near = (a, b) => Math.abs(a - b) <= 1;
-    if (tiles.length !== 3 || !tiles.every(tile => tile.classList.contains('omni-fact-tile'))) problems.push('les trois tuiles de faits ne sont pas les enfants directs de la grille');
+    if (tiles.length !== 3 || !tiles.every(tile => tile.classList.contains('lyra-fact-tile'))) problems.push('les trois tuiles de faits ne sont pas les enfants directs de la grille');
     const heights = tiles.map(tile => tile.getBoundingClientRect().height);
     if (Math.max(...heights) - Math.min(...heights) > 1) problems.push('hauteurs inégales ' + heights.map(height => height.toFixed(1)).join(' / '));
     const columns = { icon: [], label: [], value: [] };
@@ -399,17 +399,17 @@ export async function requestSteps(session, results) {
         const box = element.getBoundingClientRect();
         if (box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1) problems.push(name + ' sort de sa tuile ' + tile.id);
       };
-      for (const holder of [tile, tile.querySelector('.omni-fact-tile__rows'), ...tile.querySelectorAll('.omni-fact-tile__row')]) {
+      for (const holder of [tile, tile.querySelector('.lyra-fact-tile__rows'), ...tile.querySelectorAll('.lyra-fact-tile__row')]) {
         if (holder.scrollWidth > holder.clientWidth + 1) problems.push(holder.className + ' déborde (' + holder.scrollWidth + ' > ' + holder.clientWidth + ') dans ' + tile.id);
       }
-      inside(tile.querySelector('.omni-fact-tile__title'), 'le titre');
-      for (const row of tile.querySelectorAll('.omni-fact-tile__row')) {
+      inside(tile.querySelector('.lyra-fact-tile__title'), 'le titre');
+      for (const row of tile.querySelectorAll('.lyra-fact-tile__row')) {
         inside(row, 'une ligne');
         // In a narrow tile (a wrapping flex line) the value starts after the label or under the icon, row by
         // row: only the icons and the labels keep a common vertical there.
         const narrowRow = getComputedStyle(row).display === 'flex';
         for (const name of ['icon', 'label', 'value']) {
-          const cell = row.querySelector('.omni-fact-tile__' + name);
+          const cell = row.querySelector('.lyra-fact-tile__' + name);
           inside(cell, 'la cellule ' + name);
           if (name === 'value' && narrowRow) continue;
           columns[name].push({ offset: cell.getBoundingClientRect().left - frame.left, tile: tile.id });
@@ -422,7 +422,7 @@ export async function requestSteps(session, results) {
       const groups = name === 'value' ? Object.values(Object.groupBy(cells, cell => cell.tile)) : [cells];
       if (cells.length < (name === 'value' ? 0 : 6) || !groups.every(group => group.every(cell => near(cell.offset, group[0].offset)))) problems.push('les cellules ' + name + ' ne sont pas sur une même verticale : ' + cells.map(cell => cell.offset.toFixed(1)).join(' / '));
     }
-    const cut = [...grid.querySelectorAll('.omni-fact-tile__value')].filter(value => value.scrollWidth > value.clientWidth + 1).length;
+    const cut = [...grid.querySelectorAll('.lyra-fact-tile__value')].filter(value => value.scrollWidth > value.clientWidth + 1).length;
     return JSON.stringify({ problems, cut, heights, columns: Object.fromEntries(Object.entries(columns).map(([name, cells]) => [name, cells.map(cell => Math.round(cell.offset * 10) / 10)])) });
   })()`;
   let textSizeBefore = null;
@@ -445,14 +445,14 @@ export async function requestSteps(session, results) {
   // A cut value is read whole in the package tooltip. The tile turns the tooltips on after its first render, a
   // script round trip: the pointer leaves and comes back until the box shows.
   const longValue = '2026-10-23 08:21:07 +02:00 (Europe/Paris)';
-  const longValueCut = await evaluate("(() => { const value = document.querySelector('#demo-fact-tile-timeline .omni-fact-tile__value'); return value.scrollWidth > value.clientWidth + 1 && value.textContent.trim(); })()");
+  const longValueCut = await evaluate("(() => { const value = document.querySelector('#demo-fact-tile-timeline .lyra-fact-tile__value'); return value.scrollWidth > value.clientWidth + 1 && value.textContent.trim(); })()");
   check(longValueCut === longValue, `La valeur longue de la tuile n'est pas coupée à 1280 px : ${longValueCut}`);
-  const tipShows = "document.querySelector('.omni-title-tooltip.omni-title-tooltip--visible')?.textContent.trim()";
+  const tipShows = "document.querySelector('.lyra-title-tooltip.lyra-title-tooltip--visible')?.textContent.trim()";
   let tipText = '';
   for (let attempt = 0; attempt < 10 && tipText !== longValue; attempt++) {
     await mouse('mouseMoved', { x: 5, y: 5 }, { button: 'none' });
     await pause(150);
-    await hover('#demo-fact-tile-timeline .omni-fact-tile__value');
+    await hover('#demo-fact-tile-timeline .lyra-fact-tile__value');
     await pause(900);
     tipText = (await evaluate(tipShows)) ?? '';
   }
@@ -479,11 +479,11 @@ export async function requestSteps(session, results) {
     let twoLevels = 0;
     for (const tile of tiles) {
       const frame = tile.getBoundingClientRect();
-      for (const holder of [tile, tile.querySelector('.omni-fact-tile__rows'), ...tile.querySelectorAll('.omni-fact-tile__row')]) {
+      for (const holder of [tile, tile.querySelector('.lyra-fact-tile__rows'), ...tile.querySelectorAll('.lyra-fact-tile__row')]) {
         if (holder.scrollWidth > holder.clientWidth + 1) problems.push(holder.className + ' déborde dans ' + tile.id);
       }
-      for (const row of tile.querySelectorAll('.omni-fact-tile__row')) {
-        const cells = Object.fromEntries(['icon', 'label', 'value'].map(name => [name, row.querySelector('.omni-fact-tile__' + name)]));
+      for (const row of tile.querySelectorAll('.lyra-fact-tile__row')) {
+        const cells = Object.fromEntries(['icon', 'label', 'value'].map(name => [name, row.querySelector('.lyra-fact-tile__' + name)]));
         // Icons and labels share a vertical; the value always ends at the row's end edge, and a value on a
         // line of its own starts at the icon's edge (one line: after the label, wherever that ends).
         for (const name of ['icon', 'label']) offsets[name].push(cells[name].getBoundingClientRect().left - frame.left);
@@ -494,7 +494,7 @@ export async function requestSteps(session, results) {
         }
       }
       for (const name of ['label', 'value']) {
-        const cell = tile.querySelector('.omni-fact-tile__' + name);
+        const cell = tile.querySelector('.lyra-fact-tile__' + name);
         const text = cell.textContent.trim();
         if (text.length !== (name === 'label' ? 16 : 20)) problems.push('le ' + name + ' de ' + tile.id + ' n\\'a pas la longueur voulue : « ' + text + ' »');
         if (cell.scrollWidth > cell.clientWidth + 1) problems.push('le ' + name + ' « ' + text + ' » est coupé dans ' + tile.id + ' (' + cell.scrollWidth + ' > ' + cell.clientWidth + ', points de suspension ' + getComputedStyle(cell).textOverflow + ')');
@@ -531,7 +531,7 @@ export async function requestSteps(session, results) {
   await pause(300);
   step(`tuiles de faits étroites : quatre tuiles sur une grille de 900 px (fenêtre de ${windowWidth} px), libellé de 16 et valeur de 20 caractères entiers sur deux niveaux, lignes courtes sur un seul niveau, sans points de suspension ; trois colonnes gardées dans une tuile large`);
 
-  // 7c-bis. OmniTileGrid.EqualHeights="false" (request of 2026-10-24): a grid of fact tiles of 4, 1, 2 and 2 rows
+  // 7c-bis. LyraTileGrid.EqualHeights="false" (request of 2026-10-24): a grid of fact tiles of 4, 1, 2 and 2 rows
   // keeps the widths and columns of the grid but not the equal heights: each tile has the height of its content
   // (the one-row tile is shorter than the four-row one), aligned to the top of its row, and the row of a long
   // label ("Retries per step", 16 characters) with a short value ("2") stays on one line in the narrow tile.
@@ -546,9 +546,9 @@ export async function requestSteps(session, results) {
   const naturalGrid = JSON.parse(await evaluate(`(() => {
     const grid = document.getElementById('demo-tile-grid-natural');
     const tiles = [...grid.children].map(tile => tile.getBoundingClientRect());
-    const short = document.querySelector('#demo-natural-short .omni-fact-tile__row');
-    const label = short.querySelector('.omni-fact-tile__label').getBoundingClientRect();
-    const value = short.querySelector('.omni-fact-tile__value').getBoundingClientRect();
+    const short = document.querySelector('#demo-natural-short .lyra-fact-tile__row');
+    const label = short.querySelector('.lyra-fact-tile__label').getBoundingClientRect();
+    const value = short.querySelector('.lyra-fact-tile__value').getBoundingClientRect();
     return JSON.stringify({
       columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
       rows: getComputedStyle(grid).gridAutoRows,
@@ -568,17 +568,17 @@ export async function requestSteps(session, results) {
   await pause(300);
   step('grille de tuiles à hauteurs naturelles : la tuile courte plus basse que la longue, alignées en haut, largeurs égales, libellé long et valeur courte sur une ligne');
 
-  // 7c-ter. OmniTileGrid.UniformSize (owner decision of 2026-10-24): the common tile size rule of the application,
+  // 7c-ter. LyraTileGrid.UniformSize (owner decision of 2026-10-24): the common tile size rule of the application,
   // as an option of one grid. Measured on #demo-tile-grid-uniform (a stat tile, a fact tile of three rows, a
   // DoubleWidth nav tile and a card of unequal content) in windows of 1800, 1280 and 375 px, then in a window of
   // 1800 px with the grid itself held to 480 px, under two columns of 18rem and their gap (the column count follows the width of the grid, not of the
   // window). The number of real columns is the largest that keeps each one at the minimum width (the token
-  // --omni-tile-min-width, 18rem), at most Columns, one at least (a small tolerance at the boundary); the columns
+  // --lyra-tile-min-width, 18rem), at most Columns, one at least (a small tolerance at the boundary); the columns
   // are equal; a single tile fills one column, the double tile two columns and the gap where the grid has two or
   // more (the script's mark agrees), else one column, and none ever goes past the right edge of the grid (no
-  // implicit column); every tile has the same height, never below the density's --omni-tile-height; no tile's
+  // implicit column); every tile has the same height, never below the density's --lyra-tile-height; no tile's
   // content goes past its box. The default grid, #demo-tile-grid, is not measured here: it keeps the columns of
-  // the window and the script is not loaded for it (tests/OmniEurope.Blazor.Tests prove that).
+  // the window and the script is not loaded for it (tests/LyraEuropa.Blazor.Tests prove that).
   {
     await send('Emulation.setDeviceMetricsOverride', { width: 1800, height: 900, deviceScaleFactor: 1, mobile: false });
     await session.visit('/components/stat-tiles', '#demo-tile-grid-uniform');
@@ -588,8 +588,8 @@ export async function requestSteps(session, results) {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const gap = parseFloat(style.columnGap);
       const edge = grid.getBoundingClientRect();
-      const maximum = Number(/omni-tile-grid--columns-(\\d)/.exec(grid.className)[1]);
-      const minimum = parseFloat(grid.style.getPropertyValue('--omni-tile-min') || getComputedStyle(document.documentElement).getPropertyValue('--omni-tile-min-width')) * rem;
+      const maximum = Number(/lyra-tile-grid--columns-(\\d)/.exec(grid.className)[1]);
+      const minimum = parseFloat(grid.style.getPropertyValue('--lyra-tile-min') || getComputedStyle(document.documentElement).getPropertyValue('--lyra-tile-min-width')) * rem;
       const floor = parseFloat(/minmax\\(([\\d.]+)px/.exec(style.gridAutoRows)?.[1]);
       const wanted = Math.max(Math.min(minimum, edge.width), (edge.width - (maximum - 1) * gap) / maximum);
       const expected = [-0.5, 0.5].map(slack => Math.max(1, Math.min(maximum, Math.floor((edge.width + gap + slack) / (wanted + gap)))));
@@ -599,19 +599,19 @@ export async function requestSteps(session, results) {
       if (!(floor > 0)) problems.push('la hauteur minimale d\\'une rangée n\\'est pas lisible : ' + style.gridAutoRows);
       if (tracks.length < expected[0] || tracks.length > expected[1]) problems.push(tracks.length + ' colonnes au lieu de ' + expected.join(' à ') + ' (grille de ' + Math.round(edge.width) + ' px, minimum de ' + Math.round(minimum) + ' px, Columns ' + maximum + ')');
       if (!tracks.every(track => near(track, tracks[0]))) problems.push('colonnes inégales : ' + tracks.map(track => track.toFixed(1)).join(' / '));
-      if (grid.classList.contains('omni-tile-grid--multi-column') !== (tracks.length > 1)) problems.push('la marque de la grille (' + grid.classList.contains('omni-tile-grid--multi-column') + ') ne suit pas ses ' + tracks.length + ' colonnes');
+      if (grid.classList.contains('lyra-tile-grid--multi-column') !== (tracks.length > 1)) problems.push('la marque de la grille (' + grid.classList.contains('lyra-tile-grid--multi-column') + ') ne suit pas ses ' + tracks.length + ' colonnes');
       const tiles = [...grid.children];
       const boxes = tiles.map(tile => tile.getBoundingClientRect());
       let doubles = 0;
       tiles.forEach((tile, index) => {
         const box = boxes[index];
-        const double = tile.classList.contains('omni-tile--double');
+        const double = tile.classList.contains('lyra-tile--double');
         if (double) doubles++;
         const wide = double && tracks.length > 1 ? 2 * tracks[0] + gap : tracks[0];
         if (!near(box.width, wide)) problems.push((tile.id || tile.className) + ' large de ' + box.width.toFixed(1) + ' px au lieu de ' + wide.toFixed(1) + (double ? ' (tuile double)' : ''));
         if (box.left < edge.left - 1 || box.right > edge.right + 1) problems.push((tile.id || tile.className) + ' sort de la grille (' + box.left.toFixed(1) + ' à ' + box.right.toFixed(1) + ' pour ' + edge.left.toFixed(1) + ' à ' + edge.right.toFixed(1) + ')');
         if (!near(box.height, boxes[0].height)) problems.push((tile.id || tile.className) + ' haute de ' + box.height.toFixed(1) + ' px, la première de ' + boxes[0].height.toFixed(1));
-        if (box.height < floor - 1) problems.push((tile.id || tile.className) + ' plus basse (' + box.height.toFixed(1) + ' px) que --omni-tile-height (' + floor + ' px)');
+        if (box.height < floor - 1) problems.push((tile.id || tile.className) + ' plus basse (' + box.height.toFixed(1) + ' px) que --lyra-tile-height (' + floor + ' px)');
         if (tile.scrollWidth > tile.clientWidth + 1 || tile.scrollHeight > tile.clientHeight + 1) problems.push((tile.id || tile.className) + ' déborde (' + tile.scrollWidth + 'x' + tile.scrollHeight + ' dans ' + tile.clientWidth + 'x' + tile.clientHeight + ')');
       });
       return JSON.stringify({ problems, columns: tracks.length, expected, tiles: tiles.length, doubles, gridWidth: Math.round(edge.width), minimum: Math.round(minimum), floor, height: Math.round(boxes[0].height) });
@@ -638,11 +638,11 @@ export async function requestSteps(session, results) {
     check(phone.columns === 1, `Règle des tuiles : #demo-tile-grid-uniform a ${phone.columns} colonnes sur un téléphone (${JSON.stringify(phone)}).`);
     check(held.gridWidth <= 480 && held.columns < wide.columns, `Règle des tuiles : le nombre de colonnes de #demo-tile-grid-uniform ne suit pas la largeur de la grille elle-même, ${held.columns} colonnes dans ${held.gridWidth} px contre ${wide.columns} dans ${wide.gridWidth} px (même fenêtre).`);
     // Only a grid that sets MinColumnWidth writes its own minimum: this one reads the token of the application.
-    const ownMinimum = await evaluate("document.getElementById('demo-tile-grid-uniform').style.getPropertyValue('--omni-tile-min')");
+    const ownMinimum = await evaluate("document.getElementById('demo-tile-grid-uniform').style.getPropertyValue('--lyra-tile-min')");
     check(ownMinimum === '', `Une grille sans MinColumnWidth ne doit pas écrire son minimum : « ${ownMinimum} »`);
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
     await pause(300);
-    step(`règle des tuiles (UniformSize) : ${wide.columns} colonnes égales à 1800 px (suivant la largeur de la grille, ${held.columns} dans ${held.gridWidth} px, ${phone.columns} sur téléphone), tuile double sur deux colonnes ou une seule, même hauteur au moins --omni-tile-height, rien ne déborde`);
+    step(`règle des tuiles (UniformSize) : ${wide.columns} colonnes égales à 1800 px (suivant la largeur de la grille, ${held.columns} dans ${held.gridWidth} px, ${phone.columns} sur téléphone), tuile double sur deux colonnes ou une seule, même hauteur au moins --lyra-tile-height, rien ne déborde`);
   }
 
   // 7d. Columns sized to their content (PLAN-004 lot M, request of 2026-10-23): a grid with
@@ -657,13 +657,13 @@ export async function requestSteps(session, results) {
   await session.visit('/components/data-grid-variants', '#demo-grid-sizing');
   const sizingState = gridId => `(() => {
     const grid = document.getElementById('${gridId}');
-    const viewport = grid.querySelector('.omni-data-grid__viewport');
-    const heads = [...grid.querySelectorAll('thead th[data-omni-col]')];
+    const viewport = grid.querySelector('.lyra-data-grid__viewport');
+    const heads = [...grid.querySelectorAll('thead th[data-lyra-col]')];
     const problems = [];
     const lineOf = element => parseFloat(getComputedStyle(element).lineHeight) || parseFloat(getComputedStyle(element).fontSize) * 1.5;
     const headers = heads.map(head => {
-      const header = head.querySelector('.omni-data-grid__header');
-      const title = head.querySelector('.omni-data-grid__title');
+      const header = head.querySelector('.lyra-data-grid__header');
+      const title = head.querySelector('.lyra-data-grid__title');
       if (title.getBoundingClientRect().height > lineOf(title) * 1.5) problems.push('l\\'en-tête « ' + title.textContent + ' » passe sur deux lignes');
       if (title.scrollWidth > title.clientWidth + 1) problems.push('l\\'en-tête « ' + title.textContent + ' » est coupé (' + title.scrollWidth + ' > ' + title.clientWidth + ')');
       if (header.scrollWidth > header.clientWidth + 1) problems.push('le bloc d\\'en-tête « ' + title.textContent + ' » déborde');
@@ -674,12 +674,12 @@ export async function requestSteps(session, results) {
       const style = getComputedStyle(head);
       return range.getBoundingClientRect().width + others.reduce((sum, child) => sum + child.getBoundingClientRect().width, 0) + gap * others.length + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
     });
-    for (const cell of grid.querySelectorAll('tbody tr:not(.omni-data-grid__spacer) td')) {
+    for (const cell of grid.querySelectorAll('tbody tr:not(.lyra-data-grid__spacer) td')) {
       if (cell.scrollWidth > cell.clientWidth + 1) problems.push('la cellule « ' + cell.textContent.trim() + ' » est coupée (' + cell.scrollWidth + ' > ' + cell.clientWidth + ', points de suspension ' + getComputedStyle(cell).textOverflow + ')');
     }
-    const badge = grid.querySelector('tbody td .omni-badge');
+    const badge = grid.querySelector('tbody td .lyra-badge');
     const badgeCell = badge?.closest('td');
-    const badges = [...grid.querySelectorAll('tbody td .omni-badge')].map(item => item.getBoundingClientRect().width);
+    const badges = [...grid.querySelectorAll('tbody td .lyra-badge')].map(item => item.getBoundingClientRect().width);
     const cellStyle = badgeCell ? getComputedStyle(badgeCell) : null;
     return JSON.stringify({
       problems,
@@ -746,10 +746,10 @@ export async function requestSteps(session, results) {
   // still at its header width is seen cut (with the content observer of columns.js off, a cell is cut).
   const templatesEmpty = await sizeBox('demo-grid-sizing-templates', 300);
   await clickOn('#demo-grid-sizing-templates-load');
-  await waitFor('les lignes de la grille à modèles', "document.querySelectorAll('#demo-grid-sizing-templates tbody td[data-omni-col=\"Name\"] a').length === 5");
+  await waitFor('les lignes de la grille à modèles', "document.querySelectorAll('#demo-grid-sizing-templates tbody td[data-lyra-col=\"Name\"] a').length === 5");
   const templatesFull = await sizeBox('demo-grid-sizing-templates', 300);
   check(templatesFull.problems.length === 0, `Grille à modèles chargée après coup : ${templatesFull.problems.join(' | ')} (largeurs vides ${templatesEmpty.widths.join(', ')}, chargées ${templatesFull.widths.join(', ')}).`);
-  const widestName = await evaluate("Math.max(...[...document.querySelectorAll('#demo-grid-sizing-templates tbody td[data-omni-col=\"Name\"] a')].map(link => link.getBoundingClientRect().width))");
+  const widestName = await evaluate("Math.max(...[...document.querySelectorAll('#demo-grid-sizing-templates tbody td[data-lyra-col=\"Name\"] a')].map(link => link.getBoundingClientRect().width))");
   check(templatesFull.widths[0] >= widestName, `La colonne du nom (${templatesFull.widths[0]} px) est plus étroite que son lien le plus long (${widestName.toFixed(1)} px).`);
   await evaluate(`for (const box of document.querySelectorAll('[role="group"][aria-label^="Frame of"]')) box.style.removeProperty('inline-size')`);
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -764,7 +764,7 @@ export async function requestSteps(session, results) {
   {
     // Replays the measured slow-interop failure without changing waits or assertions. The host owns
     // this private browser and destroys it if a step fails before the normal reset below.
-    const sizingStress = process.env.OMNI_SIZING_STRESS === '1';
+    const sizingStress = process.env.LYRA_SIZING_STRESS === '1';
     if (sizingStress) await send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await session.visit('/components/details', 'main');
     await evaluate(`(() => {
@@ -778,7 +778,7 @@ export async function requestSteps(session, results) {
           // The veil hides the rows (tbody) until the widths are applied, the headers until their first measure.
           const visible = table.tBodies[0] !== undefined && getComputedStyle(table.tBodies[0]).visibility === 'visible';
           const head = table.tHead !== null && getComputedStyle(table.tHead).visibility === 'visible';
-          const rows = table.querySelector('tbody td[data-omni-col]') !== null;
+          const rows = table.querySelector('tbody td[data-lyra-col]') !== null;
           const last = seen.at(-1);
           if (!last || last.widths !== widths || last.visible !== visible || last.head !== head || last.rows !== rows) seen.push({ widths, visible, head, rows });
         }
@@ -788,8 +788,8 @@ export async function requestSteps(session, results) {
       const frame = () => { record(); if (window.__probeSizingStop) observer.disconnect(); else requestAnimationFrame(frame); };
       requestAnimationFrame(frame);
     })()`);
-    await session.visit('/components/data-grid-variants', '#demo-grid-sizing table[data-omni-sized]');
-    await waitFor('la grille chargée par Load dimensionnée', "document.querySelector('#demo-grid-sizing-remote table[data-omni-sized]') !== null");
+    await session.visit('/components/data-grid-variants', '#demo-grid-sizing table[data-lyra-sized]');
+    await waitFor('la grille chargée par Load dimensionnée', "document.querySelector('#demo-grid-sizing-remote table[data-lyra-sized]') !== null");
     await pause(500);
     const traces = JSON.parse(await evaluate('(window.__probeSizingStop = true, JSON.stringify(window.__probeSizing))'));
     // The grid of Items, and the grid that loads its rows itself (Load): that one shows a loading row
@@ -806,8 +806,8 @@ export async function requestSteps(session, results) {
     const settled = seen.at(-1);
     const fallback = await evaluate(`(async () => {
       const table = document.createElement('table');
-      table.className = 'omni-data-grid__table';
-      table.setAttribute('data-omni-sizing', 'content');
+      table.className = 'lyra-data-grid__table';
+      table.setAttribute('data-lyra-sizing', 'content');
       table.innerHTML = '<tbody><tr><td>x</td></tr></tbody>';
       document.querySelector('main').append(table);
       const states = [];
@@ -822,9 +822,9 @@ export async function requestSteps(session, results) {
     // In a grid loading its first rows, the second waits for the end of the load.
     const held = await evaluate(`(async () => {
       const grid = document.createElement('div');
-      grid.className = 'omni-data-grid';
+      grid.className = 'lyra-data-grid';
       grid.setAttribute('aria-busy', 'true');
-      grid.innerHTML = '<table class="omni-data-grid__table" data-omni-sizing="content"><tbody><tr><td>x</td></tr></tbody></table>';
+      grid.innerHTML = '<table class="lyra-data-grid__table" data-lyra-sizing="content"><tbody><tr><td>x</td></tr></tbody></table>';
       document.querySelector('main').append(grid);
       const table = grid.firstElementChild;
       const states = [];
@@ -841,33 +841,33 @@ export async function requestSteps(session, results) {
     step(`colonnes au contenu au premier rendu, grilles Items et Load : ${seen.length} et ${traces['demo-grid-sizing-remote'].length} états vus, masquées aux largeurs égales et pendant le chargement, affichée aux largeurs du contenu (${settled.widths} px) sans saut ; sans script, affichée après 1 s, après la fin du chargement dans une grille qui charge`);
   }
 
-  // Blocks of a page in an OmniStack (request of a client application of 2026-10-26): a heading stood
-  // 20px from the next block, a paragraph of OmniText 26px, a tab panel 16px from its strip and 28px from
+  // Blocks of a page in an LyraStack (request of a client application of 2026-10-26): a heading stood
+  // 20px from the next block, a paragraph of LyraText 26px, a tab panel 16px from its strip and 28px from
   // what follows, for a gap of 12px. Every gap measured is now the stack's.
   {
     const gaps = await evaluate(`(() => {
       const host = document.createElement('div');
-      host.innerHTML = '<div class="omni-stack omni-stack--vertical omni-stack--gap-md"><h5 class="omni-heading omni-heading--h5">Titre</h5><div>Bloc</div><p class="omni-text omni-text--neutral">Texte</p><div>Bloc</div><div class="omni-tabs"><div class="omni-tabs__strip" role="tablist"><button type="button" class="omni-tabs__tab" role="tab">A</button></div><section class="omni-tabs__panel" role="tabpanel"><div>Contenu</div></section></div><div>Après</div></div>';
+      host.innerHTML = '<div class="lyra-stack lyra-stack--vertical lyra-stack--gap-md"><h5 class="lyra-heading lyra-heading--h5">Titre</h5><div>Bloc</div><p class="lyra-text lyra-text--neutral">Texte</p><div>Bloc</div><div class="lyra-tabs"><div class="lyra-tabs__strip" role="tablist"><button type="button" class="lyra-tabs__tab" role="tab">A</button></div><section class="lyra-tabs__panel" role="tabpanel"><div>Contenu</div></section></div><div>Après</div></div>';
       document.querySelector('main').append(host);
       const stack = host.firstElementChild;
       const blocks = [...stack.children];
       const between = (above, below) => Math.round((below.getBoundingClientRect().top - above.getBoundingClientRect().bottom) * 10) / 10;
       const tabs = blocks[4];
-      const content = tabs.querySelector('.omni-tabs__panel > div');
+      const content = tabs.querySelector('.lyra-tabs__panel > div');
       const result = {
         gap: parseFloat(getComputedStyle(stack).rowGap),
         heading: between(blocks[0], blocks[1]),
         beforeText: between(blocks[1], blocks[2]),
         afterText: between(blocks[2], blocks[3]),
-        strip: between(tabs.querySelector('.omni-tabs__strip'), content),
+        strip: between(tabs.querySelector('.lyra-tabs__strip'), content),
         afterTabs: between(content, blocks[5])
       };
       host.remove();
       return result;
     })()`);
     const measured = Object.entries(gaps).filter(([name]) => name !== 'gap');
-    check(gaps.gap === 12 && measured.every(([, value]) => Math.abs(value - gaps.gap) <= 0.5), `Les blocs d'un OmniStack ne sont pas au gap de ${gaps.gap} px : ${measured.map(([name, value]) => `${name} ${value} px`).join(', ')}`);
-    step(`blocs d'un OmniStack au gap de ${gaps.gap} px : titre, texte avant et après, onglets (bandeau et suite) à ${measured.map(([, value]) => value).join(', ')} px`);
+    check(gaps.gap === 12 && measured.every(([, value]) => Math.abs(value - gaps.gap) <= 0.5), `Les blocs d'un LyraStack ne sont pas au gap de ${gaps.gap} px : ${measured.map(([name, value]) => `${name} ${value} px`).join(', ')}`);
+    step(`blocs d'un LyraStack au gap de ${gaps.gap} px : titre, texte avant et après, onglets (bandeau et suite) à ${measured.map(([, value]) => value).join(', ')} px`);
   }
 
   // A description list in two columns (request of a client application of 2026-10-26): the labels held
@@ -875,24 +875,24 @@ export async function requestSteps(session, results) {
   // a column now share the width of the longest, capped at 40%, the values take all the room left; at
   // 375 px the list is one column and nothing overflows.
   {
-    await session.visit('/components/details', '#details-essentials .omni-description-list__item');
-    await waitFor('la liste de description affichée', "[...document.querySelectorAll('#details-essentials > .omni-description-list__item')].filter(item => item.getClientRects().length > 0 && item.getBoundingClientRect().width > 0).length === document.querySelectorAll('#details-essentials > .omni-description-list__item').length && document.querySelectorAll('#details-essentials > .omni-description-list__item').length >= 4", 10_000);
+    await session.visit('/components/details', '#details-essentials .lyra-description-list__item');
+    await waitFor('la liste de description affichée', "[...document.querySelectorAll('#details-essentials > .lyra-description-list__item')].filter(item => item.getClientRects().length > 0 && item.getBoundingClientRect().width > 0).length === document.querySelectorAll('#details-essentials > .lyra-description-list__item').length && document.querySelectorAll('#details-essentials > .lyra-description-list__item').length >= 4", 10_000);
     const listState = `(() => {
       const list = document.getElementById('details-essentials');
-      const items = [...list.querySelectorAll(':scope > .omni-description-list__item')].filter(item => item.getClientRects().length > 0).map(item => {
-        const label = item.querySelector('.omni-description-list__label').getBoundingClientRect();
-        const value = item.querySelector('.omni-description-list__value').getBoundingClientRect();
+      const items = [...list.querySelectorAll(':scope > .lyra-description-list__item')].filter(item => item.getClientRects().length > 0).map(item => {
+        const label = item.querySelector('.lyra-description-list__label').getBoundingClientRect();
+        const value = item.querySelector('.lyra-description-list__value').getBoundingClientRect();
         const box = item.getBoundingClientRect();
         return { left: Math.round(box.left), width: box.width, label: label.width, value: value.width, start: Math.round(value.left - label.right), centre: Math.abs((label.top + label.bottom) / 2 - (value.top + value.bottom) / 2), labelHeight: label.height };
       });
-      return { items, overflow: list.scrollWidth - list.clientWidth, page: document.documentElement.scrollWidth - innerWidth, gap: parseFloat(getComputedStyle(list.querySelector('.omni-description-list__item')).columnGap) };
+      return { items, overflow: list.scrollWidth - list.clientWidth, page: document.documentElement.scrollWidth - innerWidth, gap: parseFloat(getComputedStyle(list.querySelector('.lyra-description-list__item')).columnGap) };
     })()`;
     // A responsive list narrower than 30rem (request of a client application, 2026-11-17): each label
     // above its value, both at the start of the item, whatever the screen width.
-    const stackedState = id => `(() => [...document.getElementById('${id}').querySelectorAll(':scope > .omni-description-list__item')].filter(item => item.getClientRects().length > 0).map(item => {
+    const stackedState = id => `(() => [...document.getElementById('${id}').querySelectorAll(':scope > .lyra-description-list__item')].filter(item => item.getClientRects().length > 0).map(item => {
       const box = item.getBoundingClientRect();
-      const label = item.querySelector('.omni-description-list__label').getBoundingClientRect();
-      const value = item.querySelector('.omni-description-list__value').getBoundingClientRect();
+      const label = item.querySelector('.lyra-description-list__label').getBoundingClientRect();
+      const value = item.querySelector('.lyra-description-list__value').getBoundingClientRect();
       return { list: document.getElementById('${id}').getBoundingClientRect().width, below: value.top - label.bottom, labelStart: label.left - box.left, valueStart: value.left - box.left, width: box.width };
     }))()`;
     const stackedOf = (items, where) => {
@@ -950,9 +950,9 @@ export async function requestSteps(session, results) {
   const fillBoxState = `(() => {
     const box = ${fillBox};
     const grid = document.getElementById('demo-grid-fill-box-grid');
-    const frame = grid.querySelector(':scope > .omni-data-grid__frame');
-    const viewport = grid.querySelector('.omni-data-grid__viewport');
-    const bar = grid.querySelector('.omni-data-grid__bar--header');
+    const frame = grid.querySelector(':scope > .lyra-data-grid__frame');
+    const viewport = grid.querySelector('.lyra-data-grid__viewport');
+    const bar = grid.querySelector('.lyra-data-grid__bar--header');
     const shown = element => {
       const own = element.getBoundingClientRect();
       let rect = { top: own.top, bottom: own.bottom, left: own.left, right: own.right };
@@ -966,7 +966,7 @@ export async function requestSteps(session, results) {
       rect = { top: Math.max(rect.top, 0), bottom: Math.min(rect.bottom, innerHeight), left: Math.max(rect.left, 0), right: Math.min(rect.right, innerWidth) };
       return { area: Math.max(0, rect.bottom - rect.top) * Math.max(0, rect.right - rect.left), whole: own.width * own.height };
     };
-    const cells = [...grid.querySelectorAll('tbody tr:not(.omni-data-grid__spacer) td')].filter(cell => shown(cell).area > 0).length;
+    const cells = [...grid.querySelectorAll('tbody tr:not(.lyra-data-grid__spacer) td')].filter(cell => shown(cell).area > 0).length;
     const buttons = [...bar.querySelectorAll('button')];
     const style = getComputedStyle(box);
     const inner = box.getBoundingClientRect().bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom);
@@ -987,7 +987,7 @@ export async function requestSteps(session, results) {
   for (const [option, mode] of [['0', 'virtuel'], ['1', 'paginé']]) {
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
     await evaluate(`(() => { const box = ${fillBox}; box.firstElementChild.style.removeProperty('min-block-size'); box.scrollTop = 0; box.scrollIntoView({ block: 'start' }); const select = document.getElementById('grid-fill-box-pager'); select.value = '${option}'; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-    await waitFor(`la grille de l'aperçu en mode ${mode}`, `document.getElementById('demo-grid-fill-box-grid').classList.contains('omni-data-grid--virtual') === ${option === '0'} && document.querySelectorAll('#demo-grid-fill-box-grid tbody td').length > 3`);
+    await waitFor(`la grille de l'aperçu en mode ${mode}`, `document.getElementById('demo-grid-fill-box-grid').classList.contains('lyra-data-grid--virtual') === ${option === '0'} && document.querySelectorAll('#demo-grid-fill-box-grid tbody td').length > 3`);
     await waitFor(`la grille ${mode} au bas de l'aperçu, l'aperçu sans défilement`, `(() => { const state = ${fillBoxState}; return Math.abs(state.gridBottom - state.inner) <= 2 && !state.scrolls && state.viewport >= state.floor - 1; })()`);
     await evaluate(`${fillBox}.firstElementChild.style.setProperty('min-block-size', '40rem')`);
     let state;
@@ -1013,15 +1013,15 @@ export async function requestSteps(session, results) {
   // the grid. Until 2026-11-17 the floor was capped by the room left (478 px of rows for 905 px wanted).
   // The rows area with a border of its own (a theme's frame) keeps the floor too, border box.
   await send('Emulation.setDeviceMetricsOverride', { width: 1102, height: 1206, deviceScaleFactor: 1, mobile: false });
-  await evaluate(`(() => { const box = ${fillBox}; box.style.blockSize = '800px'; box.style.maxBlockSize = 'none'; box.scrollIntoView({ block: 'start' }); document.querySelector('#demo-grid-fill-box-grid .omni-data-grid__viewport--fill').style.setProperty('--omni-grid-viewport-min', '75dvh'); })()`);
-  const floorState = `(() => { const box = ${fillBox}; const viewport = document.querySelector('#demo-grid-fill-box-grid .omni-data-grid__viewport--fill'); return { scrolls: box.scrollHeight > box.clientHeight + 1, viewport: viewport.getBoundingClientRect().height, wanted: innerHeight * 0.75 }; })()`;
+  await evaluate(`(() => { const box = ${fillBox}; box.style.blockSize = '800px'; box.style.maxBlockSize = 'none'; box.scrollIntoView({ block: 'start' }); document.querySelector('#demo-grid-fill-box-grid .lyra-data-grid__viewport--fill').style.setProperty('--lyra-grid-viewport-min', '75dvh'); })()`);
+  const floorState = `(() => { const box = ${fillBox}; const viewport = document.querySelector('#demo-grid-fill-box-grid .lyra-data-grid__viewport--fill'); return { scrolls: box.scrollHeight > box.clientHeight + 1, viewport: viewport.getBoundingClientRect().height, wanted: innerHeight * 0.75 }; })()`;
   await waitFor("la grille sous un plancher de 75dvh tenu, l'aperçu qui défile jusqu'à elle", `(() => { const state = ${floorState}; return state.scrolls && Math.abs(state.viewport - state.wanted) <= 1; })()`);
   const kept = await evaluate(floorState);
-  await evaluate("document.querySelector('#demo-grid-fill-box-grid .omni-data-grid__viewport--fill').style.border = '3px solid'");
+  await evaluate("document.querySelector('#demo-grid-fill-box-grid .lyra-data-grid__viewport--fill').style.border = '3px solid'");
   await waitFor("la zone de lignes bordée à son plancher de 75dvh", `(() => { const state = ${floorState}; return state.scrolls && Math.abs(state.viewport - state.wanted) <= 1; })()`);
   const bordered = await evaluate(floorState);
-  await evaluate("document.querySelector('#demo-grid-fill-box-grid .omni-data-grid__viewport--fill').style.removeProperty('border')");
-  await evaluate(`(() => { const box = ${fillBox}; box.style.removeProperty('block-size'); box.style.removeProperty('max-block-size'); document.querySelector('#demo-grid-fill-box-grid .omni-data-grid__viewport--fill').style.removeProperty('--omni-grid-viewport-min'); box.scrollTop = 0; })()`);
+  await evaluate("document.querySelector('#demo-grid-fill-box-grid .lyra-data-grid__viewport--fill').style.removeProperty('border')");
+  await evaluate(`(() => { const box = ${fillBox}; box.style.removeProperty('block-size'); box.style.removeProperty('max-block-size'); document.querySelector('#demo-grid-fill-box-grid .lyra-data-grid__viewport--fill').style.removeProperty('--lyra-grid-viewport-min'); box.scrollTop = 0; })()`);
   step(`grille remplissant un aperçu de 800 px dans une fenêtre de 1102 × 1206 : plancher de 75dvh tenu (${Math.round(kept.viewport)} px de lignes pour ${Math.round(kept.wanted)} px), l'aperçu défile jusqu'au bas de la grille, avec une bordure de 3 px aussi (${Math.round(bordered.viewport)} px)`);
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 
@@ -1038,11 +1038,11 @@ export async function requestSteps(session, results) {
   await waitFor('le texte libre pris pour valeur à la sortie du champ', "document.getElementById('autocomplete-model-value').textContent.includes('modele-maison-7b')");
   step('saisie libre : un modèle absent des suggestions devient la valeur quand on quitte le champ');
 
-  await session.visit('/components/data-grid-runs', '#runs-striped .omni-data-grid__export-button');
+  await session.visit('/components/data-grid-runs', '#runs-striped .lyra-data-grid__export-button');
   const barState = await evaluate(`(() => {
-    const heights = [...document.querySelectorAll('#runs-striped .omni-data-grid__export-button')].map(button => Math.round(button.getBoundingClientRect().height));
+    const heights = [...document.querySelectorAll('#runs-striped .lyra-data-grid__export-button')].map(button => Math.round(button.getBoundingClientRect().height));
     const ruler = document.createElement('button');
-    ruler.className = 'omni-button omni-button--secondary omni-button--medium';
+    ruler.className = 'lyra-button lyra-button--secondary lyra-button--medium';
     ruler.textContent = 'x';
     document.querySelector('main').append(ruler);
     const expected = Math.round(ruler.getBoundingClientRect().height);
@@ -1054,14 +1054,14 @@ export async function requestSteps(session, results) {
   step(`boutons de barre de grille : ${bar.heights.length} boutons d'export à ${bar.expected} px, la hauteur d'un bouton Medium`);
 
   await session.visit('/components/html-editor', '#editor-mail');
-  await evaluate("(() => { const field = document.querySelector('#editor-mail .omni-mail-template-editor__subject input'); field.scrollIntoView({ block: 'center' }); field.focus(); field.setSelectionRange(field.value.length, field.value.length); })()");
-  await waitFor("l'objet focalisé", "document.activeElement?.closest('.omni-mail-template-editor__subject') !== null");
-  await clickOn('#editor-mail [data-omni-variable="client"]');
-  await waitFor("le jeton écrit au curseur de l'objet", "document.querySelector('#editor-mail .omni-mail-template-editor__subject input').value.endsWith('{{client}}')");
+  await evaluate("(() => { const field = document.querySelector('#editor-mail .lyra-mail-template-editor__subject input'); field.scrollIntoView({ block: 'center' }); field.focus(); field.setSelectionRange(field.value.length, field.value.length); })()");
+  await waitFor("l'objet focalisé", "document.activeElement?.closest('.lyra-mail-template-editor__subject') !== null");
+  await clickOn('#editor-mail [data-lyra-variable="client"]');
+  await waitFor("le jeton écrit au curseur de l'objet", "document.querySelector('#editor-mail .lyra-mail-template-editor__subject input').value.endsWith('{{client}}')");
   await evaluate("document.querySelectorAll('#editor-mail [role=tab]')[1].setAttribute('data-probe-tab', 'preview')");
   await clickOn('#editor-mail [data-probe-tab=preview]');
   const previewState = `(() => {
-    const host = document.querySelector('#editor-mail [data-omni-mail-preview]');
+    const host = document.querySelector('#editor-mail [data-lyra-mail-preview]');
     const shadow = host?.shadowRoot;
     const heading = shadow?.querySelector('h2');
     const link = shadow?.querySelector('a');
@@ -1070,7 +1070,7 @@ export async function requestSteps(session, results) {
       headingSize: heading ? getComputedStyle(heading).fontSize : null,
       linkUnderlined: link ? getComputedStyle(link).textDecorationLine.includes('underline') : false,
       sample: shadow?.textContent.includes('D-2026-0142') ?? false,
-      subject: document.querySelector('#editor-mail .omni-mail-template-editor__preview-subject')?.textContent ?? ''
+      subject: document.querySelector('#editor-mail .lyra-mail-template-editor__preview-subject')?.textContent ?? ''
     });
   })()`;
   await waitFor("l'aperçu du mail dessiné", `JSON.parse(${previewState}).drawn`);
@@ -1079,20 +1079,20 @@ export async function requestSteps(session, results) {
   check(preview.subject.includes('Anne Martin'), `L'objet rendu ne porte pas la variable insérée : ${JSON.stringify(preview)}`);
   // A link of the preview leads nowhere: clicking it leaves the page being edited where it is.
   const before = await evaluate('location.href');
-  const followed = await evaluate("(() => { const link = document.querySelector('#editor-mail [data-omni-mail-preview]').shadowRoot.querySelector('a'); const click = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true }); link.dispatchEvent(click); return click.defaultPrevented; })()");
+  const followed = await evaluate("(() => { const link = document.querySelector('#editor-mail [data-lyra-mail-preview]').shadowRoot.querySelector('a'); const click = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true }); link.dispatchEvent(click); return click.defaultPrevented; })()");
   check(followed === true && await evaluate('location.href') === before, `Un lien de l'aperçu a été suivi : ${followed}`);
   step("modèle de mail : variable insérée au curseur de l'objet, aperçu dessiné avec les styles du mail et les valeurs d'exemple");
 
   // The tokens of the body are marked by the CSS Custom Highlight API, and « Send a test » hands the mail to the host.
-  const marked = await evaluate("CSS.highlights.get('omni-mail-token')?.size ?? 0");
-  const bodyTokens = await evaluate("(document.querySelector('#editor-mail .omni-html-editor__surface').textContent.match(/\{\{[^}]+\}\}/g) ?? []).length");
+  const marked = await evaluate("CSS.highlights.get('lyra-mail-token')?.size ?? 0");
+  const bodyTokens = await evaluate("(document.querySelector('#editor-mail .lyra-html-editor__surface').textContent.match(/\{\{[^}]+\}\}/g) ?? []).length");
   check(bodyTokens > 0 && marked === bodyTokens, `Jetons du corps non marqués : ${marked} marqués pour ${bodyTokens}`);
-  await clickOn('#editor-mail .omni-mail-template-editor__send-test');
+  await clickOn('#editor-mail .lyra-mail-template-editor__send-test');
   await waitFor("l'essai remis à l'application", "document.getElementById('editor-mail-test').textContent.includes('Anne Martin')");
   step(`modèle de mail : ${marked} jetons du corps marqués, essai remis à l'application`);
 
   // 11. A grid veiled by LoadingContent waits for the pictures of its first rows (waitForReady of
-  // omni-grid.js, at most 2 s): the demo-grid-pictures image is held at the request stage by CDP. The
+  // lyra-grid.js, at most 2 s): the demo-grid-pictures image is held at the request stage by CDP. The
   // grid stays veiled while the picture is held, shows once it arrives (hold of 400 ms), and still
   // shows, the picture unarrived, once the 2 s timeout has passed. The Fetch interception and the cache
   // bypass are lifted at the end whatever happens, so later steps are not touched.
@@ -1100,8 +1100,8 @@ export async function requestSteps(session, results) {
     const held = [];
     const stop = session.on('Fetch.requestPaused', params => held.push(params.requestId));
     const grid = "document.getElementById('demo-grid-pictures')";
-    const veiled = `(() => { const grid = ${grid}; return !!grid && grid.classList.contains('omni-data-grid--preparing') && !!grid.querySelector('.omni-data-grid__preparation'); })()`;
-    const shown = `(() => { const grid = ${grid}; return !!grid && !grid.classList.contains('omni-data-grid--preparing') && !grid.querySelector('.omni-data-grid__preparation') && grid.querySelectorAll('tbody img').length > 0; })()`;
+    const veiled = `(() => { const grid = ${grid}; return !!grid && grid.classList.contains('lyra-data-grid--preparing') && !!grid.querySelector('.lyra-data-grid__preparation'); })()`;
+    const shown = `(() => { const grid = ${grid}; return !!grid && !grid.classList.contains('lyra-data-grid--preparing') && !grid.querySelector('.lyra-data-grid__preparation') && grid.querySelectorAll('tbody img').length > 0; })()`;
     const arrived = `[...${grid}.querySelectorAll('tbody img')].every(image => image.complete && image.naturalWidth > 0)`;
     const release = async () => {
       for (const requestId of held.splice(0)) await session.send('Fetch.continueRequest', { requestId });
@@ -1111,7 +1111,7 @@ export async function requestSteps(session, results) {
     const { siteUrl } = probeOptions('Test-ShowcaseScriptsProbe.mjs');
     const holdPicture = async () => {
       held.length = 0;
-      const csp = await evaluate('window.__omniCsp');
+      const csp = await evaluate('window.__lyraCsp');
       check(csp.length === 0, `Violations CSP avant le rechargement de la grille à images : ${csp.join(' | ')}`);
       await send('Page.navigate', { url: siteUrl });
       await waitFor('le runtime Blazor rechargé', "typeof Blazor !== 'undefined' && typeof Blazor.navigateTo === 'function' && document.getElementById('showcase-theme') !== null");

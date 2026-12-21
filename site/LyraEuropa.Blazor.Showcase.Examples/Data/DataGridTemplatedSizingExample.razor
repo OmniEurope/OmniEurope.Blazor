@@ -1,0 +1,34 @@
+@* Every column has a template (Template) and the rows arrive only after the first render: the columns, first
+   at the width of their headers, take the width of the cells that arrive. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraRow>
+        <LyraButton Id="demo-grid-sizing-templates-load" Variant="LyraButtonVariant.Secondary" OnClick="LoadTemplatedSitesAsync">
+            <Icon><LyraIcon Name="LyraIconName.Refresh" /></Icon>
+            <ChildContent><span>Simulate a load</span></ChildContent>
+        </LyraButton>
+    </LyraRow>
+    <div role="group" aria-label="Frame of the grid with templates">
+        <LyraDataGrid TItem="SiteRow" Id="demo-grid-sizing-templates"
+                      Items="TemplatedSites"
+                      Busy="TemplatedSitesLoading"
+                      AllowColumnResize="true"
+                      AllowColumnAutoFit="true"
+                      Caption="Columns sized to their content"
+                      ColumnSizing="LyraDataGridColumnSizing.Content"
+                      ScrollMode="LyraDataGridScrollMode.All">
+            <Columns>
+                <LyraDataGridColumn TItem="SiteRow" Property="Name" Title="Name" Frozen="true">
+                    <Template Context="site"><LyraLink Href="documentation">@site.Name</LyraLink></Template>
+                </LyraDataGridColumn>
+                <LyraDataGridColumn TItem="SiteRow" Property="Project" Title="Project">
+                    <Template Context="site"><span>@site.Project</span></Template>
+                </LyraDataGridColumn>
+                <LyraDataGridColumn TItem="SiteRow" Property="Online" Title="Status">
+                    <Template Context="site">
+                        <LyraBadge Tone="@(site.Online ? LyraTone.Success : LyraTone.Neutral)">@(site.Online ? "Online" : "Offline")</LyraBadge>
+                    </Template>
+                </LyraDataGridColumn>
+            </Columns>
+        </LyraDataGrid>
+    </div>
+</LyraStack>

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
 const { sizingStage } = await import(pathToFileURL(path.join(wwwroot, 'grid/content-sizing.js')).href);
 
 test('a grid loading its first rows shows its headers only', () => {

@@ -1,0 +1,61 @@
+@page "/components/lists"
+@using LyraEuropa.Blazor.Showcase.Examples.Selection
+
+<GalleryPageFrame Slug="lists">
+    <Settings>
+        <LyraSettingsSection Title="@Text["ListsSettingsTitle"]" Description="@Text["ListsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["ListsVisibleRows"]" Description="@Text["ListsVisibleRowsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="VisibleRowsValue"
+                                Minimum="2"
+                                Maximum="8"
+                                Step="1"
+                                ShowValue="true"
+                                FormatValue="@FormatRows"
+                                aria-label="@Text["ListsVisibleRows"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ListsShowLegend"]" Description="@Text["ListsShowLegendDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowLegend" aria-label="@Text["ListsShowLegend"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ListsDisableOption"]" Description="@Text["ListsDisableOptionDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableOption" aria-label="@Text["ListsDisableOption"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ListsDisabled"]" Description="@Text["ListsDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ListsDisabled" aria-label="@Text["ListsDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ListsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <ListsExample VisibleRows="VisibleRows"
+                              ShowLegend="ShowLegend"
+                              DisableOption="DisableOption"
+                              Disabled="ListsDisabled" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ListsColumnsTitle"]</HeaderContent>
+            <ChildContent><ListsColumnsExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ListsGalleryTitle"]</HeaderContent>
+            <ChildContent><ListsGalleryExample DisableOption="DisableOption" /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

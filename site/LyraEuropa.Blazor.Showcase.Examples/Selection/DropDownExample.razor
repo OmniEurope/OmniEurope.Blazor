@@ -1,0 +1,19 @@
+@* A native drop-down bound to a typed value. AllowEmpty adds an entry that sets the value back to null,
+   Filterable turns the list into a search field, and an option can be disabled or carry a group. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraFormField For="dropdown-country">
+        <LabelContent>Country</LabelContent>
+        <ChildContent>
+            <LyraDropDown TValue="string"
+                          Id="dropdown-country"
+                          Options="CountryOptions"
+                          @bind-Value="Country"
+                          AllowEmpty="AllowEmpty"
+                          Filterable="Filterable"
+                          Placeholder="@EmptyText"
+                          Disabled="Disabled" />
+        </ChildContent>
+    </LyraFormField>
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(Country ?? "null")</code></LyraText>
+    <LyraText Tone="LyraTextTone.Muted">Displayed text: <strong>@CountryName</strong></LyraText>
+</LyraStack>

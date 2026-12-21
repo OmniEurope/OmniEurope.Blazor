@@ -1,0 +1,24 @@
+<EditForm EditContext="@EditContext">
+    <LyraRequiredValidator TValue="string" For="@(() => Model.Value)" ValidationDelay="@Delay" OnValidationFail="RecordFailure" />
+</EditForm>
+
+@code {
+    [Parameter] public TimeSpan Delay { get; set; } = TimeSpan.FromMilliseconds(1);
+
+    public ThrowingValidatorModel Model { get; } = new();
+    public EditContext EditContext { get; }
+    public Exception? ObservedException { get; private set; }
+
+    public ValidatorFailureTestHost()
+    {
+        EditContext = new EditContext(Model);
+    }
+
+    public void Trigger() => EditContext.NotifyFieldChanged(new FieldIdentifier(Model, nameof(Model.Value)));
+    private void RecordFailure(Exception exception) => ObservedException = exception;
+
+    public sealed class ThrowingValidatorModel
+    {
+        public string Value => throw new InvalidOperationException("validation failure");
+    }
+}

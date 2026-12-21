@@ -1,0 +1,9 @@
+@* One icon by name. Without a label the icon is decorative and hidden from screen readers; with one it is
+   announced as an image carrying that name. *@
+<LyraRow Gap="LyraSpacing.Large" Align="LyraAlignment.Center" Wrap="true">
+    <LyraIcon Name="Name" Size="Size" Label="@Label" />
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <code>LyraIconName.@Name</code>
+        <LyraText Tone="LyraTextTone.Muted">@AriaState</LyraText>
+    </LyraStack>
+</LyraRow>

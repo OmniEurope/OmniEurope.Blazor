@@ -1,0 +1,11 @@
+<LyraTree TValue="string" Multiple="true" @bind-Value="Selected">
+    <LyraTreeItem TValue="string" Value="@RootValue" Text="Racine" Expanded="true">
+        <LyraTreeItem TValue="string" Value="@ChildValue" Text="Enfant" />
+    </LyraTreeItem>
+</LyraTree>
+
+@code {
+    public IReadOnlyList<string> Selected { get; set; } = Array.Empty<string>();
+    private string RootValue { get; } = "root";
+    private string ChildValue { get; } = "child";
+}

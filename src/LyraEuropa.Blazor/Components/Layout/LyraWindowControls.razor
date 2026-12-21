@@ -1,0 +1,46 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* The caption buttons of a borderless desktop window (MAUI, Electron, WebView2 host): 2.875rem wide, the full
+   height of the header, side by side without a gap, the close button in the very corner. Extra header
+   actions (a theme toggle) sit before them, as wide, with a small gap. *@
+<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-window-controls")" role="group" aria-label="@EffectiveLabel">
+    @if (ActionsContent is not null)
+    {
+        <div class="lyra-window-controls__actions">@ActionsContent</div>
+    }
+    <div class="lyra-window-controls__buttons">
+        @if (OnMinimizeToTray.HasDelegate)
+        {
+            <LyraTooltip Text="@EffectiveMinimizeToTrayLabel">
+                <button type="button" class="lyra-window-controls__button" aria-label="@EffectiveMinimizeToTrayLabel" @onclick="OnMinimizeToTray">
+                    <LyraIcon Name="LyraIconName.Tray" />
+                </button>
+            </LyraTooltip>
+        }
+        @if (OnMinimize.HasDelegate)
+        {
+            <LyraTooltip Text="@EffectiveMinimizeLabel">
+                <button type="button" class="lyra-window-controls__button" aria-label="@EffectiveMinimizeLabel" @onclick="OnMinimize">
+                    <LyraIcon Name="LyraIconName.Remove" />
+                </button>
+            </LyraTooltip>
+        }
+        @if (OnMaximizeRestore.HasDelegate)
+        {
+            <LyraTooltip Text="@EffectiveMaximizeLabel">
+                <button type="button" class="lyra-window-controls__button" aria-label="@EffectiveMaximizeLabel" @onclick="OnMaximizeRestore">
+                    <LyraIcon Name="@(Maximized ? LyraIconName.FrameCorners : LyraIconName.CornersOut)" />
+                </button>
+            </LyraTooltip>
+        }
+        @if (OnClose.HasDelegate)
+        {
+            <LyraTooltip Text="@EffectiveCloseLabel">
+                <button type="button" class="lyra-window-controls__button lyra-window-controls__button--close" aria-label="@EffectiveCloseLabel" @onclick="OnClose">
+                    <LyraIcon Name="LyraIconName.Close" />
+                </button>
+            </LyraTooltip>
+        }
+    </div>
+</div>

@@ -4,7 +4,7 @@
 // round trip is the reference). A module whose detach misses its element stays attached for good,
 // one more set of listeners per visit; this is where it shows.
 
-const neutral = ['/components/badges', '.omni-badge'];
+const neutral = ['/components/badges', '.lyra-badge'];
 
 export async function leakSteps(session, results) {
   const { waitFor, key, pause, check, clickOn } = session;
@@ -16,18 +16,18 @@ export async function leakSteps(session, results) {
       await waitFor('le menu ouvert', "document.activeElement?.getAttribute('role') === 'menuitem'");
       await key('Escape', 'Escape', 27);
     }],
-    ['/components/popover', 'main .omni-popover > button[aria-haspopup="dialog"]', async () => {
-      await clickOn('main .omni-popover > button[aria-haspopup="dialog"]');
-      await waitFor('la bulle ouverte', "document.querySelector('main .omni-popover > button[aria-haspopup=\"dialog\"]').getAttribute('aria-expanded') === 'true'");
+    ['/components/popover', 'main .lyra-popover > button[aria-haspopup="dialog"]', async () => {
+      await clickOn('main .lyra-popover > button[aria-haspopup="dialog"]');
+      await waitFor('la bulle ouverte', "document.querySelector('main .lyra-popover > button[aria-haspopup=\"dialog\"]').getAttribute('aria-expanded') === 'true'");
     }],
     ['/components/html-editor', '#editor-extended', async () => {
       await clickOn('#editor-body');
     }],
     ['/components/data-grid-variants', '#demo-grid-tree', async () => {}],
-    ['/components/collections', '.omni-log-viewer', async () => {}],
-    ['/components/spreadsheet', '#demo-sheet [data-omni-sheet-grid]', async () => {}],
+    ['/components/collections', '.lyra-log-viewer', async () => {}],
+    ['/components/spreadsheet', '#demo-sheet [data-lyra-sheet-grid]', async () => {}],
     ['/components/tree', '#demo-tree-accounts', async () => {}],
-    ['/components/scheduler', '.omni-scheduler', async () => {}],
+    ['/components/scheduler', '.lyra-scheduler', async () => {}],
     ['/components/mind-map', '#demo-mindmap-canvas', async () => {}],
     ['/components/details', '#details-shell', async () => {}],
     ['/components/page-shell', '#shell-sidebar', async () => {}],

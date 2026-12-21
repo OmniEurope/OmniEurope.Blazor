@@ -1,0 +1,683 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TItem
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* One definition for the two places the footer can go: a real table footer, or a second header
+   row when the consumer needs it reachable without scrolling past every row. *@
+@{
+    RenderFragment footerRow = @<tr class="lyra-data-grid__footer-row">
+        @if (ColumnSet.ShowDetailColumn) { <td class="@Classes.ControlClass("expand")" data-lyra-control="expand"></td> }
+        @if (SelectionMode != LyraDataGridSelectionMode.None) { <td class="@Classes.ControlClass("select")" data-lyra-control="select"></td> }
+        @foreach (var column in ColumnSet.VisibleColumns)
+        {
+            <td @key="column.Key" class="@Classes.ColumnClass(column, false)" data-lyra-col="@column.Key">
+                @if (column.FooterContent is not null)
+                {
+                    @column.FooterContent
+                }
+                else if (column.Aggregate != LyraDataGridAggregate.None)
+                {
+                    @Aggregates.FooterText(column)
+                }
+            </td>
+        }
+        @if (ColumnSet.HasEditing) { <td></td> }
+    </tr>;
+
+    @* Every clear action of a filter editor is the same square icon button of the standard control
+       size, whatever the editor: one condition, two conditions or a list of checkboxes. *@
+    RenderFragment<LyraDataGridColumnDefinition<TItem>> clearIcon = column => @<button type="button" class="lyra-button lyra-button--secondary lyra-data-grid__filter-clear lyra-data-grid__filter-clear--icon"
+            aria-label="@Localize("GridFilterClear")" title="@Localize("GridFilterClear")"
+            @onclick="() => FilterEditor.ClearFilterAsync(column)"><span class="lyra-button__content"><LyraIcon Name="LyraIconName.Close" /></span></button>;
+
+    @* The filter editor of one column, shared by the inline filter row and the popovers: in a
+       popover it ends with its own clear action, inline the reset cross beside it does that job.
+       Advanced mode always edits in a popover, two conditions being too tall for a header row. *@
+    RenderFragment<FilterEditorRequest> filterEditor = context => @<div class="@FilterEditor.FilterEditorClass(context.Column, context.InPanel)">
+        @if (FilterEditor.ShowsOperatorSelectorFor(context.Column))
+        {
+            <label class="lyra-visually-hidden" for="@($"{context.Id}-operator")">@Localize("GridFilterOperator", context.Column.Title)</label>
+            <select id="@($"{context.Id}-operator")" class="lyra-input lyra-data-grid__filter-operator" value="@FilterEditor.DraftOf(context.Column).Operator" @onchange="args => FilterEditor.FilterOperatorChangedAsync(context.Column, args.Value?.ToString())">
+                @foreach (var candidate in FilterEditor.OperatorsFor(context.Column))
+                {
+                    <option value="@candidate" selected="@(candidate == FilterEditor.DraftOf(context.Column).Operator)">@FilterEditor.OperatorLabel(candidate)</option>
+                }
+            </select>
+        }
+        <label class="lyra-visually-hidden" for="@(GridFilterEditor<TItem>.HasLabelableControl(context.Column) ? context.Id : null)">@Localize("GridFilterColumn", context.Column.Title)</label>
+        @* One condition in a popover: the value and its clear action share the second line, the clear
+           action a square icon button of the standard control size. *@
+        @if (context.InPanel && FilterEditor.IsOneConditionPanel(context.Column))
+        {
+            <span class="lyra-data-grid__filter-entry">
+                @FilterControls.FilterValueControl(context.Column, context.Id, FilterEditor.FilterValue(context.Column), value => FilterEditor.FilterValueChangedAsync(context.Column, value), context.InPanel)
+                @clearIcon(context.Column)
+            </span>
+        }
+        else
+        {
+            @FilterControls.FilterValueControl(context.Column, context.Id, FilterEditor.FilterValue(context.Column), value => FilterEditor.FilterValueChangedAsync(context.Column, value), context.InPanel)
+        }
+        @if (FilterEditor.UsesAdvancedEditor(context.Column))
+        {
+            <label class="lyra-visually-hidden" for="@($"{context.Id}-logical")">@Localize("GridFilterLogical", context.Column.Title)</label>
+            <select id="@($"{context.Id}-logical")" class="lyra-input lyra-data-grid__filter-logical" value="@FilterEditor.DraftOf(context.Column).LogicalOperator" @onchange="args => FilterEditor.LogicalOperatorChangedAsync(context.Column, args.Value?.ToString())">
+                <option value="@LyraDataGridLogicalOperator.And" selected="@(FilterEditor.DraftOf(context.Column).LogicalOperator == LyraDataGridLogicalOperator.And)">@FilterEditor.LogicalLabel(LyraDataGridLogicalOperator.And)</option>
+                <option value="@LyraDataGridLogicalOperator.Or" selected="@(FilterEditor.DraftOf(context.Column).LogicalOperator == LyraDataGridLogicalOperator.Or)">@FilterEditor.LogicalLabel(LyraDataGridLogicalOperator.Or)</option>
+            </select>
+            <label class="lyra-visually-hidden" for="@($"{context.Id}-second-operator")">@Localize("GridFilterSecondOperator", context.Column.Title)</label>
+            <select id="@($"{context.Id}-second-operator")" class="lyra-input lyra-data-grid__filter-operator" value="@FilterEditor.DraftOf(context.Column).SecondOperator" @onchange="args => FilterEditor.SecondFilterOperatorChangedAsync(context.Column, args.Value?.ToString())">
+                @foreach (var candidate in FilterEditor.OperatorsFor(context.Column))
+                {
+                    <option value="@candidate" selected="@(candidate == FilterEditor.DraftOf(context.Column).SecondOperator)">@FilterEditor.OperatorLabel(candidate)</option>
+                }
+            </select>
+            <label class="lyra-visually-hidden" for="@($"{context.Id}-second")">@Localize("GridFilterSecondValue", context.Column.Title)</label>
+            @FilterControls.FilterValueControl(context.Column, $"{context.Id}-second", FilterEditor.SecondFilterValue(context.Column), value => FilterEditor.SecondFilterValueChangedAsync(context.Column, value), context.InPanel)
+            <span class="lyra-data-grid__filter-actions">
+                <button type="button" class="lyra-button lyra-button--primary lyra-data-grid__filter-apply" @onclick="() => FilterEditor.ApplyFilterAsync(context.Column)">@Localize("GridFilterApply")</button>
+                @clearIcon(context.Column)
+            </span>
+        }
+        else if (context.InPanel && !FilterEditor.IsOneConditionPanel(context.Column))
+        {
+            <span class="lyra-data-grid__filter-actions">
+                @clearIcon(context.Column)
+            </span>
+        }
+    </div>;
+
+    @* The export buttons of a bar: one icon per format somebody can write, named and titled
+       "Export as ...", with the format's name beside it when ShowExportButtonText asks (the name then
+       contains the visible text). The one being written is busy, the others wait, and a cancel action,
+       shown only when ShowExportCancel asks, ends the reading. An empty grid has nothing to write: its
+       buttons are disabled. *@
+    RenderFragment exportGroup = @<div class="lyra-data-grid__export" role="group" aria-label="@Localize("GridExportBar")">
+        @foreach (var format in Export.Formats)
+        {
+            <LyraButton Variant="@Export.VariantOf(format)" Size="@Classes.BarButtonSize" Class="@Classes.ExportButtonClass"
+                        Label="@Export.ButtonLabel(format)" title="@Export.ButtonLabel(format)"
+                        Busy="@(Export.Running == format)" Disabled="@(Export.NothingToExport || (Export.Running is not null && Export.Running != format))"
+                        ChildContent="@Export.VisibleText(Export.FormatName(format))"
+                        OnClick="@(() => Export.RunAsync(format))">
+                <Icon><LyraIcon Name="@(GridExport<TItem>.IconOf(format))" /></Icon>
+            </LyraButton>
+        }
+        @* A short export (CopyMaxRows) is also offered to the clipboard: the Markdown document of the .md file,
+           without a download. Its words become "Copied" or "Copy failed" for a moment, announced politely. *@
+        @if (Export.CopyOffered)
+        {
+            <LyraButton Variant="LyraButtonVariant.Secondary" Size="@Classes.BarButtonSize" Class="@Classes.ExportCopyClass"
+                        Label="@Export.CopyLabel" title="@Export.CopyLabel" Busy="@Export.Copying" Disabled="@(Export.Running is not null)"
+                        ChildContent="@Export.VisibleText(Export.CopyLabel)" OnClick="Export.CopyAsync">
+                <Icon><LyraIcon Name="@(Export.CopyResult == true ? LyraIconName.Check : LyraIconName.Copy)" /></Icon>
+            </LyraButton>
+        }
+        @if (Export.Running is not null && ShowExportCancel)
+        {
+            <LyraButton Variant="LyraButtonVariant.Ghost" Size="@Classes.BarButtonSize" Class="@($"{Classes.ExportButtonClass} lyra-data-grid__export-cancel")"
+                        Label="@Localize("Cancel")" title="@Localize("Cancel")" OnClick="Export.Cancel"
+                        ChildContent="@Export.VisibleText(Localize("Cancel"))">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+            </LyraButton>
+        }
+        @if (Export.Failed)
+        {
+            <span class="lyra-data-grid__export-message lyra-data-grid__export-message--error" role="alert">@Localize("GridExportFailed")</span>
+        }
+        else if (Export.Notice is not null)
+        {
+            <span class="lyra-data-grid__export-message" role="status">@Export.Notice</span>
+        }
+        <span class="lyra-visually-hidden" role="status">@(Export.CopyResult is null ? null : Export.CopyLabel)</span>
+    </div>;
+
+    @* A bar of the table's frame, above or under the rows: the export buttons at its start or its end,
+       the host's content in the rest of it, and the column chooser at the end of the header bar. *@
+    RenderFragment<(string Part, LyraDataGridBarExport Side, RenderFragment? Content)> bar = context => @<div class="lyra-data-grid__bar lyra-data-grid__bar--@context.Part">
+        @if (context.Side == LyraDataGridBarExport.Start)
+        {
+            @exportGroup
+        }
+        <div class="lyra-data-grid__bar-content">@context.Content</div>
+        @if (context.Side == LyraDataGridBarExport.End)
+        {
+            @exportGroup
+        }
+        @if (context.Part == "header" && Chooser.Shown)
+        {
+            @Chooser.View
+        }
+    </div>;
+
+    @* The tree column's lead: the indentation of the row's depth, then its chevron, or a spacer of the same
+       width on a leaf or an always-open row so the texts of one level line up. The chevron keeps its clicks
+       and keys: the row would otherwise toggle a second time. *@
+    RenderFragment<GridRenderRow<TItem>> treeLead = row => @<span class="lyra-data-grid__tree" data-lyra-tree-level="@Math.Min(row.Tree!.Level, 8)">
+        @if (row.Tree.HasChildren && row.Tree.Toggleable)
+        {
+            <button type="button" class="@Classes.ExpandButtonClass(row.Tree.Expanded) lyra-data-grid__tree-toggle" aria-expanded="@(row.Tree.Expanded ? "true" : "false")"
+                    aria-label="@(row.Tree.Expanded ? Localize("GridCollapseRow") : Localize("GridExpandRow"))"
+                    @onclick="() => Tree.ToggleAsync(row.Item)" @onclick:stopPropagation="true" @ondblclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                <LyraIcon Name="LyraIconName.ChevronDown" Size="LyraControlSize.Small" />
+            </button>
+        }
+        else
+        {
+            <span class="lyra-data-grid__tree-spacer" aria-hidden="true"></span>
+        }
+    </span>;
+
+    @* Shortcut out of a filter: emptying one is the action worth a single click, and the cross only
+       exists while there is something to empty. *@
+    RenderFragment<LyraDataGridColumnDefinition<TItem>> filterReset = context => @<button type="button"
+            class="lyra-data-grid__icon-button lyra-data-grid__filter-reset"
+            aria-label="@Localize("GridFilterClear")"
+            title="@Localize("GridFilterClear")"
+            @onclick:stopPropagation="true"
+            @onclick="() => FilterEditor.ClearFilterAsync(context)">
+        <LyraIcon Name="LyraIconName.Close" Size="LyraControlSize.Small" />
+    </button>;
+
+    @* The table itself, alone or inside the frame of the bars. *@
+    RenderFragment table = @<div @ref="_viewport" class="@Classes.ViewportClass()">
+        <table class="lyra-data-grid__table" role="@(Tree.Active ? "treegrid" : null)" aria-rowcount="@Virtual.RowCountAttribute()" data-lyra-sizing="@(SizesToContent && !_contentSizingFailed ? "content" : null)" data-lyra-sizing-pending="@(SizesToContent && RendererInfo.IsInteractive && !_contentSizingFailed ? "" : null)" data-lyra-sizing-failed="@(_contentSizingFailed ? "" : null)">
+            @if (!string.IsNullOrWhiteSpace(Caption))
+            {
+                <caption>@Caption</caption>
+            }
+            <colgroup>
+                @if (ColumnSet.ShowDetailColumn) { <col class="lyra-data-grid__col--control lyra-data-grid__col--expand" /> }
+                @if (SelectionMode != LyraDataGridSelectionMode.None) { <col class="lyra-data-grid__col--control lyra-data-grid__col--select" /> }
+                @foreach (var column in ColumnSet.VisibleColumns)
+                {
+                    @* The width is in the markup as well, read by the stylesheet: the first paint has the final
+                       widths instead of equal columns until the script applies them (no inline style, CSP).
+                       A column with neither a width nor Truncate is sized to its content by lyra-grid.js,
+                       which reads those two attributes to know it. With ColumnSizing Content the table says so
+                       (data-lyra-sizing) and the script reads Truncate, Grow and Wrap to size every column. *@
+                    <col @key="column.Key" class="lyra-data-grid__col" data-lyra-col="@column.Key" data-lyra-width="@ColumnLayout.WidthOf(column)" data-lyra-truncate="@(column.Truncate ? "true" : null)" data-lyra-grow="@(SizesToContent && column.Grow ? "true" : null)" data-lyra-wrap="@(SizesToContent && column.Wrap ? "true" : null)" />
+                }
+                @if (ColumnSet.HasEditing) { <col class="lyra-data-grid__col--control lyra-data-grid__col--edit" /> }
+            </colgroup>
+            <thead>
+                <tr class="lyra-data-grid__header-row">
+                    @if (ColumnSet.ShowDetailColumn)
+                    {
+                        <th scope="col" class="@Classes.ControlClass("expand")" data-lyra-control="expand">
+                            @if (Expansion.ShowsExpandAll)
+                            {
+                                <button type="button" class="@Classes.ExpandButtonClass(Expansion.AllVisibleExpanded)" aria-label="@Localize("GridExpandAll")" title="@Localize("GridExpandAll")" aria-expanded="@(Expansion.AllVisibleExpanded ? "true" : "false")" @onclick="Expansion.ToggleAllExpandedAsync">
+                                    <LyraIcon Name="LyraIconName.ChevronDown" Size="LyraControlSize.Small" />
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="lyra-visually-hidden">@Localize("GridDetailColumn")</span>
+                            }
+                        </th>
+                    }
+                    @if (SelectionMode != LyraDataGridSelectionMode.None)
+                    {
+                        <th scope="col" class="@Classes.ControlClass("select")" data-lyra-control="select">
+                            @if (SelectionMode == LyraDataGridSelectionMode.Multiple && !View.Virtualized)
+                            {
+                                <input type="checkbox"
+                                       class="lyra-checkbox lyra-data-grid__select-all"
+                                       checked="@Selection.AllVisibleSelected"
+                                       disabled="@(!Selection.HasSelectableVisibleRows)"
+                                       aria-label="@Localize("GridSelectAll")"
+                                       title="@Localize("GridSelectAll")"
+                                       @onchange="Selection.ToggleAllSelectionAsync" />
+                            }
+                            else
+                            {
+                                <span class="lyra-visually-hidden">@Localize("GridSelectionColumn")</span>
+                            }
+                        </th>
+                    }
+                    @foreach (var column in ColumnSet.VisibleColumns)
+                    {
+                        @* The whole cell sorts, not just its title: the click handler sits on the th and the
+                           controls that mean something else (filter menu, grouping, resize handle) stop the
+                           event from reaching it. The inner button stays for the keyboard and for screen
+                           readers, which need a real control to announce. *@
+                        @* Keyed by column, like every per-column cell: a column moved by the reader takes its
+                           elements (and the components of its templates) with it. data-lyra-reorder offers the
+                           header to the drag of lyra-grid.js, within its frozen group. *@
+                        <th @key="column.Key"
+                            class="@Classes.ColumnClass(column, true)"
+                            data-lyra-col="@column.Key"
+                            data-lyra-reorder="@(AllowColumnReorder ? (Arrangement.IsFrozen(column) ? "frozen" : "free") : null)"
+                            scope="col"
+                            aria-sort="@Query.AriaSort(column)"
+                            @onclick="args => Query.SortAsync(column.Key, args.ShiftKey)">
+                            <div class="lyra-data-grid__header">
+                                @if (column.HeaderContent is not null)
+                                {
+                                    @column.HeaderContent
+                                }
+                                else if (Query.IsSortable(column))
+                                {
+                                    <button type="button" class="lyra-data-grid__sort" @onclick:stopPropagation="true" @onclick="args => Query.SortAsync(column.Key, args.ShiftKey)">
+                                        <span class="lyra-data-grid__title">@column.Title</span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="lyra-data-grid__title">@column.Title</span>
+                                }
+                                @if (Grouping.IsGroupable(column))
+                                {
+                                    <button type="button" class="@Classes.HeaderActionClass("lyra-data-grid__group-toggle", Grouping.IsGrouped(column.Key))" aria-pressed="@(Grouping.IsGrouped(column.Key) ? "true" : "false")" aria-label="@Localize("GridGroupColumn", column.Title)" title="@Localize("GridGroupColumn", column.Title)" @onclick:stopPropagation="true" @onclick="() => Grouping.ToggleGroupingAsync(column)">
+                                        <LyraIcon Name="LyraIconName.Layers" Size="LyraControlSize.Small" />
+                                    </button>
+                                }
+                                @* The header filter menu and the inline filter row are two places for the same
+                                   editor: HasFilterRow is false as soon as the menu is on, so a column never shows
+                                   the same value control twice. *@
+                                @if (FilterEditor.InHeaderMenu && FilterEditor.IsFilterable(column))
+                                {
+                                    <details class="lyra-data-grid__filter-menu lyra-data-grid__popover" data-lyra-popover @onclick:stopPropagation="true">
+                                        <summary class="@Classes.FilterToggleClass(column)" aria-label="@Localize("GridFilterColumn", column.Title)" title="@Localize("GridFilterColumn", column.Title)" aria-haspopup="true">
+                                            <LyraIcon Name="LyraIconName.Filter" Size="LyraControlSize.Small" />
+                                        </summary>
+                                        <div class="lyra-data-grid__filter-menu-panel lyra-data-grid__popover-panel" role="group" aria-label="@Localize("GridFilterColumn", column.Title)">
+                                            @filterEditor(new FilterEditorRequest(column, FilterEditor.HeaderFilterId(column), true))
+                                        </div>
+                                    </details>
+                                    @if (Query.HasActiveFilter(column))
+                                    {
+                                        @filterReset(column)
+                                    }
+                                }
+                                else if (FilterEditor.ShowsRangeMenu(column))
+                                {
+                                    @* A date column with the inline text input and AdvancedFilter: the same filter, edited
+                                       as a From and To range from a calendar menu of the header. *@
+                                    <details class="lyra-data-grid__filter-menu lyra-data-grid__popover" data-lyra-popover @onclick:stopPropagation="true">
+                                        <summary class="@Classes.FilterToggleClass(column)" aria-label="@Localize("GridFilterDateRangeColumn", column.Title)" title="@Localize("GridFilterDateRangeColumn", column.Title)" aria-haspopup="true">
+                                            <LyraIcon Name="LyraIconName.CalendarBlank" Size="LyraControlSize.Small" />
+                                        </summary>
+                                        <div class="lyra-data-grid__filter-menu-panel lyra-data-grid__popover-panel" role="group" aria-label="@Localize("GridFilterDateRangeColumn", column.Title)">
+                                            @FilterControls.DateRangeControl(column, $"{FilterEditor.HeaderFilterId(column)}-range", FilterEditor.FilterValue(column), value => FilterEditor.FilterValueChangedAsync(column, value))
+                                        </div>
+                                    </details>
+                                }
+                                @* Always last, and always occupying its slot: a column that gains a sort must
+                                   not shift its title sideways, which is what an icon appearing from nowhere
+                                   does on a narrow column. *@
+                                @if (Query.IsSortable(column))
+                                {
+                                    <span class="@Classes.SortIconClass(column)" aria-hidden="true">
+                                        <LyraIcon Name="@(Query.SortIcon(column) ?? LyraIconName.SortAscending)" Size="LyraControlSize.Small" />
+                                    </span>
+                                }
+                            </div>
+                            @* Handle on the column's trailing edge, for two separate gestures: the drag
+                               (data-lyra-drag) and the double click that fits the column to its content
+                               (data-lyra-autofit). Both run in lyra-grid.js and report the final width once;
+                               the arrow keys and Enter are their keyboard paths. *@
+                            @if (ColumnLayout.HasEdgeHandle(column))
+                            {
+                                <span class="lyra-data-grid__resize-handle"
+                                      data-lyra-resize="@column.Key"
+                                      data-lyra-drag="@ColumnLayout.IsResizable(column)"
+                                      data-lyra-autofit="@ColumnLayout.IsAutoFit(column)"
+                                      aria-keyshortcuts="@(ColumnLayout.IsAutoFit(column) ? "Enter" : null)"
+                                      role="separator"
+                                      aria-orientation="vertical"
+                                      aria-valuemin="@(GridColumnLayout<TItem>.MinimumColumnWidth)"
+                                      aria-valuemax="2000"
+                                      aria-valuenow="@ColumnLayout.ResizeAriaValueNow(column)"
+                                      tabindex="0"
+                                      aria-label="@Localize("GridResizeColumn", column.Title)"
+                                      @onclick:stopPropagation="true"
+                                      @onkeydown="args => ColumnLayout.ResizeKeyDownAsync(column, args.Key)"></span>
+                            }
+                        </th>
+                    }
+                    @if (ColumnSet.HasEditing)
+                    {
+                        <th scope="col" class="lyra-data-grid__edit-header"><span class="lyra-visually-hidden">@Localize("GridEditColumn")</span></th>
+                    }
+                </tr>
+                @if (FilterEditor.HasFilterRow)
+                {
+                    <tr class="lyra-data-grid__filters">
+                        @if (ColumnSet.ShowDetailColumn) { <td class="@Classes.ControlClass("expand")" data-lyra-control="expand"></td> }
+                        @if (SelectionMode != LyraDataGridSelectionMode.None) { <td class="@Classes.ControlClass("select")" data-lyra-control="select"></td> }
+                        @foreach (var column in ColumnSet.VisibleColumns)
+                        {
+                            <td @key="column.Key" class="@Classes.FilterCellClass(column)" data-lyra-col="@column.Key">
+                                @if (FilterEditor.IsFilterable(column))
+                                {
+                                    @if (FilterEditor.EditsInPopover)
+                                    {
+                                        <div class="lyra-data-grid__filter-field">
+                                            <details class="lyra-data-grid__popover lyra-data-grid__advanced" data-lyra-popover>
+                                                <summary class="lyra-input lyra-data-grid__advanced-toggle" aria-label="@Localize("GridFilterColumn", column.Title)" aria-haspopup="true">
+                                                    <LyraIcon Name="LyraIconName.Filter" Size="LyraControlSize.Small" />
+                                                    <span class="lyra-data-grid__advanced-summary">@FilterEditor.FilterSummary(column)</span>
+                                                </summary>
+                                                <div class="lyra-data-grid__popover-panel" role="group" aria-label="@Localize("GridFilterColumn", column.Title)">
+                                                    @filterEditor(new FilterEditorRequest(column, FilterEditor.FilterId(column), true))
+                                                </div>
+                                            </details>
+                                            @if (Query.HasActiveFilter(column))
+                                            {
+                                                @filterReset(column)
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="lyra-data-grid__filter-field">
+                                            @filterEditor(new FilterEditorRequest(column, FilterEditor.FilterId(column), false))
+                                            @if (Query.HasActiveFilter(column))
+                                            {
+                                                @filterReset(column)
+                                            }
+                                        </div>
+                                    }
+                                }
+                            </td>
+                        }
+                        @if (ColumnSet.HasEditing) { <td></td> }
+                    </tr>
+                }
+                @if (ColumnSet.HasTopFooter)
+                {
+                    @footerRow
+                }
+                @* A load is running, the grid's own request or the host's (Busy): a bar drawn over the foot of
+                   the headers, on the table only, in a row of no height, so nothing moves when it comes or goes
+                   and the rows already there stay readable under it. *@
+                @if (View.ShowsLoadingBar)
+                {
+                    <tr class="lyra-data-grid__progress" aria-hidden="true">
+                        <td colspan="@ColumnSet.ColumnSpan"><div class="@Classes.LoadingBarClass"><span class="lyra-loading-bar__track"><span class="lyra-loading-bar__indicator"></span></span></div></td>
+                    </tr>
+                }
+            </thead>
+            <tbody>
+                @if (View.Virtualized)
+                {
+                    <tr class="lyra-data-grid__spacer" data-lyra-spacer="top" aria-hidden="true"><td colspan="@ColumnSet.ColumnSpan" height="@Virtual.TopSpacerHeight"></td></tr>
+                }
+                @* Waiting for the images of the rows: the template takes the first row, under the headers, and
+                   the rows stay laid out but unseen so their images still load. *@
+                @if (Script.Veiled)
+                {
+                    <tr class="lyra-data-grid__preparation"><td colspan="@ColumnSet.ColumnSpan" class="lyra-data-grid__state lyra-data-grid__state--loading" role="status">@LoadingContent</td></tr>
+                }
+                @* No row yet, loading under the bar: the body waits empty (the host's template when it gave one)
+                   rather than announcing an empty grid the rows are about to fill. *@
+                @if (View.ShowPendingRow || ColumnSet.AwaitingColumns)
+                {
+                    <tr class="lyra-data-grid__pending"><td colspan="@ColumnSet.ColumnSpan" class="lyra-data-grid__state lyra-data-grid__state--loading" role="status">@if (LoadingContent is not null) { @LoadingContent } else { <span class="lyra-visually-hidden">@Localize("Loading")</span> }</td></tr>
+                }
+                else if (View.ShowLoadingRow)
+                {
+                    <tr><td colspan="@ColumnSet.ColumnSpan" class="lyra-data-grid__state lyra-data-grid__state--loading" role="status">@if (LoadingContent is not null) { @LoadingContent } else { @Localize("Loading") }</td></tr>
+                }
+                else if (View.IsEmpty)
+                {
+                    <tr><td colspan="@ColumnSet.ColumnSpan" class="lyra-data-grid__state">@if (EmptyContent is not null) { @EmptyContent } else { @View.EmptyMessage }</td></tr>
+                }
+                else
+                {
+                    var renderedRows = Rows.RenderRows();
+                    var tabStopKey = RowFocus.TabStopKey(renderedRows);
+                    @foreach (var row in renderedRows)
+                    {
+                        @foreach (var header in row.Headers)
+                        {
+                            <tr class="lyra-data-grid__group" data-lyra-group-level="@header.Level" data-lyra-slot="@Rows.SlotAttribute(row)">
+                                <th colspan="@ColumnSet.ColumnSpan" scope="rowgroup">
+                                    @* The whole title is the toggle: a bigger target, and its text is the button's name. *@
+                                    <button type="button" class="@Classes.GroupExpandClass(header.Expanded)" aria-expanded="@(header.Expanded ? "true" : "false")" @onclick="() => Grouping.ToggleGroup(header.Path)">
+                                        <LyraIcon Name="LyraIconName.ChevronDown" Size="LyraControlSize.Small" />
+                                        <span>@header.Text</span>
+                                    </button>
+                                </th>
+                            </tr>
+                        }
+                        @if (row.Index < 0)
+                        {
+                            @* group header only, its rows are collapsed *@
+                        }
+                        else if (!row.HasItem)
+                        {
+                            <tr class="lyra-data-grid__row--placeholder" data-lyra-row-index="@row.Index" aria-rowindex="@Virtual.RowIndexAttribute(row.Index)">
+                                <td colspan="@ColumnSet.ColumnSpan"><span class="lyra-visually-hidden">@Localize("GridRowsLoading")</span></td>
+                            </tr>
+                        }
+                        else
+                        {
+                            var editing = Editing.IsRowEditing(row.Item);
+                            <tr class="@Classes.RowClass(row)"
+                                data-lyra-row-index="@row.Index"
+                                data-lyra-slot="@Rows.SlotAttribute(row)"
+                                aria-rowindex="@Virtual.RowIndexAttribute(row.Index)"
+                                aria-selected="@Selection.SelectionState(row.Item)"
+                                aria-level="@(row.Tree is null ? null : row.Tree.Level + 1)"
+                                aria-expanded="@(row.Tree is { HasChildren: true, Toggleable: true } ? (row.Tree.Expanded ? "true" : "false") : null)"
+                                data-lyra-tree-level="@row.Tree?.Level"
+                                data-lyra-edit-focus="@(editing && Editing.TakesFocus(row.Item) ? "true" : null)"
+                                tabindex="@RowFocus.TabIndex(row, tabStopKey)"
+                                data-lyra-row-nav="@(RowFocus.IsNavigable(row) ? "true" : null)"
+                                @onfocusin="RowFocus.FocusInCallback(row)"
+                                @onclick="Selection.RowClickCallback(row)"
+                                @ondblclick="Selection.RowDoubleClickCallback(row)"
+                                @oncontextmenu="Selection.RowContextMenuCallback(row)"
+                                @oncontextmenu:preventDefault="OnRowContextMenu.HasDelegate"
+                                @onkeydown="Selection.RowKeyDownCallback(row)">
+                                @* The control cells and a row being edited keep their clicks and keys to
+                                   themselves: a tick in the checkbox is not also a row click, and a space typed
+                                   in an editor is not a request to select the row. *@
+                                @if (ColumnSet.ShowDetailColumn)
+                                {
+                                    <td class="@Classes.ControlClass("expand")" data-lyra-control="expand" @onclick:stopPropagation="true" @ondblclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                                        @if (row.Expandable)
+                                        {
+                                            <button type="button" class="@Classes.ExpandButtonClass(Expansion.IsExpanded(ItemKey(row.Item)))" aria-expanded="@(Expansion.IsExpanded(ItemKey(row.Item)) ? "true" : "false")" aria-label="@(Expansion.IsExpanded(ItemKey(row.Item)) ? Localize("GridCollapseRow") : Localize("GridExpandRow"))" @onclick="() => Expansion.ToggleExpandedAsync(row.Item)">
+                                                <LyraIcon Name="LyraIconName.ChevronDown" Size="LyraControlSize.Small" />
+                                            </button>
+                                        }
+                                    </td>
+                                }
+                                @if (SelectionMode != LyraDataGridSelectionMode.None)
+                                {
+                                    <td class="@Classes.ControlClass("select")" data-lyra-control="select" @onclick:stopPropagation="true" @ondblclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                                        <input type="checkbox" class="lyra-checkbox" disabled="@(!row.Selectable)" checked="@Selection.IsSelected(ItemKey(row.Item))" aria-label="@Localize("GridSelectRow")" @onchange="() => Selection.ToggleSelectionAsync(row.Item)" />
+                                    </td>
+                                }
+                                @foreach (var column in ColumnSet.VisibleColumns)
+                                {
+                                    @* A cell being edited keeps its events; any other cell lets them reach its row,
+                                       after its own cell events when the host listens to them. The two
+                                       cells take different keys: with one key, Blazor kept the element
+                                       across the two branches and left it without its attributes in the
+                                       browser (no class, no data-lyra-col, empty editor values). *@
+                                    @if (editing)
+                                    {
+                                        <td @key="(column.Key, true)" class="@Classes.BodyCellClass(column, true)" data-lyra-col="@column.Key" data-lyra-label="@column.Title" @onclick:stopPropagation="true" @ondblclick:stopPropagation="true" @onkeydown:stopPropagation="true">@if (Classes.IsTreeColumn(row, column)) { @treeLead(row) }@FilterControls.Cell(column, row.Item, true)</td>
+                                    }
+                                    else
+                                    {
+                                        <td @key="column.Key" class="@Classes.BodyCellClass(column, false)" data-lyra-col="@column.Key" data-lyra-label="@column.Title" @onclick="Selection.CellClickCallback(row, column)" @ondblclick="Selection.CellDoubleClickCallback(row, column)">@if (Classes.IsTreeColumn(row, column)) { @treeLead(row) }@FilterControls.Cell(column, row.Item, false)</td>
+                                    }
+                                }
+                                @if (ColumnSet.HasEditing)
+                                {
+                                    <td class="lyra-data-grid__actions" @onclick:stopPropagation="true" @ondblclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                                        <span class="lyra-data-grid__actions-group">
+                                            @if (editing)
+                                            {
+                                                <button type="button" class="lyra-data-grid__icon-button lyra-data-grid__action--save" aria-label="@Localize("Save")" title="@Localize("Save")" @onclick="() => UpdateRowAsync(row.Item)"><LyraIcon Name="LyraIconName.Check" Size="LyraControlSize.Small" /></button>
+                                                <button type="button" class="lyra-data-grid__icon-button lyra-data-grid__action--cancel" aria-label="@Localize("Cancel")" title="@Localize("Cancel")" @onclick="() => CancelEditAsync(row.Item)"><LyraIcon Name="LyraIconName.Close" Size="LyraControlSize.Small" /></button>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="lyra-data-grid__icon-button" aria-label="@Localize("Edit")" title="@Localize("Edit")" @onclick="() => EditRowAsync(row.Item)"><LyraIcon Name="LyraIconName.Edit" Size="LyraControlSize.Small" /></button>
+                                            }
+                                        </span>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                        @if (row.ShowDetail && DetailTemplate is not null)
+                        {
+                            <tr class="lyra-data-grid__detail" data-lyra-slot="@Rows.SlotAttribute(row)"><td colspan="@ColumnSet.ColumnSpan">@DetailTemplate(row.Item)</td></tr>
+                        }
+                        @* The footer rows of the groups this entry closes, innermost first: a column's template or aggregate. *@
+                        @foreach (var footer in row.Footers)
+                        {
+                            <tr class="lyra-data-grid__group-footer" data-lyra-group-level="@footer.Level" data-lyra-slot="@Rows.SlotAttribute(row)">
+                                @if (ColumnSet.ShowDetailColumn) { <td class="@Classes.ControlClass("expand")" data-lyra-control="expand"></td> }
+                                @if (SelectionMode != LyraDataGridSelectionMode.None) { <td class="@Classes.ControlClass("select")" data-lyra-control="select"></td> }
+                                @foreach (var column in ColumnSet.VisibleColumns)
+                                {
+                                    <td @key="column.Key" class="@Classes.ColumnClass(column, false)" data-lyra-col="@column.Key">
+                                        @if (column.GroupFooterTemplate is not null)
+                                        {
+                                            @column.GroupFooterTemplate(footer)
+                                        }
+                                        else if (column.Aggregate != LyraDataGridAggregate.None)
+                                        {
+                                            @Aggregates.GroupText(column, footer)
+                                        }
+                                    </td>
+                                }
+                                @if (ColumnSet.HasEditing) { <td></td> }
+                            </tr>
+                        }
+                    }
+                }
+                @if (View.Virtualized)
+                {
+                    <tr class="lyra-data-grid__spacer" data-lyra-spacer="bottom" aria-hidden="true"><td colspan="@ColumnSet.ColumnSpan" height="@Virtual.BottomSpacerHeight"></td></tr>
+                }
+            </tbody>
+            @if (ColumnSet.HasBottomFooter)
+            {
+                <tfoot>@footerRow</tfoot>
+            }
+        </table>
+    </div>;
+}
+
+<CascadingValue Value="_context" IsFixed="true">@Columns</CascadingValue>
+
+<div @attributes="AdditionalAttributes" id="@Id" class="@Classes.GridClass()" data-lyra-density="@LyraDensityAttribute.Of(Density)" aria-busy="@(View.Loading ? "true" : "false")">
+    @if (View.Failure is not null)
+    {
+        <div class="lyra-data-grid__state" role="alert">
+            @if (ErrorContent is not null)
+            {
+                @ErrorContent(View.Failure)
+            }
+            else
+            {
+                <span>@Localize("GridLoadFailed")</span>
+            }
+            <button type="button" class="lyra-button lyra-button--small lyra-button--secondary" @onclick="ReloadAsync">@Localize("Retry")</button>
+        </div>
+    }
+    else
+    {
+        @if (ShowGroupPanel && AllowGrouping)
+        {
+            <div class="lyra-data-grid__group-panel" role="group" aria-label="@Localize("GridGroupPanel")">
+                <LyraIcon Name="LyraIconName.Layers" Size="LyraControlSize.Small" />
+                @if (Grouping.ActiveGroups.Count == 0)
+                {
+                    <span class="lyra-data-grid__group-hint">@Localize("GridGroupPanelEmpty")</span>
+                }
+                else
+                {
+                    @foreach (var group in Grouping.ActiveGroups)
+                    {
+                        <span class="lyra-data-grid__group-chip">
+                            @Grouping.GroupTitle(group)
+                            <button type="button" class="lyra-data-grid__icon-button lyra-data-grid__group-remove" aria-label="@Localize("GridUngroupColumn", Grouping.GroupTitle(group))" title="@Localize("GridUngroupColumn", Grouping.GroupTitle(group))" @onclick="() => Grouping.UngroupAsync(group)">
+                                <LyraIcon Name="LyraIconName.Close" Size="LyraControlSize.Small" />
+                            </button>
+                        </span>
+                    }
+                }
+                @Grouping.ExpandAllButton
+            </div>
+        }
+        @Grouping.ExpandAllBand
+        @if (Paging.ShowPagerTop)
+        {
+            <LyraPager Page="@Paging.EffectivePage"
+                       PageCount="@Paging.PageCount"
+                       PageChanged="Paging.ChangePageAsync"
+                       PageSize="@Paging.PageSize"
+                       PageSizeOptions="@PageSizeOptions"
+                       PageSizeChanged="Paging.ChangePageSizeAsync"
+                       ShowFirstLast="true"
+                       Justify="@PagerJustify"
+                       NumericPageCount="@NumericPageCount" />
+        }
+        @* Detach control of the frozen columns: outside the scrolled area so it stays put, placed on
+           their trailing edge by lyra-grid.js. Its name is stable, aria-pressed carries the state and
+           the tooltip names the next action (cycle in docs/data-components.md). *@
+        @if (ColumnSet.HasFrozenColumns)
+        {
+            <button type="button" class="lyra-data-grid__frozen-toggle" hidden="@(!FrozenState.ShowsFrozenToggle)"
+                    aria-pressed="@(FrozenState.FrozenDetached ? "true" : "false")"
+                    aria-label="@Localize("GridDetachFrozen")"
+                    title="@Localize(FrozenState.FrozenDetached ? "GridRefreezeFrozen" : "GridDetachFrozen")"
+                    @onclick="FrozenState.ToggleFrozenDetachedAsync">
+                <LyraIcon Name="@(FrozenState.FrozenDetached ? LyraIconName.Lock : LyraIconName.LockOpen)" Size="LyraControlSize.Small" />
+            </button>
+        }
+        @* The bars share the table's frame: border and background around bars and rows together. Without
+           a bar the table is rendered alone, exactly as before. *@
+        @if (Export.ShowHeaderBar || Export.ShowFooterBar)
+        {
+            <div class="lyra-data-grid__frame">
+                @if (Export.ShowHeaderBar)
+                {
+                    @bar(("header", Export.HeaderSide, HeaderBarContent))
+                }
+                @table
+                @if (Export.ShowFooterBar)
+                {
+                    @bar(("footer", Export.FooterSide, FooterBarContent))
+                }
+            </div>
+        }
+        else
+        {
+            @table
+        }
+        @* What the column chooser or a header drag just did (a column shown, hidden or moved, the layout
+           reset), said politely to screen readers; present from the start so the first change is heard. *@
+        @if (Chooser.Shown)
+        {
+            <div class="lyra-visually-hidden" role="status" aria-live="polite" aria-atomic="true">@Chooser.Announcement</div>
+        }
+        @if (ShowPagingSummary)
+        {
+            <p class="lyra-data-grid__summary" aria-live="polite">@Paging.PagingSummary()</p>
+        }
+        @if (Paging.ShowPagerBottom)
+        {
+            <LyraPager Page="@Paging.EffectivePage"
+                       PageCount="@Paging.PageCount"
+                       PageChanged="Paging.ChangePageAsync"
+                       PageSize="@Paging.PageSize"
+                       PageSizeOptions="@PageSizeOptions"
+                       PageSizeChanged="Paging.ChangePageSizeAsync"
+                       ShowFirstLast="true"
+                       Justify="@PagerJustify"
+                       NumericPageCount="@NumericPageCount" />
+        }
+    }
+</div>

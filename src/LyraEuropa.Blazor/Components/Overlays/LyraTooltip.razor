@@ -1,0 +1,23 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@if (IsExpandable)
+{
+    <span @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-tooltip", DelayClass, WidthClass, "lyra-tooltip--expandable", _expanded ? "lyra-tooltip--expanded" : null)" data-lyra-tooltip-track="@TrackingAttribute" @onmouseleave="Collapse">
+        <span class="lyra-tooltip__trigger" tabindex="@(Focusable ? "0" : null)" aria-describedby="@FullTextId">@ChildContent</span>
+        <span id="@TooltipId" class="lyra-tooltip__content" role="tooltip">
+            @* The full text stays the accessible description whatever is shown; the visible part is a
+               preview until "Show more" unfolds the rest, never a silent cut. *@
+            <span id="@FullTextId" class="lyra-visually-hidden">@Text</span>
+            <span class="lyra-tooltip__text" aria-hidden="true">@(_expanded ? Text : CompactText)</span>
+            <button type="button" class="lyra-tooltip__more" aria-expanded="@(_expanded ? "true" : "false")" @onclick="ToggleExpanded">@Localize(_expanded ? "TooltipShowLess" : "TooltipShowMore")</button>
+        </span>
+    </span>
+}
+else
+{
+    <span @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-tooltip", DelayClass, WidthClass)" data-lyra-tooltip-track="@TrackingAttribute">
+        <span class="lyra-tooltip__trigger" tabindex="@(Focusable ? "0" : null)" aria-describedby="@TooltipId">@ChildContent</span>
+        <span id="@TooltipId" class="lyra-tooltip__content" role="tooltip">@Text</span>
+    </span>
+}

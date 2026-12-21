@@ -25,7 +25,7 @@ dérogeable, et seulement par un ADR du dépôt).
 `global.json` du dépôt déclare `version: 10.0.401`, `rollForward: latestPatch`,
 `allowPrerelease: false`. Quatre mécanismes du dépôt imposent cette forme, et non `latestFeature` :
 
-- `tests/OmniEurope.Blazor.Tests/ConventionGuardTests.cs`,
+- `tests/LyraEuropa.Blazor.Tests/ConventionGuardTests.cs`,
   `GlobalJson_PinsTheFeatureBandWithoutAWorkloadVersion` : `Assert.Equal("latestPatch", sdk.rollForward)`
   et absence de `workloadVersion` ;
 - `eng/Test-SdkBand.ps1` : échoue si le SDK résolu sort de la bande de fonctionnalités du plancher

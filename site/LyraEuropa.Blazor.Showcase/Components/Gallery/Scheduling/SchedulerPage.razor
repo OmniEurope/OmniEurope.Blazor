@@ -1,0 +1,124 @@
+@page "/components/scheduler"
+@using LyraEuropa.Blazor.Showcase.Examples.Scheduling
+
+<GalleryPageFrame Slug="scheduler">
+    <Settings>
+        <LyraSettingsSection Title="@Text["SchedulerSettingsTitle"]" Description="@Text["SchedulerSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["SchedulerPastSlots"]" Description="@Text["SchedulerPastSlotsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="MarkPastSlots" aria-label="@Text["SchedulerPastSlots"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SchedulerView"]" Description="@Text["SchedulerViewDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraCalendarView"
+                                   Options="ViewOptions"
+                                   @bind-Value="View"
+                                   Label="@Text["SchedulerView"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SchedulerViewPicker"]" Description="@Text["SchedulerViewPickerDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowViewPicker" aria-label="@Text["SchedulerViewPicker"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SchedulerCulture"]" Description="@Text["SchedulerCultureDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Globe" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="string"
+                                   Options="CultureOptions"
+                                   @bind-Value="CultureName"
+                                   Label="@Text["SchedulerCulture"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SchedulerShowWeekend"]" Description="@Text["SchedulerShowWeekendDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Bed" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="IncludeWeekend" aria-label="@Text["SchedulerShowWeekend"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SchedulerTimeGrid"]" Description="@Text["SchedulerTimeGridDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="TimeGrid" aria-label="@Text["SchedulerTimeGrid"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SchedulerSlotHeight"]" Description="@Text["SchedulerSlotHeightDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraSchedulerSlotHeight"
+                                   Options="SlotHeightOptions"
+                                   @bind-Value="SlotHeight"
+                                   Label="@Text["SchedulerSlotHeight"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SchedulerOrientation"]" Description="@Text["SchedulerOrientationDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraOrientation"
+                                   Options="OrientationOptions"
+                                   @bind-Value="Orientation"
+                                   Label="@Text["SchedulerOrientation"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SchedulerPeriodTitle"]" Description="@Text["SchedulerPeriodTitleDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowPeriodTitle" aria-label="@Text["SchedulerPeriodTitle"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SchedulerMovable"]" Description="@Text["SchedulerMovableDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Swap" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Movable" aria-label="@Text["SchedulerMovable"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SchedulerToday"]" Description="@Text["SchedulerTodayDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>
+                    <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="BackToToday">
+                        <LyraIcon Name="LyraIconName.Reset" />
+                        <span>@Text["SchedulerBackToToday"]</span>
+                    </LyraButton>
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview gallery-scheduler">
+            <HeaderContent>@Text["SchedulerPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <SchedulerExample @bind-Date="Anchor"
+                                  @bind-View="View"
+                                  ShowViewPicker="ShowViewPicker"
+                                  Culture="Culture"
+                                  IncludeWeekend="IncludeWeekend"
+                                  TimeGrid="TimeGrid"
+                                  SlotHeight="SlotHeight"
+                                  Orientation="Orientation"
+                                  ShowPeriodTitle="ShowPeriodTitle"
+                                  Movable="Movable"
+                                  MarkPastSlots="MarkPastSlots" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-scheduler">
+            <HeaderContent>@Text["SchedulerNightTitle"]</HeaderContent>
+            <ChildContent>
+                <SchedulerNightExample />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

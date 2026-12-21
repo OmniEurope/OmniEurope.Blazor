@@ -1,0 +1,20 @@
+@* A night of scheduled runs: a DayEnd earlier than DayStart crosses midnight, so the column holds the evening and the
+   morning after. Each run is drawn over its duration, those sharing their time stand side by side, and the host
+   reads the same pairs from LyraSchedulerOverlap.Find to flag them its own way. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraScheduler Id="scheduler-night"
+                   Date="Tonight"
+                   View="LyraCalendarView.Day"
+                   DayStart="new TimeOnly(20, 0)"
+                   DayEnd="new TimeOnly(8, 0)"
+                   SlotDuration="TimeSpan.FromMinutes(30)"
+                   OnAppointmentMove="OnRunMoved"
+                   Items="Runs" />
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+        <LyraBadge Tone="@(Overlaps.Count == 0 ? LyraTone.Success : LyraTone.Warning)">@Overlaps.Count overlaps</LyraBadge>
+        @foreach (var overlap in Overlaps)
+        {
+            <span>@overlap.First.Title and @overlap.Second.Title</span>
+        }
+    </LyraStack>
+</LyraStack>

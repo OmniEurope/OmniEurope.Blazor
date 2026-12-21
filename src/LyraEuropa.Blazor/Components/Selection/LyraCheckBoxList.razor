@@ -1,0 +1,28 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TValue
+@inherits LyraInputBase<IReadOnlyList<TValue>>
+
+@* The same surface as LyraRadioButtonList: an Error line inside the fieldset after the choices, the
+   group marked invalid by it or by a validation message of the form, and described by it. *@
+<fieldset @attributes="AdditionalAttributes" id="@Id" class="@InputCss("lyra-choice-list", IsInvalid ? "lyra-choice-list--invalid" : null, Columns is null ? null : $"lyra-choice-list--columns lyra-choice-list--columns-{Columns}")" disabled="@Disabled"
+          aria-invalid="@(IsInvalid ? "true" : null)" aria-describedby="@DescribedBy"
+          aria-labelledby="@(string.IsNullOrWhiteSpace(Label) ? FormFieldLabelId : null)">
+    @if (!string.IsNullOrWhiteSpace(Label))
+    {
+        <legend class="lyra-choice-list__legend">@Label</legend>
+    }
+    @foreach (var option in Options)
+    {
+        <label class="@ItemClass(option)">
+            <input type="checkbox"
+                   class="lyra-checkbox"
+                   checked="@IsSelected(option.Value)"
+                   disabled="@option.Disabled"
+                   aria-readonly="@(ReadOnly ? "true" : null)"
+                   @onclick:preventDefault="ReadOnly"
+                   @onchange="args => Toggle(option, args)" />
+            <span>@option.Text</span>
+        </label>
+    }
+    @LyraFieldError.Region(ErrorId, HasError ? Error : null)
+</fieldset>

@@ -1,0 +1,53 @@
+@page "/components/ink-canvas"
+@using LyraEuropa.Blazor.Showcase.Examples.Editor
+
+<GalleryPageFrame Slug="ink-canvas">
+    <Settings>
+        <LyraSettingsSection Title="@Text["InkCanvasSettingsTitle"]" Description="@Text["InkCanvasSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["InkCanvasToolbar"]" Description="@Text["InkCanvasToolbarDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowToolbar" aria-label="@Text["InkCanvasToolbar"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["InkCanvasEraser"]" Description="@Text["InkCanvasEraserDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Eraser" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="EraserChosen"
+                                aria-label="@Text["InkCanvasEraser"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["InkCanvasWide"]" Description="@Text["InkCanvasWideDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Image" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Wide" aria-label="@Text["InkCanvasWide"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["InkCanvasReadOnly"]" Description="@Text["InkCanvasReadOnlyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ReadOnly" aria-label="@Text["InkCanvasReadOnly"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["InkCanvasDisabled"]" Description="@Text["InkCanvasDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["InkCanvasDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["InkCanvasPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["InkCanvasPreviewDescription"]</LyraText>
+                <InkCanvasExample ShowToolbar="ShowToolbar" Wide="Wide" ReadOnly="ReadOnly" Disabled="Disabled" @bind-Tool="Tool" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

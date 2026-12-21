@@ -1,0 +1,674 @@
+.lyra-label { color: var(--lyra-color-text); display: inline-flex; font-size: var(--lyra-font-size-label); font-weight: 600; gap: var(--lyra-space-xs); }
+.lyra-label__required { color: var(--lyra-color-danger); }
+.lyra-form-field { display: grid; gap: var(--lyra-field-gap); }
+/* A field without a label keeps the label's line, as it keeps its error line: a button placed in a field
+   without a label lines up with the controls of the fields beside it. The empty label says nothing. */
+.lyra-form-field > .lyra-label { min-block-size: 1lh; }
+/* A form's actions: one row at the end, like a dialog footer (LyraFormActions). */
+.lyra-form-actions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); justify-content: end; }
+.lyra-inline-form-keys { display: contents; }
+.lyra-form-field__description { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); }
+/* The help mark of a field sits at the end of its label, never inside it. */
+.lyra-form-field__label-row { align-items: center; display: flex; gap: var(--lyra-space-xs); }
+.lyra-form-field__help-mark { color: var(--lyra-color-text-muted); cursor: help; display: inline-flex; }
+.lyra-form-field__help .lyra-tooltip__trigger { border-radius: 50%; display: inline-flex; }
+.lyra-validation-message { color: var(--lyra-color-danger); font-size: var(--lyra-font-size-sm); font-weight: 500; margin-block-start: 0.25rem; }
+/* The error reads without its colour: a glyph leads it, and the control carries aria-invalid. */
+.lyra-form-field__error { align-items: center; color: var(--lyra-color-danger); display: flex; font-size: var(--lyra-font-size-sm); font-weight: 500; gap: 5px; }
+.lyra-form-field__error-icon { block-size: 0.875rem; flex: none; inline-size: 0.875rem; }
+/* The live region of a field error exists before the error, so the error is announced when it appears.
+   It keeps the height of one error line, empty or not (1lh of its own small text), so the error appearing
+   moves nothing below it; only a second line of a long error grows it. The slot is the field's own
+   spacing below: its top margin cancels the grid gap above it and leaves 0.125rem under the control
+   (the line's own leading does the rest), so reserving it costs one text line, not a line plus a gap. */
+.lyra-form-field__message { font-size: var(--lyra-font-size-sm); font-weight: 500; margin-block-start: calc(0.125rem - var(--lyra-field-gap)); min-block-size: 1lh; }
+/* A validator's own message has no such slot: empty, it is taken out of the flow, so it adds neither
+   height nor a grid or flex gap. */
+.lyra-validation-message:empty { position: absolute; }
+/* A validator's message inside a field's control takes over the field's reserved line instead of adding a
+   second one: it keeps one line in the flow, empty or not, and the field's own empty region then takes no room. */
+.lyra-form-field__control .lyra-validation-message { min-block-size: 1lh; }
+.lyra-form-field__control .lyra-validation-message:empty { position: static; }
+.lyra-form-field:has(> .lyra-form-field__control .lyra-validation-message) > .lyra-form-field__message:empty { min-block-size: 0; position: absolute; }
+/* Blazor's own ValidationMessage writes its line only when there is an error: in a field's control it
+   replaces the reserved line, at the same distance under the control and in the same text, so the
+   error appearing still moves nothing below the field. */
+.lyra-form-field__control .validation-message { color: var(--lyra-color-danger); font-size: var(--lyra-font-size-sm); font-weight: 500; margin-block-start: 0.125rem; }
+.lyra-form-field:has(> .lyra-form-field__control .validation-message) > .lyra-form-field__message:empty { min-block-size: 0; position: absolute; }
+/* EndContent sits on the control's line: the control takes the room left, the end content (a unit, a few
+   icon buttons) keeps its own size, and a validator's message inside still drops to a line of its own. */
+.lyra-form-field__control--end { align-items: center; column-gap: var(--lyra-space-sm); display: flex; flex-wrap: wrap; min-inline-size: 0; }
+.lyra-form-field__control--end > * { flex: none; }
+.lyra-form-field__control--end > :first-child { flex: 1 1 0; min-inline-size: 0; }
+.lyra-form-field__control--end > :is(.lyra-validation-message, .validation-message) { flex-basis: 100%; }
+/* The wrapper of LyraTemplateForm is only the root the focus script searches: it draws no box, so the
+   form, which carries the host's Class and attributes, is laid out as if it were the outermost element. */
+.lyra-template-form { display: contents; }
+.lyra-form-field--disabled { opacity: 0.65; }
+
+.lyra-input {
+    background: var(--lyra-input-background, var(--lyra-color-surface));
+    border: var(--lyra-border-width) solid var(--lyra-input-border-color, var(--lyra-color-border));
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    color: var(--lyra-color-text);
+    font: inherit;
+    font-size: var(--lyra-control-font);
+    min-height: var(--lyra-control-height);
+    /* The side padding follows the control scale, as a button's does. */
+    padding: var(--lyra-input-pad-y) calc(0.5625rem * var(--lyra-control-scale, 1));
+    width: 100%;
+    /* A theme may hollow its fields (--lyra-input-shadow) and drop their rule (--lyra-input-border-color),
+       Relief, or let its colour field through them (--lyra-input-background), Givre; the surface,
+       no shadow and the palette border otherwise. */
+    box-shadow: var(--lyra-input-shadow, 0 0 #0000);
+}
+/* A one-line field sits exactly at the control height, like the buttons beside it, and takes it outright, as
+   a select does: its box otherwise follows the font, not the line height (a date field draws an inner box
+   of 19.5 px in Chromium, a theme font such as Source Serif 4 has taller metrics), which pushed a 28 px
+   field to 29.5 px. The element selector keeps the rule under the sizes below. */
+input.lyra-input { block-size: var(--lyra-control-height); line-height: 1.25; padding-block: 0; }
+select.lyra-input:not([multiple]):not([size]) { block-size: var(--lyra-control-height); padding-block: 0; }
+/* A one-line field of another size (LyraInputBase.Size) takes the height of the button of that size,
+   so a small drop-down sits on the line of small buttons; the toggle of a date field follows. */
+.lyra-input.lyra-input--small,
+select.lyra-input.lyra-input--small:not([multiple]):not([size]) { block-size: max(1.5rem, calc(var(--lyra-control-height) - 0.5rem)); font-size: var(--lyra-font-size-sm); min-height: 0; padding-block: 0; }
+.lyra-input.lyra-input--large,
+select.lyra-input.lyra-input--large:not([multiple]):not([size]) { block-size: calc(var(--lyra-control-height) + 0.5rem); font-size: var(--lyra-font-size-lg); min-height: 0; padding-block: 0; }
+.lyra-date__field:has(.lyra-input--small) .lyra-date__toggle { block-size: calc(var(--lyra-control-height) - 0.875rem); }
+.lyra-password:has(.lyra-input--small) { --lyra-password-toggle-size: max(1.5rem, calc(var(--lyra-control-height) - 0.5rem)); }
+.lyra-password:has(.lyra-input--large) { --lyra-password-toggle-size: calc(var(--lyra-control-height) + 0.5rem); }
+/* The open list of a select, dressed as a menu of the package wherever the browser lets a select be
+   styled (appearance: base-select, Chromium 135 and later); elsewhere the system goes on drawing it.
+   The element stays a native select: its keyboard, its form value and its accessibility are the
+   browser's, and the list opens in the top layer, above any dialog and clipped by nothing. */
+@supports (appearance: base-select) {
+    select.lyra-input:not([multiple]):not([size]),
+    select.lyra-input:not([multiple]):not([size])::picker(select) { appearance: base-select; }
+    select.lyra-input:not([multiple]):not([size]) { align-items: center; cursor: pointer; display: inline-flex; gap: var(--lyra-space-sm); justify-content: space-between; }
+    select.lyra-input:not([multiple]):not([size]):disabled { cursor: not-allowed; }
+    /* The closed face of LyraDropDown: the chosen text shrinks with the field and ends with an ellipsis,
+       never a second line (a long label in a narrow field, at a large text size, spilled out of it). */
+    select.lyra-input > .lyra-drop-down__face { all: unset; align-items: center; display: flex; flex: 1 1 auto; min-inline-size: 0; overflow: hidden; }
+    select.lyra-input > .lyra-drop-down__face > selectedcontent { display: block; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* A chevron cut out of a small block, as light as the one the system drew; it turns up while the list is open. */
+    select.lyra-input:not([multiple]):not([size])::picker-icon { background: var(--lyra-color-text-muted); block-size: 0.375em; clip-path: polygon(0 0, 13% 0, 50% 74%, 87% 0, 100% 0, 50% 100%); content: ""; flex: none; inline-size: 0.6875em; }
+    select.lyra-input:not([multiple]):not([size]):open::picker-icon { scale: 1 -1; }
+    select.lyra-input:not([multiple]):not([size])::picker(select) {
+        backdrop-filter: var(--lyra-overlay-filter, none);
+        background: var(--lyra-overlay-background, var(--lyra-color-surface));
+        border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border));
+        border-radius: var(--lyra-card-radius, var(--lyra-radius));
+        box-shadow: var(--lyra-overlay-shadow, var(--lyra-shadow-md));
+        color: var(--lyra-color-text);
+        margin-block: 4px;
+        padding: calc(var(--lyra-pop-pad) - 2px);
+    }
+    select.lyra-input:not([multiple]):not([size]) option { border-radius: var(--lyra-radius-sm); cursor: pointer; font-size: var(--lyra-control-font); gap: var(--lyra-space-sm); padding: var(--lyra-item-pad-y) 0.625rem; }
+    select.lyra-input:not([multiple]):not([size]) option:is(:hover, :focus-visible):not(:disabled) { background: var(--lyra-color-surface-hover); outline: none; }
+    select.lyra-input:not([multiple]):not([size]) option:checked { background: var(--lyra-color-accent-subtle); color: var(--lyra-color-accent-strong); font-weight: 600; }
+    select.lyra-input:not([multiple]):not([size]) option:disabled { cursor: not-allowed; opacity: 0.5; }
+    /* The mark of the chosen option goes to the end of its row, so every text starts on one line. */
+    select.lyra-input:not([multiple]):not([size]) option::checkmark { margin-inline-start: auto; order: 1; }
+    select.lyra-input:not([multiple]):not([size]) optgroup { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-xs); font-weight: 600; }
+    select.lyra-input:not([multiple]):not([size]) optgroup > option { color: var(--lyra-color-text); font-weight: 400; }
+}
+.lyra-input::placeholder { color: var(--lyra-color-text-muted); }
+.lyra-input:hover:not(:disabled):not([readonly]) { border-color: color-mix(in srgb, var(--lyra-color-text) 45%, var(--lyra-color-border)); }
+.lyra-input:focus-visible { border-color: var(--lyra-color-accent-fill); box-shadow: var(--lyra-focus-ring), var(--lyra-input-shadow, 0 0 #0000); outline: none; }
+.lyra-input[aria-invalid="true"] { background: color-mix(in srgb, var(--lyra-color-danger) 4%, var(--lyra-color-surface)); border-color: var(--lyra-color-danger); }
+.lyra-input[aria-invalid="true"]:focus-visible { box-shadow: var(--lyra-focus-ring-danger), var(--lyra-input-shadow, 0 0 #0000); }
+/* A text box with an Icon: the icon lies over the start padding of the field, muted and
+   click-through, and the text starts after it (the magnifier of a search field). */
+.lyra-text-box-field { display: block; min-inline-size: 0; position: relative; }
+.lyra-text-box-field__icon { color: var(--lyra-color-text-muted); display: flex; inset-block-start: 50%; inset-inline-start: calc(0.5625rem * var(--lyra-control-scale, 1)); pointer-events: none; position: absolute; transform: translateY(-50%); }
+/* ShowCopy: the Copy button welded to the end of the field, the two read as one control, as the
+   Browse button of a single-file upload. */
+.lyra-text-box-field--copy { display: flex; }
+.lyra-text-box-field--copy > .lyra-text-box { border-end-end-radius: 0; border-start-end-radius: 0; flex: 1 1 auto; min-inline-size: 0; }
+.lyra-text-box-field--copy > .lyra-text-box-field__copy { border-end-start-radius: 0; border-start-start-radius: 0; flex: none; margin-inline-start: calc(-1 * var(--lyra-border-width)); }
+.lyra-input.lyra-text-box--icon { padding-inline-start: calc(1.875rem * var(--lyra-control-scale, 1)); }
+/* Two distinct states. Disabled: a muted fill, muted text and the not-allowed pointer. Read-only:
+   readable as a value, on no fill of its own, and only its dashed rule says it cannot be edited. */
+.lyra-input:disabled { background: var(--lyra-color-surface-muted); color: var(--lyra-color-text-muted); cursor: not-allowed; }
+.lyra-input[readonly] { background: transparent; border-style: dashed; }
+
+.lyra-password {
+    align-items: stretch;
+    background: var(--lyra-input-background, var(--lyra-color-surface));
+    border: var(--lyra-border-width) solid var(--lyra-input-border-color, var(--lyra-color-border));
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    display: flex;
+    min-height: var(--lyra-control-height);
+    width: 100%;
+    box-shadow: var(--lyra-input-shadow, 0 0 #0000);
+}
+.lyra-password:focus-within { border-color: var(--lyra-color-accent-fill); box-shadow: var(--lyra-focus-ring), var(--lyra-input-shadow, 0 0 #0000); }
+.lyra-password--invalid { border-color: var(--lyra-color-danger); }
+.lyra-password--invalid:focus-within { border-color: var(--lyra-color-danger); box-shadow: var(--lyra-focus-ring-danger), var(--lyra-input-shadow, 0 0 #0000); }
+.lyra-password__input.lyra-input { background: transparent; border: 0; border-radius: 0; border-end-start-radius: var(--lyra-radius); border-start-start-radius: var(--lyra-radius); box-shadow: none; flex: 1 1 auto; min-height: 0; min-width: 0; }
+.lyra-password__input.lyra-input[aria-invalid="true"] { background: color-mix(in srgb, var(--lyra-color-danger) 4%, var(--lyra-color-surface)); }
+.lyra-password__input.lyra-input[aria-invalid="true"]:focus-visible { box-shadow: none; }
+.lyra-password__input.lyra-input:disabled { background: var(--lyra-color-surface-muted); }
+/* IgnorePasswordManagers: a text input drawn as dots, so no password manager treats it as a login field. */
+.lyra-password__input--masked { -webkit-text-security: disc; }
+.lyra-password__toggle {
+    background: var(--lyra-color-surface-muted);
+    border: 0;
+    border-radius: 0;
+    border-end-end-radius: var(--lyra-radius);
+    border-start-end-radius: var(--lyra-radius);
+    color: var(--lyra-color-text);
+    cursor: pointer;
+    font: inherit;
+    padding-inline: var(--lyra-space-md);
+}
+/* The field draws the outer ring around the pair (:focus-within); the eye marks which part has the
+   focus with the inner ring, clipped to its own corners. */
+.lyra-password__toggle:focus-visible { box-shadow: var(--lyra-focus-ring-inset); outline: none; }
+/* L'oeil : un carré aussi haut que le champ, étiré par la rangée, collé au champ par sa bordure
+   commune ; le glyphe change sans que le bouton change de taille. La largeur est donnée : étiré en
+   hauteur par la rangée, le bouton ne tirait pas sa largeur de aspect-ratio et restait à la largeur
+   de l'icône (21 px sous un champ de 28, mesuré le 2026-09-21). Une application qui change la
+   hauteur des champs règle --lyra-password-toggle-size. */
+.lyra-password__toggle--icon { align-items: center; aspect-ratio: 1; display: inline-flex; flex: 0 0 auto; inline-size: var(--lyra-password-toggle-size, var(--lyra-control-height)); justify-content: center; padding: 0; }
+.lyra-text-area { display: grid; gap: var(--lyra-space-xs); }
+.lyra-text-area__input { line-height: 1.45; min-height: calc(var(--lyra-control-height) * 2.3); resize: vertical; }
+.lyra-text-area__count { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); justify-self: end; }
+
+/* Check boxes and radios are drawn, not left to the platform: sized by the density, filled with the
+   accent and its ink when checked, the theme's small radius on the box. Every check box of the
+   package reads this one rule (the check box, the check box list, the grid's selection column and the
+   multi-selects), and no switch can match it: LyraSwitch is a button with role="switch", not a check
+   box input, so the mockup's :not(.lyra-switch) exclusion has nothing to exclude here. */
+:is(.lyra-checkbox, .lyra-multi-select__checkbox, .lyra-multi-select-compact__option > input[type="checkbox"]),
+.lyra-radio {
+    appearance: none;
+    background: var(--lyra-color-surface);
+    block-size: var(--lyra-check-size);
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-grid;
+    flex: none;
+    inline-size: var(--lyra-check-size);
+    margin: 0;
+    place-content: center;
+}
+:is(.lyra-checkbox, .lyra-multi-select__checkbox, .lyra-multi-select-compact__option > input[type="checkbox"]) { border-radius: var(--lyra-radius-sm); }
+:is(.lyra-checkbox, .lyra-multi-select__checkbox, .lyra-multi-select-compact__option > input[type="checkbox"])::before { block-size: 0.5rem; border: solid var(--lyra-color-on-accent-fill); border-width: 0 2px 2px 0; box-sizing: border-box; content: ""; inline-size: 0.3125rem; opacity: 0; transform: translateY(-1px) rotate(45deg); }
+:is(.lyra-checkbox, .lyra-multi-select__checkbox, .lyra-multi-select-compact__option > input[type="checkbox"]):checked { background: var(--lyra-color-accent-fill); border-color: var(--lyra-color-accent-fill); }
+:is(.lyra-checkbox, .lyra-multi-select__checkbox, .lyra-multi-select-compact__option > input[type="checkbox"]):checked::before { opacity: 1; }
+/* The dot is 8 px in a 14 px inner box: three whole pixels on each side. At 7 px it fell on a half
+   pixel and looked off centre. */
+.lyra-radio { border-radius: var(--lyra-radius-circle); }
+.lyra-radio::before { background: var(--lyra-color-on-accent-fill); block-size: 0.5rem; border-radius: var(--lyra-radius-circle); content: ""; inline-size: 0.5rem; transform: scale(0); transition: transform var(--lyra-duration-fast) ease; }
+.lyra-radio:checked { background: var(--lyra-color-accent-fill); border-color: var(--lyra-color-accent-fill); }
+.lyra-radio:checked::before { transform: scale(1); }
+:is(.lyra-checkbox, .lyra-multi-select__checkbox, .lyra-multi-select-compact__option > input[type="checkbox"], .lyra-radio):focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+:is(.lyra-checkbox, .lyra-multi-select__checkbox, .lyra-multi-select-compact__option > input[type="checkbox"], .lyra-radio):disabled { cursor: not-allowed; }
+/* A disabled choice-list item dims as a whole, so its control does not dim a second time inside it. */
+:is(.lyra-checkbox, .lyra-multi-select__checkbox, .lyra-multi-select-compact__option > input[type="checkbox"], .lyra-radio):disabled:not(.lyra-choice-list__item > *) { opacity: 0.55; }
+:is(.lyra-checkbox, .lyra-radio)[aria-invalid="true"] { border-color: var(--lyra-color-danger); }
+@media (prefers-reduced-motion: reduce) { .lyra-radio::before { transition: none; } }
+/* A two-state check box with its text: the label wraps both, so the text names and toggles the box. */
+.lyra-checkbox-label { align-items: center; color: var(--lyra-color-text); cursor: pointer; display: inline-flex; gap: var(--lyra-space-sm); }
+.lyra-checkbox-label:has(> .lyra-checkbox:disabled) { cursor: not-allowed; }
+/* The row centres the box on the middle of the letters, not on the line box: trimmed to the cap height
+   and the baseline, the text box is its letters, whose middle sits below the middle of the line box in
+   most fonts. The line keeps its height (1lh), so trimming moves nothing around it. */
+/* A labelled check box is a control: its text follows the control font, so the label grows and shrinks
+   with the density and the control size like a button (the comfortable default is the body size). */
+.lyra-checkbox-label { font-size: var(--lyra-control-font); min-block-size: 1lh; }
+.lyra-checkbox-label__text { text-box: trim-both cap alphabetic; }
+/* Text before the box: the line reads "label ....... box" while the box stays the control. */
+.lyra-checkbox-label--text-first > .lyra-checkbox { order: 1; }
+/* A button, which centres its text by default: a label on two lines starts at the box, as the
+   two-state check box beside it does. */
+.lyra-checkbox-nullable {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--lyra-color-text);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    gap: var(--lyra-space-sm);
+    /* The padding keeps the focus ring off the box and the text; the negative margin gives it back
+       on both sides, so the box starts where a two-state check box stacked with it starts. */
+    margin-inline: calc(-1 * var(--lyra-space-xs));
+    padding: var(--lyra-space-xs);
+    text-align: start;
+}
+.lyra-checkbox-nullable__indicator {
+    align-items: center;
+    background: var(--lyra-color-surface);
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    /* The theme's small radius, as on badges. */
+    border-radius: var(--lyra-radius-sm);
+    display: inline-flex;
+    height: var(--lyra-check-size);
+    justify-content: center;
+    width: var(--lyra-check-size);
+}
+.lyra-checkbox-nullable--checked .lyra-checkbox-nullable__indicator { background: var(--lyra-color-accent-fill); border-color: var(--lyra-color-accent-fill); }
+.lyra-checkbox-nullable--checked .lyra-checkbox-nullable__indicator::after { color: var(--lyra-color-on-accent-fill); content: "✓"; font-size: var(--lyra-font-size-sm); }
+.lyra-checkbox-nullable--mixed .lyra-checkbox-nullable__indicator::after { background: var(--lyra-color-accent); content: ""; height: 0.15rem; width: 0.6rem; }
+.lyra-checkbox-nullable:focus-visible { border-radius: var(--lyra-radius); box-shadow: var(--lyra-focus-ring); outline: none; }
+
+.lyra-switch {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--lyra-color-text);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    gap: var(--lyra-space-sm);
+    /* Same compensation as the tri-state check box: the track starts where a two-state box does. */
+    margin-inline: calc(-1 * var(--lyra-space-xs));
+    padding: var(--lyra-space-xs);
+    text-align: start;
+}
+/* Track and thumb derive from one height per density: the track is 1.8 heights wide, the thumb sits
+   3 px inside it (a 1 px rule and 2 px of padding), so the travel is always 0.8 of the height. */
+.lyra-switch__track {
+    background: var(--lyra-color-surface-highlight);
+    block-size: var(--lyra-switch-h);
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius-pill);
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    inline-size: calc(var(--lyra-switch-h) * 1.8);
+    padding: calc(3px - var(--lyra-border-width));
+    transition: background-color var(--lyra-duration-fast) ease, border-color var(--lyra-duration-fast) ease;
+}
+.lyra-switch__thumb {
+    background: var(--lyra-color-surface);
+    block-size: calc(var(--lyra-switch-h) - 6px);
+    border-radius: var(--lyra-radius-circle);
+    box-shadow: var(--lyra-shadow-sm);
+    display: block;
+    inline-size: calc(var(--lyra-switch-h) - 6px);
+    transform: translateX(0);
+    transition: transform var(--lyra-duration-fast) ease;
+}
+.lyra-switch--checked .lyra-switch__track { background: var(--lyra-color-accent-fill); border-color: var(--lyra-color-accent-fill); }
+.lyra-switch--checked .lyra-switch__thumb { background: var(--lyra-color-on-accent-fill); transform: translateX(calc(var(--lyra-switch-h) * 0.8)); }
+.lyra-switch--mixed .lyra-switch__track { background: var(--lyra-color-warning); border-color: var(--lyra-color-warning); }
+.lyra-switch--mixed .lyra-switch__thumb { transform: translateX(calc(var(--lyra-switch-h) * 0.4)); }
+.lyra-switch:focus-visible { border-radius: var(--lyra-radius); box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-switch:disabled { cursor: not-allowed; opacity: 0.65; }
+/* Text before the track: the line reads "label ....... switch". */
+.lyra-switch--text-first > .lyra-switch__track { order: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+    .lyra-switch__track,
+    .lyra-switch__thumb { transition: none; }
+}
+
+.lyra-multi-select,
+.lyra-list-box { min-height: calc(var(--lyra-control-height) * 3 + 0.25rem); }
+/* Read-only: the rows of a list that cannot change (a native select cannot be read-only), the chosen ones
+   marked; only its dashed rule says it cannot be edited, as on a read-only field. */
+.lyra-list-box--readonly { border-style: dashed; max-block-size: 12rem; min-block-size: 0; overflow-y: auto; padding-block: 0.25rem; }
+.lyra-list-box__option { padding: 0.125rem var(--lyra-space-sm); }
+.lyra-list-box__option[aria-selected="true"] { background: color-mix(in srgb, var(--lyra-color-accent) 16%, transparent); font-weight: 600; }
+.lyra-list-box__option[aria-disabled="true"] { color: var(--lyra-color-text-muted); }
+/* Read-only controls keep their look and the focus, but not the pointer of something to press. */
+.lyra-checkbox-nullable[aria-readonly="true"] { cursor: default; }
+.lyra-slider__input[aria-readonly="true"],
+.lyra-switch[aria-readonly="true"],
+.lyra-select-bar[aria-readonly="true"] .lyra-select-bar__item,
+.lyra-selectable-card-group[aria-readonly="true"] .lyra-selectable-card,
+.lyra-selectable-card[aria-readonly="true"],
+.lyra-color-picker--readonly .lyra-color-picker__input { cursor: default; }
+.lyra-autocomplete { position: relative; }
+/* The chevron of a field that offers a closed list (ShowToggle): the glyph, size and place of the one a
+   select draws (::picker-icon above), at the field's own side padding; the press area spans the height. */
+.lyra-autocomplete--toggle { --lyra-autocomplete-toggle-pad: calc(0.5625rem * var(--lyra-control-scale, 1)); }
+.lyra-autocomplete--toggle > .lyra-input { padding-inline-end: calc(var(--lyra-autocomplete-toggle-pad) * 2 + 0.6875em); }
+.lyra-autocomplete__toggle { align-items: center; block-size: var(--lyra-control-height); cursor: pointer; display: flex; font-size: var(--lyra-control-font); inset-block-start: 0; inset-inline-end: 0; justify-content: center; padding-inline: var(--lyra-autocomplete-toggle-pad); position: absolute; }
+.lyra-autocomplete:has(> .lyra-input--small) > .lyra-autocomplete__toggle { block-size: max(1.5rem, calc(var(--lyra-control-height) - 0.5rem)); font-size: var(--lyra-font-size-sm); }
+.lyra-autocomplete:has(> .lyra-input--large) > .lyra-autocomplete__toggle { block-size: calc(var(--lyra-control-height) + 0.5rem); font-size: var(--lyra-font-size-lg); }
+.lyra-autocomplete__toggle::before { background: var(--lyra-color-text-muted); block-size: 0.375em; clip-path: polygon(0 0, 13% 0, 50% 74%, 87% 0, 100% 0, 50% 100%); content: ""; flex: none; inline-size: 0.6875em; }
+.lyra-autocomplete__toggle--open::before { scale: 1 -1; }
+.lyra-autocomplete__toggle--disabled { cursor: not-allowed; opacity: 0.5; }
+.lyra-autocomplete__results {
+    backdrop-filter: var(--lyra-overlay-filter, none);
+    background: var(--lyra-overlay-background, var(--lyra-color-surface));
+    border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border));
+    border-radius: var(--lyra-card-radius, var(--lyra-radius));
+    box-shadow: var(--lyra-overlay-shadow, var(--lyra-shadow-md));
+    display: grid;
+    list-style: none;
+    margin: var(--lyra-space-xs) 0 0;
+    max-height: 16rem;
+    overflow: auto;
+    padding: var(--lyra-space-xs);
+    position: absolute;
+    width: 100%;
+    z-index: var(--lyra-z-popover);
+}
+/* Placed by the script over whatever scrolls or clips around the field (focus/floating-list.js). */
+.lyra-autocomplete__results--floating { box-sizing: border-box; inline-size: var(--lyra-autocomplete-width, 100%); inset-block-start: var(--lyra-autocomplete-y, auto); inset-inline-start: auto; left: var(--lyra-autocomplete-x, auto); margin: 0; position: fixed; }
+/* Options, not buttons: the focus stays in the input and the highlighted option (aria-activedescendant)
+   carries the --active class. */
+.lyra-autocomplete__option {
+    border-radius: var(--lyra-radius-sm);
+    color: var(--lyra-color-text);
+    cursor: pointer;
+    padding: var(--lyra-space-sm);
+    text-align: start;
+}
+/* The wash is drawn from the text colour over whatever the list shows, never from a surface token: a
+   theme whose list is already the muted surface would otherwise show no hover at all. */
+.lyra-autocomplete__option:hover:not(.lyra-autocomplete__option--disabled),
+.lyra-autocomplete__option--active { background: color-mix(in srgb, var(--lyra-color-text) 8%, transparent); }
+.lyra-autocomplete__option--active { outline: var(--lyra-border-width) solid var(--lyra-color-accent); outline-offset: -1px; }
+/* Group headings (LyraOption.Group): a discreet label above its run of options, never hoverable. The
+   wrappers are presentation only, so the run of a group lays out like the options around it. */
+.lyra-autocomplete__group { display: grid; }
+.lyra-autocomplete__group-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.lyra-autocomplete__group-heading { color: var(--lyra-color-text-muted); cursor: default; font-size: var(--lyra-font-size-sm); font-weight: 600; padding: var(--lyra-space-sm) var(--lyra-space-sm) var(--lyra-space-xs); user-select: none; }
+.lyra-autocomplete__option--selected { font-weight: 600; }
+.lyra-autocomplete__option--disabled { background: transparent; color: var(--lyra-color-text-muted); cursor: not-allowed; opacity: 0.55; }
+/* OptionIconTemplate: the icon sits on the first line of the text, a fixed gap before it. */
+.lyra-autocomplete__option-icon { align-items: center; display: inline-flex; margin-inline-end: var(--lyra-space-sm); vertical-align: -0.125em; }
+/* Les lettres cherchées, en gras sur un fond d'accent. */
+.lyra-autocomplete__match { background: color-mix(in srgb, var(--lyra-color-accent) 24%, transparent); border-radius: var(--lyra-radius-sm); color: inherit; font-weight: 700; }
+/* Selectable card: the choice is the accent frame and tint, the frame one width in every state so the
+   text never moves; hover leans the frame and the fill towards the accent, in light and dark alike.
+   Layout, the same for every card: a one-column grid. The first row is the head (box, icon and title on
+   one centred line); the description and the extra content follow on the rows below, from the inline-start
+   edge of the card over its whole content width, never in a narrow column beside the box and the icon. */
+.lyra-selectable-card-group { display: grid; gap: var(--lyra-space-sm); }
+.lyra-selectable-card {align-content: start; background: var(--lyra-card-background, var(--lyra-color-surface)); border: 2px solid var(--lyra-color-border); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-sizing: border-box; color: var(--lyra-color-text); cursor: pointer; display: grid; font: inherit; gap: var(--lyra-space-xs); grid-template-columns: minmax(0, 1fr); inline-size: 100%; overflow-wrap: anywhere; padding: var(--lyra-card-pad); text-align: start; transition: background-color var(--lyra-duration-fast) ease, border-color var(--lyra-duration-fast) ease; }
+.lyra-selectable-card:hover:not([aria-disabled="true"]) { background: color-mix(in srgb, var(--lyra-color-accent) 7%, var(--lyra-card-background, var(--lyra-color-surface))); border-color: color-mix(in srgb, var(--lyra-color-accent) 55%, var(--lyra-color-border)); }
+.lyra-selectable-card:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-selectable-card.lyra-selectable-card--selected { background: var(--lyra-color-accent-subtle); border-color: var(--lyra-color-accent); }
+.lyra-selectable-card--selected:hover:not([aria-disabled="true"]) { background: color-mix(in srgb, var(--lyra-color-accent) 6%, var(--lyra-color-accent-subtle)); }
+.lyra-selectable-card[aria-disabled="true"] { cursor: default; opacity: 0.75; }
+.lyra-selectable-card__icon { --lyra-icon-size: 1.75rem; align-items: center; color: var(--lyra-color-text-muted); display: inline-flex; flex: none; justify-content: center; }
+.lyra-selectable-card__icon > svg { block-size: 1.75rem; inline-size: 1.75rem; }
+.lyra-selectable-card--selected .lyra-selectable-card__icon { color: var(--lyra-color-accent-strong); }
+.lyra-selectable-card__head { align-items: center; display: flex; gap: var(--lyra-space-md); min-inline-size: 0; }
+.lyra-selectable-card__extra { display: flex; flex-direction: column; gap: var(--lyra-space-xs); min-inline-size: 0; }
+/* The visible check box of a check box card (recette R2-4): drawn like .lyra-checkbox, but a decorative span,
+   so the card stays the one control. It keeps its size whether checked or not, so the text never moves. */
+.lyra-selectable-card__box { align-items: center; background: var(--lyra-color-surface); block-size: var(--lyra-check-size); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius-sm); box-sizing: border-box; display: inline-grid; flex: none; inline-size: var(--lyra-check-size); place-content: center; }
+.lyra-selectable-card__box::before { block-size: 0.5rem; border: solid var(--lyra-color-on-accent-fill); border-width: 0 2px 2px 0; box-sizing: border-box; content: ""; inline-size: 0.3125rem; opacity: 0; transform: translateY(-1px) rotate(45deg); }
+.lyra-selectable-card--selected .lyra-selectable-card__box { background: var(--lyra-color-accent-fill); border-color: var(--lyra-color-accent-fill); }
+.lyra-selectable-card--selected .lyra-selectable-card__box::before { opacity: 1; }
+/* LyraSelectableCard.Tone: one set of five colours per tone, read by the rules that follow. An untoned card never meets
+   them and keeps the rules above. The card shows its colour at rest too: the icon on a square tinted with it, as on an
+   LyraNavTile. Once chosen the card itself wears the tint, so the square takes the surface to stay visible. */
+.lyra-selectable-card--neutral { --lyra-selectable-card-tone: var(--lyra-color-text-muted); --lyra-selectable-card-tint: var(--lyra-color-surface-muted); --lyra-selectable-card-fill: var(--lyra-color-neutral-fill); --lyra-selectable-card-ink: var(--lyra-color-text); }
+.lyra-selectable-card--accent { --lyra-selectable-card-tone: var(--lyra-color-accent-strong); --lyra-selectable-card-tint: var(--lyra-color-accent-subtle); --lyra-selectable-card-fill: var(--lyra-color-accent-fill); --lyra-selectable-card-ink: var(--lyra-color-on-accent-fill); }
+.lyra-selectable-card--info { --lyra-selectable-card-tone: var(--lyra-color-info); --lyra-selectable-card-tint: var(--lyra-color-info-subtle); --lyra-selectable-card-fill: var(--lyra-color-info-bright); --lyra-selectable-card-ink: var(--lyra-color-on-bright); }
+.lyra-selectable-card--success { --lyra-selectable-card-tone: var(--lyra-color-success); --lyra-selectable-card-tint: var(--lyra-color-success-subtle); --lyra-selectable-card-fill: var(--lyra-color-success-bright); --lyra-selectable-card-ink: var(--lyra-color-on-bright); }
+.lyra-selectable-card--warning { --lyra-selectable-card-tone: var(--lyra-color-warning); --lyra-selectable-card-tint: var(--lyra-color-warning-subtle); --lyra-selectable-card-fill: var(--lyra-color-warning-deep); --lyra-selectable-card-ink: var(--lyra-color-on-deep); }
+.lyra-selectable-card--danger { --lyra-selectable-card-tone: var(--lyra-color-danger); --lyra-selectable-card-tint: var(--lyra-color-danger-subtle); --lyra-selectable-card-fill: var(--lyra-color-danger-deep); --lyra-selectable-card-ink: var(--lyra-color-on-deep); }
+.lyra-selectable-card--toned:hover:not([aria-disabled="true"]) { background: color-mix(in srgb, var(--lyra-selectable-card-tone) 7%, var(--lyra-card-background, var(--lyra-color-surface))); border-color: color-mix(in srgb, var(--lyra-selectable-card-tone) 55%, var(--lyra-color-border)); }
+.lyra-selectable-card.lyra-selectable-card--toned.lyra-selectable-card--selected { background: var(--lyra-selectable-card-tint); border-color: var(--lyra-selectable-card-tone); }
+.lyra-selectable-card--toned.lyra-selectable-card--selected:hover:not([aria-disabled="true"]) { background: color-mix(in srgb, var(--lyra-selectable-card-tone) 6%, var(--lyra-selectable-card-tint)); }
+.lyra-selectable-card--toned .lyra-selectable-card__icon, .lyra-selectable-card--toned.lyra-selectable-card--selected .lyra-selectable-card__icon { color: var(--lyra-selectable-card-tone); }
+.lyra-selectable-card--toned .lyra-selectable-card__icon { background: var(--lyra-selectable-card-tint); block-size: calc(var(--lyra-icon-box) * 4 / 3); border-radius: var(--lyra-radius); inline-size: calc(var(--lyra-icon-box) * 4 / 3); }
+.lyra-selectable-card--toned .lyra-selectable-card__icon > svg { block-size: 1.5rem; inline-size: 1.5rem; }
+.lyra-selectable-card--toned.lyra-selectable-card--selected .lyra-selectable-card__icon { background: var(--lyra-card-background, var(--lyra-color-surface)); }
+.lyra-selectable-card--toned.lyra-selectable-card--selected .lyra-selectable-card__box { background: var(--lyra-selectable-card-fill); border-color: var(--lyra-selectable-card-fill); }
+.lyra-selectable-card--toned .lyra-selectable-card__box::before { border-color: var(--lyra-selectable-card-ink); }
+/* The muted text falls short of 4.5:1 on the warning tint of the dark mode (4.45): on a chosen toned card the description takes the page text. */
+.lyra-selectable-card--toned.lyra-selectable-card--selected .lyra-selectable-card__description { color: var(--lyra-color-text); }
+.lyra-selectable-card__title { flex: 1 1 auto; font-weight: 600; min-inline-size: 0; }
+.lyra-selectable-card__description { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); }
+@media (prefers-reduced-motion: reduce) { .lyra-selectable-card { transition: none; } }
+
+.lyra-choice-list { border: 0; box-sizing: border-box; display: grid; gap: calc(var(--lyra-field-gap) + 2px); inline-size: 100%; margin: 0; min-inline-size: 0; padding: 0; }
+.lyra-choice-list__legend { color: var(--lyra-color-text); font-size: var(--lyra-font-size-label); font-weight: 600; inline-size: 100%; margin-block-end: 6px; padding: 0; }
+.lyra-choice-list__item { align-items: center; cursor: pointer; display: inline-flex; gap: 7px; }
+.lyra-choice-list__item > input { cursor: inherit; margin: 0; }
+/* LyraCheckBoxList.Columns: balanced columns on the fieldset itself, at most the number asked, 5rem each at least, so a
+   narrow list draws fewer with no media query. A multi-column box has no row gap: each item but the first carries it above,
+   and the margin at the top of a column falls away with the column break. The error line spans the columns. */
+.lyra-choice-list--columns { column-gap: var(--lyra-space-xl); display: block; }
+.lyra-choice-list--columns > .lyra-choice-list__item { break-inside: avoid; display: flex; }
+.lyra-choice-list--columns > .lyra-choice-list__item + .lyra-choice-list__item { margin-block-start: calc(var(--lyra-field-gap) + 2px); }
+.lyra-choice-list--columns > :not(.lyra-choice-list__item, .lyra-choice-list__legend) { column-span: all; margin-block-start: calc(var(--lyra-field-gap) - 2px); }
+.lyra-choice-list--columns-1 { columns: 5rem 1; }
+.lyra-choice-list--columns-2 { columns: 5rem 2; }
+.lyra-choice-list--columns-3 { columns: 5rem 3; }
+.lyra-choice-list--columns-4 { columns: 5rem 4; }
+.lyra-choice-list--columns-5 { columns: 5rem 5; }
+.lyra-choice-list--columns-6 { columns: 5rem 6; }
+/* Invalid (an Error, or a validation message of the form), every radio or check box of the list takes
+   the danger border, as an invalid field does. */
+.lyra-choice-list--invalid :is(.lyra-radio, .lyra-checkbox) { border-color: var(--lyra-color-danger); }
+/* Une option indisponible se lit comme telle avant qu'on essaie de la choisir. */
+.lyra-choice-list__item:is(.lyra-choice-list__item--disabled, :has(> input:disabled)) { color: var(--lyra-color-text-muted); cursor: not-allowed; opacity: 0.55; }
+/* Trop large pour sa place, la barre défile sous un chevron de chaque côté qui cache encore des
+   options, comme les onglets, sans barre de défilement ; le rembourrage garde l'anneau de focus. */
+.lyra-select-bar { align-items: center; display: inline-flex; max-inline-size: 100%; min-inline-size: 0; position: relative; vertical-align: middle; }
+.lyra-select-bar__viewport { display: flex; margin: -0.1875rem; min-inline-size: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 0.1875rem; scroll-behavior: smooth; scrollbar-width: none; }
+.lyra-select-bar__viewport::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { .lyra-select-bar__viewport { scroll-behavior: auto; } }
+/* Les chevrons sont ceux d'une pile qui défile (.lyra-stack-scroll__button), posés sur les bouts de la barre. */
+.lyra-select-bar__scroll { z-index: 2; }
+.lyra-select-bar__item {
+    align-items: center;
+    background: var(--lyra-color-surface);
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    box-sizing: border-box;
+    color: var(--lyra-color-text);
+    cursor: pointer;
+    display: inline-flex;
+    flex: 0 0 auto;
+    font: inherit;
+    gap: var(--lyra-space-sm);
+    min-height: var(--lyra-control-height);
+    padding: 0 var(--lyra-space-md);
+    white-space: nowrap;
+}
+/* Logical corners: the welded ends follow the reading direction. */
+.lyra-select-bar__item:first-child { border-end-start-radius: var(--lyra-radius); border-start-start-radius: var(--lyra-radius); }
+.lyra-select-bar__item:last-child { border-end-end-radius: var(--lyra-radius); border-start-end-radius: var(--lyra-radius); }
+.lyra-select-bar__item + .lyra-select-bar__item { border-inline-start: 0; }
+/* Selected takes the fill of every selected control (primary button, checked box, current page). */
+.lyra-select-bar__item--selected { background: var(--lyra-color-accent-fill); border-color: var(--lyra-color-accent-fill); color: var(--lyra-color-on-accent-fill); }
+.lyra-select-bar__item:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; z-index: 1; }
+/* Une option indisponible est hachurée ; la barre entière désactivée s'éteint d'un bloc. */
+.lyra-select-bar__item:disabled { background: repeating-linear-gradient(135deg, var(--lyra-color-surface-muted) 0 0.375rem, var(--lyra-color-surface) 0.375rem 0.75rem); color: var(--lyra-color-text-muted); cursor: not-allowed; }
+.lyra-select-bar__item--selected:disabled { background: color-mix(in srgb, var(--lyra-color-accent-fill) 45%, var(--lyra-color-surface)); border-color: transparent; color: var(--lyra-color-on-accent-fill); }
+.lyra-select-bar--disabled .lyra-select-bar__item:not(.lyra-select-bar__item--selected) { background: var(--lyra-color-surface-muted); }
+.lyra-select-bar--disabled .lyra-select-bar__item { opacity: 0.6; }
+.lyra-slider { align-items: center; display: flex; gap: var(--lyra-space-sm); }
+.lyra-slider__input { accent-color: var(--lyra-color-accent); flex: 1; min-inline-size: 0; }
+.lyra-slider--vertical { align-items: center; flex-direction: column; }
+.lyra-slider--vertical .lyra-slider__input { writing-mode: vertical-lr; }
+.lyra-slider__value,
+.lyra-color-picker__value { color: var(--lyra-color-text); font-variant-numeric: tabular-nums; }
+.lyra-color-picker { align-items: center; display: inline-flex; gap: var(--lyra-space-sm); }
+.lyra-color-picker__input { background: transparent; border: 0; height: calc(var(--lyra-control-height) + 0.25rem); width: 3.5rem; }
+/* Envoi : une zone de dépôt en pointillés que le contrôle natif couvre, invisible, puis la liste des
+   fichiers, chacun sur sa ligne avec son icône dans une case, son nom, sa taille et, liée, sa croix. */
+.lyra-upload { display: grid; gap: var(--lyra-space-sm); }
+.lyra-upload__zone { align-items: center; background: color-mix(in srgb, var(--lyra-color-accent) 3%, var(--lyra-color-surface)); border: calc(1.5 * var(--lyra-border-width)) dashed color-mix(in srgb, var(--lyra-color-text) 28%, transparent); border-radius: var(--lyra-card-radius, var(--lyra-radius)); display: grid; gap: 6px; justify-items: center; padding: calc(var(--lyra-section-pad) - 2px) var(--lyra-section-pad); position: relative; text-align: center; transition: background-color var(--lyra-duration-fast) ease, border-color var(--lyra-duration-fast) ease; }
+.lyra-upload__input { block-size: 100%; cursor: pointer; inline-size: 100%; inset: 0; opacity: 0; position: absolute; }
+.lyra-upload__zone .lyra-disc { background: var(--lyra-color-accent-subtle); color: var(--lyra-color-accent-strong); }
+.lyra-upload__prompt { font-weight: 600; }
+.lyra-upload__browse { color: var(--lyra-color-accent-strong); text-decoration: underline; }
+.lyra-upload__hint { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); }
+.lyra-upload__zone:hover { border-color: color-mix(in srgb, var(--lyra-color-accent) 55%, transparent); }
+.lyra-upload--dragging .lyra-upload__zone { background: var(--lyra-color-accent-subtle); border-color: var(--lyra-color-accent-fill); border-style: solid; }
+.lyra-upload__zone:has(> .lyra-upload__input:focus-visible) { border-color: var(--lyra-color-accent); box-shadow: var(--lyra-focus-ring); }
+/* Disabled: the text keeps its contrast (muted text on the muted surface, 4.5:1 in every theme), only the decorative disc fades;
+   the hint, readable while the control is disabled, keeps its own colour. */
+.lyra-upload--disabled .lyra-upload__disc { opacity: 0.55; }
+.lyra-upload--disabled .lyra-upload__zone { background: var(--lyra-color-surface-muted); border-color: var(--lyra-color-border); }
+.lyra-upload--disabled :is(.lyra-upload__prompt, .lyra-upload__browse) { color: var(--lyra-color-text-muted); text-decoration: none; }
+.lyra-upload--disabled .lyra-upload__input { cursor: not-allowed; }
+/* A single file as a field and a button welded into one control: inner corners square, no gap, the
+   field without its end rule so the button closes the pair, and the Browse button blue, the main
+   action of the field, as an input group reads (recette R-013, R-015). The field keeps room for
+   its text: it never shrinks under the "no file" line and leaves a gap before the button. The
+   native control covers both, so the pointer, the focus and the drop all reach it; the field shows
+   the focus ring and the button the hover of the pair. */
+.lyra-upload__field { align-items: stretch; display: flex; min-inline-size: 0; position: relative; }
+/* The text is centred by flex in the control height: the vertical padding of a field, added to the line
+   height of a span, made it 1 px taller than the button beside it. */
+.lyra-upload__field-value { align-items: center; border-end-end-radius: 0; border-inline-end-width: 0; border-start-end-radius: 0; display: flex; flex: 1 1 auto; min-inline-size: min(12rem, 40%); overflow: hidden; padding-block: 0; padding-inline-end: calc(0.875rem * var(--lyra-control-scale, 1)); text-overflow: ellipsis; white-space: nowrap; }
+.lyra-upload__field-value--empty { color: var(--lyra-color-text-muted); }
+.lyra-upload__field-button { border-end-start-radius: 0; border-start-start-radius: 0; flex: none; }
+.lyra-upload__field:hover > .lyra-upload__field-value { border-color: color-mix(in srgb, var(--lyra-color-text) 45%, var(--lyra-color-border)); }
+.lyra-upload__field:hover > .lyra-upload__field-button { background: var(--lyra-button-fill-hover); }
+.lyra-upload__field:has(> .lyra-upload__input:focus-visible) > .lyra-upload__field-value { border-color: var(--lyra-color-accent-fill); box-shadow: var(--lyra-focus-ring); }
+.lyra-upload--dragging .lyra-upload__field-value { background: var(--lyra-color-accent-subtle); border-color: var(--lyra-color-accent-fill); }
+.lyra-upload--disabled .lyra-upload__field > :is(.lyra-upload__field-value, .lyra-upload__field-button) { background: var(--lyra-color-surface-muted); border-color: var(--lyra-color-border); box-shadow: none; color: var(--lyra-color-text-muted); }
+.lyra-upload__list { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.lyra-upload__readonly:focus-visible { border-radius: var(--lyra-radius); box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-upload__file { align-items: center; background: var(--lyra-card-background, var(--lyra-color-surface)); border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-radius); display: grid; gap: 0.25rem 0.625rem; grid-template-columns: auto minmax(0, 1fr) auto; min-inline-size: 0; padding: var(--lyra-item-pad-y) 0.625rem; }
+.lyra-upload__file-icon { align-items: center; background: var(--lyra-color-neutral-fill); block-size: var(--lyra-icon-box); border-radius: var(--lyra-radius); color: var(--lyra-color-text-muted); display: grid; grid-row: span 2; inline-size: var(--lyra-icon-box); overflow: hidden; place-content: center; }
+.lyra-upload__file-name { font-weight: 500; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lyra-upload__file-meta { align-items: center; color: var(--lyra-color-text-muted); display: flex; font-size: var(--lyra-font-size-sm); gap: 8px; grid-column: 2; }
+.lyra-upload__actions { display: flex; gap: 2px; grid-column: 3; grid-row: 1 / span 2; }
+.lyra-upload__remove { background: transparent; border: 0; border-radius: var(--lyra-radius); color: var(--lyra-color-text-muted); cursor: pointer; display: inline-grid; flex: 0 0 auto; place-items: center; min-block-size: calc(var(--lyra-control-height) - 0.25rem); min-inline-size: calc(var(--lyra-control-height) - 0.25rem); }
+.lyra-upload__remove:hover { background: color-mix(in srgb, var(--lyra-color-danger) 14%, transparent); color: var(--lyra-color-danger); }
+.lyra-upload__remove:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-upload__remove:disabled { cursor: not-allowed; opacity: 0.5; }
+/* Reduced list: under it, the count, Show all or Show less with a chevron that turns, and Remove all
+   pushed to the end. */
+.lyra-upload__toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.lyra-upload__count { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-label); }
+.lyra-upload__clear { margin-inline-start: auto; }
+.lyra-upload__chevron { display: inline-grid; transition: transform var(--lyra-duration-medium) ease; }
+.lyra-upload__show-all[aria-expanded="true"] .lyra-upload__chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .lyra-upload__zone, .lyra-upload__chevron { transition: none; } }
+.lyra-upload__cancel,
+.lyra-upload__retry { justify-self: start; }
+.lyra-upload__message { margin: 0; }
+.lyra-upload__message--error { color: var(--lyra-color-danger); }
+
+/* Les contrôles natifs et les barres de défilement suivent le thème de leur portée, clair compris. */
+[data-lyra-theme="light"] { color-scheme: light; }
+/* A scope that follows the system is light when the system is: without this, its scrollbars and native
+   pickers followed the host page, dark ones on light tokens under a dark host. The dark half is set
+   with the generated dark tokens. */
+@media (prefers-color-scheme: light) {
+    [data-lyra-theme="system"] { color-scheme: light; }
+}
+/* Sélecteurs de date, d'heure, de date et heure : un champ texte et son bouton, et un panneau sur le
+   calque des surfaces flottantes (jetons --lyra-overlay-*), comme le menu. Le contrôle natif de date
+   dessinait sa fenêtre lui-même, sans style possible ; celle-ci suit le thème et la densité : cases du
+   calendrier à --lyra-cal-cell, marge du panneau à --lyra-pop-pad, champ à --lyra-control-height,
+   éléments des colonnes d'heure à --lyra-item-pad-y. */
+.lyra-date { position: relative; }
+.lyra-date__field { position: relative; }
+.lyra-date__field .lyra-input { padding-inline-end: calc(var(--lyra-control-height) + 0.25rem); }
+.lyra-date__toggle { align-items: center; background: transparent; block-size: calc(var(--lyra-control-height) - 0.375rem); border: 0; border-radius: var(--lyra-radius); color: var(--lyra-color-text-muted); cursor: pointer; display: inline-grid; inline-size: calc(var(--lyra-control-height) - 0.375rem); inset-block-start: 50%; inset-inline-end: 3px; padding: 0; place-content: center; position: absolute; transform: translateY(-50%); }
+/* La cible atteint 44 px sans changer le dessin du bouton, comme la fermeture des alertes. */
+.lyra-date__toggle::before { content: ""; inset: min(0px, calc((var(--lyra-control-height) - 0.375rem - 2.75rem) / 2)); position: absolute; }
+.lyra-date__toggle:hover:not(:disabled),
+.lyra-date__toggle[aria-expanded="true"] { background: var(--lyra-color-surface-hover); color: var(--lyra-color-accent-strong); }
+.lyra-date__toggle:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-date__toggle:disabled { cursor: not-allowed; opacity: 0.55; }
+.lyra-date__toggle svg { block-size: 1.05rem; inline-size: 1.05rem; }
+.lyra-calendar {
+    --lyra-button-size: calc(var(--lyra-control-height) - 0.25rem);
+    backdrop-filter: var(--lyra-overlay-filter, none);
+    background: var(--lyra-overlay-background, var(--lyra-color-surface));
+    border: var(--lyra-card-border-width, var(--lyra-border-width, 1px)) solid var(--lyra-card-border-color, var(--lyra-color-border));
+    border-radius: var(--lyra-card-radius, var(--lyra-radius));
+    box-shadow: var(--lyra-overlay-shadow, var(--lyra-card-shadow, 0 0 #0000));
+    box-sizing: border-box;
+    color: var(--lyra-color-text);
+    /* Fixed to the window and placed by lyra-focus.js under its field (--lyra-picker-x and -y): a
+       dialog, a card or a grid that scrolls or clips its content can neither cut the panel nor grow a
+       scrollbar for it. Until the script has placed it, it waits out of sight, never at a corner. */
+    left: var(--lyra-picker-x, -200vw);
+    padding: var(--lyra-pop-pad);
+    position: fixed;
+    top: var(--lyra-picker-y, 0);
+    z-index: var(--lyra-z-popover);
+}
+.lyra-calendar__head { align-items: center; display: flex; gap: 4px; justify-content: space-between; margin-block-end: 6px; }
+.lyra-calendar__title { font-size: var(--lyra-control-font); font-weight: 600; padding-inline-start: 6px; text-transform: capitalize; }
+.lyra-calendar__nav { display: flex; gap: 2px; }
+.lyra-calendar__grid { display: grid; gap: 2px; grid-template-columns: repeat(7, var(--lyra-cal-cell)); }
+/* Les rangées portent le rôle row de la grille ARIA sans créer de boîte : les cases restent dans la
+   grille CSS. */
+.lyra-calendar__row { display: contents; }
+.lyra-calendar__weekday { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-xs); font-weight: 600; padding-block: calc(var(--lyra-item-pad-y) - 1px); text-align: center; text-transform: uppercase; }
+.lyra-calendar__day { background: transparent; block-size: var(--lyra-cal-cell); border: 0; border-radius: var(--lyra-radius); color: var(--lyra-color-text); cursor: pointer; font: inherit; font-size: var(--lyra-control-font); font-variant-numeric: tabular-nums; inline-size: var(--lyra-cal-cell); padding: 0; }
+.lyra-calendar__day:hover:not(:disabled) { background: var(--lyra-color-surface-hover); }
+.lyra-calendar__day--outside { color: var(--lyra-color-text-muted); opacity: 0.6; }
+.lyra-calendar__day--today { box-shadow: inset 0 0 0 1px var(--lyra-color-accent-fill); color: var(--lyra-color-accent-strong); font-weight: 600; }
+.lyra-calendar__day[aria-selected="true"] { background: var(--lyra-color-accent-fill); box-shadow: none; color: var(--lyra-color-on-accent-fill); font-weight: 600; }
+.lyra-calendar__day:disabled { cursor: not-allowed; opacity: 0.35; }
+.lyra-calendar__day:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-calendar__foot { border-block-start: var(--lyra-border-width, 1px) solid var(--lyra-card-border-color, var(--lyra-color-border)); display: flex; justify-content: space-between; margin-block-start: 8px; padding-block-start: 8px; }
+.lyra-calendar__foot .lyra-button { --lyra-button-padding-inline: 0.625rem; }
+.lyra-picker__body { display: flex; gap: 10px; }
+/* Heure : deux colonnes qui défilent, heures et minutes (trois avec les secondes). */
+.lyra-time { display: flex; gap: 4px; }
+.lyra-picker__body .lyra-time { background: var(--lyra-color-surface-muted); border-radius: var(--lyra-radius); padding: var(--lyra-space-xs) var(--lyra-space-sm); }
+.lyra-time__col { display: flex; flex-direction: column; gap: 2px; inline-size: calc(var(--lyra-cal-cell) * 1.45); }
+.lyra-time__label { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-xs); font-weight: 600; padding: 4px 0; text-align: center; text-transform: uppercase; }
+.lyra-time__list { display: flex; flex-direction: column; gap: 2px; max-block-size: calc(var(--lyra-cal-cell) * 6.2); overflow-y: auto; scrollbar-color: color-mix(in srgb, var(--lyra-color-text) 25%, transparent) transparent; scrollbar-width: thin; }
+.lyra-time__item { background: transparent; border: 0; border-radius: var(--lyra-radius); color: var(--lyra-color-text); cursor: pointer; flex: none; font: inherit; font-size: var(--lyra-control-font); font-variant-numeric: tabular-nums; padding: var(--lyra-item-pad-y) 0; }
+.lyra-time__item:hover:not(:disabled) { background: var(--lyra-color-surface-hover); }
+.lyra-time__item[aria-selected="true"] { background: var(--lyra-color-accent-fill); color: var(--lyra-color-on-accent-fill); font-weight: 600; }
+.lyra-time__item:disabled { cursor: not-allowed; opacity: 0.35; }
+.lyra-time__item:focus-visible { box-shadow: var(--lyra-focus-ring-inset); outline: none; }
+
+.lyra-toggle-button,
+.lyra-split-button__main,
+.lyra-split-button__toggle {
+    background: var(--lyra-color-surface);
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    color: var(--lyra-color-text);
+    cursor: pointer;
+    font: inherit;
+}
+/* Bouton bascule et bouton partagé : le gabarit d'LyraButton, tailles et forme du thème comprises. */
+.lyra-toggle-button,
+.lyra-split-button__main,
+.lyra-split-button__toggle { align-items: center; box-shadow: var(--lyra-button-shadow); box-sizing: border-box; display: inline-flex; font-size: var(--lyra-button-font-size, var(--lyra-control-font)); font-weight: var(--lyra-button-font-weight); gap: var(--lyra-space-sm); justify-content: center; letter-spacing: var(--lyra-button-letter-spacing); min-height: max(1.5rem, var(--lyra-button-size, var(--lyra-control-height))); text-transform: var(--lyra-button-text-transform); }
+/* The end padding gives the letter spacing back, as on LyraButton. */
+.lyra-toggle-button,
+.lyra-split-button__main { padding-block: 0; padding-inline: var(--lyra-button-padding-inline, var(--lyra-button-pad-x)) calc(var(--lyra-button-padding-inline, var(--lyra-button-pad-x)) - var(--lyra-button-letter-spacing, 0em)); }
+.lyra-toggle-button { border-radius: var(--lyra-button-radius, var(--lyra-radius)); }
+.lyra-toggle-button:where(:has(> .lyra-icon:only-child)) { min-inline-size: max(1.5rem, var(--lyra-button-size, var(--lyra-control-height))); padding-inline: 0; }
+.lyra-toggle-button--pressed { background: var(--lyra-color-accent-fill); border-color: var(--lyra-color-accent-fill); color: var(--lyra-color-on-accent-fill); }
+.lyra-split-button { display: inline-flex; position: relative; }
+/* Logical corners, one longhand each: the ends follow the reading direction, and a two-value theme
+   radius (Nénuphar's leaf) stays one valid elliptical corner instead of breaking a shorthand. */
+.lyra-split-button__main { border-end-start-radius: var(--lyra-button-radius, var(--lyra-radius)); border-start-start-radius: var(--lyra-button-radius, var(--lyra-radius)); }
+/* The icon of the main part follows the split button: small in a small one, medium otherwise. */
+.lyra-split-button--small > .lyra-split-button__main { --lyra-icon-size: 1rem; }
+.lyra-split-button__toggle { border-inline-start: 0; border-end-end-radius: var(--lyra-button-radius, var(--lyra-radius)); border-start-end-radius: var(--lyra-button-radius, var(--lyra-radius)); min-inline-size: max(1.5rem, var(--lyra-button-size, var(--lyra-control-height))); padding: 0; }
+/* Variants: the four colours of LyraButton, read by both parts together. Secondary is the default
+   and renders without a class, so the component root holds its neutral fill. */
+.lyra-split-button { --lyra-button-fill: var(--lyra-color-neutral-fill); --lyra-button-fill-hover: var(--lyra-color-neutral-fill-hover); --lyra-button-fill-active: var(--lyra-color-neutral-fill-active); --lyra-button-ink: var(--lyra-color-text); }
+.lyra-split-button--primary { --lyra-button-fill: var(--lyra-color-accent-fill); --lyra-button-fill-hover: var(--lyra-color-accent-fill-hover); --lyra-button-fill-active: var(--lyra-color-accent-fill-active); --lyra-button-ink: var(--lyra-color-on-accent-fill); }
+.lyra-split-button--info { --lyra-button-fill: var(--lyra-color-info-bright); --lyra-button-fill-hover: var(--lyra-color-info-bright-hover); --lyra-button-fill-active: var(--lyra-color-info-bright-active); --lyra-button-ink: var(--lyra-color-on-bright); }
+.lyra-split-button--success { --lyra-button-fill: var(--lyra-color-success-bright); --lyra-button-fill-hover: var(--lyra-color-success-bright-hover); --lyra-button-fill-active: var(--lyra-color-success-bright-active); --lyra-button-ink: var(--lyra-color-on-bright); }
+.lyra-split-button--warning { --lyra-button-fill: var(--lyra-color-warning-deep); --lyra-button-fill-hover: var(--lyra-color-warning-deep-hover); --lyra-button-fill-active: var(--lyra-color-warning-deep-active); --lyra-button-ink: var(--lyra-color-on-deep); }
+.lyra-split-button--danger { --lyra-button-fill: var(--lyra-color-danger-deep); --lyra-button-fill-hover: var(--lyra-color-danger-deep-hover); --lyra-button-fill-active: var(--lyra-color-danger-deep-active); --lyra-button-ink: var(--lyra-color-on-deep); }
+.lyra-split-button > :is(.lyra-split-button__main, .lyra-split-button__toggle) { background: var(--lyra-button-fill); border-color: var(--lyra-button-border-color); color: var(--lyra-button-ink); transition: background-color var(--lyra-duration-fast) ease, color var(--lyra-duration-fast) ease, box-shadow var(--lyra-duration-fast) ease, transform var(--lyra-duration-press) ease; }
+.lyra-split-button > :is(.lyra-split-button__main, .lyra-split-button__toggle):hover:not(:disabled) { background: var(--lyra-button-fill-hover); }
+.lyra-split-button > :is(.lyra-split-button__main, .lyra-split-button__toggle):active:not(:disabled) { background: var(--lyra-button-fill-active); box-shadow: var(--lyra-button-press-shadow, var(--lyra-button-shadow)); transform: var(--lyra-button-press-transform, translateY(1px)); }
+/* A rule in the ink separates the two parts of one fill: the end border of the main part (a start border on the toggle would be a left bar). */
+.lyra-split-button:not(.lyra-split-button--ghost):not(.lyra-split-button--ghostdanger) > .lyra-split-button__main { border-inline-end: var(--lyra-border-width) solid color-mix(in srgb, var(--lyra-button-ink) 40%, transparent); }
+/* Ghost stays flat, at rest and pressed, for the reason given on .lyra-button--ghost. */
+.lyra-split-button--ghost { --lyra-button-fill: transparent; --lyra-button-fill-hover: var(--lyra-color-surface-hover); --lyra-button-fill-active: var(--lyra-color-surface-highlight); --lyra-button-ink: var(--lyra-color-accent-strong); }
+.lyra-split-button--ghostdanger { --lyra-button-fill: transparent; --lyra-button-fill-hover: var(--lyra-color-danger-subtle); --lyra-button-fill-active: var(--lyra-color-danger-subtle); --lyra-button-ink: var(--lyra-color-danger); }
+.lyra-split-button--ghost > :is(.lyra-split-button__main, .lyra-split-button__toggle),
+.lyra-split-button--ghostdanger > :is(.lyra-split-button__main, .lyra-split-button__toggle) { --lyra-button-shadow: 0 0 #0000; border-color: transparent; }
+.lyra-split-button--ghost > :is(.lyra-split-button__main, .lyra-split-button__toggle):active:not(:disabled) { box-shadow: 0 0 #0000; }
+/* GhostDanger: the press keeps the danger tint and draws a ring in the danger text colour, as on .lyra-button--ghostdanger. */
+.lyra-split-button--ghostdanger > :is(.lyra-split-button__main, .lyra-split-button__toggle):active:not(:disabled) { border-color: color-mix(in srgb, var(--lyra-color-danger) 55%, transparent); box-shadow: 0 0 #0000; }
+@media (prefers-reduced-motion: reduce) {
+    .lyra-split-button > :is(.lyra-split-button__main, .lyra-split-button__toggle) { transition: none; }
+}

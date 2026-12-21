@@ -1,0 +1,48 @@
+@namespace LyraEuropa.Blazor.Tests
+@using LyraEuropa.Blazor.Components
+
+@* A menu three levels deep: "Rapports" holds a group "Mensuels" (itself holding two entries) and a leaf,
+   "Paramètres" is a group whose children do not repeat its name, and "Café" is an accented leaf. The
+   host binds Expanded of "Rapports" the way an application keeps it, and counts what is reported back. *@
+<LyraPanelMenu ShowFilter="ShowFilter" Display="Display" @bind-Filter="Filter">
+    <LyraPanelMenuItem Id="g-reports" Text="Rapports" Expanded="ReportsExpanded" ExpandedChanged="OnReportsExpandedChanged">
+        <LyraPanelMenuItem Id="g-monthly" Text="Mensuels" Expanded="MonthlyExpanded">
+            <LyraPanelMenuItem Id="l-january" Text="@JanuaryText" Href="/reports/january" />
+            <LyraPanelMenuItem Id="l-february" Text="Février" Href="/reports/february" />
+        </LyraPanelMenuItem>
+        <LyraPanelMenuItem Id="l-summary" Text="Synthèse" Href="/reports/summary" />
+    </LyraPanelMenuItem>
+    <LyraPanelMenuItem Id="g-settings" Text="Paramètres">
+        <LyraPanelMenuItem Id="l-general" Text="Général" Href="/settings/general" />
+        <LyraPanelMenuItem Id="l-security" Text="Sécurité" Href="/settings/security" />
+        @if (ShowExtra)
+        {
+            <LyraPanelMenuItem Id="l-extra" Text="Extra" Href="/settings/extra" />
+        }
+    </LyraPanelMenuItem>
+    <LyraPanelMenuItem Id="l-cafe" Text="Café" Href="/cafe" />
+</LyraPanelMenu>
+
+@code {
+    [Parameter] public bool ShowFilter { get; set; } = true;
+
+    [Parameter] public LyraPanelMenuDisplay Display { get; set; } = LyraPanelMenuDisplay.IconAndText;
+
+    [Parameter] public string? Filter { get; set; }
+
+    [Parameter] public bool ShowExtra { get; set; }
+
+    [Parameter] public string JanuaryText { get; set; } = "Janvier";
+
+    [Parameter] public bool MonthlyExpanded { get; set; }
+
+    public bool ReportsExpanded { get; private set; }
+
+    public List<bool> ExpandedReports { get; } = [];
+
+    private void OnReportsExpandedChanged(bool expanded)
+    {
+        ReportsExpanded = expanded;
+        ExpandedReports.Add(expanded);
+    }
+}

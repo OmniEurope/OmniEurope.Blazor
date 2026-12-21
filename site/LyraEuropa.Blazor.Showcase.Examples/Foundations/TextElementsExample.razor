@@ -1,0 +1,19 @@
+@* Every element LyraText renders, read from the enumeration, then a Title and a Caption in context:
+   the two block elements carry margins (the spacing utilities such as lyra-u-mb-xs) without an extra
+   display class. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Gap="LyraSpacing.Small">
+        @foreach (var element in Elements)
+        {
+            <LyraRow @key="element" Gap="LyraSpacing.Medium" Align="LyraAlignment.Center" Wrap="true">
+                <code>@TypographySpecimens.ElementTag(element)</code>
+                <LyraText Element="element">@TypographySpecimens.ElementSample(element)</LyraText>
+            </LyraRow>
+        }
+    </LyraStack>
+    <div>
+        <LyraText Element="LyraTextElement.Title" Class="lyra-u-mb-xs">Open cases</LyraText>
+        <LyraText Element="LyraTextElement.Caption" Tone="LyraTextTone.Muted" Class="lyra-u-mb-sm">Cases waiting for a decision this quarter.</LyraText>
+        <LyraProgressBar Value="40" Label="Open cases" />
+    </div>
+</LyraStack>

@@ -1,0 +1,92 @@
+@page "/components/pie-charts"
+@using LyraEuropa.Blazor.Showcase.Examples.Charts
+
+<GalleryPageFrame Slug="pie-charts">
+    <Settings>
+        <LyraSettingsSection Title="@Text["PieChartsSettingsTitle"]" Description="@Text["PieChartsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["PieChartsOutsideLabels"]" Description="@Text["PieChartsOutsideLabelsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Tag" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraPieLabels" Options="@OutsideLabelOptions" @bind-Value="OutsideLabels" Label="@Text["PieChartsOutsideLabels"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PieChartsKind"]" Description="@Text["PieChartsKindDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ThemeSystem" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="PieChartKind"
+                                   Options="@KindOptions"
+                                   @bind-Value="Kind"
+                                   Label="@Text["PieChartsKind"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PieChartsDataset"]" Description="@Text["PieChartsDatasetDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Database" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="PieDataset"
+                                   Options="@DatasetOptions"
+                                   @bind-Value="Dataset"
+                                   Label="@Text["PieChartsDataset"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PieChartsSliceCount"]" Description="@Text["PieChartsSliceCountDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="SliceCountValue"
+                                Minimum="1"
+                                Maximum="@MaximumSlices"
+                                Step="1"
+                                ShowValue="true"
+                                aria-label="@Text["PieChartsSliceCount"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PieChartsZeroSlice"]" Description="@Text["PieChartsZeroSliceDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="IncludeZeroSlice" aria-label="@Text["PieChartsZeroSlice"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PieChartsLegend"]" Description="@Text["PieChartsLegendDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowLegend" aria-label="@Text["PieChartsLegend"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PieChartsDataTable"]" Description="@Text["PieChartsDataTableDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDataTable" aria-label="@Text["PieChartsDataTable"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PieChartsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-charts-pie">
+                    <PieChartExample Kind="Kind"
+                                     Dataset="Dataset"
+                                     SliceCount="SliceCount"
+                                     IncludeZeroSlice="IncludeZeroSlice"
+                                     ShowLegend="ShowLegend"
+                                     ShowDataTable="ShowDataTable"
+                                     OutsideLabels="OutsideLabels" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PieChartsGalleryTitle"]</HeaderContent>
+            <ChildContent><PieChartKindsExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PieChartsLabelsTitle"]</HeaderContent>
+            <ChildContent><PieChartLabelsExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

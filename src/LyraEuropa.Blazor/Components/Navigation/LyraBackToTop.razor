@@ -1,0 +1,18 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* A fixed frame in the end corner of the window, hidden until the script marks it data-shown (past the threshold),
+   so a prerendered or static page draws nothing to press. The button is a real LyraButton with its icon alone,
+   named by the label, which its tooltip repeats for the pointer. *@
+<div class="@Css("lyra-back-to-top")" @ref="_frame">
+    <LyraTooltip Text="@EffectiveLabel">
+        <LyraButton @attributes="AdditionalAttributes"
+                    Id="@Id"
+                    Variant="LyraButtonVariant.Primary"
+                    Label="@EffectiveLabel"
+                    OnClick="ScrollToTopAsync">
+            <Icon><LyraIcon Name="LyraIconName.ChevronUp" /></Icon>
+        </LyraButton>
+    </LyraTooltip>
+</div>

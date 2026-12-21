@@ -1,0 +1,518 @@
+/* Mind map (Diagram family). Geometry is SVG attributes, colours are the group tokens above. */
+.lyra-mindmap { display: flex; flex-direction: column; gap: var(--lyra-space-sm); }
+.lyra-mindmap__workspace { align-items: flex-start; display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); }
+.lyra-mindmap__frame { background: var(--lyra-grid-background, var(--lyra-card-background, var(--lyra-color-surface))); border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-shadow: var(--lyra-card-shadow, 0 0 #0000); flex: 1 1 24rem; min-width: 0; position: relative; }
+.lyra-mindmap__canvas { block-size: calc(var(--lyra-control-height) * 14 + 0.5rem); display: block; font-family: var(--lyra-font-family); inline-size: 100%; touch-action: none; user-select: none; }
+.lyra-mindmap__canvas:focus { outline: none; }
+.lyra-mindmap__canvas:focus-visible { box-shadow: var(--lyra-focus-ring-inset); outline: none; }
+.lyra-mindmap__node { cursor: grab; }
+.lyra-mindmap__canvas--readonly .lyra-mindmap__node { cursor: pointer; }
+.lyra-mindmap__canvas--linking .lyra-mindmap__node, .lyra-mindmap__canvas--selecting { cursor: crosshair; }
+.lyra-mindmap__canvas--dragging, .lyra-mindmap__canvas--dragging .lyra-mindmap__node { cursor: grabbing; }
+.lyra-mindmap__canvas--panning { cursor: move; }
+.lyra-mindmap__node--root, .lyra-mindmap__swatch--root { --lyra-mindmap-fill: var(--lyra-mindmap-root-fill); --lyra-mindmap-stroke: var(--lyra-mindmap-root-stroke); --lyra-mindmap-text: var(--lyra-mindmap-root-text); }
+.lyra-mindmap__node--green, .lyra-mindmap__swatch--green { --lyra-mindmap-fill: var(--lyra-mindmap-green-fill); --lyra-mindmap-stroke: var(--lyra-mindmap-green-stroke); --lyra-mindmap-text: var(--lyra-mindmap-green-text); }
+.lyra-mindmap__node--blue, .lyra-mindmap__swatch--blue { --lyra-mindmap-fill: var(--lyra-mindmap-blue-fill); --lyra-mindmap-stroke: var(--lyra-mindmap-blue-stroke); --lyra-mindmap-text: var(--lyra-mindmap-blue-text); }
+.lyra-mindmap__node--yellow, .lyra-mindmap__swatch--yellow { --lyra-mindmap-fill: var(--lyra-mindmap-yellow-fill); --lyra-mindmap-stroke: var(--lyra-mindmap-yellow-stroke); --lyra-mindmap-text: var(--lyra-mindmap-yellow-text); }
+.lyra-mindmap__node--red, .lyra-mindmap__swatch--red { --lyra-mindmap-fill: var(--lyra-mindmap-red-fill); --lyra-mindmap-stroke: var(--lyra-mindmap-red-stroke); --lyra-mindmap-text: var(--lyra-mindmap-red-text); }
+.lyra-mindmap__node--pink, .lyra-mindmap__swatch--pink { --lyra-mindmap-fill: var(--lyra-mindmap-pink-fill); --lyra-mindmap-stroke: var(--lyra-mindmap-pink-stroke); --lyra-mindmap-text: var(--lyra-mindmap-pink-text); }
+.lyra-mindmap__node--orange, .lyra-mindmap__swatch--orange { --lyra-mindmap-fill: var(--lyra-mindmap-orange-fill); --lyra-mindmap-stroke: var(--lyra-mindmap-orange-stroke); --lyra-mindmap-text: var(--lyra-mindmap-orange-text); }
+.lyra-mindmap__node--purple, .lyra-mindmap__swatch--purple { --lyra-mindmap-fill: var(--lyra-mindmap-purple-fill); --lyra-mindmap-stroke: var(--lyra-mindmap-purple-stroke); --lyra-mindmap-text: var(--lyra-mindmap-purple-text); }
+.lyra-mindmap__node--teal, .lyra-mindmap__swatch--teal { --lyra-mindmap-fill: var(--lyra-mindmap-teal-fill); --lyra-mindmap-stroke: var(--lyra-mindmap-teal-stroke); --lyra-mindmap-text: var(--lyra-mindmap-teal-text); }
+.lyra-mindmap__node--indigo, .lyra-mindmap__swatch--indigo { --lyra-mindmap-fill: var(--lyra-mindmap-indigo-fill); --lyra-mindmap-stroke: var(--lyra-mindmap-indigo-stroke); --lyra-mindmap-text: var(--lyra-mindmap-indigo-text); }
+.lyra-mindmap__node--gray, .lyra-mindmap__swatch--gray { --lyra-mindmap-fill: var(--lyra-mindmap-gray-fill); --lyra-mindmap-stroke: var(--lyra-mindmap-gray-stroke); --lyra-mindmap-text: var(--lyra-mindmap-gray-text); }
+.lyra-mindmap__node-shape { fill: var(--lyra-mindmap-fill); stroke: var(--lyra-mindmap-stroke); stroke-width: 1.5; transition: stroke var(--lyra-duration-fast) ease, stroke-width var(--lyra-duration-fast) ease; }
+.lyra-mindmap__node-label { fill: var(--lyra-mindmap-text); pointer-events: none; }
+.lyra-mindmap__node-label--bold { font-weight: 700; }
+.lyra-mindmap__node-label--italic { font-style: italic; }
+.lyra-mindmap__node--selected .lyra-mindmap__node-shape { stroke: var(--lyra-color-accent); stroke-width: 3; }
+.lyra-mindmap__node--link-source .lyra-mindmap__node-shape { stroke: var(--lyra-color-success); stroke-dasharray: 6 3; stroke-width: 3; }
+.lyra-mindmap__edge-hit { cursor: pointer; fill: none; stroke: transparent; stroke-width: 14; }
+.lyra-mindmap__edge-line { fill: none; pointer-events: none; stroke: var(--lyra-mindmap-edge); stroke-width: 2; }
+.lyra-mindmap__edge--selected .lyra-mindmap__edge-line { stroke: var(--lyra-color-danger); stroke-dasharray: 6 3; stroke-width: 3; }
+.lyra-mindmap__arrow-head { fill: var(--lyra-mindmap-edge); }
+/* NodeTemplate content: drawn inside the box, never a target of its own, so the node still drags and selects. */
+.lyra-mindmap__node-content { overflow: visible; pointer-events: none; }
+.lyra-mindmap__node-template { align-items: center; block-size: 100%; box-sizing: border-box; color: var(--lyra-mindmap-text); display: flex; font-family: var(--lyra-font-family); font-size: var(--lyra-font-size-sm); gap: var(--lyra-space-xs); justify-content: center; overflow: hidden; padding: var(--lyra-space-xs) var(--lyra-space-sm); }
+.lyra-mindmap__note { pointer-events: none; }
+.lyra-mindmap__note-shape { fill: var(--lyra-mindmap-note-fill); opacity: 0.85; stroke: var(--lyra-mindmap-note-stroke); }
+.lyra-mindmap__note-connector { opacity: 0.6; stroke: var(--lyra-mindmap-note-stroke); stroke-dasharray: 3 2; }
+.lyra-mindmap__note-text { fill: var(--lyra-mindmap-note-text); }
+.lyra-mindmap__lasso { fill: color-mix(in srgb, var(--lyra-color-accent) 12%, transparent); pointer-events: none; stroke: var(--lyra-color-accent); stroke-dasharray: 4 2; }
+.lyra-mindmap__banner { align-items: center; background: var(--lyra-color-accent); border-radius: var(--lyra-radius); color: var(--lyra-color-on-accent); display: flex; flex-direction: column; font-size: var(--lyra-font-size-sm); inset-block-start: var(--lyra-space-md); inset-inline: 0; margin-inline: auto; max-inline-size: max-content; padding: 0.375rem 0.75rem; pointer-events: none; position: absolute; }
+.lyra-mindmap__menu { backdrop-filter: var(--lyra-overlay-filter, none); background: var(--lyra-overlay-background, var(--lyra-color-surface)); border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius-lg)); box-shadow: var(--lyra-overlay-shadow, var(--lyra-shadow-md)); box-sizing: border-box; color: var(--lyra-color-text); display: flex; flex-direction: column; font-family: var(--lyra-font-family); font-size: var(--lyra-font-size-base); padding: 0.375rem 0; }
+.lyra-mindmap__menu-item { align-items: center; background: none; border: 0; color: inherit; cursor: pointer; display: flex; font: inherit; min-height: 2.75rem; padding: 0 var(--lyra-space-lg); text-align: start; }
+.lyra-mindmap__menu-item:hover, .lyra-mindmap__menu-item:focus-visible { background: var(--lyra-color-surface-muted); outline: none; }
+.lyra-mindmap__menu-item--danger { color: var(--lyra-color-danger); }
+.lyra-mindmap__menu-separator { border-top: var(--lyra-border-width) solid var(--lyra-color-border); margin: 0.25rem 0; }
+.lyra-mindmap__menu-colors { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem 0.75rem; }
+.lyra-mindmap__swatch { align-items: center; background: none; border: 0; border-radius: var(--lyra-radius); cursor: pointer; display: inline-flex; justify-content: center; min-height: 2.75rem; min-width: 2.75rem; padding: 0; }
+.lyra-mindmap__swatch::before { background: var(--lyra-mindmap-fill); block-size: 1.5rem; border: 2px solid var(--lyra-mindmap-stroke); border-radius: var(--lyra-radius-circle); content: ""; inline-size: 1.5rem; }
+.lyra-mindmap__swatch:is([aria-checked="true"], [aria-pressed="true"])::before { box-shadow: 0 0 0 2px var(--lyra-color-surface), 0 0 0 4px var(--lyra-color-accent); }
+.lyra-mindmap__swatch:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-mindmap-toolbar { display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); }
+.lyra-mindmap-properties { border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); display: flex; flex: 0 1 16rem; flex-direction: column; gap: var(--lyra-space-md); min-width: 14rem; padding: var(--lyra-space-md); }
+.lyra-mindmap-properties__title { font-size: var(--lyra-font-size-lg); font-weight: 650; margin: 0; }
+.lyra-mindmap-properties__row { display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); }
+.lyra-mindmap-properties__hint { font-size: var(--lyra-font-size-sm); margin: 0; }
+@media (prefers-reduced-motion: reduce) { .lyra-mindmap__node-shape { transition: none; } }
+
+/* Page header: one block of fixed height (line 1 the title row, line 2 the breadcrumb or the
+   subtitle, always reserved) so every page starts its content at the same height. A title longer
+   than its line scrolls sideways; lyra-page-header.js marks the block with data-title-start and
+   data-title-end, which show the chevron of the side that still has text. */
+.lyra-page-header { --lyra-page-header-line: calc(var(--lyra-control-height) + 0.5rem); --lyra-page-header-trail: max(1.125rem, calc(var(--lyra-control-height) * 0.55)); display: flex; flex-direction: column; gap: var(--lyra-space-sm); margin-block-end: var(--lyra-space-lg); min-inline-size: 0; }
+/* In a stack the gap spaces the blocks: the header margin would add to it and set the header further
+   from the next block than the blocks are from each other (recette R1-7). */
+.lyra-stack > .lyra-page-header { margin-block-end: 0; }
+.lyra-page-header__frame { background: var(--lyra-color-surface); block-size: calc(var(--lyra-page-header-line) + 0.125rem + var(--lyra-page-header-trail)); border: var(--lyra-border-width) solid color-mix(in srgb, var(--lyra-color-accent) 24%, var(--lyra-color-border)); border-radius: var(--lyra-radius); box-sizing: content-box; display: flex; flex-direction: column; gap: 0.125rem; min-inline-size: 0; padding: var(--lyra-space-sm) var(--lyra-space-md); }
+.lyra-page-header__frame--plain { background: transparent; border: 0; border-radius: 0; padding: 0; }
+.lyra-page-header__row { align-items: center; block-size: var(--lyra-page-header-line); display: flex; flex: none; flex-wrap: nowrap; gap: var(--lyra-space-sm); min-inline-size: 0; }
+/* A scroll container clips at its padding box, and the line height of the title is shorter than its
+   glyphs: without room above and below, the descenders of g, j, p, q and y were cut by about 3 px in
+   Firefox. The padding gives them that room and the equal negative margin keeps the line where it was
+   (OE 1.5.0 check). */
+.lyra-page-header .lyra-page-header__title { flex: 0 1 auto; line-height: var(--lyra-page-header-line); margin: -0.25em 0; min-inline-size: 0; overflow-x: auto; overflow-y: hidden; padding-block: 0.25em; scrollbar-width: none; text-overflow: clip; white-space: nowrap; }
+.lyra-page-header .lyra-page-header__title::-webkit-scrollbar { display: none; }
+/* Optical middle (client application review R-83). Centring the line box of the title does not centre
+   its letters: where the baseline falls in that box depends on the ascent and descent of the font (the
+   middle of the capitals was on the row middle in one font, 1.3 px below it in Segoe UI). Trimmed to its
+   cap height and baseline, the title box holds just the capitals, so the row centres their middle; the
+   title then moves up a quarter of the gap between cap height and x-height, which puts the middle of
+   the row halfway between the two, where a lowercase title looks centred beside badges and buttons.
+   The wider padding, kept out of the layout by the equal negative margin, leaves room to the accents
+   above the capitals and to the descenders, which the scroll container would clip. Font-relative
+   units: right in any theme font. Without text-box (Firefox today) the title stays as it was. */
+@supports (text-box: trim-both cap alphabetic) {
+    .lyra-page-header .lyra-page-header__title { margin-block: -0.4em; padding-block: 0.4em; text-box: trim-both cap alphabetic; translate: 0 calc((1ex - 1cap) / 4); }
+}
+.lyra-page-header__scroll { display: none; flex: none; }
+.lyra-page-header__frame[data-title-start] .lyra-page-header__scroll--start,
+.lyra-page-header__frame[data-title-end] .lyra-page-header__scroll--end { display: inline-flex; }
+.lyra-page-header__scroll .lyra-icon:dir(rtl) { transform: scaleX(-1); }
+/* The icon sits in a line box of the same font and height as the title, so the two baselines meet.
+   vertical-align: middle puts the middle of the icon half an x-height above that baseline; the
+   relative shift moves it on to half a cap height, the middle of the capitals, whatever the font
+   (review point 95). The units resolve against the font of the title, which the icon box takes
+   through the heading classes; an icon given a font size of its own should keep the title's. */
+.lyra-page-header .lyra-page-header__icon { color: var(--lyra-color-accent-strong); display: block; flex: none; line-height: var(--lyra-page-header-line); margin: 0; overflow-wrap: normal; white-space: nowrap; }
+/* Equal negative margins keep the middle where it is while the icon no longer counts in the height of
+   the line: a logo taller than the line would otherwise grow it and move the baseline down. Inline,
+   since an image is a block of its own (lyra-image) and a block ignores vertical-align. */
+.lyra-page-header__icon > * { display: inline-block; inset-block-start: calc(0.5ex - 0.5cap); margin-block: calc(-1 * var(--lyra-page-header-line)); position: relative; vertical-align: middle; }
+/* With the trimmed title (R-83 above) the middle of the row is the optical middle of the title: the
+   icon is centred on the row as a flex item, like the badges and buttons, instead of on the middle of
+   the capitals of its own line box, which sat 1 to 2 px lower. */
+@supports (text-box: trim-both cap alphabetic) {
+    .lyra-page-header .lyra-page-header__icon { align-items: center; display: flex; }
+    .lyra-page-header__icon > * { inset-block-start: 0; margin-block: 0; }
+}
+.lyra-page-header__title-loading { flex: 0 1 16rem; }
+.lyra-page-header__title-loading .lyra-skeleton__item { min-height: calc(var(--lyra-control-height) - 0.75rem); }
+.lyra-page-header__row .lyra-badge,
+.lyra-page-header__row .lyra-button { flex-shrink: 0; white-space: nowrap; }
+.lyra-page-header__details { align-items: center; display: flex; flex: 1 0 auto; gap: var(--lyra-space-sm); }
+.lyra-page-header__badges { align-items: center; display: flex; flex-wrap: nowrap; gap: var(--lyra-space-xs); }
+.lyra-page-header__actions { align-items: center; display: flex; flex-wrap: nowrap; gap: var(--lyra-space-sm); justify-content: flex-end; margin-inline-start: auto; }
+.lyra-page-header__menu { flex: none; margin-inline-start: auto; }
+.lyra-page-header__details + .lyra-page-header__menu { margin-inline-start: 0; }
+/* The pinned actions are outside the fold: at the end of line 1, right before the menu, at every
+   width and in compact mode. The phone block below moves them to a row of their own. */
+.lyra-page-header__pinned { align-items: center; display: flex; flex: none; flex-wrap: nowrap; gap: var(--lyra-space-sm); margin-inline-start: auto; }
+.lyra-page-header__details + .lyra-page-header__pinned,
+.lyra-page-header__pinned + .lyra-page-header__menu { margin-inline-start: 0; }
+.lyra-page-header__toggle { display: none; }
+.lyra-page-header__trail { block-size: var(--lyra-page-header-trail); flex: none; font-size: var(--lyra-font-size-sm); line-height: var(--lyra-page-header-trail); min-inline-size: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; white-space: nowrap; }
+.lyra-page-header__trail .lyra-breadcrumb__list { flex-wrap: nowrap; white-space: nowrap; }
+.lyra-page-header__trail .lyra-breadcrumb__item { color: var(--lyra-color-text-muted); }
+/* A placeholder crumb sits on the line of the others: the skeleton is a grid, which a list item would
+   draw as a block taller than the trail, its slash on top. */
+.lyra-page-header__crumb-loading { align-items: center; display: inline-flex; }
+.lyra-page-header__crumb-loading .lyra-skeleton { inline-size: 5.5rem; }
+.lyra-page-header__trail-text { color: var(--lyra-color-text-muted); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lyra-page-header__subtitle { color: var(--lyra-color-text-muted); margin: 0; max-inline-size: 46rem; }
+.lyra-page-header__filters { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); }
+/* On a phone the badges and actions fold behind the "Show more" toggle; opened, they take a full
+   line and the block grows to hold it, which the reader asked for. The "⋮" menu stays in sight.
+   The title has a zero flex basis here: a wrapping row breaks before an item whose content width
+   does not fit, which would have dropped the "⋮" menu under a long title (recette R-31); with no
+   basis the title takes what line 1 leaves and scrolls the rest. Everything that wraps below line 1
+   has an order above 0, so line 1 holds the back button, icon, title, toggle and menu.
+   The data-compact block below applies the same fold at any width. */
+@media (max-width: 39.99rem) {
+    .lyra-page-header .lyra-page-header__title { flex: 1 1 0; }
+    .lyra-page-header__toggle { display: inline-flex; }
+    .lyra-page-header__menu { margin-inline-start: 0; }
+    .lyra-page-header__details:not(.lyra-page-header__details--open) { display: none; }
+    .lyra-page-header__row:has(> .lyra-page-header__details--open) { block-size: auto; flex-wrap: wrap; }
+    .lyra-page-header__frame:has(.lyra-page-header__details--open) { block-size: auto; }
+    .lyra-page-header__details--open { flex: 1 1 100%; flex-wrap: wrap; order: 2; }
+    .lyra-page-header__details--open :is(.lyra-page-header__badges, .lyra-page-header__actions) { flex-wrap: wrap; }
+    .lyra-page-header__details--open .lyra-page-header__actions { justify-content: flex-start; margin-inline-start: 0; }
+}
+/* The same fold at any width once line 1 has no room for the badges and actions beside the title:
+   lyra-page-header.js measures line 1 unfolded and marks the frame data-compact. Rule for rule the
+   phone block above, keyed on the attribute (Blazor owns the class attribute). */
+.lyra-page-header__frame[data-compact] .lyra-page-header__title { flex: 1 1 0; }
+.lyra-page-header__frame[data-compact] .lyra-page-header__toggle { display: inline-flex; }
+.lyra-page-header__frame[data-compact] .lyra-page-header__menu { margin-inline-start: 0; }
+.lyra-page-header__frame[data-compact] .lyra-page-header__details:not(.lyra-page-header__details--open) { display: none; }
+.lyra-page-header__frame[data-compact] .lyra-page-header__row:has(> .lyra-page-header__details--open) { block-size: auto; flex-wrap: wrap; }
+.lyra-page-header__frame[data-compact]:has(.lyra-page-header__details--open) { block-size: auto; }
+.lyra-page-header__frame[data-compact] .lyra-page-header__details--open { flex: 1 1 100%; flex-wrap: wrap; order: 2; }
+.lyra-page-header__frame[data-compact] .lyra-page-header__details--open :is(.lyra-page-header__badges, .lyra-page-header__actions) { flex-wrap: wrap; }
+.lyra-page-header__frame[data-compact] .lyra-page-header__details--open .lyra-page-header__actions { justify-content: flex-start; margin-inline-start: 0; }
+/* The pinned actions have no compact twin: the data-compact block keeps them at the end of line 1.
+   Only a phone moves them to a row of their own, right-aligned, the block growing by that row, and
+   after the breadcrumb: title, trail, then the main action, then the opened details (client application
+   acceptance review R-26; they came before the trail). Line 1 is a box of its own, so the frame lays
+   its items out instead (display: contents), the "⋮" menu still at the end of line 1. */
+@media (max-width: 39.99rem) {
+    .lyra-page-header__frame:has(.lyra-page-header__pinned) { align-items: center; block-size: auto; column-gap: var(--lyra-space-sm); flex-direction: row; flex-wrap: wrap; }
+    .lyra-page-header__row:has(> .lyra-page-header__pinned) { display: contents; }
+    .lyra-page-header__frame:has(.lyra-page-header__pinned) > .lyra-page-header__trail { flex: 1 1 100%; order: 1; }
+    .lyra-page-header__pinned { flex: 1 1 100%; justify-content: flex-end; margin-block-start: var(--lyra-space-xs); margin-inline-start: 0; order: 2; }
+    .lyra-page-header__frame:has(.lyra-page-header__pinned) .lyra-page-header__details--open { order: 3; }
+}
+
+.lyra-detail-shell { display: flex; flex-direction: column; min-inline-size: 0; }
+.lyra-detail-shell__loading { padding-block: var(--lyra-space-md); }
+.lyra-detail-shell__content[hidden] { display: none; }
+
+.lyra-empty-state { align-items: center; display: flex; flex-direction: column; gap: var(--lyra-space-md); padding: var(--lyra-space-xl); text-align: center; }
+.lyra-empty-state__icon { align-items: center; background: color-mix(in srgb, var(--lyra-color-accent) 10%, transparent); block-size: calc(var(--lyra-icon-box) + 1.25rem); border-radius: var(--lyra-radius-circle); color: var(--lyra-color-accent-strong); display: inline-flex; inline-size: calc(var(--lyra-icon-box) + 1.25rem); justify-content: center; }
+.lyra-empty-state .lyra-empty-state__title { font-size: var(--lyra-font-size-h5); font-weight: 650; margin: 0; }
+.lyra-empty-state__description { color: var(--lyra-color-text-muted); margin: 0; max-inline-size: 36rem; }
+.lyra-empty-state__actions { display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); justify-content: center; }
+
+.lyra-login-shell { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--lyra-space-xl); inline-size: 25rem; margin: clamp(1rem, 8vh, 5rem) auto; max-inline-size: 100%; }
+.lyra-login-shell__logo { display: flex; justify-content: center; }
+.lyra-login-shell__logo > :is(img, svg) { block-size: 4.5rem; inline-size: auto; }
+.lyra-login-shell__card { min-inline-size: 0; }
+.lyra-login-shell .lyra-login-shell__title { font-size: var(--lyra-font-size-h3); margin: 0 0 var(--lyra-space-md); }
+.lyra-login-shell__description { color: var(--lyra-color-text-muted); margin: 0 0 var(--lyra-space-lg); }
+/* The footer of a sign-in card holds links and a version line, read as text from the start: not the
+   row of actions a card footer ends with. The sign-up line leads it, a discreet text
+   link on the rank of "forgotten password", never a second button. */
+.lyra-login-shell__card > .lyra-card__footer { display: block; }
+.lyra-login-shell__sign-up { color: var(--lyra-color-text-muted); margin: 0; }
+.lyra-login-shell__sign-up + * { margin-block-start: var(--lyra-space-sm); }
+@media (max-width: 39.99rem) {
+    .lyra-login-shell { margin-block: var(--lyra-space-md); }
+    .lyra-login-shell__card > .lyra-card__body { padding: var(--lyra-space-md); }
+}
+
+/* Above every dialog, portal, window and tooltip: while the connection is down nothing under it can be acted on. */
+.lyra-connection-overlay { align-items: center; background: var(--lyra-color-overlay); display: flex; inset: 0; justify-content: center; padding: var(--lyra-space-lg); position: fixed; z-index: var(--lyra-z-blocking); }
+body:has(.lyra-connection-overlay) { overflow: hidden; }
+/* Drawn like a dialog: the card's opaque fill, its rule as an inset ring, its radius and the floating shadow. */
+.lyra-connection-overlay__card { align-items: center; background: var(--lyra-dialog-background, var(--lyra-card-background, var(--lyra-color-surface))); border-radius: var(--lyra-card-radius, var(--lyra-radius-lg)); box-shadow: inset 0 0 0 var(--lyra-border-width) var(--lyra-card-border-color, transparent), var(--lyra-overlay-shadow, var(--lyra-shadow-lg)); box-sizing: border-box; color: var(--lyra-color-text); display: flex; flex-direction: column; gap: var(--lyra-space-sm); inline-size: 100%; max-inline-size: 28rem; padding: var(--lyra-space-xl); text-align: center; }
+.lyra-connection-overlay__card:focus-visible { outline: none; }
+.lyra-connection-overlay__icon { color: var(--lyra-color-danger); }
+.lyra-connection-overlay__card--reconnecting .lyra-connection-overlay__icon { color: var(--lyra-color-warning); }
+.lyra-connection-overlay__icon .lyra-icon { block-size: 3rem; inline-size: 3rem; }
+.lyra-connection-overlay__title { font-size: var(--lyra-font-size-h4); margin: 0; }
+.lyra-connection-overlay__card p { margin: 0; }
+.lyra-connection-overlay__description,
+.lyra-connection-overlay__reason { color: var(--lyra-color-text-muted); }
+.lyra-connection-overlay__reason { font-size: var(--lyra-font-size-sm); overflow-wrap: anywhere; }
+.lyra-connection-overlay__countdown { font-variant-numeric: tabular-nums; }
+/* Fixed slots (see the markup): the reason keeps two lines, the spinner its own height, shown or not. */
+.lyra-connection-overlay__reason { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; min-block-size: calc(2lh); overflow: hidden; }
+.lyra-connection-overlay__spinner { align-items: center; block-size: 3rem; display: flex; justify-content: center; }
+.lyra-connection-overlay__spinner--idle { visibility: hidden; }
+.lyra-connection-overlay__action { margin-block-start: var(--lyra-space-sm); }
+
+.lyra-wizard { display: flex; flex: 1 0 auto; flex-direction: column; gap: var(--lyra-space-md); min-inline-size: 0; }
+.lyra-wizard .lyra-steps__button:disabled { color: var(--lyra-color-text-muted); cursor: default; }
+/* The body has a controlled height (LyraWizard.BodyHeight, else --lyra-wizard-body-height, else the
+   default below) and scrolls when a step is taller, so the foot keeps its place from one step to the
+   next. BodyHeight="auto" (lyra-wizard--flexible) gives the body back to its content. */
+.lyra-wizard__body { block-size: var(--lyra-wizard-body-height, min(24rem, 60vh)); flex: 0 0 auto; min-inline-size: 0; overflow: auto; }
+.lyra-wizard--flexible > .lyra-wizard__body { block-size: auto; flex: 1 0 auto; overflow: visible; }
+.lyra-wizard__body:focus-visible { outline: none; }
+/* The navigation stays at the foot of the window whatever the height of the step. In a container that
+   lays it out in a column (a dialog body, a page in a column) the wizard takes the height left and the
+   body pushes the foot down; a step longer than the window scrolls under the foot, which sticks to the
+   bottom edge. Only while it is stuck does the band take a fill (--lyra-wizard-actions-background, the
+   card surface by default), so a short step leaves no bar painted over the page. */
+.lyra-wizard__foot { container-type: scroll-state; inset-block-end: 0; margin-block-start: auto; position: sticky; z-index: 2; }
+.lyra-wizard__actions { border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); justify-content: flex-end; padding-block-start: var(--lyra-space-md); }
+@container scroll-state(stuck: bottom) {
+    .lyra-wizard__actions { background: var(--lyra-wizard-actions-background, var(--lyra-card-background, var(--lyra-color-surface))); padding-block-end: var(--lyra-space-sm); }
+}
+@supports not (container-type: scroll-state) {
+    .lyra-wizard__actions { background: var(--lyra-wizard-actions-background, transparent); }
+}
+
+/* A definition list in columns: the column count is a class, never a computed inline value. Each column
+   is two tracks shared by its items (subgrid): the labels take the width of the longest, capped at 40%
+   of the column, and the values all the room left, so a value wraps only when its line has no room
+   (request of a client application, 2026-10-26: values wrapped beside labels holding 40% for 3 words). */
+.lyra-description-list { display: grid; gap: 0 var(--lyra-space-xl); grid-template-columns: repeat(var(--lyra-description-columns, 1), fit-content(calc(40% / var(--lyra-description-columns, 1))) minmax(0, 1fr)); margin: 0; }
+.lyra-description-list--columns-2 { --lyra-description-columns: 2; }
+.lyra-description-list--columns-3 { --lyra-description-columns: 3; }
+.lyra-description-list--columns-4 { --lyra-description-columns: 4; }
+.lyra-description-list__item { align-items: center; border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); column-gap: var(--lyra-space-sm); display: grid; grid-column: span 2; grid-template-columns: subgrid; padding-block: var(--lyra-space-sm); }
+.lyra-description-list--columns-1 > :first-child,
+.lyra-description-list--columns-2 > :nth-child(-n + 2),
+.lyra-description-list--columns-3 > :nth-child(-n + 3),
+.lyra-description-list--columns-4 > :nth-child(-n + 4) { border-block-start: 0; }
+.lyra-description-list__label { color: var(--lyra-color-text-muted); font-weight: 500; min-inline-size: 0; }
+/* A label with its icon: the icon in the accent ink, sized by the package, one line with the text. */
+.lyra-description-list__label:has(> .lyra-description-list__icon) { align-items: center; display: flex; gap: var(--lyra-space-sm); }
+.lyra-description-list__icon { --lyra-icon-size: 1rem; color: var(--lyra-color-accent); display: inline-flex; flex: none; }
+.lyra-description-list__value { align-items: center; display: flex; gap: var(--lyra-space-xs); margin: 0; min-inline-size: 0; }
+.lyra-description-list__content { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
+.lyra-description-list__actions { display: inline-flex; flex: 0 0 auto; gap: var(--lyra-space-xs); }
+@media (max-width: 39.99rem) {
+    .lyra-description-list { --lyra-description-columns: 1; }
+    .lyra-description-list > :nth-child(n + 2) { border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); }
+}
+/* A responsive list (request of a client application, 2026-11-17): narrower than 30rem itself (a side
+   panel, a narrow card), whatever the screen, each label goes above its value, both at the start, and
+   every item takes a whole row. The container is named so the items of a non-responsive list nested in
+   a responsive one are never restyled; wider, the label and its value are centred on the same line. */
+.lyra-description-list--responsive { container: lyra-description-list / inline-size; }
+@container lyra-description-list (width < 30rem) {
+    .lyra-description-list--responsive > .lyra-description-list__item { align-items: start; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); row-gap: var(--lyra-space-xs); }
+    .lyra-description-list--responsive > :nth-child(n + 2) { border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); }
+}
+
+.lyra-relative-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* No gap of its own: every field already carries its reserved error line (.lyra-form-field__message), which is the room between two fields. */
+.lyra-dynamic-form { display: grid; gap: 0; min-inline-size: 0; }
+
+/* Status badge: a stale value keeps its colour, outlined, and says so beside it. */
+.lyra-status-badge { align-items: center; display: inline-flex; flex-wrap: wrap; gap: var(--lyra-space-xs); vertical-align: middle; }
+.lyra-status-badge__stale { align-items: center; color: var(--lyra-color-warning); display: inline-flex; font-size: var(--lyra-font-size-sm); gap: 0.125rem; }
+.lyra-status-badge__stale .lyra-icon { block-size: 0.875rem; inline-size: 0.875rem; }
+
+/* Code surfaces share the monospace stack and a line height the log virtualisation measures. */
+.lyra-log-viewer__viewport, .lyra-code-block__pre, .lyra-code-block__language, .lyra-code-viewer__code, .lyra-code-viewer__language, .lyra-unified-diff__path, .lyra-unified-diff__stats, .lyra-unified-diff__table { font-family: var(--lyra-font-family-monospace); font-size: var(--lyra-font-size-sm); }
+
+/* Log viewer: spacers and viewport height through custom properties set by lyra-log-viewer.js. */
+.lyra-log-viewer { --lyra-log-line: calc(var(--lyra-control-height) / 2 + 0.125rem); --lyra-log-viewer-surface: var(--lyra-grid-background, var(--lyra-card-background, var(--lyra-color-surface))); display: grid; gap: var(--lyra-space-sm); min-inline-size: 0; }
+.lyra-log-viewer__toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); }
+.lyra-log-viewer__match { background: color-mix(in srgb, var(--lyra-color-accent) 24%, transparent); border-radius: var(--lyra-radius-sm); color: inherit; font-weight: 700; }
+.lyra-log-viewer__level { flex: 0 0 auto; inline-size: auto; min-inline-size: 12rem; }
+.lyra-log-viewer__search { flex: 1 1 14rem; max-inline-size: 24rem; min-inline-size: 10rem; }
+.lyra-log-viewer__matches { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); white-space: nowrap; }
+.lyra-log-viewer__follow { margin-inline-start: auto; }
+.lyra-log-viewer__frame { min-inline-size: 0; position: relative; }
+.lyra-log-viewer__viewport { background: var(--lyra-log-viewer-surface); block-size: var(--lyra-grid-viewport, 24rem); border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-sizing: border-box; line-height: var(--lyra-log-line); overflow: auto; overscroll-behavior: contain; }
+.lyra-log-viewer__viewport:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-log-viewer__spacer { block-size: var(--lyra-grid-spacer, 0px); }
+/* Border-box: the padding counts inside the 100% floor, or every log would scroll sideways by it. */
+.lyra-log-viewer__line { box-sizing: border-box; display: flex; gap: var(--lyra-space-sm); inline-size: max-content; min-block-size: var(--lyra-log-line); min-inline-size: 100%; padding-inline: var(--lyra-space-sm); white-space: pre; }
+.lyra-log-viewer--wrap .lyra-log-viewer__line { inline-size: auto; overflow-wrap: anywhere; white-space: pre-wrap; }
+/* The gutter (number and time) sticks to the start of the viewport when the log scrolls sideways
+   (PLAN-001 lot 5). Opaque, so no scrolled text shows through: the tint of its row laid over the surface
+   of the log, in both modes. It covers the padding of the line before it and the gap after it. */
+.lyra-log-viewer__gutter { background: linear-gradient(var(--lyra-log-row-tint, transparent), var(--lyra-log-row-tint, transparent)), var(--lyra-log-viewer-surface); display: inline-flex; flex: none; gap: var(--lyra-space-sm); inset-inline-start: 0; margin-inline: calc(-1 * var(--lyra-space-sm)) calc(-1 * var(--lyra-space-sm)); padding-inline: var(--lyra-space-sm); position: sticky; z-index: 1; }
+.lyra-log-viewer--wrap .lyra-log-viewer__gutter { position: static; }
+.lyra-log-viewer__number { color: var(--lyra-color-text-muted); flex: none; min-inline-size: 4ch; text-align: end; user-select: none; }
+.lyra-log-viewer__time { color: var(--lyra-color-text-muted); flex: none; }
+.lyra-log-viewer__level-name { flex: none; font-weight: 650; min-inline-size: 8ch; }
+.lyra-log-viewer__text { flex: 1 1 auto; min-inline-size: 0; }
+.lyra-log-viewer__line--quiet .lyra-log-viewer__text { color: var(--lyra-color-text-muted); }
+.lyra-log-viewer__line--warning { --lyra-log-row-tint: var(--lyra-color-warning-subtle); background: var(--lyra-log-row-tint); color: var(--lyra-color-warning); }
+.lyra-log-viewer__line--error { --lyra-log-row-tint: var(--lyra-color-danger-subtle); background: var(--lyra-log-row-tint); color: var(--lyra-color-danger); }
+.lyra-log-viewer__line--warning .lyra-log-viewer__number, .lyra-log-viewer__line--error .lyra-log-viewer__number, .lyra-log-viewer__line--warning .lyra-log-viewer__time, .lyra-log-viewer__line--error .lyra-log-viewer__time { color: inherit; }
+/* The current line (a search match reached, a line asked for) is marked like a selected grid row: the
+   accent tint and text in 600, never an edge bar. */
+.lyra-log-viewer__line--current { --lyra-log-row-tint: color-mix(in srgb, var(--lyra-color-accent) 14%, transparent); background: var(--lyra-log-row-tint); font-weight: 600; }
+.lyra-log-viewer__empty { color: var(--lyra-color-text-muted); font-family: var(--lyra-font-family); margin: 0; padding: var(--lyra-space-md); }
+.lyra-log-viewer__jump { box-shadow: var(--lyra-shadow-md); inset-block-end: var(--lyra-space-md); inset-inline-end: var(--lyra-space-lg); position: absolute; }
+/* ANSI text (LyraAnsiText, LyraLogViewer.AnsiMode): attributes of the escape sequences of a line. The sixteen colours are the
+   --lyra-ansi-N tokens, each held at 4.5:1 on the log surface. A background is a faint tint of its colour, so the text laid on it
+   (the default one, or a colour of its own) keeps its ratio; a faint run takes the muted text colour, never an opacity that would lower it. */
+.lyra-ansi-bold { font-weight: 700; }
+.lyra-ansi-dim { color: var(--lyra-color-text-muted); }
+.lyra-ansi-italic { font-style: italic; }
+.lyra-ansi-underline { text-decoration: underline; }
+.lyra-ansi-bg-0 { background: color-mix(in srgb, var(--lyra-ansi-0) 12%, transparent); }
+.lyra-ansi-bg-1 { background: color-mix(in srgb, var(--lyra-ansi-1) 12%, transparent); }
+.lyra-ansi-bg-2 { background: color-mix(in srgb, var(--lyra-ansi-2) 12%, transparent); }
+.lyra-ansi-bg-3 { background: color-mix(in srgb, var(--lyra-ansi-3) 12%, transparent); }
+.lyra-ansi-bg-4 { background: color-mix(in srgb, var(--lyra-ansi-4) 12%, transparent); }
+.lyra-ansi-bg-5 { background: color-mix(in srgb, var(--lyra-ansi-5) 12%, transparent); }
+.lyra-ansi-bg-6 { background: color-mix(in srgb, var(--lyra-ansi-6) 12%, transparent); }
+.lyra-ansi-bg-7 { background: color-mix(in srgb, var(--lyra-ansi-7) 12%, transparent); }
+.lyra-ansi-bg-8 { background: color-mix(in srgb, var(--lyra-ansi-8) 12%, transparent); }
+.lyra-ansi-bg-9 { background: color-mix(in srgb, var(--lyra-ansi-9) 12%, transparent); }
+.lyra-ansi-bg-10 { background: color-mix(in srgb, var(--lyra-ansi-10) 12%, transparent); }
+.lyra-ansi-bg-11 { background: color-mix(in srgb, var(--lyra-ansi-11) 12%, transparent); }
+.lyra-ansi-bg-12 { background: color-mix(in srgb, var(--lyra-ansi-12) 12%, transparent); }
+.lyra-ansi-bg-13 { background: color-mix(in srgb, var(--lyra-ansi-13) 12%, transparent); }
+.lyra-ansi-bg-14 { background: color-mix(in srgb, var(--lyra-ansi-14) 12%, transparent); }
+.lyra-ansi-bg-15 { background: color-mix(in srgb, var(--lyra-ansi-15) 12%, transparent); }
+.lyra-ansi-fg-0 { color: var(--lyra-ansi-0); }
+.lyra-ansi-fg-1 { color: var(--lyra-ansi-1); }
+.lyra-ansi-fg-2 { color: var(--lyra-ansi-2); }
+.lyra-ansi-fg-3 { color: var(--lyra-ansi-3); }
+.lyra-ansi-fg-4 { color: var(--lyra-ansi-4); }
+.lyra-ansi-fg-5 { color: var(--lyra-ansi-5); }
+.lyra-ansi-fg-6 { color: var(--lyra-ansi-6); }
+.lyra-ansi-fg-7 { color: var(--lyra-ansi-7); }
+.lyra-ansi-fg-8 { color: var(--lyra-ansi-8); }
+.lyra-ansi-fg-9 { color: var(--lyra-ansi-9); }
+.lyra-ansi-fg-10 { color: var(--lyra-ansi-10); }
+.lyra-ansi-fg-11 { color: var(--lyra-ansi-11); }
+.lyra-ansi-fg-12 { color: var(--lyra-ansi-12); }
+.lyra-ansi-fg-13 { color: var(--lyra-ansi-13); }
+.lyra-ansi-fg-14 { color: var(--lyra-ansi-14); }
+.lyra-ansi-fg-15 { color: var(--lyra-ansi-15); }
+
+/* Code block: header with its actions, then the code. */
+.lyra-code-block { background: color-mix(in srgb, var(--lyra-color-text) 4%, var(--lyra-grid-background, var(--lyra-card-background, var(--lyra-color-surface)))); border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); margin: 0; min-inline-size: 0; }
+.lyra-code-block__header { align-items: center; border-block-end: var(--lyra-border-width) solid var(--lyra-color-border); display: flex; gap: var(--lyra-space-sm); min-block-size: calc(var(--lyra-control-height) + 0.25rem); padding-block: 0.125rem; padding-inline: var(--lyra-space-sm) 0.125rem; }
+.lyra-code-block__title { font-size: var(--lyra-font-size-sm); font-weight: 650; }
+.lyra-code-block__language, .lyra-code-viewer__language { color: var(--lyra-color-text-muted); }
+.lyra-code-block__actions { display: inline-flex; gap: 0.125rem; margin-inline-start: auto; }
+.lyra-code-block__pre { margin: 0; overflow-x: auto; padding: var(--lyra-space-sm) var(--lyra-space-md); white-space: pre; }
+.lyra-code-block__pre:focus-visible, .lyra-code-viewer__code:focus-visible, .lyra-unified-diff__scroll:focus-visible { box-shadow: var(--lyra-focus-ring-inset); outline: none; }
+.lyra-code-block--wrap .lyra-code-block__pre { overflow-wrap: anywhere; white-space: pre-wrap; }
+.lyra-code-block--inline { align-items: center; display: flex; }
+.lyra-code-block--inline .lyra-code-block__header { border: 0; order: 2; padding: 0.125rem; }
+.lyra-code-block--inline .lyra-code-block__pre { flex: 1 1 auto; min-inline-size: 0; padding-block: var(--lyra-space-xs); }
+.lyra-code-block__masked { letter-spacing: 0.05em; }
+
+/* Code viewer: numbered lines, links as buttons, a side panel beside the code. */
+.lyra-code-viewer { background: var(--lyra-grid-background, var(--lyra-card-background, var(--lyra-color-surface))); border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-shadow: var(--lyra-card-shadow, 0 0 #0000); display: grid; min-inline-size: 0; overflow: hidden; }
+.lyra-code-viewer__header { align-items: center; background: var(--lyra-color-surface-muted); border-block-end: var(--lyra-border-width) solid var(--lyra-color-border); display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); padding: var(--lyra-space-xs) var(--lyra-space-sm); }
+.lyra-code-viewer__title { font-weight: 650; overflow-wrap: anywhere; }
+.lyra-code-viewer__actions { align-items: center; display: inline-flex; flex-wrap: wrap; gap: 0.125rem; margin-inline-start: auto; }
+.lyra-code-viewer__body { display: grid; min-inline-size: 0; }
+.lyra-code-viewer--with-panel .lyra-code-viewer__body { grid-template-columns: minmax(0, 1fr) minmax(12rem, var(--lyra-code-viewer-panel-width, 20rem)); }
+.lyra-code-viewer__code { line-height: 1.25rem; max-block-size: var(--lyra-code-viewer-height, 32rem); min-inline-size: 0; overflow: auto; padding-block: calc(var(--lyra-cell-pad-y) / 2); }
+.lyra-code-viewer__line { display: flex; inline-size: max-content; min-inline-size: 100%; }
+.lyra-code-viewer--wrap .lyra-code-viewer__line { inline-size: auto; }
+.lyra-code-viewer__line--highlighted { background: var(--lyra-color-warning-subtle); }
+.lyra-code-viewer__number, .lyra-unified-diff__number { color: var(--lyra-color-text-muted); min-inline-size: 4ch; padding-inline: var(--lyra-space-sm); text-align: end; user-select: none; }
+.lyra-code-viewer__number { flex: none; }
+.lyra-code-viewer__text { background: none; flex: 1 1 auto; font: inherit; min-inline-size: 0; padding-inline-end: var(--lyra-space-md); white-space: pre; }
+.lyra-code-viewer--wrap .lyra-code-viewer__text { overflow-wrap: anywhere; white-space: pre-wrap; }
+.lyra-code-viewer__link { background: none; border: 0; border-radius: var(--lyra-radius-sm); color: var(--lyra-color-accent-strong); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; text-underline-offset: 0.15em; }
+.lyra-code-viewer__link:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-code-viewer__panel { background: var(--lyra-color-surface-muted); max-block-size: var(--lyra-code-viewer-height, 32rem); min-inline-size: 0; overflow: auto; padding: var(--lyra-space-sm); }
+.lyra-code-viewer__empty { color: var(--lyra-color-text-muted); font-family: var(--lyra-font-family); margin: 0; padding: var(--lyra-space-md); }
+@media (max-width: 39.99rem) {
+    .lyra-code-viewer--with-panel .lyra-code-viewer__body { grid-template-columns: minmax(0, 1fr); }
+    .lyra-code-viewer__panel { border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); }
+}
+
+/* Unified diff: one foldable section per file, old and new line numbers side by side. */
+.lyra-unified-diff { display: grid; gap: var(--lyra-space-sm); min-inline-size: 0; }
+.lyra-unified-diff__file { background: var(--lyra-grid-background, var(--lyra-card-background, var(--lyra-color-surface))); border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); min-inline-size: 0; overflow: hidden; }
+.lyra-unified-diff__file-header { align-items: center; background: var(--lyra-color-surface-muted); display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); padding: var(--lyra-space-xs) var(--lyra-space-sm); }
+.lyra-unified-diff__toggle { align-items: center; background: none; border: 0; border-radius: var(--lyra-radius); color: inherit; cursor: pointer; display: inline-flex; font: inherit; gap: var(--lyra-space-xs); min-block-size: calc(var(--lyra-control-height) - 0.25rem); min-inline-size: 0; padding: 0 var(--lyra-space-xs); text-align: start; }
+span.lyra-unified-diff__toggle { cursor: default; }
+.lyra-unified-diff__toggle:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-unified-diff__path { overflow-wrap: anywhere; }
+.lyra-unified-diff__stats { display: inline-flex; gap: var(--lyra-space-xs); margin-inline-start: auto; }
+.lyra-unified-diff__stat--added, .lyra-unified-diff__line--added .lyra-unified-diff__marker { color: var(--lyra-color-success); }
+.lyra-unified-diff__stat--removed, .lyra-unified-diff__line--removed .lyra-unified-diff__marker { color: var(--lyra-color-danger); }
+.lyra-unified-diff__file-actions { display: inline-flex; gap: 0.125rem; }
+.lyra-unified-diff__body { border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); }
+.lyra-unified-diff__scroll { overflow-x: auto; }
+.lyra-unified-diff__table { border-collapse: collapse; line-height: 1.25rem; min-inline-size: 100%; }
+.lyra-unified-diff__hunk td { background: var(--lyra-color-accent-subtle); color: var(--lyra-color-accent-strong); padding: calc(var(--lyra-cell-pad-y) / 4) var(--lyra-space-sm); white-space: pre; }
+.lyra-unified-diff__number { inline-size: 1%; vertical-align: top; white-space: nowrap; }
+.lyra-unified-diff__code { padding-inline-end: var(--lyra-space-md); white-space: pre; }
+.lyra-unified-diff--wrap .lyra-unified-diff__code { overflow-wrap: anywhere; white-space: pre-wrap; }
+.lyra-unified-diff__marker { display: inline-block; inline-size: 1.5ch; user-select: none; }
+.lyra-unified-diff__line--added { background: var(--lyra-color-success-subtle); }
+.lyra-unified-diff__line--removed { background: var(--lyra-color-danger-subtle); }
+.lyra-unified-diff__line--note .lyra-unified-diff__code { color: var(--lyra-color-text-muted); font-style: italic; }
+.lyra-unified-diff__note, .lyra-unified-diff__empty { color: var(--lyra-color-text-muted); margin: 0; padding: var(--lyra-space-md); }
+
+/* LyraKanban: columns side by side that scroll sideways when the board is narrower than they are. A
+   state is marked by a background, a dashed slot or a shadow, never by a bar on one edge. */
+.lyra-kanban { display: grid; min-inline-size: 0; }
+/* Positioned, so the text a column hides for screen readers (absolutely placed) scrolls with the columns instead of widening the page. */
+.lyra-kanban__columns { align-items: start; display: grid; position: relative; gap: var(--lyra-space-md); grid-auto-columns: minmax(12rem, 1fr); grid-auto-flow: column; overflow-x: auto; padding-block-end: var(--lyra-space-xs); }
+/* A column is a lane tinted like a settings tile, a card is drawn with the card tokens. */
+/* The column border takes a tenth of the text ink: the plain border token fell to 1.61 against a card surface
+   (Velours light, Néon and Halo dark), under the 1.7 of a border. */
+.lyra-kanban__column { background: color-mix(in srgb, var(--lyra-color-text) 4%, var(--lyra-card-background, var(--lyra-color-surface))); border: var(--lyra-border-width) solid color-mix(in srgb, var(--lyra-color-text) 10%, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); display: grid; gap: var(--lyra-space-sm); min-inline-size: 0; padding: var(--lyra-space-sm); }
+.lyra-kanban__column--drop { background: var(--lyra-color-accent-subtle); border-color: var(--lyra-color-accent); }
+.lyra-kanban__header { align-items: center; display: flex; gap: var(--lyra-space-sm); justify-content: space-between; min-block-size: calc(var(--lyra-control-height) - 0.25rem); }
+.lyra-kanban__title { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lyra-kanban__count { background: var(--lyra-color-surface); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius-pill); color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); min-inline-size: 1.5rem; padding: 0 var(--lyra-space-xs); text-align: center; }
+.lyra-kanban__cards { display: grid; gap: var(--lyra-space-sm); list-style: none; margin: 0; min-block-size: calc(var(--lyra-control-height) + 0.75rem); padding: 0; }
+.lyra-kanban__card { background: var(--lyra-card-background, var(--lyra-color-surface)); border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-radius); box-shadow: var(--lyra-card-shadow, var(--lyra-shadow-sm)); color: var(--lyra-color-text); cursor: grab; padding: var(--lyra-space-sm) var(--lyra-space-md); position: relative; }
+.lyra-kanban--readonly .lyra-kanban__card { cursor: default; }
+.lyra-kanban__card:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-kanban__card--grabbed { background: var(--lyra-color-accent-subtle); border-color: var(--lyra-color-accent); box-shadow: var(--lyra-shadow-md), var(--lyra-focus-ring); }
+.lyra-kanban__card--dragging { opacity: 0.5; }
+/* Where a dragged card would land: an empty dashed slot opened before the card it would precede. */
+.lyra-kanban__card--drop-before { margin-block-start: 3rem; }
+.lyra-kanban__card--drop-before::before { block-size: 2.5rem; border: var(--lyra-border-width) dashed var(--lyra-color-accent); border-radius: var(--lyra-radius); box-sizing: border-box; content: ""; inset-block-start: calc(-3rem - var(--lyra-border-width)); inset-inline: calc(-1 * var(--lyra-border-width)); pointer-events: none; position: absolute; }
+.lyra-kanban__empty { border: var(--lyra-border-width) dashed var(--lyra-color-border); border-radius: var(--lyra-radius); color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); padding: var(--lyra-space-sm); text-align: center; }
+
+/* LyraSortableList and LyraDropZone: items drawn with the card tokens, in a column or in tiles that wrap with the width
+   (each at least --lyra-sortable-tile wide, 9rem unless the host sets it). The carried item follows the pointer through
+   --lyra-sortable-dx and --lyra-sortable-dy, set by the script with the CSSOM. A state is marked by a background, a full
+   frame or a shadow, never by a bar on one edge. */
+.lyra-sortable { min-inline-size: 0; position: relative; }
+.lyra-sortable__items { display: grid; gap: var(--lyra-space-sm); list-style: none; margin: 0; padding: 0; }
+.lyra-sortable--grid .lyra-sortable__items { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--lyra-sortable-tile, 9rem)), 1fr)); }
+.lyra-sortable__item { -webkit-touch-callout: none; background: var(--lyra-card-background, var(--lyra-color-surface)); border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-radius); box-shadow: var(--lyra-card-shadow, var(--lyra-shadow-sm)); color: var(--lyra-color-text); cursor: grab; padding: var(--lyra-space-sm) var(--lyra-space-md); position: relative; user-select: none; }
+.lyra-sortable__item img { -webkit-user-drag: none; }
+.lyra-sortable--readonly .lyra-sortable__item { cursor: default; }
+.lyra-sortable__item:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-sortable__item--selected { background: var(--lyra-color-accent-subtle); border-color: var(--lyra-color-accent); }
+.lyra-sortable__item--carried { opacity: 0.45; }
+.lyra-sortable__item--grabbed { background: var(--lyra-color-accent-subtle); border-color: var(--lyra-color-accent); box-shadow: var(--lyra-shadow-md), var(--lyra-focus-ring); }
+.lyra-sortable__item--lifted { box-shadow: var(--lyra-shadow-lg); cursor: grabbing; pointer-events: none; transform: translate(var(--lyra-sortable-dx, 0), var(--lyra-sortable-dy, 0)); z-index: 2; }
+.lyra-sortable__count { align-items: center; background: var(--lyra-color-accent); border-radius: var(--lyra-radius-pill); color: var(--lyra-color-on-accent); display: inline-flex; font-size: var(--lyra-font-size-sm); font-weight: 650; inset-block-start: calc(-1 * var(--lyra-space-sm)); inset-inline-end: calc(-1 * var(--lyra-space-sm)); justify-content: center; min-inline-size: 1.5rem; padding: 0 var(--lyra-space-xs); position: absolute; }
+.lyra-drop-zone { align-items: center; border: var(--lyra-border-width) dashed var(--lyra-color-border); border-radius: var(--lyra-radius); color: var(--lyra-color-text-muted); display: flex; justify-content: center; min-block-size: calc(var(--lyra-control-height) * 2); padding: var(--lyra-space-md); }
+.lyra-drop-zone[data-lyra-drop-over] { background: var(--lyra-color-accent-subtle); border-color: var(--lyra-color-accent); border-style: solid; color: var(--lyra-color-text); }
+
+/* LyraGitGraph: every row is the same height and draws its own lanes edge to edge, so the lines of one
+   row meet those of the next. The drawing scales with the row, its width following its lane count. */
+.lyra-git-graph { display: grid; list-style: none; margin: 0; padding: 0; }
+.lyra-git-graph__row { align-items: center; block-size: var(--lyra-git-graph-row-height, calc(var(--lyra-control-height) - 0.25rem)); display: flex; gap: var(--lyra-space-sm); }
+.lyra-git-graph__lanes { block-size: 100%; display: block; flex: none; inline-size: auto; overflow: visible; }
+.lyra-git-graph__content { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lyra-git-graph__edge { fill: none; stroke: var(--lyra-git-graph-lane); stroke-linecap: round; stroke-width: 2; }
+.lyra-git-graph__node { fill: var(--lyra-git-graph-lane); stroke: var(--lyra-color-surface); stroke-width: 2; }
+.lyra-git-graph__node--merge { fill: var(--lyra-color-surface); stroke: var(--lyra-git-graph-lane); stroke-width: 2.5; }
+.lyra-git-graph__lane--0 { --lyra-git-graph-lane: var(--lyra-chart-color-0); } .lyra-git-graph__lane--1 { --lyra-git-graph-lane: var(--lyra-chart-color-1); } .lyra-git-graph__lane--2 { --lyra-git-graph-lane: var(--lyra-chart-color-2); } .lyra-git-graph__lane--3 { --lyra-git-graph-lane: var(--lyra-chart-color-3); }
+.lyra-git-graph__lane--4 { --lyra-git-graph-lane: var(--lyra-chart-color-4); } .lyra-git-graph__lane--5 { --lyra-git-graph-lane: var(--lyra-chart-color-5); } .lyra-git-graph__lane--6 { --lyra-git-graph-lane: var(--lyra-chart-color-6); } .lyra-git-graph__lane--7 { --lyra-git-graph-lane: var(--lyra-chart-color-7); }
+.lyra-git-graph__empty { color: var(--lyra-color-text-muted); margin: 0; }
+
+/* LyraStatusStrip: the item is the target, the visible point or segment is its ::before. A link or a
+   button keeps a 44 px target; segments share the width of the strip, so theirs is only 44 px high. */
+.lyra-status-strip { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); list-style: none; margin: 0; padding: 0; }
+.lyra-status-strip__cell { display: flex; }
+.lyra-status-strip__item { --lyra-status-ink: var(--lyra-color-text-muted); align-items: center; background: none; border: 0; border-radius: var(--lyra-radius); color: inherit; display: inline-flex; justify-content: center; padding: 0; }
+.lyra-status-strip__item::before { background: var(--lyra-status-ink); block-size: 0.75rem; border-radius: var(--lyra-radius-pill); content: ""; inline-size: 0.75rem; }
+:is(a, button).lyra-status-strip__item { cursor: pointer; min-block-size: 2.75rem; min-inline-size: 2.75rem; }
+:is(a, button).lyra-status-strip__item:hover { background: var(--lyra-color-surface-hover); }
+:is(a, button).lyra-status-strip__item:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-status-strip__item--accent { --lyra-status-ink: var(--lyra-color-accent); }
+.lyra-status-strip__item--info { --lyra-status-ink: var(--lyra-color-info); }
+.lyra-status-strip__item--success { --lyra-status-ink: var(--lyra-color-success); }
+.lyra-status-strip__item--warning { --lyra-status-ink: var(--lyra-color-warning); }
+.lyra-status-strip__item--danger { --lyra-status-ink: var(--lyra-color-danger); }
+.lyra-status-strip--segment { flex-wrap: nowrap; gap: 0; inline-size: 100%; }
+.lyra-status-strip--segment .lyra-status-strip__cell { flex: 1 1 0; min-inline-size: 0; }
+.lyra-status-strip--segment .lyra-status-strip__item { inline-size: 100%; min-inline-size: 0; }
+.lyra-status-strip--segment .lyra-status-strip__item::before { block-size: 1.5rem; border-radius: 0; inline-size: 100%; }
+.lyra-status-strip--segment .lyra-status-strip__cell:first-child .lyra-status-strip__item::before { border-end-start-radius: var(--lyra-radius); border-start-start-radius: var(--lyra-radius); }
+.lyra-status-strip--segment .lyra-status-strip__cell:last-child .lyra-status-strip__item::before { border-end-end-radius: var(--lyra-radius); border-start-end-radius: var(--lyra-radius); }
+.lyra-status-strip__item--pulse::before { animation: lyra-status-pulse 1.6s ease-in-out infinite; }
+@keyframes lyra-status-pulse { 50% { opacity: 0.35; } }
+.lyra-status-strip__empty { color: var(--lyra-color-text-muted); }
+@media (prefers-reduced-motion: reduce) { .lyra-status-strip__item--pulse::before { animation: none; } }
+
+/* Boot splash: written by the host outside the Blazor root, drawn over the page from the first paint in
+   the appearance lyra-boot.js applied, faded out then removed by LyraBootSplash. */
+.lyra-boot-splash { align-items: center; background: var(--lyra-color-surface); color: var(--lyra-color-text); display: flex; inset: 0; justify-content: center; position: fixed; transition: opacity var(--lyra-duration-slow) ease; z-index: var(--lyra-z-splash); }
+.lyra-boot-splash--leaving { opacity: 0; pointer-events: none; }
+.lyra-boot-splash__spinner { animation: lyra-spin 900ms linear infinite; block-size: 2.5rem; border: 0.25rem solid var(--lyra-color-border); border-block-start-color: var(--lyra-color-accent); border-radius: var(--lyra-radius-circle); box-sizing: border-box; inline-size: 2.5rem; }
+@media (prefers-reduced-motion: reduce) { .lyra-boot-splash { transition: none; } .lyra-boot-splash__spinner { animation: none; } }
+

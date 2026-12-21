@@ -1,0 +1,121 @@
+@page "/components/stacks"
+@using LyraEuropa.Blazor.Showcase.Examples.Layout
+
+<GalleryPageFrame Slug="stacks">
+    <Settings>
+        <LyraSettingsSection Title="@Text["StacksSettingsTitle"]" Description="@Text["StacksSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["StacksOrientation"]" Description="@Text["StacksOrientationDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Swap" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraOrientation" Options="@OrientationOptions" @bind-Value="Orientation" Label="@Text["StacksOrientation"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StacksGap"]" Description="@Text["StacksGapDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraSpacing" Options="@GapOptions" @bind-Value="Gap" Label="@Text["StacksGap"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StacksAlign"]" Description="@Text["StacksAlignDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraAlignment" Options="@AlignOptions" @bind-Value="Align" Label="@Text["StacksAlign"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StacksJustify"]" Description="@Text["StacksJustifyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sliders" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraJustification" Options="@JustifyOptions" @bind-Value="Justify" Label="@Text["StacksJustify"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StacksOverflow"]" Description="@Text["StacksOverflowDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ArrowRight" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraStackOverflow" Options="@OverflowOptions" @bind-Value="Overflow" Label="@Text["StacksOverflow"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StacksItemCount"]" Description="@Text["StacksItemCountDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="ItemCount"
+                                Minimum="1"
+                                Maximum="@MaximumItems"
+                                Step="1"
+                                ShowValue="true"
+                                aria-label="@Text["StacksItemCount"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StacksNarrow"]" Description="@Text["StacksNarrowDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sidebar" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Narrow" aria-label="@Text["StacksNarrow"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StacksPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-stacks-main">
+                    <StacksExample Orientation="Orientation" Gap="Gap" Align="Align" Justify="Justify" Overflow="Overflow"
+                                   ItemCount="@((int)ItemCount)" Narrow="Narrow" />
+                </div>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StacksPreviewHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StacksGapsTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-stacks-tray">
+                    <StackGapsExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StacksAlignsTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-stacks-tray">
+                    <StackAlignmentsExample />
+                </div>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StacksAlignsDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StacksJustifiesTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-stacks-tray">
+                    <StackJustificationsExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StacksOrientationsTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-stacks-tray">
+                    <StackOrientationsExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StacksOverflowsTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-stacks-overflows"><StackOverflowExample /></div>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StacksOverflowsDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StacksDividersTitle"]</HeaderContent>
+            <ChildContent>
+                <StackDividersExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StacksDividersDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

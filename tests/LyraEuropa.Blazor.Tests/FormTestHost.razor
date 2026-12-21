@@ -1,0 +1,32 @@
+<EditForm EditContext="@EditContext">
+    <LyraTextBox Id="name" @bind-Value="Model.Name" />
+    <LyraTextBox Id="email" Type="LyraTextBoxType.Email" Autocomplete="email" @bind-Value="Model.Email" />
+    <LyraPassword Id="password" @bind-Value="Model.Password" />
+    <LyraTextArea Id="notes" MaxLength="100" ShowCount="true" @bind-Value="Model.Notes" />
+    <LyraNumeric TValue="int" Id="age" @bind-Value="Model.Age" />
+    <LyraCheckBox Id="accepted" @bind-Value="Model.Accepted" />
+    <LyraSwitch Id="enabled" @bind-Value="Model.Enabled">Enabled</LyraSwitch>
+    <LyraCheckBox Id="optional-accepted" @bind-Value="Model.OptionalAccepted">Optional accepted</LyraCheckBox>
+    <LyraSwitch Id="optional-enabled" @bind-Value="Model.OptionalEnabled">Optional enabled</LyraSwitch>
+    <LyraRequiredValidator TValue="string" For="@(() => Model.Name)" ValidationDelay="TimeSpan.FromMilliseconds(20)" />
+</EditForm>
+
+@code {
+    public FormTestModel Model { get; } = new();
+    public EditContext EditContext { get; private set; } = default!;
+
+    protected override void OnInitialized() => EditContext = new EditContext(Model);
+
+    public sealed class FormTestModel
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Notes { get; set; } = string.Empty;
+        public int Age { get; set; }
+        public bool Accepted { get; set; }
+        public bool Enabled { get; set; }
+        public bool? OptionalAccepted { get; set; }
+        public bool? OptionalEnabled { get; set; }
+    }
+}

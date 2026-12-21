@@ -1,7 +1,7 @@
 // The CDP session a showcase probe drives: connection to the page target, commands, evaluation, waits,
 // real mouse and keyboard input, and the closing checks every probe makes (no console error, no
 // Content Security Policy violation). The V8 coverage of eng/JsCoverage.mjs is wired in, inactive
-// unless OMNI_JS_COVERAGE_DIR is set.
+// unless LYRA_JS_COVERAGE_DIR is set.
 import { createJsCoverage } from './JsCoverage.mjs';
 
 // The `--name value` pairs of the command line, as every probe and engineering tool reads them.
@@ -204,8 +204,8 @@ export async function pollUntil(evaluate, expression, timeout = 15_000, interval
   return false;
 }
 
-// The script that records every Content Security Policy violation of the page in window.__omniCsp.
-export const cspRecorderSource = "window.__omniCsp = []; document.addEventListener('securitypolicyviolation', event => window.__omniCsp.push(`${event.violatedDirective} ${event.blockedURI}`));";
+// The script that records every Content Security Policy violation of the page in window.__lyraCsp.
+export const cspRecorderSource = "window.__lyraCsp = []; document.addEventListener('securitypolicyviolation', event => window.__lyraCsp.push(`${event.violatedDirective} ${event.blockedURI}`));";
 
 // The opening every showcase probe makes: runtime, log and page domains, coverage, the desktop
 // viewport (none when `viewport` is null) and the CSP violation recorder.
@@ -374,7 +374,7 @@ export async function openShowcaseSession(endpoint, probeName) {
     await enable();
     await send('Page.navigate', { url: siteUrl });
     await waitFor('la vitrine', "document.readyState === 'complete'");
-    await evaluate("localStorage.removeItem('omnieurope.showcase.theme')");
+    await evaluate("localStorage.removeItem('lyraeuropa.showcase.theme')");
     await send('Page.navigate', { url: siteUrl });
     await waitFor('le runtime Blazor', "typeof Blazor !== 'undefined' && typeof Blazor.navigateTo === 'function' && document.getElementById('showcase-theme') !== null");
   };
@@ -405,7 +405,7 @@ export async function openShowcaseSession(endpoint, probeName) {
 
   // The page recorded no CSP violation so far (a reload starts a new record).
   const cspClean = async when => {
-    const csp = await evaluate('window.__omniCsp');
+    const csp = await evaluate('window.__lyraCsp');
     check(csp.length === 0, `Violations CSP ${when} : ${csp.join(' | ')}`);
   };
 
@@ -419,11 +419,11 @@ export async function openShowcaseSession(endpoint, probeName) {
 
   // Chooses a mode in the application menu of the header (its position among the modes), then closes the menu.
   const pickMode = async position => {
-    await clickOn('.omni-header .omni-app-menu__trigger');
-    await waitFor("le menu d'application", "document.querySelector('.omni-app-menu__mode') !== null");
-    await clickOn(`.omni-app-menu__mode .omni-appearance-window__mode:nth-child(${position})`);
+    await clickOn('.lyra-header .lyra-app-menu__trigger');
+    await waitFor("le menu d'application", "document.querySelector('.lyra-app-menu__mode') !== null");
+    await clickOn(`.lyra-app-menu__mode .lyra-appearance-window__mode:nth-child(${position})`);
     await key('Escape', 'Escape', 27);
-    await waitFor("le menu d'application refermé", "document.querySelector('.omni-app-menu__mode') === null");
+    await waitFor("le menu d'application refermé", "document.querySelector('.lyra-app-menu__mode') === null");
   };
 
   // The closing checks: the page recorded no CSP violation and the console no error. `between` reads,
@@ -431,7 +431,7 @@ export async function openShowcaseSession(endpoint, probeName) {
   // made after the CSP check and before the console one.
   const finish = async (between = async () => []) => {
     await pause(300);
-    const csp = await evaluate('window.__omniCsp');
+    const csp = await evaluate('window.__lyraCsp');
     const own = await between();
     await coverage.finish();
     socket.close();

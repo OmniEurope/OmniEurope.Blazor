@@ -28,7 +28,7 @@ let sequence = 0;
 async function fixture() {
     const storage = new StorageDouble();
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
-    const url = pathToFileURL(path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot/omni-preferences.js'));
+    const url = pathToFileURL(path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot/lyra-preferences.js'));
     const module = await import(`${url.href}?test=${++sequence}`);
     module.set('pref:value', 'OLD');
     return { storage, module };
@@ -105,25 +105,25 @@ test('a storage read failure still exposes the fallback', async () => {
     assert.deepEqual(module.entries('pref:'), [['pref:value', 'NEW']]);
 });
 
-// The boot copy (omni-boot.js): kept in the appearance entry, local to the browser, never handed to .NET.
+// The boot copy (lyra-boot.js): kept in the appearance entry, local to the browser, never handed to .NET.
 const entry = (value, extra = {}) => JSON.stringify({ Value: value, UpdatedAt: '2026-11-18T10:00:00+00:00', Dirty: false, ...extra });
-const bootCopy = JSON.stringify({ version: 1, value: '{"appearance":"Dark"}', appearance: 'dark', light: null, dark: { '--omni-color-surface': '#111111' } });
+const bootCopy = JSON.stringify({ version: 1, value: '{"appearance":"Dark"}', appearance: 'dark', light: null, dark: { '--lyra-color-surface': '#111111' } });
 
 test('attach lays the boot copy on the stored entry, dated, and hands the boot copy over to the outermost scope', async () => {
     const { storage, module } = await fixture();
     const handOvers = [];
-    globalThis.OmniBoot = { handOverTheme: fromPreferences => handOvers.push(fromPreferences) };
+    globalThis.LyraBoot = { handOverTheme: fromPreferences => handOvers.push(fromPreferences) };
     try {
         module.set('omni:pref:local:omni.appearance', entry('{"appearance":"Dark"}'));
         module.attach('omni:pref:local:omni.appearance', bootCopy);
     }
     finally {
-        delete globalThis.OmniBoot;
+        delete globalThis.LyraBoot;
     }
 
     const stored = JSON.parse(storage.getItem('omni:pref:local:omni.appearance'));
     assert.equal(stored.Value, '{"appearance":"Dark"}');
-    assert.equal(stored.Boot.dark['--omni-color-surface'], '#111111');
+    assert.equal(stored.Boot.dark['--lyra-color-surface'], '#111111');
     assert.equal(typeof stored.Boot.drawnAt, 'number');
     assert.deepEqual(handOvers, [true]);
 });
@@ -153,7 +153,7 @@ test('a later write of the entry keeps the boot copy: the one attached, or the o
     assert.equal(JSON.parse(storage.getItem(key)).Boot.appearance, 'dark');
 
     // A new page (a fresh module) that never attached keeps what the previous one stored.
-    const url = pathToFileURL(path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot/omni-preferences.js'));
+    const url = pathToFileURL(path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot/lyra-preferences.js'));
     const next = await import(`${url.href}?test=${++sequence}`);
     next.set(key, entry('{"appearance":"Light"}'));
     assert.equal(JSON.parse(storage.getItem(key)).Value, '{"appearance":"Light"}');

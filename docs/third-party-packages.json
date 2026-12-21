@@ -13,17 +13,17 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.Catalog/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.Catalog/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -37,17 +37,17 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.Catalog/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.Catalog/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -61,7 +61,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -75,7 +75,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -89,7 +89,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -103,8 +103,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -118,7 +118,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -132,7 +132,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -146,7 +146,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -160,7 +160,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -174,7 +174,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -188,7 +188,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -202,7 +202,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -216,17 +216,17 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.Catalog/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.Catalog/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -240,7 +240,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -254,10 +254,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -271,11 +271,11 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.Catalog/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.Catalog/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json"
       ]
     },
     {
@@ -289,9 +289,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -305,14 +305,14 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -326,9 +326,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -342,14 +342,14 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -363,9 +363,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -379,14 +379,14 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -400,7 +400,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -414,7 +414,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -428,9 +428,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -444,14 +444,14 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -465,8 +465,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json"
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json"
       ]
     },
     {
@@ -480,9 +480,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -496,14 +496,14 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -517,7 +517,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -531,11 +531,11 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -549,7 +549,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -563,7 +563,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -577,7 +577,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json"
       ]
     },
     {
@@ -591,7 +591,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -605,7 +605,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -619,9 +619,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -635,14 +635,14 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -656,7 +656,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -670,7 +670,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -684,10 +684,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -701,7 +701,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -715,7 +715,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -729,9 +729,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "eng/OmniEurope.Analyzers/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "eng/LyraEuropa.Analyzers/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json"
       ]
     },
     {
@@ -745,7 +745,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -759,7 +759,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -773,9 +773,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "eng/OmniEurope.Analyzers/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "eng/LyraEuropa.Analyzers/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json"
       ]
     },
     {
@@ -789,7 +789,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -803,7 +803,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -817,9 +817,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "eng/OmniEurope.Analyzers/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "eng/LyraEuropa.Analyzers/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json"
       ]
     },
     {
@@ -833,7 +833,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -847,7 +847,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -861,7 +861,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -875,7 +875,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -889,8 +889,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -904,8 +904,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -919,8 +919,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -934,7 +934,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -948,8 +948,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -963,7 +963,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -977,7 +977,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -991,7 +991,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1005,7 +1005,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1019,9 +1019,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1035,15 +1035,15 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1057,9 +1057,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1073,9 +1073,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1089,15 +1089,15 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1111,7 +1111,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1125,11 +1125,11 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1143,7 +1143,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1157,12 +1157,12 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1176,7 +1176,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1190,12 +1190,12 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1209,7 +1209,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1223,9 +1223,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1239,15 +1239,15 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1261,9 +1261,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1277,8 +1277,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1292,9 +1292,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1308,15 +1308,15 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1330,9 +1330,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1346,7 +1346,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1360,7 +1360,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1374,8 +1374,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1389,7 +1389,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1403,7 +1403,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -1417,7 +1417,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -1431,7 +1431,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1445,12 +1445,12 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1464,7 +1464,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1478,12 +1478,12 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1497,7 +1497,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1511,9 +1511,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1527,14 +1527,14 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1548,9 +1548,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1564,14 +1564,14 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1585,7 +1585,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1599,12 +1599,12 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1618,9 +1618,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1634,7 +1634,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1648,7 +1648,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1662,7 +1662,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1676,7 +1676,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1690,7 +1690,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -1704,9 +1704,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1720,9 +1720,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1736,15 +1736,15 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1758,9 +1758,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1774,9 +1774,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1790,14 +1790,14 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1811,7 +1811,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -1825,7 +1825,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -1839,9 +1839,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1855,14 +1855,14 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.PublicApiGuard/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "src/OmniEurope.Blazor/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.PublicApiGuard/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "src/LyraEuropa.Blazor/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1876,7 +1876,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1890,11 +1890,11 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1908,7 +1908,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -1922,7 +1922,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -1936,7 +1936,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -1950,7 +1950,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -1964,7 +1964,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -1978,7 +1978,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -1992,7 +1992,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2006,7 +2006,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2020,7 +2020,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2034,9 +2034,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json"
       ]
     },
     {
@@ -2050,9 +2050,9 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json",
-        "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json",
-        "site/OmniEurope.Blazor.Showcase/packages.lock.json"
+        "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json",
+        "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json",
+        "site/LyraEuropa.Blazor.Showcase/packages.lock.json"
       ]
     },
     {
@@ -2066,7 +2066,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -2080,8 +2080,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers/packages.lock.json",
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "eng/LyraEuropa.Analyzers/packages.lock.json",
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2095,10 +2095,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2112,10 +2112,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2129,10 +2129,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2146,10 +2146,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2163,10 +2163,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2180,7 +2180,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -2194,7 +2194,7 @@
         "localFileSha256": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2208,10 +2208,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2225,7 +2225,7 @@
         "localFileSha256": "66395f8cb219087fae2bd025010bd9076b736c14f03b48f20295471c0c376814"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2239,7 +2239,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2253,7 +2253,7 @@
         "localFileSha256": "a7a5c7e7ff998558983d6aca2702117c328aeb0c6404d298cb275f5623c6fd13"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2267,7 +2267,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2281,7 +2281,7 @@
         "localFileSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2295,7 +2295,7 @@
         "localFileSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2309,7 +2309,7 @@
         "localFileSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2323,7 +2323,7 @@
         "localFileSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2337,7 +2337,7 @@
         "localFileSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2351,7 +2351,7 @@
         "localFileSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2365,7 +2365,7 @@
         "localFileSha256": "656aab74c15aa9f9964bcdcc993eb2755cbdb4822d5e0e3bc61d2e281897f758"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2379,7 +2379,7 @@
         "localFileSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2393,7 +2393,7 @@
         "localFileSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2407,7 +2407,7 @@
         "localFileSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2421,7 +2421,7 @@
         "localFileSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2435,7 +2435,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -2449,8 +2449,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers/packages.lock.json",
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "eng/LyraEuropa.Analyzers/packages.lock.json",
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2464,8 +2464,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -2479,8 +2479,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -2494,7 +2494,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -2508,7 +2508,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -2522,7 +2522,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2536,7 +2536,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers/packages.lock.json"
+        "eng/LyraEuropa.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2550,7 +2550,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -2564,7 +2564,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers/packages.lock.json"
+        "eng/LyraEuropa.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2578,7 +2578,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2592,7 +2592,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -2606,7 +2606,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -2620,7 +2620,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -2634,7 +2634,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -2648,7 +2648,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -2662,7 +2662,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+        "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
       ]
     },
     {
@@ -2676,7 +2676,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -2690,7 +2690,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2704,7 +2704,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers/packages.lock.json"
+        "eng/LyraEuropa.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2718,7 +2718,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+        "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
       ]
     },
     {
@@ -2732,7 +2732,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2746,7 +2746,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers/packages.lock.json"
+        "eng/LyraEuropa.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2760,7 +2760,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers/packages.lock.json"
+        "eng/LyraEuropa.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2774,7 +2774,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2788,7 +2788,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2802,7 +2802,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers/packages.lock.json"
+        "eng/LyraEuropa.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2816,10 +2816,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2833,8 +2833,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers/packages.lock.json",
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "eng/LyraEuropa.Analyzers/packages.lock.json",
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2848,7 +2848,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+        "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2862,7 +2862,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers/packages.lock.json"
+        "eng/LyraEuropa.Analyzers/packages.lock.json"
       ]
     },
     {
@@ -2876,7 +2876,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -2890,7 +2890,7 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
       ]
     },
     {
@@ -2904,10 +2904,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2921,10 +2921,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2938,10 +2938,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2955,10 +2955,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2972,10 +2972,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -2989,10 +2989,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -3006,10 +3006,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -3023,10 +3023,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -3040,10 +3040,10 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "eng/OmniEurope.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json",
-        "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+        "eng/LyraEuropa.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     }
   ]

@@ -1,0 +1,50 @@
+@page "/components/media-stage"
+@using LyraEuropa.Blazor.Showcase.Examples.Media
+
+<GalleryPageFrame Slug="media-stage">
+    <Settings>
+        <LyraSettingsSection Title="@Text["MediaStageSettingsTitle"]" Description="@Text["MediaStageSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["MediaStageCount"]" Description="@Text["MediaStageCountDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Users" /></Icon>
+                <ChildContent>
+                    <LyraSlider Minimum="0"
+                                Maximum="7"
+                                Step="1"
+                                aria-label="@Text["MediaStageCount"]"
+                                @bind-Value:get="Count"
+                                @bind-Value:set="ChooseCount" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaStageLayout"]" Description="@Text["MediaStageLayoutDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layout" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraMediaStageLayout"
+                                   Options="LayoutOptions"
+                                   @bind-Value="Layout"
+                                   Label="@Text["MediaStageLayout"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaStageColumns"]" Description="@Text["MediaStageColumnsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Columns" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="int"
+                                   Options="ColumnOptions"
+                                   @bind-Value="Columns"
+                                   Disabled="@(Layout != LyraMediaStageLayout.Grid)"
+                                   Label="@Text["MediaStageColumns"]" />
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["MediaStagePreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["MediaStagePreviewDescription"]</LyraText>
+                <MediaStageExample Count="(int)Count" Layout="Layout" Columns="@(Columns == 0 ? null : Columns)" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

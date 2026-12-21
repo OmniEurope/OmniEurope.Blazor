@@ -1,0 +1,19 @@
+@* Ink: White by default; WhiteOutlined, a black outline of 1 px around white letters, for a badge laid on
+   an image or a busy colour; Black, black letters without an outline on a background of the tone lightened
+   for them. *@
+<LyraStack Gap="LyraSpacing.Small">
+    @foreach (var ink in Inks)
+    {
+        <LyraRow @key="ink" Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+            <LyraColumn Span="12" MediumSpan="2"><LyraText Element="LyraTextElement.Strong">@BadgeLabels.InkOf(ink)</LyraText></LyraColumn>
+            <LyraColumn Span="12" MediumSpan="9">
+                <LyraRow Gap="LyraSpacing.Small" Wrap="true">
+                    @foreach (var tone in Tones)
+                    {
+                        <LyraBadge @key="tone" Tone="tone" Ink="ink">@BadgeLabels.ToneOf(tone)</LyraBadge>
+                    }
+                </LyraRow>
+            </LyraColumn>
+        </LyraRow>
+    }
+</LyraStack>

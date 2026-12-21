@@ -1,0 +1,13 @@
+@namespace LyraEuropa.Blazor.Tests
+@using LyraEuropa.Blazor.Components
+
+@* Siblings whose addresses prefix one another, at the first level and inside a group: under the
+   default Prefix match both would light up on the deeper page. *@
+<LyraPanelMenu>
+    <LyraPanelMenuItem Text="Reglages" Href="/settings" Id="leaf-settings" />
+    <LyraPanelMenuItem Text="Utilisateurs" Href="/settings/users" Id="leaf-users" />
+    <LyraPanelMenuItem Text="Rapports" Id="group-reports" Expanded="true">
+        <LyraPanelMenuItem Text="Tous" Href="/reports" Id="leaf-reports" />
+        <LyraPanelMenuItem Text="Annuels" Href="/reports/yearly" Id="leaf-yearly" />
+    </LyraPanelMenuItem>
+</LyraPanelMenu>

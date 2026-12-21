@@ -5,7 +5,7 @@ import { installDom, packageScriptUrl } from './dom-stub.mjs';
 let loads = 0;
 
 // A fresh page and a fresh module (it remembers that its listener is installed), with a label for a
-// control placed beside it, as an OmniFormField draws them.
+// control placed beside it, as an LyraFormField draws them.
 const fixture = async (control = { localName: 'select' }, showPicker = () => { }) => {
     const dom = installDom();
     const labels = await import(`${packageScriptUrl('focus/labels.js')}?labels${loads++}`);

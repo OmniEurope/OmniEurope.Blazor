@@ -1,0 +1,55 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* A document shown page by page, read-only. The scroll area is the one focus stop of the pages (the arrow and page keys
+   scroll it); the fields of an HTML page are focus stops of their own. The sizes and the zoom reach the pages through
+   custom properties written by lyra-document-viewer.js, never through a style attribute. *@
+<div class="@Css("lyra-document-viewer")">
+    @if (ShowToolbar)
+    {
+        <div class="lyra-document-viewer__toolbar" role="toolbar" aria-label="@Localize("DocumentViewerToolbar")" aria-controls="@ViewportId">
+            <LyraButton Variant="LyraButtonVariant.Ghost" Size="LyraControlSize.Small" Label="@Localize("DocumentViewerZoomOut")" title="@Localize("DocumentViewerZoomOut")"
+                        Class="lyra-document-viewer__zoom-out" Disabled="@(_zoom <= MinimumZoom)" OnClick="ZoomOutAsync">
+                <Icon><LyraIcon Name="LyraIconName.MagnifyingGlassMinus" Size="LyraControlSize.Small" /></Icon>
+            </LyraButton>
+            <span class="lyra-document-viewer__zoom" role="status">@ZoomText</span>
+            <LyraButton Variant="LyraButtonVariant.Ghost" Size="LyraControlSize.Small" Label="@Localize("DocumentViewerZoomIn")" title="@Localize("DocumentViewerZoomIn")"
+                        Class="lyra-document-viewer__zoom-in" Disabled="@(_zoom >= MaximumZoom)" OnClick="ZoomInAsync">
+                <Icon><LyraIcon Name="LyraIconName.MagnifyingGlassPlus" Size="LyraControlSize.Small" /></Icon>
+            </LyraButton>
+            <LyraButton Variant="@(_fit == LyraDocumentFit.Width ? LyraButtonVariant.Secondary : LyraButtonVariant.Ghost)" Size="LyraControlSize.Small"
+                        Label="@Localize("DocumentViewerFitWidth")" title="@Localize("DocumentViewerFitWidth")" aria-pressed="@(_fit == LyraDocumentFit.Width ? "true" : "false")"
+                        Class="lyra-document-viewer__fit" OnClick="FitWidthAsync">
+                <Icon><LyraIcon Name="LyraIconName.FrameCorners" Size="LyraControlSize.Small" /></Icon>
+            </LyraButton>
+            @if (_views.Count > 0)
+            {
+                <span class="lyra-document-viewer__indicator">@PageIndicator</span>
+            }
+        </div>
+    }
+    <div @attributes="AdditionalAttributes" @ref="_viewport" id="@ViewportId" class="lyra-document-viewer__viewport" role="region" tabindex="0" aria-label="@EffectiveLabel">
+        @if (_views.Count == 0)
+        {
+            <p class="lyra-document-viewer__empty">@Localize("DocumentViewerEmpty")</p>
+        }
+        else
+        {
+            foreach (var view in _views)
+            {
+                <div @key="view" class="@(view.Body is null ? "lyra-document-viewer__page lyra-document-viewer__page--image" : "lyra-document-viewer__page lyra-document-viewer__page--html")"
+                     role="group" aria-label="@PageLabel(view)" data-width-pt="@Points(view.Page.WidthPt)" data-height-pt="@Points(view.Page.HeightPt)">
+                    @if (view.Body is { } body)
+                    {
+                        <div class="lyra-document-viewer__content">@Content(body)</div>
+                    }
+                    else
+                    {
+                        <img class="lyra-document-viewer__image" src="@view.ImageSource" alt="@PageLabel(view)" decoding="async" draggable="false" />
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>

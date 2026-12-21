@@ -27,16 +27,16 @@ jobs:
         # Release, like every step after it. A Debug restore under SDK 10.0.1xx/2xx (and, if it recurs, under 11.0.1xx) injects
         # Microsoft.DotNet.HotReload.WebAssembly.Browser into the WebAssembly hosts at the SDK version,
         # which no pin can fix and which breaks the locks with NU1004 (ADR-002).
-        run: dotnet restore OmniEurope.Blazor.slnx --locked-mode -p:Configuration=Release
+        run: dotnet restore LyraEuropa.Blazor.slnx --locked-mode -p:Configuration=Release
       - name: Build
-        run: dotnet build OmniEurope.Blazor.slnx --configuration Release --no-restore
+        run: dotnet build LyraEuropa.Blazor.slnx --configuration Release --no-restore
       - name: Publish Server catalog
-        run: dotnet publish samples/OmniEurope.Blazor.Catalog/OmniEurope.Blazor.Catalog.csproj --configuration Release --no-restore --output artifacts/catalog-smoke
+        run: dotnet publish samples/LyraEuropa.Blazor.Catalog/LyraEuropa.Blazor.Catalog.csproj --configuration Release --no-restore --output artifacts/catalog-smoke
       - name: Server catalog smoke test
         shell: pwsh
         run: ./eng/Test-CatalogHost.ps1
       - name: Publish WebAssembly smoke host
-        run: dotnet publish samples/OmniEurope.Blazor.WasmSmoke/OmniEurope.Blazor.WasmSmoke.csproj --configuration Release --no-restore --output artifacts/wasm-smoke
+        run: dotnet publish samples/LyraEuropa.Blazor.WasmSmoke/LyraEuropa.Blazor.WasmSmoke.csproj --configuration Release --no-restore --output artifacts/wasm-smoke
       - name: WebAssembly deployment headers
         shell: pwsh
         run: ./eng/Test-WasmHeaders.ps1
@@ -44,14 +44,14 @@ jobs:
         shell: pwsh
         run: ./eng/Test-WasmHost.ps1
       - name: Publish showcase front
-        run: dotnet publish site/OmniEurope.Blazor.Showcase/OmniEurope.Blazor.Showcase.csproj --configuration Release --no-restore --output artifacts/showcase-front
+        run: dotnet publish site/LyraEuropa.Blazor.Showcase/LyraEuropa.Blazor.Showcase.csproj --configuration Release --no-restore --output artifacts/showcase-front
       - name: Showcase static host
         # The host of deploy/docker/Dockerfile.front, built the same way: deep routes answer the shell with and without
         # Accept-Encoding (a 500 without compression before the fix of its fallback).
         shell: pwsh
         run: ./eng/Test-StaticServer.ps1
       - name: Publish Interactive Auto smoke host
-        run: dotnet publish samples/OmniEurope.Blazor.AutoSmoke/OmniEurope.Blazor.AutoSmoke.csproj --configuration Release --no-restore --output artifacts/auto-smoke
+        run: dotnet publish samples/LyraEuropa.Blazor.AutoSmoke/LyraEuropa.Blazor.AutoSmoke.csproj --configuration Release --no-restore --output artifacts/auto-smoke
       - name: WebAssembly runtime version
         # The published runtime equals the Mono pack pinned in Directory.Build.targets (A360-007). This job installs no
         # wasm-tools workload, so the SDK alone brings the runtime here; ConventionGuardTests keeps the pin itself.
@@ -69,15 +69,15 @@ jobs:
         # The suite targets net10.0 and net11.0 like the package: the coverage and CRAP gates read the net11.0
         # run (the one that also holds the showcase tests), the net10.0 run below must pass on its own.
         run: >-
-          dotnet test --project tests/OmniEurope.Blazor.Tests/OmniEurope.Blazor.Tests.csproj
+          dotnet test --project tests/LyraEuropa.Blazor.Tests/LyraEuropa.Blazor.Tests.csproj
           --framework net11.0
           --configuration Release --no-build --no-progress
           --report-trx --report-trx-filename tests.trx --results-directory artifacts/coverage
-          --coverlet --coverlet-output-format cobertura --coverlet-include "[OmniEurope.Blazor]*"
+          --coverlet --coverlet-output-format cobertura --coverlet-include "[LyraEuropa.Blazor]*"
       - name: Unit tests on net10.0
         # lib/net10.0 of the package against the 10.0 framework packages, on the .NET 10 runtime.
         run: >-
-          dotnet test --project tests/OmniEurope.Blazor.Tests/OmniEurope.Blazor.Tests.csproj
+          dotnet test --project tests/LyraEuropa.Blazor.Tests/LyraEuropa.Blazor.Tests.csproj
           --framework net10.0
           --configuration Release --no-build --no-progress
           --report-trx --report-trx-filename tests-net10.trx --results-directory artifacts/tests-net10
@@ -99,7 +99,7 @@ jobs:
       - name: Shipped analyzer tests
         # OE0001 ships in the package: its suite runs on the captured Razor generator output.
         run: >-
-          dotnet test --project tests/OmniEurope.Blazor.Analyzers.Tests/OmniEurope.Blazor.Analyzers.Tests.csproj
+          dotnet test --project tests/LyraEuropa.Blazor.Analyzers.Tests/LyraEuropa.Blazor.Analyzers.Tests.csproj
           --configuration Release --no-build --no-progress
           --report-trx --report-trx-filename analyzer-tests.trx --results-directory artifacts/analyzer-tests
       - name: Verify shipped analyzer test results
@@ -110,7 +110,7 @@ jobs:
         # The showcase API suite runs against a real PostgreSQL started by Testcontainers (Docker is
         # available on the ubuntu runner): an API regression fails the job like a library one.
         run: >-
-          dotnet test --project tests/OmniEurope.Blazor.Showcase.Back.Tests/OmniEurope.Blazor.Showcase.Back.Tests.csproj
+          dotnet test --project tests/LyraEuropa.Blazor.Showcase.Back.Tests/LyraEuropa.Blazor.Showcase.Back.Tests.csproj
           --configuration Release --no-build --no-progress
           --report-trx --report-trx-filename showcase-back-tests.trx --results-directory artifacts/showcase-back-tests
       - name: Verify showcase API test results
@@ -121,7 +121,7 @@ jobs:
         # GEN001 to GEN008 guard the repository's own sources and are not shipped: each diagnostic runs
         # against a positive and a negative case on a real Roslyn compilation (docs/analyzers.md).
         run: >-
-          dotnet test --project eng/OmniEurope.Analyzers.Tests/OmniEurope.Analyzers.Tests.csproj
+          dotnet test --project eng/LyraEuropa.Analyzers.Tests/LyraEuropa.Analyzers.Tests.csproj
           --configuration Release --no-build --no-progress
           --report-trx --report-trx-filename convention-analyzer-tests.trx --results-directory artifacts/convention-analyzer-tests
       - name: Verify convention analyzer test results
@@ -137,7 +137,7 @@ jobs:
       # nuspec and licence files here rather than moving to a Windows runner.
       - name: Download the packages the solution does not restore
         shell: pwsh
-        run: ./eng/Restore-LockedPackages.ps1 -LockFile samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json
+        run: ./eng/Restore-LockedPackages.ps1 -LockFile samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json
       - name: SBOM and license registry
         shell: pwsh
         run: |
@@ -159,7 +159,7 @@ jobs:
         shell: pwsh
         run: ./eng/Test-Budgets.ps1
       - name: Pack
-        run: dotnet pack src/OmniEurope.Blazor/OmniEurope.Blazor.csproj --configuration Release --no-build --output artifacts/packages
+        run: dotnet pack src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj --configuration Release --no-build --output artifacts/packages
       - name: Package content and size
         shell: pwsh
         run: |
@@ -196,9 +196,9 @@ jobs:
           dotnet --version
           dotnet workload --version
       - name: Restore Hybrid smoke host
-        run: dotnet restore samples/OmniEurope.Blazor.HybridSmoke/OmniEurope.Blazor.HybridSmoke.csproj --locked-mode -p:Configuration=Release
+        run: dotnet restore samples/LyraEuropa.Blazor.HybridSmoke/LyraEuropa.Blazor.HybridSmoke.csproj --locked-mode -p:Configuration=Release
       - name: Build Hybrid smoke host
-        run: dotnet build samples/OmniEurope.Blazor.HybridSmoke/OmniEurope.Blazor.HybridSmoke.csproj --configuration Release --no-restore
+        run: dotnet build samples/LyraEuropa.Blazor.HybridSmoke/LyraEuropa.Blazor.HybridSmoke.csproj --configuration Release --no-restore
       - name: Hybrid WebView2 smoke test
         shell: pwsh
         run: ./eng/Test-HybridHost.ps1

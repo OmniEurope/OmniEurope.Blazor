@@ -1,0 +1,6 @@
+@* The group draws one card per option: its text is the title, a disabled option a disabled card. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraSelectableCardGroup TValue="string" TSelection="IReadOnlyList<string>" Multiple="true" Options="ClassOptions"
+                             Label="Cards drawn from options" @bind-Value="Classes" />
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <strong>@(Classes.Count == 0 ? "none" : string.Join(", ", Classes))</strong></LyraText>
+</LyraStack>

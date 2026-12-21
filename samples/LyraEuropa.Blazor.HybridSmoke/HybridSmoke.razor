@@ -1,0 +1,7 @@
+@using LyraEuropa.Blazor.Components
+
+<LyraCard Id="hybrid-probe">
+    <LyraHeading Level="@LyraHeadingLevel.H2">@Text["Title"]</LyraHeading>
+    <LyraButton Id="hybrid-action" OnClick="@(_ => IncrementAsync())"><Icon><LyraIcon Name="LyraIconName.Check" Size="LyraControlSize.Small" /></Icon> <ChildContent><span>@Text["Action"]</span></ChildContent></LyraButton>
+    <output id="hybrid-count" aria-live="polite">@Count</output>
+</LyraCard>

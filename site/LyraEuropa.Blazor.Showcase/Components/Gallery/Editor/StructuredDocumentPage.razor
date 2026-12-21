@@ -1,0 +1,31 @@
+@page "/components/structured-document"
+@using LyraEuropa.Blazor.Showcase.Examples.Editor
+
+<GalleryPageFrame Slug="structured-document">
+    <Settings>
+        <LyraSettingsSection Title="@Text["StructuredDocumentSettingsTitle"]" Description="@Text["StructuredDocumentSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["StructuredDocumentReadOnly"]" Description="@Text["StructuredDocumentReadOnlyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ReadOnly" aria-label="@Text["StructuredDocumentReadOnly"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StructuredDocumentDrawings"]" Description="@Text["StructuredDocumentDrawingsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AllowDrawings" aria-label="@Text["StructuredDocumentDrawings"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StructuredDocumentPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["StructuredDocumentPreviewDescription"]</LyraText>
+                <StructuredDocumentExample ReadOnly="ReadOnly" AllowDrawings="AllowDrawings" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

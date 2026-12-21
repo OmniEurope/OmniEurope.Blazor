@@ -1,0 +1,23 @@
+@* One stack, every setting a parameter. The buttons have three sizes: an alignment only shows between
+   items of different heights, and an overflow needs enough items to run out of room. A narrow stack sits
+   in a column of half the width. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow>
+        <LyraColumn Span="@(Narrow ? 6 : 12)">
+            <LyraStack Orientation="Orientation"
+                       Gap="Gap"
+                       Align="Align"
+                       Justify="Justify"
+                       Overflow="Overflow">
+                @foreach (var item in StackItem.All.Take(ItemCount))
+                {
+                    <LyraButton Variant="LyraButtonVariant.Secondary" Size="item.Size" OnClick="@(() => Last = item.Label)">
+                        <LyraIcon Name="item.Icon" />
+                        <span>@item.Label</span>
+                    </LyraButton>
+                }
+            </LyraStack>
+        </LyraColumn>
+    </LyraRow>
+    <LyraText Tone="LyraTextTone.Muted">Last action: <strong>@(Last ?? "none")</strong></LyraText>
+</LyraStack>

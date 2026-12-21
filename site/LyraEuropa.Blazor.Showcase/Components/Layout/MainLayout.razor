@@ -1,0 +1,104 @@
+@inherits LayoutComponentBase
+@using LyraEuropa.Blazor.Showcase.Components.Gallery
+@using LyraEuropa.Blazor.Showcase.Localization
+
+@* The OE shell (STD-SHELL): one theme scope around the whole site, the header with the sidebar toggle and the
+   application menu at its end, the loading bar under it, then the sidebar and the main area. The application
+   only fills their slots. The theme is handed over painted (palette and hand edits included): a theme with a
+   canvas backdrop draws it behind every page, as in a real application. ThemeState still pushes the same
+   tokens through the CSSOM, so the two writers agree. Nothing is drawn before the visitor's look is read
+   (OnInitializedAsync): the boot splash covers the page meanwhile, in that look (lyra-boot.js). *@
+@if (_loaded)
+{
+<LyraThemeScope Id="showcase-theme" Appearance="CurrentAppearance" Density="Theme.Density" Preset="Theme.Painted" BackdropMotion="Theme.BackdropMotion">
+    @* The host draws the dialogs and notifications the pages ask for through LyraOverlayService; it
+       receives the injected instance, so a dialog content reaching the service by injection gets the same. *@
+    <LyraComponentsHost OverlayService="@Overlay">
+    <LyraLayout>
+        @* Le premier arrêt de Tab : il mène au contenu par-dessus l'en-tête et la navigation. *@
+        <LyraSkipLink />
+        <LyraHeader Sticky="true" Brand="LyraEuropa.Blazor" BrandHref="/">
+            <SidebarToggle>
+                <LyraSidebarToggle Controls="@SidebarId" Open="_sidebarOpen" OpenChanged="SetSidebarOpen"
+                                   Reveal="EffectiveReveal" Label="@Text["ToggleMenu"]" />
+            </SidebarToggle>
+            <ChildContent>
+                @* The search of the site (LyraSiteSearch): after the brand, it grows and leaves the menu at the end. *@
+                <LyraSiteSearch Destinations="SearchDestinations" />
+                @* The standard application menu: mode, theme (it opens the appearance window), language and
+                   version. The showcase has neither an account nor a settings page of its own. *@
+                <LyraAppMenu Appearance="MenuAppearance" AppearanceChanged="SetAppearanceAsync"
+                             Preset="LookPreset" PresetChanged="SetPresetAsync"
+                             Palette="WindowPalette" PaletteChanged="SetPaletteAsync"
+                             Font="Theme.Font" FontChanged="SetFontAsync"
+                             Backdrop="Theme.Backdrop" BackdropChanged="SetBackdropAsync" OnThemeOpen="OpenAppearanceWindow"
+                             Languages="ShowcaseLanguageSwitcher.Languages" Language="@ShowcaseLanguageSwitcher.Current"
+                             LanguageChanged="ChangeLanguageAsync" Version="@VersionLine" DeployedAt="@DeployedAt" />
+            </ChildContent>
+        </LyraHeader>
+        <LyraLoadingBar Mode="LyraLoadingBarMode.Continuous" Label="@Text["Loading"]" />
+        <LyraBody>
+            @* Two independent axes: what opening does to the content (pushed on a wide screen, overlaid on a
+               phone, where it also gets a veil) and what closing leaves (a rail of icons, nothing on a phone). *@
+            <LyraSidebar Id="@SidebarId" Label="@Text["SidebarLabel"]" CloseLabel="@Text["CloseMenu"]"
+                         Open="_sidebarOpen" OpenChanged="SetSidebarOpen"
+                         Reveal="EffectiveReveal" Collapse="EffectiveCollapse"
+                         Transition="LyraSidebarTransition.Smooth" Backdrop="_narrowViewport">
+                @* Inside the gallery its menu replaces the site's, as on a site of its own; its first entry,
+                   and the brand in the header, lead back to the other sections. *@
+                @if (InGallery)
+                {
+                    <GalleryMenu />
+                }
+                else
+                {
+                    <LyraPanelMenu Label="@Text["MenuLabel"]" ShowFilter="true">
+                        <LyraPanelMenuItem Href="" Text="@Text["NavShowcase"]" Match="LyraNavMatch.Exact">
+                            <Icon><LyraIcon Name="LyraIconName.Home" /></Icon>
+                        </LyraPanelMenuItem>
+                        <LyraPanelMenuItem Href="documentation" Text="@Text["NavDocumentation"]">
+                            <Icon><LyraIcon Name="LyraIconName.BookOpen" /></Icon>
+                        </LyraPanelMenuItem>
+                        <LyraPanelMenuItem Href="components" Text="@Text["NavComponents"]">
+                            <Icon><LyraIcon Name="LyraIconName.Flask" /></Icon>
+                        </LyraPanelMenuItem>
+                        <LyraPanelMenuItem Href="customizer" Text="@Text["NavCustomize"]">
+                            <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                        </LyraPanelMenuItem>
+                    </LyraPanelMenu>
+                }
+            </LyraSidebar>
+            <ErrorBoundary @ref="_errorBoundary">
+                <ChildContent>
+                    <LyraMain ContentWidth="ContentWidth" Scrollable="true">@Body</LyraMain>
+                </ChildContent>
+                <ErrorContent Context="error">
+                    <LyraMain ContentWidth="ContentWidth" Scrollable="true">
+                        <LyraAlert Severity="LyraSeverity.Danger" Title="@Text["ErrorTitle"]">
+                            @Text["ErrorMessage"]
+                            <LyraButton OnClick="@(_ => RecoverAsync())">@Text["Retry"]</LyraButton>
+                        </LyraAlert>
+                    </LyraMain>
+                </ErrorContent>
+            </ErrorBoundary>
+        </LyraBody>
+    </LyraLayout>
+    @* The window of the look, opened by the Theme row of the application menu. It writes the same state as
+       the customizer and the gallery pages, so the page, the menus and the customizer always agree. *@
+    <LyraAppearanceWindow Open="_appearanceWindowOpen" OpenChanged="SetAppearanceWindowOpen"
+                          Appearance="MenuAppearance" AppearanceChanged="SetAppearanceAsync"
+                          Preset="LookPreset" PresetChanged="SetPresetAsync"
+                          Palette="WindowPalette" PaletteChanged="SetPaletteAsync"
+                          Density="Theme.Density" DensityChanged="SetDensityAsync"
+                          Font="Theme.Font" FontChanged="SetFontAsync"
+                          TextSizeLevel="Theme.TextSizeLevel" TextSizeLevelChanged="SetTextSizeLevelAsync"
+                          ControlSizeLevel="Theme.ControlSizeLevel" ControlSizeLevelChanged="SetControlSizeLevelAsync"
+                          FullWidth="Theme.FullWidth" FullWidthChanged="SetFullWidthAsync"
+                          Backdrop="Theme.Backdrop" BackdropChanged="SetBackdropAsync"
+                          BackdropMotion="Theme.BackdropMotion" BackdropMotionChanged="SetBackdropMotionAsync" />
+    </LyraComponentsHost>
+</LyraThemeScope>
+
+@* Retire l'écran de démarrage de index.html une fois l'application rendue : fondu, puis suppression. *@
+<LyraBootSplash />
+}

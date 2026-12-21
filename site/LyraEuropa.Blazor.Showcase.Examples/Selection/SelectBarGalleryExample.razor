@@ -1,0 +1,40 @@
+@* The bar binds any value type: an enumeration, an integer, a boolean, and a disabled bar. Inside a form field,
+   the bar takes its accessible name from the field's label. *@
+<LyraTileGrid Columns="4" MinColumnWidth="16rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="selectbar-density">
+            <LabelContent>Density</LabelContent>
+            <ChildContent>
+                <LyraSelectBar TValue="LyraDensity" Id="selectbar-density" Options="DensityOptions" @bind-Value="Density" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Density</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="selectbar-zoom">
+            <LabelContent>Zoom</LabelContent>
+            <ChildContent>
+                <LyraSelectBar TValue="int" Id="selectbar-zoom" Options="ZoomOptions" @bind-Value="Zoom" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Zoom</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="selectbar-confirmed">
+            <LabelContent>Two options</LabelContent>
+            <ChildContent>
+                <LyraSelectBar TValue="bool" Id="selectbar-confirmed" Options="YesNoOptions" @bind-Value="Confirmed" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Confirmed</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="selectbar-frozen" Disabled="true">
+            <LabelContent>Disabled bar</LabelContent>
+            <ChildContent>
+                <LyraSelectBar TValue="string" Id="selectbar-frozen" Options="PeriodOptions" @bind-Value="FrozenPeriod" Disabled="true" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@FrozenPeriod</code></LyraText>
+    </LyraStack>
+</LyraTileGrid>

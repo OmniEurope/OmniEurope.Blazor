@@ -1,0 +1,26 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+<fieldset @attributes="AdditionalAttributes"
+          id="@Id"
+          class="@Css("lyra-fieldset", Collapsible ? "lyra-fieldset--collapsible" : null)"
+          disabled="@Disabled">
+    @if (Collapsible)
+    {
+        @* Native disclosure: it opens and closes without script, keeps its keyboard and screen
+           reader semantics, and survives a strict CSP. The same mechanism as the compact
+           multi-select and the grid filter menus. Script only listens to it when the host asks
+           through ExpandedChanged. *@
+        <details @ref="_details" open="@Expanded">
+            <summary class="lyra-fieldset__legend lyra-fieldset__summary">@Legend</summary>
+            <div class="lyra-fieldset__content">@ChildContent</div>
+        </details>
+    }
+    else
+    {
+        <legend class="lyra-fieldset__legend">@Legend</legend>
+        <div class="lyra-fieldset__content">@ChildContent</div>
+    }
+</fieldset>

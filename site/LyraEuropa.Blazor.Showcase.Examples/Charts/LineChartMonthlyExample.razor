@@ -1,0 +1,13 @@
+@* A line with its markers and an area on the same axes, the value of the line written above its points and the
+   legend fixed on the right. Hover or Tab onto a series to read its value; a click on the line keeps it alone, and the legend brings the area back. *@
+<LyraChart Id="chart-legend-right" Label="Monthly trend" Description="Value on hover and with the keyboard" IsolateLineOnClick="true">
+    <LyraGridLines />
+    <LyraCategoryAxis Labels="LineChartData.Months" />
+    <LyraValueAxis Automatic="true" TickCount="6" />
+    <LyraAxisTitle Text="Month" />
+    <LyraLineSeries Title="Decisions" ColorIndex="1" Data="LineChartData.Decisions" />
+    <LyraMarkers ColorIndex="1" Data="LineChartData.Decisions" Radius="3" />
+    <LyraAreaSeries Title="Filings" ColorIndex="0" Data="LineChartData.Deposits" />
+    <LyraSeriesDataLabels Data="LineChartData.Decisions" />
+    <LyraLegend Label="Series" Placement="LyraLegendPlacement.Right" />
+</LyraChart>

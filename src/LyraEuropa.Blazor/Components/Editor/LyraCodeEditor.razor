@@ -1,0 +1,31 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraInputBase<string>
+@implements IAsyncDisposable
+
+<div @ref="_root" class="@InputCss("lyra-code-editor", $"lyra-code-editor--{PhaseName}", Disabled ? "lyra-code-editor--disabled" : null)" data-engine="@Engine.ToString().ToLowerInvariant()">
+    <div @ref="_host" class="lyra-code-editor__host" hidden="@(_phase != CodePhase.Ready)"></div>
+    <textarea @attributes="AdditionalAttributes"
+              id="@Id"
+              class="lyra-code-editor__fallback"
+              hidden="@(_phase == CodePhase.Ready)"
+              value="@CurrentValue"
+              readonly="@ReadOnly"
+              disabled="@Disabled"
+              spellcheck="false"
+              wrap="@(Wrap ? "soft" : "off")"
+              aria-label="@LyraAriaLabel.Of(Label, AdditionalAttributes)"
+              aria-invalid="@AriaInvalid"
+              aria-describedby="@AriaDescribedBy"
+              @oninput="HandleFallbackInputAsync"></textarea>
+    @if (_phase == CodePhase.Failed)
+    {
+        <p class="lyra-code-editor__notice lyra-code-editor__status" role="status">@Localize("CodeEditorUnavailable")</p>
+    }
+    else if (ShowStatusBar && _phase != CodePhase.PlainText)
+    {
+        <div class="lyra-code-editor__status">
+            <span>@(_phase == CodePhase.Ready ? Localize("CodeEditorPosition", _line, _column) : Localize("CodeEditorLoading"))</span>
+            <span>@EffectiveLanguage</span>
+        </div>
+    }
+</div>

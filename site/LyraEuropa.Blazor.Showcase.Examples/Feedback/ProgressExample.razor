@@ -1,0 +1,15 @@
+@* One gauge, every setting a parameter. ValueText replaces the percentage on screen and for screen
+   readers; left null, the component writes its own. The group around the gauge is the stage a host can
+   frame, so the preview keeps its height when the gauge turns from linear to circular. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack role="group" aria-label="Progress preview">
+        <LyraProgressBar Shape="Shape"
+                         Tone="Tone"
+                         Value="Value"
+                         Indeterminate="Indeterminate"
+                         ShowValue="ShowValue"
+                         Label="@Label"
+                         ValueText="@ValueText" />
+    </LyraStack>
+    <LyraText Tone="LyraTextTone.Muted">@Echo</LyraText>
+</LyraStack>

@@ -3,10 +3,10 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-// The hand-over of a file (OmniFileDownloader, the grid's export bar): a Blob behind an object URL that a
+// The hand-over of a file (LyraFileDownloader, the grid's export bar): a Blob behind an object URL that a
 // hidden link follows, the URL revoked afterwards. The browser is stubbed by hand: this proves the sequence
 // and the arguments, the real download stays the business of the showcase.
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
 const links = [];
 const revoked = [];
 const created = [];
@@ -25,7 +25,7 @@ globalThis.document = {
         return link;
     }
 };
-const { download, downloadStream } = await import(pathToFileURL(path.join(wwwroot, 'omni-document-editor.js')).href);
+const { download, downloadStream } = await import(pathToFileURL(path.join(wwwroot, 'lyra-document-editor.js')).href);
 
 test('download follows a hidden link to the blob, named and typed, then revokes the url', () => {
     download('a.txt', 'text/plain', new Uint8Array([104, 105]));

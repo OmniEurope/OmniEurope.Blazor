@@ -1,0 +1,58 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TValue
+@inherits LyraInputBase<TValue>
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+@* Too wide for its place, the bar scrolls under a chevron on each side that still hides options, as
+   a tab strip does, rather than showing a scrollbar. The chevrons are hidden from assistive
+   technologies and out of the tab order. As a radio group, the bar is one tab stop (the chosen option,
+   else the first that can be picked) and the arrows, Home and End move between the options. *@
+<div @attributes="AdditionalAttributes"
+     @ref="_strip"
+     id="@Id"
+     class="@InputCss("lyra-select-bar", Disabled ? "lyra-select-bar--disabled" : null)"
+     role="radiogroup"
+     data-lyra-roving
+     aria-label="@LyraAriaLabel.Of(Label, AdditionalAttributes)"
+     aria-labelledby="@(string.IsNullOrWhiteSpace(Label) ? FormFieldLabelId : null)"
+     aria-disabled="@(Disabled ? "true" : null)"
+     aria-readonly="@(ReadOnly ? "true" : null)"
+     aria-invalid="@AriaInvalid">
+    <button type="button"
+            class="lyra-stack-scroll__button lyra-select-bar__scroll lyra-select-bar__scroll--start lyra-stack-scroll__button--start"
+            tabindex="-1"
+            aria-hidden="true"
+            hidden>
+        <svg class="lyra-stack-scroll__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" />
+        </svg>
+    </button>
+    <div class="lyra-select-bar__viewport">
+        @{ var tabStop = TabStop; }
+        @foreach (var option in Options)
+        {
+            <button type="button"
+                    class="@(IsSelected(option.Value) ? "lyra-select-bar__item lyra-select-bar__item--selected" : "lyra-select-bar__item")"
+                    role="radio"
+                    aria-checked="@(IsSelected(option.Value) ? "true" : "false")"
+                    tabindex="@(ReferenceEquals(option, tabStop) ? "0" : "-1")"
+                    disabled="@(Disabled || option.Disabled)"
+                    @onclick="() => SelectOption(option)">@if (IconTemplate is not null)
+                    {
+                        @IconTemplate(option.Value)
+                    }@option.Text</button>
+        }
+    </div>
+    <button type="button"
+            class="lyra-stack-scroll__button lyra-select-bar__scroll lyra-select-bar__scroll--end lyra-stack-scroll__button--end"
+            tabindex="-1"
+            aria-hidden="true"
+            hidden>
+        <svg class="lyra-stack-scroll__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" />
+        </svg>
+    </button>
+</div>

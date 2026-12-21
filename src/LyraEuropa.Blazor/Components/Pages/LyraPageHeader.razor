@@ -1,0 +1,117 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* The chrome of a page in one block of fixed height, so every page starts its content at the same
+   place. Line 1: back, icon, title, badges, actions and the "⋮" menu. Line 2, always reserved: the
+   ancestors ending with the title (so the title is not written twice), or the subtitle when the page
+   has no ancestor. A title longer than its line scrolls sideways, a chevron showing on each side that
+   still has text (lyra-page-header.js). The badges and actions fold behind a "Show more" toggle on a
+   phone, and at any width once line 1 has no room for them (lyra-page-header.js marks the frame
+   data-compact). The pinned actions never fold: at the end of line 1 before the "⋮" menu, and on a
+   row of their own under line 1 on a phone. Under the block: the subtitle when line 2 carries the trail, then the filters. *@
+<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-page-header")">
+    <div @ref="_frame" class="@FrameClass">
+        <div class="lyra-page-header__row">
+            @if (ShowBack)
+            {
+                <LyraButton Variant="BackVariant"
+                            Class="lyra-page-header__back"
+                            Label="@EffectiveBackLabel"
+                            title="@EffectiveBackLabel"
+                            OnClick="GoBackAsync"><Icon><LyraIcon Name="LyraIconName.ArrowLeft" /></Icon></LyraButton>
+            }
+            @if (Icon is not null)
+            {
+                @* Set in the font of the title so the icon can be placed on the middle of its capitals. *@
+                <span class="lyra-page-header__icon lyra-heading @IconLevelClass" aria-hidden="true">@Icon</span>
+            }
+            @if (TitleLoading)
+            {
+                <LyraSkeleton Shape="LyraSkeletonShape.Text" Class="lyra-page-header__title-loading" Label="@Localize("LoadingLabel")" />
+            }
+            else
+            {
+                <LyraButton Variant="LyraButtonVariant.Ghost"
+                            Class="lyra-page-header__scroll lyra-page-header__scroll--start"
+                            Label="@Localize("PageHeaderScrollTitleStart")"
+                            title="@Localize("PageHeaderScrollTitleStart")"><Icon><LyraIcon Name="LyraIconName.ChevronLeft" /></Icon></LyraButton>
+                <LyraHeading Level="Level" Class="lyra-page-header__title">@EffectiveTitle</LyraHeading>
+                <LyraButton Variant="LyraButtonVariant.Ghost"
+                            Class="lyra-page-header__scroll lyra-page-header__scroll--end"
+                            Label="@Localize("PageHeaderScrollTitleEnd")"
+                            title="@Localize("PageHeaderScrollTitleEnd")"><Icon><LyraIcon Name="LyraIconName.ChevronRight" /></Icon></LyraButton>
+            }
+            @if (HasDetails)
+            {
+                <LyraButton Variant="LyraButtonVariant.Ghost"
+                            Class="lyra-page-header__toggle"
+                            Label="@Localize("PageHeaderShowMore")"
+                            title="@Localize("PageHeaderShowMore")"
+                            aria-expanded="@(_expanded ? "true" : "false")"
+                            aria-controls="@DetailsId"
+                            OnClick="ToggleDetails"><Icon><LyraIcon Name="@(_expanded ? LyraIconName.ChevronUp : LyraIconName.ChevronDown)" /></Icon></LyraButton>
+                <div id="@DetailsId" class="@DetailsClass">
+                    @if (Badges is not null)
+                    {
+                        <div class="lyra-page-header__badges">@Badges</div>
+                    }
+                    @if (ActionsContent is not null)
+                    {
+                        <div class="lyra-page-header__actions">@ActionsContent</div>
+                    }
+                </div>
+            }
+            @if (PinnedActionsContent is not null)
+            {
+                <div class="lyra-page-header__pinned">@PinnedActionsContent</div>
+            }
+            @if (MenuContent is not null)
+            {
+                <LyraOverflowMenu Class="lyra-page-header__menu">@MenuContent</LyraOverflowMenu>
+            }
+        </div>
+        <div class="lyra-page-header__trail">
+            @if (TrailShown)
+            {
+                <LyraBreadcrumb Label="@(TrailLabel ?? string.Empty)">
+                    @foreach (var entry in TrailAncestors)
+                    {
+                        if (entry.Loading)
+                        {
+                            <li class="lyra-breadcrumb__item lyra-page-header__crumb-loading">
+                                <LyraSkeleton Shape="LyraSkeletonShape.Text" Label="@Localize("LoadingLabel")" />
+                            </li>
+                        }
+                        else
+                        {
+                            <LyraBreadcrumbItem Href="@entry.Href">@entry.Text</LyraBreadcrumbItem>
+                        }
+                    }
+                    @if (TitleLoading)
+                    {
+                        <li class="lyra-breadcrumb__item lyra-page-header__crumb-loading">
+                            <LyraSkeleton Shape="LyraSkeletonShape.Text" Label="@Localize("LoadingLabel")" />
+                        </li>
+                    }
+                    else
+                    {
+                        <LyraBreadcrumbItem Current="true">@EffectiveTitle</LyraBreadcrumbItem>
+                    }
+                </LyraBreadcrumb>
+            }
+            else if (HasSubtitle)
+            {
+                <p class="lyra-page-header__trail-text">@Subtitle</p>
+            }
+        </div>
+    </div>
+    @if (TrailShown && HasSubtitle)
+    {
+        <p class="lyra-page-header__subtitle">@Subtitle</p>
+    }
+    @if (Filters is not null)
+    {
+        <div class="lyra-page-header__filters">@Filters</div>
+    }
+</div>

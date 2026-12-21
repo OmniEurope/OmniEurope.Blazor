@@ -1,0 +1,12 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<button @attributes="AdditionalAttributes"
+        id="@Id"
+        type="button"
+        class="@Css("lyra-toggle-button", $"lyra-toggle-button--{Size.ToString().ToLowerInvariant()}", Value ? "lyra-toggle-button--pressed" : null, Busy ? "lyra-busy" : null)"
+        aria-label="@LyraAriaLabel.Of(Label, AdditionalAttributes)"
+        aria-pressed="@(Value ? "true" : "false")"
+        disabled="@Disabled"
+        aria-busy="@(Busy ? "true" : null)"
+        @onclick="ToggleAsync">@ChildContent</button>

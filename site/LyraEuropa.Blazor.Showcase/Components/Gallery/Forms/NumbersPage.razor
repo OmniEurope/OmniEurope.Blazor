@@ -1,0 +1,79 @@
+@page "/components/numbers"
+@using LyraEuropa.Blazor.Showcase.Examples.Forms
+
+<GalleryPageFrame Slug="numbers">
+    <Settings>
+        <LyraSettingsSection Title="@Text["NumbersSettingsTitle"]" Description="@Text["NumbersSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["NumbersMinimum"]" Description="@Text["NumbersMinimumDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.SortAscending" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="int?" Options="@MinimumOptions" @bind-Value="Minimum" Label="@Text["NumbersMinimum"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NumbersMaximum"]" Description="@Text["NumbersMaximumDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.SortDescending" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="int?" Options="@MaximumOptions" @bind-Value="Maximum" Label="@Text["NumbersMaximum"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NumbersIntegerStep"]" Description="@Text["NumbersIntegerStepDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="double" Options="@IntegerStepOptions" @bind-Value="IntegerStep" Label="@Text["NumbersIntegerStep"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NumbersDecimalStep"]" Description="@Text["NumbersDecimalStepDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Calculator" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="double" Options="@DecimalStepOptions" @bind-Value="DecimalStep" Label="@Text["NumbersDecimalStep"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NumbersPlaceholder"]" Description="@Text["NumbersPlaceholderDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowPlaceholder" aria-label="@Text["NumbersPlaceholder"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NumbersDisabled"]" Description="@Text["NumbersDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["NumbersDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NumbersReadOnly"]" Description="@Text["NumbersReadOnlyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ReadOnly" aria-label="@Text["NumbersReadOnly"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NumbersPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <NumbersExample Minimum="Minimum"
+                                Maximum="Maximum"
+                                IntegerStep="IntegerStep"
+                                DecimalStep="DecimalStep"
+                                ShowPlaceholder="ShowPlaceholder"
+                                Disabled="Disabled"
+                                ReadOnly="ReadOnly" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NumbersUsesTitle"]</HeaderContent>
+            <ChildContent><NumberUsesExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NumbersDurationTitle"]</HeaderContent>
+            <ChildContent><DurationExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

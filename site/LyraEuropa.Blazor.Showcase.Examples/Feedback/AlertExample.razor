@@ -1,0 +1,27 @@
+@* One alert, every setting a parameter. Dismissible adds the cross: closing it removes the alert from the
+   render, and showing it again replays its announcement when it is live. Two branches rather than an
+   empty slot: an Icon that is present but empty would keep its place. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @if (Visible && ShowIcon)
+    {
+        <LyraAlert Severity="Severity" Fill="Fill" Live="Live" Dismissible="Dismissible" OnDismiss="Hide" Title="@PreviewTitle">
+            <Icon><LyraIcon Name="@Current.Icon" /></Icon>
+            <ChildContent>@PreviewMessage</ChildContent>
+        </LyraAlert>
+    }
+    else if (Visible)
+    {
+        <LyraAlert Severity="Severity" Fill="Fill" Live="Live" Dismissible="Dismissible" OnDismiss="Hide" Title="@PreviewTitle">@PreviewMessage</LyraAlert>
+    }
+    else
+    {
+        <LyraText Tone="LyraTextTone.Muted">The alert is closed. Show it again to replay its announcement.</LyraText>
+        <LyraStack Orientation="LyraOrientation.Horizontal">
+            <LyraButton Size="LyraControlSize.Small" OnClick="Show">
+                <LyraIcon Name="LyraIconName.Restore" />
+                <span>Show again</span>
+            </LyraButton>
+        </LyraStack>
+    }
+    <LyraText Tone="LyraTextTone.Muted">@(Live ? "Announced with the alert role: the screen reader reads it at once." : "Announced with the status role: the screen reader reads it at the next pause.")</LyraText>
+</LyraStack>

@@ -2,21 +2,21 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { dotnetRecorder, installDom, packageScriptUrl } from './dom-stub.mjs';
 
-// The keys of OmniKanban that the script handles: the focus moved from card to card, and the keys of a
+// The keys of LyraKanban that the script handles: the focus moved from card to card, and the keys of a
 // carried card sent to .NET. The columns follow the direction of the page, so the horizontal arrows too.
 
 // A board of three columns in drawing order, one card in each of the outer two and two in the middle one.
 const fixture = async direction => {
     const dom = installDom();
     globalThis.getComputedStyle = () => ({ direction });
-    const card = id => dom.el('div', { 'data-omni-kanban-card': id });
+    const card = id => dom.el('div', { 'data-lyra-kanban-card': id });
     const cards = { a: card('a'), b1: card('b1'), b2: card('b2'), c: card('c') };
-    const column = (key, ...children) => dom.el('div', { 'data-omni-kanban-column': key }, ...children);
+    const column = (key, ...children) => dom.el('div', { 'data-lyra-kanban-column': key }, ...children);
     const root = dom.el('div', {}, column('first', cards.a), column('middle', cards.b1, cards.b2), column('last', cards.c));
     dom.body.append(root);
     const handlers = new Map();
     root.addEventListener = (type, handler) => handlers.set(type, handler);
-    const { attach } = await import(packageScriptUrl('omni-kanban.js'));
+    const { attach } = await import(packageScriptUrl('lyra-kanban.js'));
     const dotnet = dotnetRecorder();
     attach(root, dotnet);
     const press = (target, key) => {
@@ -59,12 +59,12 @@ test('right to left, the vertical arrows are unchanged', async () => {
 
 test('a carried card is moved toward the column the arrow points at: .NET receives the arrow in drawing order', async () => {
     const leftToRight = await fixture('ltr');
-    leftToRight.root.setAttribute('data-omni-kanban-grabbed', '');
+    leftToRight.root.setAttribute('data-lyra-kanban-grabbed', '');
     leftToRight.press(leftToRight.cards.b1, 'ArrowLeft');
     assert.deepEqual(leftToRight.dotnet.calls, [['OnCardKey', 'b1', 'ArrowLeft']]);
 
     const rightToLeft = await fixture('rtl');
-    rightToLeft.root.setAttribute('data-omni-kanban-grabbed', '');
+    rightToLeft.root.setAttribute('data-lyra-kanban-grabbed', '');
     rightToLeft.press(rightToLeft.cards.b1, 'ArrowLeft');
     rightToLeft.press(rightToLeft.cards.b1, 'ArrowDown');
     assert.deepEqual(rightToLeft.dotnet.calls, [['OnCardKey', 'b1', 'ArrowRight'], ['OnCardKey', 'b1', 'ArrowDown']],

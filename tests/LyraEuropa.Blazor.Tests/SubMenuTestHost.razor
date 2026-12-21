@@ -1,0 +1,57 @@
+@* One menu of the package, the kind chosen by Kind, holding top-level items and submenus: "Insert"
+   (Before, After, Inside, and a deeper "More" submenu), "Change type" and a disabled "Locked". Every
+   chosen leaf is recorded in Chosen. *@
+@switch (Kind)
+{
+    case "context":
+        <LyraContextMenu Id="m" TriggerContent="@Target">@Items</LyraContextMenu>
+        break;
+    case "split":
+        <LyraSplitButton Id="m" Text="Save">@Items</LyraSplitButton>
+        break;
+    case "profile":
+        <LyraProfileMenu Id="m">@Items</LyraProfileMenu>
+        break;
+    default:
+        <LyraOverflowMenu Id="m">@Items</LyraOverflowMenu>
+        break;
+}
+
+@code {
+    [Parameter]
+    public string Kind { get; set; } = "overflow";
+
+    /// <summary>Called with each leaf as it is chosen, after the menu has closed.</summary>
+    [Parameter]
+    public Action<string>? OnChosen { get; set; }
+
+    public List<string> Chosen { get; } = [];
+
+    private static RenderFragment Target => builder => builder.AddContent(0, "Target");
+
+    private RenderFragment Items => @<text>
+        <LyraMenuItem Id="top" OnClick="@(() => Choose("Top"))">Top</LyraMenuItem>
+        <LyraSubMenu Id="insert" Label="Insert">
+            <Icon><LyraIcon Name="LyraIconName.Add" /></Icon>
+            <ChildContent>
+                <LyraMenuItem Id="before" OnClick="@(() => Choose("Before"))">Before</LyraMenuItem>
+                <LyraMenuItem Id="after" OnClick="@(() => Choose("After"))">After</LyraMenuItem>
+                <LyraSubMenu Id="more" Label="More">
+                    <LyraMenuItem Id="deep" OnClick="@(() => Choose("Deep"))">Deep</LyraMenuItem>
+                </LyraSubMenu>
+            </ChildContent>
+        </LyraSubMenu>
+        <LyraSubMenu Id="type" Label="Change type">
+            <LyraMenuItem Id="heading" OnClick="@(() => Choose("Heading"))">Heading</LyraMenuItem>
+        </LyraSubMenu>
+        <LyraSubMenu Id="locked" Label="Locked" Disabled="true">
+            <LyraMenuItem Id="never">Never</LyraMenuItem>
+        </LyraSubMenu>
+    </text>;
+
+    private void Choose(string leaf)
+    {
+        Chosen.Add(leaf);
+        OnChosen?.Invoke(leaf);
+    }
+}

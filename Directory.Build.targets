@@ -14,16 +14,16 @@
        condition outside a target. The WebAssembly hosts that receive these packs all target net11.0; only the
        package (and the suites that exercise it) also targets net10.0, and a class library gets none of them. -->
   <PropertyGroup>
-    <OmniImplicitSdkPackVersion>11.0.1</OmniImplicitSdkPackVersion>
+    <LyraImplicitSdkPackVersion>11.0.1</LyraImplicitSdkPackVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <KnownILLinkPack Update="Microsoft.NET.ILLink.Tasks"
-                     ILLinkPackVersion="$(OmniImplicitSdkPackVersion)" />
+                     ILLinkPackVersion="$(LyraImplicitSdkPackVersion)" />
     <KnownWebAssemblySdkPack Update="Microsoft.NET.Sdk.WebAssembly.Pack"
-                             WebAssemblySdkPackVersion="$(OmniImplicitSdkPackVersion)" />
+                             WebAssemblySdkPackVersion="$(LyraImplicitSdkPackVersion)" />
     <KnownAspNetCorePack Update="Microsoft.AspNetCore.App.Internal.Assets"
-                         AspNetCorePackVersion="$(OmniImplicitSdkPackVersion)" />
+                         AspNetCorePackVersion="$(LyraImplicitSdkPackVersion)" />
   </ItemGroup>
 
   <!--
@@ -37,10 +37,10 @@
     missing from the dotnet packs folder is restored from NuGet; eng/Test-WasmRuntimeVersion.ps1 checks
     the published dotnet.native.wasm.
   -->
-  <Target Name="OmniPinMonoRuntimePack" BeforeTargets="ProcessFrameworkReferences">
+  <Target Name="LyraPinMonoRuntimePack" BeforeTargets="ProcessFrameworkReferences">
     <ItemGroup>
       <KnownRuntimePack Condition="'%(KnownRuntimePack.Identity)' == 'Microsoft.NETCore.App' and '%(KnownRuntimePack.TargetFramework)' == 'net11.0' and '%(KnownRuntimePack.RuntimePackLabels)' == 'Mono'">
-        <LatestRuntimeFrameworkVersion>$(OmniImplicitSdkPackVersion)</LatestRuntimeFrameworkVersion>
+        <LatestRuntimeFrameworkVersion>$(LyraImplicitSdkPackVersion)</LatestRuntimeFrameworkVersion>
       </KnownRuntimePack>
     </ItemGroup>
   </Target>

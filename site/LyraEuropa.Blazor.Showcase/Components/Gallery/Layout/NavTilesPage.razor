@@ -1,0 +1,99 @@
+@page "/components/nav-tiles"
+@using LyraEuropa.Blazor.Showcase.Examples.Layout
+
+<GalleryPageFrame Slug="nav-tiles">
+    <Settings>
+        <LyraSettingsSection Title="@Text["NavTilesSettingsTitle"]" Description="@Text["NavTilesSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["NavTilesTone"]" Description="@Text["NavTilesToneDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraTone" Options="@ToneOptions" @bind-Value="Tone" Label="@Text["NavTilesTone"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NavTilesFitTitle"]" Description="@Text["NavTilesFitTitleHint"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="FitTitle" aria-label="@Text["NavTilesFitTitle"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NavTilesCenter"]" Description="@Text["NavTilesCenterHint"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Center" aria-label="@Text["NavTilesCenter"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NavTilesShowDescription"]" Description="@Text["NavTilesShowDescriptionHint"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDescription" aria-label="@Text["NavTilesShowDescription"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NavTilesDisabled"]" Description="@Text["NavTilesDisabledHint"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableLast" aria-label="@Text["NavTilesDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NavTilesPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                @* Each tile leads to a real page of the gallery: a click leaves this page for that one. *@
+                <NavTilesExample Tone="Tone" ShowDescription="ShowDescription" DisableLast="DisableLast" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NavTilesTonesTitle"]</HeaderContent>
+            <ChildContent>
+                <NavTilesTonesExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NavTilesAutoHueTitle"]</HeaderContent>
+            <ChildContent>
+                <NavTilesAutoHueExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["NavTilesAutoHueDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NavTilesTintedTitle"]</HeaderContent>
+            <ChildContent>
+                <NavTilesTintedExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["NavTilesTintedDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NavTilesFavoriteTitle"]</HeaderContent>
+            <ChildContent>
+                <NavTilesFavoriteExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["NavTilesFavoriteDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NavTilesFitTitleTitle"]</HeaderContent>
+            <ChildContent>
+                <NavTilesFitTitleExample FitTitle="FitTitle" Alignment="@(Center ? LyraAlignment.Center : null)" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NavTilesFitGridTitle"]</HeaderContent>
+            <ChildContent>
+                <NavTilesFitGridExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["NavTilesFitGridDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NavTilesGridTitle"]</HeaderContent>
+            <ChildContent>
+                <TileGridFluidExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["NavTilesGridDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

@@ -1,0 +1,68 @@
+@page "/components/selectable-cards"
+@using LyraEuropa.Blazor.Showcase.Examples.Selection
+
+<GalleryPageFrame Slug="selectable-cards">
+    <Settings>
+        <LyraSettingsSection Title="@Text["SelectableCardsSettingsTitle"]" Description="@Text["SelectableCardsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["SelectableCardsMultiple"]" Description="@Text["SelectableCardsMultipleDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.CheckSquare" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Multiple" aria-label="@Text["SelectableCardsMultiple"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SelectableCardsDisabled"]" Description="@Text["SelectableCardsDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["SelectableCardsDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SelectableCardsDescriptions"]" Description="@Text["SelectableCardsDescriptionsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDescriptions" aria-label="@Text["SelectableCardsDescriptions"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SelectableCardsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <SelectableCardsExample Multiple="Multiple" Disabled="Disabled" ShowDescriptions="ShowDescriptions" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SelectableCardsGalleryTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Small">
+                    <LyraText Tone="LyraTextTone.Muted">@Text["SelectableCardsGalleryHint"]</LyraText>
+                    <SelectableCardsSingleExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SelectableCardsOptionsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Small">
+                    <LyraText Tone="LyraTextTone.Muted">@Text["SelectableCardsOptionsHint"]</LyraText>
+                    <SelectableCardsOptionsExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SelectableCardsLayoutTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Small">
+                    <LyraText Tone="LyraTextTone.Muted">@Text["SelectableCardsLayoutHint"]</LyraText>
+                    <SelectableCardsLayoutExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SelectableCardsTonesTitle"]</HeaderContent>
+            <ChildContent><SelectableCardsTonesExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

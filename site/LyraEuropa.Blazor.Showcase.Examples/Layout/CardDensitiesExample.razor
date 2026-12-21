@@ -1,0 +1,44 @@
+@* The density of a card: each card carries its own (Density), which wins over the density of the page
+   for everything it holds. The height of the controls, the margins, the check boxes and the switches
+   follow it; a disabled field and a read-only field stay distinct in the three. *@
+<LyraRow Gap="LyraSpacing.Medium" Wrap="true" Align="LyraAlignment.Start">
+    @foreach (var density in Enum.GetValues<LyraDensity>())
+    {
+        var key = density.ToString().ToLowerInvariant();
+        <LyraColumn Span="12" LargeSpan="4">
+            <LyraCard Id="@($"demo-density-{key}")" Density="density">
+                <HeaderContent><LyraHeading Level="LyraHeadingLevel.H4">@density</LyraHeading></HeaderContent>
+                <ChildContent>
+                    <LyraStack Gap="LyraSpacing.Small">
+                        <LyraFormField For="@($"density-{key}-name")" Label="Server name" Required="true" Description="Visible in the console.">
+                            <LyraTextBox Id="@($"density-{key}-name")" @bind-Value="ServerName" />
+                        </LyraFormField>
+                        <LyraFormField For="@($"density-{key}-id")" Label="Identifier, read-only">
+                            <LyraTextBox Id="@($"density-{key}-id")" @bind-Value="ServerId" ReadOnly="true" />
+                        </LyraFormField>
+                        <LyraFormField For="@($"density-{key}-zone")" Label="Zone, disabled" Disabled="true">
+                            <LyraTextBox Id="@($"density-{key}-zone")" @bind-Value="ServerZone" Disabled="true" />
+                        </LyraFormField>
+                        <LyraCheckBox Id="@($"density-{key}-lock")" @bind-Value="LockedRestore" aria-label="Locked restore" />
+                        <LyraRow Gap="LyraSpacing.Small" Wrap="true">
+                            <LyraButton>
+                                <Icon><LyraIcon Name="LyraIconName.Save" /></Icon>
+                                <ChildContent><span>Save</span></ChildContent>
+                            </LyraButton>
+                            <LyraButton Variant="LyraButtonVariant.Secondary">
+                                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                                <ChildContent><span>Cancel</span></ChildContent>
+                            </LyraButton>
+                            <LyraBadge Tone="LyraTone.Info">3 alerts</LyraBadge>
+                        </LyraRow>
+                        <LyraAlert Severity="LyraSeverity.Success" Title="Deployment complete">Version 1.0.1 is live.</LyraAlert>
+                        <LyraSettingsTile Title="Email alerts" Description="On every change.">
+                            <Icon><LyraIcon Name="LyraIconName.Bell" /></Icon>
+                            <ChildContent><LyraSwitch @bind-Value="EmailAlerts" aria-label="Email alerts" /></ChildContent>
+                        </LyraSettingsTile>
+                    </LyraStack>
+                </ChildContent>
+            </LyraCard>
+        </LyraColumn>
+    }
+</LyraRow>

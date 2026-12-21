@@ -1,0 +1,34 @@
+@page "/components/unsaved-changes"
+@using LyraEuropa.Blazor.Showcase.Examples.Forms
+
+<GalleryPageFrame Slug="unsaved-changes">
+    <Settings>
+        <LyraSettingsSection Title="@Text["UnsavedChangesSettingsTitle"]" Description="@Text["UnsavedChangesSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["UnsavedChangesHasChanges"]" Description="@Text["UnsavedChangesHasChangesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="HasChanges" aria-label="@Text["UnsavedChangesHasChanges"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["UnsavedChangesCustomTexts"]" Description="@Text["UnsavedChangesCustomTextsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="CustomTexts" aria-label="@Text["UnsavedChangesCustomTexts"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["UnsavedChangesPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <UnsavedChangesGuardExample HasChanges="HasChanges" CustomTexts="CustomTexts" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["UnsavedChangesFormTitle"]</HeaderContent>
+            <ChildContent><UnsavedChangesFormExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

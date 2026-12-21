@@ -1,0 +1,38 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@if (!_dismissed)
+{
+    @* Live, the message is announced at once (role="alert"); otherwise it is ordinary content, read in
+       its place, with no live role that would announce it anyway. *@
+    <div @attributes="AdditionalAttributes"
+         id="@Id"
+         class="@Css("lyra-alert", $"lyra-alert--{Severity.ToString().ToLowerInvariant()}", $"lyra-alert--{Fill.ToString().ToLowerInvariant()}")"
+         role="@(Live ? "alert" : null)"
+         data-lyra-density="@LyraDensityAttribute.Of(Density)">
+        @* The icon is a glyph alone in a disc: the severity's own glyph, or the consumer's icon in its place. *@
+        <span class="lyra-alert__icon" aria-hidden="true">
+            @if (Icon is not null)
+            {
+                @Icon
+            }
+            else
+            {
+                <svg class="lyra-alert__glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="@GlyphPath" /></svg>
+            }
+        </span>
+        <div class="lyra-alert__body">
+            @if (!string.IsNullOrWhiteSpace(Title))
+            {
+                <strong class="lyra-alert__title">@Title</strong>
+            }
+            <div class="lyra-alert__content">@ChildContent</div>
+        </div>
+        @if (Dismissible)
+        {
+            <button type="button" class="lyra-alert__dismiss" aria-label="@EffectiveCloseLabel" title="@EffectiveCloseLabel" @onclick="DismissAsync">
+                <LyraIcon Name="LyraIconName.Close" Size="LyraControlSize.Small" />
+            </button>
+        }
+    </div>
+}

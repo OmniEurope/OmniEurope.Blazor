@@ -1,0 +1,104 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* Each file is a section whose header button folds its lines away. Added and removed lines are
+   tinted and also say what they are to a screen reader, the tint alone carrying nothing. *@
+<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-unified-diff", Wrap ? "lyra-unified-diff--wrap" : null)">
+    @if (_files.Count == 0)
+    {
+        <p class="lyra-unified-diff__empty">@EffectiveEmptyText</p>
+    }
+    @for (var fileIndex = 0; fileIndex < _files.Count; fileIndex++)
+    {
+        var index = fileIndex;
+        var file = _files[index];
+        var collapsed = IsCollapsed(index);
+        <section class="lyra-unified-diff__file" aria-labelledby="@HeaderId(index)">
+            <header class="lyra-unified-diff__file-header">
+                @if (Collapsible)
+                {
+                    <button type="button" id="@HeaderId(index)" class="lyra-unified-diff__toggle"
+                            aria-expanded="@(collapsed ? "false" : "true")" aria-controls="@BodyId(index)"
+                            @onclick="() => Toggle(index)">
+                        <LyraIcon Name="@(collapsed ? LyraIconName.ChevronRight : LyraIconName.ChevronDown)" Size="LyraControlSize.Small" />
+                        <code class="lyra-unified-diff__path">@PathText(file)</code>
+                    </button>
+                }
+                else
+                {
+                    <span id="@HeaderId(index)" class="lyra-unified-diff__toggle"><code class="lyra-unified-diff__path">@PathText(file)</code></span>
+                }
+                @if (file.Status != LyraDiffFileStatus.Modified)
+                {
+                    <LyraBadge Tone="@StatusTone(file.Status)" Fill="LyraFill.Outline">@StatusText(file.Status)</LyraBadge>
+                }
+                <span class="lyra-unified-diff__stats">
+                    <span class="lyra-unified-diff__stat lyra-unified-diff__stat--added" aria-hidden="true">+@file.Additions</span>
+                    <span class="lyra-unified-diff__stat lyra-unified-diff__stat--removed" aria-hidden="true">-@file.Deletions</span>
+                    <span class="lyra-visually-hidden">@Localize("UnifiedDiffStats", file.Additions, file.Deletions)</span>
+                </span>
+                @if (FileActionsTemplate is not null)
+                {
+                    <span class="lyra-unified-diff__file-actions">@FileActionsTemplate(file)</span>
+                }
+            </header>
+            <div id="@BodyId(index)" class="lyra-unified-diff__body" hidden="@collapsed">
+                @if (!collapsed)
+                {
+                    if (file.IsBinary)
+                    {
+                        <p class="lyra-unified-diff__note">@Localize("UnifiedDiffBinary")</p>
+                    }
+                    else if (file.Hunks.Count == 0)
+                    {
+                        <p class="lyra-unified-diff__note">@Localize("UnifiedDiffNoLines")</p>
+                    }
+                    else
+                    {
+                        <div class="lyra-unified-diff__scroll" tabindex="0" role="region" aria-labelledby="@HeaderId(index)">
+                            <table class="lyra-unified-diff__table">
+                                <thead class="lyra-visually-hidden">
+                                    <tr>
+                                        <th scope="col">@Localize("UnifiedDiffOldLine")</th>
+                                        <th scope="col">@Localize("UnifiedDiffNewLine")</th>
+                                        <th scope="col">@Localize("UnifiedDiffContent")</th>
+                                    </tr>
+                                </thead>
+                                @foreach (var hunk in file.Hunks)
+                                {
+                                    <tbody>
+                                        <tr class="lyra-unified-diff__hunk">
+                                            <td colspan="3">@hunk.Header</td>
+                                        </tr>
+                                        @foreach (var line in hunk.Lines)
+                                        {
+                                            <tr class="@LineClass(line.Kind)">
+                                                <td class="lyra-unified-diff__number">@line.OldNumber</td>
+                                                <td class="lyra-unified-diff__number">@line.NewNumber</td>
+                                                <td class="lyra-unified-diff__code">
+                                                    @if (line.Kind == LyraDiffLineKind.Added)
+                                                    {
+                                                        <span class="lyra-unified-diff__marker" aria-hidden="true">+</span><span class="lyra-visually-hidden">@Localize("UnifiedDiffAdded")</span>
+                                                    }
+                                                    else if (line.Kind == LyraDiffLineKind.Removed)
+                                                    {
+                                                        <span class="lyra-unified-diff__marker" aria-hidden="true">-</span><span class="lyra-visually-hidden">@Localize("UnifiedDiffRemoved")</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="lyra-unified-diff__marker" aria-hidden="true"></span>
+                                                    }
+                                                    <span class="lyra-unified-diff__text">@line.Text</span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                }
+                            </table>
+                        </div>
+                    }
+                }
+            </div>
+        </section>
+    }
+</div>

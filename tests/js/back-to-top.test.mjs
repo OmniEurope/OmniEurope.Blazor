@@ -4,13 +4,13 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { installDom } from './dom-stub.mjs';
 
-// OmniBackToTop: the frame is marked data-shown past the threshold of the content that scrolls (a TargetId, the
-// scrollable OmniMain, or the document), the press brings that content to its top (instant under reduced motion) and
+// LyraBackToTop: the frame is marked data-shown past the threshold of the content that scrolls (a TargetId, the
+// scrollable LyraMain, or the document), the press brings that content to its top (instant under reduced motion) and
 // moves the focus to the top of the content. The stub elements record their scrollTo and focus calls; the real
 // scrolling, the fade and the focus ring are proved in a browser on the showcase page.
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
 const dom = installDom();
-const { attach, detach, scrollToTop } = await import(pathToFileURL(path.join(wwwroot, 'omni-back-to-top.js')).href);
+const { attach, detach, scrollToTop } = await import(pathToFileURL(path.join(wwwroot, 'lyra-back-to-top.js')).href);
 
 // The stub document has querySelectorAll only.
 document.querySelector = selector => document.querySelectorAll(selector)[0] ?? null;
@@ -32,7 +32,7 @@ const scrollable = (element, scrollTop = 0) => {
 const page = ({ main = null } = {}) => {
     dom.body.children = [];
     const button = dom.el('button', { type: 'button' });
-    const frame = dom.el('div', { class: 'omni-back-to-top' }, button);
+    const frame = dom.el('div', { class: 'lyra-back-to-top' }, button);
     if (main) {
         main.append(frame);
         dom.body.append(main);
@@ -72,7 +72,7 @@ const scrolled = () => {
 };
 
 test('the button follows the scrollable main area of the layout and shows past the threshold only', () => {
-    const main = scrollable(dom.el('main', { class: 'omni-main omni-main--scrollable', tabindex: '-1' }));
+    const main = scrollable(dom.el('main', { class: 'lyra-main lyra-main--scrollable', tabindex: '-1' }));
     const { frame } = page({ main });
     attach(frame, null, 400);
     assert.equal(frame.hasAttribute('data-shown'), false);
@@ -93,7 +93,7 @@ test('the button follows the scrollable main area of the layout and shows past t
 
 test('a frame outside the main area still follows the first scrollable main of the page', () => {
     const { frame } = page();
-    const main = scrollable(dom.el('main', { class: 'omni-main omni-main--scrollable' }), 900);
+    const main = scrollable(dom.el('main', { class: 'lyra-main lyra-main--scrollable' }), 900);
     dom.body.append(main);
 
     attach(frame, null, 400);
@@ -103,7 +103,7 @@ test('a frame outside the main area still follows the first scrollable main of t
 });
 
 test('without a scrollable main the document is followed, and the press focuses the main landmark', () => {
-    const main = dom.el('main', { class: 'omni-main' });
+    const main = dom.el('main', { class: 'lyra-main' });
     main.focusCalls = [];
     main.focus = options => { main.focusCalls.push(options); document.activeElement = main; };
     const { frame, button, root } = page({ main });
@@ -126,7 +126,7 @@ test('without a scrollable main the document is followed, and the press focuses 
 });
 
 test('under reduced motion the content goes back at once, and the focus moves to the scrolled area', () => {
-    const main = scrollable(dom.el('main', { class: 'omni-main omni-main--scrollable', tabindex: '-1' }), 2000);
+    const main = scrollable(dom.el('main', { class: 'lyra-main lyra-main--scrollable', tabindex: '-1' }), 2000);
     const { frame, button } = page({ main });
     attach(frame, null, 400);
     document.activeElement = button;
@@ -136,7 +136,7 @@ test('under reduced motion the content goes back at once, and the focus moves to
 
     assert.deepEqual(main.scrolls, [{ top: 0, behavior: 'instant' }]);
     assert.deepEqual(main.focusCalls, [{ preventScroll: true }]);
-    assert.equal(main.getAttribute('tabindex'), '-1', 'an OmniMain keeps its own tabindex');
+    assert.equal(main.getAttribute('tabindex'), '-1', 'an LyraMain keeps its own tabindex');
     reduced = false;
     detach(frame);
 });
@@ -174,7 +174,7 @@ test('the document without a main landmark: the button lets go of the focus', ()
 });
 
 test('a button that holds the focus stays shown below the threshold', () => {
-    const main = scrollable(dom.el('main', { class: 'omni-main omni-main--scrollable' }), 0);
+    const main = scrollable(dom.el('main', { class: 'lyra-main lyra-main--scrollable' }), 0);
     const { frame, button } = page({ main });
     attach(frame, null, 400);
     document.activeElement = button;
@@ -187,7 +187,7 @@ test('a button that holds the focus stays shown below the threshold', () => {
 });
 
 test('the focus coming back to the button while it fades out shows it again, without waiting for a scroll', () => {
-    const main = scrollable(dom.el('main', { class: 'omni-main omni-main--scrollable' }), 0);
+    const main = scrollable(dom.el('main', { class: 'lyra-main lyra-main--scrollable' }), 0);
     const { frame, button } = page({ main });
     attach(frame, null, 400);
     assert.equal(frame.hasAttribute('data-shown'), false);
@@ -205,7 +205,7 @@ test('the focus coming back to the button while it fades out shows it again, wit
 });
 
 test('a second attach takes the new options without a second listener, and detach releases everything', () => {
-    const main = scrollable(dom.el('main', { class: 'omni-main omni-main--scrollable' }), 250);
+    const main = scrollable(dom.el('main', { class: 'lyra-main lyra-main--scrollable' }), 250);
     const { frame } = page({ main });
     attach(frame, null, 400);
     assert.equal(frame.hasAttribute('data-shown'), false);

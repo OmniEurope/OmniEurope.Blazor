@@ -1,0 +1,10 @@
+@using LyraEuropa.Blazor.Components
+@using Row = LyraEuropa.Blazor.Tests.DataGridInitialLoadTestHost.Row
+<LyraDataGridColumn TItem="Row" Property="Name" Title="Nom" />
+<LyraDataGridColumn TItem="Row"
+                    Property="Status"
+                    Title="Statut"
+                    Filterable="true"
+                    FilterType="LyraDataGridColumnFilterType.Select"
+                    FilterValues="@(new[] { "Open", "Closed" })"
+                    DefaultFilterValue="Open" />

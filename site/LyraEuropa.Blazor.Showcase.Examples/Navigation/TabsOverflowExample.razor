@@ -1,0 +1,12 @@
+@* More tabs than the strip can hold: it scrolls, and chevrons appear at the edges that hide tabs. *@
+<LyraTabs Id="tabs-overflow" Label="Documents" @bind-Value="Selected">
+    @foreach (var number in Numbers)
+    {
+        <LyraTabsItem @key="number" Key="@($"document-{number}")" Title="@($"Document {number}")">
+            <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph">Content of document @number.</LyraText>
+            </ChildContent>
+        </LyraTabsItem>
+    }
+</LyraTabs>

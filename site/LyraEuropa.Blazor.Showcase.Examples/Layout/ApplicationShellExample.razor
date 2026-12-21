@@ -1,0 +1,70 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* A whole application shell: a top bar with a collapse button, a brand (a mark given by BrandContent, then its name), a search, help, a bell and the account
+   menu, a side menu that collapses to a rail of icons, and the content. The menu does not navigate: it marks
+   the section chosen. *@
+<LyraLayout>
+    @* The collapse button goes through SidebarToggle: the header puts it on the axis of the rail icons,
+       whatever content follows. *@
+    <LyraHeader Brand="Boutique">
+        <BrandContent><LyraIcon Name="LyraIconName.Home" /></BrandContent>
+        <SidebarToggle>
+            <LyraSidebarToggle Controls="application-shell-menu" Open="MenuOpen" OpenChanged="@(value => MenuOpen = value)"
+                               Label="Collapse or expand the menu" />
+        </SidebarToggle>
+        <ChildContent>
+            <EditForm Model="this" role="search">
+                <LyraTextBox Id="application-shell-search" Type="LyraTextBoxType.Search" aria-label="Search"
+                             Placeholder="Search for a pipeline" @bind-Value="Search" />
+            </EditForm>
+            <LyraButton Variant="LyraButtonVariant.Ghost" Label="Help">
+                <Icon><LyraIcon Name="LyraIconName.Question" /></Icon>
+            </LyraButton>
+            <LyraButton Variant="LyraButtonVariant.Ghost" Label="@($"Notifications, {Unread} unread")">
+                <Icon><LyraIcon Name="LyraIconName.Bell" /></Icon>
+            </LyraButton>
+            <LyraBadge Tone="LyraTone.Danger">@Unread</LyraBadge>
+            @* The standard app menu of the package: name and role, the language, the mode, the theme, the
+               settings, then the version and signing out; here every action only reports itself. *@
+            <LyraAppMenu UserName="admin" Role="Account"
+                         Languages="Languages" Language="LanguageCode" LanguageChanged="@(code => LanguageCode = code)"
+                         Appearance="MenuAppearance" AppearanceChanged="@(value => MenuAppearance = value)"
+                         OnThemeOpen="@(() => Last = "Appearance")" OnSettingsOpen="@(() => Last = "Settings")"
+                         Version="Boutique" OnSignOut="@(() => Last = "Sign out")" />
+            @* The caption buttons of a borderless desktop window; here they only report the click. *@
+            <LyraWindowControls OnMinimize="@(() => Last = "Minimise the window")"
+                                OnMaximizeRestore="@(() => { Maximized = !Maximized; Last = "Maximise or restore the window"; })"
+                                Maximized="Maximized" OnClose="@(() => Last = "Close the window")" />
+        </ChildContent>
+    </LyraHeader>
+    <LyraBody>
+        <LyraSidebar Id="application-shell-menu" Open="MenuOpen" OpenChanged="@(value => MenuOpen = value)"
+                     Collapse="LyraSidebarCollapse.Icons" Transition="LyraSidebarTransition.Smooth"
+                     Label="Main menu">
+            <LyraPanelMenu Label="Main menu" Display="LyraPanelMenuDisplay.IconAndText" CanNavigate="SelectAsync">
+                @foreach (var entry in Sections)
+                {
+                    <LyraPanelMenuItem Text="@entry.Text" Href="@($"components/page-shell#{entry.Key}")"
+                                       Current="@(Selected == entry.Key)" Match="LyraNavMatch.None">
+                        <Icon><LyraIcon Name="entry.Icon" /></Icon>
+                    </LyraPanelMenuItem>
+                }
+            </LyraPanelMenu>
+        </LyraSidebar>
+        <LyraMain AriaLabelledBy="application-shell-title">
+            <LyraStack Gap="LyraSpacing.Medium">
+                <LyraHeading Id="application-shell-title" Level="LyraHeadingLevel.H3">@Sections.Single(entry => entry.Key == Selected).Text</LyraHeading>
+                <LyraTileGrid Columns="3">
+                    <LyraStatTile Value="1" Title="Server online" />
+                    <LyraStatTile Value="2" Title="Applications tracked" />
+                    <LyraStatTile Value="0" Title="Pipelines running" />
+                </LyraTileGrid>
+                <LyraSkeleton Shape="LyraSkeletonShape.Text" LineCount="2" Label="Loading the dashboard" />
+                @if (Last is not null)
+                {
+                    <LyraText>Last action: @Last</LyraText>
+                }
+            </LyraStack>
+        </LyraMain>
+    </LyraBody>
+</LyraLayout>

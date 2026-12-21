@@ -1,0 +1,12 @@
+@* Outside a group, a card binds a boolean (Multiple makes it a check box); a disabled card keeps its state. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraStack Orientation="LyraOrientation.Horizontal" Wrap="true" Gap="LyraSpacing.Medium">
+        <LyraSelectableCard Title="Cancellation insurance" Description="Refund until the day before departure." Multiple="true" @bind-Value="Insurance">
+            <Icon><LyraIcon Name="LyraIconName.ShieldCheck" /></Icon>
+        </LyraSelectableCard>
+        <LyraSelectableCard Title="Cabin luggage" Description="Always included in the fare." Multiple="true" Value="true" Disabled="true">
+            <Icon><LyraIcon Name="LyraIconName.Package" /></Icon>
+        </LyraSelectableCard>
+    </LyraStack>
+    <LyraText Tone="LyraTextTone.Muted">Insurance: <strong>@(Insurance ? "chosen" : "not chosen")</strong></LyraText>
+</LyraStack>

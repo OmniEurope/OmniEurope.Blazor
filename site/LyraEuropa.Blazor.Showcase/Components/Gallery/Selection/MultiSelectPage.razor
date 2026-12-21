@@ -1,0 +1,75 @@
+@page "/components/multi-select"
+@using LyraEuropa.Blazor.Showcase.Examples.Selection
+
+<GalleryPageFrame Slug="multi-select">
+    <Settings>
+        <LyraSettingsSection Title="@Text["MultiSelectSettingsTitle"]" Description="@Text["MultiSelectSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["MultiSelectFilterable"]" Description="@Text["MultiSelectFilterableDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Search" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Filterable" aria-label="@Text["MultiSelectFilterable"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MultiSelectPlaceholder"]" Description="@Text["MultiSelectPlaceholderDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <Details>
+                    <LyraTextBox Class="gallery-selection-setting-input" @bind-Value="PlaceholderText" aria-label="@Text["MultiSelectPlaceholder"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MultiSelectFilterPlaceholder"]" Description="@Text["MultiSelectFilterPlaceholderDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Filter" /></Icon>
+                <Details>
+                    <LyraTextBox Class="gallery-selection-setting-input" @bind-Value="FilterPlaceholderText"
+                                 Disabled="@(!Filterable)"
+                                 aria-label="@Text["MultiSelectFilterPlaceholder"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MultiSelectCloseOutside"]" Description="@Text["MultiSelectCloseOutsideDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="CloseOnOutsideClick" aria-label="@Text["MultiSelectCloseOutside"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MultiSelectDisableOption"]" Description="@Text["MultiSelectDisableOptionDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableOption" aria-label="@Text["MultiSelectDisableOption"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MultiSelectDisabled"]" Description="@Text["MultiSelectDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="FieldDisabled" aria-label="@Text["MultiSelectDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["MultiSelectPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-selection-field">
+                    <MultiSelectExample Filterable="Filterable"
+                                        Placeholder="@PlaceholderText"
+                                        FilterPlaceholder="@FilterPlaceholderText"
+                                        CloseOnOutsideClick="CloseOnOutsideClick"
+                                        DisableOption="DisableOption"
+                                        Disabled="FieldDisabled" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["MultiSelectGalleryTitle"]</HeaderContent>
+            <ChildContent><MultiSelectGalleryExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["MultiSelectDialogTitle"]</HeaderContent>
+            <ChildContent><FieldsDialogExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

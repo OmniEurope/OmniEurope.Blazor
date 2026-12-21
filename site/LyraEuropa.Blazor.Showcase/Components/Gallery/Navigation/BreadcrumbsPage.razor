@@ -1,0 +1,57 @@
+@page "/components/breadcrumbs-links"
+@using LyraEuropa.Blazor.Showcase.Examples.Navigation
+
+<GalleryPageFrame Slug="breadcrumbs-links">
+    <Settings>
+        <LyraSettingsSection Title="@Text["BreadcrumbsSettingsTitle"]" Description="@Text["BreadcrumbsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["BreadcrumbsDepth"]" Description="@Text["BreadcrumbsDepthDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Path" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="DepthValue"
+                                Minimum="1"
+                                Maximum="@BreadcrumbExample.LevelCount"
+                                Step="1"
+                                ShowValue="true"
+                                aria-label="@Text["BreadcrumbsDepth"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["BreadcrumbsMarkCurrent"]" Description="@Text["BreadcrumbsMarkCurrentDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.MapPin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="MarkCurrent" aria-label="@Text["BreadcrumbsMarkCurrent"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["BreadcrumbsUnlinkedStep"]" Description="@Text["BreadcrumbsUnlinkedStepDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="UnlinkedStep" aria-label="@Text["BreadcrumbsUnlinkedStep"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["BreadcrumbsNewTab"]" Description="@Text["BreadcrumbsNewTabDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.OpenExternal" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="NewTab" aria-label="@Text["BreadcrumbsNewTab"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BreadcrumbsPreviewBreadcrumb"]</HeaderContent>
+            <ChildContent>
+                <BreadcrumbExample Depth="Depth" MarkCurrent="MarkCurrent" UnlinkedStep="UnlinkedStep" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-link-list">
+            <HeaderContent>@Text["BreadcrumbsPreviewLinks"]</HeaderContent>
+            <ChildContent><LinksExample NewTab="NewTab" /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BreadcrumbsGalleryTitle"]</HeaderContent>
+            <ChildContent><BreadcrumbGalleryExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

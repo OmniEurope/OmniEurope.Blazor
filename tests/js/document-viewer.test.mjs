@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { dotnetRecorder, installDom, packageScriptUrl } from './dom-stub.mjs';
 
-// The document viewer script (omni-document-viewer.js): the size it gives each page, the zoom that fits the width of
+// The document viewer script (lyra-document-viewer.js): the size it gives each page, the zoom that fits the width of
 // the viewport, the page it reports as in view, and what it releases. The boxes come from the rects these tests set by
 // hand: what the browser makes of them is the business of the showcase.
 const dom = installDom();
-const { attach, update, detach } = await import(packageScriptUrl('omni-document-viewer.js'));
+const { attach, update, detach } = await import(packageScriptUrl('lyra-document-viewer.js'));
 
-const PAGE = 'omni-document-viewer__page';
+const PAGE = 'lyra-document-viewer__page';
 const observers = [];
 const frames = [];
 let cancelled = [];
@@ -61,24 +61,24 @@ test('each page gets its natural width: the declared one, else its picture, else
 
     attach(viewport, dotnetRecorder(), 1, false, 0.25, 4);
 
-    assert.equal(pages[0].style.getPropertyValue('--omni-document-page-width'), `${595.3 * 96 / 72}px`);
-    assert.equal(pages[0].style.getPropertyValue('--omni-document-page-height'), `${841.9 * 96 / 72}px`);
-    assert.equal(pages[1].style.getPropertyValue('--omni-document-page-width'), '640px');
-    assert.equal(pages[1].style.getPropertyValue('--omni-document-page-height'), '');
-    assert.equal(pages[2].style.getPropertyValue('--omni-document-page-width'), '794px');
-    assert.equal(viewport.style.getPropertyValue('--omni-document-zoom'), '1');
+    assert.equal(pages[0].style.getPropertyValue('--lyra-document-page-width'), `${595.3 * 96 / 72}px`);
+    assert.equal(pages[0].style.getPropertyValue('--lyra-document-page-height'), `${841.9 * 96 / 72}px`);
+    assert.equal(pages[1].style.getPropertyValue('--lyra-document-page-width'), '640px');
+    assert.equal(pages[1].style.getPropertyValue('--lyra-document-page-height'), '');
+    assert.equal(pages[2].style.getPropertyValue('--lyra-document-page-width'), '794px');
+    assert.equal(viewport.style.getPropertyValue('--lyra-document-zoom'), '1');
 });
 
 test('a picture that has not loaded yet falls back to the A4 width, and the page is sized again when it loads', () => {
     const { viewport, listeners, pages } = viewerWith({ width: 1000, height: 500 }, [{ naturalWidth: 0 }]);
     attach(viewport, dotnetRecorder(), 1, false, 0.25, 4);
-    assert.equal(pages[0].style.getPropertyValue('--omni-document-page-width'), '794px');
+    assert.equal(pages[0].style.getPropertyValue('--lyra-document-page-width'), '794px');
 
     assert.equal(listeners.load.options, true);
     pages[0].children[0].naturalWidth = 500;
     listeners.load.handler();
 
-    assert.equal(pages[0].style.getPropertyValue('--omni-document-page-width'), '500px');
+    assert.equal(pages[0].style.getPropertyValue('--lyra-document-page-width'), '500px');
 });
 
 test('a viewport that is resized lays the pages out again', () => {
@@ -88,7 +88,7 @@ test('a viewport that is resized lays the pages out again', () => {
 
     observers[0].callback();
 
-    assert.equal(pages[0].style.getPropertyValue('--omni-document-page-width'), '600px');
+    assert.equal(pages[0].style.getPropertyValue('--lyra-document-page-width'), '600px');
 });
 
 test('fitting the width reports the zoom that makes the widest page fill the viewport, less its padding, rounded down', () => {
@@ -102,7 +102,7 @@ test('fitting the width reports the zoom that makes the widest page fill the vie
 
     // 760 available, 400 wide: 1.9.
     assert.deepEqual(dotNet.calls, [['OnViewChangedAsync', 1.9, 1]]);
-    assert.equal(viewport.style.getPropertyValue('--omni-document-zoom'), '1.9');
+    assert.equal(viewport.style.getPropertyValue('--lyra-document-zoom'), '1.9');
 
     viewport.rect = { ...viewport.rect, width: 701 };
     observers[0].callback();
@@ -125,7 +125,7 @@ test('the fitted zoom is kept between the limits, and kept when the viewport has
     const hiddenNet = dotnetRecorder();
     attach(hidden.viewport, hiddenNet, 1.5, true, 0.25, 4);
     assert.deepEqual(hiddenNet.calls, []);
-    assert.equal(hidden.viewport.style.getPropertyValue('--omni-document-zoom'), '1.5');
+    assert.equal(hidden.viewport.style.getPropertyValue('--lyra-document-zoom'), '1.5');
 });
 
 test('without fitting, the zoom .NET holds is applied and .NET is told nothing', () => {
@@ -133,9 +133,9 @@ test('without fitting, the zoom .NET holds is applied and .NET is told nothing',
     const dotNet = dotnetRecorder();
 
     attach(viewport, dotNet, 2, false, 0.25, 4);
-    assert.equal(viewport.style.getPropertyValue('--omni-document-zoom'), '2');
+    assert.equal(viewport.style.getPropertyValue('--lyra-document-zoom'), '2');
     update(viewport, 3, false);
-    assert.equal(viewport.style.getPropertyValue('--omni-document-zoom'), '3');
+    assert.equal(viewport.style.getPropertyValue('--lyra-document-zoom'), '3');
 
     assert.deepEqual(dotNet.calls, []);
 });
@@ -198,7 +198,7 @@ test('detach releases the observer, the listeners and the zoom', () => {
     assert.equal(listeners.load, undefined);
     assert.equal(listeners.scroll, undefined);
     assert.deepEqual(cancelled, [frame]);
-    assert.equal(viewport.style.getPropertyValue('--omni-document-zoom'), '');
+    assert.equal(viewport.style.getPropertyValue('--lyra-document-zoom'), '');
 });
 
 test('detach of a viewport the script does not hold, or of a removed one (null), does nothing', () => {

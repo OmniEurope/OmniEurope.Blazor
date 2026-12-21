@@ -1,0 +1,39 @@
+@page "/documentation"
+
+<PageTitle>@Text["DocsPageTitle"]</PageTitle>
+
+<section aria-labelledby="docs-title">
+    <LyraHeading Id="docs-title" Level="LyraHeadingLevel.H1">@Text["DocsTitle"]</LyraHeading>
+    <p>@Text["DocsLead"]</p>
+</section>
+
+<section aria-labelledby="docs-install-title">
+    <LyraHeading Id="docs-install-title" Level="LyraHeadingLevel.H2">@Text["DocsInstallTitle"]</LyraHeading>
+    <p>@Text["DocsInstallBody"]</p>
+    <pre class="showcase-code"><code>@InstallSnippet</code></pre>
+</section>
+
+<section aria-labelledby="docs-register-title">
+    <LyraHeading Id="docs-register-title" Level="LyraHeadingLevel.H2">@Text["DocsRegisterTitle"]</LyraHeading>
+    <p>@Text["DocsRegisterBody"]</p>
+    <pre class="showcase-code"><code>@RegisterSnippet</code></pre>
+</section>
+
+<section aria-labelledby="docs-css-title">
+    <LyraHeading Id="docs-css-title" Level="LyraHeadingLevel.H2">@Text["DocsCssTitle"]</LyraHeading>
+    <p>@Text["DocsCssBody"]</p>
+    <pre class="showcase-code"><code>@StylesheetSnippet</code></pre>
+</section>
+
+<section aria-labelledby="docs-csp-title">
+    <LyraHeading Id="docs-csp-title" Level="LyraHeadingLevel.H2">@Text["DocsCspTitle"]</LyraHeading>
+    <p>@Text["DocsCspBody"]</p>
+    <pre class="showcase-code"><code>@CspSnippet</code></pre>
+</section>
+
+<section aria-labelledby="docs-theme-title">
+    <LyraHeading Id="docs-theme-title" Level="LyraHeadingLevel.H2">@Text["DocsThemeTitle"]</LyraHeading>
+    <p>@Text["DocsThemeBody"]</p>
+    <pre class="showcase-code"><code>@ThemeSnippet</code></pre>
+    <p>@Text["DocsThemePointer"] <LyraLink Href="customizer">@Text["NavCustomize"]</LyraLink></p>
+</section>

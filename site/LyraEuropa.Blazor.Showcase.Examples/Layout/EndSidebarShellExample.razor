@@ -1,0 +1,31 @@
+@* The same shell in the other arrangement: full width, the menu at the end, a roomy density, an appearance that
+   follows the system setting instead of being imposed, and the header drawn as an accent band. *@
+<LyraThemeScope Appearance="LyraAppearance.System" Density="LyraDensity.Spacious">
+    <LyraLayout>
+        <LyraHeader Surface="LyraHeaderSurface.Accent">
+            <LyraHeading Level="LyraHeadingLevel.H4">Console</LyraHeading>
+            <LyraButton Size="LyraControlSize.Small" Variant="LyraButtonVariant.Secondary"
+                        aria-controls="shell-end-sidebar" aria-expanded="@Open.ToString().ToLowerInvariant()"
+                        OnClick="@(() => Open = !Open)">Menu</LyraButton>
+            <LyraButton Size="LyraControlSize.Small" Variant="LyraButtonVariant.GhostDanger">Sign out</LyraButton>
+        </LyraHeader>
+        <LyraBody>
+            <LyraSidebar Id="shell-end-sidebar" Open="Open" Label="Secondary menu"
+                         Placement="LyraSidebarPlacement.End" Collapse="LyraSidebarCollapse.Hidden"
+                         Transition="LyraSidebarTransition.Instant">
+                <LyraPanelMenu Label="Tools" Display="LyraPanelMenuDisplay.Icon">
+                    <LyraPanelMenuItem Text="Logs" Href="components/page-shell" Match="LyraNavMatch.Prefix">
+                        <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+                    </LyraPanelMenuItem>
+                    <LyraPanelMenuItem Text="One-off action" Match="LyraNavMatch.None">
+                        <Icon><LyraIcon Name="LyraIconName.Filter" /></Icon>
+                    </LyraPanelMenuItem>
+                </LyraPanelMenu>
+            </LyraSidebar>
+            <LyraMain ContentWidth="LyraLayoutWidth.Wide" AriaLabelledBy="shell-end-title">
+                <LyraHeading Id="shell-end-title" Level="LyraHeadingLevel.H5">Wide view</LyraHeading>
+                <LyraText Element="LyraTextElement.Paragraph">The content takes all the width the menu leaves, up to the wide cap.</LyraText>
+            </LyraMain>
+        </LyraBody>
+    </LyraLayout>
+</LyraThemeScope>

@@ -1,0 +1,13 @@
+@* A toggle button released and pressed, in each of its states: enabled, disabled and busy. *@
+<LyraRow Gap="LyraSpacing.Large" Align="LyraAlignment.End">
+    @foreach (var state in States)
+    {
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraText Tone="LyraTextTone.Muted">@state.Caption</LyraText>
+            <LyraToggleButton Value="state.Pressed" Disabled="state.Disabled" Busy="state.Busy">
+                <LyraIcon Name="LyraIconName.Pin" />
+                <span>Pin</span>
+            </LyraToggleButton>
+        </LyraStack>
+    }
+</LyraRow>

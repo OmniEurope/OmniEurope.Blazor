@@ -1,0 +1,18 @@
+<LyraDataGrid TItem="DataGridVirtualizationTests.Line"
+              Items="@Lines"
+              ScrollMode="LyraDataGridScrollMode.Virtual"
+              EstimatedRowHeight="40"
+              AllowGrouping="true"
+              Groups="@Groups">
+    <Columns>
+        <LyraDataGridColumn TItem="DataGridVirtualizationTests.Line" Key="bucket" Title="Groupe" Property="Bucket" />
+        <LyraDataGridColumn TItem="DataGridVirtualizationTests.Line" Key="value" Title="Valeur" Property="Value" />
+    </Columns>
+</LyraDataGrid>
+
+@code {
+    public IReadOnlyList<DataGridVirtualizationTests.Line> Lines { get; } =
+        Enumerable.Range(0, 10_000).Select(value => new DataGridVirtualizationTests.Line(value, value / 100)).ToArray();
+
+    public IReadOnlyList<LyraDataGridGroup> Groups { get; } = [new("bucket")];
+}

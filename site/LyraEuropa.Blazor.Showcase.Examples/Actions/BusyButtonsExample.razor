@@ -1,0 +1,15 @@
+@* One busy state across the button family: the button, the split button and the toggle button keep
+   their content and their size while the work runs. *@
+<LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+    <LyraButton Busy="Saving" OnClick="SaveAsync">
+        <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+        <ChildContent><span>Save</span></ChildContent>
+    </LyraButton>
+    <LyraSplitButton Text="Publish" Busy="Saving" OnClick="SaveAsync">
+        <Icon><LyraIcon Name="LyraIconName.RocketLaunch" /></Icon>
+        <ChildContent>
+            <LyraMenuItem OnClick="SaveAsync">Publish later</LyraMenuItem>
+        </ChildContent>
+    </LyraSplitButton>
+    <LyraToggleButton @bind-Value="Pinned" Busy="Saving">Pin</LyraToggleButton>
+</LyraStack>

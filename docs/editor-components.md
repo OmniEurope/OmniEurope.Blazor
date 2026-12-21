@@ -4,41 +4,41 @@ La famille Editor couvre onze composants :
 
 | Composant | Rôle |
 | --- | --- |
-| `OmniHtmlEditor` | Éditeur WYSIWYG à face source HTML, barre de commandes extensible, sortie assainie ; sert aussi de traitement de texte léger. |
-| `OmniCodeEditor` | Éditeur de code Monaco servi par l'hôte, avec repli en zone de texte brut. |
-| `OmniDiffViewer` | Comparaison de deux versions d'un texte avec Monaco, repli en deux volets. |
-| `OmniCodeViewer` | Code en lecture seule, numéroté, lignes surlignées et liens, bouton de copie. |
-| `OmniCodeBlock` | Commande, extrait ou jeton à copier ; un secret reste masqué jusqu'à ce qu'on le révèle. |
-| `OmniUnifiedDiff` | Diff unifié (`git diff`) dessiné sans Monaco, un bloc repliable par fichier. |
-| `OmniDocumentViewer` | Document converti par l'hôte, lu page par page : pages image ou HTML assaini, champs `data-oe-field` surlignés sur les pages HTML, zoom et ajustement à la largeur. |
-| `OmniCharacterPalette` | Rangée de caractères fournis par l'hôte (lettres de la langue saisie) ; un clic rend le caractère sans retirer le focus d'un éditeur. |
-| `OmniMailTemplateEditor` | Modèle de mail : objet, corps `OmniHtmlEditor`, variables insérées au curseur, aperçu du mail rendu ; `OmniMailRenderer` rend le modèle côté serveur pour les clients de messagerie. |
-| `OmniInkCanvas` | Zone de dessin à main levée (souris, stylet avec pression, doigt) : traits en coordonnées relatives, crayon et gomme, couleur, épaisseur, Annuler, Effacer, export en PNG transparent ; couche de dessin partagée (identifiant des traits, `StrokeAdded`, `StrokesRemoved`) que l'hôte transporte lui-même entre navigateurs. |
-| `OmniDocumentEditor` | Éditeur structuré minimal d'un document converti par l'hôte (modèle neutre `OmniDocument`) : texte modifié sur place, champs remplis avec la saisie de leur type (texte, date, liste, nombre), dessin sous un paragraphe, jeu de changements rapporté à l'hôte. |
+| `LyraHtmlEditor` | Éditeur WYSIWYG à face source HTML, barre de commandes extensible, sortie assainie ; sert aussi de traitement de texte léger. |
+| `LyraCodeEditor` | Éditeur de code Monaco servi par l'hôte, avec repli en zone de texte brut. |
+| `LyraDiffViewer` | Comparaison de deux versions d'un texte avec Monaco, repli en deux volets. |
+| `LyraCodeViewer` | Code en lecture seule, numéroté, lignes surlignées et liens, bouton de copie. |
+| `LyraCodeBlock` | Commande, extrait ou jeton à copier ; un secret reste masqué jusqu'à ce qu'on le révèle. |
+| `LyraUnifiedDiff` | Diff unifié (`git diff`) dessiné sans Monaco, un bloc repliable par fichier. |
+| `LyraDocumentViewer` | Document converti par l'hôte, lu page par page : pages image ou HTML assaini, champs `data-oe-field` surlignés sur les pages HTML, zoom et ajustement à la largeur. |
+| `LyraCharacterPalette` | Rangée de caractères fournis par l'hôte (lettres de la langue saisie) ; un clic rend le caractère sans retirer le focus d'un éditeur. |
+| `LyraMailTemplateEditor` | Modèle de mail : objet, corps `LyraHtmlEditor`, variables insérées au curseur, aperçu du mail rendu ; `LyraMailRenderer` rend le modèle côté serveur pour les clients de messagerie. |
+| `LyraInkCanvas` | Zone de dessin à main levée (souris, stylet avec pression, doigt) : traits en coordonnées relatives, crayon et gomme, couleur, épaisseur, Annuler, Effacer, export en PNG transparent ; couche de dessin partagée (identifiant des traits, `StrokeAdded`, `StrokesRemoved`) que l'hôte transporte lui-même entre navigateurs. |
+| `LyraDocumentEditor` | Éditeur structuré minimal d'un document converti par l'hôte (modèle neutre `LyraDocument`) : texte modifié sur place, champs remplis avec la saisie de leur type (texte, date, liste, nombre), dessin sous un paragraphe, jeu de changements rapporté à l'hôte. |
 
-`OmniHtmlEditor` produit du HTML assaini ; `OmniMailTemplateEditor` en fait un modèle de mail ; `OmniCodeEditor` édite du texte brut ; `OmniCharacterPalette` fournit des caractères à insérer ; `OmniInkCanvas` recueille un dessin ; `OmniDocumentEditor` modifie un document converti par l'hôte ; les cinq autres affichent sans éditer.
+`LyraHtmlEditor` produit du HTML assaini ; `LyraMailTemplateEditor` en fait un modèle de mail ; `LyraCodeEditor` édite du texte brut ; `LyraCharacterPalette` fournit des caractères à insérer ; `LyraInkCanvas` recueille un dessin ; `LyraDocumentEditor` modifie un document converti par l'hôte ; les cinq autres affichent sans éditer.
 
-## OmniHtmlEditor
+## LyraHtmlEditor
 
 ### Deux faces
 
 `Mode` choisit la face affichée, liée dans les deux sens par `ModeChanged` :
 
-- `OmniHtmlEditorMode.Visual` (défaut) : le document mis en forme, édité sur place dans une surface
-  `contenteditable` (`role="textbox"`, `aria-multiline="true"`) que pilote `omni-html-editor.js`. La surface
+- `LyraHtmlEditorMode.Visual` (défaut) : le document mis en forme, édité sur place dans une surface
+  `contenteditable` (`role="textbox"`, `aria-multiline="true"`) que pilote `lyra-html-editor.js`. La surface
   n'est modifiable qu'une fois montée par ce script : rendue par Blazor avant son chargement, elle reste
   `contenteditable="false"` et `aria-busy="true"` jusqu'à la fin du montage, qui l'ouvre (sauf éditeur en
-  lecture seule ou désactivé) et pose `data-omni-ready="true"`. Ce signal public est celui qu'une
-  application ou ses tests de bout en bout attendent avant de taper (`.omni-html-editor__surface[data-omni-ready="true"]`),
+  lecture seule ou désactivé) et pose `data-lyra-ready="true"`. Ce signal public est celui qu'une
+  application ou ses tests de bout en bout attendent avant de taper (`.lyra-html-editor__surface[data-lyra-ready="true"]`),
   plutôt qu'une propriété interne de la surface.
-- `OmniHtmlEditorMode.Source` : le HTML dans une zone de texte, avec l'aperçu assaini de `ShowPreview`.
+- `LyraHtmlEditorMode.Source` : le HTML dans une zone de texte, avec l'aperçu assaini de `ShowPreview`.
   Les commandes y entourent le texte sélectionné des balises correspondantes.
 
 Le bouton « Source HTML » de la barre bascule d'une face à l'autre ; ce qui venait d'être tapé est
 repris avant le changement. Un parent qui ne lie pas `Mode` ne ramène pas la face en arrière en se
 redessinant : le paramètre n'est suivi que lorsqu'il change.
 
-`Label` (`string?`) nomme la surface ; sans lui, dans un `OmniFormField`, la surface (un élément modifiable
+`Label` (`string?`) nomme la surface ; sans lui, dans un `LyraFormField`, la surface (un élément modifiable
 qu'un `label for` ne peut pas nommer) pose `aria-labelledby` sur le libellé du champ (`{For}-label`).
 `ReadOnly` laisse lire, sélectionner et copier sans modifier : rien ne se tape, la barre est désactivée,
 la surface est annoncée `aria-readonly` et la zone source est `readonly`, sans estomper l'éditeur ; les
@@ -48,20 +48,20 @@ estompé.
 ### Barre de commandes extensible
 
 La barre est la liste `Commands`, rendue dans l'ordre. Sans valeur, c'est
-`OmniHtmlEditorCommands.Default` : style de paragraphe (paragraphe, titres 1 à 4), gras, italique,
+`LyraHtmlEditorCommands.Default` : style de paragraphe (paragraphe, titres 1 à 4), gras, italique,
 souligné, barré, indice, exposant, code en ligne, listes à puces et numérotée, retraits, citation, bloc
 de code, lien et retrait du lien, quatre alignements, effacement de la mise en forme, annuler, rétablir
-et bascule de source. `OmniHtmlEditorCommands.Document` est la barre du traitement de texte.
+et bascule de source. `LyraHtmlEditorCommands.Document` est la barre du traitement de texte.
 
 Une application ajoute, retire ou réordonne des commandes en construisant sa propre liste :
 
 ```csharp
-private static readonly IReadOnlyList<OmniHtmlEditorCommand> Commands =
+private static readonly IReadOnlyList<LyraHtmlEditorCommand> Commands =
 [
-    .. OmniHtmlEditorCommands.Default,
-    OmniHtmlEditorCommands.Separator,
-    OmniHtmlEditorCommand.Create("signature", "Insérer la signature",
-        context => context.InsertHtmlAsync("<p>Le service des dossiers</p>"), OmniIconName.Edit)
+    .. LyraHtmlEditorCommands.Default,
+    LyraHtmlEditorCommands.Separator,
+    LyraHtmlEditorCommand.Create("signature", "Insérer la signature",
+        context => context.InsertHtmlAsync("<p>Le service des dossiers</p>"), LyraIconName.Edit)
 ];
 ```
 
@@ -73,9 +73,9 @@ nombre de lignes, les boutons qui ouvriraient une ligne de plus passant, depuis 
 (ils reviennent quand la barre s'élargit ; les listes de style, de taille et de casse restent dans la
 barre). `ToolbarLabels` affiche le nom à côté de l'icône tant que la barre fait au moins 64 rem.
 
-Une commande intégrée n'a besoin que de son `OmniHtmlEditorAction` : libellé localisé et icône viennent
+Une commande intégrée n'a besoin que de son `LyraHtmlEditorAction` : libellé localisé et icône viennent
 de l'éditeur, et `Label` ou `Icon` les remplacent. Une commande `Custom` reçoit un
-`OmniHtmlEditorCommandContext` : `Html` (valeur courante, frappe récente comprise), `Mode`,
+`LyraHtmlEditorCommandContext` : `Html` (valeur courante, frappe récente comprise), `Mode`,
 `InsertHtmlAsync` (au curseur, en remplaçant la sélection), `SetHtmlAsync` (toute la valeur) et
 `ExecuteAsync` (une action intégrée). Tout ce qu'une commande écrit passe par l'assainissement et
 l'historique. Une commande `Custom` sans `Execute` lève `InvalidOperationException`. Les séparateurs
@@ -89,7 +89,7 @@ appelle `context.CommitDomAsync()` : l'éditeur relit la surface, l'assainit ave
 la politique des extensions, en fait une étape d'historique et lève `ValueChanged` si la valeur change. Ce que
 l'assainissement a retiré disparaît aussi de la surface, redessinée depuis la valeur. En face source,
 `CommitDomAsync` ne fait rien. Hors d'une commande (clic sur une note en ligne, suggestion acceptée),
-l'hôte appelle `OmniHtmlEditor.CommitDomAsync()` sur la référence du composant (`@ref`), avec le même
+l'hôte appelle `LyraHtmlEditor.CommitDomAsync()` sur la référence du composant (`@ref`), avec le même
 effet ; la méthode passe elle-même par le répartiteur du rendu et peut donc être appelée d'un rappel JS.
 Le script de l'hôte trouve alors la surface par l'`Id` de l'éditeur.
 
@@ -104,14 +104,14 @@ pour que la sélection reste dans le document.
 ### Presse-papiers, paragraphe et tableaux
 
 Actions intégrées de la seule face visuelle (désactivées en face source), utilisables dans `Commands`
-ou par `OmniHtmlEditorCommandContext.ExecuteAsync` :
+ou par `LyraHtmlEditorCommandContext.ExecuteAsync` :
 
-- `Cut`, `Copy`, `Paste` (liste `OmniHtmlEditorCommands.Clipboard`). Couper et copier passent par le
+- `Cut`, `Copy`, `Paste` (liste `LyraHtmlEditorCommands.Clipboard`). Couper et copier passent par le
   navigateur, avec repli sur le presse-papiers asynchrone (texte seul) s'il refuse. Coller lit le
   presse-papiers asynchrone : le navigateur peut demander l'autorisation, un refus ne colle rien, et le
   contenu passe par le même assainissement (politique comprise) que Ctrl+V.
 - `InsertParagraph` : coupe le bloc au curseur en deux paragraphes, comme Entrée.
-- Tableaux (liste `OmniHtmlEditorCommands.Table`, qui commence par `InsertTable`) : `AddRowAbove`,
+- Tableaux (liste `LyraHtmlEditorCommands.Table`, qui commence par `InsertTable`) : `AddRowAbove`,
   `AddRowBelow`, `DeleteRow`, `AddColumnBefore`, `AddColumnAfter`, `DeleteColumn`, `MergeCellRight`,
   `MergeCellDown`, `SplitCell` et, hors de cette liste, l'action `SetCellSpan` (argument
   `lignesxcolonnes`, `2x3` ; sans argument, la cellule revient à `1x1`). Elles agissent sur la cellule au curseur, tiennent compte des
@@ -124,24 +124,24 @@ en pose une.
 
 ### Position du curseur
 
-`SelectionChanged` (`EventCallback<OmniHtmlEditorSelection>`) est levé dans la face visuelle quand le
+`SelectionChanged` (`EventCallback<LyraHtmlEditorSelection>`) est levé dans la face visuelle quand le
 curseur ou la sélection s'arrête ailleurs (après 120 ms de calme, et seulement si la réponse
-change). `OmniHtmlEditorSelection` porte `IsCollapsed` (un simple curseur) et `Ancestors`, les
+change). `LyraHtmlEditorSelection` porte `IsCollapsed` (un simple curseur) et `Ancestors`, les
 éléments qui contiennent le début de la sélection, du plus proche au plus lointain, la surface
-exclue : chaque `OmniHtmlEditorSelectionNode` donne `TagName` (minuscules), `CssClasses` et
+exclue : chaque `LyraHtmlEditorSelectionNode` donne `TagName` (minuscules), `CssClasses` et
 `DataAttributes` (clés complètes, `data-eid`). `Closest("aside")` et `ClosestWithClass("akn-note")`
 cherchent dans cette chaîne. La surface ne calcule rien tant que personne n'écoute ; la face source ne
 lève jamais l'événement. Une commande `Custom` lit la dernière position par
-`OmniHtmlEditorCommandContext.Selection` (null en face source ou sans écouteur).
+`LyraHtmlEditorCommandContext.Selection` (null en face source ou sans écouteur).
 
-`OmniHtmlEditorCommand.Pressed` (`Func<OmniHtmlEditorSelection?, bool>?`) fait d'une commande une
+`LyraHtmlEditorCommand.Pressed` (`Func<LyraHtmlEditorSelection?, bool>?`) fait d'une commande une
 bascule : son bouton porte `aria-pressed`, vrai quand la fonction répond vrai pour la position
 courante (null en face source ou avant le premier rapport). Une telle commande suffit à faire
 rapporter la position par la surface, même sans `SelectionChanged`, et remplace l'état enfoncé
 intégré d'une action.
 
 ```csharp
-OmniHtmlEditorCommand.Create("note", "Note", InsertNoteAsync) with
+LyraHtmlEditorCommand.Create("note", "Note", InsertNoteAsync) with
 {
     Pressed = selection => selection?.ClosestWithClass("akn-authorial-note") is not null
 };
@@ -160,7 +160,7 @@ chacune une étape, et l'annulation du menu contextuel du navigateur y est aussi
 La valeur est toujours passée par la liste blanche HtmlSanitizer : balises de texte, titres, listes,
 citations, code, liens `http`, `https`, `mailto`, `tel` (avec `rel="noopener noreferrer"`), tableaux
 (`colspan`, `rowspan`) et règle horizontale. Le seul attribut de présentation admis est `class`,
-restreint à `omni-align-left|center|end|justify` et `omni-font-size-small|normal|large|xlarge`.
+restreint à `lyra-align-left|center|end|justify` et `lyra-font-size-small|normal|large|xlarge`.
 Les conteneurs de présentation d'un collage (`font`, `section`, `article`...) sont retirés en gardant
 leur texte ; un script, une feuille de style, un document intégré ou un contrôle de formulaire part
 avec son contenu.
@@ -176,18 +176,18 @@ une CSP stricte (signalé dans la console, jamais appliqué) et retiré par l'é
 suivante.
 
 Pour afficher ailleurs la valeur avec ses alignements et tailles, placez-la dans un conteneur de classe
-`omni-rich-text` : la feuille du paquet y porte les règles des classes ci-dessus et des tableaux,
+`lyra-rich-text` : la feuille du paquet y porte les règles des classes ci-dessus et des tableaux,
 citations et blocs de code.
 
 ### Politique d'assainissement de l'hôte
 
-La politique d'une extension (`OmniHtmlEditorExtension.SanitizerPolicy`, un `OmniHtmlSanitizerPolicy`)
+La politique d'une extension (`LyraHtmlEditorExtension.SanitizerPolicy`, un `LyraHtmlSanitizerPolicy`)
 élargit la liste blanche pour le balisage propre à l'hôte ; une extension peut ne porter que cela,
 et les politiques de plusieurs extensions se fusionnent. Elle s'applique partout où l'éditeur assainit : valeur liée, frappe, collage et dépôt,
 `InsertHtmlAsync`, `SetHtmlAsync`, résultat des commandes, face source et son aperçu.
 
 ```csharp
-private static readonly OmniHtmlSanitizerPolicy Policy = new()
+private static readonly LyraHtmlSanitizerPolicy Policy = new()
 {
     AdditionalTags = ["aside", "img", "colgroup", "col"],
     AdditionalAttributes = ["contenteditable"],
@@ -197,11 +197,11 @@ private static readonly OmniHtmlSanitizerPolicy Policy = new()
 };
 
 
-private sealed class PolicyExtension : OmniHtmlEditorExtension
+private sealed class PolicyExtension : LyraHtmlEditorExtension
 {
-    public override OmniHtmlSanitizerPolicy SanitizerPolicy => Policy;
+    public override LyraHtmlSanitizerPolicy SanitizerPolicy => Policy;
 }
-// <OmniHtmlEditor Extensions="[new PolicyExtension()]" ... />
+// <LyraHtmlEditor Extensions="[new PolicyExtension()]" ... />
 ```
 
 - `AdditionalAttributes` vaut pour tout élément admis ; `AdditionalTagAttributes` pour les seuls
@@ -231,7 +231,7 @@ défaut) :
   mathématiques, grec, juridique), avec une recherche sur le nom localisé ; le caractère choisi est tapé
   au curseur (échappé en face source). Échap dans la recherche ferme le panneau, rend le focus à la
   surface et ne remonte pas (un dialogue qui contient l'éditeur reste ouvert) ; le navigateur ne vide jamais
-  le champ de recherche à cette touche (`omni-html-editor.js` annule ce vidage). Rouvrir le panneau remet
+  le champ de recherche à cette touche (`lyra-html-editor.js` annule ce vidage). Rouvrir le panneau remet
   la recherche à zéro.
 - `ImportTable` : un panneau de fichier qui lit un CSV ou un TSV (cellules entre guillemets, guillemets
   doublés, sauts de ligne dans une cellule), plus les formats des lecteurs d'extension, montre un aperçu,
@@ -245,7 +245,7 @@ défaut) :
 
 ### Caractères de la langue saisie
 
-`Characters` (`IReadOnlyList<string>?`, null par défaut, aucune palette) pose une `OmniCharacterPalette` sous la
+`Characters` (`IReadOnlyList<string>?`, null par défaut, aucune palette) pose une `LyraCharacterPalette` sous la
 surface d'édition : les lettres particulières de la langue que l'utilisateur tape (é è ê à ç œ « » en français,
 ä ö ü ß en allemand). L'hôte fournit le jeu, et le change quand la langue change ; le paquet ne contient aucune
 table de langue. Un clic tape le caractère au curseur par l'insertion de texte de la surface, comme une frappe :
@@ -253,31 +253,31 @@ une seule étape d'historique, `ValueChanged` levé. La palette n'apparaît qu'e
 éditeur modifiable (ni `ReadOnly` ni `Disabled`) ; elle porte `aria-controls` vers la surface.
 
 ```razor
-<OmniHtmlEditor @bind-Value="Text" Characters="@(["é", "è", "ê", "à", "ç", "œ", "«", "»"])" />
+<LyraHtmlEditor @bind-Value="Text" Characters="@(["é", "è", "ê", "à", "ç", "œ", "«", "»"])" />
 ```
 
 ### Extensions
 
-`Extensions` (`IReadOnlyList<OmniHtmlEditorExtension>`) : ce qu'une application ajoute à l'éditeur, sans
+`Extensions` (`IReadOnlyList<LyraHtmlEditorExtension>`) : ce qu'une application ajoute à l'éditeur, sans
 jamais toucher la surface elle-même. Une extension est une classe qui dérive
-d'`OmniHtmlEditorExtension` et ne redéfinit que ce qu'il lui faut ; plusieurs s'appliquent dans l'ordre.
+d'`LyraHtmlEditorExtension` et ne redéfinit que ce qu'il lui faut ; plusieurs s'appliquent dans l'ordre.
 Les extensions sont comparées par instance : un parent peut repasser une nouvelle liste à chaque rendu.
 
 | Membre | Rôle |
 |---|---|
 | `Commands`, `ArrangeToolbar(toolbar)` | Commandes apportées ; par défaut ajoutées après un séparateur, `ArrangeToolbar` peut réordonner toute la barre. |
-| `SanitizerPolicy` | Fusionnée avec celles des autres extensions (`OmniHtmlSanitizerPolicy.Merge`) ; n'élargit que dans les limites de toute politique. |
-| `Shortcuts` | `new OmniHtmlEditorShortcut("Ctrl+Shift+N", "nom-de-commande")` ; Ctrl vaut aussi Cmd. Ctrl+Z, Ctrl+Y, Ctrl+Maj+Z et Ctrl+K restent à l'éditeur ; une combinaison en double ou une commande introuvable lève une exception au rendu. |
-| `InlineElements` | `new OmniHtmlEditorInlineElement(".note[data-marker]", context => ...)` : un clic sur l'élément (le plus proche qui correspond) appelle la fonction avec l'élément (`Element`, `Text`) ; `SetTextAsync` (texte brut, l'élément et ses attributs gardés), `ReplaceAsync` et `RemoveAsync` le changent en une étape d'historique. |
-| `ContextMenu` | Commandes du menu ouvert au clic droit ou à la touche menu dans la face visuelle, à la place de celui du navigateur, servi par le moteur de menu commun du paquet (`omni-focus.js`). Un clic droit sur un élément en ligne le sélectionne, pour que les commandes agissent sur lui ; `Enabled` est évalué pour la sélection où le menu s'ouvre. |
-| `TableReaders` | `new OmniHtmlEditorTableReader([".xlsx"], (nom, flux) => ...)` : lignes de cellules pour un format que `ImportTable` ne lit pas lui-même (une feuille lue par un serveur). |
+| `SanitizerPolicy` | Fusionnée avec celles des autres extensions (`LyraHtmlSanitizerPolicy.Merge`) ; n'élargit que dans les limites de toute politique. |
+| `Shortcuts` | `new LyraHtmlEditorShortcut("Ctrl+Shift+N", "nom-de-commande")` ; Ctrl vaut aussi Cmd. Ctrl+Z, Ctrl+Y, Ctrl+Maj+Z et Ctrl+K restent à l'éditeur ; une combinaison en double ou une commande introuvable lève une exception au rendu. |
+| `InlineElements` | `new LyraHtmlEditorInlineElement(".note[data-marker]", context => ...)` : un clic sur l'élément (le plus proche qui correspond) appelle la fonction avec l'élément (`Element`, `Text`) ; `SetTextAsync` (texte brut, l'élément et ses attributs gardés), `ReplaceAsync` et `RemoveAsync` le changent en une étape d'historique. |
+| `ContextMenu` | Commandes du menu ouvert au clic droit ou à la touche menu dans la face visuelle, à la place de celui du navigateur, servi par le moteur de menu commun du paquet (`lyra-focus.js`). Un clic droit sur un élément en ligne le sélectionne, pour que les commandes agissent sur lui ; `Enabled` est évalué pour la sélection où le menu s'ouvre. |
+| `TableReaders` | `new LyraHtmlEditorTableReader([".xlsx"], (nom, flux) => ...)` : lignes de cellules pour un format que `ImportTable` ne lit pas lui-même (une feuille lue par un serveur). |
 | `TracksSelection`, `OnSelectionChangedAsync` | Reçoit la position du curseur, comme `SelectionChanged`. |
 | `SuggestsText`, `SuggestAsync(texteAvant)` | Propose la suite après le curseur quand la frappe marque une pause (au moins cinq caractères avant lui dans son texte) : affichée en grisé, Tab la tape, Échap ou toute autre touche l'écarte ; elle n'entre jamais dans la valeur. La première extension qui propose l'emporte. |
-| `Proofreader` | Relecteur d'orthographe ou de grammaire de l'hôte (`OmniHtmlEditorProofreader`), voir [Relecture](#relecture). |
+| `Proofreader` | Relecteur d'orthographe ou de grammaire de l'hôte (`LyraHtmlEditorProofreader`), voir [Relecture](#relecture). |
 
 #### Relecture
 
-L'éditeur ne contient ni moteur ni dictionnaire : un `OmniHtmlEditorProofreader` de l'hôte (correcteur Hunspell,
+L'éditeur ne contient ni moteur ni dictionnaire : un `LyraHtmlEditorProofreader` de l'hôte (correcteur Hunspell,
 liste de mots, vérification grammaticale) relit le texte de la face visuelle. Rien ne change tant qu'aucune
 extension n'en fournit.
 
@@ -286,12 +286,12 @@ extension n'en fournit.
   texte proposé après le curseur exclus. Chaque bloc porte sa langue : l'attribut `lang` de l'élément le plus
   proche qui en a un, dans la surface ou autour de l'éditeur, puis celle de la page.
 - `CheckAsync(textes, jeton)` est appelé au montage, puis quand la frappe marque une pause (700 ms), pour les seuls
-  blocs dont le texte a changé ; il rend des `OmniHtmlEditorProofreadingIssue` (indice du texte, début, longueur,
+  blocs dont le texte a changé ; il rend des `LyraHtmlEditorProofreadingIssue` (indice du texte, début, longueur,
   `Kind`, `Message`). Une exception du relecteur écarte sa réponse sans toucher au document. Quand rien n'a été
   relu (éditeur verrouillé par `ReadOnly` ou `Disabled`, face source, tous les relecteurs en échec), aucun bloc
   n'est tenu pour juste : ils sont redemandés à la relecture suivante.
-- Les passages sont soulignés par des surligneurs nommés de la CSS Custom Highlight API (`omni-proofreading-spelling`
-  en couleur de danger, `omni-proofreading-grammar` en couleur d'information) : le document n'est jamais modifié et
+- Les passages sont soulignés par des surligneurs nommés de la CSS Custom Highlight API (`lyra-proofreading-spelling`
+  en couleur de danger, `lyra-proofreading-grammar` en couleur d'information) : le document n'est jamais modifié et
   la valeur reste celle de l'utilisateur. Un navigateur sans cette API ne souligne rien.
 - Un clic droit (ou la touche menu) sur un passage souligné ouvre le menu de l'éditeur, même sans `ContextMenu` :
   le `Message` du passage, puis les corrections de `SuggestAsync` (cinq au plus, demandées à l'ouverture, ce qui
@@ -301,41 +301,41 @@ extension n'en fournit.
   `AddToDictionaryAsync`), suivis des commandes des extensions. Une correction remplace le passage comme une frappe :
   une étape d'historique et `ValueChanged`. Après « Tout ignorer » ou un ajout au dictionnaire, tout est relu.
 
-Le contexte d'une commande (`OmniHtmlEditorCommandContext`) offre aussi, en face visuelle :
+Le contexte d'une commande (`LyraHtmlEditorCommandContext`) offre aussi, en face visuelle :
 `ReplaceClosestAsync(selecteur, html)` (remplace l'élément le plus proche autour de la sélection, par
 exemple une formule, et dit s'il l'a trouvé), `GetSelectedTextAsync()` et `InsertTextAsync(texte)` (texte
 brut tapé sur la sélection). La sélection gardée pendant qu'un dialogue était ouvert compte. Pour une
-cellule, `OmniHtmlEditorSelectionNode.ColumnSpan` et `RowSpan` donnent sa fusion.
+cellule, `LyraHtmlEditorSelectionNode.ColumnSpan` et `RowSpan` donnent sa fusion.
 
 ```csharp
-public sealed class NoteExtension : OmniHtmlEditorExtension
+public sealed class NoteExtension : LyraHtmlEditorExtension
 {
-    private static readonly OmniHtmlEditorCommand AddNote = OmniHtmlEditorCommand.Create(
+    private static readonly LyraHtmlEditorCommand AddNote = LyraHtmlEditorCommand.Create(
         "add-note", "Ajouter une note", context => context.InsertHtmlAsync("<span class=\"note\">Note</span>"));
 
-    public override IReadOnlyList<OmniHtmlEditorCommand> Commands => [AddNote];
-    public override OmniHtmlSanitizerPolicy SanitizerPolicy { get; } = new() { AdditionalCssClasses = ["note"], AllowDataAttributes = true };
-    public override IReadOnlyList<OmniHtmlEditorShortcut> Shortcuts { get; } = [new("Ctrl+Shift+N", "add-note")];
-    public override IReadOnlyList<OmniHtmlEditorInlineElement> InlineElements { get; } =
+    public override IReadOnlyList<LyraHtmlEditorCommand> Commands => [AddNote];
+    public override LyraHtmlSanitizerPolicy SanitizerPolicy { get; } = new() { AdditionalCssClasses = ["note"], AllowDataAttributes = true };
+    public override IReadOnlyList<LyraHtmlEditorShortcut> Shortcuts { get; } = [new("Ctrl+Shift+N", "add-note")];
+    public override IReadOnlyList<LyraHtmlEditorInlineElement> InlineElements { get; } =
         [new(".note", context => context.ReplaceAsync($"<span class=\"note\">{WebUtility.HtmlEncode(context.Text)} (relue)</span>"))];
 }
 ```
 
 ### Traitement de texte
 
-`OmniHtmlEditor` sert de traitement de texte léger avec trois réglages, désactivés par défaut :
+`LyraHtmlEditor` sert de traitement de texte léger avec trois réglages, désactivés par défaut :
 `Sheet` pose une page blanche centrée sur un fond gris, la barre d'outils collée en haut (classes
-`omni-document-editor omni-document-editor--sheet` sur le cadre) ; `ShowStatusBar` ajoute sous
+`lyra-document-editor lyra-document-editor--sheet` sur le cadre) ; `ShowStatusBar` ajoute sous
 l'éditeur une barre d'état avec le nombre de mots et de caractères (espaces compris, `WordCount` et
-`CharacterCount`) et deux boutons d'export ; `Commands="OmniHtmlEditorCommands.Document"` donne la barre
+`CharacterCount`) et deux boutons d'export ; `Commands="LyraHtmlEditorCommands.Document"` donne la barre
 d'un traitement de texte (style du paragraphe, taille du texte, gras, italique, souligné, barré,
 listes, retraits, alignements, tableau de trois lignes sur trois, lien, effacement, historique).
 Sans `Sheet` ni `ShowStatusBar`, l'éditeur est rendu seul, sans cadre. Le cadre porte le nom
 accessible de l'éditeur, « Traitement de texte » par défaut avec `Sheet`.
 
 ```razor
-<OmniHtmlEditor @bind-Value="report" Label="Rapport" Sheet="true" ShowStatusBar="true"
-                Commands="OmniHtmlEditorCommands.Document" FileName="rapport" Rows="20" />
+<LyraHtmlEditor @bind-Value="report" Label="Rapport" Sheet="true" ShowStatusBar="true"
+                Commands="LyraHtmlEditorCommands.Document" FileName="rapport" Rows="20" />
 ```
 
 - `ExportHtmlAsync()` rend un fichier HTML complet (`lang` de la culture courante, `title` tiré de
@@ -346,13 +346,13 @@ accessible de l'éditeur, « Traitement de texte » par défaut avec `Sheet`.
 - `ExportTextAsync()` rend le texte brut : blocs séparés par une ligne vide, puces en `- `, listes
   numérotées en `1. `, cellules séparées par des tabulations.
 - Les boutons de la barre d'état téléchargent `FileName.html` et `FileName.txt` par
-  `omni-document-editor.js` (un `Blob` et un lien de téléchargement).
+  `lyra-document-editor.js` (un `Blob` et un lien de téléchargement).
 - `Disabled` verrouille la page, `Rows` en donne la hauteur minimale.
 
-## OmniCharacterPalette : lettres de la langue saisie
+## LyraCharacterPalette : lettres de la langue saisie
 
 Une rangée de boutons, un par caractère fourni par l'hôte ; un clic lève `OnSelect` avec le caractère.
-`OmniHtmlEditor.Characters` en pose une sous l'éditeur ; seule, elle sert tout champ que l'hôte complète
+`LyraHtmlEditor.Characters` en pose une sous l'éditeur ; seule, elle sert tout champ que l'hôte complète
 lui-même.
 
 | Paramètre | Rôle |
@@ -369,20 +369,20 @@ lui-même.
   que la culture invariante ne change pas) reste tel quel. `IsUppercase` lit l'état de la bascule.
 - Focus : le `mousedown` de chaque bouton est neutralisé, si bien qu'un clic ne retire ni le focus ni la
   sélection d'un éditeur voisin. Au clavier : `role="toolbar"` et des boutons natifs atteints par Tab,
-  actionnés par Entrée ou Espace, comme la barre d'`OmniHtmlEditor` (pas de focus itinérant).
+  actionnés par Entrée ou Espace, comme la barre d'`LyraHtmlEditor` (pas de focus itinérant).
 - Chaque bouton est nommé « Insérer é » (`CharacterPaletteInsert`), dans les 24 langues. Chaque cible garde
   44 px de large et, par une couche transparente, 44 px de haut ; le bouton lui-même suit la densité.
 
 ```razor
-<OmniCharacterPalette Label="Lettres allemandes" Characters="@(["ä", "ö", "ü", "ß"])" OnSelect="Append" />
+<LyraCharacterPalette Label="Lettres allemandes" Characters="@(["ä", "ö", "ü", "ß"])" OnSelect="Append" />
 ```
 
-## OmniMailTemplateEditor et OmniMailRenderer : modèles de mails
+## LyraMailTemplateEditor et LyraMailRenderer : modèles de mails
 
 Un modèle de mail est du HTML de l'éditeur où des variables s'écrivent `{{nom}}` (une lettre, puis lettres,
-chiffres, `_`, `.` ou `-`). `OmniMailTemplateEditor` l'écrit ; `OmniMailRenderer`, une classe statique sans
+chiffres, `_`, `.` ou `-`). `LyraMailTemplateEditor` l'écrit ; `LyraMailRenderer`, une classe statique sans
 navigateur ni feuille de style, le rend côté serveur avec les vraies valeurs, au moment d'envoyer le mail.
-Le paquet n'envoie rien : `OmniMailRenderResult` va à l'expéditeur de l'application.
+Le paquet n'envoie rien : `LyraMailRenderResult` va à l'expéditeur de l'application.
 
 ### L'éditeur
 
@@ -391,12 +391,12 @@ Le paquet n'envoie rien : `OmniMailRenderResult` va à l'expéditeur de l'applic
 | `Value`, `ValueChanged` | Le corps du modèle (`@bind-Value`), HTML assaini avec ses `{{variables}}`. |
 | `Subject`, `SubjectChanged` | L'objet du modèle (`@bind-Subject`), texte brut avec ses `{{variables}}`. |
 | `ShowSubject` | Vrai par défaut ; faux retire le champ de l'objet et l'objet rendu au-dessus de l'aperçu. |
-| `Variables` | `IReadOnlyList<OmniMailVariable>` : `Name`, `Label`, `SampleValue` (valeur de l'aperçu, le libellé entre crochets sinon), `Description` (ajoutée à l'infobulle du bouton). Un nom invalide lève `ArgumentException`. |
-| `Theme` | `OmniMailTheme` de l'aperçu, celui avec lequel le mail partira ; `OmniMailTheme.Default` sinon. |
+| `Variables` | `IReadOnlyList<LyraMailVariable>` : `Name`, `Label`, `SampleValue` (valeur de l'aperçu, le libellé entre crochets sinon), `Description` (ajoutée à l'infobulle du bouton). Un nom invalide lève `ArgumentException`. |
+| `Theme` | `LyraMailTheme` de l'aperçu, celui avec lequel le mail partira ; `LyraMailTheme.Default` sinon. |
 | `Label` | Nom des onglets ; « Modèle de mail » localisé sinon. |
-| `Commands`, `Rows` | Barre et hauteur du corps, comme `OmniHtmlEditor`. |
+| `Commands`, `Rows` | Barre et hauteur du corps, comme `LyraHtmlEditor`. |
 | `Disabled`, `ReadOnly` | Verrouillent l'objet, le corps et les boutons de variables et de blocs ; l'aperçu reste lisible. |
-| `OnSendTest` | Affiche « Envoyer un essai » : le mail rendu tel qu'il partira (attributs `style`, valeurs d'exemple, `OmniMailRenderResult`) est remis à l'hôte, qui l'envoie à qui le vérifie dans une vraie messagerie ; le paquet n'envoie rien. Le bouton reste occupé jusqu'à la fin de la tâche ; sans gestionnaire, pas de bouton. |
+| `OnSendTest` | Affiche « Envoyer un essai » : le mail rendu tel qu'il partira (attributs `style`, valeurs d'exemple, `LyraMailRenderResult`) est remis à l'hôte, qui l'envoie à qui le vérifie dans une vraie messagerie ; le paquet n'envoie rien. Le bouton reste occupé jusqu'à la fin de la tâche ; sans gestionnaire, pas de bouton. |
 | `OnSendTestError` | Reçoit l'exception d'`OnSendTest` ; sans gestionnaire, elle remonte au moteur de rendu. |
 
 - Variables : un bouton par variable (« Insérer une variable », icône `Tag`, infobulle `{{nom}}`) écrit le jeton
@@ -409,15 +409,15 @@ Le paquet n'envoie rien : `OmniMailRenderResult` va à l'expéditeur de l'applic
   L'adresse d'un lien n'est pas du texte et n'est donc pas surlignée.
 - Onglets : « Modèle » (le corps) et « Aperçu », les deux panneaux restant rendus, si bien que l'éditeur garde
   son curseur et qu'une variable s'insère aussi depuis l'aperçu.
-- Aperçu : le mail rendu par `OmniMailRenderer` avec les valeurs d'exemple, refait seulement quand le modèle,
+- Aperçu : le mail rendu par `LyraMailRenderer` avec les valeurs d'exemple, refait seulement quand le modèle,
   l'objet, les variables ou le thème changent, et seulement pendant que l'onglet est affiché. Il est dessiné
-  par `omni-mail-preview.js` dans une racine fantôme (la feuille de la page ne l'atteint pas), ses déclarations
-  écrites par le serveur dans `data-omni-mail-look` et rendues par le CSSOM (voir le contrat CSP) ; un lien de
+  par `lyra-mail-preview.js` dans une racine fantôme (la feuille de la page ne l'atteint pas), ses déclarations
+  écrites par le serveur dans `data-lyra-mail-look` et rendues par le CSSOM (voir le contrat CSP) ; un lien de
   l'aperçu ne mène nulle part.
 
 ### Le rendu
 
-`OmniMailRenderer.Render(modèle, valeurs, options)` rend un `OmniMailRenderResult` : `Html` (document complet),
+`LyraMailRenderer.Render(modèle, valeurs, options)` rend un `LyraMailRenderResult` : `Html` (document complet),
 `Text` (texte brut de repli, chaque lien suivi de son adresse), `Subject` (sur une ligne) et `MissingVariables`
 (les noms sans valeur, absents ou nuls, chacun une fois, dans l'ordre d'apparition, remplacés par rien).
 `FindVariables(modèle)` liste les variables d'un modèle.
@@ -434,16 +434,16 @@ Le paquet n'envoie rien : `OmniMailRenderResult` va à l'expéditeur de l'applic
   carte de `Width` pixels (600 par défaut, de 320 à 1200), tenue pour Outlook par un tableau de largeur fixe
   dans ses commentaires conditionnels. Pas de mode sombre automatique, de police web ni de requête média : peu
   de clients les suivent, et le mail se lit pareil sans eux.
-- Options (`OmniMailRenderOptions`) : `Theme`, `Subject` et `Preheader` (texte brut avec variables ; la ligne
+- Options (`LyraMailRenderOptions`) : `Theme`, `Subject` et `Preheader` (texte brut avec variables ; la ligne
   d'aperçu des listes de mails, masquée dans le mail), `Language` (`lang`, culture d'interface sinon), `Width`.
-- Thème (`OmniMailTheme`) : couleurs, police et rayon littéraux, puisqu'un client de messagerie ne résout
-  aucune variable CSS. `OmniMailTheme.From(OmniThemePreset, OmniAppearance)` et `From(OmniThemePalette,
-  OmniAppearance)` les lisent dans un thème ou une palette du paquet, `FromTokens` dans tout jeu de jetons
-  `--omni-*` ; un jeton absent ou non littéral (`var()`, `color-mix()`) garde la valeur par défaut. La police
+- Thème (`LyraMailTheme`) : couleurs, police et rayon littéraux, puisqu'un client de messagerie ne résout
+  aucune variable CSS. `LyraMailTheme.From(LyraThemePreset, LyraAppearance)` et `From(LyraThemePalette,
+  LyraAppearance)` les lisent dans un thème ou une palette du paquet, `FromTokens` dans tout jeu de jetons
+  `--lyra-*` ; un jeton absent ou non littéral (`var()`, `color-mix()`) garde la valeur par défaut. La police
   est suivie d'Arial, Helvetica, sans-serif. Un thème posé à la main dont une valeur n'est pas littérale fait
   lever `ArgumentException` au rendu.
   Les bandeaux prennent `Info`, `Success`, `Warning`, `Danger` (le filet, voir `BannerRule`) et leurs `…Subtle` (le fond), lus dans
-  `--omni-color-info`, `--omni-color-success`, `--omni-color-warning`, `--omni-color-danger` et leurs jetons `-subtle`.
+  `--lyra-color-info`, `--lyra-color-success`, `--lyra-color-warning`, `--lyra-color-danger` et leurs jetons `-subtle`.
 
 ### Les blocs
 
@@ -453,10 +453,10 @@ Trois blocs complètent les variables de texte, tous en HTML statique de tableau
 | Bloc | Écriture dans le modèle | Rendu |
 | --- | --- | --- |
 | Bouton d'action | Un paragraphe qui contient `{{#button nom}}` ; son texte (variables écrites) est le libellé. | Tableau d'une cellule de fond `Accent`, lien `display:inline-block` rembourré de couleur `OnAccent`, rayon du thème ; alignement de l'éditeur (centré, à droite) repris par `align`. L'adresse est la valeur de `nom`, gardée seulement en `http`, `https` ou `mailto` absolue (le bouton perd son lien sinon, comme un lien). Libellé vide : aucun bouton. Texte brut : « libellé (adresse) ». |
-| Bandeau | Un paragraphe qui contient `{{#banner ton}}`, `ton` valant `info` (défaut), `success`, `warning` ou `danger`. | Tableau pleine largeur de la carte, fond `…Subtle` du ton, filet de 4 px du ton au début (aucun avec `OmniMailTheme.BannerRule = false`), texte `Text` ; le contenu du paragraphe (mise en forme et liens) est gardé. Paragraphe vide : aucun bandeau. |
-| Variable de bloc | `{{nom}}` seul dans son paragraphe (ou élément de liste, cellule, citation), `nom` étant une clé de `OmniMailRenderOptions.Blocks`. | Le fragment HTML de l'hôte, assaini, à la place du paragraphe (ou dans l'élément de liste, la cellule, la citation). Écrit au milieu d'une ligne, le jeton prend le texte brut du fragment. |
+| Bandeau | Un paragraphe qui contient `{{#banner ton}}`, `ton` valant `info` (défaut), `success`, `warning` ou `danger`. | Tableau pleine largeur de la carte, fond `…Subtle` du ton, filet de 4 px du ton au début (aucun avec `LyraMailTheme.BannerRule = false`), texte `Text` ; le contenu du paragraphe (mise en forme et liens) est gardé. Paragraphe vide : aucun bandeau. |
+| Variable de bloc | `{{nom}}` seul dans son paragraphe (ou élément de liste, cellule, citation), `nom` étant une clé de `LyraMailRenderOptions.Blocks`. | Le fragment HTML de l'hôte, assaini, à la place du paragraphe (ou dans l'élément de liste, la cellule, la citation). Écrit au milieu d'une ligne, le jeton prend le texte brut du fragment. |
 
-- Déclaration : l'hôte passe ses fragments dans `OmniMailRenderOptions.Blocks` (`IReadOnlyDictionary<string, string?>`) ;
+- Déclaration : l'hôte passe ses fragments dans `LyraMailRenderOptions.Blocks` (`IReadOnlyDictionary<string, string?>`) ;
   un nom présent là est une variable de bloc, un nom des valeurs une variable de texte, toujours échappée ; un
   nom présent des deux côtés fait lever `ArgumentException`. Un fragment nul ne rend rien et figure dans
   `MissingVariables`, comme l'adresse absente d'un bouton.
@@ -475,25 +475,25 @@ Trois blocs complètent les variables de texte, tous en HTML statique de tableau
   `{{#banner danger}}` s'écrit comme texte.
 - `FindVariables` liste aussi les variables de blocs et les adresses de boutons (pas les tons des bandeaux).
   `MissingVariables` suit l'ordre d'apparition dans l'objet, le préheader puis le corps.
-- Bandeau sans filet : `OmniMailTheme.BannerRule` (`bool`, `true`) à `false` dessine chaque bandeau en simple bande de
+- Bandeau sans filet : `LyraMailTheme.BannerRule` (`bool`, `true`) à `false` dessine chaque bandeau en simple bande de
   la couleur pâle de son ton, sans bordure colorée sur aucun côté ; placé dans le premier paragraphe, il fait l'en-tête
   du mail. Les fonds se règlent par ton avec `InfoSubtle`, `SuccessSubtle`, `WarningSubtle` et `DangerSubtle`
-  (`OmniMailTheme.Default with { BannerRule = false, WarningSubtle = "#fff3e0" }`).
-- Cadre des blocs : `OmniMailTheme.BlockBorder` (`string?`, nul par défaut, donc aucun cadre) est la couleur d'un
+  (`LyraMailTheme.Default with { BannerRule = false, WarningSubtle = "#fff3e0" }`).
+- Cadre des blocs : `LyraMailTheme.BlockBorder` (`string?`, nul par défaut, donc aucun cadre) est la couleur d'un
   trait de 1 px aux coins arrondis, avec une marge intérieure, autour de chaque bloc qui délimite une zone : le
   bandeau et le fragment d'une variable de bloc seule dans son paragraphe, alors posé dans un tableau de
   présentation pleine largeur. Le bouton d'action et le fragment écrit au milieu d'une ligne ne sont pas encadrés.
   Avec le filet, celui-ci remplace le cadre au début du bandeau. Une couleur non littérale fait lever
-  `ArgumentException`. Les deux réglages passent par le thème, donc l'aperçu d'`OmniMailTemplateEditor` (`Theme`)
+  `ArgumentException`. Les deux réglages passent par le thème, donc l'aperçu d'`LyraMailTemplateEditor` (`Theme`)
   les montre aussi.
 
 ```csharp
-// Un mail aux couleurs de l'apparence de son destinataire (son OmniAppearanceState, ou ses préférences lues en base).
-var preset = apparence.Preset ?? OmniThemePresets.All[0];
-var theme = OmniMailTheme.From(apparence.Palette is { } palette ? preset.With(palette) : preset);
-var mail = OmniMailRenderer.Render(modele.Corps,
+// Un mail aux couleurs de l'apparence de son destinataire (son LyraAppearanceState, ou ses préférences lues en base).
+var preset = apparence.Preset ?? LyraThemePresets.All[0];
+var theme = LyraMailTheme.From(apparence.Palette is { } palette ? preset.With(palette) : preset);
+var mail = LyraMailRenderer.Render(modele.Corps,
     new Dictionary<string, string?> { ["client"] = client.Nom, ["file"] = dossier.Numero, ["run.url"] = lienDuRun },
-    new OmniMailRenderOptions
+    new LyraMailRenderOptions
     {
         Subject = modele.Objet,
         Theme = theme,
@@ -504,25 +504,25 @@ await expediteur.EnvoyerAsync(destinataire, mail.Subject, mail.Html, mail.Text);
 ```
 
 ```razor
-<OmniMailTemplateEditor @bind-Value="corps" @bind-Subject="objet" Variables="variables" Theme="theme" />
+<LyraMailTemplateEditor @bind-Value="corps" @bind-Subject="objet" Variables="variables" Theme="theme" />
 
 @code {
     // "run.url" est proposé pour les boutons d'action, "steps" s'insère comme bloc.
-    private readonly OmniMailVariable[] variables =
+    private readonly LyraMailVariable[] variables =
     [
         new("client", "Client"),
-        new("run.url", "Lien du run") { Kind = OmniMailVariableKind.Link },
-        new("steps", "Étapes en échec") { Kind = OmniMailVariableKind.Block, SampleValue = "<table><tr><td>build</td></tr></table>" },
+        new("run.url", "Lien du run") { Kind = LyraMailVariableKind.Link },
+        new("steps", "Étapes en échec") { Kind = LyraMailVariableKind.Block, SampleValue = "<table><tr><td>build</td></tr></table>" },
     ];
 }
 ```
 
-## OmniCodeEditor
+## LyraCodeEditor
 
 ### Monaco chez l'hôte
 
-`OmniCodeEditor` enveloppe Monaco (`monaco-editor`, construit AMD `min/vs`) sans l'embarquer : le
-paquet ne contient que `omni-code-editor.js`. L'hôte sert le dossier `min/vs` depuis sa propre
+`LyraCodeEditor` enveloppe Monaco (`monaco-editor`, construit AMD `min/vs`) sans l'embarquer : le
+paquet ne contient que `lyra-code-editor.js`. L'hôte sert le dossier `min/vs` depuis sa propre
 origine, à l'adresse `MonacoPath` (défaut `lib/monaco-editor/min/vs`, relative à l'adresse de base de
 la page) ; une adresse sur une autre origine est refusée : un schéma (`https:`, `data:`, `blob:`, `javascript:`),
 un début en `//` ou une barre oblique inverse, un espace ou un caractère de contrôle lèvent une `ArgumentException`
@@ -541,14 +541,14 @@ chargement, frappe, liens, thème et diagnostic JSON (worker) sans aucune violat
 `style-src 'self'`, l'éditeur se monte mais son rendu est cassé et la console relève les styles
 refusés.
 
-Sous la politique stricte, choisissez `Engine="OmniCodeEditorEngine.PlainText"` : une zone de texte,
+Sous la politique stricte, choisissez `Engine="LyraCodeEditorEngine.PlainText"` : une zone de texte,
 sans script. Si les fichiers de Monaco ne se chargent pas (absents, réseau coupé, délai de 30 s), le
 composant garde sa zone de texte et le dit dans un message d'état ; la valeur reste éditable et liée.
 
-Avec le rechargement automatique d'`OmniNewVersionBanner` (`AutoReload`) : Monaco tape dans une zone de
+Avec le rechargement automatique d'`LyraNewVersionBanner` (`AutoReload`) : Monaco tape dans une zone de
 texte cachée dont il remet lui-même le contenu après chaque touche, si bien que le bandeau n'y verrait rien de saisi. Chaque
 changement fait par le lecteur (pas une valeur poussée par .NET) émet donc depuis l'hôte de l'éditeur
-l'événement `omni-unsaved-input` (qui remonte le document et sort d'une racine fantôme) : l'hôte compte
+l'événement `lyra-unsaved-input` (qui remonte le document et sort d'une racine fantôme) : l'hôte compte
 comme un champ modifié, oublié par une navigation vers un autre chemin qui le sort de la page ou par
 `MarkSavedAsync` du bandeau (sa région, ou l'éditeur sorti de la page). La zone de texte du moteur
 `PlainText` est un champ ordinaire, suivie comme les autres.
@@ -566,7 +566,7 @@ comme un champ modifié, oublié par une navigation vers un autre chemin qui le 
 - Valeur liée dans les deux sens : la frappe remonte au quart de seconde (et à la perte du focus), une
   valeur changée par l'application entre dans l'historique d'annulation de Monaco au lieu de l'effacer,
   sans écho.
-- Thème : suit le `data-omni-theme` de l'`OmniThemeScope` englobant (clair, sombre, ou système) et prend
+- Thème : suit le `data-lyra-theme` de l'`LyraThemeScope` englobant (clair, sombre, ou système) et prend
   pour fond la couleur de surface du cadre, si bien qu'un thème prédéfini repeint aussi l'éditeur.
   Monaco n'a qu'un thème par page : avec plusieurs éditeurs sous des portées d'apparence différente, le
   dernier repeint l'emporte.
@@ -575,51 +575,51 @@ comme un champ modifié, oublié par une navigation vers un autre chemin qui le 
 
 ### Liens
 
-`Links` reçoit des `OmniCodeEditorLink(Name, Pattern)` : chaque motif est une expression régulière
+`Links` reçoit des `LyraCodeEditorLink(Name, Pattern)` : chaque motif est une expression régulière
 JavaScript appliquée ligne à ligne, dont le premier groupe (ou toute la correspondance) devient un lien
 Ctrl+clic. Le lien n'ouvre rien : `OnLinkActivate` reçoit le nom du motif, le texte lié et la ligne.
 C'est le fournisseur de liens YAML d'une application cliente (`pipeline: nom`) rendu générique :
 
 ```razor
-<OmniCodeEditor @bind-Value="Yaml" Language="yaml"
-                Links="@([new OmniCodeEditorLink("pipeline", "^\\s*(?:-\\s*)?pipeline:\\s*[\"']?([\\w-]+)")])"
+<LyraCodeEditor @bind-Value="Yaml" Language="yaml"
+                Links="@([new LyraCodeEditorLink("pipeline", "^\\s*(?:-\\s*)?pipeline:\\s*[\"']?([\\w-]+)")])"
                 OnLinkActivate="OpenPipeline" />
 ```
 
-## OmniCodeViewer : extrait numéroté
+## LyraCodeViewer : extrait numéroté
 
-`OmniCodeViewer` affiche du code en lecture seule, numéros de ligne à côté du texte (jamais dedans,
+`LyraCodeViewer` affiche du code en lecture seule, numéros de ligne à côté du texte (jamais dedans,
 une copie à la main ne les prend pas). `FirstLineNumber` (1 par défaut, ramené à 1 en dessous) numérote
 un extrait comme dans son fichier : les lignes 631 à 640 autour d'un constat gardent leurs numéros.
 `HighlightedLines` (`IReadOnlyList<int>?`) et les numéros rapportés par `OnLinkActivate` comptent de la même façon.
 `OnCopy` (`EventCallback<bool>`) est levé après une copie, avec l'acceptation du presse-papiers ;
-`OmniCodeViewer` et `OmniCodeBlock` partagent le même en-tête (titre et bouton de copie).
+`LyraCodeViewer` et `LyraCodeBlock` partagent le même en-tête (titre et bouton de copie).
 
 `ActionsContent` ajoute des boutons à l'en-tête, `SidePanelContent` pose un panneau à côté du code (nommé
 par `SidePanelLabel`). `ShowCopy` (vrai par défaut) et `ShowWrapToggle` montrent ou cachent les boutons Copier et
 Retour à la ligne. `Language` est, comme partout dans la famille, l'identifiant d'un langage (`string?`, `plaintext`
-quand il est nul) ; `OmniCodeBlock.Code` est un `string?` (nul vaut vide) et `OmniCodeBlock.Inline` affiche le code
+quand il est nul) ; `LyraCodeBlock.Code` est un `string?` (nul vaut vide) et `LyraCodeBlock.Inline` affiche le code
 dans une ligne de texte.
 
 `EmptyText` (`string?`) dit ce que montre un code vide ; nul, le texte localisé du paquet (« Rien à afficher. »). `WrapChanged` (`EventCallback<bool>`) est levé quand le bouton de retour à la ligne est pressé, et `Wrap` se lie par `@bind-Wrap`. `CopiedFeedbackDuration` (`TimeSpan`, 2 secondes par défaut) fixe combien de temps le bouton de copie montre son résultat.
 
 ```razor
-<OmniCodeViewer Code="@Extrait" Title="src/Service.cs" FirstLineNumber="631" HighlightedLines="@([635])" />
+<LyraCodeViewer Code="@Extrait" Title="src/Service.cs" FirstLineNumber="631" HighlightedLines="@([635])" />
 ```
 
-## OmniDiffViewer
+## LyraDiffViewer
 
-`OmniDiffViewer` compare deux versions d'un texte avec l'éditeur de différences de Monaco, côte à côte
+`LyraDiffViewer` compare deux versions d'un texte avec l'éditeur de différences de Monaco, côte à côte
 ou en une colonne (`Unified`), les changements marqués ligne par ligne et dans la ligne. Il partage le
-Monaco d'`OmniCodeEditor` et ses conditions : l'hôte sert `min/vs` à `MonacoPath` et autorise
-`style-src 'unsafe-inline'`. Sous la politique stricte, `Engine="OmniCodeEditorEngine.PlainText"` montre
+Monaco d'`LyraCodeEditor` et ses conditions : l'hôte sert `min/vs` à `MonacoPath` et autorise
+`style-src 'unsafe-inline'`. Sous la politique stricte, `Engine="LyraCodeEditorEngine.PlainText"` montre
 les deux textes dans deux volets nommés, sans les différences marquées ; c'est aussi ce qui s'affiche
 pendant le chargement de Monaco et, avec un message d'état, s'il ne se charge pas.
 
 - `Original`, `Modified` et `ModifiedChanged` : le texte modifié n'est éditable que si `ReadOnly` est
   faux (il est vrai par défaut : une comparaison est d'abord une vue, un écran d'édition le passe à faux) ; l'original ne l'est jamais. `Disabled` verrouille aussi le texte modifié,
   `ReadOnly` faux compris (Monaco en lecture seule, volet de repli désactivé), et estompe la comparaison. Une modification remonte comme dans
-  `OmniCodeEditor`, sans écho.
+  `LyraCodeEditor`, sans écho.
 - `Language` (`string?`, `plaintext` quand il est nul), `Unified`, `Height` (longueur CSS posée par le CSSOM, toute autre valeur lève), `Label`
   (« Comparaison »), `OriginalLabel` (« Avant ») et `ModifiedLabel` (« Après ») ; textes et options
   changent à chaud.
@@ -629,20 +629,20 @@ pendant le chargement de Monaco et, avec un message d'état, s'il ne se charge p
   câble ses propres boutons dans sa propre barre. Quand Monaco n'est pas monté (chargement, moteur
   `PlainText`, échec), que le composant est détruit ou que le circuit est perdu, elles ne font rien et ne
   lèvent rien. `ShowNavigation` (`bool`, `false`) dessine au-dessus de la comparaison une petite barre de
-  deux boutons à icône seule (`OmniButton` fantôme, petit, chevrons haut et bas), nommés et infobullés
+  deux boutons à icône seule (`LyraButton` fantôme, petit, chevrons haut et bas), nommés et infobullés
   « Modification précédente » / « Modification suivante » (clés `DiffViewerPreviousChange` et
   `DiffViewerNextChange`, traduites dans toutes les langues livrées), désactivés tant que Monaco n'est
   pas monté. La bibliothèque n'ajoute aucun raccourci clavier : seules les touches de navigation que
   Monaco lie lui-même dans son éditeur de différences s'appliquent, une fois l'éditeur au focus.
-- `FillAvailableHeight` (`bool`, `false`, nommé comme `OmniDataGrid.FillAvailableHeight` ; demande d'une
+- `FillAvailableHeight` (`bool`, `false`, nommé comme `LyraDataGrid.FillAvailableHeight` ; demande d'une
   application cliente, recette R-101) : le composant prend la hauteur libre de son parent (un bloc qui a
   une hauteur, ou un conteneur flex en colonne), en colonne elle-même : la barre `ShowNavigation` en haut,
   la comparaison (l'hôte de Monaco, ou les deux volets de repli) sur le reste. `Height` devient alors la
   hauteur minimale de la comparaison (20rem quand elle est nulle) : en dessous, le composant garde ce
-  plancher et c'est le parent qui défile. La classe est `omni-diff-viewer--fill`, aucun style en ligne ;
+  plancher et c'est le parent qui défile. La classe est `lyra-diff-viewer--fill`, aucun style en ligne ;
   Monaco se remet en page quand sa boîte change de taille (`automaticLayout`, déjà actif au montage, aucun
   observateur ajouté).
-- `InteropModulePath` (`string`, module du paquet par défaut ; même rôle que sur `OmniCodeEditor`) : le
+- `InteropModulePath` (`string`, module du paquet par défaut ; même rôle que sur `LyraCodeEditor`) : le
   module JavaScript de même origine par lequel le composant charge, monte et pilote l'éditeur de
   différences. Sous une politique de styles stricte, l'hôte y met un module qui monte Monaco dans un cadre
   à politique propre. Le module exporte `setHeight(root, height)`, `load(basePath, culture, timeout)`
@@ -653,7 +653,7 @@ pendant le chargement de Monaco et, avec un message d'état, s'il ne se charge p
   `dotnet.invokeMethodAsync('OnModifiedChanged', value)`. Un chemin qui quitte l'origine de la page lève,
   avec la règle de `MonacoPath`.
 - Le composant est un `group` nommé ; chaque volet de repli est une `section` nommée dont le texte prend
-  le focus pour défiler au clavier. Le thème suit l'`OmniThemeScope` englobant.
+  le focus pour défiler au clavier. Le thème suit l'`LyraThemeScope` englobant.
 - La référence `DotNetObjectReference` du pont est libérée et l'éditeur détruit à la destruction du
   composant ; un composant détruit pendant le chargement du script libère aussitôt le module.
 - Preuves : `DiffViewerComponentTests` (volets, saisie de repli, hauteur, chargement, échec, montage,
@@ -662,67 +662,67 @@ pendant le chargement de Monaco et, avec un message d'état, s'il ne se charge p
   lui-même n'a pas été exercé dans un navigateur pour ce composant : la vitrine le montre en texte brut
   (boutons de navigation désactivés).
 
-## OmniCodeBlock : commande ou secret à copier
+## LyraCodeBlock : commande ou secret à copier
 
-`OmniCodeBlock` affiche en lecture seule un bloc de code, une commande ou un jeton, avec un bouton qui le
+`LyraCodeBlock` affiche en lecture seule un bloc de code, une commande ou un jeton, avec un bouton qui le
 copie dans le presse-papiers ; le résultat est annoncé par une région live polie. Un secret est masqué à
 l'écran (ses premiers et derniers caractères gardés, pour le reconnaître) jusqu'au bouton qui le révèle ;
-la copie prend toujours la valeur entière. `Title` nomme le bloc (classe `omni-code-block__title`) et
-`OnCopy` rapporte chaque copie. La copie passe par `omniInterop.js` : l'API asynchrone du
+la copie prend toujours la valeur entière. `Title` nomme le bloc (classe `lyra-code-block__title`) et
+`OnCopy` rapporte chaque copie. La copie passe par `lyraInterop.js` : l'API asynchrone du
 presse-papiers, ou une zone de texte cachée et la commande de copie quand elle est refusée.
 
 `Secret` (faux par défaut) masque la valeur à l'écran jusqu'au bouton qui la révèle, la copie prenant toujours la valeur entière ; `VisibleCharacters` (4 par défaut) dit combien de caractères restent visibles à chaque bout tant qu'elle est masquée ; `CopiedFeedbackDuration` (`TimeSpan`, 2 secondes par défaut) fixe combien de temps le bouton montre la coche après une copie.
 
-`AnsiMode` (`OmniAnsiMode`, `Render` par défaut, comme sur `OmniLogViewer`) dit ce que le bloc fait des séquences ANSI d'une sortie de commande
+`AnsiMode` (`LyraAnsiMode`, `Render` par défaut, comme sur `LyraLogViewer`) dit ce que le bloc fait des séquences ANSI d'une sortie de commande
 (`systemctl`, `docker`) : `Render` dessine les couleurs et attributs, `Hide` retire les séquences sans rien dessiner, `Raw` montre le texte tel qu'écrit.
 Un code sans séquence ne change dans aucun mode. Le bouton de copie prend le texte sans séquences en `Render` et en `Hide`, et le texte brut en
 `Raw` ; un `Secret` reste masqué dans tous les modes, sans séquence visible, et sa copie suit la même règle. `Inline` et `Wrap` s'appliquent au
-contenu ANSI comme à tout autre. Voir [data-components.md](data-components.md) pour `OmniAnsiText` et `OmniAnsi`.
+contenu ANSI comme à tout autre. Voir [data-components.md](data-components.md) pour `LyraAnsiText` et `LyraAnsi`.
 
-## OmniUnifiedDiff : diff unifié sans Monaco
+## LyraUnifiedDiff : diff unifié sans Monaco
 
-`OmniUnifiedDiff` dessine un diff unifié (texte brut d'un `git diff`, ou fichiers déjà analysés par
-`OmniUnifiedDiffParser`) sans Monaco ni style en ligne : une section repliable par fichier avec son
+`LyraUnifiedDiff` dessine un diff unifié (texte brut d'un `git diff`, ou fichiers déjà analysés par
+`LyraUnifiedDiffParser`) sans Monaco ni style en ligne : une section repliable par fichier avec son
 chemin, ce qui lui est arrivé et ses nombres de lignes ajoutées et retirées, puis ses blocs avec les
 numéros d'avant et d'après côte à côte et les lignes ajoutées et retirées teintées. Un en-tête de bloc
 malformé (nombres hors d'un `int`) est ignoré. Il marche donc sous la politique CSP stricte.
 `ExpandedByDefault` (vrai par défaut) ouvre chaque section de fichier ; `FileActionsTemplate` ajoute des
 actions à l'en-tête de chaque fichier.
 
-`Diff` (`string?`) reçoit le texte du diff ; il est ignoré quand `Files` (`IReadOnlyList<OmniDiffFile>?`) est donné, ce qui sert à passer des fichiers déjà lus par `OmniUnifiedDiffParser.Parse` ou construits par l'hôte. `Collapsible` (vrai par défaut) permet de replier chaque fichier par son en-tête. `EmptyText` (`string?`) dit ce que montre un diff vide ; nul, le texte localisé du paquet (« Aucune modification. »).
+`Diff` (`string?`) reçoit le texte du diff ; il est ignoré quand `Files` (`IReadOnlyList<LyraDiffFile>?`) est donné, ce qui sert à passer des fichiers déjà lus par `LyraUnifiedDiffParser.Parse` ou construits par l'hôte. `Collapsible` (vrai par défaut) permet de replier chaque fichier par son en-tête. `EmptyText` (`string?`) dit ce que montre un diff vide ; nul, le texte localisé du paquet (« Aucune modification. »).
 
-## OmniInkCanvas : dessin à main levée
+## LyraInkCanvas : dessin à main levée
 
-`OmniInkCanvas` est une zone de dessin : la souris, le stylet (avec sa pression) ou le doigt tracent des
+`LyraInkCanvas` est une zone de dessin : la souris, le stylet (avec sa pression) ou le doigt tracent des
 lignes sur un `<canvas>`, que le composant garde comme une liste de traits et sait exporter en PNG
-transparent. Un petit module (`omni-ink-canvas.js`) lit les événements de pointeur (`touch-action: none`
+transparent. Un petit module (`lyra-ink-canvas.js`) lit les événements de pointeur (`touch-action: none`
 dans la feuille de style, pointeur capturé pour que le trait continue hors du canevas) et dessine ;
 .NET garde la valeur. Aucun style en ligne, aucun script en ligne : la taille de la zone passe par des
 propriétés CSS personnalisées posées par le script (CSSOM), comme les autres composants à hauteur réglable.
 
-### Le trait : `OmniInkStroke` et `OmniInkPoint`
+### Le trait : `LyraInkStroke` et `LyraInkPoint`
 
-`OmniInkStroke(Color, Width, Points)` est un enregistrement immuable, avec une propriété `Id` (`string?`, `init`,
-`null` par défaut, voir « Dessin partagé ») ; `OmniInkPoint(X, Y, Pressure)` en est un point. `X` et `Y` sont **relatifs** à la zone, de 0 (bord gauche, bord haut) à 1 (bord droit, bord bas) : un
+`LyraInkStroke(Color, Width, Points)` est un enregistrement immuable, avec une propriété `Id` (`string?`, `init`,
+`null` par défaut, voir « Dessin partagé ») ; `LyraInkPoint(X, Y, Pressure)` en est un point. `X` et `Y` sont **relatifs** à la zone, de 0 (bord gauche, bord haut) à 1 (bord droit, bord bas) : un
 trait ne dépend pas de la taille à laquelle il a été dessiné, et se redessine à l'identique après un
 redimensionnement. `Pressure` (`double?`, de 0 à 1) est la pression du stylet ; `null` pour une souris ou un
 doigt. Une pression de 0,5 trace la ligne à l'épaisseur du trait, moins de pression l'amincit, plus l'épaissit.
 Un trait d'un seul point est un point (un clic).
 
-`Width` est l'épaisseur en pixels CSS **pour une zone large de `OmniInkStroke.ReferenceWidth` (600 pixels)** et
+`Width` est l'épaisseur en pixels CSS **pour une zone large de `LyraInkStroke.ReferenceWidth` (600 pixels)** et
 suit la largeur de la zone : sur une zone de 300 pixels, `Width = 2` trace une ligne de 1 pixel ; sur une zone
 de 1200 pixels, de 4 pixels. Le dessin garde ainsi son aspect à toute taille, comme une image. À l'export,
 une image de `w` pixels de large reçoit des lignes de `Width × w / 600` pixels. `Color` est une couleur CSS
-(`#1a73e8`, `rgb(0 0 0)`, `navy`) ou `OmniInkStroke.ThemeColor` (`currentColor`), la couleur du texte du thème,
+(`#1a73e8`, `rgb(0 0 0)`, `navy`) ou `LyraInkStroke.ThemeColor` (`currentColor`), la couleur du texte du thème,
 qui suit un changement de thème (clair ou sombre) sans que le dessin soit refait.
 
 ### Paramètres
 
-- `Value` (`IReadOnlyList<OmniInkStroke>`, vide par défaut, jamais `null`) et `ValueChanged` : le composant ne
+- `Value` (`IReadOnlyList<LyraInkStroke>`, vide par défaut, jamais `null`) et `ValueChanged` : le composant ne
   modifie jamais la liste reçue, il en lève une nouvelle à chaque trait, effacement à la gomme, annulation et
   effacement du dessin, et dessine celle que l'hôte donne quand ce n'est pas celle qu'il a levée en dernier. Sans
   liaison, il garde son dessin.
-- `Tool` (`OmniInkTool` : `Pen` par défaut, `Eraser`) et `ToolChanged` : ce que fait le pointeur. Avec `Eraser`, il ne
+- `Tool` (`LyraInkTool` : `Pen` par défaut, `Eraser`) et `ToolChanged` : ce que fait le pointeur. Avec `Eraser`, il ne
   dessine rien : il suit un chemin, et à son relâchement chaque trait **entier** que le chemin a touché est retiré,
   en un seul `ValueChanged`. Un trait est touché quand le chemin passe à moins de la moitié de sa largeur dessinée
   (celle que la pression du stylet lui donne par tronçon) plus une tolérance de 5 pixels CSS ; le chemin est balayé
@@ -731,11 +731,11 @@ qui suit un changement de thème (clair ou sombre) sans que le dessin soit refai
   traits ; .NET reçoit les indices touchés et le nombre de traits que le script tient, les vérifie contre sa propre
   liste (liste donnée par l'hôte entre-temps, indice hors limites : rien n'est retiré et le script reçoit les traits
   courants) puis retire. `ReadOnly` et `Disabled` bloquent la gomme comme le crayon ; le clavier ne change pas. La barre
-  d'outils propose le crayon et la gomme (deux `OmniToggleButton` à `aria-pressed`, icônes `Edit` et `Eraser`) ; un
+  d'outils propose le crayon et la gomme (deux `LyraToggleButton` à `aria-pressed`, icônes `Edit` et `Eraser`) ; un
   choix de la barre remplace le paramètre jusqu'à ce qu'il change, comme la couleur. Le curseur de la gomme est un
   cercle (image `data:` de la feuille de style, autorisée par `img-src` du contrat CSP, `cell` en secours), sans style en ligne.
-- `StrokeAdded` (`EventCallback<OmniInkStroke>`) : un trait dessiné **sur cette zone**, levé après `ValueChanged`
-  (c'est le dernier de la nouvelle liste, avec son `Id`). `StrokesRemoved` (`EventCallback<IReadOnlyList<OmniInkStroke>>`) :
+- `StrokeAdded` (`EventCallback<LyraInkStroke>`) : un trait dessiné **sur cette zone**, levé après `ValueChanged`
+  (c'est le dernier de la nouvelle liste, avec son `Id`). `StrokesRemoved` (`EventCallback<IReadOnlyList<LyraInkStroke>>`) :
   les traits retirés par la zone, dans l'ordre du dessin, après `ValueChanged`, quel qu'en soit le geste (gomme, Ctrl+Z,
   Suppr, barre d'outils, `UndoAsync`, `ClearAsync`). Ni l'un ni l'autre n'est levé pour un `Value` donné par l'hôte, ni
   pour un trait refusé (zone verrouillée, trait mal formé).
@@ -745,14 +745,14 @@ qui suit un changement de thème (clair ou sombre) sans que le dessin soit refai
 - `Color` (`string?`) : la couleur des prochains traits ; `null` (défaut) pour la couleur du texte du thème.
   `StrokeWidth` (`double`, 2 par défaut, au-dessus de zéro) : leur épaisseur, à la largeur de référence. Le
   champ couleur et le curseur de la barre d'outils les remplacent jusqu'à ce que le paramètre change.
-- `Width` et `Height` : la taille de la zone, des longueurs CSS validées comme celles de `OmniLogViewer.Height`
+- `Width` et `Height` : la taille de la zone, des longueurs CSS validées comme celles de `LyraLogViewer.Height`
   (chiffres, unité en minuscules ; `Width` : `px`, `rem`, `em`, `ch`, `vw`, `%`, au-dessus de zéro ; `Height` : `px`,
   `rem`, `em`, `vh`, `%`) ; une autre valeur lève `ArgumentException`. Par défaut 100 % de large et 12rem de
   haut. `AspectRatio` (`double?`, largeur divisée par hauteur) remplace `Height` : la hauteur suit la largeur
   (3 pour un cadre de signature trois fois plus large que haut) ; une valeur qui n'est pas un nombre au-dessus de
   zéro lève `ArgumentOutOfRangeException`.
 - `ShowToolbar` (vrai par défaut) : la barre d'outils au-dessus de la zone, avec les composants du paquet :
-  couleur (`OmniColorPicker`), épaisseur (`OmniSlider`), Annuler et Effacer (`OmniButton`).
+  couleur (`LyraColorPicker`), épaisseur (`LyraSlider`), Annuler et Effacer (`LyraButton`).
 - `Disabled` : rien ne se dessine, la barre est désactivée et la zone sort de l'ordre de tabulation. `ReadOnly` :
   le dessin reste visible et focalisable, rien ne se trace ni ne s'annule ni ne s'efface, la barre est
   désactivée (même contrat que les autres composants de saisie).
@@ -776,7 +776,7 @@ qui suit un changement de thème (clair ou sombre) sans que le dessin soit refai
 La zone ne transporte rien : l'hôte envoie ce qu'elle rapporte aux autres navigateurs (SignalR, WebSocket, autre) et lui
 rend le résultat par `Value`.
 
-- **Identifiant.** `OmniInkStroke.Id` (`string?`) est posé par la zone sur chaque trait qu'elle dessine, un `Guid` neuf en
+- **Identifiant.** `LyraInkStroke.Id` (`string?`) est posé par la zone sur chaque trait qu'elle dessine, un `Guid` neuf en
   32 chiffres hexadécimaux (`Guid.NewGuid().ToString("N")`) ; un trait construit par l'hôte garde l'identifiant qu'il lui
   donne, ou `null`. La zone ne vérifie pas l'unicité et ne réécrit jamais un identifiant. Elle ne se sert que de ceux des
   traits qu'elle a dessinés (pour annuler) ; l'égalité de l'enregistrement compare `Color`, `Width`, `Id` et `Points` (par
@@ -792,10 +792,10 @@ rend le résultat par `Value`.
   gomme, elle, retire n'importe quel trait touché, le sien ou celui d'un autre.
 - **Fond transparent.** Rien dans la zone ne peint de fond : le canevas est transparent entre les traits (l'export PNG aussi).
   Seul le cadre a un fond et une bordure (complète, sur quatre côtés) ; pour poser la zone sur une image ou une vidéo, une
-  classe du parent règle les propriétés CSS `--omni-ink-background` (fond du cadre, `transparent` pour le retirer ; par
-  défaut le fond de carte ou de surface du thème) et `--omni-ink-border-color` (couleur de la bordure du cadre, par défaut
-  `--omni-color-border`) ; `Class` donne aussi une classe à la racine de la zone. Aucun style en ligne n'est nécessaire :
-  `.ma-video .omni-ink-canvas { --omni-ink-background: transparent; }` suffit.
+  classe du parent règle les propriétés CSS `--lyra-ink-background` (fond du cadre, `transparent` pour le retirer ; par
+  défaut le fond de carte ou de surface du thème) et `--lyra-ink-border-color` (couleur de la bordure du cadre, par défaut
+  `--lyra-color-border`) ; `Class` donne aussi une classe à la racine de la zone. Aucun style en ligne n'est nécessaire :
+  `.ma-video .lyra-ink-canvas { --lyra-ink-background: transparent; }` suffit.
 
 ### Clavier et accessibilité
 
@@ -814,40 +814,40 @@ Le tracé est lissé par des courbes entre les points (souris, doigt) ou segment
 (stylet) ; la gomme retire des traits entiers, jamais une partie de trait ; il n'y a ni rétablissement, ni sélection d'un trait. Le dessin à plusieurs doigts
 n'est pas pris en charge : seul le pointeur principal trace.
 
-## OmniDocumentViewer : document page par page
+## LyraDocumentViewer : document page par page
 
-`OmniDocumentViewer` montre, en lecture seule, un document que l'hôte a converti : le composant ne connaît aucun format de fichier. `Pages` (`IReadOnlyList<OmniDocumentPage>`) porte les pages dans l'ordre de lecture ; chaque `OmniDocumentPage(Number, ImageUrl, Image, Html, WidthPt, HeightPt)` a exactement une source : l'adresse d'une image (`ImageUrl`), les octets d'un PNG (`Image`, dessiné par une adresse `data:` : l'hôte autorise `data:` dans `img-src`) ou du HTML (`Html`). Une page sans source, avec deux sources, avec un numéro sous 1, avec des octets qui ne sont pas un PNG ou avec une taille qui n'est pas un nombre positif fait lever `ArgumentException`, qui nomme la page. La liste est relue quand le paramètre reçoit une autre liste : la remplacer, ne pas la modifier sur place. `WidthPt` et `HeightPt` (points, 595,3 par 841,9 pour une page A4) donnent la taille de la page ; sans eux, une image garde sa largeur propre et le HTML prend une largeur A4. `Label` (`string?`) nomme la zone des pages, « Document » quand il est nul ; chaque page est un groupe nommé « Page n sur N ».
+`LyraDocumentViewer` montre, en lecture seule, un document que l'hôte a converti : le composant ne connaît aucun format de fichier. `Pages` (`IReadOnlyList<LyraDocumentPage>`) porte les pages dans l'ordre de lecture ; chaque `LyraDocumentPage(Number, ImageUrl, Image, Html, WidthPt, HeightPt)` a exactement une source : l'adresse d'une image (`ImageUrl`), les octets d'un PNG (`Image`, dessiné par une adresse `data:` : l'hôte autorise `data:` dans `img-src`) ou du HTML (`Html`). Une page sans source, avec deux sources, avec un numéro sous 1, avec des octets qui ne sont pas un PNG ou avec une taille qui n'est pas un nombre positif fait lever `ArgumentException`, qui nomme la page. La liste est relue quand le paramètre reçoit une autre liste : la remplacer, ne pas la modifier sur place. `WidthPt` et `HeightPt` (points, 595,3 par 841,9 pour une page A4) donnent la taille de la page ; sans eux, une image garde sa largeur propre et le HTML prend une largeur A4. `Label` (`string?`) nomme la zone des pages, « Document » quand il est nul ; chaque page est un groupe nommé « Page n sur N ».
 
-**HTML assaini une seconde fois.** Le HTML de l'hôte passe par la liste d'autorisations du paquet (celle d'`OmniHtmlEditor`, voir `OmniHtmlSanitizerPolicy`) augmentée d'un seul attribut, `data-oe-field`. Un script, un attribut de gestionnaire (`on*`), un `style`, un cadre intégré ou une adresse `javascript:` sont retirés ; une balise non permise disparaît. `SanitizerPolicy` (`OmniHtmlSanitizerPolicy?`) élargit cette liste (images, classes, attributs) et se fusionne avec la liste par défaut ; elle ne peut jamais autoriser ce qu'aucune politique n'autorise (un nom interdit lève `ArgumentException`). Le HTML n'est pas écrit comme du balisage : il est dessiné élément par élément dans l'arbre de rendu, si bien qu'aucun texte du document n'est lu comme du balisage. Comme `style` est retiré, un convertisseur qui a besoin de classes les déclare dans `SanitizerPolicy.AdditionalCssClasses` et les fournit par la feuille de l'application.
+**HTML assaini une seconde fois.** Le HTML de l'hôte passe par la liste d'autorisations du paquet (celle d'`LyraHtmlEditor`, voir `LyraHtmlSanitizerPolicy`) augmentée d'un seul attribut, `data-oe-field`. Un script, un attribut de gestionnaire (`on*`), un `style`, un cadre intégré ou une adresse `javascript:` sont retirés ; une balise non permise disparaît. `SanitizerPolicy` (`LyraHtmlSanitizerPolicy?`) élargit cette liste (images, classes, attributs) et se fusionne avec la liste par défaut ; elle ne peut jamais autoriser ce qu'aucune politique n'autorise (un nom interdit lève `ArgumentException`). Le HTML n'est pas écrit comme du balisage : il est dessiné élément par élément dans l'arbre de rendu, si bien qu'aucun texte du document n'est lu comme du balisage. Comme `style` est retiré, un convertisseur qui a besoin de classes les déclare dans `SanitizerPolicy.AdditionalCssClasses` et les fournit par la feuille de l'application.
 
-**Champs.** Un élément de `data-oe-field="tag"` est un champ : surligné, focalisable (`tabindex="0"`), il affiche son libellé dans l'infobulle du paquet (`data-omni-tip`, le même moteur que le reste du paquet) au survol et au focus, et lève `OnFieldClick` (`EventCallback<string>`, avec le tag) au clic et sur Entrée. `FieldLabels` (`IReadOnlyDictionary<string, string>?`) donne le libellé de chaque tag ; un tag absent ou un libellé vide affiche le tag lui-même. `HighlightFields` (vrai par défaut) à faux dessine un document sans champs et ne lève jamais `OnFieldClick`. **Les champs n'existent que sur les pages HTML** : l'image d'une page n'a pas de coordonnées de champs, rien n'y est surligné ni cliquable (demande de l'application cliente, PLAN-010). Les champs imbriqués lèvent chacun leur propre tag ; un lien dans un champ lève aussi le champ.
+**Champs.** Un élément de `data-oe-field="tag"` est un champ : surligné, focalisable (`tabindex="0"`), il affiche son libellé dans l'infobulle du paquet (`data-lyra-tip`, le même moteur que le reste du paquet) au survol et au focus, et lève `OnFieldClick` (`EventCallback<string>`, avec le tag) au clic et sur Entrée. `FieldLabels` (`IReadOnlyDictionary<string, string>?`) donne le libellé de chaque tag ; un tag absent ou un libellé vide affiche le tag lui-même. `HighlightFields` (vrai par défaut) à faux dessine un document sans champs et ne lève jamais `OnFieldClick`. **Les champs n'existent que sur les pages HTML** : l'image d'une page n'a pas de coordonnées de champs, rien n'y est surligné ni cliquable (demande de l'application cliente, PLAN-010). Les champs imbriqués lèvent chacun leur propre tag ; un lien dans un champ lève aussi le champ.
 
-**Zoom et ajustement.** `Zoom` (`double`, 1 = 100 %, de 0,25 à 4, 1 si ce n'est pas un nombre) et `ZoomChanged` s'appliquent aux images et au HTML de la même façon (la propriété CSS `zoom` de chaque page). `Fit` (`OmniDocumentFit`, `Width` par défaut) : avec `Width`, le zoom est calculé par `omni-document-viewer.js` pour que la page la plus large remplisse la zone, à chaque redimensionnement et à chaque image chargée, puis rapporté par `ZoomChanged` ; avec `None`, la page reste au `Zoom` du lecteur. `FitChanged` est levé quand la barre d'outils change l'ajustement : le bouton d'ajustement le passe à `Width`, un zoom avant ou arrière le passe à `None` (les pas tombent sur des multiples de 25 %). Un `Zoom` que l'hôte change met fin à l'ajustement et prend la valeur ; un `Fit` que l'hôte change est pris tel quel. `ShowToolbar` (vrai par défaut) montre zoom arrière, zoom avant, ajustement à la largeur (bouton à bascule, `aria-pressed`) et l'indicateur « Page n / N » ; la page en vue est la page qui remplit le plus la zone, rapportée par le même script au défilement.
+**Zoom et ajustement.** `Zoom` (`double`, 1 = 100 %, de 0,25 à 4, 1 si ce n'est pas un nombre) et `ZoomChanged` s'appliquent aux images et au HTML de la même façon (la propriété CSS `zoom` de chaque page). `Fit` (`LyraDocumentFit`, `Width` par défaut) : avec `Width`, le zoom est calculé par `lyra-document-viewer.js` pour que la page la plus large remplisse la zone, à chaque redimensionnement et à chaque image chargée, puis rapporté par `ZoomChanged` ; avec `None`, la page reste au `Zoom` du lecteur. `FitChanged` est levé quand la barre d'outils change l'ajustement : le bouton d'ajustement le passe à `Width`, un zoom avant ou arrière le passe à `None` (les pas tombent sur des multiples de 25 %). Un `Zoom` que l'hôte change met fin à l'ajustement et prend la valeur ; un `Fit` que l'hôte change est pris tel quel. `ShowToolbar` (vrai par défaut) montre zoom arrière, zoom avant, ajustement à la largeur (bouton à bascule, `aria-pressed`) et l'indicateur « Page n / N » ; la page en vue est la page qui remplit le plus la zone, rapportée par le même script au défilement.
 
-La différence avec `OmniImage.Fit` est voulue : `OmniImageFit` dit comment une image remplit son cadre (`Contain`, `Cover`, `Natural`), `OmniDocumentFit` dit si le zoom suit la largeur de la visionneuse. Le script n'écrit que le CSSOM (`--omni-document-zoom` sur la zone, `--omni-document-page-width` et `--omni-document-page-height` sur chaque page), jamais un attribut `style` : la CSP stricte tient. Les couleurs sont des jetons (thèmes clair et sombre sans règle propre) ; `--omni-document-viewer-height` (40rem) plafonne la zone qui défile, `--omni-document-background` et `--omni-document-page-background` remplacent le bureau et le papier.
+La différence avec `LyraImage.Fit` est voulue : `LyraImageFit` dit comment une image remplit son cadre (`Contain`, `Cover`, `Natural`), `LyraDocumentFit` dit si le zoom suit la largeur de la visionneuse. Le script n'écrit que le CSSOM (`--lyra-document-zoom` sur la zone, `--lyra-document-page-width` et `--lyra-document-page-height` sur chaque page), jamais un attribut `style` : la CSP stricte tient. Les couleurs sont des jetons (thèmes clair et sombre sans règle propre) ; `--lyra-document-viewer-height` (40rem) plafonne la zone qui défile, `--lyra-document-background` et `--lyra-document-page-background` remplacent le bureau et le papier.
 
 ```razor
-<OmniDocumentViewer Pages="@Pages" FieldLabels="@Labels" @bind-Zoom="Zoom" OnFieldClick="OpenField" />
+<LyraDocumentViewer Pages="@Pages" FieldLabels="@Labels" @bind-Zoom="Zoom" OnFieldClick="OpenField" />
 ```
 
 Limites : l'infobulle d'un champ s'ouvre au clavier comme à la souris (focus visible), mais le tactile n'a pas été éprouvé sur un écran réel. Le calcul de l'ajustement et de la page en vue est vérifié par des tests du script (`tests/js/document-viewer.test.mjs`) ; la page de la vitrine les montre, mais aucune sonde de navigateur ne les mesure encore, et le script reste hors de la couverture JavaScript des sondes tant qu'une sonde ne l'exerce pas.
 
-## OmniDocumentEditor : document structuré
+## LyraDocumentEditor : document structuré
 
-`OmniDocumentEditor` est un éditeur structuré minimal pour un document que l'hôte a converti : le composant ne connaît aucun format de fichier et le paquet ne référence aucune bibliothèque de documents (l'hôte transforme son document, par exemple un fichier de traitement de texte, en `OmniDocument`, puis applique en retour le jeu de changements). Il n'a ni barre de mise en forme ni édition de paragraphe : on modifie le texte des passages, on remplit des champs, on dessine sous un paragraphe.
+`LyraDocumentEditor` est un éditeur structuré minimal pour un document que l'hôte a converti : le composant ne connaît aucun format de fichier et le paquet ne référence aucune bibliothèque de documents (l'hôte transforme son document, par exemple un fichier de traitement de texte, en `LyraDocument`, puis applique en retour le jeu de changements). Il n'a ni barre de mise en forme ni édition de paragraphe : on modifie le texte des passages, on remplit des champs, on dessine sous un paragraphe.
 
-**Le modèle.** `OmniDocument(Blocks)` porte des `OmniDocumentBlock(Id, Inlines, Drawing?)` (un paragraphe). Un paragraphe est une suite d'`OmniDocumentInline` : `OmniDocumentRun(Id, Text, StyleKey?)`, un passage de texte, ou `OmniDocumentField(Id, Tag, Label, Kind, Value?, Items?, AllowFreeText)`, un champ. `Kind` est un `OmniDocumentFieldKind` (`Text`, `Date`, `List`, `Number`). Une valeur est toujours une chaîne : une date s'écrit `yyyy-MM-dd`, un nombre en culture invariante (`1250.5`), une valeur de liste est l'un des `Items` (ou n'importe quel texte quand `AllowFreeText` est vrai). `OmniDocumentDrawing(Strokes, WidthPt, HeightPt)` est un dessin d'`OmniInkStroke` sur une feuille dont la taille est en points. Les identifiants sont ceux de l'hôte, uniques dans le document (blocs entre eux, passages et champs ensemble) : le jeu de changements les reprend, jamais un index. Le modèle est vérifié quand le document arrive : un identifiant vide ou en double, un champ de liste sans élément qui n'accepte pas le texte libre, une valeur qui ne convient pas au type du champ, un dessin sans taille utilisable lèvent une `ArgumentException` qui dit quoi corriger, `null` une `ArgumentNullException`. Le composant ne modifie jamais le document reçu.
+**Le modèle.** `LyraDocument(Blocks)` porte des `LyraDocumentBlock(Id, Inlines, Drawing?)` (un paragraphe). Un paragraphe est une suite d'`LyraDocumentInline` : `LyraDocumentRun(Id, Text, StyleKey?)`, un passage de texte, ou `LyraDocumentField(Id, Tag, Label, Kind, Value?, Items?, AllowFreeText)`, un champ. `Kind` est un `LyraDocumentFieldKind` (`Text`, `Date`, `List`, `Number`). Une valeur est toujours une chaîne : une date s'écrit `yyyy-MM-dd`, un nombre en culture invariante (`1250.5`), une valeur de liste est l'un des `Items` (ou n'importe quel texte quand `AllowFreeText` est vrai). `LyraDocumentDrawing(Strokes, WidthPt, HeightPt)` est un dessin d'`LyraInkStroke` sur une feuille dont la taille est en points. Les identifiants sont ceux de l'hôte, uniques dans le document (blocs entre eux, passages et champs ensemble) : le jeu de changements les reprend, jamais un index. Le modèle est vérifié quand le document arrive : un identifiant vide ou en double, un champ de liste sans élément qui n'accepte pas le texte libre, une valeur qui ne convient pas au type du champ, un dessin sans taille utilisable lèvent une `ArgumentException` qui dit quoi corriger, `null` une `ArgumentNullException`. Le composant ne modifie jamais le document reçu.
 
-**Le texte.** Un passage se modifie sur place, en texte brut sur une seule ligne (`contenteditable="plaintext-only"`, `"true"` dans un navigateur qui ne connaît pas cette valeur) : Entrée ne fait rien, un collage ou un glisser-déposer insère le texte brut du presse-papiers, sauts de ligne remplacés par des espaces. `omni-structured-document.js` relit le texte à chaque saisie et à la sortie du passage ; .NET dessine le texte une seule fois par document, si bien qu'un rendu n'écrase jamais ce que le lecteur a tapé. `StyleClasses` (`Func<string, string?>`) donne la classe CSS d'un passage d'après sa `StyleKey` opaque : c'est du rendu, le jeu de changements n'en parle pas.
+**Le texte.** Un passage se modifie sur place, en texte brut sur une seule ligne (`contenteditable="plaintext-only"`, `"true"` dans un navigateur qui ne connaît pas cette valeur) : Entrée ne fait rien, un collage ou un glisser-déposer insère le texte brut du presse-papiers, sauts de ligne remplacés par des espaces. `lyra-structured-document.js` relit le texte à chaque saisie et à la sortie du passage ; .NET dessine le texte une seule fois par document, si bien qu'un rendu n'écrase jamais ce que le lecteur a tapé. `StyleClasses` (`Func<string, string?>`) donne la classe CSS d'un passage d'après sa `StyleKey` opaque : c'est du rendu, le jeu de changements n'en parle pas.
 
-**Les champs.** Un champ est une pastille (libellé et valeur, « à renseigner » sans valeur) qui ouvre, au clic, à Entrée ou à Espace, une bulle `OmniPopover` avec la saisie de son type : `OmniTextBox` pour `Text`, `OmniDatePicker` pour `Date` (son calendrier se déplie dans la bulle), `OmniNumeric` pour `Number`, `OmniDropDown` sur les `Items` pour `List`, `OmniAutocomplete` sur les `Items` quand `AllowFreeText` est vrai. Un choix s'applique dès qu'il est fait (un texte ou un nombre à la frappe) et la bulle reste ouverte ; Échap ou un clic dehors la ferme, Échap rendant le focus à la pastille. `Culture` (nulle par défaut : la culture de la page) règle la date et le nombre de la pastille, et elle est transmise au sélecteur de date (texte écrit et lu, noms des mois et des jours, premier jour de la semaine) et au champ numérique (lecture d'un texte sans point : `1,5` vaut 1,5 en `de-DE`) que la pastille ouvre. Le champ numérique écrit toujours sa valeur en culture invariante, la seule forme qu'un `<input type="number">` lit : le séparateur décimal qu'il dessine reste celui du navigateur.
+**Les champs.** Un champ est une pastille (libellé et valeur, « à renseigner » sans valeur) qui ouvre, au clic, à Entrée ou à Espace, une bulle `LyraPopover` avec la saisie de son type : `LyraTextBox` pour `Text`, `LyraDatePicker` pour `Date` (son calendrier se déplie dans la bulle), `LyraNumeric` pour `Number`, `LyraDropDown` sur les `Items` pour `List`, `LyraAutocomplete` sur les `Items` quand `AllowFreeText` est vrai. Un choix s'applique dès qu'il est fait (un texte ou un nombre à la frappe) et la bulle reste ouverte ; Échap ou un clic dehors la ferme, Échap rendant le focus à la pastille. `Culture` (nulle par défaut : la culture de la page) règle la date et le nombre de la pastille, et elle est transmise au sélecteur de date (texte écrit et lu, noms des mois et des jours, premier jour de la semaine) et au champ numérique (lecture d'un texte sans point : `1,5` vaut 1,5 en `de-DE`) que la pastille ouvre. Le champ numérique écrit toujours sa valeur en culture invariante, la seule forme qu'un `<input type="number">` lit : le séparateur décimal qu'il dessine reste celui du navigateur.
 
-**Les dessins.** Avec `AllowDrawings` (vrai par défaut), chaque paragraphe a un bouton « Insérer un dessin » (puis « Remplacer le dessin ») qui ouvre un `OmniDialog` autour d'un `OmniInkCanvas` aux proportions de la feuille (400 par 150 points pour un dessin neuf). Valider range les traits et un PNG transparent (`ExportPngAsync`, à `points x 96 / 72` pixels) dans le jeu de changements et dessine les traits sous le paragraphe, en SVG en ligne (attributs seuls, aucune adresse `data:`) ; le paragraphe montre chaque trait d'une seule ligne de son épaisseur, la pression du stylet ne façonne que le PNG. `AllowDrawings` faux montre encore les dessins du document.
+**Les dessins.** Avec `AllowDrawings` (vrai par défaut), chaque paragraphe a un bouton « Insérer un dessin » (puis « Remplacer le dessin ») qui ouvre un `LyraDialog` autour d'un `LyraInkCanvas` aux proportions de la feuille (400 par 150 points pour un dessin neuf). Valider range les traits et un PNG transparent (`ExportPngAsync`, à `points x 96 / 72` pixels) dans le jeu de changements et dessine les traits sous le paragraphe, en SVG en ligne (attributs seuls, aucune adresse `data:`) ; le paragraphe montre chaque trait d'une seule ligne de son épaisseur, la pression du stylet ne façonne que le PNG. `AllowDrawings` faux montre encore les dessins du document.
 
-**Le jeu de changements.** `OnChange` (`EventCallback<OmniDocumentChangeSet>`) est levé après chaque modification avec ce qui a changé depuis le document reçu en dernier : `Runs` (`OmniRunTextChange(RunId, Text)`), `Fields` (`OmniFieldValueChange(FieldId, Tag, Value?)`), `Drawings` (`OmniDrawingChange(BlockId, Drawing, Png)`), chacun dans l'ordre du document, `IsEmpty` disant s'il n'y a rien. Remettre un passage ou un champ à ce que dit le document le retire du jeu, et lève quand même `OnChange`. `GetChangeSet()` rend le jeu courant à tout moment ; `ResetChanges()` le vide et redessine le document tel que reçu. Donner une autre instance de `Document` repart de zéro ; garder la même garde les modifications. `ReadOnly` coupe toute modification (texte, pastilles, boutons de dessin). `Label` nomme la région (« Document » par défaut) ; chaque paragraphe est un groupe nommé « Paragraphe n sur N ».
+**Le jeu de changements.** `OnChange` (`EventCallback<LyraDocumentChangeSet>`) est levé après chaque modification avec ce qui a changé depuis le document reçu en dernier : `Runs` (`LyraRunTextChange(RunId, Text)`), `Fields` (`LyraFieldValueChange(FieldId, Tag, Value?)`), `Drawings` (`LyraDrawingChange(BlockId, Drawing, Png)`), chacun dans l'ordre du document, `IsEmpty` disant s'il n'y a rien. Remettre un passage ou un champ à ce que dit le document le retire du jeu, et lève quand même `OnChange`. `GetChangeSet()` rend le jeu courant à tout moment ; `ResetChanges()` le vide et redessine le document tel que reçu. Donner une autre instance de `Document` repart de zéro ; garder la même garde les modifications. `ReadOnly` coupe toute modification (texte, pastilles, boutons de dessin). `Label` nomme la région (« Document » par défaut) ; chaque paragraphe est un groupe nommé « Paragraphe n sur N ».
 
 ```razor
-<OmniDocumentEditor Document="@Order" StyleClasses="@StyleOf" OnChange="@(changes => Changes = changes)" />
+<LyraDocumentEditor Document="@Order" StyleClasses="@StyleOf" OnChange="@(changes => Changes = changes)" />
 ```
 
 La feuille de style (`14-document-editor.css`) n'emploie que des jetons : les thèmes clair et sombre n'ont pas de règle propre. Le calendrier d'un champ date est posé dans le flux de la bulle, car le placement fixe du sélecteur n'y tient pas (la bulle crée son propre repère de positionnement, ce qui renvoyait le calendrier hors de la fenêtre, mesuré en navigateur).

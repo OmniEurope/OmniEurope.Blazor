@@ -1,0 +1,120 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* A settings page in tabs: one icon tab per topic, one section per tab, one tile per setting, the control
+   on the right. A switch in a tile takes the name of the tile as its label, and a click anywhere on the
+   tile toggles it. *@
+<EditForm Model="Model">
+    <LyraTabs Label="Settings" @bind-Value="Tab">
+        <LyraTabsItem Key="general" Title="General">
+            <Icon><LyraIcon Name="LyraIconName.Settings" /></Icon>
+            <ChildContent>
+                @* Paired: two tiles per row, stacked under about 24rem; the folder, wider, takes the whole row. *@
+                <LyraSettingsSection Title="General" Description="Where the files go and how the application starts." Paired="true">
+                    <LyraSettingsTile Title="Output folder" Description="Where the builds drop their packages." FullWidth="true">
+                        <Icon><LyraIcon Name="LyraIconName.FolderOpen" /></Icon>
+                        <ChildContent>
+                            <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                                <LyraTextBox Id="settings-folder" aria-label="Output folder" @bind-Value="Model.Folder" />
+                                <LyraButton Variant="LyraButtonVariant.Secondary">
+                                    <Icon><LyraIcon Name="LyraIconName.Folder" /></Icon>
+                                    <ChildContent><span>Browse</span></ChildContent>
+                                </LyraButton>
+                            </LyraStack>
+                        </ChildContent>
+                    </LyraSettingsTile>
+                    <LyraSettingsTile Title="Start with the session" Description="The agent starts when you sign in.">
+                        <Icon><LyraIcon Name="LyraIconName.Play" /></Icon>
+                        <ChildContent><LyraSwitch Id="settings-startup" @bind-Value="Model.StartWithSystem" /></ChildContent>
+                    </LyraSettingsTile>
+                    <LyraSettingsTile Title="Language" Description="The language of the interface.">
+                        <Icon><LyraIcon Name="LyraIconName.Globe" /></Icon>
+                        <ChildContent>
+                            <LyraDropDown TValue="string" Id="settings-language" Label="Language" Options="Languages" @bind-Value="Model.Language" />
+                        </ChildContent>
+                    </LyraSettingsTile>
+                </LyraSettingsSection>
+            </ChildContent>
+        </LyraTabsItem>
+        <LyraTabsItem Key="display" Title="Display">
+            <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+            <ChildContent>
+                <LyraSettingsSection Title="Display" Description="How the interface looks.">
+                    <LyraSettingsTile Title="Dark mode" Description="Follow the system, or force one mode.">
+                        <Icon><LyraIcon Name="LyraIconName.ThemeDark" /></Icon>
+                        <ChildContent>
+                            <LyraDropDown TValue="string" Id="settings-mode" Label="Dark mode" Options="Modes" @bind-Value="Model.Mode" />
+                        </ChildContent>
+                    </LyraSettingsTile>
+                    <LyraSettingsTile Title="Compact interface" Description="Tighter rows, for small screens.">
+                        <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                        <ChildContent><LyraSwitch Id="settings-compact" @bind-Value="Model.Compact" /></ChildContent>
+                    </LyraSettingsTile>
+                </LyraSettingsSection>
+            </ChildContent>
+        </LyraTabsItem>
+        <LyraTabsItem Key="notifications" Title="Notifications">
+            <Icon><LyraIcon Name="LyraIconName.Bell" /></Icon>
+            <ChildContent>
+                <LyraSettingsSection Title="Notifications" Description="What you hear about, and where.">
+                    <LyraSettingsTile Title="Failed runs" Description="A message for each failed run.">
+                        <Icon><LyraIcon Name="LyraIconName.Warning" /></Icon>
+                        <ChildContent><LyraSwitch Id="settings-failures" @bind-Value="Model.Failures" /></ChildContent>
+                    </LyraSettingsTile>
+                    <LyraSettingsTile Title="Daily digest" Description="One summary a day, sent to this address.">
+                        <Icon><LyraIcon Name="LyraIconName.At" /></Icon>
+                        <ChildContent>
+                            <LyraTextBox Id="settings-digest" Type="LyraTextBoxType.Email" aria-label="Digest address" @bind-Value="Model.DigestAddress" />
+                        </ChildContent>
+                    </LyraSettingsTile>
+                </LyraSettingsSection>
+            </ChildContent>
+        </LyraTabsItem>
+        <LyraTabsItem Key="project" Title="Project">
+            <Icon><LyraIcon Name="LyraIconName.ShieldWarning" /></Icon>
+            <ChildContent>
+                @* A danger zone: irreversible actions, each behind the confirmation of the package
+                   (LyraOverlayService.ConfirmAsync), hence a components host of its own. The deletion keeps
+                   its button busy for a second and a half, the reset fails on purpose and its error goes
+                   through OnConfirmError, the transfer is disabled. Nothing is really erased. *@
+                <LyraComponentsHost OverlayService="Overlays">
+                    <LyraSettingsDangerZone Description="These actions cannot be undone.">
+                        <LyraSettingsDangerAction Id="settings-delete-project" Title="Delete the project"
+                                                  Description="Removes the project and every run it holds."
+                                                  ConfirmMessage="The project and its runs will be deleted. This is only a demonstration: nothing is erased."
+                                                  OnConfirm="DeleteProjectAsync" />
+                        <LyraSettingsDangerAction Title="Reset the history" Description="Forgets every past run, and keeps the project."
+                                                  ActionText="Reset"
+                                                  ConfirmTitle="Reset the history"
+                                                  ConfirmMessage="Every past run will be forgotten. The reset fails on purpose, to show OnConfirmError."
+                                                  ConfirmText="Reset the history"
+                                                  OnConfirm="ResetHistoryAsync" OnConfirmError="ReportResetFailure">
+                            <Icon><LyraIcon Name="LyraIconName.Reset" /></Icon>
+                        </LyraSettingsDangerAction>
+                        @* An action that asks for something first: the dialog holds a password field (ConfirmDetails)
+                           and its action stays disabled until the entry has eight characters (CanConfirm). The
+                           entry is this page's own field: the action never reads it, and OnCancel forgets it.
+                           Demonstration only: no password is checked, nothing is erased. *@
+                        <LyraSettingsDangerAction Id="settings-delete-account" Title="Delete the account"
+                                                  Description="Removes your account. Your current password is asked first."
+                                                  ConfirmMessage="Your account will be deleted. Type your current password to confirm. This is only a demonstration: nothing is erased."
+                                                  CanConfirm="AccountPasswordIsFilled"
+                                                  OnConfirm="DeleteAccount" OnCancel="ForgetAccountPassword">
+                            <ConfirmDetails>
+                                <LyraFormField For="settings-account-password">
+                                    <LabelContent>Current password</LabelContent>
+                                    <ChildContent>
+                                        <LyraPassword Id="settings-account-password" Autocomplete="current-password" @bind-Value="AccountPassword" />
+                                    </ChildContent>
+                                </LyraFormField>
+                            </ConfirmDetails>
+                        </LyraSettingsDangerAction>
+                        <LyraSettingsDangerAction Title="Transfer the project" Description="Hands the project over to another owner."
+                                                  ActionText="Transfer" Disabled="true">
+                            <Icon><LyraIcon Name="LyraIconName.Swap" /></Icon>
+                        </LyraSettingsDangerAction>
+                    </LyraSettingsDangerZone>
+                </LyraComponentsHost>
+            </ChildContent>
+        </LyraTabsItem>
+    </LyraTabs>
+</EditForm>

@@ -1,4 +1,4 @@
-// The help mark of OmniStatTile, driven in a real Chromium under the strict CSP on the Stat tiles page, at 1280 and at 375 px.
+// The help mark of LyraStatTile, driven in a real Chromium under the strict CSP on the Stat tiles page, at 1280 and at 375 px.
 // Two tiles of the gallery example carry a Help: #demo-stat-tile-help (a plain tile) and #demo-stat-tile-help-click (a tile with
 // OnClick, whose root is then a div holding the real button, the mark beside it). Checked with real keyboard and mouse input:
 // - Tab reaches the mark of each tile (the button of the clickable tile first, in the document order) and the mark shows its
@@ -22,19 +22,19 @@ export async function statTileHelpSteps(session, results) {
   const action = '#demo-stat-tile-help-click';
   const clicks = () => evaluate("document.getElementById('demo-stat-tile-help-clicks').textContent.trim()");
   const clicksAre = async count => waitFor(`${count} clic(s) levé(s) par la tuile`, `document.getElementById('demo-stat-tile-help-clicks').textContent.trim() === 'Help tile clicks: ${count}'`);
-  const active = () => evaluate("(() => { const element = document.activeElement; return JSON.stringify({ tag: element.tagName, className: element.className, inPlain: !!element.closest('#demo-stat-tile-help'), inAction: !!element.closest('#demo-stat-tile-help-click'), inHelp: !!element.closest('.omni-stat-tile__help') }); })()").then(JSON.parse);
+  const active = () => evaluate("(() => { const element = document.activeElement; return JSON.stringify({ tag: element.tagName, className: element.className, inPlain: !!element.closest('#demo-stat-tile-help'), inAction: !!element.closest('#demo-stat-tile-help-click'), inHelp: !!element.closest('.lyra-stat-tile__help') }); })()").then(JSON.parse);
   // The tooltip fades in over a short transition: read it once that has run.
-  const tooltip = async tile => { await pause(400); return evaluate(`(() => { const content = document.querySelector('${tile} .omni-tooltip__content'); const style = getComputedStyle(content); return JSON.stringify({ visible: style.visibility === 'visible' && Number(style.opacity) > 0.9, text: content.textContent.trim() }); })()`).then(JSON.parse); };
+  const tooltip = async tile => { await pause(400); return evaluate(`(() => { const content = document.querySelector('${tile} .lyra-tooltip__content'); const style = getComputedStyle(content); return JSON.stringify({ visible: style.visibility === 'visible' && Number(style.opacity) > 0.9, text: content.textContent.trim() }); })()`).then(JSON.parse); };
   const ring = tile => evaluate(`getComputedStyle(document.querySelector('${tile}')).boxShadow !== 'none'`);
 
   // The tile's own rectangles: the whole tile, the mark, and the lines of the text of the value.
   const geometry = tile => evaluate(`(() => {
     const root = document.querySelector('${tile}');
     const rect = box => ({ left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height });
-    const value = root.querySelector('.omni-stat-tile__value');
+    const value = root.querySelector('.lyra-stat-tile__value');
     const range = document.createRange();
     range.selectNodeContents(value);
-    return JSON.stringify({ tile: rect(root.getBoundingClientRect()), mark: rect(root.querySelector('.omni-stat-tile__help-mark').getBoundingClientRect()), text: [...range.getClientRects()].map(rect), value: rect(value.getBoundingClientRect()), fit: value.getAttribute('data-fit') });
+    return JSON.stringify({ tile: rect(root.getBoundingClientRect()), mark: rect(root.querySelector('.lyra-stat-tile__help-mark').getBoundingClientRect()), text: [...range.getClientRects()].map(rect), value: rect(value.getBoundingClientRect()), fit: value.getAttribute('data-fit') });
   })()`).then(JSON.parse);
   const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   const noOverlap = async (tile, label) => {
@@ -53,17 +53,17 @@ export async function statTileHelpSteps(session, results) {
     await clicksAre(0);
 
     // The structure the browser really built: a div holding the button, the mark outside it.
-    const structure = await evaluate(`(() => { const root = document.querySelector('${action}'); const button = root.querySelector(':scope > button.omni-stat-tile__action'); const mark = root.querySelector('.omni-stat-tile__help-mark'); return JSON.stringify({ tag: root.tagName, button: button !== null, markInButton: button !== null && button.contains(mark), name: button?.getAttribute('aria-label'), describedBy: root.querySelector('.omni-tooltip__trigger').getAttribute('aria-describedby'), plainTag: document.querySelector('${plain}').tagName }); })()`).then(JSON.parse);
+    const structure = await evaluate(`(() => { const root = document.querySelector('${action}'); const button = root.querySelector(':scope > button.lyra-stat-tile__action'); const mark = root.querySelector('.lyra-stat-tile__help-mark'); return JSON.stringify({ tag: root.tagName, button: button !== null, markInButton: button !== null && button.contains(mark), name: button?.getAttribute('aria-label'), describedBy: root.querySelector('.lyra-tooltip__trigger').getAttribute('aria-describedby'), plainTag: document.querySelector('${plain}').tagName }); })()`).then(JSON.parse);
     check(structure.tag === 'DIV' && structure.button && !structure.markInButton, `Structure de la tuile cliquable avec aide inattendue : ${JSON.stringify(structure)}.`);
     check(/^Diverted flights ?: 2$/.test(structure.name ?? '') && structure.plainTag === 'DIV', `Nom du bouton ou tuile simple inattendu : ${JSON.stringify(structure)}.`);
     check(structure.describedBy === 'demo-stat-tile-help-click-help-content', `Description de la marque inattendue : ${JSON.stringify(structure)}.`);
 
     // Real keyboard: from the button of the previous tile, Tab walks to the mark of the plain tile, then to the button of the
     // clickable one, then to its mark.
-    await evaluate(`(() => { const buttons = [...document.querySelectorAll('button.omni-stat-tile')]; const before = buttons.find(button => button.getAttribute('aria-label')?.startsWith('Delayed flights')); before.focus(); })()`);
+    await evaluate(`(() => { const buttons = [...document.querySelectorAll('button.lyra-stat-tile')]; const before = buttons.find(button => button.getAttribute('aria-label')?.startsWith('Delayed flights')); before.focus(); })()`);
     await tab();
     let now = await active();
-    check(now.inPlain && now.inHelp && now.className.includes('omni-tooltip__trigger'), `Tab n'arrive pas sur la marque de la tuile simple : ${JSON.stringify(now)}.`);
+    check(now.inPlain && now.inHelp && now.className.includes('lyra-tooltip__trigger'), `Tab n'arrive pas sur la marque de la tuile simple : ${JSON.stringify(now)}.`);
     let shown = await tooltip(plain);
     check(shown.visible && shown.text.startsWith('Flights cancelled by the airline'), `L'infobulle de la tuile simple ne s'affiche pas au focus : ${JSON.stringify(shown)}.`);
     check(!(await ring(plain)), `La tuile simple montre un anneau de focus.`);
@@ -78,7 +78,7 @@ export async function statTileHelpSteps(session, results) {
 
     await tab();
     now = await active();
-    check(now.inAction && now.inHelp && now.className.includes('omni-tooltip__trigger'), `Tab n'arrive pas sur la marque de la tuile cliquable : ${JSON.stringify(now)}.`);
+    check(now.inAction && now.inHelp && now.className.includes('lyra-tooltip__trigger'), `Tab n'arrive pas sur la marque de la tuile cliquable : ${JSON.stringify(now)}.`);
     shown = await tooltip(action);
     check(shown.visible && shown.text.startsWith('Flights that landed at another airport'), `L'infobulle de la tuile cliquable ne s'affiche pas au focus : ${JSON.stringify(shown)}.`);
     check(!(await ring(action)), `La tuile cliquable montre l'anneau de focus alors que la marque est focalisée.`);
@@ -99,25 +99,25 @@ export async function statTileHelpSteps(session, results) {
     await mouse('mouseMoved', { x: 2, y: 2 }, { button: 'none' });
     shown = await tooltip(plain);
     check(!shown.visible, `L'infobulle de la tuile simple reste visible hors survol : ${JSON.stringify(shown)}.`);
-    await hover(`${plain} .omni-stat-tile__help-mark`);
+    await hover(`${plain} .lyra-stat-tile__help-mark`);
     await pause(400);
     shown = await tooltip(plain);
     check(shown.visible, `L'infobulle de la tuile simple ne s'affiche pas au survol : ${JSON.stringify(shown)}.`);
     // The tooltip stays inside the window.
-    const inside = await evaluate(`(() => { const box = document.querySelector('${plain} .omni-tooltip__content').getBoundingClientRect(); return box.left >= -1 && box.right <= innerWidth + 1; })()`);
+    const inside = await evaluate(`(() => { const box = document.querySelector('${plain} .lyra-tooltip__content').getBoundingClientRect(); return box.left >= -1 && box.right <= innerWidth + 1; })()`);
     check(inside, `L'infobulle de la tuile simple sort de la fenêtre à ${width} px.`);
 
     // Real mouse: the mark is the element under the pointer at its centre, and a click there does nothing; the value and the bare
     // corner activate the button.
     await evaluate(`document.querySelector('${action}').scrollIntoView({ block: 'center' })`);
     const geo = await noOverlap(action, `tuile cliquable à ${width}`);
-    const markPoint = await pointOf(`${action} .omni-stat-tile__help-mark`);
-    const under = await evaluate(`(() => { const hit = document.elementFromPoint(${markPoint.x}, ${markPoint.y}); return !!hit && hit.closest('.omni-stat-tile__help') !== null; })()`);
+    const markPoint = await pointOf(`${action} .lyra-stat-tile__help-mark`);
+    const under = await evaluate(`(() => { const hit = document.elementFromPoint(${markPoint.x}, ${markPoint.y}); return !!hit && hit.closest('.lyra-stat-tile__help') !== null; })()`);
     check(under, `Au centre de la marque, l'élément sous le pointeur n'est pas la marque (le bouton étiré la recouvre).`);
     await click(markPoint);
     await pause(400);
     check((await clicks()) === 'Help tile clicks: 1', `Un clic réel sur la marque a levé OnClick : ${await clicks()}.`);
-    await clickOn(`${action} .omni-stat-tile__value`);
+    await clickOn(`${action} .lyra-stat-tile__value`);
     await clicksAre(2);
     const corner = { x: Math.round(geo.tile.left + 4), y: Math.round(geo.tile.bottom - 4) };
     await click(corner);
@@ -125,8 +125,8 @@ export async function statTileHelpSteps(session, results) {
     step(`tuile avec aide à ${width} px : clic réel sur la marque sans effet, clic sur la valeur et dans le coin nu de la tuile levés par le bouton étiré, marque dans le coin haut de fin sans couvrir la valeur`);
 
     // A long value, shrunk to fit by the tile script, still clears the mark.
-    await evaluate(`(() => { const value = document.querySelector('${action} .omni-stat-tile__value'); value.firstChild.textContent = '1 234 567 890 123,45 km'; })()`);
-    await waitFor('la valeur longue ajustée à la tuile', `(() => { const value = document.querySelector('${action} .omni-stat-tile__value'); return value.scrollWidth <= value.clientWidth; })()`);
+    await evaluate(`(() => { const value = document.querySelector('${action} .lyra-stat-tile__value'); value.firstChild.textContent = '1 234 567 890 123,45 km'; })()`);
+    await waitFor('la valeur longue ajustée à la tuile', `(() => { const value = document.querySelector('${action} .lyra-stat-tile__value'); return value.scrollWidth <= value.clientWidth; })()`);
     await pause(300);
     const long = await noOverlap(action, `valeur longue à ${width}`);
     check(long.value.left >= long.tile.left && long.value.right <= long.tile.right, `La valeur longue sort de la tuile : ${JSON.stringify(long)}.`);

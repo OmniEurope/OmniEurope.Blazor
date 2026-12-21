@@ -1,0 +1,18 @@
+@* A radio list with an error: while Error is set, the group is marked invalid (aria-invalid) and described by
+   the message, drawn under the choices with the error glyph. Choosing an option removes the error. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraRadioButtonList TValue="string"
+                         Id="radio-strategy"
+                         Name="radio-strategy"
+                         Options="StrategyOptions"
+                         @bind-Value="Strategy"
+                         Label="Deployment strategy"
+                         Error="@(string.IsNullOrEmpty(Strategy) ? "Choose a deployment strategy." : null)" />
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="LyraAlignment.Center">
+        <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="@(_ => Reset())">
+            <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+            <ChildContent><span>Clear the choice</span></ChildContent>
+        </LyraButton>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(Strategy ?? "null")</code></LyraText>
+    </LyraStack>
+</LyraStack>

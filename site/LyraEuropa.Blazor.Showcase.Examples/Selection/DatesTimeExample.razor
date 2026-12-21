@@ -1,0 +1,10 @@
+@* The time picker binds a TimeOnly; Step sets the gap between two minutes it offers. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraFormField For="dates-time">
+        <LabelContent>Time</LabelContent>
+        <ChildContent>
+            <LyraTimePicker Id="dates-time" @bind-Value="Time" Step="TimeSpan.FromMinutes(5)" />
+        </ChildContent>
+    </LyraFormField>
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(Time?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) ?? "null")</code></LyraText>
+</LyraStack>

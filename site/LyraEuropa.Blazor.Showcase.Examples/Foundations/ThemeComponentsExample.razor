@@ -1,0 +1,43 @@
+@* What a theme changes: the same components under the look in force, shape included. Nothing here is
+   isolated in a scope of its own, so the sample takes the look of whatever surrounds it. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraButton Variant="LyraButtonVariant.Primary" OnClick="NotifySample"><LyraIcon Name="LyraIconName.Save" /><span>Primary</span></LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="NotifySample"><LyraIcon Name="LyraIconName.Edit" /><span>Secondary</span></LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Ghost" OnClick="NotifySample"><LyraIcon Name="LyraIconName.Info" /><span>Discreet</span></LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Success" OnClick="NotifySample"><LyraIcon Name="LyraIconName.CheckCircle" /><span>Success</span></LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Warning" OnClick="NotifySample"><LyraIcon Name="LyraIconName.Warning" /><span>Warning</span></LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Danger" OnClick="NotifySample"><LyraIcon Name="LyraIconName.Delete" /><span>Danger</span></LyraButton>
+    </LyraRow>
+
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraBadge Tone="LyraTone.Neutral">Neutral</LyraBadge>
+        <LyraBadge Tone="LyraTone.Accent">Primary</LyraBadge>
+        <LyraBadge Tone="LyraTone.Success">Success</LyraBadge>
+        <LyraBadge Tone="LyraTone.Warning">Warning</LyraBadge>
+        <LyraBadge Tone="LyraTone.Danger">Danger</LyraBadge>
+        <LyraBadge Tone="LyraTone.Accent" Fill="LyraFill.Outline">Outline</LyraBadge>
+        <LyraLink Href="#">A link</LyraLink>
+    </LyraRow>
+
+    <LyraTileGrid Columns="4" MinColumnWidth="16rem" EqualHeights="false">
+        <LyraAlert Severity="LyraSeverity.Info" Title="Information">An alert in this role, as the theme draws it.</LyraAlert>
+        <LyraAlert Severity="LyraSeverity.Success" Title="Done">An alert in this role, as the theme draws it.</LyraAlert>
+        <LyraAlert Severity="LyraSeverity.Warning" Fill="LyraFill.Solid" Title="Careful">An alert in this role, as the theme draws it.</LyraAlert>
+        <LyraAlert Severity="LyraSeverity.Danger" Fill="LyraFill.Solid" Title="Error">An alert in this role, as the theme draws it.</LyraAlert>
+    </LyraTileGrid>
+
+    <LyraCard>
+        <HeaderContent>A form</HeaderContent>
+        <ChildContent>
+            <LyraStack Gap="LyraSpacing.Small">
+                <LyraTextBox @bind-Value="Name" Placeholder="Your name" aria-label="Name" />
+                <LyraDropDown TValue="string" Options="CityOptions" @bind-Value="City" Label="City" />
+                <LyraCheckBox @bind-Value="Accept">I accept the terms</LyraCheckBox>
+                <LyraSwitch @bind-Value="Alerts">Receive alerts</LyraSwitch>
+                <LyraSlider @bind-Value="Budget" Minimum="0" Maximum="100" Step="5" ShowValue="true" aria-label="Budget used" />
+                <LyraProgressBar Value="Budget" ShowValue="true" Label="Budget used" />
+            </LyraStack>
+        </ChildContent>
+    </LyraCard>
+</LyraStack>

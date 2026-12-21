@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <EnforceRazorCodeBehind>true</EnforceRazorCodeBehind>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/SampleServerHost.cs" Link="SampleServerHost.cs" />
+    <ProjectReference Include="../../src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj" />
+  </ItemGroup>
+</Project>

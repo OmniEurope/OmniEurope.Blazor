@@ -1,0 +1,19 @@
+@* The content of the footer area of the preview card. The buttons sit at the end of the footer, the
+   action first and Cancel after it. *@
+@if (Kind == CardFooterKind.Actions)
+{
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Justify="LyraJustification.End" Wrap="true">
+        <LyraButton Variant="LyraButtonVariant.Primary" Size="LyraControlSize.Small" OnClick="@(() => OnAction.InvokeAsync("Save"))">
+            <LyraIcon Name="LyraIconName.Save" />
+            <span>Save</span>
+        </LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Danger" Size="LyraControlSize.Small" OnClick="@(() => OnAction.InvokeAsync("Cancel"))">
+            <LyraIcon Name="LyraIconName.Close" />
+            <span>Cancel</span>
+        </LyraButton>
+    </LyraStack>
+}
+else if (Kind == CardFooterKind.Text)
+{
+    <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@CardSample.FooterText</LyraText>
+}

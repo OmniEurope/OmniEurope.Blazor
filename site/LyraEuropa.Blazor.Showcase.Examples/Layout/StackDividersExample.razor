@@ -1,0 +1,22 @@
+@* Dividers: a thin rule between blocks, spaced by the gap of the stack that carries it (LyraDivider has
+   no margin of its own). Horizontal in a vertical stack, vertical in a row. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraCard>
+        <LyraStack Gap="LyraSpacing.Medium">
+            <LyraText>Project</LyraText>
+            <LyraDivider />
+            <LyraText>Architecture</LyraText>
+            <LyraDivider />
+            <LyraText>Pipelines</LyraText>
+            <LyraDivider />
+            <LyraText>To do before creating</LyraText>
+        </LyraStack>
+    </LyraCard>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Medium" Align="LyraAlignment.Stretch">
+        <LyraBadge Tone="LyraTone.Neutral">Draft</LyraBadge>
+        <LyraDivider Orientation="LyraOrientation.Vertical" />
+        <LyraBadge Tone="LyraTone.Info">In review</LyraBadge>
+        <LyraDivider Orientation="LyraOrientation.Vertical" />
+        <LyraBadge Tone="LyraTone.Success">Published</LyraBadge>
+    </LyraStack>
+</LyraStack>

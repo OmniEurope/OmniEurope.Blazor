@@ -1,0 +1,24 @@
+@* WrapTitle lets a long caption wrap at its normal size instead of staying on one line that shrinks, then is cut
+   with an ellipsis. In a tile grid every tile takes the height of the tallest, so the row stays even: the same
+   long caption is shown twice, wrapped and on one line, next to short tiles. Six columns make the tiles as
+   narrow as a dashboard's, where the caption no longer fits on one line. *@
+<LyraTileGrid Id="demo-stat-tile-wrap-grid" Columns="6">
+    <LyraStatTile Id="demo-stat-tile-wrap" Value="14" Title="Longest streak of correct answers" WrapTitle="true">
+        <Icon><LyraIcon Name="LyraIconName.Star" /></Icon>
+    </LyraStatTile>
+    <LyraStatTile Id="demo-stat-tile-oneline" Value="14" Title="Longest streak of correct answers">
+        <Icon><LyraIcon Name="LyraIconName.Star" /></Icon>
+    </LyraStatTile>
+    <LyraStatTile Id="demo-stat-tile-short" Value="82 %" Title="Accuracy">
+        <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+    </LyraStatTile>
+    <LyraStatTile Value="320" Title="Words">
+        <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+    </LyraStatTile>
+    <LyraStatTile Value="12" Title="Days">
+        <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+    </LyraStatTile>
+    <LyraStatTile Value="4" Title="Lessons">
+        <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+    </LyraStatTile>
+</LyraTileGrid>

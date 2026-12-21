@@ -1,0 +1,44 @@
+@* More timelines: an entry with a title, a date and content; a date written as text; entries with content only and
+   no header; and entry titles set one level lower than the default level 3, to follow the outline of a page. *@
+<LyraTileGrid Columns="4" MinColumnWidth="18rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraText Element="LyraTextElement.Strong">Title, date and content</LyraText>
+        <LyraTimeline Label="Title, date and content">
+            <LyraTimelineItem Title="File filed" Date="@(Today.AddDays(-9).AddHours(10))">
+                <LyraText>Filed online with eleven documents.</LyraText>
+            </LyraTimelineItem>
+            <LyraTimelineItem Title="Review finished" Date="@(Today.AddDays(-4).AddHours(15))">
+                <LyraText>The reviewer recommends acceptance.</LyraText>
+            </LyraTimelineItem>
+        </LyraTimeline>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraText Element="LyraTextElement.Strong">Date written as text</LyraText>
+        <LyraTimeline Label="Date written as text">
+            <LyraTimelineItem Title="Decision signed" DateText="Yesterday" />
+            <LyraTimelineItem Title="Applicant notified" DateText="Today" />
+        </LyraTimeline>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraText Element="LyraTextElement.Strong">Content only, no header</LyraText>
+        <LyraTimeline Label="Content only, no header">
+            <LyraTimelineItem>
+                <LyraText>An entry that names itself in its own content.</LyraText>
+            </LyraTimelineItem>
+            <LyraTimelineItem>
+                <LyraText>No empty header is left behind for a screen reader.</LyraText>
+            </LyraTimelineItem>
+        </LyraTimeline>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraText Element="LyraTextElement.Strong">Titles one level lower</LyraText>
+        <LyraTimeline Label="Titles one level lower" Layout="LyraTimelineLayout.Start">
+            <LyraTimelineItem Title="File filed" DateText="In 2 days" Level="LyraHeadingLevel.H5">
+                <LyraText>Filed online with eleven documents.</LyraText>
+            </LyraTimelineItem>
+            <LyraTimelineItem Title="Review finished" DateText="In 9 days" Level="LyraHeadingLevel.H5">
+                <LyraText>The reviewer recommends acceptance.</LyraText>
+            </LyraTimelineItem>
+        </LyraTimeline>
+    </LyraStack>
+</LyraTileGrid>

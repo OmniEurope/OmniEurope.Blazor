@@ -1,0 +1,30 @@
+@page "/components/site-search"
+@using LyraEuropa.Blazor.Showcase.Examples.Navigation
+
+<GalleryPageFrame Slug="site-search">
+    <Settings>
+        <LyraSettingsSection Title="@Text["SiteSearchSettingsTitle"]" Description="@Text["SiteSearchSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["SiteSearchGrouped"]" Description="@Text["SiteSearchGroupedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Grouped" aria-label="@Text["SiteSearchGrouped"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SiteSearchIcons"]" Description="@Text["SiteSearchIconsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Image" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowIcons" aria-label="@Text["SiteSearchIcons"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SiteSearchPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <SiteSearchExample Grouped="Grouped" ShowIcons="ShowIcons" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

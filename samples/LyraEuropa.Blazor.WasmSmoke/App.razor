@@ -1,0 +1,30 @@
+<PageTitle>@Text["PageTitle"]</PageTitle>
+
+<LyraComponentsHost OverlayService="@Overlays">
+    <LyraMain Class="wasm-shell">
+        <LyraHeading Level="@LyraHeadingLevel.H1">@Text["Title"]</LyraHeading>
+        <LyraStack Class="wasm-probe" Gap="@LyraSpacing.Medium">
+            <LyraAlert Severity="LyraSeverity.Success">@Text["Loaded"]</LyraAlert>
+            <LyraButton Id="wasm-action" OnClick="IncrementAsync"><Icon><LyraIcon Name="LyraIconName.Check" Size="LyraControlSize.Small" /></Icon> <ChildContent><span>@Text["Counter", _count]</span></ChildContent></LyraButton>
+            <LyraProgressBar Value="@_count" Maximum="10" Label="@Text["ProgressLabel"]" />
+            <LyraDataGrid TItem="SmokeRow" Id="wasm-grid" Items="@Rows" ScrollMode="LyraDataGridScrollMode.Virtual" HeaderWrap="LyraDataGridHeaderWrap.Truncate" Height="12rem" Caption="@Text["GridCaption"]">
+                <Columns>
+                    <LyraDataGridColumn TItem="SmokeRow" Property="Name" Title="@Text["GridName"]" />
+                    <LyraDataGridColumn TItem="SmokeRow" Property="Value" Title="@Text["GridValue"]" />
+                </Columns>
+            </LyraDataGrid>
+            <LyraDataGrid TItem="SmokeRow" Id="wasm-grouped-grid" Items="@GroupedSource" ScrollMode="LyraDataGridScrollMode.Virtual" HeaderWrap="LyraDataGridHeaderWrap.Truncate" Height="16rem"
+                          KeyOf="@(row => row.Value)" AllowGrouping="true" Groups="@Groups" ExpandedKeys="@ExpandedValues" Caption="@Text["GroupedGridCaption"]">
+                <Columns>
+                    <LyraDataGridColumn TItem="SmokeRow" Key="hundred" Title="@Text["GridGroup"]" Value="@HundredOf" />
+                    <LyraDataGridColumn TItem="SmokeRow" Property="Name" Title="@Text["GridName"]" />
+                    <LyraDataGridColumn TItem="SmokeRow" Property="Value" Title="@Text["GridValue"]" />
+                </Columns>
+                <DetailTemplate Context="row">@Text["RowDetail", row.Value]</DetailTemplate>
+            </LyraDataGrid>
+            <LyraDataList TItem="SmokeRow" Id="wasm-list" Items="@Rows" Virtualize="true" Class="wasm-list">
+                <ItemTemplate Context="row">@row.Name</ItemTemplate>
+            </LyraDataList>
+        </LyraStack>
+    </LyraMain>
+</LyraComponentsHost>

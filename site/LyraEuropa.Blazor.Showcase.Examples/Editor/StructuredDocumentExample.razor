@@ -1,0 +1,20 @@
+@* A structured document edited in place: type in the text, click a field to fill it in, draw under a paragraph. The host owns the
+   document; the editor reports a change set after each edit, shown below as JSON-like text. A host applies that change set to
+   its own document, then gives the editor a new document (the Start over button gives a fresh one). *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraDocumentEditor Id="structured-demo"
+                        Label="Service order"
+                        Document="Document"
+                        ReadOnly="ReadOnly"
+                        AllowDrawings="AllowDrawings"
+                        StyleClasses="StyleClassOf"
+                        OnChange="OnChangeAsync" />
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraBadge Id="structured-count" Tone="LyraTone.Info">@ChangeCount @(ChangeCount == 1 ? "change" : "changes")</LyraBadge>
+        <LyraButton Id="structured-reset" Variant="LyraButtonVariant.Secondary" OnClick="StartOver">
+            <LyraIcon Name="LyraIconName.ArrowUUpLeft" />
+            <span>Start over</span>
+        </LyraButton>
+    </LyraRow>
+    <LyraCodeBlock Id="structured-changes" Title="Change set" Language="json" Code="@ChangeText" />
+</LyraStack>

@@ -3,7 +3,7 @@
 Inventaire seul, sans aucune modification de style (décision du propriétaire du 2026-12-15 : seules la barre
 d'accent à gauche et les dégradés « look IA » sont des liserés interdits ; établir la liste des motifs « look IA »
 à éviter, avec recommandations). Chaque constat a été lu dans la source ; les chemins sont relatifs à
-`src/OmniEurope.Blazor/`. Les numéros de ligne sont ceux du commit `8b286ecb` (branche `wt/oet1`).
+`src/LyraEuropa.Blazor/`. Les numéros de ligne sont ceux du commit `8b286ecb` (branche `wt/oet1`).
 
 Périmètre lu : `Styles/01` à `16-*.css`, `Internal/Theming/ThemeCatalog.cs` (15 thèmes), `PaletteCatalog.cs`
 (15 palettes), `Internal/Theming/Backdrops/*.cs` (14 fonds animés), et les looks par défaut des tuiles, badges,
@@ -32,7 +32,7 @@ menus et alertes. Aucun émoji n'est présent dans `src` (`.razor`, `.css`, `.re
 1. **Givre** (thème complet) : verre dépoli sur orbes pastel lavande, ciel et menthe, l'archétype du « look IA ».
 2. **Halo** : palette Lavande, fond Bokeh, ombres teintées d'accent, boutons pilule.
 3. **Néon** : palette Électrique (cyan et violet sur bleu nuit), fond synthwave lumineux, lueurs.
-4. **`OmniNavTile` teintée** : dégradé diagonal à 135° du ton de la tuile.
+4. **`LyraNavTile` teintée** : dégradé diagonal à 135° du ton de la tuile.
 5. **Menus et popovers d'Essentiel** : acrylique flou `blur(28px)` dans le thème par défaut.
 6. **Palette Opale** : accent `#4f46e5`, l'indigo par défaut des gabarits générés.
 7. **Icône dans un carré teinté d'accent** des tuiles de statistique, de réglage et de navigation.
@@ -58,7 +58,7 @@ d'un glisser de colonne, fonctionnel et temporaire, pas une décoration.
 | `Internal/Theming/Backdrops/HorizonBackdrop.cs:7`, `:45` | Néon | Grille synthwave en perspective sous un horizon lumineux | Esthétique « rétro-futur néon » sur fond nuit, très reprise par les visuels générés | Fond sombre uni ; garder la grille sans lueur ni horizon, en gris |
 | `Internal/Theming/Backdrops/NenupharBackdrop.cs:24`, `:30` | Nénuphar | Lavis bleu vers l'accent avec anneaux de lumière | Dégradé bleu-vert lumineux en plein écran | Lavis d'une seule teinte très pâle, anneaux en gris |
 | `Internal/Theming/Backdrops/AquarelleBackdrop.cs:8`, `:29` | Papier | Taches d'encre colorées qui s'étalent | Moins marqué (rendu organique), mais quatre teintes de palette en dégradés radiaux | Une seule encre, celle du texte, à faible opacité |
-| `Styles/10-editors-settings.css:414-415` | Tous | `.omni-nav-tile--tinted` : dégradé à 135° du ton de la tuile vers la carte, plus fort au survol | Le dégradé diagonal sur carte est le motif de tuile le plus fréquent des interfaces générées | Aplat de `--omni-nav-tile-tint` (une teinte), le survol foncé d'un cran |
+| `Styles/10-editors-settings.css:414-415` | Tous | `.lyra-nav-tile--tinted` : dégradé à 135° du ton de la tuile vers la carte, plus fort au survol | Le dégradé diagonal sur carte est le motif de tuile le plus fréquent des interfaces générées | Aplat de `--lyra-nav-tile-tint` (une teinte), le survol foncé d'un cran |
 
 Non retenus : le scintillement du squelette (`Styles/04-actions-content.css:522`, convention de chargement), les
 fondus de bord des onglets (`Styles/08-navigation-data.css:78-85`, indicateurs de défilement), les dégradés à une
@@ -73,7 +73,7 @@ Aucun `background-clip: text` ni `text-fill-color` dans les styles.
 
 | Où | Thème | Ce que c'est | Pourquoi ça fait IA | Alternative proposée |
 | --- | --- | --- | --- | --- |
-| `Styles/02-theme-tokens.css:132`, `Internal/Theming/ThemeCatalog.cs:49-50` | Essentiel (défaut) | Menus, popovers, listes et notifications en acrylique translucide (`--omni-layer-acrylic` à 84 %) floutés à 28 px | Le flou d'arrière-plan systématique, même discret, signe le look « verre » ; il coûte aussi en rendu | Fond opaque `--omni-color-surface` et ombre neutre ; garder le flou pour un thème explicite |
+| `Styles/02-theme-tokens.css:132`, `Internal/Theming/ThemeCatalog.cs:49-50` | Essentiel (défaut) | Menus, popovers, listes et notifications en acrylique translucide (`--lyra-layer-acrylic` à 84 %) floutés à 28 px | Le flou d'arrière-plan systématique, même discret, signe le look « verre » ; il coûte aussi en rendu | Fond opaque `--lyra-color-surface` et ombre neutre ; garder le flou pour un thème explicite |
 | `Internal/Theming/ThemeCatalog.cs:290`, `:293`, `:314`, `:317` | Givre | Coquille translucide, cartes dépolies `blur(22px) saturate(1.6)`, calques `blur(24px)`, voile flouté des dialogues | Glassmorphisme complet, style le plus associé aux maquettes générées | Garder le thème comme option assumée, mais pas comme vitrine ; cartes opaques à 92 % minimum |
 | `Styles/05-layout.css:187`, `Styles/04-actions-content.css:166` | Givre (crochet) | Le pseudo-élément qui dépolit la barre latérale et les cartes | Support du point précédent | Lié au sort du thème Givre |
 
@@ -98,8 +98,8 @@ hiérarchie (carte principale plus large, cartes secondaires plates) plutôt qu'
 ### Émojis et icônes décoratives (1)
 
 Aucun émoji. Un motif : l'icône posée dans un carré arrondi teinté d'accent en tête de tuile,
-`Styles/10-editors-settings.css:220` (`.omni-stat-tile__icon`), `:342` (`.omni-nav-tile__icon`) et `:419`
-(`.omni-settings-tile__icon`). Pourquoi : « icône dans une pastille d'accent pâle » répété sur chaque carte est
+`Styles/10-editors-settings.css:220` (`.lyra-stat-tile__icon`), `:342` (`.lyra-nav-tile__icon`) et `:419`
+(`.lyra-settings-tile__icon`). Pourquoi : « icône dans une pastille d'accent pâle » répété sur chaque carte est
 le décor par défaut des maquettes générées. Alternative : icône nue de la couleur du texte discret, ou pastille
 seulement quand l'icône porte un état (succès, alerte).
 
@@ -107,7 +107,7 @@ seulement quand l'icône porte un état (succès, alerte).
 
 | Où | Thème | Ce que c'est | Alternative proposée |
 | --- | --- | --- | --- |
-| `Styles/04-actions-content.css:414` | Tous | `.omni-badge` en pilule (`--omni-radius-pill`) avec fond et contour teintés | Arrondi `--omni-radius-sm` ; réserver la pilule aux compteurs |
+| `Styles/04-actions-content.css:414` | Tous | `.lyra-badge` en pilule (`--lyra-radius-pill`) avec fond et contour teintés | Arrondi `--lyra-radius-sm` ; réserver la pilule aux compteurs |
 | `Internal/Theming/ThemeCatalog.cs:78`, `:98`, `:289`, `:353` | Galet, Halo, Givre, Aplat | Tous les boutons en pilule (`999px`) | Arrondi moyen (0.5rem) ; pilule seulement pour les filtres à bascule |
 | `Styles/15-media.css:112`, `:114`, `:117`, `:133` | Tous | Nom, actions, badge et zoom des tuiles média en pilules noires à 60 % | Faible : convention des visioconférences ; un bandeau bas uni suffirait |
 
@@ -115,7 +115,7 @@ seulement quand l'icône porte un état (succès, alerte).
 
 `Internal/Theming/ThemeCatalog.cs:411` (Épure) : titres `h1` jusqu'à 3.25rem en 800 avec interlettrage serré.
 Pourquoi : les très gros titres gras en tête de page sont un code des pages vitrines générées. Alternative : 2 à
-2.25rem au plus. Non retenu : la valeur d'`OmniStatTile` (1.375rem, 1.75rem en `Large`,
+2.25rem au plus. Non retenu : la valeur d'`LyraStatTile` (1.375rem, 1.75rem en `Large`,
 `Styles/10-editors-settings.css:215`, `:235`) reste mesurée.
 
 ### Bleu nuit par défaut avec accent violet ou cyan (4)
@@ -130,7 +130,7 @@ Pourquoi : les très gros titres gras en tête de page sont un code des pages vi
 ### Survol qui soulève ou fait briller tout (1)
 
 Aucune `transform` au survol dans les styles. Un cas proche : `Styles/10-editors-settings.css:330`, le survol
-d'`OmniNavTile` ajoute une ombre `--omni-shadow-md` et un contour d'accent à 55 %. Pourquoi : l'effet « la carte
+d'`LyraNavTile` ajoute une ombre `--lyra-shadow-md` et un contour d'accent à 55 %. Pourquoi : l'effet « la carte
 se soulève et s'allume » au survol de chaque tuile. Alternative : seulement le fond un cran plus foncé.
 
 ### Mises en page centrées et symétriques (0)

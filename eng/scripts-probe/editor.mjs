@@ -1,4 +1,4 @@
-// The HTML editor page (/components/html-editor): every script path of omni-html-editor.js and its
+// The HTML editor page (/components/html-editor): every script path of lyra-html-editor.js and its
 // html-editor/ parts that a reader reaches with the toolbar, the keyboard, the mouse, the clipboard,
 // the proofreader, the suggestions, the inline elements of an extension and the table commands.
 // Each step acts as a reader would and asserts the document the editor leaves.
@@ -53,7 +53,7 @@ export async function editorSteps(session, results) {
   // the overflow menu when the one-row toolbar moved it there.
   const command = async (id, name) => {
     const target = await evaluate(`(() => {
-      const editor = ${surface(id)}.closest('.omni-html-editor');
+      const editor = ${surface(id)}.closest('.lyra-html-editor');
       const button = editor.querySelector('[data-command=${JSON.stringify(name)}]');
       if (!button) throw new Error('Commande absente de ' + ${JSON.stringify(id)} + ' : ' + ${JSON.stringify(name)});
       if (button.disabled) throw new Error('Commande désactivée dans ' + ${JSON.stringify(id)} + ' : ' + ${JSON.stringify(name)});
@@ -68,12 +68,12 @@ export async function editorSteps(session, results) {
     }
 
     // A one-row toolbar keeps the trailing commands in its « More actions » menu.
-    await click(await centerOf(`#${id}-toolbar .omni-html-editor__more .omni-overflow-menu__trigger, .omni-html-editor:has(#${id}) .omni-html-editor__more .omni-overflow-menu__trigger`));
+    await click(await centerOf(`#${id}-toolbar .lyra-html-editor__more .lyra-overflow-menu__trigger, .lyra-html-editor:has(#${id}) .lyra-html-editor__more .lyra-overflow-menu__trigger`));
     await menuItem(`[role="menu"] [data-command="${name}"]`);
   };
-  const enabled = (id, name) => waitFor(`la commande ${name} active dans ${id}`, `!${surface(id)}.closest('.omni-html-editor').querySelector('[data-command=${JSON.stringify(name)}]').disabled`);
+  const enabled = (id, name) => waitFor(`la commande ${name} active dans ${id}`, `!${surface(id)}.closest('.lyra-html-editor').querySelector('[data-command=${JSON.stringify(name)}]').disabled`);
   const choose = (id, name, value) => evaluate(`(() => {
-    const select = ${surface(id)}.closest('.omni-html-editor').querySelector('select[data-command=${JSON.stringify(name)}]');
+    const select = ${surface(id)}.closest('.lyra-html-editor').querySelector('select[data-command=${JSON.stringify(name)}]');
     select.value = ${JSON.stringify(value)};
     select.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
@@ -110,7 +110,7 @@ export async function editorSteps(session, results) {
   };
 
   await session.visit('/components/html-editor', '#editor-extended');
-  await waitFor('les surfaces prêtes', `document.querySelectorAll('.omni-html-editor__surface[contenteditable="true"]').length >= 5`);
+  await waitFor('les surfaces prêtes', `document.querySelectorAll('.lyra-html-editor__surface[contenteditable="true"]').length >= 5`);
 
   // 1. #editor-body, inline formatting and blocks.
   await scrollTo('editor-body');
@@ -137,13 +137,13 @@ export async function editorSteps(session, results) {
 
   await caretIn('editor-body', 'p');
   await command('editor-body', 'align-center');
-  await waitFor('le paragraphe centré', `${surface('editor-body')}.querySelector('p.omni-align-center') !== null`);
+  await waitFor('le paragraphe centré', `${surface('editor-body')}.querySelector('p.lyra-align-center') !== null`);
   await select('editor-body', 'case file');
   await command('editor-body', 'bold');
   await waitFor('le gras', `${surface('editor-body')}.querySelector('b, strong') !== null`);
   await evaluate(`(() => { const root = ${surface('editor-body')}; root.focus(); const range = document.createRange(); range.selectNodeContents(root); const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range); document.dispatchEvent(new Event('selectionchange')); })()`);
   await command('editor-body', 'clear-formatting');
-  await waitFor('la mise en forme effacée', `${surface('editor-body')}.querySelector('b, strong, .omni-align-center') === null`);
+  await waitFor('la mise en forme effacée', `${surface('editor-body')}.querySelector('b, strong, .lyra-align-center') === null`);
   step('centrage, gras puis mise en forme effacée');
 
   // A quote holding an inline element (the bold word) is unwrapped back into a paragraph that keeps it.
@@ -245,13 +245,13 @@ export async function editorSteps(session, results) {
   const area = '#editor-source';
   await evaluate(`(() => { const area = document.querySelector(${JSON.stringify(area)}); area.focus(); const at = area.value.indexOf('Bonjour') >= 0 ? area.value.indexOf('Bonjour') : area.value.indexOf('<p>') + 3; area.setSelectionRange(at, at + 4); })()`);
   const sourceBefore = await evaluate(`document.querySelector(${JSON.stringify(area)}).value`);
-  await click(await evaluate(`(() => { const button = document.querySelector(${JSON.stringify(area)}).closest('.omni-html-editor').querySelector('[data-command="bold"]'); const box = button.getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`));
+  await click(await evaluate(`(() => { const button = document.querySelector(${JSON.stringify(area)}).closest('.lyra-html-editor').querySelector('[data-command="bold"]'); const box = button.getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`));
   await waitFor('le gras dans la source', `document.querySelector(${JSON.stringify(area)}).value.length > ${sourceBefore.length}`);
   const wrapped = await evaluate(`(() => { const area = document.querySelector(${JSON.stringify(area)}); return { value: area.value, start: area.selectionStart, end: area.selectionEnd, focused: document.activeElement === area }; })()`);
   check(/<(strong|b)>/.test(wrapped.value) && wrapped.end - wrapped.start === 4 && wrapped.focused, `Sélection de la source mal enveloppée : ${JSON.stringify(wrapped)}.`);
   step('source : sélection enveloppée et rendue');
 
-  // The source text area holds a burst of typing back (omniInterop.js holdInputBursts: one input event, 150 ms after the
+  // The source text area holds a burst of typing back (lyraInterop.js holdInputBursts: one input event, 150 ms after the
   // last one). A shortcut with Ctrl, Meta or Alt hands the held text to .NET at once: the typed text reaches the visual
   // editor bound to the same value although no quiet time went by, and its input event is raised while that key is handled.
   await evaluate(`(() => {
@@ -296,43 +296,43 @@ export async function editorSteps(session, results) {
   await waitFor('le surlignage retiré', `${surface('editor-extended')}.querySelector('mark') === null && ${surface('editor-extended')}.textContent.includes('Approved')`);
   step('surlignage posé puis retiré');
 
-  await waitFor('la faute soulignée sur son texte', "[...(CSS.highlights?.get('omni-proofreading-spelling') ?? [])].some(range => range.toString() === 'speling')", 20_000);
+  await waitFor('la faute soulignée sur son texte', "[...(CSS.highlights?.get('lyra-proofreading-spelling') ?? [])].some(range => range.toString() === 'speling')", 20_000);
 
   await rightClickText('editor-extended', 'speling');
   await menuItem('[data-proofreading="suggestion"]');
   await waitFor('la suggestion appliquée', `${surface('editor-extended')}.textContent.includes('spelling')`);
-  await waitFor('la répétition relevée', "[...(CSS.highlights.get('omni-proofreading-grammar') ?? CSS.highlights.get('omni-proofreading-spelling') ?? [])].length > 0 || [...CSS.highlights.keys()].some(name => name.startsWith('omni-proofreading') && CSS.highlights.get(name).size > 0)");
-  const issuesBefore = await evaluate("[...CSS.highlights.keys()].filter(name => name.startsWith('omni-proofreading')).reduce((sum, name) => sum + CSS.highlights.get(name).size, 0)");
+  await waitFor('la répétition relevée', "[...(CSS.highlights.get('lyra-proofreading-grammar') ?? CSS.highlights.get('lyra-proofreading-spelling') ?? [])].length > 0 || [...CSS.highlights.keys()].some(name => name.startsWith('lyra-proofreading') && CSS.highlights.get(name).size > 0)");
+  const issuesBefore = await evaluate("[...CSS.highlights.keys()].filter(name => name.startsWith('lyra-proofreading')).reduce((sum, name) => sum + CSS.highlights.get(name).size, 0)");
   await rightClickText('editor-extended', 'repeated repeated');
   await menuItem('[data-proofreading="ignore"]');
-  await waitFor('la répétition ignorée', `[...CSS.highlights.keys()].filter(name => name.startsWith('omni-proofreading')).reduce((sum, name) => sum + CSS.highlights.get(name).size, 0) < ${issuesBefore}`);
+  await waitFor('la répétition ignorée', `[...CSS.highlights.keys()].filter(name => name.startsWith('lyra-proofreading')).reduce((sum, name) => sum + CSS.highlights.get(name).size, 0) < ${issuesBefore}`);
   await select('editor-extended', 'Doubtful', 'end');
   await type(' speling');
-  await waitFor('la nouvelle faute relevée', "[...(CSS.highlights.get('omni-proofreading-spelling') ?? [])].some(range => range.toString() === 'speling')", 20_000);
+  await waitFor('la nouvelle faute relevée', "[...(CSS.highlights.get('lyra-proofreading-spelling') ?? [])].some(range => range.toString() === 'speling')", 20_000);
   await rightClickText('editor-extended', ' speling');
   await menuItem('[data-proofreading="ignore-all"]');
   // Ignore all forgets the answers and asks again: the word is no longer flagged anywhere.
-  await waitFor('tout ignoré puis revérifié', "![...(CSS.highlights.get('omni-proofreading-spelling') ?? [])].some(range => range.toString().trim() === 'speling')", 20_000);
+  await waitFor('tout ignoré puis revérifié', "![...(CSS.highlights.get('lyra-proofreading-spelling') ?? [])].some(range => range.toString().trim() === 'speling')", 20_000);
   step('correcteur : remplacer, ignorer, tout ignorer');
 
   // The same proofreader on a text that starts read-only: nothing is underlined while it is locked
   // (the editor above, mounted with it, was), the misspelling is once it is unlocked.
-  const lockedIssues = "[...CSS.highlights.keys()].filter(name => name.startsWith('omni-proofreading')).flatMap(name => [...CSS.highlights.get(name)]).filter(range => document.getElementById('editor-locked').contains(range.startContainer)).length";
+  const lockedIssues = "[...CSS.highlights.keys()].filter(name => name.startsWith('lyra-proofreading')).flatMap(name => [...CSS.highlights.get(name)]).filter(range => document.getElementById('editor-locked').contains(range.startContainer)).length";
   await scrollTo('editor-locked');
   await pause(1_500);
   check(await evaluate(`${surface('editor-locked')}.getAttribute('contenteditable') !== 'true'`), 'Le texte verrouillé est modifiable.');
   check(await evaluate(lockedIssues) === 0, 'Le texte en lecture seule est souligné par le correcteur.');
   await session.clickOn('#editor-locked-toggle');
   await waitFor('le texte déverrouillé', `${surface('editor-locked')}.getAttribute('contenteditable') === 'true'`);
-  await waitFor('la faute soulignée une fois déverrouillé', `[...(CSS.highlights.get('omni-proofreading-spelling') ?? [])].some(range => range.toString() === 'speling' && document.getElementById('editor-locked').contains(range.startContainer))`, 20_000);
+  await waitFor('la faute soulignée une fois déverrouillé', `[...(CSS.highlights.get('lyra-proofreading-spelling') ?? [])].some(range => range.toString() === 'speling' && document.getElementById('editor-locked').contains(range.startContainer))`, 20_000);
   step('correcteur : rien de souligné en lecture seule, la faute soulignée une fois déverrouillé');
   await scrollTo('editor-extended');
 
   await caretIn('editor-extended', 'p:last-of-type', true);
   await type(' subject to');
-  await waitFor('la suggestion de texte', `${surface('editor-extended')}.closest('.omni-html-editor').querySelector('.omni-html-editor__suggestion')?.textContent.includes('verification')`, 10_000);
+  await waitFor('la suggestion de texte', `${surface('editor-extended')}.closest('.lyra-html-editor').querySelector('.lyra-html-editor__suggestion')?.textContent.includes('verification')`, 10_000);
   await key('Tab', 'Tab', 9);
-  await waitFor('la suggestion acceptée', `${surface('editor-extended')}.querySelector('p:last-of-type').textContent.trimEnd().endsWith('subject to verification') && document.querySelector('.omni-html-editor__suggestion') === null`);
+  await waitFor('la suggestion acceptée', `${surface('editor-extended')}.querySelector('p:last-of-type').textContent.trimEnd().endsWith('subject to verification') && document.querySelector('.lyra-html-editor__suggestion') === null`);
   step('suggestion proposée puis acceptée par Tab');
 
   await click(await centerOf('#editor-extended .demo-note'));
@@ -447,27 +447,27 @@ export async function editorSteps(session, results) {
   await type('<p>Before TARGET after.</p>');
   await waitFor('la source saisie', `${mailValue} === '<p>Before TARGET after.</p>'`);
   await evaluate(`${mailSource}.setSelectionRange(10, 10)`);
-  await session.clickOn('#editor-mail [data-omni-variable=client]');
+  await session.clickOn('#editor-mail [data-lyra-variable=client]');
   await waitFor('le token au caret une seule fois', `${mailValue} === '<p>Before {{client}}TARGET after.</p>'`);
   await evaluate(`(() => { const area = ${mailSource}; area.focus(); const at = area.value.indexOf('TARGET'); area.setSelectionRange(at, at + 6); })()`);
-  await session.clickOn('#editor-mail [data-omni-variable=file]');
+  await session.clickOn('#editor-mail [data-lyra-variable=file]');
   await waitFor('la sélection remplacée par le token', `${mailValue} === '<p>Before {{client}}{{file}} after.</p>'`);
   await session.clickOn('#editor-mail [data-command=toggle-source]');
   await waitFor('la face visuelle du courriel', "document.querySelector('#editor-mail [contenteditable=true]') !== null");
   const mailVisualId = await evaluate("document.querySelector('#editor-mail [contenteditable=true]').id");
   await select(mailVisualId, 'after.');
-  await session.clickOn('#editor-mail [data-omni-variable=due]');
+  await session.clickOn('#editor-mail [data-lyra-variable=due]');
   await waitFor('le token remplace aussi la sélection visuelle', `document.getElementById('${mailVisualId}').textContent === 'Before {{client}}{{file}} {{due}}'`);
   await session.clickOn('#editor-mail [data-command=toggle-source]');
   await waitFor('les tokens conservés après aller-retour', `${mailValue} === '<p>Before {{client}}{{file}} {{due}}</p>'`);
   await evaluate(`${mailSource}.focus(); ${mailSource}.setSelectionRange(${mailValue}.length, ${mailValue}.length)`);
-  await session.clickOn('#editor-mail [data-omni-variable=pieces]');
+  await session.clickOn('#editor-mail [data-lyra-variable=pieces]');
   await waitFor('la variable Block dans son paragraphe', `${mailValue} === '<p>Before {{client}}{{file}} {{due}}</p><p>{{pieces}}</p>'`);
   await session.clickOn('#editor-mail-subject');
   await evaluate("document.getElementById('editor-mail-subject').select()");
   await type('Subject TARGET end');
   await evaluate("document.getElementById('editor-mail-subject').setSelectionRange(8, 14)");
-  await session.clickOn('#editor-mail [data-omni-variable=client]');
+  await session.clickOn('#editor-mail [data-lyra-variable=client]');
   await waitFor('le sujet remplace sa sélection sans changer le corps', `document.getElementById('editor-mail-subject').value === 'Subject {{client}} end' && ${mailValue} === '<p>Before {{client}}{{file}} {{due}}</p><p>{{pieces}}</p>'`);
   step('variables du courriel : caret source, remplacement, aller-retour visuel, sujet et Block');
 
@@ -477,13 +477,13 @@ export async function editorSteps(session, results) {
   await scrollTo('editor-document');
   await select('editor-document', 'quarter');
   await choose('editor-document', 'font-size', 'large');
-  await waitFor('la taille appliquée', `${surface('editor-document')}.querySelector('span.omni-font-size-large') !== null && ${surface('editor-document')}.querySelector('font') === null`);
+  await waitFor('la taille appliquée', `${surface('editor-document')}.querySelector('span.lyra-font-size-large') !== null && ${surface('editor-document')}.querySelector('font') === null`);
   // The caret inside the sized text: the toolbar reads the size back at the caret.
-  await caretIn('editor-document', 'span.omni-font-size-large');
-  await waitFor('la taille relue au curseur', `${surface('editor-document')}.closest('.omni-html-editor').querySelector('select[data-command="font-size"]').value === 'large'`);
+  await caretIn('editor-document', 'span.lyra-font-size-large');
+  await waitFor('la taille relue au curseur', `${surface('editor-document')}.closest('.lyra-html-editor').querySelector('select[data-command="font-size"]').value === 'large'`);
   await caretIn('editor-document', 'p');
   await command('editor-document', 'align-right');
-  await waitFor('l\'alignement à droite', `${surface('editor-document')}.querySelector('p').classList.contains('omni-align-end')`);
+  await waitFor('l\'alignement à droite', `${surface('editor-document')}.querySelector('p').classList.contains('lyra-align-end')`);
   step('taille et alignement du document');
 
   const downloads = [];

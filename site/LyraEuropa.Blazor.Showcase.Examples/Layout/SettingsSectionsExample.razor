@@ -1,0 +1,63 @@
+@* A settings section is a card with a title and a line of explanation; each setting sits in its own
+   tile, with an optional icon, a name, a description, a control beside it and content under it. *@
+<LyraSettingsSection Title="Account" Description="@(ShowSectionDescription ? "What the application sends you, and how it looks." : null)" Flat="Flat">
+    <SettingsSampleTile ShowIcon="ShowIcons" IconName="LyraIconName.Bell" Title="Email alerts"
+                        Description="@(ShowDescriptions ? "A message when one of your files changes status." : null)">
+        <Control>
+            @if (ShowControl)
+            {
+                <LyraSwitch @bind-Value="EmailAlerts" aria-label="Email alerts" />
+            }
+        </Control>
+        <Below>
+            @if (ShowDetails)
+            {
+                <LyraSelectBar TValue="DigestFrequency" Options="FrequencyOptions" @bind-Value="Frequency" Label="Frequency" />
+            }
+        </Below>
+    </SettingsSampleTile>
+
+    <SettingsSampleTile ShowIcon="ShowIcons" IconName="LyraIconName.TextSize" Title="Text size"
+                        Description="@(ShowDescriptions ? "Applies to every page of the application." : null)">
+        <Control>
+            @if (ShowControl)
+            {
+                <LyraBadge Tone="LyraTone.Neutral">@FormatPercent(TextScale)</LyraBadge>
+            }
+        </Control>
+        <Below>
+            @if (ShowDetails)
+            {
+                <LyraSlider @bind-Value="TextScale"
+                            Minimum="80"
+                            Maximum="150"
+                            Step="10"
+                            ShowValue="true"
+                            FormatValue="FormatPercent"
+                            aria-label="Text size" />
+            }
+        </Below>
+    </SettingsSampleTile>
+
+    <SettingsSampleTile ShowIcon="ShowIcons" IconName="LyraIconName.Timer" Title="Session length"
+                        Description="@(ShowDescriptions ? "Beyond it, you sign in again." : null)">
+        <Control>
+            @if (ShowControl)
+            {
+                <LyraDropDown TValue="int" Options="SessionOptions" @bind-Value="SessionMinutes" Label="Session length" />
+            }
+        </Control>
+        <Below>
+            @if (ShowDetails)
+            {
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true" Gap="LyraSpacing.Small">
+                    <LyraText Tone="LyraTextTone.Muted">The recommended length is thirty minutes.</LyraText>
+                    <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="ResetSession">
+                        <LyraIcon Name="LyraIconName.Reset" />
+                        <span>Reset</span>
+                    </LyraButton>
+                </LyraStack>
+            }
+        </Below>
+    </SettingsSampleTile>
+</LyraSettingsSection>

@@ -1,0 +1,35 @@
+@* FitTitle: on six narrow columns the title shrinks to stay on one line, aligned to the start, without
+   breaking a word; a title still too long for the smallest size ends with an ellipsis. IconAlign and TitleAlign
+   place the icon and the title apart (null keeps the start of a fitted tile). *@
+<LyraRow Gap="LyraSpacing.Medium">
+    <LyraColumn Span="6" MediumSpan="2">
+        <LyraNavTile Href="components/breadcrumbs-links" Title="Breadcrumbs and links" FitTitle="FitTitle" IconAlign="Alignment" TitleAlign="Alignment">
+            <Icon><LyraIcon Name="LyraIconName.ArrowRight" /></Icon>
+        </LyraNavTile>
+    </LyraColumn>
+    <LyraColumn Span="6" MediumSpan="2">
+        <LyraNavTile Href="components/profile-menu" Title="Profile menu" Tone="LyraTone.Info" FitTitle="FitTitle" IconAlign="Alignment" TitleAlign="Alignment">
+            <Icon><LyraIcon Name="LyraIconName.User" /></Icon>
+        </LyraNavTile>
+    </LyraColumn>
+    <LyraColumn Span="6" MediumSpan="2">
+        <LyraNavTile Href="components/icons" Title="Icons and pictograms" Tone="LyraTone.Success" FitTitle="FitTitle" IconAlign="Alignment" TitleAlign="Alignment">
+            <Icon><LyraIcon Name="LyraIconName.Image" /></Icon>
+        </LyraNavTile>
+    </LyraColumn>
+    <LyraColumn Span="6" MediumSpan="2">
+        <LyraNavTile Href="components/notifications" Title="Notifications" Tone="LyraTone.Warning" FitTitle="FitTitle" IconAlign="Alignment" TitleAlign="Alignment">
+            <Icon><LyraIcon Name="LyraIconName.Bell" /></Icon>
+        </LyraNavTile>
+    </LyraColumn>
+    <LyraColumn Span="6" MediumSpan="2">
+        <LyraNavTile Href="components/settings-sections" Title="Settings sections" FitTitle="FitTitle" IconAlign="Alignment" TitleAlign="Alignment">
+            <Icon><LyraIcon Name="LyraIconName.Settings" /></Icon>
+        </LyraNavTile>
+    </LyraColumn>
+    <LyraColumn Span="6" MediumSpan="2">
+        <LyraNavTile Href="components/stat-tiles" Title="Stat tiles" Tone="LyraTone.Info" FitTitle="FitTitle" IconAlign="Alignment" TitleAlign="Alignment">
+            <Icon><LyraIcon Name="LyraIconName.ChartBar" /></Icon>
+        </LyraNavTile>
+    </LyraColumn>
+</LyraRow>

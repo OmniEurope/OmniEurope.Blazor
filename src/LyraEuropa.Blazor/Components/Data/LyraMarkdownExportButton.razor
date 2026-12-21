@@ -1,0 +1,11 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TItem
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* Busy, not disabled, while the rows are read: the button keeps its size (STD-BUSY). *@
+<LyraButton @attributes="AdditionalAttributes" Id="@Id" Class="@Class" Variant="Variant" Size="Size" Disabled="Disabled" Busy="_busy"
+            OnClick="ExportAsync">
+    <Icon><LyraIcon Name="LyraIconName.Download" /></Icon>
+    <ChildContent><span>@EffectiveText</span></ChildContent>
+</LyraButton>

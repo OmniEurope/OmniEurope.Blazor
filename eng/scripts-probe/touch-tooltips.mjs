@@ -1,6 +1,6 @@
 // D16-23: the tooltips under a finger, driven with real CDP touch events (Input.dispatchTouchEvent) at 375 px.
-// A finger has no hover: a tap on a chart band (OmniChart.SharedTooltip) opens its tip, which is still there a second
-// later and goes with a tap elsewhere or a second tap on the same band; a tap on the trigger of an OmniTooltip shows its
+// A finger has no hover: a tap on a chart band (LyraChart.SharedTooltip) opens its tip, which is still there a second
+// later and goes with a tap elsewhere or a second tap on the same band; a tap on the trigger of an LyraTooltip shows its
 // box and keeps it until a tap elsewhere. The mouse behaviour is the one the other parts drive.
 
 export async function touchTooltipSteps(session, results) {
@@ -12,14 +12,14 @@ export async function touchTooltipSteps(session, results) {
     await pause(60);
     await touch('touchEnd', point);
   };
-  const tip = "document.querySelector('.omni-title-tooltip.omni-title-tooltip--visible')?.textContent.trim() ?? null";
+  const tip = "document.querySelector('.lyra-title-tooltip.lyra-title-tooltip--visible')?.textContent.trim() ?? null";
 
   await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
   try {
-    // 1. A chart with SharedTooltip: one band per day, its text in data-omni-tip.
-    await session.visit('/components/line-charts', 'svg[aria-label="Daily audience over thirty days"] .omni-chart__hover-band');
-    const bands = 'svg[aria-label="Daily audience over thirty days"] .omni-chart__hover-band';
+    // 1. A chart with SharedTooltip: one band per day, its text in data-lyra-tip.
+    await session.visit('/components/line-charts', 'svg[aria-label="Daily audience over thirty days"] .lyra-chart__hover-band');
+    const bands = 'svg[aria-label="Daily audience over thirty days"] .lyra-chart__hover-band';
     // The centre of the nth band, brought to the middle of the window (the chart scrolls sideways in its card) and read once still.
     const bandPoint = async index => {
       await evaluate(`document.querySelectorAll('${bands}')[${index}].scrollIntoView({ block: 'center', inline: 'center' })`);
@@ -32,7 +32,7 @@ export async function touchTooltipSteps(session, results) {
       }
       return JSON.parse(last);
     };
-    const textOf = index => evaluate(`document.querySelectorAll('${bands}')[${index}].getAttribute('data-omni-tip')`);
+    const textOf = index => evaluate(`document.querySelectorAll('${bands}')[${index}].getAttribute('data-lyra-tip')`);
     const first = await bandPoint(10);
     const onBand = await evaluate(`document.elementFromPoint(${first.x}, ${first.y}) === document.querySelectorAll('${bands}')[10]`);
     check(onBand, `la bande 10 n'est pas sous le doigt en ${JSON.stringify(first)}`);
@@ -42,7 +42,7 @@ export async function touchTooltipSteps(session, results) {
     await waitFor('la bulle du jour touché', `${tip} === ${JSON.stringify(firstText)}`);
     await pause(1000);
     check(await evaluate(`${tip} === ${JSON.stringify(firstText)}`), 'la bulle touchée est fermée une seconde plus tard');
-    const box = await evaluate("JSON.stringify(document.querySelector('.omni-title-tooltip--visible').getBoundingClientRect())").then(JSON.parse);
+    const box = await evaluate("JSON.stringify(document.querySelector('.lyra-title-tooltip--visible').getBoundingClientRect())").then(JSON.parse);
     check(box.left >= 0 && box.right <= 376 && box.top >= 0, `bulle hors de la fenêtre : ${JSON.stringify(box)}`);
 
     // Another day: the tip moves to it. The same day again: it closes.
@@ -78,9 +78,9 @@ export async function touchTooltipSteps(session, results) {
     step('graphique à bulle commune au doigt (375 px) : un toucher ouvre la bulle du jour et elle y est encore une seconde plus tard, un autre jour la déplace, un second toucher ou un toucher ailleurs la ferme, un balayage (pointercancel) n\'en ouvre aucune');
 
     // 2. The tooltip of the package component: its trigger touched shows the box, which stays until a tap elsewhere.
-    await session.visit('/components/tooltips', '.omni-tooltip__trigger');
-    const trigger = '.omni-tooltip:not(.omni-tooltip--expandable) .omni-tooltip__trigger';
-    const content = `${trigger.replace('.omni-tooltip__trigger', '.omni-tooltip__content')}`;
+    await session.visit('/components/tooltips', '.lyra-tooltip__trigger');
+    const trigger = '.lyra-tooltip:not(.lyra-tooltip--expandable) .lyra-tooltip__trigger';
+    const content = `${trigger.replace('.lyra-tooltip__trigger', '.lyra-tooltip__content')}`;
     const shown = `getComputedStyle(document.querySelector('${content}')).visibility === 'visible'`;
     await tap(await session.pointOf(trigger));
     await waitFor("l'infobulle du composant au toucher", shown);
@@ -88,7 +88,7 @@ export async function touchTooltipSteps(session, results) {
     check(await evaluate(shown), "l'infobulle du composant touchée est fermée une seconde plus tard");
     await tap(await session.pointOf('main h1, h1'));
     await waitFor("l'infobulle du composant fermée par un toucher ailleurs", `!(${shown})`);
-    step("OmniTooltip au doigt : un toucher sur son déclencheur montre la boîte, encore là une seconde plus tard, fermée par un toucher ailleurs");
+    step("LyraTooltip au doigt : un toucher sur son déclencheur montre la boîte, encore là une seconde plus tard, fermée par un toucher ailleurs");
   } finally {
     await send('Emulation.setTouchEmulationEnabled', { enabled: false });
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });

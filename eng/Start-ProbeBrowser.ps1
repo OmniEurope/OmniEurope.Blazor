@@ -8,7 +8,7 @@ param(
     # The page the browser opens on; the probe usually navigates itself.
     [string]$StartUrl = 'about:blank',
     # The start of the profile folder's name, which tells the hosts' leftovers apart.
-    [string]$ProfilePrefix = 'omni-showcase-cdp-'
+    [string]$ProfilePrefix = 'lyra-showcase-cdp-'
 )
 
 # Starts one headless Chromium for a probe, on a fresh private profile in the temporary folder and a

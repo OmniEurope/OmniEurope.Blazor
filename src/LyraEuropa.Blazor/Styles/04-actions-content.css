@@ -1,0 +1,535 @@
+/* Every variant names four colours and nothing else: its fill, the two shades the factory derives
+   from that fill for hover and press, and the ink picked for it. The rules below read them, so all
+   the variants hover and press the same way. Primary is the default. */
+.lyra-button {
+    --lyra-button-fill: var(--lyra-color-accent-fill);
+    --lyra-button-fill-hover: var(--lyra-color-accent-fill-hover);
+    --lyra-button-fill-active: var(--lyra-color-accent-fill-active);
+    --lyra-button-ink: var(--lyra-color-on-accent-fill);
+    align-items: center;
+    background: var(--lyra-button-fill);
+    border: var(--lyra-button-border-width) solid var(--lyra-button-border-color);
+    border-radius: var(--lyra-button-radius, var(--lyra-radius));
+    box-shadow: var(--lyra-button-shadow);
+    box-sizing: border-box;
+    color: var(--lyra-button-ink);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: var(--lyra-button-font-weight);
+    gap: var(--lyra-space-sm);
+    letter-spacing: var(--lyra-button-letter-spacing, 0em);
+    text-transform: var(--lyra-button-text-transform);
+    justify-content: center;
+    /* inline-size: a button whose width changes with its content (a counter appearing) grows and
+       shrinks smoothly instead of jumping; a button without an explicit width never animates. */
+    transition: background-color var(--lyra-duration-fast) ease, border-color var(--lyra-duration-fast) ease, color var(--lyra-duration-fast) ease, box-shadow var(--lyra-duration-fast) ease, transform var(--lyra-duration-press) ease, inline-size var(--lyra-duration-medium) ease, width var(--lyra-duration-medium) ease;
+}
+
+.lyra-button:focus-visible {
+    box-shadow: var(--lyra-focus-ring), var(--lyra-button-shadow);
+    outline: none;
+}
+
+/* Hover and press move the fill away from the ink laid on it, so the contrast can only rise and the
+   change shows on every fill. The press also carries the theme's own gesture: without the two press
+   tokens the button sinks one pixel and keeps its shadow, the press of the theme Défaut. */
+.lyra-button:hover:not(:disabled) { background: var(--lyra-button-fill-hover); }
+.lyra-button:active:not(:disabled) {
+    background: var(--lyra-button-fill-active);
+    box-shadow: var(--lyra-button-press-shadow, var(--lyra-button-shadow));
+    transform: var(--lyra-button-press-transform, translateY(1px));
+}
+
+/* Désactivé : éteint et assombri, une opacité seule l'éclaircissait sur fond clair. */
+/* A disabled button keeps a faded tint of its colour (a blue action stays blue) instead of turning grey-brown. */
+.lyra-button:disabled,
+.lyra-toggle-button:disabled,
+.lyra-split-button__main:disabled,
+.lyra-split-button__toggle:disabled { box-shadow: none; cursor: not-allowed; filter: saturate(0.6); opacity: 0.55; }
+
+/* Trois tailles distinctes (hauteur, marge, corps) ; le moyen garde la hauteur du champ voisin.
+   --lyra-button-size est aussi le côté d'un bouton à icône seule. */
+.lyra-button--small,
+.lyra-toggle-button--small,
+.lyra-split-button--small { --lyra-button-size: calc(var(--lyra-control-height) - 0.5rem); --lyra-button-padding-inline: var(--lyra-space-sm); --lyra-button-font-size: var(--lyra-font-size-sm); }
+.lyra-button--medium,
+.lyra-toggle-button--medium,
+.lyra-split-button--medium { --lyra-button-size: var(--lyra-control-height); --lyra-button-padding-inline: var(--lyra-button-pad-x); }
+.lyra-button--large,
+.lyra-toggle-button--large,
+.lyra-split-button--large { --lyra-button-size: calc(var(--lyra-control-height) + 0.5rem); --lyra-button-padding-inline: var(--lyra-space-xl); --lyra-button-font-size: var(--lyra-font-size-lg); }
+/* Letter spacing adds its width after the last letter too, which pushes the label visibly off
+   centre in a widely tracked theme: the end padding gives that width back. No block padding: the
+   height is the density's control height, which a padding around the icon pushed past in compact. WCAG 2.2 AA 2.5.8: a button stands 24 px at least (the 1.5rem floor, which scales with the text), whatever its size and the density; a small button keeps its smaller text and padding. */
+.lyra-button { font-size: var(--lyra-button-font-size, var(--lyra-control-font)); min-height: max(1.5rem, var(--lyra-button-size, var(--lyra-control-height))); padding-block: 0; padding-inline: var(--lyra-button-padding-inline, var(--lyra-button-pad-x)) calc(var(--lyra-button-padding-inline, var(--lyra-button-pad-x)) - var(--lyra-button-letter-spacing, 0em)); }
+.lyra-button--small .lyra-button__content { gap: var(--lyra-space-xs); }
+.lyra-button--small { --lyra-icon-size: 1rem; }
+/* Icon-only: an icon and no content (the Icon parameter alone) draws the button square, 24 px at least. One class, after
+   .lyra-button, so a host class that resizes its buttons still wins. */
+.lyra-button--icon { min-inline-size: max(1.5rem, var(--lyra-button-size, var(--lyra-control-height))); padding-inline: 0; }
+.lyra-button--primary { --lyra-button-fill: var(--lyra-color-accent-fill); --lyra-button-fill-hover: var(--lyra-color-accent-fill-hover); --lyra-button-fill-active: var(--lyra-color-accent-fill-active); --lyra-button-ink: var(--lyra-color-on-accent-fill); }
+/* Secondary is a plain grey drawn from the palette's text and surface, with the page text and no
+   border: in dark mode a border read as a frame around it. It keeps the theme's relief
+   (--lyra-button-shadow), or the stepped frames and offset shadows of some themes would vanish from
+   the very buttons that sit beside the others. */
+.lyra-button--secondary { --lyra-button-fill: var(--lyra-color-neutral-fill); --lyra-button-fill-hover: var(--lyra-color-neutral-fill-hover); --lyra-button-fill-active: var(--lyra-color-neutral-fill-active); --lyra-button-ink: var(--lyra-color-text); }
+/* The one justified exception to the shared relief: a ghost button deliberately has no body, so it
+   stays flat whatever the theme draws around buttons, at rest and pressed, or it would read as a
+   second secondary. Its hover and press tint the page like any other hovered surface; its text is the
+   strong accent, like every other accent text. */
+.lyra-button--ghost { --lyra-button-fill: transparent; --lyra-button-fill-hover: var(--lyra-color-surface-hover); --lyra-button-fill-active: var(--lyra-color-surface-highlight); --lyra-button-ink: var(--lyra-color-accent-strong); --lyra-button-shadow: 0 0 #0000; border-color: transparent; }
+.lyra-button--ghost:active:not(:disabled) { box-shadow: 0 0 #0000; }
+/* GhostDanger is the ghost button in the danger text colour: body-less and flat like Ghost, tinted only on hover and
+   press. Its tint is the danger tint (--lyra-color-danger-subtle), not the page tints of Ghost: the danger text holds the
+   text ratio on the page and on that tint in every theme and palette (the theme contrast matrix checks the pair), but not
+   on the darker page tints. The tint cannot darken on press without losing that ratio, so the press keeps the tint and
+   draws a ring in the danger text colour in the border, which is already there, transparent, so nothing moves. */
+.lyra-button--ghostdanger { --lyra-button-fill: transparent; --lyra-button-fill-hover: var(--lyra-color-danger-subtle); --lyra-button-fill-active: var(--lyra-color-danger-subtle); --lyra-button-ink: var(--lyra-color-danger); --lyra-button-shadow: 0 0 #0000; border-color: transparent; }
+.lyra-button--ghostdanger:active:not(:disabled) { border-color: color-mix(in srgb, var(--lyra-color-danger) 55%, transparent); box-shadow: 0 0 #0000; }
+/* One rule for buttons, solid badges, notification marks and alerts. Information and success take
+   the bright fill, lightened until the dark ink holds 4.5:1; warning and danger take the deep fill,
+   darkened until the light ink does, since dark text on a vivid orange or red passed the ratio but
+   read poorly. Their hover and press shades move away from the ink as well. */
+.lyra-button--info { --lyra-button-fill: var(--lyra-color-info-bright); --lyra-button-fill-hover: var(--lyra-color-info-bright-hover); --lyra-button-fill-active: var(--lyra-color-info-bright-active); --lyra-button-ink: var(--lyra-color-on-bright); }
+.lyra-button--success { --lyra-button-fill: var(--lyra-color-success-bright); --lyra-button-fill-hover: var(--lyra-color-success-bright-hover); --lyra-button-fill-active: var(--lyra-color-success-bright-active); --lyra-button-ink: var(--lyra-color-on-bright); }
+.lyra-button--warning { --lyra-button-fill: var(--lyra-color-warning-deep); --lyra-button-fill-hover: var(--lyra-color-warning-deep-hover); --lyra-button-fill-active: var(--lyra-color-warning-deep-active); --lyra-button-ink: var(--lyra-color-on-deep); }
+.lyra-button--danger { --lyra-button-fill: var(--lyra-color-danger-deep); --lyra-button-fill-hover: var(--lyra-color-danger-deep-hover); --lyra-button-fill-active: var(--lyra-color-danger-deep-active); --lyra-button-ink: var(--lyra-color-on-deep); }
+
+/* The button wraps everything a consumer passes in this single element, so the gap declared on
+   .lyra-button never separated an icon from its label: it applied between the button and its one
+   child. The spacing and the vertical centring belong here, where icon and text actually meet: glyph
+   boxes and labels share one centre line, independently of a font's baseline. */
+.lyra-button__content {
+    align-items: center;
+    display: inline-flex;
+    gap: var(--lyra-space-sm);
+    justify-content: center;
+    line-height: 1.2;
+}
+
+/* LyraButton.Inline: a word or a phrase of running text that acts. It takes the font and colour of its sentence and marks
+   itself by a dotted underline, with no fill, frame, relief or padding, so the line keeps its height and rhythm. Last of the
+   button rules: it outweighs the variant and the size whatever they are. The content goes back to inline, or the underline
+   of the button would not reach the text inside a flex box. WCAG 2.5.8 exempts a target inside a sentence from the 24 px floor. */
+.lyra-button--inline { --lyra-button-fill: transparent; --lyra-button-fill-hover: var(--lyra-color-surface-hover); --lyra-button-fill-active: var(--lyra-color-surface-highlight); --lyra-button-press-transform: none; border: 0; box-shadow: none; border-radius: 0.2em; color: inherit; display: inline-block; font: inherit; letter-spacing: inherit; max-inline-size: 100%; min-height: 0; padding: 0; text-align: start; text-decoration: underline dotted color-mix(in srgb, currentColor 60%, transparent); text-decoration-thickness: 1px; text-transform: inherit; text-underline-offset: 0.25em; vertical-align: baseline; white-space: normal; }
+.lyra-button--inline:hover:not(:disabled) { text-decoration-color: currentColor; }
+.lyra-button--inline:active:not(:disabled) { box-shadow: none; }
+.lyra-button--inline:focus-visible { box-shadow: var(--lyra-focus-ring); }
+.lyra-button--inline > .lyra-button__content { display: inline; line-height: inherit; }
+
+/* Indicator: a danger dot at the top end corner, ringed by the surface so it detaches from the icon it
+   overlaps (the bell of an app bar). Decorative, the accessible name says what it means. On the
+   accent band the ring takes the band. */
+.lyra-button--indicator { position: relative; }
+.lyra-button__indicator { background: var(--lyra-color-danger-fill); block-size: 0.5rem; border-radius: var(--lyra-radius-circle); box-shadow: 0 0 0 2px var(--lyra-color-surface); inline-size: 0.5rem; inset-block-start: calc(5px - var(--lyra-button-border-width, 1px)); inset-inline-end: calc(5px - var(--lyra-button-border-width, 1px)); pointer-events: none; position: absolute; }
+.lyra-header--accent .lyra-button__indicator { box-shadow: 0 0 0 2px var(--lyra-color-accent); }
+
+
+@media (prefers-reduced-motion: reduce) {
+    .lyra-button { animation: none; transition: none; }
+}
+
+/* Layer: a theme may give cards a fill and a rule of their own (--lyra-card-background,
+   --lyra-card-border-color); without them a card keeps the palette's surface and border. */
+.lyra-card {
+    background: var(--lyra-card-background, var(--lyra-color-surface));
+    border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border));
+    border-radius: var(--lyra-card-radius, var(--lyra-radius));
+    box-shadow: var(--lyra-card-shadow);
+    color: var(--lyra-color-text);
+}
+/* A theme may frost its card surfaces with one hook, --lyra-card-filter (Givre), which also isolates the
+   theme scope (--lyra-scope-isolation). The blur is not set on the surface itself: a filter would make it
+   the containing block of the fixed tooltips, menus and popovers it holds. A pseudo-element carries it
+   instead, stretched over the surface and sent below every block of the scope (z-index -1, the scope
+   being a stacking context under such a theme): it blurs the colour field, and the surface paints its
+   translucent fill, rim and highlight over it. Without the hook the pseudo-element paints nothing. The
+   surface is positioned but creates no stacking context, so the popovers it holds still rise above the
+   surfaces that follow it. The same frost reaches every surface drawn on the card fill: tiles, the
+   selectable card and the files of an upload. The grid's scrolling viewport cannot carry it (the layer
+   would scroll with the rows): a theme gives the grid a denser fill of its own (--lyra-grid-background). */
+.lyra-card,
+.lyra-stat-tile,
+.lyra-fact-tile,
+.lyra-settings-tile,
+.lyra-appearance-settings__row,
+.lyra-selectable-card,
+.lyra-upload__file { position: relative; }
+.lyra-card::before,
+.lyra-stat-tile::before,
+.lyra-fact-tile::before,
+.lyra-settings-tile::before,
+.lyra-appearance-settings__row::before,
+.lyra-selectable-card::before,
+.lyra-upload__file::before {
+    backdrop-filter: var(--lyra-card-filter, none);
+    border-radius: inherit;
+    content: "";
+    inset: calc(-1 * var(--lyra-border-width));
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+}
+.lyra-card::before { inset: calc(-1 * var(--lyra-card-border-width, var(--lyra-border-width))); }
+
+/* A clickable card (LyraCard with Href or OnClick): the root is one link or one button, the three parts
+   inside it are divisions (link) or spans (button), drawn as blocks here. A column keeps the card
+   filling its cell whatever the element: the button reset (font, colour, text-align start, width 100%)
+   and the link reset (no underline) leave the look of a plain card. Hover and focus ring are shared with
+   the stat tile (see 10-editors-settings.css). The body is clipped, not scrolled: a scrolling region
+   inside a link or a button would be a nested focus stop. */
+.lyra-card--action { cursor: pointer; display: flex; flex-direction: column; font: inherit; inline-size: 100%; margin: 0; padding: 0; text-align: start; text-decoration: none; transition: background-color var(--lyra-duration-fast) ease; }
+.lyra-card--action > .lyra-card__header,
+.lyra-card--action > .lyra-card__body { display: block; }
+.lyra-card--action > .lyra-card__header,
+.lyra-card--action > .lyra-card__footer { flex: none; }
+.lyra-card--action > .lyra-card__body { flex: 1 1 auto; min-block-size: 0; overflow: hidden; }
+
+.lyra-card__header,
+.lyra-card__footer { padding: var(--lyra-card-pad); }
+.lyra-card__header { border-bottom: var(--lyra-border-width) solid var(--lyra-color-border); }
+.lyra-card__body { padding: var(--lyra-card-pad); }
+/* Règle générale du débordement : un cadre peut devenir plus étroit que son contenu le plus large, et
+   c'est ce contenu qui défile (barre de choix, rangée, tableau) au lieu de pousser le cadre hors de sa
+   place. */
+.lyra-card,
+.lyra-card__body,
+.lyra-settings-tile { min-inline-size: 0; }
+/* The actions of a card, a tile or a form sit at the end of its footer by default, as
+   the dialog and wizard ones do, without each page asking for it. */
+.lyra-card__footer { align-items: center; border-top: var(--lyra-border-width) solid var(--lyra-color-border); display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); justify-content: flex-end; }
+
+/* Icon disc of a tile or a menu item: a grey disc of the palette, rounded by a highlight and a soft
+   shadow. */
+.lyra-disc {
+    align-items: center;
+    background: var(--lyra-color-neutral-fill);
+    block-size: var(--lyra-icon-box);
+    border-radius: var(--lyra-radius-circle);
+    box-shadow: inset 0 1px 0 var(--lyra-elevation-highlight, transparent), 0 1px 2px var(--lyra-elevation-shadow-soft, transparent);
+    color: var(--lyra-color-text-muted);
+    display: inline-grid;
+    flex: none;
+    inline-size: var(--lyra-icon-box);
+    place-content: center;
+}
+.lyra-disc svg { block-size: 1.125rem; inline-size: 1.125rem; }
+.lyra-disc--large { block-size: calc(var(--lyra-icon-box) * 1.55); inline-size: calc(var(--lyra-icon-box) * 1.55); }
+.lyra-disc--large svg { block-size: 1.625rem; inline-size: 1.625rem; }
+
+.lyra-stack { display: flex; }
+.lyra-stack--horizontal { flex-direction: row; }
+.lyra-stack--vertical { flex-direction: column; }
+.lyra-stack--wrap { flex-wrap: wrap; }
+.lyra-stack--gap-none { gap: 0; }
+.lyra-stack--gap-xs { gap: var(--lyra-space-xs); }
+.lyra-stack--gap-sm { gap: var(--lyra-space-sm); }
+.lyra-stack--gap-md { gap: var(--lyra-space-md); }
+.lyra-stack--gap-lg { gap: var(--lyra-space-lg); }
+.lyra-stack--gap-xl { gap: var(--lyra-space-xl); }
+.lyra-stack--align-start { align-items: flex-start; }
+.lyra-stack--align-center { align-items: center; }
+.lyra-stack--align-end { align-items: flex-end; }
+.lyra-stack--align-stretch { align-items: stretch; }
+.lyra-stack--justify-start { justify-content: flex-start; }
+.lyra-stack--justify-center { justify-content: center; }
+.lyra-stack--justify-end { justify-content: flex-end; }
+.lyra-stack--justify-between { justify-content: space-between; }
+
+/* Rangée étroite : défiler ou replier en icônes (sous 480px). Qui défile ne montre pas de barre :
+   comme l'en-tête des onglets, un chevron de chaque côté qui cache encore des éléments, ôté en
+   butée ; la rangée ne prend donc aucune hauteur de plus que ses boutons. */
+.lyra-stack-scroll { align-items: center; display: flex; min-inline-size: 0; position: relative; }
+/* Le rembourrage, repris par une marge négative, laisse sa place à l'anneau de focus que le
+   défilement rognerait. */
+.lyra-stack--overflow-scroll { flex: 1 1 auto; flex-wrap: nowrap; margin: -0.1875rem; min-inline-size: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 0.1875rem; scrollbar-width: none; }
+.lyra-stack--overflow-scroll::-webkit-scrollbar { display: none; }
+.lyra-stack--overflow-scroll > * { flex: 0 0 auto; }
+/* Les chevrons recouvrent les bouts de la rangée et ne prennent aucune place : la rangée garde sa largeur
+   qu'un chevron paraisse ou non (recette R1-22). Presque opaques, pour que le glyphe reste lisible. */
+.lyra-stack-scroll__button { align-items: center; background: color-mix(in srgb, var(--lyra-card-background, var(--lyra-color-surface)) 90%, transparent); border: 0; color: var(--lyra-color-text); cursor: pointer; display: inline-flex; inset-block: 0; padding: 0 var(--lyra-space-xs); position: absolute; z-index: 2; }
+.lyra-stack-scroll__button--start { inset-inline-start: 0; }
+.lyra-stack-scroll__button--end { inset-inline-end: 0; }
+.lyra-stack-scroll__button[hidden] { display: none; }
+.lyra-stack-scroll__chevron { block-size: 1.25em; inline-size: 1.25em; }
+.lyra-stack--overflow-collapse { flex-wrap: nowrap; min-inline-size: 0; }
+
+@media (max-width: 39.99rem) {
+    /* Seul le libellé quitte le flux (il reste lu) ; l'icône, décorative ou nommée, reste. Viser le
+       contenu entier du bouton emportait l'icône avec lui. */
+    .lyra-stack--overflow-collapse :is(.lyra-button__content,.lyra-select-bar__item) > span:not([aria-hidden="true"],[role="img"]) {
+        clip-path: inset(50%);
+        block-size: 1px;
+        inline-size: 1px;
+        overflow: hidden;
+        position: absolute;
+        white-space: nowrap;
+    }
+
+    /* Réduit à son icône, un bouton est carré : sa largeur reprend la hauteur de sa taille. */
+    .lyra-stack--overflow-collapse .lyra-button:has(> .lyra-button__content > :is([aria-hidden="true"],[role="img"],svg,img)) {
+        inline-size: var(--lyra-button-size, var(--lyra-control-height));
+        padding-inline: 0;
+    }
+
+    /* Un bouton sans icône garderait une surface vide : son libellé reste. */
+    .lyra-stack--overflow-collapse :is(.lyra-button__content,.lyra-select-bar__item):not(:has([aria-hidden="true"],[role="img"],svg,img)) > span {
+        clip-path: none;
+        block-size: auto;
+        inline-size: auto;
+        overflow: visible;
+        position: static;
+    }
+}
+
+/* Alerts. Each intention names its fill and the ink picked for it, with the rule shared by buttons,
+   solid badges and notification marks: information and success on the bright fill with the dark
+   ink, warning and danger on the deep fill with the light ink. No side bar marks the intention: the
+   fill, the icon disc and the glyph do. */
+.lyra-alert { --lyra-alert-fill: var(--lyra-color-info-bright); --lyra-alert-on: var(--lyra-color-on-bright); align-items: flex-start; border-radius: var(--lyra-alert-radius, var(--lyra-radius)); box-sizing: border-box; display: flex; gap: var(--lyra-space-md); line-height: 1.45; padding: var(--lyra-alert-pad-y) var(--lyra-alert-pad-x); }
+.lyra-alert--info { --lyra-alert-fill: var(--lyra-color-info-bright); --lyra-alert-on: var(--lyra-color-on-bright); }
+.lyra-alert--success { --lyra-alert-fill: var(--lyra-color-success-bright); --lyra-alert-on: var(--lyra-color-on-bright); }
+.lyra-alert--warning { --lyra-alert-fill: var(--lyra-color-warning-deep); --lyra-alert-on: var(--lyra-color-on-deep); }
+.lyra-alert--danger { --lyra-alert-fill: var(--lyra-color-danger-deep); --lyra-alert-on: var(--lyra-color-on-deep); }
+/* Solid, drawn like a button: the intention's fill and its ink, a white highlight on the top edge,
+   a neutral shadow and one tinted by the fill. No pale tint and no gradient. A theme may flatten it
+   (--lyra-alert-shadow, Aplat) or let its colour field through the fill (--lyra-alert-fill-opacity,
+   Givre's tinted glass); the fill is whole otherwise. */
+.lyra-alert--solid { background: color-mix(in srgb, var(--lyra-alert-fill) var(--lyra-alert-fill-opacity, 100%), transparent); border: 0; box-shadow: var(--lyra-alert-shadow, inset 0 1px 0 rgb(255 255 255 / 14%), 0 1px 2px var(--lyra-elevation-shadow, rgb(0 0 0 / 20%)), 0 6px 16px -6px color-mix(in srgb, var(--lyra-alert-fill) 60%, transparent)); color: var(--lyra-alert-on); }
+.lyra-alert--solid a { color: inherit; }
+/* Outline keeps the message light on the page: the card's surface, a rule in the intention, the page
+   text. The intention is carried by the disc, painted with the same fill and ink as the solid alert. */
+.lyra-alert--outline { background: var(--lyra-card-background, var(--lyra-color-surface)); border: var(--lyra-border-width) solid color-mix(in srgb, var(--lyra-alert-fill) 55%, transparent); color: var(--lyra-color-text); }
+/* Tonal: a light tint of the intention behind the page text, no rule; the disc as in Outline. */
+.lyra-alert--tonal { background: color-mix(in srgb, var(--lyra-alert-fill) 12%, var(--lyra-card-background, var(--lyra-color-surface))); border: var(--lyra-border-width) solid transparent; color: var(--lyra-color-text); }
+/* The icon is a glyph alone in a disc. The title's line height is the disc size, and so is the close
+   button: disc, title and close share one axis in every density. */
+.lyra-alert__icon { align-items: center; background: color-mix(in srgb, var(--lyra-alert-on) 18%, transparent); block-size: var(--lyra-alert-icon); border-radius: var(--lyra-radius-circle); box-sizing: border-box; color: var(--lyra-alert-on); display: inline-flex; flex: none; inline-size: var(--lyra-alert-icon); justify-content: center; }
+.lyra-alert--outline .lyra-alert__icon, .lyra-alert--tonal .lyra-alert__icon { background: var(--lyra-alert-fill); }
+.lyra-alert__icon svg { block-size: var(--lyra-alert-glyph); display: block; flex: none; inline-size: var(--lyra-alert-glyph); }
+.lyra-alert__body { display: grid; flex: 1 1 auto; gap: 0.125rem; min-width: 0; }
+.lyra-alert__title { color: inherit; display: block; font-weight: 600; line-height: var(--lyra-alert-icon); }
+/* Without a title, the first line of the message is centred on the disc instead. */
+.lyra-alert__content:first-child { padding-block-start: max(0px, calc((var(--lyra-alert-icon) - 1.45em) / 2)); }
+/* Present only on a Dismissible alert. The visible box is the disc size; the pointer target is widened
+   to 44 px around it by a transparent layer, so the target stays auditable without a larger button. */
+.lyra-alert__dismiss { align-items: center; background: transparent; block-size: var(--lyra-alert-icon); border: 0; border-radius: var(--lyra-radius-sm); color: inherit; cursor: pointer; display: inline-flex; flex: none; inline-size: var(--lyra-alert-icon); justify-content: center; margin-inline-start: auto; padding: 0; position: relative; }
+.lyra-alert__dismiss::before { content: ""; inset: min(0px, calc((var(--lyra-alert-icon) - 2.75rem) / 2)); position: absolute; }
+.lyra-alert__dismiss .lyra-icon { height: 0.875rem; width: 0.875rem; }
+.lyra-alert__dismiss:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.lyra-alert__dismiss:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.lyra-alert__content > :first-child { margin-block-start: 0; }
+.lyra-alert__content > :last-child { margin-block-end: 0; }
+/* LyraNewVersionBanner: the invitation and its button on one line, the button wrapping under it when the line is short. */
+.lyra-new-version__body { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm) var(--lyra-space-md); justify-content: space-between; }
+.lyra-new-version__reload { flex: none; }
+/* The release notes (what's new window, history dialog): the changes of a version as a plain list under its heading. */
+.lyra-release-notes__changes { margin: 0; padding-inline-start: var(--lyra-space-lg); }
+.lyra-release-notes__changes > li + li { margin-block-start: var(--lyra-space-xs); }
+.lyra-release-notes__empty { color: var(--lyra-color-text-muted); margin: 0; }
+@media print {
+    .lyra-new-version { display: none; }
+}
+
+.lyra-visually-hidden {
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+    white-space: nowrap;
+}
+
+.lyra-text,
+.lyra-heading { color: var(--lyra-color-text); }
+.lyra-text--neutral { color: var(--lyra-color-text); }
+.lyra-text--muted { color: var(--lyra-color-text-muted); }
+.lyra-text--accent { color: var(--lyra-color-accent-strong); }
+.lyra-text--success { color: var(--lyra-color-success); }
+.lyra-text--danger { color: var(--lyra-color-danger); }
+.lyra-text--info { color: var(--lyra-color-info); }
+.lyra-text--warning { color: var(--lyra-color-warning); }
+/* A title or a caption (LyraTextElement.Title, Caption) is a block, so the spacing utilities on it apply. */
+.lyra-text--block { display: block; }
+.lyra-text--truncate {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* A long word breaks rather than widen the page: a theme with spaced capitals (Néon, Ardoise, Octet)
+   pushed "Personnalisation" past a 375 px screen (RET-002 n°28, PLAN-004 lot 10). */
+.lyra-heading {
+    font-family: var(--lyra-heading-font-family);
+    font-weight: var(--lyra-heading-font-weight);
+    letter-spacing: var(--lyra-heading-letter-spacing);
+    line-height: 1.2;
+    margin-block: 0 0.5em;
+    overflow-wrap: break-word;
+    text-transform: var(--lyra-heading-text-transform);
+}
+.lyra-heading--h1 { font-size: var(--lyra-font-size-h1); }
+.lyra-heading--h2 { font-size: var(--lyra-font-size-h2); }
+.lyra-heading--h3 { font-size: var(--lyra-font-size-h3); }
+.lyra-heading--h4 { font-size: var(--lyra-font-size-h4); }
+.lyra-heading--h5 { font-size: var(--lyra-font-size-h5); }
+.lyra-heading--h6 { font-size: var(--lyra-font-size-h6); }
+/* A heading with its help mark (LyraHeading.Help): the row takes the heading's bottom margin, half the level's size. */
+.lyra-heading-row { align-items: center; display: flex; gap: var(--lyra-space-xs); margin-block: 0; }
+.lyra-heading-row--h1 { margin-block-end: calc(var(--lyra-font-size-h1) / 2); }
+.lyra-heading-row--h2 { margin-block-end: calc(var(--lyra-font-size-h2) / 2); }
+.lyra-heading-row--h3 { margin-block-end: calc(var(--lyra-font-size-h3) / 2); }
+.lyra-heading-row--h4 { margin-block-end: calc(var(--lyra-font-size-h4) / 2); }
+.lyra-heading-row--h5 { margin-block-end: calc(var(--lyra-font-size-h5) / 2); }
+.lyra-heading-row--h6 { margin-block-end: calc(var(--lyra-font-size-h6) / 2); }
+.lyra-heading-row > .lyra-heading { margin-block: 0; min-inline-size: 0; }
+/* In a container that spaces its children itself (LyraStack, LyraRow), a heading, a heading row and a
+   paragraph of LyraText keep no margin of their own: the gap alone parts the blocks, a title is no
+   farther from the next block than any two blocks are (request of a client application, 2026-10-26). */
+:is(.lyra-stack, .lyra-row) > :is(.lyra-heading, .lyra-heading-row, .lyra-text) { margin-block: 0; }
+.lyra-heading__help-mark { color: var(--lyra-color-text-muted); cursor: help; display: inline-flex; }
+.lyra-heading__help .lyra-tooltip__trigger { border-radius: 50%; display: inline-flex; }
+
+.lyra-icon {
+    display: inline-block;
+    flex: 0 0 auto;
+    vertical-align: middle;
+}
+/* An icon without a Size of its own takes the size its container hands down through --lyra-icon-size
+   (badge, split button, small button), the medium size elsewhere. :where keeps this at no specificity,
+   so a Size class, or any class of the consumer that sizes the icon, wins over the container. */
+:where(.lyra-icon) { height: var(--lyra-icon-size, 1.25rem); width: var(--lyra-icon-size, 1.25rem); }
+.lyra-icon--small { height: 1rem; width: 1rem; }
+.lyra-icon--medium { height: 1.25rem; width: 1.25rem; }
+.lyra-icon--large { height: 1.5rem; width: 1.5rem; }
+/* A file icon in the colour of its format (LyraIcon.FormatColor): the glyph only, from the palette tones. */
+.lyra-icon--format-pdf { color: var(--lyra-color-danger); }
+.lyra-icon--format-doc { color: var(--lyra-color-info); }
+.lyra-icon--format-sheet { color: var(--lyra-color-success); }
+.lyra-icon--format-text { color: var(--lyra-color-text-muted); }
+
+/* Pastille tonale : l'encre de la variante mêlée à la surface et au texte, lisible en clair et en sombre. */
+.lyra-badge { --lyra-badge-ink: var(--lyra-color-text-muted); align-items: center; background: color-mix(in srgb, var(--lyra-badge-ink) 14%, var(--lyra-color-surface)); border: var(--lyra-border-width) solid color-mix(in srgb, var(--lyra-badge-ink) 32%, transparent); border-radius: var(--lyra-radius-pill); box-sizing: border-box; color: color-mix(in srgb, var(--lyra-badge-ink) 40%, var(--lyra-color-text)); display: inline-flex; font-size: calc(var(--lyra-control-font) - 0.0625rem); font-variant-numeric: lining-nums tabular-nums; font-weight: 650; gap: var(--lyra-space-xs); justify-content: center; line-height: 1; min-height: var(--lyra-badge-height); min-width: var(--lyra-badge-height); padding: var(--lyra-badge-pad-y) 0.5rem; white-space: nowrap; }
+/* The icon follows the badge's own text (1em), so a host that resizes the text resizes the icon with it
+   instead of leaving a glyph taller than the letters (client application acceptance review R-42). */
+.lyra-badge { --lyra-icon-size: 1em; }
+/* An icon before the text: a glyph is drawn inside its box with a margin (24/256 of it on each side for
+   the shipped glyphs), so the start padding gives that margin back and the ink sits as far from the
+   start edge as the text ends from the other one. */
+.lyra-badge--leading-icon { padding-inline-start: calc(0.5rem - 0.09375 * var(--lyra-icon-size)); }
+/* A badge keeps its one line whole: in a row too narrow it does not shrink under its text (the row
+   wraps or scrolls, the badge is never cut). */
+.lyra-badge { flex-shrink: 0; }
+/* An icon-only badge is a square as tall as the text badges beside it, its glyph in the middle. */
+.lyra-badge--icon { aspect-ratio: 1; padding-inline: 0; }
+/* A badge is never narrower than it is tall (client application acceptance review R-5): a one-character
+   badge ("1", "F", "A") is at least a square, a longer text widens it. The floor is the tallest the badge
+   can be, the density height or, when the host raised the text size of one badge, its own text line with
+   the padding and the border, so the width follows the height whatever sets it. The Width steps below
+   come after and raise the floor; they never lower it. */
+.lyra-badge { min-inline-size: max(var(--lyra-badge-height), calc(1em + 2 * var(--lyra-badge-pad-y) + 2 * var(--lyra-border-width, 1px))); text-align: center; }
+/* The corners (LyraBadge.Shape, client application acceptance review R-3): the pill is the base rule above;
+   Rounded gives back the small radius of the theme, Square drops the radius. Same colours, same border. */
+.lyra-badge--rounded { border-radius: var(--lyra-radius-sm); }
+.lyra-badge--square { border-radius: 0; }
+/* The text sits in its own box, trimmed to the height of the capitals (from the cap height down to the
+   baseline) where the browser can: the middle of the pill is then the middle of the letters, and the icon,
+   centred on the same line, shares it. Elsewhere the full line box stays, as before. */
+@supports (text-box: trim-both cap alphabetic) {
+    .lyra-badge__text { text-box: trim-both cap alphabetic; }
+}
+/* A clickable badge (OnClick: a button, Href: a link) keeps the badge's shape and colours: the browser's
+   own button and link looks are reset, and it is told from a plain one, and from an LyraButton, by an
+   underline and a light tint of its own ink on hover, with no lift, no shadow and no fill change. */
+.lyra-badge--action { cursor: pointer; font-family: inherit; margin: 0; text-decoration: none; }
+.lyra-badge.lyra-badge--action:hover { background-image: linear-gradient(color-mix(in srgb, currentColor 14%, transparent), color-mix(in srgb, currentColor 14%, transparent)); text-decoration: underline; }
+.lyra-badge--action:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+/* Removable: the badge ends with a small close button, a real button that inherits the ink of the badge. */
+.lyra-badge--removable { padding-inline-end: 0.25rem; }
+.lyra-badge__remove { align-items: center; appearance: none; background: transparent; block-size: 1.25em; border: 0; border-radius: 50%; color: inherit; cursor: pointer; display: inline-flex; flex: none; font: inherit; inline-size: 1.25em; justify-content: center; margin: 0 0 0 0.25em; opacity: 0.8; padding: 0; }
+.lyra-badge__remove:hover { background: color-mix(in srgb, currentColor 18%, transparent); opacity: 1; }
+.lyra-badge__remove:focus-visible { box-shadow: var(--lyra-focus-ring); opacity: 1; outline: none; }
+.lyra-badge__remove .lyra-icon { block-size: 0.9em; inline-size: 0.9em; }
+/* A common floor (LyraBadge.Width, recette R1-23): the badges of one column or list that carry the same
+   step line up on the same width, whatever their words; a longer text widens its own badge. The floors
+   are tokens in em of the badge's text, so they follow the density and the font, and a host retunes
+   them on the grid or list that holds the badges. */
+.lyra-badge--width-small { min-inline-size: var(--lyra-badge-width-small, 5.5em); }
+.lyra-badge--width-medium { min-inline-size: var(--lyra-badge-width-medium, 7.5em); }
+.lyra-badge--width-large { min-inline-size: var(--lyra-badge-width-large, 10em); }
+/* Size: Small is shorter with smaller text, Large taller with larger text (a grade letter, a score); Medium, the
+   default, writes no class. The height is --lyra-badge-height, so a one-character or icon-only badge stays a square
+   of that height. Both follow the density through --lyra-control-height (1.125rem and 2rem in the comfortable one). */
+.lyra-badge--small { --lyra-badge-height: calc(var(--lyra-control-height) - 0.625rem); font-size: calc(var(--lyra-control-font) - 0.1875rem); }
+.lyra-badge--large { --lyra-badge-height: calc(var(--lyra-control-height) + 0.25rem); font-size: calc(var(--lyra-control-font) + 0.25rem); }
+.lyra-badge--neutral { --lyra-badge-ink: var(--lyra-color-text-muted); }
+.lyra-badge--accent { --lyra-badge-ink: var(--lyra-color-accent-strong); }
+.lyra-badge--info { --lyra-badge-ink: var(--lyra-color-info); }
+.lyra-badge--success { --lyra-badge-ink: var(--lyra-color-success); }
+.lyra-badge--warning { --lyra-badge-ink: var(--lyra-color-warning); }
+.lyra-badge--danger { --lyra-badge-ink: var(--lyra-color-danger); }
+
+.lyra-badge--outline { background: transparent; border-color: color-mix(in srgb, var(--lyra-badge-ink) 78%, transparent); }
+
+/* Solid: one white ink in both modes by default, whatever the tone (owner decision of 2026-10-23, after
+   the one ink per mode of recette R-22); black letters only where a badge asks for them (Ink). The fill of each tone is its own
+   badge token (--lyra-badge-solid-fill-X, with its ink --lyra-badge-solid-ink-X), the brand colour of the
+   tone deepened just far enough for that ink to read on it at 4.5:1 in every theme and palette
+   (ThemeContrastMatrixTests). They are not the fills of the buttons, which keep their own inks. A
+   neutral solid badge is a grey held between the ratio of its ink and 3:1 against the surface it stands
+   on, since it has no shape of its own to be told apart by (recette R-347). */
+.lyra-badge--solid { background: var(--lyra-badge-solid-fill-accent); border-color: transparent; color: var(--lyra-badge-solid-ink-accent); }
+.lyra-badge--solid.lyra-badge--neutral { background: var(--lyra-badge-solid-fill-neutral); color: var(--lyra-badge-solid-ink-neutral); }
+.lyra-badge--solid.lyra-badge--info { background: var(--lyra-badge-solid-fill-info); color: var(--lyra-badge-solid-ink-info); }
+.lyra-badge--solid.lyra-badge--success { background: var(--lyra-badge-solid-fill-success); color: var(--lyra-badge-solid-ink-success); }
+.lyra-badge--solid.lyra-badge--warning { background: var(--lyra-badge-solid-fill-warning); color: var(--lyra-badge-solid-ink-warning); }
+.lyra-badge--solid.lyra-badge--danger { background: var(--lyra-badge-solid-fill-danger); color: var(--lyra-badge-solid-ink-danger); }
+/* Ink (LyraBadgeInk). WhiteOutlined: a 1 px black outline around the white letters, drawn by eight
+   shadows (one per direction). Black: black letters, without outline, on the fill of the tone lightened
+   for them (--lyra-badge-solid-black-fill-X, 4.5:1 in every theme and palette). */
+.lyra-badge--solid.lyra-badge--ink-white-outlined { text-shadow: -1px -1px 0 #000, 0 -1px 0 #000, 1px -1px 0 #000, -1px 0 0 #000, 1px 0 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 1px 1px 0 #000; }
+.lyra-badge--solid.lyra-badge--ink-black { background: var(--lyra-badge-solid-black-fill-accent); color: #000000; }
+.lyra-badge--solid.lyra-badge--ink-black.lyra-badge--neutral { background: var(--lyra-badge-solid-black-fill-neutral); }
+.lyra-badge--solid.lyra-badge--ink-black.lyra-badge--info { background: var(--lyra-badge-solid-black-fill-info); }
+.lyra-badge--solid.lyra-badge--ink-black.lyra-badge--success { background: var(--lyra-badge-solid-black-fill-success); }
+.lyra-badge--solid.lyra-badge--ink-black.lyra-badge--warning { background: var(--lyra-badge-solid-black-fill-warning); }
+.lyra-badge--solid.lyra-badge--ink-black.lyra-badge--danger { background: var(--lyra-badge-solid-black-fill-danger); }
+
+/* Souligné au survol seulement. */
+.lyra-link { color: var(--lyra-color-accent-strong); text-decoration: none; text-underline-offset: 0.15em; }
+.lyra-link:hover { text-decoration: underline 0.08em; }
+.lyra-link:focus-visible { border-radius: var(--lyra-radius-sm); box-shadow: var(--lyra-focus-ring); outline: none; }
+/* A link without Href is a native button: it drops the button's own background, border, padding and font. */
+button.lyra-link { appearance: none; background-color: transparent; border: 0; cursor: pointer; font: inherit; padding: 0; }
+/* A link that opens a new tab says so with the external-link icon after its text, on the same baseline. */
+.lyra-link__external { display: inline-block; height: 0.875em; margin-inline-start: 0.25em; vertical-align: -0.0625em; width: 0.875em; }
+
+/* A natural image follows its own ratio when max-width narrows it. Contain and cover keep the box the
+   width and height attributes give them, the only box object-fit can fill; height:auto there would
+   replace it by the picture's own ratio and leave nothing to letterbox or crop. */
+.lyra-image { display: block; max-width: 100%; }
+.lyra-image--natural { height: auto; }
+.lyra-image--contain { object-fit: contain; }
+.lyra-image--cover { object-fit: cover; }
+
+.lyra-skeleton { display: grid; gap: var(--lyra-space-sm); }
+/* The placeholder takes the size of what it stands for, so it follows the density like it: a line is
+   half a control high, the circle an avatar, the rectangle two controls. Comfortable keeps 1, 3 and 5 rem. */
+.lyra-skeleton__item {
+    animation: lyra-pulse 1.6s ease-in-out infinite;
+    background: linear-gradient(90deg, var(--lyra-color-surface-muted), var(--lyra-color-surface-highlight), var(--lyra-color-surface-muted));
+    background-size: 200% 100%;
+    border-radius: var(--lyra-radius);
+    display: block;
+    min-height: calc(var(--lyra-control-height) / 2 - 0.125rem);
+    width: 100%;
+}
+.lyra-skeleton--circle .lyra-skeleton__item { aspect-ratio: 1; border-radius: var(--lyra-radius-circle); width: calc(var(--lyra-control-height) + 0.75rem); }
+.lyra-skeleton--rectangle .lyra-skeleton__item { min-height: calc(var(--lyra-control-height) * 2 + 0.5rem); }
+@keyframes lyra-pulse { to { background-position: -200% 0; } }
+

@@ -1,0 +1,8 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TValue
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+<div @ref="_root" @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-tree", Context.Dragged is not null ? "lyra-tree--dragging" : null)" role="tree" aria-label="@EffectiveLabel" aria-multiselectable="@(Multiple ? "true" : "false")">
+    <CascadingValue Value="Context">@ChildContent</CascadingValue>
+</div>

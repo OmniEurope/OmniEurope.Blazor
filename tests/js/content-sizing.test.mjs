@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
 const { planColumnWidths, takeContentTexts, widestTextOf } = await import(pathToFileURL(path.join(wwwroot, 'grid/content-sizing.js')).href);
 
 const column = (key, base, role = 'plain') => ({ key, base, role });

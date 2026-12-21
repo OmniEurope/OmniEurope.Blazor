@@ -1,0 +1,14 @@
+@namespace LyraEuropa.Blazor.Tests
+@using LyraEuropa.Blazor.Components
+
+@* The guard is the menu's: an entry at the first level and one inside a group both ask it. *@
+<LyraPanelMenu CanNavigate="CanNavigate">
+    <LyraPanelMenuItem Text="Section" Id="group-outer" Expanded="true">
+        <LyraPanelMenuItem Text="Detail" Href="/reports/detail" Id="leaf-detail" />
+    </LyraPanelMenuItem>
+    <LyraPanelMenuItem Text="Ailleurs" Href="/elsewhere" Id="leaf-elsewhere" />
+</LyraPanelMenu>
+
+@code {
+    [Parameter] public Func<string, Task<bool>>? CanNavigate { get; set; }
+}

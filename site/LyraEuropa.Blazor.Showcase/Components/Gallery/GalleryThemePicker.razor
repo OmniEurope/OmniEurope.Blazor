@@ -1,0 +1,24 @@
+@* The theme, the palette and the light or dark mode of the whole showcase, beside the title of every gallery
+   page: they write the same state as the customizer and the site header, so the page, the menu and the
+   customizer always agree. *@
+<div class="gallery-theme-picker">
+    <LyraDropDown TValue="string" Class="gallery-theme-picker__select" Options="ThemeOptions" Label="@Text["GalleryThemePicker"]"
+                  @bind-Value:get="Theme.Theme.Name" @bind-Value:set="Theme.SelectThemeByNameAsync" />
+    <LyraDropDown TValue="string" Class="gallery-theme-picker__select" Options="PaletteOptions" Label="@Text["GalleryPalettePicker"]"
+                  @bind-Value:get="Theme.Palette.Name" @bind-Value:set="Theme.SelectPaletteByNameAsync" />
+    <LyraButton Variant="LyraButtonVariant.Secondary" Label="@ModeLabel" title="@ModeLabel" Disabled="Theme.Theme.DarkOnly"
+                OnClick="ToggleModeAsync">
+        <LyraIcon Name="@(IsDark ? LyraIconName.ThemeLight : LyraIconName.ThemeDark)" />
+    </LyraButton>
+    @if (!OnThemePage)
+    {
+        <LyraButton Variant="LyraButtonVariant.Secondary" Label="@Foundations["ThemeOpenPage"]" title="@Foundations["ThemeOpenPage"]"
+                    OnClick="OpenThemePage">
+            <LyraIcon Name="LyraIconName.ThemeSystem" />
+        </LyraButton>
+    }
+    <LyraButton Variant="LyraButtonVariant.Secondary" Label="@Text["GalleryOpenCustomizer"]" title="@Text["GalleryOpenCustomizer"]"
+                OnClick="OpenCustomizer">
+        <LyraIcon Name="LyraIconName.Palette" />
+    </LyraButton>
+</div>

@@ -1,0 +1,28 @@
+@page "/components/country-flags"
+@using LyraEuropa.Blazor.Showcase.Examples.Feedback
+
+<GalleryPageFrame Slug="country-flags">
+    <Settings>
+        <LyraSettingsSection Title="@Text["CountryFlagsSettingsTitle"]" Description="@Text["CountryFlagsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["CountryFlagsUseTemplate"]" Description="@Text["CountryFlagsUseTemplateDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Globe" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="UseTemplate" aria-label="@Text["CountryFlagsUseTemplate"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CountryFlagsShowCode"]" Description="@Text["CountryFlagsShowCodeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowCode" aria-label="@Text["CountryFlagsShowCode"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CountryFlagsPreviewTitle"]</HeaderContent>
+            <ChildContent><CountryFlagExample UseTemplate="UseTemplate" ShowCode="ShowCode" /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

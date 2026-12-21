@@ -1,0 +1,58 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+<div @ref="_root"
+     @attributes="AdditionalAttributes"
+     id="@Id"
+     class="@Css("lyra-diff-viewer", $"lyra-diff-viewer--{PhaseName}", Unified ? "lyra-diff-viewer--inline" : null, FillAvailableHeight ? "lyra-diff-viewer--fill" : null, Disabled ? "lyra-diff-viewer--disabled" : null)"
+     role="group"
+     aria-label="@EffectiveLabel"
+     data-engine="@Engine.ToString().ToLowerInvariant()">
+    @if (ShowNavigation)
+    {
+        <div class="lyra-diff-viewer__bar">
+            <LyraButton Class="lyra-diff-viewer__previous" Variant="LyraButtonVariant.Ghost" Size="LyraControlSize.Small"
+                        Disabled="@(!NavigationReady)" Label="@Localize("DiffViewerPreviousChange")" title="@Localize("DiffViewerPreviousChange")" OnClick="GoToPreviousChangeAsync">
+                <Icon><LyraIcon Name="LyraIconName.ChevronUp" Size="LyraControlSize.Small" /></Icon>
+            </LyraButton>
+            <LyraButton Class="lyra-diff-viewer__next" Variant="LyraButtonVariant.Ghost" Size="LyraControlSize.Small"
+                        Disabled="@(!NavigationReady)" Label="@Localize("DiffViewerNextChange")" title="@Localize("DiffViewerNextChange")" OnClick="GoToNextChangeAsync">
+                <Icon><LyraIcon Name="LyraIconName.ChevronDown" Size="LyraControlSize.Small" /></Icon>
+            </LyraButton>
+        </div>
+    }
+    <div @ref="_host" class="lyra-diff-viewer__host" hidden="@(_phase != DiffPhase.Ready)"></div>
+    @if (_phase != DiffPhase.Ready)
+    {
+        @* Until Monaco is ready, and for good without it: the two texts side by side, or one above the other. *@
+        <div class="lyra-diff-viewer__panes">
+            <section class="lyra-diff-viewer__pane" aria-label="@EffectiveOriginalLabel">
+                <div class="lyra-diff-viewer__pane-title" aria-hidden="true">@EffectiveOriginalLabel</div>
+                <pre class="lyra-diff-viewer__text" tabindex="0">@Original</pre>
+            </section>
+            <section class="lyra-diff-viewer__pane" aria-label="@EffectiveModifiedLabel">
+                <div class="lyra-diff-viewer__pane-title" aria-hidden="true">@EffectiveModifiedLabel</div>
+                @if (ReadOnly)
+                {
+                    <pre class="lyra-diff-viewer__text" tabindex="0">@Modified</pre>
+                }
+                else
+                {
+                    <textarea class="lyra-diff-viewer__text lyra-diff-viewer__input"
+                              value="@Modified"
+                              disabled="@Disabled"
+                              spellcheck="false"
+                              wrap="off"
+                              aria-label="@EffectiveModifiedLabel"
+                              @oninput="HandleFallbackInputAsync"></textarea>
+                }
+            </section>
+        </div>
+        @if (_phase == DiffPhase.Failed)
+        {
+            <p class="lyra-diff-viewer__notice" role="status">@Localize("DiffViewerUnavailable")</p>
+        }
+    }
+</div>

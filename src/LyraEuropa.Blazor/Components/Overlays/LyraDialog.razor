@@ -1,0 +1,40 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+@if (Open)
+{
+    <div class="@(Modal ? "lyra-overlay" : "lyra-window-layer")" role="presentation" @onclick="HandleBackdropAsync">
+        <section @attributes="AdditionalAttributes"
+                 @ref="_dialog"
+                 id="@EffectiveId"
+                 class="@Css("lyra-dialog", SizeClass, IntentClass, Draggable ? "lyra-dialog--draggable" : null, Resizable ? "lyra-dialog--resizable" : null)"
+                 role="@(Dismissible ? "dialog" : "alertdialog")"
+                 aria-modal="@(Modal ? "true" : "false")"
+                 aria-labelledby="@TitleId"
+                 aria-describedby="@(Dismissible ? null : ContentId)"
+                 tabindex="@PanelTabIndex"
+                 @onclick:stopPropagation="true"
+                 @onkeydown="HandleKeyDownAsync">
+            @if (Modal) { <button type="button" class="lyra-visually-hidden" data-focus-sentinel aria-label="@Localize("DialogEnd")" @onfocus="FocusLastAsync"></button> }
+            <header class="lyra-dialog__header" data-lyra-dialog-drag-handle="@(Draggable ? string.Empty : null)">
+                @if (Intent != LyraTone.Neutral)
+                {
+                    <span class="lyra-dialog__intent" aria-hidden="true">@if (Icon is not null) { @Icon } else { <svg class="lyra-dialog__glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="@IntentGlyph" /></svg> }</span>
+                }
+                <h2 id="@TitleId" class="lyra-dialog__title">@(TitleContent ?? (RenderFragment)(builder => builder.AddContent(0, Title)))</h2>
+                @if (Dismissible && ShowClose)
+                {
+                    <button type="button" class="lyra-dialog__close" aria-label="@EffectiveCloseLabel" title="@EffectiveCloseLabel" autofocus="@(Modal && InitialFocus == LyraDialogInitialFocus.CloseButton)" @onclick="CloseAsync"><LyraIcon Name="LyraIconName.Close" Size="LyraControlSize.Small" /></button>
+                }
+            </header>
+            <div class="lyra-dialog__content" id="@(Dismissible ? null : ContentId)" tabindex="-1">@ChildContent</div>
+            @if (FooterContent is not null)
+            {
+                <footer class="lyra-dialog__footer">@FooterContent</footer>
+            }
+            @if (Modal) { <button type="button" class="lyra-visually-hidden" data-focus-sentinel aria-label="@Localize("DialogStart")" @onfocus="FocusFirstAsync"></button> }
+        </section>
+    </div>
+}

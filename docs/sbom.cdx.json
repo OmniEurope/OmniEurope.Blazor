@@ -6,16 +6,16 @@
     "timestamp": "2026-08-11T00:00:00Z",
     "component": {
       "type": "library",
-      "name": "OmniEurope.Blazor",
-      "version": "1.15.6"
+      "name": "LyraEuropa.Blazor",
+      "version": "1.0.0"
     },
     "properties": [
       {
-        "name": "omnieurope:source",
+        "name": "lyraeuropa:source",
         "value": "packages.lock.json"
       },
       {
-        "name": "omnieurope:generator",
+        "name": "lyraeuropa:generator",
         "value": "eng/Generate-Sbom.ps1"
       }
     ]
@@ -34,12 +34,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json;samples/OmniEurope.Blazor.Catalog/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json;samples/LyraEuropa.Blazor.Catalog/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -56,12 +56,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json;samples/OmniEurope.Blazor.Catalog/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json;samples/LyraEuropa.Blazor.Catalog/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -78,12 +78,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -100,12 +100,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -122,12 +122,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -144,12 +144,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -166,12 +166,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -188,12 +188,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -210,12 +210,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -232,12 +232,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -254,12 +254,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -276,12 +276,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -298,12 +298,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -320,12 +320,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json;samples/OmniEurope.Blazor.Catalog/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json;samples/LyraEuropa.Blazor.Catalog/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -342,12 +342,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -364,12 +364,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -386,12 +386,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json;samples/OmniEurope.Blazor.Catalog/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json;samples/LyraEuropa.Blazor.Catalog/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json"
         }
       ]
     },
@@ -408,12 +408,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -430,12 +430,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -452,12 +452,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -474,12 +474,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -496,12 +496,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -518,12 +518,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -540,12 +540,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -562,12 +562,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -584,12 +584,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -606,12 +606,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -628,12 +628,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json"
         }
       ]
     },
@@ -650,12 +650,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -672,12 +672,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -694,12 +694,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -716,12 +716,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -738,12 +738,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -760,12 +760,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -782,12 +782,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json"
         }
       ]
     },
@@ -804,12 +804,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -826,12 +826,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -848,12 +848,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -870,12 +870,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -892,12 +892,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -914,12 +914,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -936,12 +936,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -958,12 +958,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -980,12 +980,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -1002,12 +1002,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;eng/OmniEurope.Analyzers/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;eng/LyraEuropa.Analyzers/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json"
         }
       ]
     },
@@ -1024,12 +1024,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -1046,12 +1046,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -1068,12 +1068,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;eng/OmniEurope.Analyzers/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;eng/LyraEuropa.Analyzers/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json"
         }
       ]
     },
@@ -1090,12 +1090,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -1112,12 +1112,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -1134,12 +1134,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;eng/OmniEurope.Analyzers/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;eng/LyraEuropa.Analyzers/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json"
         }
       ]
     },
@@ -1156,12 +1156,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -1178,12 +1178,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -1200,12 +1200,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -1222,12 +1222,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -1244,12 +1244,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -1266,12 +1266,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -1288,12 +1288,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -1310,12 +1310,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -1332,12 +1332,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -1354,12 +1354,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1376,12 +1376,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1398,12 +1398,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1420,12 +1420,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -1442,12 +1442,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1464,12 +1464,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1486,12 +1486,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1508,12 +1508,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1530,12 +1530,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1552,12 +1552,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -1574,12 +1574,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1596,12 +1596,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1618,12 +1618,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1640,12 +1640,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1662,12 +1662,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1684,12 +1684,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -1706,12 +1706,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1728,12 +1728,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1750,12 +1750,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1772,12 +1772,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -1794,12 +1794,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1816,12 +1816,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1838,12 +1838,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1860,12 +1860,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -1882,12 +1882,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -1904,12 +1904,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -1926,12 +1926,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1948,12 +1948,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -1970,12 +1970,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -1992,12 +1992,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2014,12 +2014,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2036,12 +2036,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2058,12 +2058,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2080,12 +2080,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -2102,12 +2102,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2124,12 +2124,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2146,12 +2146,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2168,12 +2168,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2190,12 +2190,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2212,12 +2212,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2234,12 +2234,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2256,12 +2256,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -2278,12 +2278,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -2300,12 +2300,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -2322,12 +2322,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -2344,12 +2344,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -2366,12 +2366,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2388,12 +2388,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2410,12 +2410,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2432,12 +2432,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2454,12 +2454,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2476,12 +2476,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2501,12 +2501,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "url"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -2523,12 +2523,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -2545,12 +2545,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2567,12 +2567,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.PublicApiGuard/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase.Examples/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;src/OmniEurope.Blazor/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.PublicApiGuard/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase.Examples/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;src/LyraEuropa.Blazor/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2589,12 +2589,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2611,12 +2611,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.AutoSmoke/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.AutoSmoke/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2633,12 +2633,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -2655,12 +2655,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -2677,12 +2677,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -2699,12 +2699,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -2721,12 +2721,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -2743,12 +2743,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -2765,12 +2765,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -2787,12 +2787,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -2809,12 +2809,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -2831,12 +2831,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json"
         }
       ]
     },
@@ -2853,12 +2853,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.AutoSmoke.Client/packages.lock.json;samples/OmniEurope.Blazor.WasmSmoke/packages.lock.json;site/OmniEurope.Blazor.Showcase/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.AutoSmoke.Client/packages.lock.json;samples/LyraEuropa.Blazor.WasmSmoke/packages.lock.json;site/LyraEuropa.Blazor.Showcase/packages.lock.json"
         }
       ]
     },
@@ -2875,12 +2875,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -2900,12 +2900,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "url"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers/packages.lock.json;src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers/packages.lock.json;src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -2922,12 +2922,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2944,12 +2944,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2966,12 +2966,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -2988,12 +2988,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -3010,12 +3010,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -3032,12 +3032,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -3056,19 +3056,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.Web.WebView2--1.0.4370.26--LICENSE.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55"
         }
       ]
@@ -3086,12 +3086,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -3110,19 +3110,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.Windows.AI.MachineLearning--2.1.74--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "66395f8cb219087fae2bd025010bd9076b736c14f03b48f20295471c0c376814"
         }
       ]
@@ -3143,12 +3143,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "url"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -3167,19 +3167,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.Windows.SDK.BuildTools.MSIX--1.7.251221100--sdk_license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "a7a5c7e7ff998558983d6aca2702117c328aeb0c6404d298cb275f5623c6fd13"
         }
       ]
@@ -3197,12 +3197,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -3221,19 +3221,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.WindowsAppSDK--2.5.1--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
         }
       ]
@@ -3253,19 +3253,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.WindowsAppSDK.AI--2.5.5--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
         }
       ]
@@ -3285,19 +3285,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.WindowsAppSDK.Base--2.0.4--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
         }
       ]
@@ -3317,19 +3317,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.WindowsAppSDK.DWrite--2.1.0--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
         }
       ]
@@ -3349,19 +3349,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.WindowsAppSDK.Foundation--2.3.12--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
         }
       ]
@@ -3381,19 +3381,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.WindowsAppSDK.InteractiveExperiences--2.1.9--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
         }
       ]
@@ -3413,19 +3413,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.WindowsAppSDK.ML--2.1.94--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "656aab74c15aa9f9964bcdcc993eb2755cbdb4822d5e0e3bc61d2e281897f758"
         }
       ]
@@ -3445,19 +3445,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.WindowsAppSDK.Runtime--2.5.1--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
         }
       ]
@@ -3477,19 +3477,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.WindowsAppSDK.Search--2.5.5--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
         }
       ]
@@ -3509,19 +3509,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.WindowsAppSDK.Widgets--2.0.5--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
         }
       ]
@@ -3541,19 +3541,19 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "file"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/Microsoft.WindowsAppSDK.WinUI--2.3.9--license.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
         }
       ]
@@ -3571,12 +3571,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -3596,12 +3596,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "url"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers/packages.lock.json;src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers/packages.lock.json;src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -3618,12 +3618,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -3640,12 +3640,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -3662,12 +3662,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -3684,12 +3684,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -3706,12 +3706,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -3728,12 +3728,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -3750,12 +3750,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -3772,12 +3772,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -3794,12 +3794,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -3816,12 +3816,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -3838,12 +3838,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -3860,12 +3860,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -3882,12 +3882,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -3904,12 +3904,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -3926,12 +3926,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "site/OmniEurope.Blazor.Showcase.Back/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json"
         }
       ]
     },
@@ -3948,12 +3948,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -3970,12 +3970,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -3992,12 +3992,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -4014,12 +4014,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json"
         }
       ]
     },
@@ -4036,12 +4036,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -4058,12 +4058,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -4080,12 +4080,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -4102,12 +4102,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -4124,12 +4124,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -4146,12 +4146,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -4168,12 +4168,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -4190,12 +4190,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers/packages.lock.json;src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers/packages.lock.json;src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -4212,12 +4212,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "src/OmniEurope.Blazor.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "src/LyraEuropa.Blazor.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -4234,12 +4234,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers/packages.lock.json"
         }
       ]
     },
@@ -4256,12 +4256,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -4278,12 +4278,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
         }
       ]
     },
@@ -4300,12 +4300,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -4322,12 +4322,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -4344,12 +4344,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -4366,12 +4366,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -4388,12 +4388,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -4410,12 +4410,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -4432,12 +4432,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -4454,12 +4454,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -4476,12 +4476,12 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:lock-files",
-          "value": "eng/OmniEurope.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Analyzers.Tests/packages.lock.json;tests/OmniEurope.Blazor.Showcase.Back.Tests/packages.lock.json;tests/OmniEurope.Blazor.Tests/packages.lock.json"
+          "name": "lyraeuropa:lock-files",
+          "value": "eng/LyraEuropa.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Analyzers.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -4498,28 +4498,28 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:origin",
+          "name": "lyraeuropa:origin",
           "value": "vendored"
         },
         {
-          "name": "omnieurope:display-name",
+          "name": "lyraeuropa:display-name",
           "value": "Inter"
         },
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/fontsource-inter--5.3.0--OFL.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
         },
         {
-          "name": "omnieurope:vendored-files",
-          "value": "src/OmniEurope.Blazor/wwwroot/fonts/inter-latin-wght-normal.woff2;src/OmniEurope.Blazor/wwwroot/fonts/OFL-inter.txt"
+          "name": "lyraeuropa:vendored-files",
+          "value": "src/LyraEuropa.Blazor/wwwroot/fonts/inter-latin-wght-normal.woff2;src/LyraEuropa.Blazor/wwwroot/fonts/OFL-inter.txt"
         }
       ]
     },
@@ -4536,28 +4536,28 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:origin",
+          "name": "lyraeuropa:origin",
           "value": "vendored"
         },
         {
-          "name": "omnieurope:display-name",
+          "name": "lyraeuropa:display-name",
           "value": "JetBrains Mono"
         },
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/fontsource-jetbrains-mono--5.3.0--OFL.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b"
         },
         {
-          "name": "omnieurope:vendored-files",
-          "value": "src/OmniEurope.Blazor/wwwroot/fonts/jetbrains-mono-latin-wght-normal.woff2;src/OmniEurope.Blazor/wwwroot/fonts/OFL-jetbrains-mono.txt"
+          "name": "lyraeuropa:vendored-files",
+          "value": "src/LyraEuropa.Blazor/wwwroot/fonts/jetbrains-mono-latin-wght-normal.woff2;src/LyraEuropa.Blazor/wwwroot/fonts/OFL-jetbrains-mono.txt"
         }
       ]
     },
@@ -4574,28 +4574,28 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:origin",
+          "name": "lyraeuropa:origin",
           "value": "vendored"
         },
         {
-          "name": "omnieurope:display-name",
+          "name": "lyraeuropa:display-name",
           "value": "Lexend"
         },
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/fontsource-lexend--5.3.0--OFL.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "cdfed8f91b0660b004befb744757918b7c7d40dc2201b6c6d0a86b2fab9408f8"
         },
         {
-          "name": "omnieurope:vendored-files",
-          "value": "src/OmniEurope.Blazor/wwwroot/fonts/lexend-latin-wght-normal.woff2;src/OmniEurope.Blazor/wwwroot/fonts/OFL-lexend.txt"
+          "name": "lyraeuropa:vendored-files",
+          "value": "src/LyraEuropa.Blazor/wwwroot/fonts/lexend-latin-wght-normal.woff2;src/LyraEuropa.Blazor/wwwroot/fonts/OFL-lexend.txt"
         }
       ]
     },
@@ -4612,28 +4612,28 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:origin",
+          "name": "lyraeuropa:origin",
           "value": "vendored"
         },
         {
-          "name": "omnieurope:display-name",
+          "name": "lyraeuropa:display-name",
           "value": "Source Serif 4"
         },
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/fontsource-source-serif-4--5.3.0--OFL.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "77bcb06906baede63adad41f870472cc78f36745bfdc88cd28c6823763bb537e"
         },
         {
-          "name": "omnieurope:vendored-files",
-          "value": "src/OmniEurope.Blazor/wwwroot/fonts/source-serif-4-latin-wght-normal.woff2;src/OmniEurope.Blazor/wwwroot/fonts/OFL-source-serif-4.txt"
+          "name": "lyraeuropa:vendored-files",
+          "value": "src/LyraEuropa.Blazor/wwwroot/fonts/source-serif-4-latin-wght-normal.woff2;src/LyraEuropa.Blazor/wwwroot/fonts/OFL-source-serif-4.txt"
         }
       ]
     },
@@ -4650,28 +4650,28 @@
       ],
       "properties": [
         {
-          "name": "omnieurope:origin",
+          "name": "lyraeuropa:origin",
           "value": "vendored"
         },
         {
-          "name": "omnieurope:display-name",
+          "name": "lyraeuropa:display-name",
           "value": "Phosphor Icons"
         },
         {
-          "name": "omnieurope:license-kind",
+          "name": "lyraeuropa:license-kind",
           "value": "expression"
         },
         {
-          "name": "omnieurope:license-file",
+          "name": "lyraeuropa:license-file",
           "value": "docs/third-party-licenses/phosphor-icons--2.1.1--LICENSE.txt"
         },
         {
-          "name": "omnieurope:license-file-sha256",
+          "name": "lyraeuropa:license-file-sha256",
           "value": "b5b1f1da112d18ea2147decfd48ddc1bf2b5aeb6c265381579340e95b15a2bb2"
         },
         {
-          "name": "omnieurope:vendored-files",
-          "value": "src/OmniEurope.Blazor/Internal/PhosphorIconGlyphs.cs;src/OmniEurope.Blazor/Internal/PhosphorIcons.txt"
+          "name": "lyraeuropa:vendored-files",
+          "value": "src/LyraEuropa.Blazor/Internal/PhosphorIconGlyphs.cs;src/LyraEuropa.Blazor/Internal/PhosphorIcons.txt"
         }
       ]
     }

@@ -8,7 +8,7 @@
       "reason": "Ready refuse une surface démontée dont le module est chargé : c'est l'état de la face source, où chaque appelant teste d'abord la face (Visual) et ne lit donc jamais Ready. La garde reste pour qu'un futur appelant n'écrive pas dans une surface démontée."
     },
     {
-      "file": "Internal/OmniHtmlText.cs",
+      "file": "Internal/LyraHtmlText.cs",
       "lines": 2,
       "branches": 1,
       "reason": "AppendChildren saute un nœud ni texte ni élément (commentaire, instruction) : l'assainisseur les retire avant l'analyse, aucun n'arrive jusque-là. Le saut reste pour qu'un tel nœud ne soit jamais écrit dans le texte exporté."
@@ -20,13 +20,13 @@
       "reason": "À la disposition, des info-bulles non installées alors que le module est chargé : seul un rendu dont l'installation a échoué y mène, et cet échec emporte le circuit avant la disposition (OnAfterRenderAsync ne passe pas par une ErrorBoundary). La condition reste : la page compte les grilles qui ont installé les écouteurs partagés, une désinstallation de trop priverait les autres."
     },
     {
-      "file": "Components/Data/OmniSpreadsheet.razor.cs",
+      "file": "Components/Data/LyraSpreadsheet.razor.cs",
       "lines": 1,
       "branches": 1,
       "reason": "CommitAsync sans saisie en cours : seul un second Entrée ou Tab déjà en vol sur Blazor Server y mène (le serveur garde le gestionnaire de l'éditeur retiré jusqu'à l'accusé du rendu), ce que bUnit ne peut pas livrer après le rendu. Sans la garde, ce second appui écrirait un brouillon vide et effacerait la cellule."
     },
     {
-      "file": "Components/Data/OmniKanban.razor.cs",
+      "file": "Components/Data/LyraKanban.razor.cs",
       "lines": 0,
       "branches": 1,
       "reason": "PlaceWithout pour une carte absente de la colonne visée : seul un dragenter déjà en vol sur Blazor Server, parti d'un rendu antérieur à un rafraîchissement des cartes, porte une colonne et un index qui ne vont plus ensemble ; bUnit ne livre pas un événement d'un gestionnaire retiré. La carte tombe alors en fin de colonne au lieu d'un index -1 envoyé à OnItemMove."
@@ -38,7 +38,7 @@
       "reason": "IndexOfVisible ne trouve pas la colonne d'une cellule cliquée : le rappel est construit au rendu pour une colonne visible, seul un clic déjà en vol sur Blazor Server, parti d'un rendu antérieur au masquage de la colonne, y mène ; bUnit ne livre pas l'événement d'une cellule retirée. La garde rend -1 au lieu d'un index d'une autre colonne."
     },
     {
-      "file": "Components/Data/OmniDataGridColumn.razor.cs",
+      "file": "Components/Data/LyraDataGridColumn.razor.cs",
       "lines": 0,
       "branches": 2,
       "reason": "Equivalent compare les types des cibles de deux délégués de même méthode mais inégaux : leurs cibles sont alors non nulles, sauf pour un délégué statique fermé sur null (Delegate.CreateDelegate). Les ?. restent pour qu'un tel délégué ne lève pas pendant le rendu."
@@ -62,31 +62,31 @@
       "reason": "TakeNextId reprend sa boucle quand node_N existe déjà : NextNumericId part du plus grand node_N du document à chaque Set, donc l'identifiant proposé est libre au premier tour. La boucle reste pour qu'un identifiant ne soit jamais réutilisé."
     },
     {
-      "file": "Components/Diagram/OmniMindMapNodeProperties.razor.cs",
+      "file": "Components/Diagram/LyraMindMapNodeProperties.razor.cs",
       "lines": 0,
       "branches": 4,
       "reason": "Le panneau n'est dessiné qu'avec un nœud sélectionné : SelectedGroup et EditAsync sans nœud ne sont atteints que par une saisie déjà en vol sur Blazor Server après la fin de la sélection. SetGroupAsync d'un groupe nul ou hors palette : la liste déroulante et les pastilles ne proposent que la palette. La liaison exige une propriété (FieldIdentifier), d'où SelectedGroup."
     },
     {
-      "file": "Internal/OmniHtmlSanitizer.cs",
+      "file": "Internal/LyraHtmlSanitizer.cs",
       "lines": 1,
       "branches": 1,
       "reason": "KeepChildren d'un conteneur sans parent : les conteneurs retirés sont des éléments du corps du document analysé, qui ont toujours un parent, même quand un conteneur englobant a été détaché avant eux. La garde évite une exception sur un nœud racine."
     },
     {
-      "file": "Components/Scheduling/OmniScheduler.razor.cs",
+      "file": "Components/Scheduling/LyraScheduler.razor.cs",
       "lines": 2,
       "branches": 4,
       "reason": "Clic, prise, glisser et pose d'un rendez-vous dont l'original n'est plus dans Items, et pose sans rendez-vous porté : chaque rendu retire le port d'un rendez-vous disparu et le bouton de pose n'existe que pendant un port ; seul un événement déjà en vol sur Blazor Server, parti d'un rendu antérieur, y mène."
     },
     {
-      "file": "Components/Pages/OmniWizard.razor.cs",
+      "file": "Components/Pages/LyraWizard.razor.cs",
       "lines": 0,
       "branches": 1,
       "reason": "PreviousAsync à la première étape : le bouton Précédent n'est dessiné qu'à partir de la deuxième ; seul un clic déjà en vol sur Blazor Server y mène."
     },
     {
-      "file": "Components/Theming/OmniAppearanceWindow.razor.cs",
+      "file": "Components/Theming/LyraAppearanceWindow.razor.cs",
       "lines": 2,
       "branches": 0,
       "reason": "TextSizeValue et ControlSizeValue ne servent que de cible à l'expression de liaison des curseurs (ValueExpression, lue par FieldIdentifier sans être évaluée) : leur corps n'est jamais exécuté."
@@ -98,13 +98,13 @@
       "reason": "Proofreader sans passage ouvert, LoadSuggestionsAsync et RecordAsync sans passage ou sans relecteur : Proofreader n'est lu qu'avec un passage ouvert, le menu n'appelle LoadSuggestionsAsync qu'à son ouverture, sur le passage qu'il vient d'ouvrir, et ne dessine les entrées de RecordAsync que tant que le passage a un relecteur (elles disparaissent quand les extensions changent) ; seul un clic déjà en vol sur Blazor Server y mène."
     },
     {
-      "file": "Components/Feedback/OmniStatusBadge.razor.cs",
+      "file": "Components/Feedback/LyraStatusBadge.razor.cs",
       "lines": 0,
       "branches": 2,
       "reason": "TimestampText sans horodatage : il n'est lu que dans la marque « périmé », qui exige un horodatage. Un délai négatif au moment de poser la minuterie : la valeur vient d'être lue non périmée sur la même horloge, seul un temps écoulé entre les deux lectures (une horloge avancée par un autre fil) y mène ; le délai est alors ramené à zéro."
     },
     {
-      "file": "Components/Forms/OmniNumeric.razor.cs",
+      "file": "Components/Forms/LyraNumeric.razor.cs",
       "lines": 1,
       "branches": 1,
       "reason": "ClampToBounds d'une valeur nulle : InputBase ne passe à TryParseValueFromString qu'un texte non vide pour un type nullable, et la conversion d'un texte non vide ne donne jamais null ; un type non nullable ne peut pas valoir null. La garde évite de comparer null aux bornes."
@@ -119,13 +119,13 @@
       "file": "Internal/GridLayoutInterop.cs",
       "lines": 1,
       "branches": 1,
-      "reason": "ApplyColumnLayoutAsync sans module : ses deux appelants viennent d'attendre le module (ModuleAsync, la synchronisation du défilement) ; seule une disposition de la grille survenue pendant ces attentes le retire, ce que bUnit ne sait pas intercaler. La garde évite d'appeler un module libéré (leçon de OmniDialog, 1f70239)."
+      "reason": "ApplyColumnLayoutAsync sans module : ses deux appelants viennent d'attendre le module (ModuleAsync, la synchronisation du défilement) ; seule une disposition de la grille survenue pendant ces attentes le retire, ce que bUnit ne sait pas intercaler. La garde évite d'appeler un module libéré (leçon de LyraDialog, 1f70239)."
     },
     {
-      "file": "Components/Actions/OmniSplitButton.razor.cs",
+      "file": "Components/Actions/LyraSplitButton.razor.cs",
       "lines": 0,
       "branches": 1,
-      "reason": "OpenAsync d'un bouton désactivé : la flèche est alors un OmniButton désactivé, qui ne reçoit ni clic ni focus, donc ni touche ; seul l'état occupé (Busy), qui garde le focus, atteint la garde."
+      "reason": "OpenAsync d'un bouton désactivé : la flèche est alors un LyraButton désactivé, qui ne reçoit ni clic ni focus, donc ni touche ; seul l'état occupé (Busy), qui garde le focus, atteint la garde."
     },
     {
       "file": "Internal/GridFilterEditor.cs",
@@ -134,7 +134,7 @@
       "reason": "FilterSummary d'un filtre actif sans aucune condition : IsActive exige une première ou une seconde condition, donc first ou second n'est jamais nul à la fois ; le repli vide reste pour ne jamais écrire null dans l'en-tête."
     },
     {
-      "file": "Components/Charts/OmniChartContext.cs",
+      "file": "Components/Charts/LyraChartContext.cs",
       "lines": 0,
       "branches": 1,
       "reason": "VisibleCategoryIndexes avec un pas de catégorie nul ou négatif : au-delà de deux catégories, deux positions voisines diffèrent toujours d'une largeur de tracé positive."
@@ -146,13 +146,13 @@
       "reason": "StackBaseline qui parcourt toutes les séries sans trouver la sienne : elle n'est appelée que pour une série enregistrée, qui figure donc dans la liste et arrête la boucle."
     },
     {
-      "file": "Components/Charts/OmniChartGeometry.cs",
+      "file": "Components/Charts/LyraChartGeometry.cs",
       "lines": 1,
       "branches": 1,
       "reason": "Domains d'une liste vide : AreaPoints rend déjà une chaîne vide sans points, et les autres appelants (Points, ProjectedPoint, ColumnRect, BarRect) indexent un point existant. La garde évite Min et Max sur une suite vide."
     },
     {
-      "file": "Components/Editor/OmniHtmlEditor.razor.cs",
+      "file": "Components/Editor/LyraHtmlEditor.razor.cs",
       "lines": 0,
       "branches": 2,
       "reason": "SurfaceReference en face visuelle sans surface montée : SyncAsync revendique le montage avant tout await, au rendu qui suit le passage en face visuelle ; seule une commande déjà en vol entre ce passage et ce rendu y mène."
@@ -164,19 +164,19 @@
       "reason": "InsertPaletteCharacterAsync verrouillé ou en face source : la palette n'est dessinée qu'en face visuelle et déverrouillée, seul un clic en vol l'atteint."
     },
     {
-      "file": "Components/Forms/OmniTemplateForm.razor",
+      "file": "Components/Forms/LyraTemplateForm.razor",
       "lines": 0,
       "branches": 1,
       "reason": "Le rendu sans contexte d'édition résolu : OnParametersSet lève sans Model ni EditContext et résout toujours l'un des deux avant le premier rendu."
     },
     {
-      "file": "Components/Forms/OmniTextBox.razor.cs",
+      "file": "Components/Forms/LyraTextBox.razor.cs",
       "lines": 0,
       "branches": 1,
-      "reason": "CopyAsync sans texte en attente et sans valeur (CurrentValueAsString nul) : le bouton de copie est désactivé quand la valeur est vide (Disabled || IsNullOrEmpty), un OmniButton désactivé ne reçoit aucun clic."
+      "reason": "CopyAsync sans texte en attente et sans valeur (CurrentValueAsString nul) : le bouton de copie est désactivé quand la valeur est vide (Disabled || IsNullOrEmpty), un LyraButton désactivé ne reçoit aucun clic."
     },
     {
-      "file": "Components/Theming/OmniThemePresets.cs",
+      "file": "Components/Theming/LyraThemePresets.cs",
       "lines": 0,
       "branches": 2,
       "reason": "DefaultFontFor d'un thème sans police ou d'une police hors catalogue : les 15 thèmes du catalogue déclarent chacun une police du catalogue, invariant que fixe EveryCatalogueTheme_NamesACatalogueFont_ItsDefault ; le repli sert un futur thème."
@@ -206,16 +206,16 @@
       "reason": "ExtraSeries, seconde boucle : test du délégué que le compilateur met en cache dans la fermeture (offset IL 217, toujours vide à chaque appel), et fin d'énumération après un ajout (offset IL 302) : dix candidates pour trois places, la boucle s'arrête à trois bien avant d'épuiser la liste."
     },
     {
-      "file": "Components/Data/OmniSortableList.razor.cs",
+      "file": "Components/Data/LyraSortableList.razor.cs",
       "lines": 0,
       "branches": 1,
       "reason": "IsUnchanged sans élément porté : seul DropAsync l'appelle, et seulement pendant un déplacement (clavier ou pointeur), quand la liste portée a au moins un élément. La garde reste pour qu'un futur appelant ne lise jamais le premier élément d'une liste vide."
     },
     {
-      "file": "Components/Media/OmniMediaTile.razor.cs",
+      "file": "Components/Media/LyraMediaTile.razor.cs",
       "lines": 1,
       "branches": 1,
-      "reason": "SetZoomAsync vers le niveau déjà affiché : zoom arrière et retour à 100 % sont désactivés à 100 %, zoom avant au maximum, et un OmniButton désactivé ne reçoit aucun clic ; entre les bornes, un pas d'un quart change toujours le niveau au centième. La garde reste pour que ZoomChanged ne soit jamais levé sans changement."
+      "reason": "SetZoomAsync vers le niveau déjà affiché : zoom arrière et retour à 100 % sont désactivés à 100 %, zoom avant au maximum, et un LyraButton désactivé ne reçoit aucun clic ; entre les bornes, un pas d'un quart change toujours le niveau au centième. La garde reste pour que ZoomChanged ne soit jamais levé sans changement."
     }
   ]
 }

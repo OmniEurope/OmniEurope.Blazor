@@ -1,0 +1,12 @@
+@* ANSI sequences: the line stays written as it is, only the display changes. Render draws the colours and the
+   bold, Hide removes the codes without drawing anything, Raw shows the raw line; the search covers the text
+   shown. LyraAnsiText does the same outside a log, for a grid cell. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraSelectBar TValue="LyraAnsiMode" Id="demo-ansi-mode" Label="Escape sequences" Options="AnsiModes" @bind-Value="AnsiMode" />
+    <LyraLogViewer Id="demo-ansi-log" Lines="AnsiLines" AnsiMode="AnsiMode" Label="Log with ANSI colours"
+                   ShowSearch="true" ShowTimestamps="false" Height="11rem" />
+    <LyraRow Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+        <span>The same line in a cell :</span>
+        <LyraAnsiText Id="demo-ansi-text" Text="@AnsiLines[0].Text" Mode="AnsiMode" />
+    </LyraRow>
+</LyraStack>

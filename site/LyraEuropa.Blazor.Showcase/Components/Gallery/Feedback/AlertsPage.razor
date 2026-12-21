@@ -1,0 +1,70 @@
+@page "/components/alerts"
+@using LyraEuropa.Blazor.Showcase.Examples.Feedback
+
+<GalleryPageFrame Slug="alerts">
+    <Settings>
+        <LyraSettingsSection Title="@Text["AlertsSettingsTitle"]" Description="@Text["AlertsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["AlertsSeverity"]" Description="@Text["AlertsSeverityDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Warning" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraSeverity" Options="@SeverityOptions" @bind-Value="Severity" Label="@Text["AlertsSeverity"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AlertsVariant"]" Description="@Text["AlertsVariantDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraFill" Options="@FillOptions" @bind-Value="Fill" Label="@Text["AlertsVariant"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AlertsShowTitle"]" Description="@Text["AlertsShowTitleDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowTitle" aria-label="@Text["AlertsShowTitle"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AlertsShowIcon"]" Description="@Text["AlertsShowIconDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Star" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowIcon" aria-label="@Text["AlertsShowIcon"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AlertsDismissible"]" Description="@Text["AlertsDismissibleDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Dismissible" aria-label="@Text["AlertsDismissible"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AlertsLive"]" Description="@Text["AlertsLiveDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Bell" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Live" aria-label="@Text["AlertsLive"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AlertsLongText"]" Description="@Text["AlertsLongTextDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="LongText" aria-label="@Text["AlertsLongText"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["AlertsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <AlertExample Severity="Severity" Fill="Fill" ShowTitle="ShowTitle" ShowIcon="ShowIcon"
+                              Live="Live" LongText="LongText" Dismissible="Dismissible" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["AlertsGalleryTitle"]</HeaderContent>
+            <ChildContent><AlertGalleryExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

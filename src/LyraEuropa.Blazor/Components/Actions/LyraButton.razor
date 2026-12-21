@@ -1,0 +1,20 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* Busy is not disabled (it would change size and colours); preventDefault stops a form resubmitting on Enter.
+   The host's attributes come first, so the button's own class, type and state attributes win. *@
+<button @attributes="AdditionalAttributes"
+        id="@Id"
+        class="@Css("lyra-button", $"lyra-button--{Variant.ToString().ToLowerInvariant()}", $"lyra-button--{Size.ToString().ToLowerInvariant()}", IconOnly ? "lyra-button--icon" : null, Busy ? "lyra-busy" : null, Indicator ? "lyra-button--indicator" : null, Inline ? "lyra-button--inline" : null)"
+        type="@ButtonType.ToString().ToLowerInvariant()"
+        disabled="@Disabled"
+        aria-busy="@(Busy ? "true" : null)"
+        aria-label="@AccessibleName"
+        @onclick="HandleClickAsync"
+        @onclick:preventDefault="Busy">
+    <span class="lyra-button__content">@Icon@ChildContent</span>
+    @if (Indicator)
+    {
+        <span class="lyra-button__indicator" aria-hidden="true"></span>
+    }
+</button>

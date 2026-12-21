@@ -1,0 +1,12 @@
+@* A chip list built with LyraBadge alone: Removable adds the close button, OnRemove removes the chip from the list.
+   The button is named "Remove" followed by the text of the chip. *@
+<LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true" Id="gallery-badge-removable">
+    @foreach (var destination in Destinations)
+    {
+        <LyraBadge @key="destination" Tone="LyraTone.Accent" Fill="LyraFill.Tonal" Removable="true" OnRemove="() => Remove(destination)">@destination</LyraBadge>
+    }
+    @if (Destinations.Count == 0)
+    {
+        <LyraText Tone="LyraTextTone.Muted">No destination left.</LyraText>
+    }
+</LyraStack>

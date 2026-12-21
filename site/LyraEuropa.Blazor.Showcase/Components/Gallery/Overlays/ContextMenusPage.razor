@@ -1,0 +1,56 @@
+@page "/components/context-menus"
+@using LyraEuropa.Blazor.Showcase.Examples.Overlays
+
+<GalleryPageFrame Slug="context-menus">
+    <Settings>
+        <LyraSettingsSection Title="@Text["ContextMenusSettingsTitle"]" Description="@Text["ContextMenusSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["ContextMenusShowDelete"]" Description="@Text["ContextMenusShowDeleteDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Delete" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDelete" aria-label="@Text["ContextMenusShowDelete"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ContextMenusDisableRename"]" Description="@Text["ContextMenusDisableRenameDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableRename" aria-label="@Text["ContextMenusDisableRename"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ContextMenusDisabled"]" Description="@Text["ContextMenusDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["ContextMenusDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ContextMenusKeepOpen"]" Description="@Text["ContextMenusKeepOpenDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="KeepOpen" aria-label="@Text["ContextMenusKeepOpen"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ContextMenusPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-context-zone">
+                    <ContextMenusExample ShowDelete="ShowDelete" DisableRename="DisableRename" KeepOpen="KeepOpen" Disabled="Disabled" />
+                </div>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["ContextMenusKeyboardHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ContextMenusRowsTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-context-rows">
+                    <ContextMenuRowsExample />
+                </div>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["ContextMenusRowsHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

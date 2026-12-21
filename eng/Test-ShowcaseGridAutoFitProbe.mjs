@@ -16,8 +16,8 @@ const { send, evaluate, waitFor, mouse, start: startShowcase, finish } = await o
 
 const grid = '#demo-grid-capped-long';
 const longText = 'Établissement public de coopération intercommunale du Grand Est';
-const headerWidth = key => evaluate(`document.querySelector('${grid} th[data-omni-col="${key}"]').getBoundingClientRect().width`);
-const handleCenter = key => evaluate(`(() => { const box = document.querySelector('${grid} th[data-omni-col="${key}"] .omni-data-grid__resize-handle').getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`);
+const headerWidth = key => evaluate(`document.querySelector('${grid} th[data-lyra-col="${key}"]').getBoundingClientRect().width`);
+const handleCenter = key => evaluate(`(() => { const box = document.querySelector('${grid} th[data-lyra-col="${key}"] .lyra-data-grid__resize-handle').getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`);
 const doubleClick = async point => {
   await mouse('mouseMoved', point, { button: 'none' });
   await mouse('mousePressed', point, { clickCount: 1 });
@@ -26,9 +26,9 @@ const doubleClick = async point => {
   await mouse('mouseReleased', point, { clickCount: 2 });
 };
 // Width the long value needs in a cell of this grid: the text laid out with the cell's own font and
-// padding, measured on a canvas, independently of omni-grid.js and without touching the page's styles.
+// padding, measured on a canvas, independently of lyra-grid.js and without touching the page's styles.
 const neededWidth = () => evaluate(`(() => {
-  const cell = document.querySelector('${grid} tbody td[data-omni-col="Applicant"]');
+  const cell = document.querySelector('${grid} tbody td[data-lyra-col="Applicant"]');
   const style = getComputedStyle(cell);
   const context = document.createElement('canvas').getContext('2d');
   context.font = [style.fontStyle, style.fontWeight, style.fontSize, style.fontFamily].join(" ");
@@ -41,14 +41,14 @@ const hasLongText = `[...document.querySelectorAll('${grid} tbody td')].some(cel
 await startShowcase(siteUrl);
 await pause(1500);
 await evaluate("Blazor.navigateTo('/components/data-grid-variants')");
-await waitFor('la grille virtualisée de la vitrine', `document.querySelectorAll('${grid} tbody tr[data-omni-row-index]').length > 3`);
+await waitFor('la grille virtualisée de la vitrine', `document.querySelectorAll('${grid} tbody tr[data-lyra-row-index]').length > 3`);
 await evaluate(`document.querySelector('${grid}').scrollIntoView({ block: 'center' })`);
 await pause(300);
 const results = [];
 
 // Where the gesture is offered: Demandeur follows the grid, Référence opts out; both keep the drag.
 const handles = await evaluate(`(() => {
-  const read = key => { const handle = document.querySelector('${grid} th[data-omni-col="' + key + '"] .omni-data-grid__resize-handle'); return { autofit: handle.hasAttribute('data-omni-autofit'), drag: handle.hasAttribute('data-omni-drag') }; };
+  const read = key => { const handle = document.querySelector('${grid} th[data-lyra-col="' + key + '"] .lyra-data-grid__resize-handle'); return { autofit: handle.hasAttribute('data-lyra-autofit'), drag: handle.hasAttribute('data-lyra-drag') }; };
   return { reference: read('Reference'), applicant: read('Applicant') };
 })()`);
 check(handles.applicant.autofit && handles.applicant.drag, `Poignée Demandeur inattendue : ${JSON.stringify(handles.applicant)}.`);
@@ -69,14 +69,14 @@ check(Math.abs(referenceAfter - referenceBefore) < 1, `Référence (AutoFit="fal
 results.push('colonne retirée inchangée');
 
 await doubleClick(await handleCenter('Applicant'));
-await waitFor('l\'ajustement de Demandeur', `document.querySelector('${grid} th[data-omni-col="Applicant"]').getBoundingClientRect().width >= ${needed}`);
+await waitFor('l\'ajustement de Demandeur', `document.querySelector('${grid} th[data-lyra-col="Applicant"]').getBoundingClientRect().width >= ${needed}`);
 await pause(500);
 const fitted = await headerWidth('Applicant');
 check(fitted >= needed && fitted <= needed + 8, `Largeur ajustée ${fitted} px pour un besoin de ${needed} px.`);
 results.push(`double clic ${Math.round(before)} -> ${Math.round(fitted)} px (besoin ${Math.round(needed)} px)`);
 
 // Scroll the long row into the window: its cell is not clipped.
-await evaluate(`(() => { const viewport = document.querySelector('${grid} .omni-data-grid__viewport'); viewport.scrollTop = viewport.scrollHeight * 7776 / 10000; })()`);
+await evaluate(`(() => { const viewport = document.querySelector('${grid} .lyra-data-grid__viewport'); viewport.scrollTop = viewport.scrollHeight * 7776 / 10000; })()`);
 await waitFor('la ligne D-07777', hasLongText);
 const clip = await evaluate(`(() => { const cell = [...document.querySelectorAll('${grid} tbody td')].find(candidate => candidate.textContent.trim() === ${JSON.stringify(longText)}); return { scroll: cell.scrollWidth, client: cell.clientWidth }; })()`);
 check(clip.scroll <= clip.client, `La valeur longue reste coupée : ${clip.scroll} px pour ${clip.client} px.`);
@@ -94,10 +94,10 @@ await mouse('mouseReleased', { x: start.x - 200, y: start.y });
 await pause(500);
 const dragged = await headerWidth('Applicant');
 check(dragged < fitted - 150, `Le glisser n'a pas réduit la colonne : ${fitted} puis ${dragged} px.`);
-await evaluate(`document.querySelector('${grid} th[data-omni-col="Applicant"] .omni-data-grid__resize-handle').focus()`);
+await evaluate(`document.querySelector('${grid} th[data-lyra-col="Applicant"] .lyra-data-grid__resize-handle').focus()`);
 await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
 await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
-await waitFor('l\'ajustement au clavier', `document.querySelector('${grid} th[data-omni-col="Applicant"]').getBoundingClientRect().width >= ${needed}`);
+await waitFor('l\'ajustement au clavier', `document.querySelector('${grid} th[data-lyra-col="Applicant"]').getBoundingClientRect().width >= ${needed}`);
 results.push(`glisser ${Math.round(dragged)} px puis Entrée ${Math.round(await headerWidth('Applicant'))} px`);
 
 // A second fit of a column already fitted keeps its width: the measurement reads the content, never
@@ -116,12 +116,12 @@ results.push(`nouvel ajustement stable à ${Math.round(refitAfter)} px`);
 // dragging still wins over the content.
 const fit = '#demo-grid-fit';
 await evaluate(`document.querySelector('${fit}').scrollIntoView({ block: 'center' })`);
-await waitFor('la grille à la largeur du contenu', `document.querySelectorAll('${fit} tbody td[data-omni-col="Name"]').length === 3`);
+await waitFor('la grille à la largeur du contenu', `document.querySelectorAll('${fit} tbody td[data-lyra-col="Name"]').length === 3`);
 await pause(600);
-const fitCells = key => evaluate(`[...document.querySelectorAll('${fit} tbody td[data-omni-col="${key}"]')].map(cell => ({ text: cell.textContent.trim(), scroll: cell.scrollWidth, client: cell.clientWidth, width: cell.getBoundingClientRect().width }))`);
-const fitWidth = key => evaluate(`document.querySelector('${fit} th[data-omni-col="${key}"]').getBoundingClientRect().width`);
+const fitCells = key => evaluate(`[...document.querySelectorAll('${fit} tbody td[data-lyra-col="${key}"]')].map(cell => ({ text: cell.textContent.trim(), scroll: cell.scrollWidth, client: cell.clientWidth, width: cell.getBoundingClientRect().width }))`);
+const fitWidth = key => evaluate(`document.querySelector('${fit} th[data-lyra-col="${key}"]').getBoundingClientRect().width`);
 const neededFor = async text => evaluate(`(() => {
-  const cell = document.querySelector('${fit} tbody td[data-omni-col="Name"]');
+  const cell = document.querySelector('${fit} tbody td[data-lyra-col="Name"]');
   const style = getComputedStyle(cell);
   const context = document.createElement('canvas').getContext('2d');
   context.font = [style.fontStyle, style.fontWeight, style.fontSize, style.fontFamily].join(" ");
@@ -138,22 +138,22 @@ check(descriptions.every(cell => cell.scroll > cell.client + 20), `La colonne Tr
 results.push(`largeur au contenu : « ${longestName} » entier (${Math.round(names[0].width)} px pour un besoin de ${Math.round(neededName)} px, ${Math.round(frameShare)} px dans la part), Truncate coupée (${Math.round(descriptions[0].client)} px pour ${descriptions[0].scroll} px)`);
 
 // The cut cell shows its whole value in the package tooltip.
-const descriptionPoint = await evaluate(`(() => { const box = document.querySelector('${fit} tbody td[data-omni-col="Description"]').getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`);
+const descriptionPoint = await evaluate(`(() => { const box = document.querySelector('${fit} tbody td[data-lyra-col="Description"]').getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`);
 await mouse('mouseMoved', { x: descriptionPoint.x - 40, y: descriptionPoint.y }, { button: 'none' });
 await mouse('mouseMoved', descriptionPoint, { button: 'none' });
-await waitFor('l\'infobulle de la cellule coupée', `document.querySelector('.omni-title-tooltip')?.textContent.trim() === ${JSON.stringify(descriptions[0].text)}`);
+await waitFor('l\'infobulle de la cellule coupée', `document.querySelector('.lyra-title-tooltip')?.textContent.trim() === ${JSON.stringify(descriptions[0].text)}`);
 results.push('infobulle de la cellule coupée');
 
 // The frame shrinks below what the columns need: the table keeps their widths and scrolls sideways
 // instead of squeezing the Truncate column to nothing.
 const squeeze = await evaluate(`(async () => {
   const box = document.querySelector('${fit}').closest('#demo-grid-fit-box');
-  const viewport = document.querySelector('${fit} .omni-data-grid__viewport');
+  const viewport = document.querySelector('${fit} .lyra-data-grid__viewport');
   box.style.maxInlineSize = '8rem';
   await new Promise(resolve => setTimeout(resolve, 500));
   const state = {
-    name: document.querySelector('${fit} th[data-omni-col="Name"]').getBoundingClientRect().width,
-    description: document.querySelector('${fit} th[data-omni-col="Description"]').getBoundingClientRect().width,
+    name: document.querySelector('${fit} th[data-lyra-col="Name"]').getBoundingClientRect().width,
+    description: document.querySelector('${fit} th[data-lyra-col="Description"]').getBoundingClientRect().width,
     client: viewport.clientWidth,
     scroll: viewport.scrollWidth
   };
@@ -169,24 +169,24 @@ results.push(`cadre trop étroit : défilement latéral (${Math.round(squeeze.sc
 const nameFitted = await fitWidth('Name');
 const hidden = await evaluate(`(async () => {
   const box = document.querySelector('${fit}').closest('#demo-grid-fit-box');
-  const cell = document.querySelector('${fit} tbody td[data-omni-col="Name"]');
+  const cell = document.querySelector('${fit} tbody td[data-lyra-col="Name"]');
   box.style.display = 'none';
   const marker = document.createTextNode('');
   cell.append(marker);
   await new Promise(resolve => setTimeout(resolve, 400));
   // Read while the grid is still hidden: the shown grid would grow back by itself when it is laid out again.
-  const whileHidden = document.querySelector('${fit} col[data-omni-col="Name"]').style.getPropertyValue('--omni-col-width');
+  const whileHidden = document.querySelector('${fit} col[data-lyra-col="Name"]').style.getPropertyValue('--lyra-col-width');
   marker.remove();
   box.style.display = '';
   await new Promise(resolve => setTimeout(resolve, 600));
-  return { whileHidden, shown: document.querySelector('${fit} th[data-omni-col="Name"]').getBoundingClientRect().width };
+  return { whileHidden, shown: document.querySelector('${fit} th[data-lyra-col="Name"]').getBoundingClientRect().width };
 })()`);
 const hiddenWidth = hidden.shown;
 check(parseFloat(hidden.whileHidden) === nameFitted && Math.abs(hiddenWidth - nameFitted) < 1, `Une grille masquée a perdu sa largeur : ${nameFitted} px, puis ${hidden.whileHidden} masquée et ${hiddenWidth} px affichée.`);
 results.push(`grille masquée pendant un changement de contenu : largeur gardée (${Math.round(hiddenWidth)} px)`);
 
 // A width chosen by dragging wins over the content, and the fit does not give it back.
-const nameHandle = await evaluate(`(() => { const box = document.querySelector('${fit} th[data-omni-col="Name"] .omni-data-grid__resize-handle').getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`);
+const nameHandle = await evaluate(`(() => { const box = document.querySelector('${fit} th[data-lyra-col="Name"] .lyra-data-grid__resize-handle').getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`);
 await mouse('mouseMoved', nameHandle, { button: 'none' });
 await mouse('mousePressed', nameHandle);
 for (let step = 1; step <= 6; step++) {
@@ -204,7 +204,7 @@ results.push(`largeur choisie au glisser gardée (${Math.round(nameFitted)} -> $
 // A width declared by the host wins as well: Demandeur of the narrow grid is 11rem and stays cut.
 await evaluate(`document.querySelector('#demo-grid-narrow').scrollIntoView({ block: 'center' })`);
 await pause(600);
-const declared = await evaluate(`(() => { const cell = document.querySelector('#demo-grid-narrow tbody td[data-omni-col="Applicant"]'); return { scroll: cell.scrollWidth, client: cell.clientWidth, width: cell.getBoundingClientRect().width, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) }; })()`);
+const declared = await evaluate(`(() => { const cell = document.querySelector('#demo-grid-narrow tbody td[data-lyra-col="Applicant"]'); return { scroll: cell.scrollWidth, client: cell.clientWidth, width: cell.getBoundingClientRect().width, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) }; })()`);
 check(Math.abs(declared.width - 11 * declared.rem) < 2 && declared.scroll > declared.client, `La largeur déclarée n'est pas tenue : ${JSON.stringify(declared)}.`);
 results.push(`largeur déclarée tenue (${Math.round(declared.width)} px, valeur coupée)`);
 
@@ -216,25 +216,25 @@ results.push(`largeur déclarée tenue (${Math.round(declared.width)} px, valeur
 const advanced = '#demo-grid-advanced';
 await send('Emulation.setDeviceMetricsOverride', { width: 906, height: 900, deviceScaleFactor: 1, mobile: false });
 await evaluate("Blazor.navigateTo('/components/data-grid-advanced')");
-await waitFor('la grille avancée de la vitrine', `document.querySelectorAll('${advanced} tbody td[data-omni-col]').length > 1`);
+await waitFor('la grille avancée de la vitrine', `document.querySelectorAll('${advanced} tbody td[data-lyra-col]').length > 1`);
 await evaluate(`document.querySelector('${advanced}').scrollIntoView({ block: 'center' })`);
 await pause(600);
-const advancedCols = await evaluate(`[...document.querySelectorAll('${advanced} colgroup > col')].map(col => ({ key: col.getAttribute('data-omni-col'), fill: col.hasAttribute('data-omni-fill'), declared: col.getAttribute('data-omni-width'), width: col.style.getPropertyValue('--omni-col-width'), measured: Math.round(col.getBoundingClientRect().width) }))`);
+const advancedCols = await evaluate(`[...document.querySelectorAll('${advanced} colgroup > col')].map(col => ({ key: col.getAttribute('data-lyra-col'), fill: col.hasAttribute('data-lyra-fill'), declared: col.getAttribute('data-lyra-width'), width: col.style.getPropertyValue('--lyra-col-width'), measured: Math.round(col.getBoundingClientRect().width) }))`);
 check(advancedCols.some(col => col.fill) && advancedCols.every(col => col.key === null || col.width !== '' || col.fill), `Aucune colonne ne prend la place laissée : ${JSON.stringify(advancedCols)}.`);
 const spare = await evaluate(`(async () => {
-  const table = document.querySelector('${advanced} table.omni-data-grid__table');
+  const table = document.querySelector('${advanced} table.lyra-data-grid__table');
   const viewport = table.parentElement;
-  const select = table.querySelector('col.omni-data-grid__col--select');
-  const fill = table.querySelector('col[data-omni-fill]');
+  const select = table.querySelector('col.lyra-data-grid__col--select');
+  const fill = table.querySelector('col[data-lyra-fill]');
   const control = parseFloat(getComputedStyle(select).inlineSize);
   const before = { select: select.getBoundingClientRect().width, fill: fill.getBoundingClientRect().width };
-  const host = viewport.style.getPropertyValue('--omni-grid-table-min');
+  const host = viewport.style.getPropertyValue('--lyra-grid-table-min');
   const minimum = viewport.clientWidth + 1000;
-  viewport.style.setProperty('--omni-grid-table-min', minimum + 'px');
+  viewport.style.setProperty('--lyra-grid-table-min', minimum + 'px');
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const after = { select: select.getBoundingClientRect().width, fill: fill.getBoundingClientRect().width, table: table.getBoundingClientRect().width };
-  viewport.style.setProperty('--omni-grid-table-min', host);
-  return { control, minimum, key: fill.getAttribute('data-omni-col'), before, after };
+  viewport.style.setProperty('--lyra-grid-table-min', host);
+  return { control, minimum, key: fill.getAttribute('data-lyra-col'), before, after };
 })()`);
 check(spare.after.table >= spare.minimum - 1, `Le tableau n'a pas pris le minimum demandé : ${JSON.stringify(spare)}.`);
 check(Math.abs(spare.before.select - spare.control) < 0.5 && Math.abs(spare.after.select - spare.control) < 0.5,
@@ -244,7 +244,7 @@ await send('Emulation.clearDeviceMetricsOverride');
 results.push(`place laissée à ${spare.key} (${Math.round(spare.before.fill)} -> ${Math.round(spare.after.fill)} px), sélection gardée à ${Math.round(spare.after.select)} px`);
 
 await finish(async () => {
-  const probes = await evaluate(`document.querySelectorAll('${grid} table:not(.omni-data-grid__table), ${grid} div[aria-hidden="true"], ${fit} table:not(.omni-data-grid__table), ${fit} div[aria-hidden="true"]').length`);
+  const probes = await evaluate(`document.querySelectorAll('${grid} table:not(.lyra-data-grid__table), ${grid} div[aria-hidden="true"], ${fit} table:not(.lyra-data-grid__table), ${fit} div[aria-hidden="true"]').length`);
   return [[probes === 0, `${probes} sonde(s) de mesure restée(s) dans la grille.`]];
 });
 console.log(`Sonde ajustement de colonne validée : ${results.join(', ')} ; aucune violation CSP, aucune sonde restée, console sans erreur.`);

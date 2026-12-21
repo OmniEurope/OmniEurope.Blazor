@@ -1,0 +1,12 @@
+@* Two charts with their zoom fixed by the host: a month scale without groups and without the picker, and a day
+   scale without dependencies, today line or picker. The charts scroll sideways inside their own tile. *@
+<LyraTileGrid Columns="2" MinColumnWidth="28rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraText Element="LyraTextElement.Strong">Month scale, without groups</LyraText>
+        <LyraGantt Tasks="_tasks" View="LyraCalendarView.Month" ShowGroups="false" ShowViewPicker="false" Label="Schedule by month" />
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraText Element="LyraTextElement.Strong">Day scale, without dependencies nor today line</LyraText>
+        <LyraGantt Tasks="_tasks" View="LyraCalendarView.Day" ShowDependencies="false" ShowToday="false" ShowViewPicker="false" Label="Schedule by day" />
+    </LyraStack>
+</LyraTileGrid>

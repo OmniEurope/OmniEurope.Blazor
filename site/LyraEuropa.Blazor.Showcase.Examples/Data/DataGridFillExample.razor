@@ -1,0 +1,34 @@
+@* A grid that takes what is left of its frame (FillAvailableHeight, MinHeight floor): virtualized, grouped by
+   country, every row the same height (FixedRowHeight), veiled by LoadingContent until its first ready render.
+   The wheel turned anywhere in the frame scrolls its rows (WheelScrollScope); a country picked in the filter,
+   or an applicant taken from the suggestions, closes the menu (HideFilterMenuOnSelect); a double click on the
+   edge of Amount, drawn narrower than its widest amount, fits the column to the widest of the two thousand
+   files, rendered or not. *@
+<div id="demo-grid-scope">
+    <LyraText Tone="LyraTextTone.Muted">Turn the wheel anywhere in this frame to scroll the grid.</LyraText>
+    <LyraDataGrid TItem="CaseRow" Id="demo-grid-fill"
+                  HeaderWrap="LyraDataGridHeaderWrap.Truncate"
+                  Items="CaseData.Fill"
+                  Caption="Two thousand files"
+                  ScrollMode="LyraDataGridScrollMode.Virtual"
+                  AllowGrouping="true"
+                  Groups="_grouping"
+                  GroupsChanged="@(value => _grouping = value)"
+                  AllGroupsExpanded="true"
+                  FixedRowHeight="true"
+                  EstimatedRowHeight="36"
+                  FillAvailableHeight="true"
+                  MinHeight="8rem"
+                  WheelScrollScope="#demo-grid-scope"
+                  HideFilterMenuOnSelect="true"
+                  AllowColumnAutoFit="true">
+        <LoadingContent>Loading...</LoadingContent>
+        <Columns>
+            <LyraDataGridColumn TItem="CaseRow" Property="Reference" Title="Reference" Filterable="false" AutoFit="false" />
+            <LyraDataGridColumn TItem="CaseRow" Property="Applicant" Title="Applicant" FilterType="LyraDataGridColumnFilterType.Combo" />
+            <LyraDataGridColumn TItem="CaseRow" Property="Country" Title="Country" FilterType="LyraDataGridColumnFilterType.Select" Groupable="true" />
+            <LyraDataGridColumn TItem="CaseRow" Property="Amount" Title="Amount" FormatString="{0:C0}" Filterable="false"
+                                Width="8rem" TextAlign="LyraAlignment.End" />
+        </Columns>
+    </LyraDataGrid>
+</div>

@@ -1,0 +1,20 @@
+<LyraChart Id="projection-domain" Label="Projection domain">
+    <LyraValueAxis Minimum="-50" Maximum="150" />
+    <LyraLineSeries Data="@DomainPoints" Title="Domain" />
+</LyraChart>
+
+<LyraChart Id="stacked-domain" Label="Stacked domain">
+    <LyraColumnSeries Stacked="true" Data="@FirstStack" Title="First" />
+    <LyraColumnSeries Stacked="true" Data="@SecondStack" Title="Second" ColorIndex="1" />
+</LyraChart>
+
+@code {
+    private IReadOnlyList<LyraChartPoint> DomainPoints { get; } =
+        [new(10, -50), new(20, 150)];
+
+    private IReadOnlyList<LyraChartPoint> FirstStack { get; } =
+        [new(0, 20), new(1, -10)];
+
+    private IReadOnlyList<LyraChartPoint> SecondStack { get; } =
+        [new(0, 30), new(1, -15)];
+}

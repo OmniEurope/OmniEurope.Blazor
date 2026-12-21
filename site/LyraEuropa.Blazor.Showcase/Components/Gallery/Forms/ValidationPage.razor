@@ -1,0 +1,73 @@
+@page "/components/validation"
+@using LyraEuropa.Blazor.Showcase.Examples.Forms
+
+<GalleryPageFrame Slug="validation">
+    <Settings>
+        <LyraSettingsSection Title="@Text["ValidationSettingsTitle"]" Description="@Text["ValidationSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["ValidationPlacement"]" Description="@Text["ValidationPlacementDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Chat" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="ValidationMessagePlacement" Options="@PlacementOptions" @bind-Value="Placement" Label="@Text["ValidationPlacement"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ValidationDelay"]" Description="@Text["ValidationDelayDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="DelayValue"
+                                Minimum="0"
+                                Maximum="1500"
+                                Step="100"
+                                ShowValue="true"
+                                FormatValue="@FormatDelay"
+                                aria-label="@Text["ValidationDelay"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ValidationFocusFirstInvalid"]" Description="@Text["ValidationFocusFirstInvalidDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.UserFocus" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="FocusFirstInvalid" aria-label="@Text["ValidationFocusFirstInvalid"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ValidationFeedback"]" Description="@Text["ValidationFeedbackDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Bell" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="ValidationSuccessFeedback" Options="@FeedbackOptions" @bind-Value="Feedback" Label="@Text["ValidationFeedback"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ValidationFormTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-validation-signup">
+                    <SignUpValidationExample Placement="Placement"
+                                             Delay="Delay"
+                                             FocusFirstInvalid="FocusFirstInvalid"
+                                             Feedback="Feedback" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ValidationAnnotationsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["ValidationAnnotationsDescription"]</LyraText>
+                <AnnotationsValidationExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ValidationDynamicTitle"]</HeaderContent>
+            <ChildContent><DynamicFormExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ValidationInlineKeysTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["ValidationInlineKeysDescription"]</LyraText>
+                <InlineFormKeysExample />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

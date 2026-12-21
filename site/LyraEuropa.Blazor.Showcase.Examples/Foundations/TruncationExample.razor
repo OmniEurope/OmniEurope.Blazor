@@ -1,0 +1,13 @@
+@* The same sentence in a column narrower than it, once without and once with Truncate. Each sits in a
+   group a host can frame narrow: it wraps by default, and with Truncate it keeps one line and ends with
+   an ellipsis. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Gap="LyraSpacing.XSmall" role="group" aria-label="Truncate off">
+        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Truncate off: the text wraps</LyraText>
+        <LyraText Element="LyraTextElement.Paragraph">@Sample</LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall" role="group" aria-label="Truncate on">
+        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Truncate on: one line and an ellipsis</LyraText>
+        <LyraText Element="LyraTextElement.Paragraph" Truncate="true">@Sample</LyraText>
+    </LyraStack>
+</LyraStack>

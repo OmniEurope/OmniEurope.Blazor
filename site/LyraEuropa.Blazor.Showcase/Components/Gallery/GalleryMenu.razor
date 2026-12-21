@@ -1,0 +1,23 @@
+@* The gallery menu, shown in the sidebar in place of the site's menu while a gallery page is open: an
+   overview entry, then one group per family of the catalogue (a family without a
+   page yet is left out). *@
+<LyraPanelMenu Label="@Text["GalleryNavLabel"]" ShowFilter="true">
+    <LyraPanelMenuItem Text="@Text["GalleryOverview"]" Href="@GalleryPage.RoutePrefix" Match="LyraNavMatch.Exact">
+        <Icon><LyraIcon Name="LyraIconName.Flask" /></Icon>
+    </LyraPanelMenuItem>
+    @foreach (var family in GalleryCatalog.Families.Where(family => family.Pages.Count > 0))
+    {
+        var strings = StringsOf(family);
+        <LyraPanelMenuItem Text="@Text[family.TitleKey]">
+            <Icon><LyraIcon Name="family.Icon" /></Icon>
+            <ChildContent>
+                @foreach (var entry in family.Pages)
+                {
+                    <LyraPanelMenuItem Text="@strings[entry.TitleKey]" Href="@entry.Href" Match="LyraNavMatch.Exact">
+                        <Icon><LyraIcon Name="entry.Icon" /></Icon>
+                    </LyraPanelMenuItem>
+                }
+            </ChildContent>
+        </LyraPanelMenuItem>
+    }
+</LyraPanelMenu>

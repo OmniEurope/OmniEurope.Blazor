@@ -1,0 +1,140 @@
+@page "/components/media-tile"
+@using LyraEuropa.Blazor.Showcase.Examples.Media
+
+<GalleryPageFrame Slug="media-tile">
+    <Settings>
+        <LyraSettingsSection Title="@Text["MediaTileSettingsTitle"]" Description="@Text["MediaTileSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["MediaTileStream"]" Description="@Text["MediaTileStreamDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.VideoCamera" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="HasStream" aria-label="@Text["MediaTileStream"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileCover"]" Description="@Text["MediaTileCoverDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.CornersOut" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="CoverChosen" aria-label="@Text["MediaTileCover"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileMuted"]" Description="@Text["MediaTileMutedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.SpeakerX" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Muted" aria-label="@Text["MediaTileMuted"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTilePopOut"]" Description="@Text["MediaTilePopOutDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.OpenExternal" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowPopOut" aria-label="@Text["MediaTilePopOut"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileZoom"]" Description="@Text["MediaTileZoomDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.MagnifyingGlassPlus" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Zoomable" aria-label="@Text["MediaTileZoom"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileZoomButtons"]" Description="@Text["MediaTileZoomButtonsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.MagnifyingGlassMinus" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowZoom" aria-label="@Text["MediaTileZoomButtons"]" Disabled="@(!Zoomable)" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileFullscreen"]" Description="@Text["MediaTileFullscreenDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.FrameCorners" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowFullscreen" aria-label="@Text["MediaTileFullscreen"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileMicrophoneMuted"]" Description="@Text["MediaTileMicrophoneMutedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.MicrophoneSlash" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="MicrophoneMuted" aria-label="@Text["MediaTileMicrophoneMuted"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileScreenSharing"]" Description="@Text["MediaTileScreenSharingDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Monitor" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ScreenSharing" aria-label="@Text["MediaTileScreenSharing"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileCameraActive"]" Description="@Text["MediaTileCameraActiveDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.VideoCamera" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="CameraActive" aria-label="@Text["MediaTileCameraActive"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileStatus"]" Description="@Text["MediaTileStatusDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraTone"
+                                   Options="StatusOptions"
+                                   @bind-Value="StatusChoice"
+                                   Label="@Text["MediaTileStatus"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileDrawing"]" Description="@Text["MediaTileDrawingDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Drawing" aria-label="@Text["MediaTileDrawing"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileDrawingToolbar"]" Description="@Text["MediaTileDrawingToolbarDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDrawingToolbar" aria-label="@Text["MediaTileDrawingToolbar"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileDrawingReadOnly"]" Description="@Text["MediaTileDrawingReadOnlyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Eye" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DrawingReadOnly" aria-label="@Text["MediaTileDrawingReadOnly"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MediaTileEraser"]" Description="@Text["MediaTileEraserDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Eraser" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="EraserChosen" aria-label="@Text["MediaTileEraser"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["MediaTilePreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["MediaTilePreviewDescription"]</LyraText>
+                <MediaTileExample HasStream="HasStream"
+                                  Fit="@(CoverChosen ? LyraMediaFit.Cover : LyraMediaFit.Contain)"
+                                  Muted="Muted"
+                                  ShowPopOut="ShowPopOut"
+                                  Zoomable="Zoomable"
+                                  ShowZoom="ShowZoom"
+                                  ShowFullscreen="ShowFullscreen"
+                                  MicrophoneMuted="MicrophoneMuted"
+                                  ScreenSharing="ScreenSharing"
+                                  CameraActive="CameraActive"
+                                  Status="@StatusText"
+                                  StatusTone="StatusChoice"
+                                  Drawing="Drawing"
+                                  ShowDrawingToolbar="ShowDrawingToolbar"
+                                  DrawingReadOnly="DrawingReadOnly"
+                                  @bind-Tool="Tool" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

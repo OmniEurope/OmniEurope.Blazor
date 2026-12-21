@@ -1,0 +1,14 @@
+@* The search of an application, in its app bar: the host gives the pages it can lead to (text, address,
+   group, keywords), and picking one navigates to its address. Here the addresses are fragments of this very
+   page, so the example shows where the pick led without leaving the gallery. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraHeader Brand="Sample shop">
+        <LyraSiteSearch Destinations="Destinations" />
+    </LyraHeader>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small" Wrap="true">
+        <LyraIcon Name="LyraIconName.Check" />
+        <LyraText>Last page reached:</LyraText>
+        <LyraBadge Tone="@(Reached is null ? LyraTone.Neutral : LyraTone.Accent)">@(Reached ?? "none")</LyraBadge>
+    </LyraStack>
+    <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Try "order", "delivery" or "facture": a keyword finds a page its name does not contain, and accents do not matter.</LyraText>
+</LyraStack>

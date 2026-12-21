@@ -1,0 +1,35 @@
+@namespace LyraEuropa.Blazor.Components
+<g class="@CssClass">
+    @for (var index = 0; index < _slices.Count; index++)
+    {
+        var slice = _slices[index];
+        <path class="@ChartColor.Class(index)" d="@SlicePath(index)" data-lyra-tip="@LyraChartContext.Tip(ChartContext, LyraChartGeometry.Pair(slice.Label, ValueText(slice.Value)))" />
+    }
+</g>
+@if (_insideLabels.Count > 0)
+{
+    @* Inside labels: the text of a slice written on it, black or white, whichever has the better contrast with its colour (see the stylesheet);
+       a slice too thin for its text has none, its name and value stay in its tooltip. *@
+    <g class="lyra-chart__pie-inside">
+        @foreach (var label in _insideLabels)
+        {
+            <g><text class="@ChartColor.Class(label.Index)" x="@LyraChartGeometry.Number(label.X)" y="@LyraChartGeometry.Number(label.Y)" font-size="@LyraChartGeometry.Number(label.FontSize)" text-anchor="middle" dominant-baseline="central">@label.Text</text></g>
+        }
+    </g>
+}
+@if (_labels.Count > 0)
+{
+    @* Outside labels (recette R1-14): each on its side of the disc, joined to the middle of its slice
+       by a leader line, stacked so that none overlaps the next. *@
+    <g class="lyra-chart__pie-labels">
+        @foreach (var label in _labels)
+        {
+            <g>
+                <polyline points="@label.Points" fill="none" />
+                <text x="@LyraChartGeometry.Number(label.X)" y="@LyraChartGeometry.Number(label.Y)" text-anchor="@label.Anchor" dominant-baseline="central" data-lyra-tip="@(label.Text != label.FullText ? LyraChartContext.Tip(ChartContext, label.FullText) : null)">@label.Text</text>
+            </g>
+        }
+    </g>
+}
+
+@implements IDisposable

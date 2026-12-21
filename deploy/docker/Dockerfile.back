@@ -1,5 +1,5 @@
 # =============================================================================
-# Dockerfile.back - OmniEurope.Blazor showcase API (ASP.NET Core, EF Core, PostgreSQL)
+# Dockerfile.back - LyraEuropa.Blazor showcase API (ASP.NET Core, EF Core, PostgreSQL)
 # =============================================================================
 # Multi-stage build: SDK for the locked restore and the publish, ASP.NET runtime to run.
 # Build context: the repository root (deploy/compose/remote.compose.yml sets it).
@@ -22,17 +22,17 @@ WORKDIR /src
 # Repository build settings: central package versions, the pinned implicit SDK packs, the analyzers every
 # project references (Directory.Build.props), warnings as errors.
 COPY global.json Directory.Build.props Directory.Build.targets Directory.Packages.props NuGet.Config .editorconfig ./
-COPY eng/OmniEurope.Analyzers/ eng/OmniEurope.Analyzers/
-COPY src/OmniEurope.Blazor.Analyzers/ src/OmniEurope.Blazor.Analyzers/
+COPY eng/LyraEuropa.Analyzers/ eng/LyraEuropa.Analyzers/
+COPY src/LyraEuropa.Blazor.Analyzers/ src/LyraEuropa.Blazor.Analyzers/
 
 # Project files and lock files first, for the restore layer cache.
-COPY site/OmniEurope.Blazor.Showcase.Shared/OmniEurope.Blazor.Showcase.Shared.csproj site/OmniEurope.Blazor.Showcase.Shared/packages.lock.json site/OmniEurope.Blazor.Showcase.Shared/
-COPY site/OmniEurope.Blazor.Showcase.Back/OmniEurope.Blazor.Showcase.Back.csproj site/OmniEurope.Blazor.Showcase.Back/packages.lock.json site/OmniEurope.Blazor.Showcase.Back/
-RUN dotnet restore site/OmniEurope.Blazor.Showcase.Back/OmniEurope.Blazor.Showcase.Back.csproj --locked-mode -p:Configuration=Release
+COPY site/LyraEuropa.Blazor.Showcase.Shared/LyraEuropa.Blazor.Showcase.Shared.csproj site/LyraEuropa.Blazor.Showcase.Shared/packages.lock.json site/LyraEuropa.Blazor.Showcase.Shared/
+COPY site/LyraEuropa.Blazor.Showcase.Back/LyraEuropa.Blazor.Showcase.Back.csproj site/LyraEuropa.Blazor.Showcase.Back/packages.lock.json site/LyraEuropa.Blazor.Showcase.Back/
+RUN dotnet restore site/LyraEuropa.Blazor.Showcase.Back/LyraEuropa.Blazor.Showcase.Back.csproj --locked-mode -p:Configuration=Release
 
-COPY site/OmniEurope.Blazor.Showcase.Shared/ site/OmniEurope.Blazor.Showcase.Shared/
-COPY site/OmniEurope.Blazor.Showcase.Back/ site/OmniEurope.Blazor.Showcase.Back/
-RUN dotnet publish site/OmniEurope.Blazor.Showcase.Back/OmniEurope.Blazor.Showcase.Back.csproj \
+COPY site/LyraEuropa.Blazor.Showcase.Shared/ site/LyraEuropa.Blazor.Showcase.Shared/
+COPY site/LyraEuropa.Blazor.Showcase.Back/ site/LyraEuropa.Blazor.Showcase.Back/
+RUN dotnet publish site/LyraEuropa.Blazor.Showcase.Back/LyraEuropa.Blazor.Showcase.Back.csproj \
     --configuration Release --no-restore --output /app/publish
 
 # --- Stage 2: runtime ---
@@ -52,4 +52,4 @@ EXPOSE 8080
 
 # Run as the non-root user built into the aspnet images. The API writes nothing on disk.
 USER app
-ENTRYPOINT ["dotnet", "OmniEurope.Blazor.Showcase.Back.dll"]
+ENTRYPOINT ["dotnet", "LyraEuropa.Blazor.Showcase.Back.dll"]

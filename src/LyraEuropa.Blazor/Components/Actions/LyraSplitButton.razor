@@ -1,0 +1,32 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements ILyraMenu
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+@* The main part runs the main action; the chevron opens the menu of the others, drawn in the overlay
+   portal (or here, fixed to the window, without a host) and placed under the whole button. *@
+<div @attributes="AdditionalAttributes"
+     @ref="_root"
+     id="@Id"
+     class="@Css("lyra-split-button", $"lyra-split-button--{Size.ToString().ToLowerInvariant()}", VariantClass)">
+    <button type="button"
+            class="@(Busy ? "lyra-split-button__main lyra-busy" : "lyra-split-button__main")"
+            disabled="@Disabled"
+            aria-busy="@(Busy ? "true" : null)"
+            aria-label="@(string.IsNullOrWhiteSpace(Label) ? null : Label)"
+            @onclick="InvokeMainAsync">@Icon@Text</button>
+    <button type="button"
+            class="@(Busy ? "lyra-split-button__toggle lyra-busy" : "lyra-split-button__toggle")"
+            disabled="@Disabled"
+            aria-haspopup="menu"
+            aria-expanded="@(IsOpen ? "true" : "false")"
+            aria-controls="@(IsOpen ? MenuId : null)"
+            aria-label="@EffectiveMenuLabel"
+            @onclick="ToggleMenuAsync"
+            @onkeydown="HandleToggleKeyDownAsync"><LyraIcon Name="LyraIconName.ChevronDown" Size="LyraControlSize.Small" /></button>
+    @if (IsOpen && Coordinator is null)
+    {
+        @Popup
+    }
+</div>

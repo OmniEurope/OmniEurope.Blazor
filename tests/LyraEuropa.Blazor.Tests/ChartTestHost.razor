@@ -1,0 +1,30 @@
+<LyraChart Id="sales" Label="Ventes" Description="Ventes mensuelles" DataTableContent="@AlternativeData">
+    <LyraGridLines />
+    <LyraCategoryAxis Labels="@Labels" />
+    <LyraValueAxis Minimum="0" Maximum="100" />
+    <LyraAxisTitle Text="Mois" />
+    <LyraLineSeries Data="@Points" Title="Réel" />
+    <LyraAreaSeries Data="@Points" Title="Zone" ColorIndex="1" />
+    <LyraMarkers Data="@Points" />
+    <LyraSeriesDataLabels Data="@Points" />
+    <LyraLegend Items="@SeriesNames" />
+</LyraChart>
+
+<LyraChart Label="Répartition" Description="Répartition des ventes">
+    <LyraPieSeries Data="@Slices" Title="Parts" />
+    <LyraPieSeries Donut="true" Data="@Slices" Title="Anneau" />
+</LyraChart>
+
+<LyraArcGauge Label="Progression">
+    <LyraArcGaugeScale Minimum="0" Maximum="100">
+        <LyraArcGaugeScaleValue Value="75" />
+    </LyraArcGaugeScale>
+</LyraArcGauge>
+
+@code {
+    private IReadOnlyList<LyraChartPoint> Points { get; } = [new(10, 20, "Janvier"), new(50, 65, "Février"), new(90, 40, "Mars")];
+    private IReadOnlyList<LyraChartSlice> Slices { get; } = [new("A", 60), new("B", 40)];
+    private IReadOnlyList<string> Labels { get; } = ["Jan", "Fév", "Mar"];
+    private IReadOnlyList<string> SeriesNames { get; } = ["Réel", "Prévision"];
+    private RenderFragment AlternativeData => builder => builder.AddMarkupContent(0, "<table><caption>Données des ventes</caption></table>");
+}

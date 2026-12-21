@@ -1,0 +1,30 @@
+@* More colour pickers: one without the code written beside it, one disabled, and the presets as swatches. *@
+<LyraTileGrid Columns="4" MinColumnWidth="16rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="colors-color-bare">
+            <LabelContent>Without the value</LabelContent>
+            <ChildContent>
+                <LyraColorPicker Id="colors-color-bare" @bind-Value="BareColor" ShowValue="false" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@BareColor</code></LyraText>
+    </LyraStack>
+    <LyraFormField For="colors-color-disabled" Disabled="true">
+        <LabelContent>Disabled picker</LabelContent>
+        <ChildContent>
+            <LyraColorPicker Id="colors-color-disabled" @bind-Value="FrozenColor" Disabled="true" />
+        </ChildContent>
+    </LyraFormField>
+    @foreach (var preset in ColorPresets.All)
+    {
+        <LyraStack Gap="LyraSpacing.XSmall">
+            <LyraText>@preset.Name</LyraText>
+            <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="LyraAlignment.Center">
+                <svg width="14" height="14" viewBox="0 0 10 10" focusable="false" aria-hidden="true">
+                    <rect width="10" height="10" rx="1.5" fill="@preset.Hex" />
+                </svg>
+                <code>@preset.Hex</code>
+            </LyraStack>
+        </LyraStack>
+    }
+</LyraTileGrid>

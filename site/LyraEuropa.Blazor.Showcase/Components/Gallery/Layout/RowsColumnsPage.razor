@@ -1,0 +1,138 @@
+@page "/components/rows-columns"
+@using LyraEuropa.Blazor.Showcase.Examples.Layout
+
+<GalleryPageFrame Slug="rows-columns">
+    <Settings>
+        <LyraSettingsSection Title="@Text["RowsColumnsRowSettingsTitle"]" Description="@Text["RowsColumnsRowSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["RowsColumnsGap"]" Description="@Text["RowsColumnsGapDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraSpacing" Options="@GapOptions" @bind-Value="Gap" Label="@Text["RowsColumnsGap"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["RowsColumnsAlign"]" Description="@Text["RowsColumnsAlignDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraAlignment" Options="@AlignOptions" @bind-Value="Align" Label="@Text["RowsColumnsAlign"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["RowsColumnsJustify"]" Description="@Text["RowsColumnsJustifyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sliders" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraJustification" Options="@JustifyOptions" @bind-Value="Justify" Label="@Text["RowsColumnsJustify"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["RowsColumnsWrap"]" Description="@Text["RowsColumnsWrapDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ArrowRight" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Wrap" aria-label="@Text["RowsColumnsWrap"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+
+        <LyraSettingsSection Title="@Text["RowsColumnsColumnSettingsTitle"]" Description="@Text["RowsColumnsColumnSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["RowsColumnsColumnCount"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="ColumnCount" Minimum="1" Maximum="6" Step="1" ShowValue="true" aria-label="@Text["RowsColumnsColumnCount"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["RowsColumnsSpan"]" Description="@Text["RowsColumnsSpanDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="Span" Minimum="1" Maximum="12" Step="1" ShowValue="true" aria-label="@Text["RowsColumnsSpan"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["RowsColumnsResponsive"]" Description="@Text["RowsColumnsResponsiveDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Monitor" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Responsive" aria-label="@Text["RowsColumnsResponsive"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            @if (Responsive)
+            {
+                <LyraSettingsTile Title="@Text["RowsColumnsSmallSpan"]" Description="@Text["RowsColumnsSmallSpanDescription"]">
+                    <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                    <Details>
+                        <LyraSlider @bind-Value="SmallSpan" Minimum="1" Maximum="12" Step="1" ShowValue="true" aria-label="@Text["RowsColumnsSmallSpan"]" />
+                    </Details>
+                </LyraSettingsTile>
+
+                <LyraSettingsTile Title="@Text["RowsColumnsMediumSpan"]" Description="@Text["RowsColumnsMediumSpanDescription"]">
+                    <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                    <Details>
+                        <LyraSlider @bind-Value="MediumSpan" Minimum="1" Maximum="12" Step="1" ShowValue="true" aria-label="@Text["RowsColumnsMediumSpan"]" />
+                    </Details>
+                </LyraSettingsTile>
+
+                <LyraSettingsTile Title="@Text["RowsColumnsLargeSpan"]" Description="@Text["RowsColumnsLargeSpanDescription"]">
+                    <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                    <Details>
+                        <LyraSlider @bind-Value="LargeSpan" Minimum="1" Maximum="12" Step="1" ShowValue="true" aria-label="@Text["RowsColumnsLargeSpan"]" />
+                    </Details>
+                </LyraSettingsTile>
+            }
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview gallery-rows">
+            <HeaderContent>@Text["RowsColumnsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-rows-frame">
+                    <RowsColumnsExample Gap="Gap" Align="Align" Justify="Justify" Wrap="Wrap" ColumnCount="@((int)ColumnCount)" Span="@((int)Span)"
+                                        Responsive="Responsive" SmallSpan="@((int)SmallSpan)" MediumSpan="@((int)MediumSpan)" LargeSpan="@((int)LargeSpan)" />
+                </div>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["RowsColumnsPreviewHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-rows">
+            <HeaderContent>@Text["RowsColumnsSplitsTitle"]</HeaderContent>
+            <ChildContent>
+                <RowSplitsExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["RowsColumnsSplitsDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-rows">
+            <HeaderContent>@Text["RowsColumnsGapsTitle"]</HeaderContent>
+            <ChildContent>
+                <RowGapsExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["RowsColumnsGapsDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-rows">
+            <HeaderContent>@Text["RowsColumnsJustifiesTitle"]</HeaderContent>
+            <ChildContent>
+                <RowJustificationsExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-rows">
+            <HeaderContent>@Text["RowsColumnsAlignsTitle"]</HeaderContent>
+            <ChildContent>
+                <RowAlignmentsExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["RowsColumnsAlignsDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-rows">
+            <HeaderContent>@Text["RowsColumnsWrapsTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-rows-clip">
+                    <RowWrapExample />
+                </div>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["RowsColumnsWrapsDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-rows">
+            <HeaderContent>@Text["RowsColumnsResponsiveTitle"]</HeaderContent>
+            <ChildContent>
+                <RowResponsiveExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["RowsColumnsResponsiveExample"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

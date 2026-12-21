@@ -1,0 +1,90 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* An integer, a decimal and a nullable integer, with bounds and a step. The fields sit in a form: a
+   value the type cannot read becomes a validation message below instead of being ignored in silence. *@
+<LyraTemplateForm TModel="NumbersExample" EditContext="Context" Context="form">
+    <LyraStack Gap="LyraSpacing.Medium">
+        <LyraTileGrid MinColumnWidth="16rem" Columns="6" EqualHeights="false">
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraFormField For="numeric-int">
+                    <LabelContent>Integer</LabelContent>
+                    <ChildContent>
+                        <LyraNumeric TValue="int"
+                                     Id="numeric-int"
+                                     @bind-Value="IntegerValue"
+                                     DisplayName="Integer"
+                                     Minimum="@Minimum"
+                                     Maximum="@Maximum"
+                                     Step="@IntegerStep"
+                                     Placeholder="@(ShowPlaceholder ? "0" : null)"
+                                     Disabled="Disabled"
+                                     ReadOnly="ReadOnly" />
+                    </ChildContent>
+                </LyraFormField>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Echo(IntegerValue)</LyraText>
+            </LyraStack>
+
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraFormField For="numeric-decimal">
+                    <LabelContent>Decimal</LabelContent>
+                    <ChildContent>
+                        <LyraNumeric TValue="decimal"
+                                     Id="numeric-decimal"
+                                     @bind-Value="DecimalValue"
+                                     DisplayName="Decimal"
+                                     Minimum="@Minimum"
+                                     Maximum="@Maximum"
+                                     Step="@DecimalStep"
+                                     Placeholder="@(ShowPlaceholder ? "0.00" : null)"
+                                     Disabled="Disabled"
+                                     ReadOnly="ReadOnly" />
+                    </ChildContent>
+                </LyraFormField>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Echo(DecimalValue)</LyraText>
+            </LyraStack>
+
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraFormField For="numeric-nullable" Description="Emptying the field gives no value at all, rather than zero.">
+                    <LabelContent>Nullable integer</LabelContent>
+                    <ChildContent>
+                        <LyraNumeric TValue="int?"
+                                     Id="numeric-nullable"
+                                     @bind-Value="NullableValue"
+                                     DisplayName="Nullable integer"
+                                     Minimum="@Minimum"
+                                     Maximum="@Maximum"
+                                     Step="@IntegerStep"
+                                     Placeholder="@(ShowPlaceholder ? "Not set" : null)"
+                                     Disabled="Disabled"
+                                     ReadOnly="ReadOnly" />
+                    </ChildContent>
+                </LyraFormField>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@(NullableValue is { } nullable ? Echo(nullable) : "Bound value: none (null)")</LyraText>
+            </LyraStack>
+
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraFormField For="numeric-select-on-focus" Description="Entering the field selects its whole value, so typing replaces it.">
+                    <LabelContent>Select on focus</LabelContent>
+                    <ChildContent>
+                        <LyraNumeric TValue="int"
+                                     Id="numeric-select-on-focus"
+                                     @bind-Value="SelectOnFocusValue"
+                                     DisplayName="Select on focus"
+                                     Minimum="@Minimum"
+                                     Maximum="@Maximum"
+                                     Step="@IntegerStep"
+                                     SelectOnFocus="true"
+                                     Disabled="Disabled"
+                                     ReadOnly="ReadOnly" />
+                    </ChildContent>
+                </LyraFormField>
+                <LyraText Id="numeric-select-on-focus-echo" Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Echo(SelectOnFocusValue)</LyraText>
+            </LyraStack>
+        </LyraTileGrid>
+
+        @foreach (var message in form.GetValidationMessages())
+        {
+            <LyraAlert Severity="LyraSeverity.Danger">@message</LyraAlert>
+        }
+    </LyraStack>
+</LyraTemplateForm>

@@ -1,0 +1,20 @@
+@* Stat tiles in the columns of a row: the second, clickable, is a real button named by its title and value.
+   The title stays on one line: smaller when it does not fit its column, then cut with an ellipsis, its whole
+   text in the tooltip (the third tile, narrowed to a small column). *@
+<LyraRow Gap="LyraSpacing.Small">
+    <LyraColumn Span="12" MediumSpan="4">
+        <LyraStatTile Value="@Tokens" Title="Tokens today" Detail="@Reset">
+            <Icon><LyraIcon Name="LyraIconName.Database" /></Icon>
+        </LyraStatTile>
+    </LyraColumn>
+    <LyraColumn Span="12" MediumSpan="4">
+        <LyraStatTile Value="@WeeklyShare" Title="Weekly" OnClick="@(() => { })">
+            <Icon><LyraIcon Name="LyraIconName.CalendarCheck" /></Icon>
+        </LyraStatTile>
+    </LyraColumn>
+    <LyraColumn Span="6" MediumSpan="3">
+        <LyraStatTile Id="demo-stat-tile-gain" Value="@Gain" Title="Capital gain on investments">
+            <Icon><LyraIcon Name="LyraIconName.ChartLineUp" /></Icon>
+        </LyraStatTile>
+    </LyraColumn>
+</LyraRow>

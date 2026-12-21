@@ -1,0 +1,32 @@
+@* One context menu per row. The menus share the Open state kept here, so opening one closes the others.
+   Like every context menu, they work with or without an LyraComponentsHost. *@
+<LyraStack Gap="LyraSpacing.Small">
+    @foreach (var file in SingleOpenMenu.Files)
+    {
+        <LyraContextMenu MenuLabel="@($"Actions on {file}")"
+                         Open="@(Menus.OpenFile == file)"
+                         OpenChanged="@(value => Menus.OnChanged(file, value))">
+            <TriggerContent>
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center">
+                    <LyraIcon Name="LyraIconName.Document" />
+                    <LyraText>@file</LyraText>
+                </LyraStack>
+            </TriggerContent>
+            <ChildContent>
+                <LyraMenuItem OnClick="@(() => Choose(file, "Download"))">
+                    <Icon><LyraIcon Name="LyraIconName.Download" /></Icon>
+                    <ChildContent>Download</ChildContent>
+                </LyraMenuItem>
+                <LyraMenuItem OnClick="@(() => Choose(file, "Copy the name"))">
+                    <Icon><LyraIcon Name="LyraIconName.Copy" /></Icon>
+                    <ChildContent>Copy the name</ChildContent>
+                </LyraMenuItem>
+            </ChildContent>
+        </LyraContextMenu>
+    }
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+        <LyraIcon Name="LyraIconName.Check" />
+        <LyraText>Last action:</LyraText>
+        <LyraBadge Tone="@(LastAction is null ? LyraTone.Neutral : LyraTone.Accent)">@(LastAction ?? "none")</LyraBadge>
+    </LyraStack>
+</LyraStack>

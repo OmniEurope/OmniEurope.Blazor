@@ -1,0 +1,43 @@
+@* Two dialogs with their own closing rules. The long one scrolls inside its panel; the strict one
+   ignores the cross, Escape and the backdrop: only its own button closes it. Both are declarative,
+   so this example needs neither LyraComponentsHost nor the overlay service. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+        <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="@(() => LongOpen = true)">
+            <LyraIcon Name="LyraIconName.Document" />
+            <span>Long content</span>
+        </LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="@(() => StrictOpen = true)">
+            <LyraIcon Name="LyraIconName.ShieldCheck" />
+            <span>Strict closing</span>
+        </LyraButton>
+    </LyraStack>
+    <LyraText Tone="LyraTextTone.Muted">Acknowledgements: @Acknowledgements.</LyraText>
+
+    <LyraDialog Title="Processing rules" Open="LongOpen" OpenChanged="@(value => LongOpen = value)">
+        <ChildContent>
+            @foreach (var paragraph in Paragraphs)
+            {
+                <p>@paragraph</p>
+            }
+        </ChildContent>
+        <FooterContent>
+            <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="@(() => LongOpen = false)">
+                <LyraIcon Name="LyraIconName.Close" />
+                <span>Close</span>
+            </LyraButton>
+        </FooterContent>
+    </LyraDialog>
+
+    <LyraDialog Title="Read before continuing" Open="StrictOpen" OpenChanged="@(value => StrictOpen = value)" Dismissible="false">
+        <ChildContent>
+            <p>This dialog closes neither by the cross, nor by Escape, nor by the backdrop: only the button below closes it.</p>
+        </ChildContent>
+        <FooterContent>
+            <LyraButton Variant="LyraButtonVariant.Primary" OnClick="Acknowledge">
+                <LyraIcon Name="LyraIconName.Check" />
+                <span>I have read it</span>
+            </LyraButton>
+        </FooterContent>
+    </LyraDialog>
+</LyraStack>

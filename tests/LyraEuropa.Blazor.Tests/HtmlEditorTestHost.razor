@@ -1,0 +1,16 @@
+<EditForm EditContext="@EditContext">
+    <LyraHtmlEditor Id="editor" Mode="LyraHtmlEditorMode.Source" Commands="@Commands" @bind-Value="Model.Html" />
+</EditForm>
+
+@code {
+    public EditorModel Model { get; } = new();
+    public EditContext EditContext { get; private set; } = default!;
+    private IReadOnlyList<LyraHtmlEditorCommand> Commands { get; } =
+    [
+        .. LyraHtmlEditorCommands.Default,
+        LyraHtmlEditorCommands.Separator,
+        LyraHtmlEditorCommand.Create("heading", "Titre", context => context.SetHtmlAsync($"<h2>{context.Html}</h2>"))
+    ];
+    protected override void OnInitialized() => EditContext = new EditContext(Model);
+    public sealed class EditorModel { public string Html { get; set; } = "<p>Bonjour</p>"; }
+}

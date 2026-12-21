@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
 
-namespace OmniEurope.Blazor.Samples;
+namespace LyraEuropa.Blazor.Samples;
 
 /// <summary>
 /// The server set-up the Catalog and Interactive Auto samples share (linked into both projects): French and

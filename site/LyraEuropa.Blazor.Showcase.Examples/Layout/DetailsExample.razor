@@ -1,0 +1,84 @@
+@* A detail page: the header is painted before the record arrives, the content stays hidden while it loads, and a
+   record that does not exist gets a not-found state. The header holds the back button, the title, badges,
+   actions and a menu; the content is a description list, one value per term, some with an action of their own. *@
+<LyraDetailShell Id="details-shell" State="State" BackHref="components" NotFoundTitle="Not found"
+                 NotFoundDescription="The requested record has been removed or never existed.">
+    <HeaderContent>
+        <LyraPageHeader Title="Sample record" Subtitle="The header stays visible while the record loads." ShowTrail="false"
+                        Level="LyraHeadingLevel.H3" ShowBack="true" BackLabel="Back to the module"
+                        BackVariant="BackVariant" Framed="Framed">
+            <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+            <Badges><LyraBadge Tone="LyraTone.Success">Active</LyraBadge></Badges>
+            <ActionsContent>
+                <LyraButton Variant="LyraButtonVariant.Primary" Size="LyraControlSize.Small" OnClick="@(() => LastAction = "Edit")">
+                    <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                    <ChildContent><span>Edit</span></ChildContent>
+                </LyraButton>
+            </ActionsContent>
+            <MenuContent>
+                <LyraMenuItem OnClick="@(() => LastAction = "Duplicate")">
+                    <Icon><LyraIcon Name="LyraIconName.Copy" /></Icon>
+                    <ChildContent>Duplicate</ChildContent>
+                </LyraMenuItem>
+                <LyraMenuItem Tone="LyraTone.Danger" OnClick="@(() => LastAction = "Archive")">
+                    <Icon><LyraIcon Name="LyraIconName.Archive" /></Icon>
+                    <ChildContent>Archive</ChildContent>
+                </LyraMenuItem>
+            </MenuContent>
+            <Filters>
+                <LyraBadge Tone="LyraTone.Neutral">Production</LyraBadge>
+                <LyraBadge Tone="LyraTone.Neutral">Linux</LyraBadge>
+            </Filters>
+        </LyraPageHeader>
+    </HeaderContent>
+    <ChildContent>
+        <LyraStack Gap="LyraSpacing.Medium">
+            <LyraDescriptionList Id="details-essentials" Columns="2">
+                <LyraDescriptionItem Term="Owner">
+                    <Icon><LyraIcon Name="LyraIconName.User" /></Icon>
+                    <ChildContent>Platform team</ChildContent>
+                </LyraDescriptionItem>
+                <LyraDescriptionItem Term="Updated"><LyraRelativeTime Value="UpdatedAt" /></LyraDescriptionItem>
+                <LyraDescriptionItem Term="System">
+                    <Icon><LyraIcon Name="LyraIconName.Monitor" /></Icon>
+                    <ChildContent>Debian 13</ChildContent>
+                </LyraDescriptionItem>
+                <LyraDescriptionItem Term="IP address">
+                    <Icon><LyraIcon Name="LyraIconName.Globe" /></Icon>
+                    <ChildContent>10.0.4.21</ChildContent>
+                </LyraDescriptionItem>
+                <LyraDescriptionItem Term="Access token">
+                    <ChildContent>@(TokenShown ? "7f3a-91c2-0bd4" : "••••-••••-••••")</ChildContent>
+                    <ActionsContent>
+                        <LyraButton Variant="LyraButtonVariant.Ghost" Size="LyraControlSize.Small"
+                                    Label="@(TokenShown ? "Hide the token" : "Show the token")"
+                                    OnClick="@(_ => TokenShown = !TokenShown)">
+                            <Icon><LyraIcon Name="@(TokenShown ? LyraIconName.EyeSlash : LyraIconName.Eye)" /></Icon>
+                        </LyraButton>
+                    </ActionsContent>
+                </LyraDescriptionItem>
+                <LyraDescriptionItem Term="Last signal">
+                    <LyraRelativeTime Value="Heartbeat" RefreshInterval="TimeSpan.FromSeconds(15)" />
+                </LyraDescriptionItem>
+                <LyraDescriptionItem Term="Certificate">
+                    <LyraRelativeTime Value="CertificateExpiry" Format="d MMMM yyyy" />
+                </LyraDescriptionItem>
+                <LyraDescriptionItem Term="Application · Production environment">europe-west-1</LyraDescriptionItem>
+            </LyraDescriptionList>
+            @* The same list in a side panel narrower than 30rem: each label goes above its value, whatever
+               the screen width. *@
+            <aside class="gallery-details-aside" aria-label="Side panel">
+                <LyraDescriptionList Id="details-aside">
+                    <LyraDescriptionItem Term="Application · Production">Running</LyraDescriptionItem>
+                    <LyraDescriptionItem Term="API · Production">Degraded</LyraDescriptionItem>
+                    <LyraDescriptionItem Term="Note">Rolled back on Monday after the certificate renewal.</LyraDescriptionItem>
+                </LyraDescriptionList>
+            </aside>
+            <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true" Gap="LyraSpacing.Small">
+                <LyraIcon Name="LyraIconName.Check" />
+                <LyraText>Last action:</LyraText>
+                <LyraBadge Tone="@(LastAction is null ? LyraTone.Neutral : LyraTone.Accent)">@(LastAction ?? "none")</LyraBadge>
+            </LyraStack>
+        </LyraStack>
+    </ChildContent>
+</LyraDetailShell>

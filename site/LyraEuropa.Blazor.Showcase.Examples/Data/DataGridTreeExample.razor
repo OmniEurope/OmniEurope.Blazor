@@ -1,0 +1,46 @@
+@* An income statement as a tree (ChildrenOf): the categories, always open (CanToggleTreeRow), carry their
+   sub-totals, which open on a click on the row (ToggleTreeOnRowClick) or by their chevron, Right and Left on
+   the keyboard; the two first buttons open and close everything. Sorting keeps the siblings under their
+   parent; the hovered column is tinted (HighlightColumnOnHover). The three buttons are the content of the
+   header bar (HeaderBarContent), which carries no export (HeaderBarExport None); the third writes the table
+   the example builds, every row open, as an Excel workbook (LyraTableExportDownloader). The footer bar
+   exports to Markdown only, at its start (ExportCsv, ExportExcel and ExportPdf set to false). *@
+<LyraDataGrid @ref="_grid" TItem="StatementLine" Id="demo-grid-tree"
+              ScrollMode="LyraDataGridScrollMode.Paged"
+              HeaderWrap="LyraDataGridHeaderWrap.Truncate"
+              Items="StatementLine.Sample"
+              Caption="Income statement"
+              KeyOf="line => line.Id"
+              ChildrenOf="line => line.Children"
+              CanToggleTreeRow="line => line.Level > 0"
+              ToggleTreeOnRowClick="true"
+              HighlightColumnOnHover="true"
+              Filterable="false"
+              ShowHeaderBar="true"
+              HeaderBarExport="LyraDataGridBarExport.None"
+              ShowFooterBar="true"
+              FooterBarExport="LyraDataGridBarExport.Start"
+              ExportCsv="false"
+              ExportExcel="false"
+              ExportPdf="false"
+              ExportFileName="income-statement">
+    <HeaderBarContent>
+        <LyraRow Gap="LyraSpacing.Small">
+            <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="ExpandAsync">
+                <Icon><LyraIcon Name="LyraIconName.CornersOut" /></Icon><ChildContent><span>Expand all</span></ChildContent>
+            </LyraButton>
+            <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="CollapseAsync">
+                <Icon><LyraIcon Name="LyraIconName.CornersIn" /></Icon><ChildContent><span>Collapse all</span></ChildContent>
+            </LyraButton>
+            <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="ExportAsync">
+                <Icon><LyraIcon Name="LyraIconName.FileXls" /></Icon><ChildContent><span>Excel export</span></ChildContent>
+            </LyraButton>
+        </LyraRow>
+    </HeaderBarContent>
+    <Columns>
+        <LyraDataGridColumn TItem="StatementLine" Property="Label" Title="Item" HighlightOnHover="false" />
+        <LyraDataGridColumn TItem="StatementLine" Property="Previous" Title="2025" FormatString="{0:C0}" />
+        <LyraDataGridColumn TItem="StatementLine" Property="Current" Title="2026" FormatString="{0:C0}" />
+        <LyraDataGridColumn TItem="StatementLine" Property="Variation" Title="Change" FormatString="{0:P1}" />
+    </Columns>
+</LyraDataGrid>

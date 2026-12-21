@@ -1,0 +1,58 @@
+@using System.Globalization
+@* A catalogue of sixty products in a list with a free item template, paged by an LyraPager the page owns.
+   The list is fed either by the page (Items) or by a loader it calls itself (Load), which can be slow or
+   fail: the loading, empty and error states are templates. Virtualize renders only the products in view,
+   in a frame of bounded height that gives the list a scroll to follow. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <div role="region" aria-label="Catalogue">
+        <LyraDataList TItem="Product"
+                      Items="@ListItems"
+                      Load="@ListLoader"
+                      Virtualize="@Virtualize"
+                      aria-label="Products">
+            <ItemTemplate>
+                <LyraRow Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+                    <LyraStack Gap="LyraSpacing.None">
+                        <strong>@context.Name</strong>
+                        <LyraText Tone="LyraTextTone.Muted">@CategoryLabel(context.Category)</LyraText>
+                    </LyraStack>
+                    <LyraText Element="LyraTextElement.Strong">@context.Price.ToString("C", CultureInfo.CurrentCulture)</LyraText>
+                    <LyraBadge Tone="@StockTone(context.Stock)">@StockLabel(context.Stock)</LyraBadge>
+                </LyraRow>
+            </ItemTemplate>
+            <LoadingContent>
+                <LyraRow Gap="LyraSpacing.Small" Align="LyraAlignment.Center">
+                    <LyraIcon Name="LyraIconName.Hourglass" />
+                    <span>Loading the catalogue.</span>
+                </LyraRow>
+            </LoadingContent>
+            <EmptyContent>
+                <LyraRow Gap="LyraSpacing.Small" Align="LyraAlignment.Center">
+                    <LyraIcon Name="LyraIconName.Archive" />
+                    <span>The catalogue is empty.</span>
+                </LyraRow>
+            </EmptyContent>
+            <ErrorContent>
+                <LyraRow Gap="LyraSpacing.Small" Align="LyraAlignment.Center">
+                    <LyraIcon Name="LyraIconName.Error" />
+                    <span>The catalogue could not be loaded.</span>
+                </LyraRow>
+            </ErrorContent>
+        </LyraDataList>
+    </div>
+    @if (!Virtualize)
+    {
+        <LyraPager Id="gallery-data-list-pager"
+                   Label="Catalogue pages"
+                   @bind-Page="CurrentPage"
+                   PageCount="@PageCount"
+                   PageSize="@_pageSize"
+                   PageSizeChanged="ChangePageSize"
+                   PageSizeOptions="@PageSizeChoices"
+                   NumericPageCount="@NumericPageCount"
+                   ShowFirstLast="@ShowFirstLast"
+                   Justify="@PagerJustify"
+                   Disabled="@PagerDisabled" />
+    }
+    <LyraText Tone="LyraTextTone.Muted">@StateEcho</LyraText>
+</LyraStack>

@@ -1,0 +1,94 @@
+@page "/components/spreadsheet"
+@using LyraEuropa.Blazor.Showcase.Examples.Data
+
+<GalleryPageFrame Slug="spreadsheet">
+    <Settings>
+        <LyraSettingsSection Title="@Text["SpreadsheetSheetTitle"]" Description="@Text["SpreadsheetSheetDescription"]">
+            <LyraSettingsTile Title="@Text["SpreadsheetReadOnly"]" Description="@Text["SpreadsheetReadOnlyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ReadOnly" aria-label="@Text["SpreadsheetReadOnly"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SpreadsheetFormulaBar"]" Description="@Text["SpreadsheetFormulaBarDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Function" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowFormulaBar" aria-label="@Text["SpreadsheetFormulaBar"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SpreadsheetGridLines"]" Description="@Text["SpreadsheetGridLinesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pattern" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowGridLines" aria-label="@Text["SpreadsheetGridLines"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SpreadsheetAddRows"]" Description="@Text["SpreadsheetAddRowsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AllowAddRows" Disabled="@ReadOnly" aria-label="@Text["SpreadsheetAddRows"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SpreadsheetAddColumns"]" Description="@Text["SpreadsheetAddColumnsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AllowAddColumns" Disabled="@ReadOnly" aria-label="@Text["SpreadsheetAddColumns"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SpreadsheetColumnWidth"]" Description="@Text["SpreadsheetColumnWidthDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="SheetWidth" Options="@WidthOptions" @bind-Value="Width" Label="@Text["SpreadsheetColumnWidth"]" />
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+
+        <LyraSettingsSection Title="@Text["SpreadsheetDataTitle"]" Description="@Text["SpreadsheetDataDescription"]">
+            <LyraSettingsTile Title="@Text["SpreadsheetReset"]" Description="@Text["SpreadsheetResetDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Reset" /></Icon>
+                <ChildContent>
+                    <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="ResetSheet">
+                        <LyraIcon Name="LyraIconName.Reset" />
+                        <span>@Text["SpreadsheetResetAction"]</span>
+                    </LyraButton>
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SpreadsheetJson"]" Description="@Text["SpreadsheetJsonDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.BracketsCurly" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowJson" aria-label="@Text["SpreadsheetJson"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SpreadsheetMirror"]" Description="@Text["SpreadsheetMirrorDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Copy" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowMirror" aria-label="@Text["SpreadsheetMirror"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SpreadsheetPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted" Class="gallery-sheet-hint">@Text["SpreadsheetHowTo"]</LyraText>
+                <div class="@StageClass">
+                    <SpreadsheetExample @ref="Sheet"
+                                        ReadOnly="ReadOnly"
+                                        ShowFormulaBar="ShowFormulaBar"
+                                        ShowGridLines="ShowGridLines"
+                                        AllowAddRows="AllowAddRows"
+                                        AllowAddColumns="AllowAddColumns"
+                                        ShowJson="ShowJson"
+                                        ShowMirror="ShowMirror" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

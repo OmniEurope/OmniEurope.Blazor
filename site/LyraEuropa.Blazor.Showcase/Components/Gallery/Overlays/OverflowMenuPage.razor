@@ -1,0 +1,56 @@
+@page "/components/overflow-menu"
+@using LyraEuropa.Blazor.Showcase.Examples.Overlays
+
+<GalleryPageFrame Slug="overflow-menu">
+    <Settings>
+        <LyraSettingsSection Title="@Text["OverflowMenuSettingsTitle"]" Description="@Text["OverflowMenuSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["OverflowMenuSize"]" Description="@Text["OverflowMenuSizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraControlSize" Options="@SizeOptions" @bind-Value="Size" Label="@Text["OverflowMenuSize"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["OverflowMenuDisabled"]" Description="@Text["OverflowMenuDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["OverflowMenuDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["OverflowMenuShowDelete"]" Description="@Text["OverflowMenuShowDeleteDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Delete" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDelete" aria-label="@Text["OverflowMenuShowDelete"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["OverflowMenuDisableRename"]" Description="@Text["OverflowMenuDisableRenameDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableRename" aria-label="@Text["OverflowMenuDisableRename"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["OverflowMenuPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-overflow-rows">
+                    <OverflowMenuExample Size="Size" Disabled="Disabled" ShowDelete="ShowDelete" DisableRename="DisableRename" />
+                </div>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["OverflowMenuKeyboardHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["OverflowMenuSubmenuTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-overflow-rows">
+                    <OverflowMenuSubmenuExample />
+                </div>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["OverflowMenuSubmenuHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

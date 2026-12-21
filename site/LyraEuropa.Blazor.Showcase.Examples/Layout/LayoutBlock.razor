@@ -1,0 +1,10 @@
+@* A numbered block that makes the space a layout component gives it visible. A tall block carries two
+   more lines of text, so that alignment and distribution have a difference in height to show. *@
+<LyraCard>
+    <LyraText>@Label</LyraText>
+    @if (Tall)
+    {
+        <LyraText Tone="LyraTextTone.Muted">A taller block,</LyraText>
+        <LyraText Tone="LyraTextTone.Muted">with two more lines.</LyraText>
+    }
+</LyraCard>

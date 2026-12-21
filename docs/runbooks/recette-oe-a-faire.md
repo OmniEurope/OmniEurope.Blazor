@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
-# Recette d'OmniEurope.Blazor, points à faire
+# Recette d'LyraEuropa.Blazor, points à faire
 
 > Statut : ouverte le 2026-10-09, R1-24 archivée le 2026-11-12 ; nouvelle passe le 2026-11-12, numérotation repartie à 1 après l'archive ; R1-1 à R1-4 de cette passe faites, prouvées et archivées le 2026-11-12 dans `recette-oe-fait.md`. Nouvelle série de retours le 2026-11-12, numérotée à partir de 1 (R1-1 à R1-7), faite, prouvée et archivée le 2026-11-12. Aucun point ouvert. Prochain numéro : **R1-1** (numérotation repartie à 1 après l'archive).
 

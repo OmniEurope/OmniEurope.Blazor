@@ -1,0 +1,73 @@
+@* A check box, a three-state check box, a switch and a three-state switch, each echoing its value, the
+   null third state included. The settings are parameters; SetAll and SetAllNull force the four values. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow>
+        <LyraColumn Span="12" MediumSpan="6">
+            <LyraStack Gap="LyraSpacing.Small">
+                <LyraText Element="LyraTextElement.Strong">Check box</LyraText>
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                    <LyraCheckBox Id="toggle-check" @bind-Value="Checked" Disabled="Disabled" aria-label="@(ShowLabels ? null : "I accept the terms")" />
+                    @if (ShowLabels)
+                    {
+                        <LyraLabel For="toggle-check">I accept the terms</LyraLabel>
+                    }
+                </LyraStack>
+                <LyraText Tone="LyraTextTone.Muted">Bound value: @Describe(Checked)</LyraText>
+            </LyraStack>
+        </LyraColumn>
+
+        <LyraColumn Span="12" MediumSpan="6">
+            <LyraStack Gap="LyraSpacing.Small">
+                <LyraText Element="LyraTextElement.Strong">Three-state check box</LyraText>
+                @if (ShowLabels)
+                {
+                    <LyraCheckBox @bind-Value="NullableChecked" Disabled="Disabled" AllowIndeterminate="AllowIndeterminate" TextFirst="TextFirst">Select every file</LyraCheckBox>
+                }
+                else
+                {
+                    <LyraCheckBox @bind-Value="NullableChecked" Disabled="Disabled" AllowIndeterminate="AllowIndeterminate" aria-label="Select every file" />
+                }
+                <LyraText Tone="LyraTextTone.Muted">Bound value: @Describe(NullableChecked)</LyraText>
+            </LyraStack>
+        </LyraColumn>
+
+        <LyraColumn Span="12" MediumSpan="6">
+            <LyraStack Gap="LyraSpacing.Small">
+                <LyraText Element="LyraTextElement.Strong">Switch</LyraText>
+                @if (ShowLabels)
+                {
+                    <LyraSwitch @bind-Value="Switched" Disabled="Disabled" TextFirst="TextFirst">Receive alerts</LyraSwitch>
+                }
+                else
+                {
+                    <LyraSwitch @bind-Value="Switched" Disabled="Disabled" aria-label="Receive alerts" />
+                }
+                <LyraText Tone="LyraTextTone.Muted">Bound value: @Describe(Switched)</LyraText>
+            </LyraStack>
+        </LyraColumn>
+
+        <LyraColumn Span="12" MediumSpan="6">
+            <LyraStack Gap="LyraSpacing.Small">
+                <LyraText Element="LyraTextElement.Strong">Three-state switch</LyraText>
+                @if (ShowLabels)
+                {
+                    <LyraSwitch @bind-Value="NullableSwitched"
+                                Disabled="Disabled"
+                                AllowIndeterminate="AllowIndeterminate"
+                                TextFirst="TextFirst"
+                                IndeterminateDescription="Not set: the team setting applies">Inherit the team setting</LyraSwitch>
+                }
+                else
+                {
+                    <LyraSwitch @bind-Value="NullableSwitched"
+                                Disabled="Disabled"
+                                AllowIndeterminate="AllowIndeterminate"
+                                IndeterminateDescription="Not set: the team setting applies"
+                                aria-label="Inherit the team setting" />
+                }
+                <LyraText Tone="LyraTextTone.Muted">Bound value: @Describe(NullableSwitched)</LyraText>
+            </LyraStack>
+        </LyraColumn>
+    </LyraRow>
+    <LyraText Tone="LyraTextTone.Muted">A click on a three-state control goes from null to yes, then no, then back to null.</LyraText>
+</LyraStack>

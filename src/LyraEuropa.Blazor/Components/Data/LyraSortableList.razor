@@ -1,0 +1,43 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@typeparam TItem
+@implements IAsyncDisposable
+@implements ISortableBridgeHost
+@inject IJSRuntime JavaScript
+
+<div @ref="_root"
+     @attributes="AdditionalAttributes"
+     id="@BaseId"
+     class="@Css("lyra-sortable", Layout == LyraSortableLayout.Grid ? "lyra-sortable--grid" : null, CanMove ? null : "lyra-sortable--readonly")"
+     data-lyra-sortable-layout="@(Layout == LyraSortableLayout.Grid ? "grid" : "list")"
+     data-lyra-sortable-group="@Group"
+     data-lyra-sortable-movable="@(CanMove ? "true" : null)"
+     data-lyra-sortable-selectable="@(Selectable ? "true" : null)"
+     data-lyra-sortable-carrying="@(IsKeyboardCarry ? "true" : null)">
+    <p id="@HelpId" class="lyra-visually-hidden">@HelpText</p>
+    <ul class="lyra-sortable__items"
+        role="listbox"
+        aria-label="@EffectiveLabel"
+        aria-multiselectable="@(Selectable ? "true" : null)"
+        aria-orientation="@(Layout == LyraSortableLayout.List ? "vertical" : null)">
+        @foreach (var index in Order())
+        {
+            var item = _rendered[index];
+            <li @key="ItemKey(item)"
+                class="@ItemCss(index)"
+                role="option"
+                tabindex="0"
+                aria-selected="@(Selectable ? (IsSelected(index) ? "true" : "false") : null)"
+                aria-describedby="@HelpId"
+                data-lyra-sortable-item="@index.ToString(CultureInfo.InvariantCulture)"
+                data-lyra-sortable-carried="@(_carried.Contains(index) ? "true" : null)">
+                @ItemTemplate!(item)
+                @if (index == _primary && _carried.Count > 1)
+                {
+                    <span class="lyra-sortable__count" aria-hidden="true">@_carried.Count</span>
+                }
+            </li>
+        }
+    </ul>
+    <div class="lyra-visually-hidden" role="status" aria-live="polite" aria-atomic="true">@_announcement</div>
+</div>

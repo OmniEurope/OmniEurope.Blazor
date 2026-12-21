@@ -1,5 +1,5 @@
-// The automatic reload of OmniNewVersionBanner (AutoReload, omni-new-version.js) on its gallery page, next to a real
-// OmniWizard and a real EditForm, driven by real key presses and clicks. The page runs version 2.0.0 and
+// The automatic reload of LyraNewVersionBanner (AutoReload, lyra-new-version.js) on its gallery page, next to a real
+// LyraWizard and a real EditForm, driven by real key presses and clicks. The page runs version 2.0.0 and
 // showcase-version.json answers 2.0.0; the probe plays the deployment itself: through CDP Fetch it answers that address
 // with a newer version from the moment it chooses (one version per pass: a tab reloads on its own once per version), and
 // it answers the reload's own document request (a deep link the static host does not serve), either with a small page
@@ -30,7 +30,7 @@
 //   address the probe host drops, a real closed connection, not a double), the worker's own answer comes instead (the
 //   probes' worker gives a page of its own for it, standing for an application's cache); with
 //   eng/Test-ShowcaseHost.ps1 -JsCoverage, eng/JsCoverage.mjs measures the worker's own run of
-//   omni-new-version-worker.js; under a worker that never answers, the page leaves after the one-second bound; under a worker that cannot be
+//   lyra-new-version-worker.js; under a worker that never answers, the page leaves after the one-second bound; under a worker that cannot be
 //   asked (test double: the controller's postMessage replaced by one that throws), the failure is logged at the debug
 //   level and the page leaves at once;
 // - loop: the reloaded page is the showcase again, still running 2.0.0 while the version file stays ahead (a stale
@@ -45,7 +45,7 @@
 import { probeOptions } from '../ShowcaseCdp.mjs';
 
 const RELOADED_PAGE = Buffer.from('<!doctype html><html><head><link rel="icon" href="data:,"><title>reloaded</title></head><body>reloaded</body></html>').toString('base64');
-const AUTO_RELOAD_KEY = 'omnieurope.release.autoReload';
+const AUTO_RELOAD_KEY = 'lyraeuropa.release.autoReload';
 
 export async function autoReloadSteps(session, results) {
   const { send, on, evaluate, waitFor, check, clickOn, pause, key } = session;
@@ -73,7 +73,7 @@ export async function autoReloadSteps(session, results) {
   // is still shown (`shown` reads it).
   const stillHere = async (what, shown, expected) => {
     check(reloads === 0, `${what} : la page s'est rechargée alors qu'une saisie n'était pas enregistrée.`);
-    check(await evaluate("window.__omniAutoReloadMark === 'kept'"), `${what} : la marque posée dans la fenêtre a disparu, la page a été remplacée.`);
+    check(await evaluate("window.__lyraAutoReloadMark === 'kept'"), `${what} : la marque posée dans la fenêtre a disparu, la page a été remplacée.`);
     const value = await evaluate(shown);
     check(value === expected, `${what} : la page montre « ${value} » au lieu de « ${expected} ».`);
   };
@@ -145,11 +145,11 @@ export async function autoReloadSteps(session, results) {
     });
     try {
       await evaluate("window.__probeHoldLeave = event => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload', window.__probeHoldLeave); true");
-      await clickOn('#auto-reload-demo .omni-new-version__reload');
+      await clickOn('#auto-reload-demo .lyra-new-version__reload');
       for (const until = Date.now() + within; leaving === 0 && Date.now() < until;) await pause(100);
       check(leaving === 1, `${what} : la page n'a pas demandé à partir (${leaving} demande(s)).`);
       await pause(300);
-      check(await evaluate("window.__omniAutoReloadMark === 'kept'"), `${what} : la page retenue a été remplacée.`);
+      check(await evaluate("window.__lyraAutoReloadMark === 'kept'"), `${what} : la page retenue a été remplacée.`);
       await measure();
       await evaluate("window.removeEventListener('beforeunload', window.__probeHoldLeave); true");
     } finally {
@@ -162,7 +162,7 @@ export async function autoReloadSteps(session, results) {
     deployed = null;
     reloads = 0;
     await session.visit('/components/new-version', '#auto-reload-name');
-    await evaluate("window.__omniAutoReloadMark = 'kept'");
+    await evaluate("window.__lyraAutoReloadMark = 'kept'");
   };
 
   // The deployment: the version address now answers that version. The watch reads again when the tab comes back online
@@ -172,14 +172,14 @@ export async function autoReloadSteps(session, results) {
     await pause(5_200);
     await evaluate("window.dispatchEvent(new Event('online'))");
     if (shown) {
-      await waitFor('le bandeau de la nouvelle version', "document.querySelector('#auto-reload-demo.omni-new-version') !== null");
+      await waitFor('le bandeau de la nouvelle version', "document.querySelector('#auto-reload-demo.lyra-new-version') !== null");
       await pause(500);
     }
   };
 
   // Safe moments: the focus leaving, then the ten-second poll.
   const safeMoments = async () => {
-    await clickOn('.gallery-preview .omni-text');
+    await clickOn('.gallery-preview .lyra-text');
     await pause(11_000);
   };
 
@@ -240,7 +240,7 @@ export async function autoReloadSteps(session, results) {
     await openPage();
     await clickField('#auto-reload-room');
     await typeText('Lilas');
-    await clickOn('#auto-reload-wizard .omni-wizard__next');
+    await clickOn('#auto-reload-wizard .lyra-wizard__next');
     await waitFor("l'étape de confirmation de l'assistant", `${summary} === 'Room: Lilas'`);
     check(await evaluate("document.getElementById('auto-reload-room') === null"), "Le champ de l'étape 1 est encore dans la page : le cas visé (champ sorti du DOM) n'est pas reproduit.");
     await deploy('9.9.1');
@@ -251,7 +251,7 @@ export async function autoReloadSteps(session, results) {
 
     // Finish stores the request and marks the wizard's region saved: nothing is unsaved any more, the page reloads.
     await measure();
-    await clickOn('#auto-reload-wizard .omni-wizard__finish');
+    await clickOn('#auto-reload-wizard .lyra-wizard__finish');
     await reloadedOnce("la fin de l'assistant");
     step("rechargement automatique : l'assistant terminé marque sa région enregistrée et la page se recharge seule, une fois");
 
@@ -263,11 +263,11 @@ export async function autoReloadSteps(session, results) {
     await typeText('Bob');
     await clickField('#auto-reload-room');
     await typeText('Lilas');
-    await clickOn('#auto-reload-wizard .omni-wizard__next');
+    await clickOn('#auto-reload-wizard .lyra-wizard__next');
     await waitFor("l'étape de confirmation de l'assistant", `${summary} === 'Room: Lilas'`);
     await deploy('9.9.2');
     await stillHere('deux formulaires, à la découverte de la nouvelle version', `${field}.value`, 'Bob');
-    await clickOn('#auto-reload-wizard .omni-wizard__finish');
+    await clickOn('#auto-reload-wizard .lyra-wizard__finish');
     await waitFor("la demande de l'assistant enregistrée", "document.getElementById('auto-reload-wizard-state')?.textContent.includes('Request sent for room Lilas.')");
     await safeMoments();
     await stillHere("deux formulaires, après la fin de l'assistant, une sortie de focus et le relevé de dix secondes", `${field}.value`, 'Bob');
@@ -314,10 +314,10 @@ export async function autoReloadSteps(session, results) {
     await openPage();
     await clickField('#auto-reload-room');
     await typeText('Iris');
-    await clickOn('#auto-reload-wizard .omni-wizard__next');
+    await clickOn('#auto-reload-wizard .lyra-wizard__next');
     await waitFor("l'étape de confirmation de l'assistant", `${summary} === 'Room: Iris'`);
     await deploy('9.9.5');
-    await clickOn('#auto-reload-wizard .omni-wizard__finish');
+    await clickOn('#auto-reload-wizard .lyra-wizard__finish');
     await waitFor("l'envoi de la demande de l'assistant", "document.getElementById('auto-reload-wizard-state')?.textContent.includes('Sending the request for room Iris')");
     await clickField('#auto-reload-note');
     await typeText('late');
@@ -338,7 +338,7 @@ export async function autoReloadSteps(session, results) {
       await waitForReload("l'ouverture de la page à une autre adresse (retenue)");
       await pause(300);
     });
-    check(await evaluate("location.pathname === '/components/new-version/elsewhere' && window.__omniAutoReloadMark === 'kept'"), "La page retenue n'est plus celle de l'autre adresse.");
+    check(await evaluate("location.pathname === '/components/new-version/elsewhere' && window.__lyraAutoReloadMark === 'kept'"), "La page retenue n'est plus celle de l'autre adresse.");
     await measure();
     holdDocument = false;
     check(heldDocument === new URL('/components/new-version/elsewhere', siteUrl).href, `Le document demandé n'est pas le rechargement de la page (${heldDocument}).`);
@@ -366,7 +366,7 @@ export async function autoReloadSteps(session, results) {
       await pause(500);
       failingRead = false;
     });
-    check(await evaluate("document.querySelector('#auto-reload-demo.omni-new-version') === null"), 'Une lecture de la version coupée par le réseau a montré le bandeau.');
+    check(await evaluate("document.querySelector('#auto-reload-demo.lyra-new-version') === null"), 'Une lecture de la version coupée par le réseau a montré le bandeau.');
     step('rechargement automatique : une lecture de la version coupée par le réseau ne montre rien et la surveillance continue');
 
     // The minute of the watch's timer, in real time: the version is read again without any event.
@@ -424,9 +424,9 @@ export async function autoReloadSteps(session, results) {
     // instead: the probes' worker gives a page of its own for that address, as an application's worker gives its cache.
     await pressablePage('9.9.10');
     await evaluate("history.replaceState(history.state, '', '/__probe/offline')");
-    await clickOn('#auto-reload-demo .omni-new-version__reload');
+    await clickOn('#auto-reload-demo .lyra-new-version__reload');
     await waitFor("la page de repli du worker après l'échec du réseau", "document.title === 'probe worker fallback'", 20_000);
-    check(await evaluate("location.pathname === '/__probe/offline' && window.__omniAutoReloadMark === undefined"), "La page de repli n'est pas celle de l'adresse coupée par l'hôte.");
+    check(await evaluate("location.pathname === '/__probe/offline' && window.__lyraAutoReloadMark === undefined"), "La page de repli n'est pas celle de l'adresse coupée par l'hôte.");
     await measure();
     step("rechargement automatique : le bouton du bandeau, sous un worker qui répond, quand le réseau échoue : la page reçoit la réponse du worker lui-même (repli), pas une erreur");
 
@@ -445,7 +445,7 @@ export async function autoReloadSteps(session, results) {
     await pressablePage('9.9.8');
     check(await evaluate("Object.defineProperty(navigator.serviceWorker.controller, 'postMessage', { configurable: true, value: () => { throw new DOMException('test double: message not sent', 'DataCloneError'); } }); true"), "Le double de postMessage n'a pas été posé.");
     const pressedAt = Date.now();
-    const notAsked = await debugLinesDuring('[omni-new-version] worker not asked:', () => heldPress('le bouton, worker qui ne peut être interrogé', 3_000));
+    const notAsked = await debugLinesDuring('[lyra-new-version] worker not asked:', () => heldPress('le bouton, worker qui ne peut être interrogé', 3_000));
     check(notAsked === 1, `L'échec de la question au worker n'a pas été journalisé au niveau debug (${notAsked} ligne(s)).`);
     check(Date.now() - pressedAt < 5_000, 'La page a attendu avant de partir malgré la question échouée.');
     step("rechargement automatique : le bouton du bandeau, sous un worker qui ne peut être interrogé (double de postMessage qui lève), journalise l'échec au niveau debug et demande quand même à quitter la page (retenue par la sonde pour la mesure)");
@@ -453,8 +453,8 @@ export async function autoReloadSteps(session, results) {
     // The press for real, on a fresh page under the silent worker (the held page's button stays busy until it goes):
     // the drawing holds the automatic reload, and the page reloads after the bound.
     await pressablePage('9.9.9');
-    await clickOn('#auto-reload-demo .omni-new-version__reload');
-    await waitFor('la page quittée par le bouton', "window.__omniAutoReloadMark !== 'kept'", 20_000);
+    await clickOn('#auto-reload-demo .lyra-new-version__reload');
+    await waitFor('la page quittée par le bouton', "window.__lyraAutoReloadMark !== 'kept'", 20_000);
     await waitFor('la vitrine rechargée par le bouton', "typeof Blazor === 'object' && performance.getEntriesByType('navigation')[0]?.type === 'reload' && navigator.serviceWorker.controller !== null", 20_000);
     step("rechargement automatique : le bouton du bandeau, sous un service worker qui ne répond pas, recharge la page après la borne d'une seconde");
     check(await unregisterWorkers(), "Le worker de la sonde n'a pas été désinscrit.");
@@ -467,15 +467,15 @@ export async function autoReloadSteps(session, results) {
     await measure();
     await deploy('9.9.4', false);
     await waitForReload('la nouvelle version trouvée sur une page sans saisie');
-    await waitFor('la vitrine rechargée sur sa page, avec le bandeau', "location.pathname === '/components/new-version' && typeof Blazor !== 'undefined' && document.querySelector('#auto-reload-demo.omni-new-version .omni-new-version__reload') !== null", 30_000);
+    await waitFor('la vitrine rechargée sur sa page, avec le bandeau', "location.pathname === '/components/new-version' && typeof Blazor !== 'undefined' && document.querySelector('#auto-reload-demo.lyra-new-version .lyra-new-version__reload') !== null", 30_000);
     // A page that loops reloads again as soon as it finds the version: within these seconds.
     await pause(3_000);
     check(reloads === 1, `La page rechargée encore sur 2.0.0 s'est rechargée seule de nouveau (${reloads} rechargements) : boucle.`);
-    await evaluate("window.__omniAutoReloadMark = 'kept'");
+    await evaluate("window.__lyraAutoReloadMark = 'kept'");
     await safeMoments();
     await pause(10_000);
     check(reloads === 1, `La page rechargée encore sur 2.0.0 s'est rechargée seule de nouveau (${reloads} rechargements) : boucle.`);
-    check(await evaluate("window.__omniAutoReloadMark === 'kept'"), 'La page rechargée a été remplacée de nouveau : boucle.');
+    check(await evaluate("window.__lyraAutoReloadMark === 'kept'"), 'La page rechargée a été remplacée de nouveau : boucle.');
     check(await evaluate(`sessionStorage.getItem('${AUTO_RELOAD_KEY}')`) === '9.9.4', "La version visée par le rechargement automatique n'est pas retenue dans la session de l'onglet.");
     step("rechargement automatique : une page rechargée qui tourne encore sur l'ancienne version, le fichier de version restant en avance, garde le bandeau et son bouton et ne se recharge plus seule (un seul rechargement automatique en plus de vingt secondes)");
 
@@ -483,7 +483,7 @@ export async function autoReloadSteps(session, results) {
     // a reconnecting circuit's does. The rejection is logged at the debug level, no error reaches the console, and the
     // arming stays: the next occasion asks again.
     const asked = await evaluate(`(async () => {
-      const module = await import(new URL('_content/OmniEurope.Blazor/omni-new-version.js', document.baseURI).href);
+      const module = await import(new URL('_content/LyraEuropa.Blazor/lyra-new-version.js', document.baseURI).href);
       let asked = 0;
       module.armAutoReload('probe-unreachable', { invokeMethodAsync: () => { asked++; return Promise.reject(new Error('bridge double: circuit reconnecting')); } });
       document.dispatchEvent(new FocusEvent('focusout'));
@@ -501,9 +501,9 @@ export async function autoReloadSteps(session, results) {
     // page by one that rejects with a SecurityError, as when the site's data is blocked, then put back): the refusal is
     // logged at the debug level, the watch goes on without a worker, and the newer version is still told.
     let blockedTold = 0;
-    const blocked = await debugLinesDuring('[omni-new-version] no service worker registration:', async () => {
+    const blocked = await debugLinesDuring('[lyra-new-version] no service worker registration:', async () => {
       blockedTold = await evaluate(`(async () => {
-        const module = await import(new URL('_content/OmniEurope.Blazor/omni-new-version.js', document.baseURI).href);
+        const module = await import(new URL('_content/LyraEuropa.Blazor/lyra-new-version.js', document.baseURI).href);
         const container = navigator.serviceWorker;
         container.getRegistration = () => Promise.reject(new DOMException('test double: site data blocked', 'SecurityError'));
         let told = 0;
@@ -525,7 +525,7 @@ export async function autoReloadSteps(session, results) {
     // A page that can no longer be told: the real module watches the version address with a bridge double whose call
     // rejects, as a page going away does. The newer version is read, the call rejected, and the watch stops reading.
     const gone = await evaluate(`(async () => {
-      const module = await import(new URL('_content/OmniEurope.Blazor/omni-new-version.js', document.baseURI).href);
+      const module = await import(new URL('_content/LyraEuropa.Blazor/lyra-new-version.js', document.baseURI).href);
       let told = 0;
       await module.watch('probe-gone', { invokeMethodAsync: () => { told++; return Promise.reject(new Error('bridge double: page gone')); } }, 'showcase-version.json', 'version', '0.0.1', 60000);
       await new Promise(resolve => setTimeout(resolve, 100));
@@ -539,7 +539,7 @@ export async function autoReloadSteps(session, results) {
     // notes, so no banner of it reads them): the text of an address from the network, and the version this browser ran
     // last, kept in localStorage and put back as it was afterwards.
     const history = await evaluate(`(async () => {
-      const module = await import(new URL('_content/OmniEurope.Blazor/omni-new-version.js', document.baseURI).href);
+      const module = await import(new URL('_content/LyraEuropa.Blazor/lyra-new-version.js', document.baseURI).href);
       const kept = localStorage.getItem(module.SEEN_VERSION_KEY);
       localStorage.removeItem(module.SEEN_VERSION_KEY);
       try {

@@ -1,0 +1,57 @@
+@page "/components/tooltips"
+@using LyraEuropa.Blazor.Showcase.Examples.Shell
+
+<GalleryPageFrame Slug="tooltips">
+    <Settings>
+        <LyraSettingsSection Title="@Text["TooltipsSettingsTitle"]" Description="@Text["TooltipsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["TooltipsTracking"]" Description="@Text["TooltipsTrackingDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraTooltipTracking" Options="@TrackingOptions" @bind-Value="Tracking" Label="@Text["TooltipsTracking"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TooltipsWidth"]" Description="@Text["TooltipsWidthDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.CornersOut" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraTooltipWidth" Options="@WidthOptions" @bind-Value="Width" Label="@Text["TooltipsWidth"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TooltipsDelay"]" Description="@Text["TooltipsDelayDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="DelayMilliseconds"
+                                Minimum="0"
+                                Maximum="2000"
+                                Step="100"
+                                ShowValue="true"
+                                FormatValue="@FormatDelay"
+                                aria-label="@Text["TooltipsDelay"]" />
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TooltipsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <TooltipsExample Tracking="Tracking" MaxWidth="Width" Delay="Delay" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TooltipsVariantsTitle"]</HeaderContent>
+            <ChildContent>
+                <TooltipVariantsExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["TooltipsVariantsHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TooltipsTitleAttributeTitle"]</HeaderContent>
+            <ChildContent>
+                <TitleTooltipExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["TooltipsTitleAttributeHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

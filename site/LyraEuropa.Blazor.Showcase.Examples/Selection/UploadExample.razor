@@ -1,0 +1,73 @@
+@* A file field that checks the count, size and type of the files, as a single-file field and as a several-file
+   field whose list grows and shrinks one line at a time. The Upload callback reads each accepted file in the
+   browser and reports its progress: nothing is sent to a server. The checks (count, size, type) also run in the
+   browser, on what it says about the files: they never replace a check on the server. *@
+<LyraStack Gap="LyraSpacing.Large">
+    <LyraAlert Severity="LyraSeverity.Info">The files you choose are read in your browser and never leave your computer: no request is sent to a server.</LyraAlert>
+
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraHeading Level="LyraHeadingLevel.H3">Single file</LyraHeading>
+        <LyraLabel For="upload-single">Supporting document</LyraLabel>
+        <LyraUpload Id="upload-single"
+                    @bind-Files="SingleFiles"
+                    MaximumFileSize="MaximumFileSize"
+                    AllowedContentTypes="AllowedContentTypes"
+                    Disabled="Disabled"
+                    Upload="ReadAsync"
+                    OnFileRemove="OnFileRemoved" />
+        <LyraText Tone="LyraTextTone.Muted">@AcceptedTypesEcho</LyraText>
+    </LyraStack>
+
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraHeading Level="LyraHeadingLevel.H3">Several files</LyraHeading>
+        <LyraLabel For="upload-multiple">Case attachments</LyraLabel>
+        <LyraUpload Id="upload-multiple"
+                    Multiple="true"
+                    @bind-Files="AttachedFiles"
+                    MaximumFiles="MaximumFiles"
+                    MaximumFileSize="MaximumFileSize"
+                    AllowedContentTypes="AllowedContentTypes"
+                    Disabled="Disabled"
+                    Upload="ReadAsync"
+                    OnFileRemove="OnFileRemoved" />
+        <LyraText Tone="LyraTextTone.Muted">@AttachedEcho</LyraText>
+        <LyraText Tone="LyraTextTone.Muted">Last file removed: <strong>@(LastRemoved ?? "none")</strong></LyraText>
+    </LyraStack>
+
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraHeading Level="LyraHeadingLevel.H3">Read in the browser</LyraHeading>
+        @if (ReadFiles.Count == 0)
+        {
+            <LyraText Tone="LyraTextTone.Muted">No file accepted yet. A refused selection leaves this list as it was.</LyraText>
+        }
+        else
+        {
+            <div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Size</th>
+                            <th scope="col">Modified</th>
+                            <th scope="col">Read in the browser</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var file in ReadFiles)
+                        {
+                            <tr>
+                                <td>@file.Name</td>
+                                <td><code>@file.ContentType</code></td>
+                                <td>@file.Size</td>
+                                <td>@file.Modified</td>
+                                <td>@file.Content</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <LyraText Tone="LyraTextTone.Muted">@TotalEcho</LyraText>
+        }
+    </LyraStack>
+</LyraStack>

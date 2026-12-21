@@ -1,0 +1,67 @@
+@* The veil of a page: slightly see-through (Opacity, 85 % by default), covering the content of the page
+   (the top bar and the side menu stay visible and usable, the veil being declared inside the shell's main
+   area) or the whole window (Scope), one constant colour of the theme, the logo of the application at its
+   centre. The package has no logo and animates nothing: the application gives the mark it wants, as markup
+   (Logo) or as an image address (LogoSource), still or animated by itself (one button animates its own
+   SVG). It appears only after 100 ms of waiting: the last button waits for 50 ms and shows nothing at all. *@
+@{
+    RenderFragment stillLogo = @<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="6" />
+        <path d="M20 40 L32 16 L44 40 Z" fill="currentColor" />
+    </svg>;
+    RenderFragment animatedLogo = @<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="6" />
+        <circle cx="32" cy="32" r="10" fill="currentColor">
+            <animate attributeName="r" values="6;16;6" dur="1.6s" repeatCount="indefinite" />
+        </circle>
+    </svg>;
+}
+<LyraFormField For="page-veil-opacity">
+    <LabelContent>Opacity</LabelContent>
+    <ChildContent>
+        <LyraSlider Id="page-veil-opacity" @bind-Value="Opacity" Step="5" FormatValue="@(value => $"{value:0} %")" />
+    </ChildContent>
+</LyraFormField>
+<LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+    <LyraButton Id="page-veil-content" Variant="LyraButtonVariant.Secondary" Disabled="@Waiting" OnClick="@(_ => WaitAsync(VeilLogo.Markup, TimeSpan.FromSeconds(2.5)))">
+        <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+        <ChildContent><span>Content</span></ChildContent>
+    </LyraButton>
+    <LyraButton Id="page-veil-window" Variant="LyraButtonVariant.Secondary" Disabled="@Waiting" OnClick="@(_ => WaitAsync(VeilLogo.Markup, TimeSpan.FromSeconds(2.5), LyraPageVeilScope.Viewport))">
+        <Icon><LyraIcon Name="LyraIconName.FrameCorners" /></Icon>
+        <ChildContent><span>Whole window</span></ChildContent>
+    </LyraButton>
+    <LyraButton Id="page-veil-card" Variant="LyraButtonVariant.Secondary" Disabled="@Waiting" OnClick="@(_ => WaitAsync(VeilLogo.Markup, TimeSpan.FromSeconds(2.5), LyraPageVeilScope.Parent))">
+        <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+        <ChildContent><span>This card</span></ChildContent>
+    </LyraButton>
+    <LyraButton Id="page-veil-address" Variant="LyraButtonVariant.Secondary" Disabled="@Waiting" OnClick="@(_ => WaitAsync(VeilLogo.Address, TimeSpan.FromSeconds(2.5)))">
+        <Icon><LyraIcon Name="LyraIconName.Image" /></Icon>
+        <ChildContent><span>Logo as image address</span></ChildContent>
+    </LyraButton>
+    <LyraButton Id="page-veil-animated" Variant="LyraButtonVariant.Secondary" Disabled="@Waiting" OnClick="@(_ => WaitAsync(VeilLogo.Animated, TimeSpan.FromSeconds(2.5)))">
+        <Icon><LyraIcon Name="LyraIconName.Sync" /></Icon>
+        <ChildContent><span>Animated logo of the application</span></ChildContent>
+    </LyraButton>
+    <LyraButton Id="page-veil-none" Variant="LyraButtonVariant.Secondary" Disabled="@Waiting" OnClick="@(_ => WaitAsync(VeilLogo.None, TimeSpan.FromSeconds(2.5)))">
+        <Icon><LyraIcon Name="LyraIconName.Eye" /></Icon>
+        <ChildContent><span>No logo</span></ChildContent>
+    </LyraButton>
+    <LyraButton Id="page-veil-short" Variant="LyraButtonVariant.Secondary" Disabled="@Waiting" OnClick="@(_ => WaitAsync(VeilLogo.Markup, TimeSpan.FromMilliseconds(50)))">
+        <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+        <ChildContent><span>A 50 ms wait (nothing shows)</span></ChildContent>
+    </LyraButton>
+</LyraRow>
+<LyraCard Id="page-veil-card-demo">
+    <LyraText Element="LyraTextElement.Paragraph">Only this card waits with the Parent scope; the rest of the page stays usable.</LyraText>
+    <LyraPageVeil Busy="@(Waiting && Scope == LyraPageVeilScope.Parent)"
+                  Scope="LyraPageVeilScope.Parent"
+                  Opacity="@((int)Opacity)"
+                  Logo="stillLogo" />
+</LyraCard>
+<LyraPageVeil Id="page-veil-demo"
+              Busy="@(Waiting && Scope != LyraPageVeilScope.Parent)"
+              Scope="@Scope"
+              Opacity="@((int)Opacity)"
+              Logo="@(Current switch { VeilLogo.Markup => stillLogo, VeilLogo.Animated => animatedLogo, _ => null })"
+              LogoSource="@(Current == VeilLogo.Address ? "showcase-logo.svg" : null)" />

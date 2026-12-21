@@ -1,0 +1,36 @@
+@* A split button at rest, disabled, busy, with an unavailable entry and without any entry. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Large" Align="LyraAlignment.End">
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraText Tone="LyraTextTone.Muted">At rest</LyraText>
+            <LyraSplitButton Text="Save" OnClick="@(() => Choose("Save"))">
+                <LyraMenuItem OnClick="@(() => Choose("Save as"))">Save as</LyraMenuItem>
+                <LyraMenuItem OnClick="@(() => Choose("Export"))">Export</LyraMenuItem>
+            </LyraSplitButton>
+        </LyraStack>
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraText Tone="LyraTextTone.Muted">Disabled</LyraText>
+            <LyraSplitButton Text="Save" Disabled="true">
+                <LyraMenuItem>Save as</LyraMenuItem>
+            </LyraSplitButton>
+        </LyraStack>
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraText Tone="LyraTextTone.Muted">Busy</LyraText>
+            <LyraSplitButton Text="Save" Busy="true">
+                <LyraMenuItem>Save as</LyraMenuItem>
+            </LyraSplitButton>
+        </LyraStack>
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraText Tone="LyraTextTone.Muted">With an unavailable entry</LyraText>
+            <LyraSplitButton Text="Send" OnClick="@(() => Choose("Send"))">
+                <LyraMenuItem OnClick="@(() => Choose("Send later"))">Send later</LyraMenuItem>
+                <LyraMenuItem Disabled="true">Send to everyone</LyraMenuItem>
+            </LyraSplitButton>
+        </LyraStack>
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraText Tone="LyraTextTone.Muted">Without menu entries</LyraText>
+            <LyraSplitButton Text="Send" OnClick="@(() => Choose("Send"))" />
+        </LyraStack>
+    </LyraRow>
+    <LyraText Tone="LyraTextTone.Muted">@(LastAction is null ? "No action chosen yet." : $"Last action: {LastAction} ({ActionCount} in total).")</LyraText>
+</LyraStack>

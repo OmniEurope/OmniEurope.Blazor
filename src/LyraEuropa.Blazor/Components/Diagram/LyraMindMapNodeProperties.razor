@@ -1,0 +1,72 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IDisposable
+
+@if (Map.SelectedNode is { } node)
+{
+    <section @attributes="AdditionalAttributes"
+             id="@BaseId"
+             class="@Css("lyra-mindmap-properties")"
+             aria-labelledby="@TitleId">
+        <div id="@TitleId" class="lyra-mindmap-properties__title">@Localize("MindMapPropertiesTitle")</div>
+        <LyraFormField For="@LabelId">
+            <LabelContent>@Localize("MindMapNodeText")</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="@LabelId" @bind-Value:get="node.Label" @bind-Value:set="SetLabelAsync" Disabled="@Map.ReadOnly" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="@ColorId">
+            <LabelContent>@Localize("MindMapNodeColor")</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="string" Id="@ColorId" Options="ColorOptions" @bind-Value:get="SelectedGroup" @bind-Value:set="SetGroupAsync" Disabled="@Map.ReadOnly" />
+            </ChildContent>
+        </LyraFormField>
+        <div class="lyra-mindmap-properties__row" role="group" aria-label="@Localize("MindMapNodeColor")">
+            @foreach (var group in LyraMindMapGroups.Palette)
+            {
+                <button type="button"
+                        class="@($"lyra-mindmap__swatch lyra-mindmap__swatch--{group}")"
+                        aria-pressed="@(string.Equals(GroupOf(node), group, StringComparison.Ordinal) ? "true" : "false")"
+                        aria-label="@Map.GroupName(group)"
+                        title="@Map.GroupName(group)"
+                        disabled="@Map.ReadOnly"
+                        @onclick="() => SetGroupAsync(group)"></button>
+            }
+        </div>
+        <LyraFormField For="@FontSizeId">
+            <LabelContent>@Localize("MindMapFontSize")</LabelContent>
+            <ChildContent>
+                <LyraNumeric TValue="int" Id="@FontSizeId" Minimum="8" Maximum="48" @bind-Value:get="node.FontSize" @bind-Value:set="SetFontSizeAsync" Disabled="@Map.ReadOnly" />
+            </ChildContent>
+        </LyraFormField>
+        <div class="lyra-mindmap-properties__row">
+            <LyraToggleButton Value="@node.Bold" ValueChanged="SetBoldAsync" Disabled="@Map.ReadOnly">@Localize("MindMapBold")</LyraToggleButton>
+            <LyraToggleButton Value="@node.Italic" ValueChanged="SetItalicAsync" Disabled="@Map.ReadOnly">@Localize("MindMapItalic")</LyraToggleButton>
+        </div>
+        <LyraFormField For="@WidthId">
+            <LabelContent>@Localize("MindMapNodeWidth")</LabelContent>
+            <ChildContent>
+                <LyraNumeric TValue="int" Id="@WidthId" Minimum="0" Maximum="500" AriaDescribedBy="@HintId" @bind-Value:get="node.Width" @bind-Value:set="SetWidthAsync" Disabled="@Map.ReadOnly" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="@HeightId">
+            <LabelContent>@Localize("MindMapNodeHeight")</LabelContent>
+            <ChildContent>
+                <LyraNumeric TValue="int" Id="@HeightId" Minimum="0" Maximum="300" AriaDescribedBy="@HintId" @bind-Value:get="node.Height" @bind-Value:set="SetHeightAsync" Disabled="@Map.ReadOnly" />
+            </ChildContent>
+        </LyraFormField>
+        <p id="@HintId" class="lyra-mindmap-properties__hint">@Localize("MindMapSizeAutoHint")</p>
+    </section>
+}
+else
+{
+    @* Shown without a selection too: a panel that appeared on the press of a node narrowed the canvas
+       under the pointer, which then lost the drag and hid the node it had just pressed. *@
+    <section @attributes="AdditionalAttributes"
+             id="@BaseId"
+             class="@Css("lyra-mindmap-properties", "lyra-mindmap-properties--empty")"
+             aria-labelledby="@TitleId">
+        <div id="@TitleId" class="lyra-mindmap-properties__title">@Localize("MindMapPropertiesTitle")</div>
+        <p class="lyra-mindmap-properties__hint">@Localize("MindMapPropertiesEmpty")</p>
+    </section>
+}

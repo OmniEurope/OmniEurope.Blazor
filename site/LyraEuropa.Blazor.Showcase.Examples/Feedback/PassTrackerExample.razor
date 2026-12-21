@@ -1,0 +1,9 @@
+@* Five words of a lesson, three passes each: finished passes, the pass under way, and the ones still to do. The button
+   moves the session on, so the marks and the current word can be followed. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraPassTracker Id="pass-tracker" Label="Lesson progress" Items="Items" CurrentIndex="Current" />
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small">
+        <LyraButton Id="pass-tracker-next" Variant="LyraButtonVariant.Secondary" Disabled="Finished" OnClick="Advance">Next pass</LyraButton>
+        <LyraButton Id="pass-tracker-reset" Variant="LyraButtonVariant.Ghost" OnClick="Reset">Start again</LyraButton>
+    </LyraStack>
+</LyraStack>

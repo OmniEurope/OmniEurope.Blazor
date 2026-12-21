@@ -1,0 +1,8 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<div @attributes="AdditionalAttributes"
+     id="@Id"
+     class="@Css("lyra-row", $"lyra-row--gap-{LyraSpacingTokens.Suffix(Gap)}", $"lyra-row--align-{Align.ToString().ToLowerInvariant()}", $"lyra-row--justify-{Justify.ToString().ToLowerInvariant()}", Wrap ? "lyra-row--wrap" : null)">
+    @ChildContent
+</div>

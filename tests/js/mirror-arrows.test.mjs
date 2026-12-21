@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { installDom, packageScriptUrl } from './dom-stub.mjs';
 
-// The horizontal arrows of the elements marked data-omni-mirror-arrows (the day grid of the date pickers, the
-// radio cards of OmniSelectableCardGroup), which .NET counts in reading order. In a right-to-left page the
+// The horizontal arrows of the elements marked data-lyra-mirror-arrows (the day grid of the date pickers, the
+// radio cards of LyraSelectableCardGroup), which .NET counts in reading order. In a right-to-left page the
 // script swaps them before the handler of Blazor sees them.
 let loads = 0;
 
@@ -28,7 +28,7 @@ const fixture = async (direction, marked = true) => {
         stopImmediatePropagation() { this.stopped = true; }
     };
     const day = dom.el('button', {});
-    const grid = dom.el('div', marked ? { 'data-omni-mirror-arrows': '' } : {}, day);
+    const grid = dom.el('div', marked ? { 'data-lyra-mirror-arrows': '' } : {}, day);
     dom.body.append(grid);
     day.dispatchEvent = event => {
         event.target = day;

@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { installDom } from './dom-stub.mjs';
 
-// The horizontal arrows of the components that handle them in .NET (OmniSpreadsheet, OmniTree) follow the
+// The horizontal arrows of the components that handle them in .NET (LyraSpreadsheet, LyraTree) follow the
 // direction of the page: a capturing listener swaps the two keys on the event before Blazor, which reads the
 // event once it reaches the document, builds the arguments of the .NET handler from it.
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
 
 // A keydown as the browser makes it: `key` is an accessor of the prototype, not a property of the instance.
 class KeyboardEventStub {
@@ -70,10 +70,10 @@ test('a right-to-left page: the two side arrows swap, nothing else does, and a k
 
 test('spreadsheet, right to left: ArrowLeft reaches .NET as the key of the next column, ArrowRight as the previous one', async () => {
     const dom = installDom();
-    const grid = dom.el('div', { 'data-omni-sheet-grid': '' });
-    const editor = dom.el('input', { 'data-omni-sheet-editor': '', 'data-omni-sheet-mode': 'replace' });
+    const grid = dom.el('div', { 'data-lyra-sheet-grid': '' });
+    const editor = dom.el('input', { 'data-lyra-sheet-editor': '', 'data-lyra-sheet-mode': 'replace' });
     const { root, press } = rootOf(dom, 'rtl', grid, editor);
-    const { attach } = await import(pathToFileURL(path.join(wwwroot, 'omni-spreadsheet.js')).href);
+    const { attach } = await import(pathToFileURL(path.join(wwwroot, 'lyra-spreadsheet.js')).href);
     attach(root);
 
     assert.deepEqual(press(grid, 'ArrowLeft'), { seenByDotNet: 'ArrowRight', prevented: true });
@@ -84,9 +84,9 @@ test('spreadsheet, right to left: ArrowLeft reaches .NET as the key of the next 
 
 test('spreadsheet, left to right: the arrows reach .NET as pressed', async () => {
     const dom = installDom();
-    const grid = dom.el('div', { 'data-omni-sheet-grid': '' });
+    const grid = dom.el('div', { 'data-lyra-sheet-grid': '' });
     const { root, press } = rootOf(dom, 'ltr', grid);
-    const { attach } = await import(pathToFileURL(path.join(wwwroot, 'omni-spreadsheet.js')).href);
+    const { attach } = await import(pathToFileURL(path.join(wwwroot, 'lyra-spreadsheet.js')).href);
     attach(root);
 
     assert.deepEqual(press(grid, 'ArrowLeft'), { seenByDotNet: 'ArrowLeft', prevented: true });
@@ -97,7 +97,7 @@ test('tree, right to left: ArrowLeft reaches .NET as ArrowRight (expand) and Arr
     const dom = installDom();
     const item = dom.el('div', { role: 'treeitem' });
     const { root, press } = rootOf(dom, 'rtl', item);
-    const { attachTreeKeys, detachTreeKeys } = await import(pathToFileURL(path.join(wwwroot, 'omni-tree.js')).href);
+    const { attachTreeKeys, detachTreeKeys } = await import(pathToFileURL(path.join(wwwroot, 'lyra-tree.js')).href);
     attachTreeKeys(root);
     attachTreeKeys(root);
 
@@ -112,7 +112,7 @@ test('tree, left to right: the arrows reach .NET as pressed', async () => {
     const dom = installDom();
     const item = dom.el('div', { role: 'treeitem' });
     const { root, press } = rootOf(dom, 'ltr', item);
-    const { attachTreeKeys } = await import(pathToFileURL(path.join(wwwroot, 'omni-tree.js')).href);
+    const { attachTreeKeys } = await import(pathToFileURL(path.join(wwwroot, 'lyra-tree.js')).href);
     attachTreeKeys(root);
 
     assert.equal(press(item, 'ArrowRight').seenByDotNet, 'ArrowRight');

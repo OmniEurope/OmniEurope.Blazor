@@ -1,0 +1,34 @@
+@* One card in three areas: an optional header, the body, an optional footer. An area that is absent
+   leaves out its parameter rather than passing an empty fragment: an empty fragment would still draw
+   the header or the footer, with its border. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @if (HasHeader && HasFooter)
+    {
+        <LyraCard>
+            <HeaderContent><CardsHeader Kind="Header" /></HeaderContent>
+            <ChildContent><CardsBody Long="LongBody" /></ChildContent>
+            <FooterContent><CardsFooter Kind="Footer" OnAction="Record" /></FooterContent>
+        </LyraCard>
+    }
+    else if (HasHeader)
+    {
+        <LyraCard>
+            <HeaderContent><CardsHeader Kind="Header" /></HeaderContent>
+            <ChildContent><CardsBody Long="LongBody" /></ChildContent>
+        </LyraCard>
+    }
+    else if (HasFooter)
+    {
+        <LyraCard>
+            <ChildContent><CardsBody Long="LongBody" /></ChildContent>
+            <FooterContent><CardsFooter Kind="Footer" OnAction="Record" /></FooterContent>
+        </LyraCard>
+    }
+    else
+    {
+        <LyraCard>
+            <CardsBody Long="LongBody" />
+        </LyraCard>
+    }
+    <LyraText Tone="LyraTextTone.Muted">Last action: <strong>@(Last ?? "none")</strong></LyraText>
+</LyraStack>

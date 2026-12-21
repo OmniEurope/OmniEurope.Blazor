@@ -1,0 +1,29 @@
+@* The radio list for other value types: an integer, an enumeration, and a disabled group. Every group has
+   its own Name, so the browser keeps them apart. *@
+<LyraTileGrid Columns="4" MinColumnWidth="16rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraRadioButtonList TValue="int"
+                             Name="radio-passengers"
+                             Options="PassengerOptions"
+                             @bind-Value="Passengers"
+                             Label="Passengers" />
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Passengers</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraRadioButtonList TValue="LyraSeverity"
+                             Name="radio-severity"
+                             Options="SeverityOptions"
+                             @bind-Value="Severity"
+                             Label="Severity" />
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Severity</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraRadioButtonList TValue="string"
+                             Name="radio-disabled"
+                             Options="ShippingOptions"
+                             @bind-Value="FrozenShipping"
+                             Label="Disabled list"
+                             Disabled="true" />
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@FrozenShipping</code></LyraText>
+    </LyraStack>
+</LyraTileGrid>

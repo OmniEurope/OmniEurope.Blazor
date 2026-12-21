@@ -1,0 +1,99 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-log-viewer", Wrap ? "lyra-log-viewer--wrap" : null)">
+    @if (HasToolbar)
+    {
+        <div class="lyra-log-viewer__toolbar">
+            @if (ShowLevelFilter)
+            {
+                <LyraDropDown TValue="LyraLogLevel?"
+                              Class="lyra-log-viewer__level"
+                              Options="LevelOptions"
+                              AllowEmpty="true"
+                              Placeholder="@Localize("LogViewerAllLevels")"
+                              Label="@Localize("LogViewerLevelFilter")"
+                              @bind-Value:get="CurrentMinimumLevel"
+                              @bind-Value:set="SetMinimumLevelAsync" />
+            }
+            @if (ShowSearch)
+            {
+                <LyraTextBox Type="LyraTextBoxType.Search"
+                             Class="lyra-log-viewer__search"
+                             Placeholder="@EffectiveSearchPlaceholder"
+                             aria-label="@EffectiveSearchPlaceholder"
+                             @bind-Value:get="CurrentSearch"
+                             @bind-Value:set="SetSearchAsync" />
+                @if (HasSearch)
+                {
+                    <span class="lyra-log-viewer__matches" role="status" aria-live="polite">@MatchSummary</span>
+                    <LyraButton Class="lyra-log-viewer__previous" Variant="LyraButtonVariant.Ghost" Size="LyraControlSize.Small"
+                                Disabled="@(_matches.Count == 0)" Label="@Localize("LogViewerPreviousMatch")" OnClick="PreviousMatchAsync">
+                        <Icon><LyraIcon Name="LyraIconName.ChevronUp" Size="LyraControlSize.Small" /></Icon>
+                    </LyraButton>
+                    <LyraButton Class="lyra-log-viewer__next" Variant="LyraButtonVariant.Ghost" Size="LyraControlSize.Small"
+                                Disabled="@(_matches.Count == 0)" Label="@Localize("LogViewerNextMatch")" OnClick="NextMatchAsync">
+                        <Icon><LyraIcon Name="LyraIconName.ChevronDown" Size="LyraControlSize.Small" /></Icon>
+                    </LyraButton>
+                }
+            }
+            <LyraButton Class="lyra-log-viewer__follow" Variant="@(_following ? LyraButtonVariant.Secondary : LyraButtonVariant.Ghost)" Size="LyraControlSize.Small"
+                        aria-pressed="@(_following ? "true" : "false")" OnClick="ToggleFollowAsync">
+                <Icon><LyraIcon Name="LyraIconName.ArrowLineDown" Size="LyraControlSize.Small" /></Icon>
+                <ChildContent><span>@Localize("LogViewerFollow")</span></ChildContent>
+            </LyraButton>
+        </div>
+    }
+    <div class="lyra-log-viewer__frame">
+        <div @ref="_viewport" class="lyra-log-viewer__viewport" role="log" aria-live="off" aria-label="@EffectiveLabel" tabindex="0">
+            @if (_visible.Count == 0)
+            {
+                <p class="lyra-log-viewer__empty">@EffectiveEmptyText</p>
+            }
+            else
+            {
+                <div class="lyra-log-viewer__spacer" data-lyra-spacer="top" aria-hidden="true"></div>
+                @for (var position = _range.StartIndex; position < _range.EndIndex; position++)
+                {
+                    var index = _visible[position];
+                    var line = Lines[index];
+                    <div @key="index" class="@LineClass(line, position)" data-lyra-row-index="@position">
+                        @* The number and the time share a gutter that stays at the start of the log when it scrolls
+                           sideways, on the tint of its row. *@
+                        @if (ShowLineNumbers || (ShowTimestamps && line.Timestamp is not null))
+                        {
+                            <span class="lyra-log-viewer__gutter">
+                                @if (ShowLineNumbers)
+                                {
+                                    <span class="lyra-log-viewer__number" aria-hidden="true">@(index + 1)</span>
+                                }
+                                @if (ShowTimestamps && line.Timestamp is { } timestamp)
+                                {
+                                    <time class="lyra-log-viewer__time" datetime="@MachineTime(timestamp)">@DisplayTime(timestamp)</time>
+                                }
+                            </span>
+                        }
+                        @if (ShowLevels)
+                        {
+                            <span class="lyra-log-viewer__level-name">@LevelName(line.Level)</span>
+                        }
+                        else if (line.Level >= LyraLogLevel.Warning)
+                        {
+                            <span class="lyra-visually-hidden">@Localize("LogViewerLevelPrefix", LevelName(line.Level))</span>
+                        }
+                        <span class="lyra-log-viewer__text">@LyraAnsiMarkup.Fragment(line.Text, AnsiMode, HasSearch ? CurrentSearch : null)</span>
+                    </div>
+                }
+                <div class="lyra-log-viewer__spacer" data-lyra-spacer="bottom" aria-hidden="true"></div>
+            }
+        </div>
+        @if (ShowJump)
+        {
+            <LyraButton Class="lyra-log-viewer__jump" Variant="LyraButtonVariant.Primary" Size="LyraControlSize.Small" OnClick="JumpToLatestAsync">
+                <Icon><LyraIcon Name="LyraIconName.ArrowLineDown" Size="LyraControlSize.Small" /></Icon>
+                <ChildContent><span>@JumpText</span></ChildContent>
+            </LyraButton>
+        }
+    </div>
+</div>

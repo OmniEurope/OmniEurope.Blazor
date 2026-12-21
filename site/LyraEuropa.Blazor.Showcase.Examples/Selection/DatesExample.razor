@@ -1,0 +1,43 @@
+@using static LyraEuropa.Blazor.Showcase.Examples.Selection.DateIsoFormat
+@* The date picker binds a DateOnly and the date-time picker a DateTime, both between a minimum and a maximum.
+   The date-time picker takes the whole last day. Pickers refuse a minimum after the maximum, so this example
+   runs them without bounds and says so. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @if (BoundsInverted)
+    {
+        <LyraAlert Severity="LyraSeverity.Warning" Title="Bounds ignored">The minimum is after the maximum: the pickers would refuse to render, so they run without bounds.</LyraAlert>
+    }
+    <LyraTileGrid Columns="2" MinColumnWidth="16rem" EqualHeights="false" Gap="LyraSpacing.Large">
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraFormField For="dates-date" Description="@BoundsText">
+                <LabelContent>Date</LabelContent>
+                <ChildContent>
+                    <LyraDatePicker Id="dates-date"
+                                    @bind-Value="Date"
+                                    Minimum="EffectiveMinimum"
+                                    Maximum="EffectiveMaximum"
+                                    ReadOnly="ReadOnly"
+                                    Disabled="Disabled" />
+                </ChildContent>
+            </LyraFormField>
+            <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@FormatIso(Date)</code></LyraText>
+            <LyraText Tone="LyraTextTone.Muted">Long form: <strong>@FormatLong(Date)</strong></LyraText>
+        </LyraStack>
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraFormField For="dates-datetime" Description="@BoundsText">
+                <LabelContent>Date and time</LabelContent>
+                <ChildContent>
+                    <LyraDateTimePicker Id="dates-datetime"
+                                        @bind-Value="Moment"
+                                        Minimum="EffectiveMinimumMoment"
+                                        Maximum="EffectiveMaximumMoment"
+                                        ShowSeconds="ShowSeconds"
+                                        ReadOnly="ReadOnly"
+                                        Disabled="Disabled" />
+                </ChildContent>
+            </LyraFormField>
+            <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@FormatIso(Moment)</code></LyraText>
+            <LyraText Tone="LyraTextTone.Muted">Long form: <strong>@FormatLong(Moment)</strong></LyraText>
+        </LyraStack>
+    </LyraTileGrid>
+</LyraStack>

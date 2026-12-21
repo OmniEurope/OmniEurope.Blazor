@@ -1,4 +1,4 @@
-// The sortable list (OmniSortableList, OmniDropZone), driven in a real Chromium under the strict CSP on the Collections
+// The sortable list (LyraSortableList, LyraDropZone), driven in a real Chromium under the strict CSP on the Collections
 // page of the showcase, nine pictures in a grid and two drop zones. Checked, each time with real input:
 // - a mouse drag carries a tile: while it is held the tile follows the pointer (a transform is computed) and the others
 //   make room, and the release puts it where it was dropped;
@@ -15,7 +15,7 @@ export async function sortableSteps(session, results) {
   const { evaluate, waitFor, key, pause, check, send, on, mouse, pointOf, clickOn } = session;
   const step = session.stepRecorder(results);
   const order = () => evaluate(`[...document.querySelectorAll('${LIST} li')].map(item => item.textContent.trim())`);
-  const tile = name => `${LIST} li[data-omni-sortable-item="${name}"]`;
+  const tile = name => `${LIST} li[data-lyra-sortable-item="${name}"]`;
   const reset = async () => {
     await clickOn('#sortable-order ~ button');
     await waitFor('la liste remise', `document.querySelectorAll('${LIST} li').length === 9 && document.querySelector('${LIST} li').textContent.trim() === 'Sunrise'`);
@@ -34,7 +34,7 @@ export async function sortableSteps(session, results) {
     await pause(40);
   }
 
-  await waitFor('la tuile portée', `document.querySelector('${tile(0)}').classList.contains('omni-sortable__item--lifted')`);
+  await waitFor('la tuile portée', `document.querySelector('${tile(0)}').classList.contains('lyra-sortable__item--lifted')`);
   check(await evaluate(`getComputedStyle(document.querySelector('${tile(0)}')).transform !== 'none'`), 'La tuile portée ne suit pas le pointeur.');
   await mouse('mouseReleased', { x: target.x + 20, y: target.y });
   await waitFor('Sunrise après Forest', `[...document.querySelectorAll('${LIST} li')].map(item => item.textContent.trim()).slice(0, 3).join(',') === 'Lake,Forest,Sunrise'`);
@@ -53,7 +53,7 @@ export async function sortableSteps(session, results) {
   await key(' ', 'Space', 32, 0, ' ');
   await key('ArrowLeft', 'ArrowLeft', 37);
   await key('Escape', 'Escape', 27);
-  await waitFor("l'annulation annoncée", `document.querySelector('${LIST} [role=status]').textContent.trim().length > 0 && !document.querySelector('${LIST} .omni-sortable__item--grabbed')`);
+  await waitFor("l'annulation annoncée", `document.querySelector('${LIST} [role=status]').textContent.trim().length > 0 && !document.querySelector('${LIST} .lyra-sortable__item--grabbed')`);
   check((await order()).slice(0, 4).join(',') === 'Sunrise,Forest,Snow,Lake', 'Échap n\'a pas remis la tuile en place.');
   step('clavier : saisie, flèches, dépôt et annulation');
 
@@ -65,7 +65,7 @@ export async function sortableSteps(session, results) {
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await pause(600);
   check((await order()).join(',') === 'Sunrise,Lake,Forest,Snow,Storm,Night,Rain,Wind,Fog', 'Un balayage a déplacé une tuile.');
-  check(!(await evaluate(`document.querySelector('${LIST} .omni-sortable__item--lifted') !== null`)), 'Un balayage a saisi une tuile.');
+  check(!(await evaluate(`document.querySelector('${LIST} .lyra-sortable__item--lifted') !== null`)), 'Un balayage a saisi une tuile.');
   // The swipe scrolls the page, with inertia, and may leave the tiles under the sticky header: once the page stands still,
   // the list is brought back to the middle of the view and the places are read again.
   await waitFor('la page immobile', "new Promise(resolve => { const first = scrollY; setTimeout(() => resolve(scrollY === first), 300); })");
@@ -74,7 +74,7 @@ export async function sortableSteps(session, results) {
   const first = await pointOf(tile(0));
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: fog.x, y: fog.y, id: 2 }] });
   await pause(650);
-  await waitFor('la tuile saisie au doigt', `document.querySelector('${tile(8)}').classList.contains('omni-sortable__item--lifted')`);
+  await waitFor('la tuile saisie au doigt', `document.querySelector('${tile(8)}').classList.contains('lyra-sortable__item--lifted')`);
   for (let index = 1; index <= 8; index++) {
     await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: fog.x + ((first.x - 30 - fog.x) * index) / 8, y: fog.y + ((first.y - fog.y) * index) / 8, id: 2 }] });
     await pause(40);
@@ -100,17 +100,17 @@ export async function sortableSteps(session, results) {
     await pause(40);
   }
 
-  await waitFor('la zone survolée', `document.querySelector('#sortable-album').hasAttribute('data-omni-drop-over')`);
-  check(await evaluate(`document.querySelector('${LIST} .omni-sortable__count')?.textContent.trim() === '3'`), 'Le compteur du bloc ne dit pas 3.');
+  await waitFor('la zone survolée', `document.querySelector('#sortable-album').hasAttribute('data-lyra-drop-over')`);
+  check(await evaluate(`document.querySelector('${LIST} .lyra-sortable__count')?.textContent.trim() === '3'`), 'Le compteur du bloc ne dit pas 3.');
   await mouse('mouseReleased', album);
   await waitFor('trois images dans l\'album', `document.querySelector('#sortable-album').textContent.includes('3') && document.querySelectorAll('${LIST} li').length === 6`);
-  check(!(await evaluate(`document.querySelector('#sortable-album').hasAttribute('data-omni-drop-over')`)), 'La zone reste marquée après le dépôt.');
+  check(!(await evaluate(`document.querySelector('#sortable-album').hasAttribute('data-lyra-drop-over')`)), 'La zone reste marquée après le dépôt.');
   step('sélection de trois tuiles déposées sur une zone');
   await reset();
 
   // 5. Arrows without a carried tile move the focus only: to the next tile, a row down in the grid, and nowhere past the
   // first tile (the arrow is then left to the page).
-  const focusedIndex = () => evaluate(`document.activeElement?.getAttribute('data-omni-sortable-item') ?? null`);
+  const focusedIndex = () => evaluate(`document.activeElement?.getAttribute('data-lyra-sortable-item') ?? null`);
   await evaluate(`document.querySelector('${tile(0)}').focus()`);
   await key('ArrowRight', 'ArrowRight', 39);
   check((await focusedIndex()) === '1', `Flèche droite : le focus est sur ${await focusedIndex()}, pas sur la deuxième tuile.`);
@@ -118,7 +118,7 @@ export async function sortableSteps(session, results) {
     const items = [...document.querySelectorAll('${LIST} li')];
     const box = items[1].getBoundingClientRect();
     const under = items.find(item => { const other = item.getBoundingClientRect(); return Math.abs(other.left - box.left) < 2 && other.top > box.bottom - 1; });
-    return under?.getAttribute('data-omni-sortable-item') ?? null;
+    return under?.getAttribute('data-lyra-sortable-item') ?? null;
   })()`);
   check(below !== null, 'Aucune tuile sous la deuxième : la grille n\'a qu\'une ligne.');
   await key('ArrowDown', 'ArrowDown', 40);
@@ -129,24 +129,24 @@ export async function sortableSteps(session, results) {
   await key('ArrowLeft', 'ArrowLeft', 37);
   check((await focusedIndex()) === '0', 'Flèche gauche sur la première tuile : le focus est parti.');
   check((await order()).join(',') === 'Sunrise,Lake,Forest,Snow,Storm,Night,Rain,Wind,Fog', 'Les flèches sans tuile portée ont déplacé une tuile.');
-  check(!(await evaluate(`document.querySelector('${LIST}').hasAttribute('data-omni-sortable-carrying')`)), 'Les flèches sans tuile portée ont saisi une tuile.');
+  check(!(await evaluate(`document.querySelector('${LIST}').hasAttribute('data-lyra-sortable-carrying')`)), 'Les flèches sans tuile portée ont saisi une tuile.');
   step('clavier : sans tuile portée, les flèches déplacent le focus (suivante, ligne dessous, rien avant la première) sans rien bouger');
 
   // 6. While a tile is pressed, the right button opens no context menu over it; without a press it does. The window hears
   // the event after the list, so it reads whether the list refused it.
-  await evaluate(`window.__omniContextMenus = []; window.addEventListener('contextmenu', event => window.__omniContextMenus.push(event.defaultPrevented))`);
+  await evaluate(`window.__lyraContextMenus = []; window.addEventListener('contextmenu', event => window.__lyraContextMenus.push(event.defaultPrevented))`);
   const storm = await pointOf(tile(4));
   await mouse('mouseMoved', storm, { button: 'none' });
   await mouse('mousePressed', storm, { button: 'right', buttons: 2 });
   await mouse('mouseReleased', storm, { button: 'right', buttons: 0 });
-  await waitFor('le menu contextuel sans appui', 'window.__omniContextMenus.length === 1');
-  check((await evaluate('window.__omniContextMenus[0]')) === false, 'Sans appui sur une tuile, le menu contextuel est refusé.');
+  await waitFor('le menu contextuel sans appui', 'window.__lyraContextMenus.length === 1');
+  check((await evaluate('window.__lyraContextMenus[0]')) === false, 'Sans appui sur une tuile, le menu contextuel est refusé.');
   await mouse('mousePressed', storm);
   await mouse('mousePressed', storm, { button: 'right', buttons: 3 });
   await mouse('mouseReleased', storm, { button: 'right', buttons: 1 });
-  await waitFor('le menu contextuel pendant l\'appui', 'window.__omniContextMenus.length === 2');
+  await waitFor('le menu contextuel pendant l\'appui', 'window.__lyraContextMenus.length === 2');
   await mouse('mouseReleased', storm);
-  check((await evaluate('window.__omniContextMenus[1]')) === true, 'Pendant l\'appui sur une tuile, le menu contextuel n\'est pas refusé.');
+  check((await evaluate('window.__lyraContextMenus[1]')) === true, 'Pendant l\'appui sur une tuile, le menu contextuel n\'est pas refusé.');
   check((await order()).join(',') === 'Sunrise,Lake,Forest,Snow,Storm,Night,Rain,Wind,Fog', 'Le clic droit pendant l\'appui a déplacé une tuile.');
   step('menu contextuel : refusé pendant l\'appui sur une tuile, laissé au navigateur sans appui');
   await reset();
@@ -163,8 +163,8 @@ export async function sortableSteps(session, results) {
     link.href = '#sortable-pictures';
     link.textContent = 'Open';
     document.querySelector('${tile(6)}').append(link);
-    window.__omniDragStarts = [];
-    window.addEventListener('dragstart', event => window.__omniDragStarts.push(event.defaultPrevented));
+    window.__lyraDragStarts = [];
+    window.addEventListener('dragstart', event => window.__lyraDragStarts.push(event.defaultPrevented));
   })()`);
   const link = await pointOf('#sortable-probe-link');
   const dragged = await session.interceptedDrag({
@@ -174,11 +174,11 @@ export async function sortableSteps(session, results) {
     movePause: 40,
     waitPause: 50
   }, async intercepted => {
-    const lifted = await evaluate(`document.querySelector('${LIST} .omni-sortable__item--lifted') !== null`);
+    const lifted = await evaluate(`document.querySelector('${LIST} .lyra-sortable__item--lifted') !== null`);
     await mouse('mouseReleased', { x: link.x + 80, y: link.y + 40 });
     return { intercepted, lifted };
   });
-  const starts = await evaluate('window.__omniDragStarts');
+  const starts = await evaluate('window.__lyraDragStarts');
   await evaluate("document.getElementById('sortable-probe-link')?.remove()");
   check(starts.length > 0, 'Le navigateur n\'a lancé aucun glisser depuis le lien : l\'étape ne prouve rien.');
   check(starts.every(prevented => prevented === true), `Un glisser du navigateur parti du lien n'est pas refusé : ${JSON.stringify(starts)}.`);

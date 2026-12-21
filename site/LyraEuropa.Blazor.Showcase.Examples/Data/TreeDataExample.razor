@@ -1,0 +1,64 @@
+@* A tree generated from data: regions, countries and cities come from one list, the open branches are kept
+   by the host (Expanded and ExpandedChanged), and the last branch is loaded when it is opened
+   (LoadChildren): the tree waits on the task before drawing the level, and a failure leaves the branch
+   empty so that opening it again retries (OnLoadError). The two buttons call ExpandAllAsync and
+   CollapseAllAsync on the tree. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Small">
+        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="ExpandAll">
+            <LyraIcon Name="LyraIconName.ChevronDown" />
+            <span>Expand all</span>
+        </LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="CollapseAll">
+            <LyraIcon Name="LyraIconName.ChevronUp" />
+            <span>Collapse all</span>
+        </LyraButton>
+    </LyraRow>
+    <LyraTree TValue="string"
+              Id="tree-data"
+              Label="Destinations"
+              Multiple="Multiple"
+              @bind-Value="Selection">
+        @foreach (var region in Regions)
+        {
+            <LyraTreeItem TValue="string"
+                          @key="region.Id"
+                          Value="@region.Id"
+                          Text="@region.Name"
+                          Expanded="@IsExpanded(region.Id)"
+                          ExpandedChanged="@(value => SetExpanded(region.Id, value))">
+                @foreach (var country in region.Countries)
+                {
+                    <LyraTreeItem TValue="string"
+                                  @key="country.Id"
+                                  Value="@country.Id"
+                                  Text="@country.Name"
+                                  Expanded="@IsExpanded(country.Id)"
+                                  ExpandedChanged="@(value => SetExpanded(country.Id, value))">
+                        @foreach (var city in country.Cities)
+                        {
+                            <LyraTreeItem TValue="string"
+                                          @key="city.Id"
+                                          Value="@city.Id"
+                                          Text="@city.Name"
+                                          Disabled="@(DisableItems && city.Closed)" />
+                        }
+                    </LyraTreeItem>
+                }
+            </LyraTreeItem>
+        }
+        <LyraTreeItem TValue="string"
+                      Value="@("more")"
+                      Text="Nordic destinations, loaded on opening"
+                      LoadChildren="LoadMoreAsync"
+                      OnLoadError="OnLoadFailed">
+            @foreach (var city in LazyCities)
+            {
+                <LyraTreeItem TValue="string" @key="city.Id" Value="@city.Id" Text="@city.Name" />
+            }
+        </LyraTreeItem>
+    </LyraTree>
+    <LyraText Tone="LyraTextTone.Muted">Bound values: <code>@Join(Selection)</code></LyraText>
+    <LyraText Tone="LyraTextTone.Muted">Selected: <strong>@SelectionText</strong></LyraText>
+    <LyraText Tone="LyraTextTone.Muted">@ActivityEcho</LyraText>
+</LyraStack>

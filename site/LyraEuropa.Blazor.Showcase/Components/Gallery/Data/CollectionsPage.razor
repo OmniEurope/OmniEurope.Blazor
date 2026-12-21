@@ -1,0 +1,50 @@
+@page "/components/collections"
+@using LyraEuropa.Blazor.Showcase.Examples.Data
+
+<GalleryPageFrame Slug="collections">
+    <Settings>
+        <LyraSettingsSection Title="@Text["CollectionsSettingsTitle"]">
+            <LyraSettingsTile Title="@Text["CollectionsSearch"]">
+                <Icon><LyraIcon Name="LyraIconName.Search" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowSearch" aria-label="@Text["CollectionsSearch"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CollectionsGrid"]">
+                <Icon><LyraIcon Name="LyraIconName.SquaresFour" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Grid" aria-label="@Text["CollectionsGrid"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CollectionsWrap"]">
+                <Icon><LyraIcon Name="LyraIconName.TextAlignLeft" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Wrap" aria-label="@Text["CollectionsWrap"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>LyraSortableList, LyraDropZone</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["CollectionsSortableDescription"]</LyraText>
+                <SortableExample Grid="Grid" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>LyraKanban</HeaderContent>
+            <ChildContent>
+                <KanbanExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>LyraLogViewer</HeaderContent>
+            <ChildContent>
+                <LogViewerExample ShowSearch="ShowSearch" Wrap="Wrap" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

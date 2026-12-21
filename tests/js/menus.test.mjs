@@ -4,14 +4,14 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { dotnetRecorder, installDom } from './dom-stub.mjs';
 
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
 let tests = 0;
 
 // A fresh page, and a menu key of its own: the menus keep their state per key, in a module that is
 // loaded once for the whole file.
 const fixture = async () => {
     const dom = installDom();
-    const focus = await import(pathToFileURL(path.join(wwwroot, 'omni-focus.js')).href);
+    const focus = await import(pathToFileURL(path.join(wwwroot, 'lyra-focus.js')).href);
     const dotnet = dotnetRecorder();
     const key = `menu-${tests++}`;
     return {
@@ -41,7 +41,7 @@ test('a menu present at once is placed and nothing is reported', async () => {
 
     open();
 
-    assert.ok(menu.hasAttribute('data-omni-placed'));
+    assert.ok(menu.hasAttribute('data-lyra-placed'));
     assert.deepEqual(dotnet.calls, []);
 });
 
@@ -55,7 +55,7 @@ test('a menu that arrives within the attempts is placed and nothing is reported'
     const menu = arrive();
     dom.runTimers();
 
-    assert.ok(menu.hasAttribute('data-omni-placed'));
+    assert.ok(menu.hasAttribute('data-lyra-placed'));
     assert.deepEqual(dotnet.calls, []);
 });
 
@@ -65,7 +65,7 @@ test('a menu that never arrives is reported to .NET as dismissed, so it does not
 
     giveUp();
 
-    assert.deepEqual(dotnet.calls, [['OmniMenu.Dismiss', false]]);
+    assert.deepEqual(dotnet.calls, [['LyraMenu.Dismiss', false]]);
     assert.equal(dom.pendingTimers(), 0);
 });
 
@@ -89,6 +89,6 @@ test('a menu asked again after giving up is looked for again and placed when it 
     const menu = arrive();
     dom.runTimers();
 
-    assert.ok(menu.hasAttribute('data-omni-placed'));
+    assert.ok(menu.hasAttribute('data-lyra-placed'));
     assert.equal(dotnet.calls.length, 1);
 });

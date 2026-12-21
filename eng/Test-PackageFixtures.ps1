@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $resolvedPackage = (Resolve-Path -LiteralPath $PackagePath).Path
-$tempRoot = Join-Path ([IO.Path]::GetTempPath()) ("omni-package-fixture-" + [guid]::NewGuid().ToString('N'))
+$tempRoot = Join-Path ([IO.Path]::GetTempPath()) ("lyra-package-fixture-" + [guid]::NewGuid().ToString('N'))
 $resolvedTempRoot = [IO.Path]::GetFullPath($tempRoot)
 $systemTemp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
 if (-not $resolvedTempRoot.StartsWith($systemTemp, [StringComparison]::OrdinalIgnoreCase)) {
@@ -38,9 +38,9 @@ try {
     # Second fixture: the commented stylesheet source packed as a content file, the defect a NoBuild
     # pack once produced. It must be rejected even though every expected entry is still present.
     Remove-Item -LiteralPath $payload -Force
-    $contentFile = Join-Path $expanded 'contentFiles/any/net10.0/wwwroot/omnieurope.blazor.css'
+    $contentFile = Join-Path $expanded 'contentFiles/any/net10.0/wwwroot/lyraeuropa.blazor.css'
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $contentFile) | Out-Null
-    [IO.File]::WriteAllText($contentFile, '/* source */ .omni-button { color: red; }')
+    [IO.File]::WriteAllText($contentFile, '/* source */ .lyra-button { color: red; }')
     $withContent = Join-Path $resolvedTempRoot 'with-content.nupkg'
     [IO.Compression.ZipFile]::CreateFromDirectory($expanded, $withContent)
     $output = & $pwsh -NoProfile -File (Join-Path $PSScriptRoot 'Test-Package.ps1') -PackagePath $withContent 2>&1
@@ -73,7 +73,7 @@ try {
     # Fourth fixture: the net10.0 dependency group pointing at an 11.0 framework package. A .NET 10 consumer
     # would then fail to restore (NU1202): each group must carry the central version of its own framework.
     Remove-Item -LiteralPath $roslyn -Force
-    $nuspecPath = Join-Path $expanded 'OmniEurope.Blazor.nuspec'
+    $nuspecPath = Join-Path $expanded 'LyraEuropa.Blazor.nuspec'
     $nuspecText = [IO.File]::ReadAllText($nuspecPath)
     $group = [regex]::Match($nuspecText, '(?s)<group targetFramework="net10\.0">.*?</group>')
     if (-not $group.Success) { throw 'The package under test has no net10.0 dependency group to tamper with.' }

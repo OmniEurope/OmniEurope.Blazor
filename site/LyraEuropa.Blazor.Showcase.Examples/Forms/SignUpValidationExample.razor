@@ -1,0 +1,123 @@
+@* A sign-up form whose required rule sits next to the field it guards. Where the messages appear, how long
+   a validator waits, whether the focus goes to the first error and how a valid form answers are parameters. *@
+<LyraTemplateForm TModel="SignUpModel"
+                  EditContext="FormContext"
+                  Context="form"
+                  FocusOnFirstInvalid="FocusFirstInvalid"
+                  OnValidSubmit="HandleValidSubmitAsync"
+                  OnInvalidSubmit="HandleInvalidSubmit">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField Id="signup-name-field"
+                       For="signup-name"
+                       Required="true"
+                       Description="As it will appear on the account."
+                       Error="@FieldError(nameof(SignUpModel.Name))">
+            <LabelContent>Name</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="signup-name"
+                             @bind-Value="Model.Name"
+                             Autocomplete="name"
+                             AriaDescribedBy="@DescribedBy("signup-name-field")" />
+                <LyraRequiredValidator TValue="string"
+                                       For="@(() => Model.Name)"
+                                       Message="The name is required."
+                                       ShowMessage="ShowValidatorMessages"
+                                       ValidationDelay="Delay" />
+            </ChildContent>
+        </LyraFormField>
+
+        <LyraFormField Id="signup-email-field"
+                       For="signup-email"
+                       Required="true"
+                       Description="Used to confirm the account."
+                       Error="@FieldError(nameof(SignUpModel.Email))">
+            <LabelContent>E-mail</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="signup-email"
+                             @bind-Value="Model.Email"
+                             Type="LyraTextBoxType.Email"
+                             Autocomplete="email"
+                             AriaDescribedBy="@DescribedBy("signup-email-field")" />
+                <LyraRequiredValidator TValue="string"
+                                       For="@(() => Model.Email)"
+                                       Message="The e-mail address is required."
+                                       ShowMessage="ShowValidatorMessages"
+                                       ValidationDelay="Delay" />
+            </ChildContent>
+        </LyraFormField>
+
+        @* The length and the address let an empty field through: the obligation stays with the required validator. *@
+        <LyraEmailValidator For="@(() => Model.Email)" ShowMessage="ShowValidatorMessages" ValidationDelay="Delay" />
+        <LyraLengthValidator For="@(() => Model.Name)" Minimum="2" Maximum="80" ShowMessage="ShowValidatorMessages" ValidationDelay="Delay" />
+
+        <LyraFormField Id="signup-password-field"
+                       For="signup-password"
+                       Required="true"
+                       Description="Pick one you use nowhere else."
+                       Error="@FieldError(nameof(SignUpModel.Password))">
+            <LabelContent>Password</LabelContent>
+            <ChildContent>
+                <LyraPassword Id="signup-password"
+                              @bind-Value="Model.Password"
+                              Autocomplete="new-password"
+                              AriaDescribedBy="@DescribedBy("signup-password-field")" />
+                <LyraRequiredValidator TValue="string"
+                                       For="@(() => Model.Password)"
+                                       Message="The password is required."
+                                       ShowMessage="ShowValidatorMessages"
+                                       ValidationDelay="Delay" />
+            </ChildContent>
+        </LyraFormField>
+
+        <LyraFormField Id="signup-confirmation-field"
+                       For="signup-confirmation"
+                       Required="true"
+                       Description="Type the same password again."
+                       Error="@FieldError(nameof(SignUpModel.Confirmation))">
+            <LabelContent>Confirm the password</LabelContent>
+            <ChildContent>
+                <LyraPassword Id="signup-confirmation"
+                              @bind-Value="Model.Confirmation"
+                              Autocomplete="new-password"
+                              AriaDescribedBy="@DescribedBy("signup-confirmation-field")" />
+                <LyraRequiredValidator TValue="string"
+                                       For="@(() => Model.Confirmation)"
+                                       Message="The confirmation is required."
+                                       ShowMessage="ShowValidatorMessages"
+                                       ValidationDelay="Delay" />
+            </ChildContent>
+        </LyraFormField>
+
+        @* The summary of the errors, just above the actions, drawn only when the messages are asked as a summary. *@
+        <LyraValidationSummary Position="@(Placement == ValidationMessagePlacement.Summary ? LyraValidationSummaryPosition.Bottom : LyraValidationSummaryPosition.Hidden)" />
+
+        @* The action row of the library, inside the form so that the submit button submits it: aligned to
+           the end, the main action last. *@
+        <LyraFormActions>
+            <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="ResetForm">
+                <LyraIcon Name="LyraIconName.Reset" />
+                <span>Clear</span>
+            </LyraButton>
+            <LyraButton ButtonType="LyraButtonType.Submit" Variant="LyraButtonVariant.Primary" Busy="Sending">
+                <LyraIcon Name="LyraIconName.Check" />
+                <span>Create the account</span>
+            </LyraButton>
+        </LyraFormActions>
+    </LyraStack>
+</LyraTemplateForm>
+
+@if (Outcome == SubmitOutcome.Accepted && Feedback == ValidationSuccessFeedback.InlineAlert)
+{
+    <LyraAlert Severity="LyraSeverity.Success" Live="true" Title="Account created">
+        <Icon><LyraIcon Name="LyraIconName.CheckCircle" /></Icon>
+        <ChildContent>Welcome, @AcceptedName. The account was created (simulation, nothing was sent).</ChildContent>
+    </LyraAlert>
+}
+else if (Outcome == SubmitOutcome.Refused)
+{
+    <LyraAlert Severity="LyraSeverity.Warning" Live="true" Title="Submission refused">
+        <Icon><LyraIcon Name="LyraIconName.Warning" /></Icon>
+        <ChildContent>The form still holds @RefusedErrorCount error(s).</ChildContent>
+    </LyraAlert>
+}
+<LyraText Tone="LyraTextTone.Muted">Accepted submissions: @AcceptedCount. Refused: @RefusedCount.</LyraText>

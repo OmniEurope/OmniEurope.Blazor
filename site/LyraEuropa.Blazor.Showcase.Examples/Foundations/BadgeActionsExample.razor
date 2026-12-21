@@ -1,0 +1,8 @@
+@* A one-character badge is at least a square. With OnClick a badge becomes a real button, with Href a real link,
+   both named by Label: a counter that opens what it counts, with no button around it. *@
+<LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Medium" Align="LyraAlignment.Center" Wrap="true">
+    <LyraBadge Tone="LyraTone.Neutral">1</LyraBadge>
+    <LyraBadge Tone="LyraTone.Info">F</LyraBadge>
+    <LyraBadge Tone="LyraTone.Accent" OnClick="CountClick" Label="@($"Clicked {Clicks} times, click to count once more")">@Clicks</LyraBadge>
+    <LyraBadge Tone="LyraTone.Accent" Href="" Label="Back to the gallery home">Home</LyraBadge>
+</LyraStack>

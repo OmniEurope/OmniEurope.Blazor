@@ -1,0 +1,92 @@
+@* A form dialog and an information dialog, every setting a parameter. LyraDialog is declarative: it
+   draws itself while Open is true, so this example needs neither LyraComponentsHost nor the overlay
+   service. Cancel comes after the action, both at the end of the footer and each with its icon. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+        <LyraButton Variant="LyraButtonVariant.Primary" OnClick="OpenForm">
+            <LyraIcon Name="LyraIconName.Edit" />
+            <span>Edit the file</span>
+        </LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="@(() => InfoOpen = true)">
+            <LyraIcon Name="LyraIconName.Info" />
+            <span>Information</span>
+        </LyraButton>
+    </LyraStack>
+
+    <LyraDescriptionList>
+        <LyraDescriptionItem Term="Saved name">@(string.IsNullOrWhiteSpace(SavedName) ? "none" : SavedName)</LyraDescriptionItem>
+        <LyraDescriptionItem Term="Saved comment">@(string.IsNullOrWhiteSpace(SavedComment) ? "none" : SavedComment)</LyraDescriptionItem>
+        <LyraDescriptionItem Term="Last outcome">@(LastOutcome ?? "none")</LyraDescriptionItem>
+    </LyraDescriptionList>
+
+    <LyraDialog Title="Edit the file"
+                Open="FormOpen"
+                OpenChanged="OnFormOpenChanged"
+                Dismissible="Dismissible"
+                CloseOnBackdrop="CloseOnBackdrop"
+                Size="Size"
+                Intent="Intent"
+                Draggable="Draggable"
+                InitialFocus="InitialFocus"
+                CloseLabel="Close the form">
+        <ChildContent>
+            <LyraStack Gap="LyraSpacing.Medium">
+                <LyraFormField For="dialogs-example-name" Description="The name shown in the list of files.">
+                    <LabelContent>Name</LabelContent>
+                    <ChildContent>
+                        <LyraTextBox Id="dialogs-example-name" @bind-Value="DraftName" Placeholder="For example: Renewal 2026" />
+                    </ChildContent>
+                </LyraFormField>
+                <LyraFormField For="dialogs-example-comment">
+                    <LabelContent>Comment</LabelContent>
+                    <ChildContent>
+                        <LyraTextArea Id="dialogs-example-comment" @bind-Value="DraftComment" Rows="3" MaxLength="200" ShowCount="true" />
+                    </ChildContent>
+                </LyraFormField>
+                <LyraFormField For="dialogs-example-owner" Description="Its list opens over the dialog, whatever the room left in it.">
+                    <LabelContent>Owner</LabelContent>
+                    <ChildContent>
+                        <LyraDropDown TValue="string" Id="dialogs-example-owner" Options="Owners" Filterable="true" @bind-Value="DraftOwner" />
+                    </ChildContent>
+                </LyraFormField>
+                @if (!HasFooter)
+                {
+                    <LyraText Tone="LyraTextTone.Muted">Without a footer, only the cross, Escape and the backdrop close the dialog, and nothing is saved.</LyraText>
+                }
+            </LyraStack>
+        </ChildContent>
+        <FooterContent>
+            @if (HasFooter)
+            {
+                <LyraButton Variant="LyraButtonVariant.Primary" OnClick="SaveForm">
+                    <LyraIcon Name="LyraIconName.Save" />
+                    <span>Save</span>
+                </LyraButton>
+                <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="CancelForm">
+                    <LyraIcon Name="LyraIconName.Close" />
+                    <span>Cancel</span>
+                </LyraButton>
+            }
+        </FooterContent>
+    </LyraDialog>
+
+    <LyraDialog Title="About this file"
+                Open="InfoOpen"
+                OpenChanged="@(value => InfoOpen = value)"
+                Dismissible="Dismissible"
+                CloseOnBackdrop="CloseOnBackdrop"
+                Size="Size"
+                Intent="Intent"
+                Draggable="Draggable"
+                InitialFocus="InitialFocus">
+        <ChildContent>
+            <p>Information about this file. Use Close to return to the page.</p>
+        </ChildContent>
+        <FooterContent>
+            <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="@(() => InfoOpen = false)">
+                <LyraIcon Name="LyraIconName.Close" />
+                <span>Close</span>
+            </LyraButton>
+        </FooterContent>
+    </LyraDialog>
+</LyraStack>

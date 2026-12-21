@@ -1,0 +1,32 @@
+@page "/components/loading-bar"
+@using LyraEuropa.Blazor.Showcase.Examples.Shell
+
+<GalleryPageFrame Slug="loading-bar">
+    <Settings>
+        @* Mode and colour drive the bar of the preview; the bar follows the loading state the buttons start. *@
+        <LyraSettingsSection Title="@Text["LoadingBarSettingsTitle"]" Description="@Text["LoadingBarSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["LoadingBarMode"]" Description="@Text["LoadingBarModeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraLoadingBarMode" Options="@ModeOptions" @bind-Value="Mode" Label="@Text["LoadingBarMode"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["LoadingBarColor"]" Description="@Text["LoadingBarColorDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="string" Options="@ColorOptions" @bind-Value="Color" Label="@Text["LoadingBarColor"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview gallery-loading-bar-frame">
+            <HeaderContent>@Text["LoadingBarPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <LoadingBarExample Mode="Mode" BarClass="@BarClass" />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["LoadingBarPreviewHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

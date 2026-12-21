@@ -1,0 +1,23 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* A form the way a host writes it: a summary slot before the fields, the fields, a summary slot just above
+   the actions. The edit context is the host's, so a test adds and clears messages on it. *@
+<EditForm EditContext="Context">
+    <LyraValidationSummary Slot="LyraValidationSummaryPosition.Top" Position="Position" Title="@Title" />
+    <div class="test-fields">fields</div>
+    <LyraValidationSummary Slot="LyraValidationSummaryPosition.Bottom" Position="Position" Title="@Title" />
+    <LyraFormActions>
+        <button type="submit">Save</button>
+    </LyraFormActions>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired]
+    public EditContext Context { get; set; } = default!;
+
+    [Parameter]
+    public LyraValidationSummaryPosition Position { get; set; } = LyraValidationSummaryPosition.Bottom;
+
+    [Parameter]
+    public string? Title { get; set; }
+}

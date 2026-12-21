@@ -1,0 +1,254 @@
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.Extensions.Localization;
+using LyraEuropa.Blazor.Components;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// LyraDataAnnotationsValidator: the package message of every rule, the messages a model chooses, the
+/// rules of the model itself, and the edit context it follows, changes and leaves.
+/// </summary>
+public sealed class DataAnnotationsValidatorTests : LyraBunitContext
+{
+    public sealed class Rules
+    {
+        [StringLength(5)]
+        public string Short { get; set; } = "trop long";
+
+        [MaxLength(3)]
+        public string Capped { get; set; } = "quatre";
+
+        [MinLength(3)]
+        public string Long { get; set; } = "ab";
+
+        [Url]
+        public string Site { get; set; } = "pas une adresse";
+
+        [RegularExpression("^a")]
+        public string Pattern { get; set; } = "b";
+
+        [Phone]
+        [DisplayName("Téléphone")]
+        public string Phone { get; set; } = "abc";
+
+        [Range(1.5, 2.5)]
+        public double Ratio { get; set; } = 9;
+
+        [Compare("Missing")]
+        public string Twin { get; set; } = "x";
+
+        [Required(ErrorMessageResourceType = typeof(Messages), ErrorMessageResourceName = nameof(Messages.NameRequired))]
+        public string? FromResource { get; set; }
+
+        [Required(ErrorMessage = "Clé absente")]
+        public string? Custom { get; set; }
+
+        [Required]
+        public string Unvalidated => "lecture seule";
+
+        public string this[int index] => index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        public string Free { get; set; } = string.Empty;
+
+        [StringLength(10)]
+        public string Fine { get; set; } = "correct";
+    }
+
+    public static class Messages
+    {
+        public static string NameRequired => "Message de ressource";
+    }
+
+    [ModelRule(ErrorMessageResourceType = typeof(Messages), ErrorMessageResourceName = nameof(Messages.NameRequired))]
+    [ModelRule(ErrorMessage = "Règle du modèle")]
+    [PassingRule]
+    [NullMessageRule]
+    public sealed class Whole : IValidatableObject
+    {
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+        [
+            new ValidationResult("Sur deux champs", [nameof(Left), nameof(Right)]),
+            new ValidationResult(null)
+        ];
+
+        public string Left { get; set; } = string.Empty;
+
+        public string Right { get; set; } = string.Empty;
+    }
+
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+    private sealed class ModelRuleAttribute : ValidationAttribute
+    {
+        public override bool IsValid(object? value) => false;
+    }
+
+    [AttributeUsage(AttributeTargets.Class)]
+    private sealed class PassingRuleAttribute : ValidationAttribute
+    {
+        public override bool IsValid(object? value) => true;
+    }
+
+    [AttributeUsage(AttributeTargets.Class)]
+    private sealed class NullMessageRuleAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) => new(null);
+    }
+
+    private IRenderedComponent<LyraDataAnnotationsValidator> RenderValidator(EditContext context, IStringLocalizer? localizer = null) =>
+        Render<LyraDataAnnotationsValidator>(parameters => parameters
+            .AddCascadingValue(context)
+            .Add(validator => validator.Localizer, localizer));
+
+    private static string Single(EditContext context, object model, string field) =>
+        Assert.Single(context.GetValidationMessages(new FieldIdentifier(model, field)));
+
+    [Fact]
+    public async Task EveryRule_HasItsPackageMessage()
+    {
+        var model = new Rules();
+        var context = new EditContext(model);
+        RenderValidator(context);
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal("Le champ Short doit contenir au plus 5 caractères.", Single(context, model, nameof(Rules.Short)));
+        Assert.Equal("Le champ Capped doit contenir au plus 3 caractères.", Single(context, model, nameof(Rules.Capped)));
+        Assert.Equal("Le champ Long doit contenir au moins 3 caractères.", Single(context, model, nameof(Rules.Long)));
+        Assert.Equal("Le champ Site n'est pas une adresse web valide.", Single(context, model, nameof(Rules.Site)));
+        Assert.Equal("Le champ Pattern n'a pas le format attendu.", Single(context, model, nameof(Rules.Pattern)));
+        Assert.Equal("Le champ Téléphone n'est pas valide.", Single(context, model, nameof(Rules.Phone)));
+        Assert.Equal("Le champ Ratio doit être compris entre 1,5 et 2,5.", Single(context, model, nameof(Rules.Ratio)));
+        Assert.Empty(context.GetValidationMessages(new FieldIdentifier(model, nameof(Rules.Fine))));
+        // The compared property does not exist: its name is shown as written.
+        Assert.Equal("Twin et Missing ne correspondent pas.", Single(context, model, nameof(Rules.Twin)));
+    }
+
+    [Fact]
+    public async Task ModelMessages_FromAResourceOrAMissingKey_AreTheRulesOwnText()
+    {
+        var model = new Rules();
+        var context = new EditContext(model);
+        RenderValidator(context);
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal("Message de ressource", Single(context, model, nameof(Rules.FromResource)));
+        Assert.Equal("Clé absente", Single(context, model, nameof(Rules.Custom)));
+    }
+
+    [Fact]
+    public async Task CustomMessageKey_UnknownToTheHostLocalizer_KeepsTheRulesText()
+    {
+        var model = new Rules();
+        var context = new EditContext(model);
+        RenderValidator(context, new DictionaryStringLocalizer(new Dictionary<string, string>()));
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal("Clé absente", Single(context, model, nameof(Rules.Custom)));
+    }
+
+    [Fact]
+    public async Task ModelRules_AndValidatableObject_ReportOnTheirMembers_OrOnTheModel()
+    {
+        var model = new Whole();
+        var context = new EditContext(model);
+        RenderValidator(context);
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal("Sur deux champs", Single(context, model, nameof(Whole.Left)));
+        Assert.Equal("Sur deux champs", Single(context, model, nameof(Whole.Right)));
+        // A rule that returns no message gets the framework's own; a validatable result without one stays empty.
+        Assert.Equal(["Message de ressource", "Règle du modèle", "The field Whole is invalid.", string.Empty], context.GetValidationMessages(new FieldIdentifier(model, string.Empty)));
+    }
+
+    [Fact]
+    public async Task ValidatableObjectMessage_WrittenAsAResourceKey_IsTranslatedByTheHostLocalizer()
+    {
+        // Like an attribute's ErrorMessage, a validatable result may carry a resource key of the host
+        // (PLAN-001, G-D30-01): it is looked up, and a key the host does not know stays as written.
+        var model = new Whole();
+        var context = new EditContext(model);
+        RenderValidator(context, new DictionaryStringLocalizer(new Dictionary<string, string> { ["Sur deux champs"] = "Gauche et droite diffèrent" }));
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal("Gauche et droite diffèrent", Single(context, model, nameof(Whole.Left)));
+        Assert.Equal("Gauche et droite diffèrent", Single(context, model, nameof(Whole.Right)));
+        Assert.Contains(string.Empty, context.GetValidationMessages(new FieldIdentifier(model, string.Empty)));
+    }
+
+    [Fact]
+    public async Task ChangedFieldThatIsNoProperty_ClearsItsMessagesOnly()
+    {
+        var model = new Rules();
+        var context = new EditContext(model);
+        RenderValidator(context);
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        context.NotifyFieldChanged(new FieldIdentifier(model, "NotAProperty"));
+
+        Assert.NotEmpty(context.GetValidationMessages(new FieldIdentifier(model, nameof(Rules.Short))));
+    }
+
+    [Fact]
+    public void OutsideAForm_TheValidatorRefusesToRender()
+    {
+        Assert.Throws<InvalidOperationException>(() => Render<LyraDataAnnotationsValidator>());
+    }
+
+    [Fact]
+    public async Task NewEditContext_MovesTheValidatorOver_AndTheOldOneIsLeft()
+    {
+        var first = new Rules();
+        var firstContext = new EditContext(first);
+        var cascade = Render<CascadingValue<EditContext>>(parameters => parameters
+            .Add(component => component.Value, firstContext)
+            .AddChildContent<LyraDataAnnotationsValidator>());
+        // CascadingValue takes its whole parameter set: the child content is passed again each time.
+        cascade.Render(parameters => parameters.Add(component => component.Value, firstContext).AddChildContent<LyraDataAnnotationsValidator>());
+        await firstContext.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+        Assert.NotEmpty(firstContext.GetValidationMessages());
+
+        var second = new Rules();
+        var secondContext = new EditContext(second);
+        cascade.Render(parameters => parameters.Add(component => component.Value, secondContext).AddChildContent<LyraDataAnnotationsValidator>());
+
+        // The old context lost its messages and its validator; the new one validates.
+        Assert.Empty(firstContext.GetValidationMessages());
+        await firstContext.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+        Assert.Empty(firstContext.GetValidationMessages());
+        await secondContext.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+        Assert.NotEmpty(secondContext.GetValidationMessages());
+    }
+
+    [Fact]
+    public async Task ValidatorDisposedByAnEarlierHandler_IgnoresTheEventItWasStillIn()
+    {
+        // The edit context invokes the handlers it held when the event started: a handler that
+        // disposes the validator first does not stop the validator's own handler from being called.
+        var model = new Rules();
+        var context = new EditContext(model);
+        LyraDataAnnotationsValidator? validator = null;
+        context.OnValidationRequested += (_, _) => validator!.Dispose();
+        validator = RenderValidator(context).Instance;
+        Assert.True(await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken));
+
+        var changed = new EditContext(new Rules());
+        LyraDataAnnotationsValidator? other = null;
+        changed.OnFieldChanged += (_, _) => other!.Dispose();
+        other = RenderValidator(changed).Instance;
+        changed.NotifyFieldChanged(new FieldIdentifier(changed.Model, nameof(Rules.Short)));
+
+        Assert.Empty(context.GetValidationMessages());
+        Assert.Empty(changed.GetValidationMessages());
+        // Disposing twice, or a validator never subscribed, is harmless.
+        validator.Dispose();
+        new LyraDataAnnotationsValidator().Dispose();
+    }
+}

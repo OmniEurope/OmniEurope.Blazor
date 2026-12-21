@@ -1,0 +1,76 @@
+@page "/components/checkboxes-switches"
+@using LyraEuropa.Blazor.Showcase.Examples.Forms
+
+<GalleryPageFrame Slug="checkboxes-switches">
+    <Settings>
+        <LyraSettingsSection Title="@Text["TogglesSettingsTitle"]" Description="@Text["TogglesSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["TogglesDisabled"]" Description="@Text["TogglesDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["TogglesDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TogglesAllowIndeterminate"]" Description="@Text["TogglesAllowIndeterminateDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Remove" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AllowIndeterminate" aria-label="@Text["TogglesAllowIndeterminate"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TogglesShowLabels"]" Description="@Text["TogglesShowLabelsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowLabels" aria-label="@Text["TogglesShowLabels"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TogglesTextFirst"]" Description="@Text["TogglesTextFirstDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Swap" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="TextFirst" aria-label="@Text["TogglesTextFirst"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TogglesReset"]" Description="@Text["TogglesResetDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Reset" /></Icon>
+                <Details>
+                    <LyraStack Orientation="LyraOrientation.Horizontal" Wrap="true" Gap="LyraSpacing.Small">
+                        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="SetAllNull">
+                            <LyraIcon Name="LyraIconName.Remove" />
+                            <span>@Text["TogglesSetNull"]</span>
+                        </LyraButton>
+                        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="@(() => SetAll(true))">
+                            <LyraIcon Name="LyraIconName.Check" />
+                            <span>@Text["TogglesSetTrue"]</span>
+                        </LyraButton>
+                        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="@(() => SetAll(false))">
+                            <LyraIcon Name="LyraIconName.Close" />
+                            <span>@Text["TogglesSetFalse"]</span>
+                        </LyraButton>
+                    </LyraStack>
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TogglesPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <TogglesExample @ref="Toggles"
+                                Disabled="Disabled"
+                                AllowIndeterminate="AllowIndeterminate"
+                                ShowLabels="ShowLabels"
+                                TextFirst="TextFirst" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TogglesStatesTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-toggles-matrix">
+                    <ToggleStatesExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

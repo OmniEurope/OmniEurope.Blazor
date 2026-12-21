@@ -26,7 +26,7 @@ class FakeElement {
     }
 
     closest(selector) {
-        return selector === '.omni-data-grid' ? this.grid ?? null : null;
+        return selector === '.lyra-data-grid' ? this.grid ?? null : null;
     }
 }
 
@@ -36,8 +36,8 @@ globalThis.HTMLElement = FakeElement;
 globalThis.getComputedStyle = element => element.computed;
 globalThis.window = { innerHeight: 940, addEventListener: () => {}, removeEventListener: () => {}, requestAnimationFrame: () => 1, cancelAnimationFrame: () => {} };
 globalThis.document = { addEventListener: () => {}, removeEventListener: () => {}, scrollingElement: page, documentElement: page };
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
-const { attachFill, detachFill } = await import(pathToFileURL(path.join(wwwroot, 'omni-grid.js')).href);
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
+const { attachFill, detachFill } = await import(pathToFileURL(path.join(wwwroot, 'lyra-grid.js')).href);
 
 // A grid 262 px down a 940 px window: 678 px are left to it.
 const gridWith = (...children) => {
@@ -61,10 +61,10 @@ test('the grid is given the height left under its top, and nothing caps the MinH
 
     attachFill(viewport);
 
-    assert.equal(grid.properties.get('--omni-grid-fill-height'), '678px');
-    assert.equal(grid.properties.has('--omni-grid-viewport-room'), false);
+    assert.equal(grid.properties.get('--lyra-grid-fill-height'), '678px');
+    assert.equal(grid.properties.has('--lyra-grid-viewport-room'), false);
     detachFill(viewport);
-    assert.equal(grid.properties.has('--omni-grid-fill-height'), false);
+    assert.equal(grid.properties.has('--lyra-grid-fill-height'), false);
 });
 
 test('a grid whose content above fills the window is given 0 px and keeps its floor alone', () => {
@@ -76,6 +76,6 @@ test('a grid whose content above fills the window is given 0 px and keeps its fl
 
     attachFill(viewport);
 
-    assert.equal(grid.properties.get('--omni-grid-fill-height'), '0px');
+    assert.equal(grid.properties.get('--lyra-grid-fill-height'), '0px');
     detachFill(viewport);
 });

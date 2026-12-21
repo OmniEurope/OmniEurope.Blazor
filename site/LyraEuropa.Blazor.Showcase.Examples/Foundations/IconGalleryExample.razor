@@ -1,0 +1,30 @@
+@* Every value of LyraIconName, one button each, in a group a host can lay out as a grid of tiles. An
+   icon added to the package shows up here without any edit. A click picks an icon, and the filter
+   narrows the gallery by name. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Medium" Align="LyraAlignment.Center" Wrap="true">
+        <LyraTextBox Type="LyraTextBoxType.Search" @bind-Value="Filter" Placeholder="Filter by name…" aria-label="Filter icons by name" />
+        <LyraText Tone="LyraTextTone.Muted">@Count</LyraText>
+    </LyraRow>
+
+    @if (Filtered.Count == 0)
+    {
+        <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">No icon name contains this text.</LyraText>
+    }
+    else
+    {
+        <LyraRow Gap="LyraSpacing.Small" Wrap="true" role="group" aria-label="Icons">
+            @foreach (var icon in Filtered)
+            {
+                <LyraButton @key="icon"
+                            Variant="@(icon == Selected ? LyraButtonVariant.Primary : LyraButtonVariant.Secondary)"
+                            Size="LyraControlSize.Small"
+                            aria-pressed="@(icon == Selected ? "true" : "false")"
+                            OnClick="@(() => PickAsync(icon))">
+                    <LyraIcon Name="icon" Size="Size" />
+                    <span>@icon</span>
+                </LyraButton>
+            }
+        </LyraRow>
+    }
+</LyraStack>

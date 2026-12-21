@@ -1,0 +1,47 @@
+@* A chart of accounts reorganised with the pointer (AllowDragDrop): an account dragged onto another becomes
+   its child. The tree reports the pair (OnItemDropped) and the host moves the account in its own data,
+   which renders the tree again. An account cannot be filed under itself or inside its own branch, and a
+   class (a single digit) does not move (CanDrag). The two buttons open and close the whole tree. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @{
+        RenderFragment<Account> account = null!;
+        @* A leaf declares no child content: content, even empty, would give it a toggle. *@
+        account = node => @<text>@if (ChildrenOf(node.Number).Any())
+        {
+            <LyraTreeItem @key="node.Number" TValue="string" Value="@node.Number" Text="@node.Label"
+                          Expanded="@Open.Contains(node.Number)" ExpandedChanged="@(open => SetOpen(node.Number, open))">
+                @foreach (var child in ChildrenOf(node.Number))
+                {
+                    @account(child)
+                }
+            </LyraTreeItem>
+        }
+        else
+        {
+            <LyraTreeItem @key="node.Number" TValue="string" Value="@node.Number" Text="@node.Label" />
+        }</text>;
+    }
+    <LyraRow Gap="LyraSpacing.Small">
+        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="ExpandAsync">
+            <Icon><LyraIcon Name="LyraIconName.CornersOut" /></Icon>
+            <ChildContent><span>Expand all</span></ChildContent>
+        </LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="CollapseAsync">
+            <Icon><LyraIcon Name="LyraIconName.CornersIn" /></Icon>
+            <ChildContent><span>Collapse all</span></ChildContent>
+        </LyraButton>
+    </LyraRow>
+    <LyraTree @ref="Tree"
+              TValue="string"
+              Id="demo-tree-accounts"
+              Label="Chart of accounts"
+              AllowDragDrop="true"
+              CanDrag="number => number.Length > 1"
+              OnItemDropped="MoveAccount">
+        @foreach (var root in ChildrenOf(null))
+        {
+            @account(root)
+        }
+    </LyraTree>
+    <LyraText Element="LyraTextElement.Paragraph" Id="demo-tree-accounts-status" role="status" Tone="LyraTextTone.Muted">@(Moved ?? "Drag an account onto another to file it there.")</LyraText>
+</LyraStack>

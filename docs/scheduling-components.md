@@ -1,36 +1,36 @@
 # Planification (famille Scheduling)
 
-La famille Scheduling réunit ce qui place des éléments dans le temps : l'agenda (`OmniScheduler`, qui
-dessine lui-même ses trois vues jour, semaine et mois), la frise `OmniTimeline`, le diagramme de Gantt `OmniGantt` et le déroulement d'étapes
-`OmniStepTimeline`. Tout est dessiné en HTML et en SVG ; aucune position n'est posée par un attribut
+La famille Scheduling réunit ce qui place des éléments dans le temps : l'agenda (`LyraScheduler`, qui
+dessine lui-même ses trois vues jour, semaine et mois), la frise `LyraTimeline`, le diagramme de Gantt `LyraGantt` et le déroulement d'étapes
+`LyraStepTimeline`. Tout est dessiné en HTML et en SVG ; aucune position n'est posée par un attribut
 `style` ni par un script : la frise se place par des classes, le Gantt et le déroulement par des
 attributs géométriques SVG.
 
-## Agenda : `OmniScheduler`
+## Agenda : `LyraScheduler`
 
 ```razor
-<OmniScheduler Items="Rendezvous" @bind-Date="Jour" @bind-View="Vue"
+<LyraScheduler Items="Rendezvous" @bind-Date="Jour" @bind-View="Vue"
                DayStart="new TimeOnly(6, 0)" DayEnd="new TimeOnly(22, 0)"
                OnAppointmentClick="Ouvrir" OnAppointmentMove="Deplacer" />
 ```
 
-Un rendez-vous est un `OmniSchedulerAppointment` : `Id`, `Title`, `Start`, `End` (`DateTimeOffset`),
+Un rendez-vous est un `LyraSchedulerAppointment` : `Id`, `Title`, `Start`, `End` (`DateTimeOffset`),
 `Description` (sous le titre, dans la liste du jour) et `Class` (classes ajoutées à son élément,
 pour qu'un hôte en distingue certains, par exemple les heures facturables).
 
 | Paramètre | Rôle |
 | --- | --- |
 | `Items` ou `Load` | Les rendez-vous, donnés en liste ou chargés pour la période visible (annulable, chargement et échec affichés, bouton Réessayer). `LoadingContent` et `ErrorContent` (`RenderFragment<Exception>`) remplacent l'indicateur et le message d'échec ; `OnLoadError` reçoit l'exception. |
-| `Date` / `DateChanged`, `View` / `ViewChanged` | Le jour affiché et la vue (`OmniCalendarView` : `Day`, `Week`, `Month`, défaut `Month`) ; les boutons de l'en-tête les changent. L'agenda tient son propre état, recopié depuis ces paramètres quand l'hôte les change : sans liaison, la navigation fonctionne quand même. Les boutons précédent et suivant avancent d'un jour, de sept jours ou d'un mois du calendrier dans `TimeZone` (l'heure murale est conservée), jamais de 24 heures : un jour de changement d'heure en compte 23 ou 25. |
-| `ShowViewPicker` | Le choix jour, semaine, mois de l'en-tête (`true` par défaut, même paramètre que `OmniGantt`). `false` le retire, garde les boutons précédent, aujourd'hui et suivant, et laisse `View` à l'hôte qui a sa propre barre. |
+| `Date` / `DateChanged`, `View` / `ViewChanged` | Le jour affiché et la vue (`LyraCalendarView` : `Day`, `Week`, `Month`, défaut `Month`) ; les boutons de l'en-tête les changent. L'agenda tient son propre état, recopié depuis ces paramètres quand l'hôte les change : sans liaison, la navigation fonctionne quand même. Les boutons précédent et suivant avancent d'un jour, de sept jours ou d'un mois du calendrier dans `TimeZone` (l'heure murale est conservée), jamais de 24 heures : un jour de changement d'heure en compte 23 ou 25. |
+| `ShowViewPicker` | Le choix jour, semaine, mois de l'en-tête (`true` par défaut, même paramètre que `LyraGantt`). `false` le retire, garde les boutons précédent, aujourd'hui et suivant, et laisse `View` à l'hôte qui a sa propre barre. |
 | `TimeZone`, `Culture` | Le fuseau où les rendez-vous sont dessinés, et la culture (`CultureInfo?`) des dates, du premier jour de la semaine et des textes ; nulle, la culture courante. |
 | `DayStart`, `DayEnd`, `SlotDuration` | Avec les deux bornes, les vues jour et semaine deviennent une grille horaire de créneaux de `SlotDuration` (`TimeSpan`, une heure par défaut). Un `DayEnd` antérieur à `DayStart` traverse minuit ; deux bornes égales ne dessinent pas de grille. |
 | `OnAppointmentClick` | Fait de chaque rendez-vous un bouton ; reçoit le rendez-vous tel que l'hôte l'a donné. |
-| `OnAppointmentMove` | Rend les rendez-vous déplaçables ; reçoit un `OmniSchedulerAppointmentMove` (le rendez-vous d'origine, son nouveau début et sa nouvelle fin). |
-| `OnSlotClick` | Fait de la partie libre de chaque créneau (grille horaire) ou de chaque jour (semaine en liste, mois, jour en liste) un bouton ; reçoit un `OmniSchedulerSlot` (`Start`, `End`, `Duration`), pour que l'hôte ouvre son dialogue de création. Non posé par défaut : aucun créneau n'est un bouton. |
+| `OnAppointmentMove` | Rend les rendez-vous déplaçables ; reçoit un `LyraSchedulerAppointmentMove` (le rendez-vous d'origine, son nouveau début et sa nouvelle fin). |
+| `OnSlotClick` | Fait de la partie libre de chaque créneau (grille horaire) ou de chaque jour (semaine en liste, mois, jour en liste) un bouton ; reçoit un `LyraSchedulerSlot` (`Start`, `End`, `Duration`), pour que l'hôte ouvre son dialogue de création. Non posé par défaut : aucun créneau n'est un bouton. |
 | `MarkPastSlots` | Hachure ce qui est déjà passé et atténue sa date : un créneau de la grille dès que sa fin est passée, un jour (semaine en liste, mois, jour en liste) dès qu'il précède aujourd'hui. `false` par défaut. |
-| `SlotHeight` | La hauteur d’un créneau de la grille horaire (`OmniSchedulerSlotHeight` : `Standard`, défaut, ou `Compact`, la moitié, pour voir une longue journée sur un grand écran). Une classe de la racine pose `--omni-scheduler-slot-height`, que lisent les cellules ; les rendez-vous se dessinent en pourcentage de leur cellule de départ, donc suivent sans autre réglage. En `Compact`, un bloc garde l’aspect qu’il a à la même hauteur en pixels : son titre seul sous deux créneaux, son heure et une ligne de titre sous quatre (son heure reste alors lue par les technologies d’assistance et dans le `title` du bloc), sans marge verticale. |
-| `Orientation` | Le sens de l’axe du temps de la grille horaire des vues jour et semaine (`OmniOrientation` : `Vertical`, défaut, le temps de haut en bas et une colonne par jour ; `Horizontal`, le temps le long de la ligne, les heures des créneaux en têtes de colonnes et une ligne par jour, chaque rendez-vous dessiné de son début à sa fin le long de sa ligne). La racine porte alors la classe `omni-scheduler--horizontal`. Une ligne a la hauteur de sa chaîne de rendez-vous la plus chargée (une voie par rendez-vous simultané, huit au plus) ; `SlotHeight` règle alors la largeur d’un créneau, et une grille plus large que son écran défile dans sa boîte, les jours restant en vue, jamais la page. La vue mois et les listes sans grille horaire ne changent pas. Le glissé et le déplacement par bouton visent les mêmes cellules dans les deux sens : un dépôt lit le jour et le créneau de la cellule sous le pointeur, donc `OnAppointmentMove` reçoit le même début. Le planificateur n’a pas de déplacement aux flèches : l’ordre de tabulation suit la ligne (jour après jour, créneau après créneau). |
+| `SlotHeight` | La hauteur d’un créneau de la grille horaire (`LyraSchedulerSlotHeight` : `Standard`, défaut, ou `Compact`, la moitié, pour voir une longue journée sur un grand écran). Une classe de la racine pose `--lyra-scheduler-slot-height`, que lisent les cellules ; les rendez-vous se dessinent en pourcentage de leur cellule de départ, donc suivent sans autre réglage. En `Compact`, un bloc garde l’aspect qu’il a à la même hauteur en pixels : son titre seul sous deux créneaux, son heure et une ligne de titre sous quatre (son heure reste alors lue par les technologies d’assistance et dans le `title` du bloc), sans marge verticale. |
+| `Orientation` | Le sens de l’axe du temps de la grille horaire des vues jour et semaine (`LyraOrientation` : `Vertical`, défaut, le temps de haut en bas et une colonne par jour ; `Horizontal`, le temps le long de la ligne, les heures des créneaux en têtes de colonnes et une ligne par jour, chaque rendez-vous dessiné de son début à sa fin le long de sa ligne). La racine porte alors la classe `lyra-scheduler--horizontal`. Une ligne a la hauteur de sa chaîne de rendez-vous la plus chargée (une voie par rendez-vous simultané, huit au plus) ; `SlotHeight` règle alors la largeur d’un créneau, et une grille plus large que son écran défile dans sa boîte, les jours restant en vue, jamais la page. La vue mois et les listes sans grille horaire ne changent pas. Le glissé et le déplacement par bouton visent les mêmes cellules dans les deux sens : un dépôt lit le jour et le créneau de la cellule sous le pointeur, donc `OnAppointmentMove` reçoit le même début. Le planificateur n’a pas de déplacement aux flèches : l’ordre de tabulation suit la ligne (jour après jour, créneau après créneau). |
 | `DayHeaderFormat` | Le format .NET (`string?`, par exemple `"dddd d MMM"`) de l’en-tête de chaque jour de la grille horaire et de chaque jour de la semaine en liste, appliqué avec `Culture`. Nul par défaut : jour abrégé et numéro (`ddd d`), comme avant. Les colonnes du mois et la date de la liste du jour ne changent pas. |
 | `ShowPeriodTitle` | Écrit dans l’en-tête, entre la navigation et le choix de vue, la période affichée dans les formats de `Culture` : la date longue d’un jour (« mardi 3 novembre 2026 »), le premier et le dernier jour d’une semaine (« 2 au 8 novembre 2026 » ; le début perd l’année qu’il partage avec la fin, et le mois dans les langues qui l’écrivent après le jour), le mois (« novembre 2026 »). Le titre est annoncé (`aria-live="polite"`) à chaque navigation. Faux par défaut : l’en-tête ne change pas. |
 
@@ -49,15 +49,15 @@ technologies d'assistance, et le `title` du bloc donne l'horaire et le titre com
 jour courant est teinté et porte `aria-current="date"` dans toutes les vues.
 
 Sous la CSP stricte, aucun attribut `style` : la position et la hauteur sont écrites chiffre par
-chiffre en centièmes de créneau par des classes (`omni-scheduler__at-*`, `omni-scheduler__len-*`),
+chiffre en centièmes de créneau par des classes (`lyra-scheduler__at-*`, `lyra-scheduler__len-*`),
 un ensemble fini que la feuille additionne. Les rendez-vous qui partagent du temps se placent côte à
-côte (`omni-scheduler__lanes-*`, `omni-scheduler__lane-*`, huit colonnes au plus, la dernière étant
+côte (`lyra-scheduler__lanes-*`, `lyra-scheduler__lane-*`, huit colonnes au plus, la dernière étant
 partagée au-delà). Un bloc très court qui ne chevauche rien mais occuperait la même hauteur qu'un
 voisin prend aussi une colonne, sans la marque de chevauchement.
 
-Un rendez-vous qui en chevauche un autre porte `omni-scheduler__appointment--overlapping` (un contour
+Un rendez-vous qui en chevauche un autre porte `lyra-scheduler__appointment--overlapping` (un contour
 tireté d'alerte) et un texte masqué qui nomme les autres, entendu par les technologies
-d'assistance. L'hôte obtient les mêmes paires avec `OmniSchedulerOverlap.Find(appointments)`, qui
+d'assistance. L'hôte obtient les mêmes paires avec `LyraSchedulerOverlap.Find(appointments)`, qui
 compare des instants : deux rendez-vous qui se touchent ne se chevauchent pas. Ce calcul est pur et ne
 dépend pas du rendu ; l'hôte l'appelle sur ses données, et `Class` lui permet de marquer lui-même un
 rendez-vous selon sa propre règle. Aucun événement n'est levé pendant un glissé : le déplacement n'est
@@ -65,7 +65,7 @@ rapporté qu'au dépôt, et un chevauchement se constate après que l'hôte l'a 
 
 `ShowOverlaps="false"` retire cette marque et ce texte (les colonnes côte à côte restent), pour un
 hôte dont la règle du chevauchement diffère, par exemple une capacité d'exécuteurs. L'hôte qui
-calcule ses chevauchements renseigne `OmniSchedulerAppointment.OverlapText` : ce texte remplace celui
+calcule ses chevauchements renseigne `LyraSchedulerAppointment.OverlapText` : ce texte remplace celui
 du planificateur et marque le rendez-vous, quel que soit `ShowOverlaps` (nul ou blanc : marque du
 planificateur).
 
@@ -91,7 +91,7 @@ un déplacement. Les boutons disparaissent pendant qu'un rendez-vous est saisi p
 reviennent ensuite. Chaque créneau étant un arrêt de tabulation, une semaine de 8 h à 18 h en compte
 70 : il n'y a pas de navigation par flèches entre créneaux.
 
-Avec `MarkPastSlots`, le passé porte la classe `omni-scheduler__past` : des hachures diagonales,
+Avec `MarkPastSlots`, le passé porte la classe `lyra-scheduler__past` : des hachures diagonales,
 un motif et non une couleur seule, lisibles par une personne qui ne distingue pas les teintes, posées
 par-dessus la teinte du jour courant ou d'une cible de dépôt. L'instant présent est lu sur le
 `TimeProvider` de l'hôte (l'horloge système sinon), dans le fuseau de l'agenda : un test fixe
@@ -111,25 +111,25 @@ l'enregistre), le rendez-vous restant à sa place sinon. Il se fait de deux faç
 
 Un créneau donne le nouveau début ; un jour garde l'heure du rendez-vous. La durée ne change jamais,
 et un dépôt à l'endroit où il commence déjà ne rapporte rien. La vue jour sans grille n'offre pas de
-destination. `omni-scheduler.js` n'est chargé que si `OnAppointmentMove` est posé, et ne fait que
+destination. `lyra-scheduler.js` n'est chargé que si `OnAppointmentMove` est posé, et ne fait que
 donner au glisser les données que certains navigateurs exigent pour le commencer, puis marquer la
-racine de `data-omni-scheduler-carrying` à la tâche qui suit le `dragstart`, jusqu'au `dragend` ou au
+racine de `data-lyra-scheduler-carrying` à la tâche qui suit le `dragstart`, jusqu'au `dragend` ou au
 dépôt ; il n'écrit aucun style. Les blocs ne laissent passer le pointeur vers les cellules que sous
 cette marque : un bloc devenu transparent au pointeur pendant son `dragstart` voit son glisser
 abandonné par certains Chromium (celui de Playwright 1.63), et un bloc d'une heure ne pourrait alors
 pas être posé sur sa propre demi-heure.
 
 Dans la grille horaire (vues jour et semaine, les deux orientations), la cellule visée par un glissé porte le
-tireté habituel (`omni-scheduler__drop`) et, quand le dépôt y déplacerait vraiment le rendez-vous, une ligne
-d'atterrissage : un élément à part (`omni-scheduler__drop-line`, posé en absolu dans la cellule, sans bordure d'un
+tireté habituel (`lyra-scheduler__drop`) et, quand le dépôt y déplacerait vraiment le rendez-vous, une ligne
+d'atterrissage : un élément à part (`lyra-scheduler__drop-line`, posé en absolu dans la cellule, sans bordure d'un
 seul côté ni attribut `style`), à l'heure de début du créneau, sur toute la largeur de la colonne du jour (sur toute
-la hauteur de la ligne du jour en `Horizontal`), avec l'heure à côté (`omni-scheduler__drop-time`, formatée comme
+la hauteur de la ligne du jour en `Horizontal`), avec l'heure à côté (`lyra-scheduler__drop-time`, formatée comme
 les en-têtes de créneaux, avec `Culture`). Elle suit le pointeur créneau par créneau, avec le même arrondi que le
 dépôt, et disparaît au dépôt et quand le glissé s'arrête sans dépôt (Échap, dépôt hors des cellules). Un créneau où le
 dépôt ne changerait rien (celui où le rendez-vous commence déjà) ne montre pas de ligne, comme il n'offre pas de
 bouton « Placer ici » ; la région live dit alors que le rendez-vous reste à sa place. La couleur lit les jetons
-`--omni-color-accent-fill` et `--omni-color-on-accent-fill`, claire comme sombre. Quand le glissé sort du planificateur,
-`omni-scheduler.js` pose `data-omni-scheduler-outside` sur la racine (retirée au prochain `dragover` dedans ou à la fin
+`--lyra-color-accent-fill` et `--lyra-color-on-accent-fill`, claire comme sombre. Quand le glissé sort du planificateur,
+`lyra-scheduler.js` pose `data-lyra-scheduler-outside` sur la racine (retirée au prochain `dragover` dedans ou à la fin
 du glissé) et la feuille de style masque la ligne : la dernière cellule entrée reste la cible tant que le glissé dure.
 Un navigateur qui ne donne pas la destination d'un `dragleave` fait aussi clignoter la ligne entre deux cellules,
 jusqu'au `dragover` qui suit. À chaque nouveau créneau, la région live annonce « Relâchez pour déplacer Revue au mardi 9
@@ -137,16 +137,16 @@ juin 2026 11:00 » (texte `SchedulerDropAt`, dans les 24 langues), ou que le ren
 interrompu l'annonce aussi. Aucun paramètre public : la ligne est toujours là. Les vues sans grille horaire (liste, mois)
 gardent le seul tireté.
 
-## Frise : `OmniTimeline`
+## Frise : `LyraTimeline`
 
 | Paramètre | Rôle |
 | --- | --- |
 | `Layout` | `End` (défaut) : la ligne court sur le bord de début, les entrées après elle. `Start` : la ligne sur le bord de fin, les entrées avant elle, alignées contre elle. `AlternateEnd` : la ligne au milieu, les entrées de part et d'autre, chacune son tour, la première du côté de fin. `AlternateStart` : de même, la première du côté de début. |
 | `Label` | Nom accessible de la frise (`string?`, texte localisé par défaut). |
 
-Chaque entrée est un `OmniTimelineItem` : un titre (`Title`, `string?`, niveau de titre réglable par `Level`), une date, ou un texte de date à sa place, et un contenu libre.
+Chaque entrée est un `LyraTimelineItem` : un titre (`Title`, `string?`, niveau de titre réglable par `Level`), une date, ou un texte de date à sa place, et un contenu libre.
 
-`ChildContent` d'`OmniTimeline` reçoit les `OmniTimelineItem` ; celui d'`OmniTimelineItem` est le corps de l'entrée. `DateText` (`string?`) est la date telle que l'hôte la dit (« hier »), montrée à la place de la `Date` mise en forme.
+`ChildContent` d'`LyraTimeline` reçoit les `LyraTimelineItem` ; celui d'`LyraTimelineItem` est le corps de l'entrée. `DateText` (`string?`) est la date telle que l'hôte la dit (« hier »), montrée à la place de la `Date` mise en forme.
 
 Les côtés suivent le sens de lecture : `Start` est à gauche en français, à droite dans une langue lue
 de droite à gauche. L'alternance est tirée du rang de l'entrée dans la liste par la feuille de style,
@@ -154,25 +154,25 @@ si bien qu'une entrée insérée au milieu décale les suivantes sans rendu supp
 alternée est son propre conteneur (`container-type: inline-size`) : plus étroite que 30rem, elle
 empile ses entrées après la ligne, quelle que soit la largeur de la fenêtre.
 
-## Gantt : `OmniGantt`
+## Gantt : `LyraGantt`
 
 ```razor
-<OmniGantt Tasks="Taches" @bind-View="Vue" @bind-Value="Choisie" OnTaskClick="Ouvrir" />
+<LyraGantt Tasks="Taches" @bind-View="Vue" @bind-Value="Choisie" OnTaskClick="Ouvrir" />
 ```
 
-Une tâche est un `OmniGanttTask` : `Id`, `Title`, `Start` et `End` (`DateOnly`, le dernier jour
+Une tâche est un `LyraGanttTask` : `Id`, `Title`, `Start` et `End` (`DateOnly`, le dernier jour
 inclus), `Progress` (0 à 1), `Group`, `DependsOn` (identifiants des tâches à finir avant elle) et
 `ColorIndex` (rang dans la palette des graphiques).
 
 | Paramètre | Rôle |
 | --- | --- |
 | `Tasks` | Les tâches, dans l'ordre des lignes. |
-| `View` / `ViewChanged` | Zoom (`OmniCalendarView`, comme `OmniScheduler.View`) : `Day` (une colonne par jour, fins de semaine grisées), `Week` (défaut, semaines ISO, du lundi) ou `Month`. |
+| `View` / `ViewChanged` | Zoom (`LyraCalendarView`, comme `LyraScheduler.View`) : `Day` (une colonne par jour, fins de semaine grisées), `Week` (défaut, semaines ISO, du lundi) ou `Month`. |
 | `ShowViewPicker` | Le choix jour, semaine, mois au-dessus du graphique ; sans liaison, le graphique garde le zoom choisi. |
 | `ShowGroups` | Range les tâches sous leur groupe, chacun avec une barre qui couvre ses tâches ; les tâches sans groupe viennent d'abord. |
 | `ShowDependencies` | Une flèche de la fin de chaque tâche attendue au début de la tâche qui l'attend ; quand la seconde commence trop tôt, la flèche revient par l'intervalle entre les deux lignes. Un identifiant inconnu est ignoré. |
 | `ShowToday` | Un trait pointillé au milieu de la colonne du jour, lu sur le `TimeProvider` de l'hôte (l'horloge système sinon) et converti dans `TimeZone`. |
-| `TimeZone` | Le fuseau qui décide quel jour est aujourd'hui (`TimeZoneInfo`, le fuseau local du processus par défaut, donc celui du serveur en rendu serveur : à renseigner avec celui du lecteur, comme `OmniScheduler.TimeZone`). Jamais nul. |
+| `TimeZone` | Le fuseau qui décide quel jour est aujourd'hui (`TimeZoneInfo`, le fuseau local du processus par défaut, donc celui du serveur en rendu serveur : à renseigner avec celui du lecteur, comme `LyraScheduler.TimeZone`). Jamais nul. |
 | `Value` / `ValueChanged` | L'identifiant (`string?`) de la tâche choisie : sa barre est contournée et `aria-pressed`. Un clic, Entrée ou Espace sur une autre tâche la choisit et lève `ValueChanged` ; sans liaison, le graphique garde la tâche cliquée. |
 | `OnTaskClick` | La tâche activée par clic, Entrée ou Espace, qu'elle soit déjà choisie ou non. |
 | `Label`, `Culture` | Nom accessible (`string?`, « Diagramme de Gantt » par défaut) et culture (`CultureInfo?`) des mois, numéros et en-têtes de semaine et dates. |
@@ -196,7 +196,7 @@ activé nativement par Entrée et Espace, nommé par son titre, ses dates, son a
 attend (« Serveur, du 14 septembre 2026 au 30 septembre 2026, 20 % fait, après Entretiens
 utilisateurs »). Le dessin lui-même est masqué aux technologies d'assistance.
 
-## Déroulement : `OmniStepTimeline`
+## Déroulement : `LyraStepTimeline`
 
 Le déroulement d'une exécution, sur le modèle de celui des pipelines d'une application cliente : une ligne par étape,
 son nom à gauche, une piste grise sur toute la durée de l'exécution, une barre colorée à l'endroit et
@@ -204,21 +204,21 @@ sur la durée où l'étape a tourné, la durée à droite, et sous les barres la
 démarrées (« Jamais démarrées : Confirm, Record release »), nommées plutôt que dessinées puisqu'elles
 n'ont occupé aucun temps. L'en-tête porte `0s` et la durée totale (`20m15`).
 
-`Steps` (`IReadOnlyList<OmniStepTimelineStep>`) liste les étapes, dans l'ordre où les lignes les montrent.
+`Steps` (`IReadOnlyList<LyraStepTimelineStep>`) liste les étapes, dans l'ordre où les lignes les montrent.
 
-Une étape est un `OmniStepTimelineStep(Name, StartedAt, CompletedAt, Status, Secondary)` :
+Une étape est un `LyraStepTimelineStep(Name, StartedAt, CompletedAt, Status, Secondary)` :
 `StartedAt` nul la range parmi les jamais démarrées, `CompletedAt` nul avec le statut `Running` la fait
 courir jusqu'à l'instant présent (le `TimeProvider` de l'hôte, l'horloge système sinon), `Secondary` met son nom en italique et en gris
-(préparation, nettoyage). `OmniStepTimelineStatus` donne la couleur : `Success` succès, `Failed`
+(préparation, nettoyage). `LyraStepTimelineStatus` donne la couleur : `Success` succès, `Failed`
 danger, `Running` accent, `Skipped` et
 `Cancelled` bordure.
 
 `Columns` ajoute à droite des durées des colonnes de valeurs alignées d'une ligne à l'autre
-(`OmniStepTimelineColumn(Title, Value)`, avec `Description` en infobulle de l'en-tête) : la durée
+(`LyraStepTimelineColumn(Title, Value)`, avec `Description` en infobulle de l'en-tête) : la durée
 habituelle d'une étape, sa dernière durée, ce qu'elle a consommé. Une cellule sans valeur reste vide à sa
 place ; une colonne qu'aucune étape ne remplit n'est pas dessinée. L'en-tête étant masqué aux
 technologies d'assistance, chaque valeur est lue avec son titre (« Habituelle : 1m40 »).
-`OmniStepTimelineStep.ExpectedDuration` fait remplir la barre d'une étape en cours jusqu'à sa durée
+`LyraStepTimelineStep.ExpectedDuration` fait remplir la barre d'une étape en cours jusqu'à sa durée
 habituelle, puis une seconde couche repartant de la gauche mesure le dépassement, pleine au double ; la
 proportion est lue (« 50 % de la durée habituelle écoulés », « au-delà de la durée habituelle »). Une
 étape terminée n'a pas de remplissage.

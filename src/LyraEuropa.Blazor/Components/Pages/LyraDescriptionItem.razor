@@ -1,0 +1,13 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-description-list__item")">
+    <dt class="lyra-description-list__label">@if (Icon is not null) { <span class="lyra-description-list__icon" aria-hidden="true">@Icon</span> }@Term</dt>
+    <dd class="lyra-description-list__value">
+        <div class="lyra-description-list__content">@ChildContent</div>
+        @if (ActionsContent is not null)
+        {
+            <div class="lyra-description-list__actions">@ActionsContent</div>
+        }
+    </dd>
+</div>

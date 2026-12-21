@@ -1,0 +1,10 @@
+@* The three sizes of an icon, side by side. *@
+<LyraRow Gap="LyraSpacing.Large" Align="LyraAlignment.End" Wrap="true">
+    @foreach (var size in Sizes)
+    {
+        <LyraStack @key="size" Gap="LyraSpacing.XSmall" Align="LyraAlignment.Center">
+            <LyraIcon Name="Name" Size="size" />
+            <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@size</LyraText>
+        </LyraStack>
+    }
+</LyraRow>

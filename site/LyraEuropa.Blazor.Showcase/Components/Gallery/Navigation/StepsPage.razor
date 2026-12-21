@@ -1,0 +1,32 @@
+@page "/components/steps"
+@using LyraEuropa.Blazor.Showcase.Examples.Navigation
+
+<GalleryPageFrame Slug="steps">
+    <Settings>
+        <LyraSettingsSection Title="@Text["StepsSettingsTitle"]" Description="@Text["StepsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["StepsLockAhead"]" Description="@Text["StepsLockAheadDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ShieldCheck" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="LockAhead" aria-label="@Text["StepsLockAhead"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StepsDisableReview"]" Description="@Text["StepsDisableReviewDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableReview" aria-label="@Text["StepsDisableReview"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StepsPreviewTitle"]</HeaderContent>
+            <ChildContent><StepsExample LockAhead="LockAhead" DisableReview="DisableReview" /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StepsGalleryTitle"]</HeaderContent>
+            <ChildContent><StepsGalleryExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

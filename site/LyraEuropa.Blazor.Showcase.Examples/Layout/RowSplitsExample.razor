@@ -1,0 +1,17 @@
+@* The common splits of a row of twelve: each figure is the Span of a column. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @foreach (var split in Splits)
+    {
+        <LyraStack Gap="LyraSpacing.XSmall">
+            <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@string.Join(" + ", split)</LyraText>
+            <LyraRow Gap="LyraSpacing.Small">
+                @foreach (var width in split)
+                {
+                    <LyraColumn Span="width">
+                        <LayoutBlock Label="@width.ToString()" />
+                    </LyraColumn>
+                }
+            </LyraRow>
+        </LyraStack>
+    }
+</LyraStack>

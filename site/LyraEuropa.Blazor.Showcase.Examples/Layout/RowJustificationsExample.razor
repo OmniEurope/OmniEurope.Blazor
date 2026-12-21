@@ -1,0 +1,13 @@
+@* The four distributions: two columns of 3 units leave six units free, and Justify decides where they go. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @foreach (var justify in Justifications)
+    {
+        <LyraStack Gap="LyraSpacing.XSmall">
+            <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@justify</LyraText>
+            <LyraRow Gap="LyraSpacing.Small" Justify="justify">
+                <LyraColumn Span="3"><LayoutBlock Label="3" /></LyraColumn>
+                <LyraColumn Span="3"><LayoutBlock Label="3" /></LyraColumn>
+            </LyraRow>
+        </LyraStack>
+    }
+</LyraStack>

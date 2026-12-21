@@ -1,0 +1,54 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IDisposable
+
+@* Each field is an ordinary form field of the package, bound to a small state object so that the edit
+   context, and with it aria-invalid and the validation classes, sees one model member per field. A text
+   field is named after the Name of its field, stable across renders, so the browser keeps its history. *@
+<CascadingValue Value="_context" IsFixed="true">
+    <div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-dynamic-form")">
+        @for (var fieldIndex = 0; fieldIndex < Fields.Count; fieldIndex++)
+        {
+            var field = Fields[fieldIndex];
+            var state = _states[field.Name];
+            var fieldId = FieldId(fieldIndex);
+            var inputId = $"{fieldId}-input";
+            var error = ErrorOf(field);
+            var describedBy = DescribedBy(fieldId, field, error);
+            <LyraFormField Id="@fieldId" For="@inputId" Label="@field.Label" Required="@field.Required" Description="@field.Description" Error="@error" Disabled="@Disabled"
+                           Class="@($"lyra-dynamic-form__field lyra-dynamic-form__field--{KindName(field.Kind)}")">
+                <ChildContent>
+                    @switch (field.Kind)
+                    {
+                        case LyraDynamicFieldKind.Boolean:
+                            <LyraSwitch Id="@inputId" Disabled="@Disabled" AriaDescribedBy="@describedBy"
+                                        @bind-Value="state.Flag" @bind-Value:after="() => AnsweredAsync(field, state)" />
+                            break;
+                        case LyraDynamicFieldKind.Choice:
+                            <LyraDropDown TValue="string" Id="@inputId" Options="@field.Options" Disabled="@Disabled" AriaDescribedBy="@describedBy"
+                                          AllowEmpty="@(!field.Required || string.IsNullOrEmpty(state.Text))" Placeholder="@(field.Placeholder ?? string.Empty)"
+                                          aria-required="@RequiredAttribute(field)"
+                                          @bind-Value="state.Text" @bind-Value:after="() => ChangedAsync(field)" />
+                            break;
+                        case LyraDynamicFieldKind.Number:
+                            <LyraNumeric TValue="decimal?" Id="@inputId" Disabled="@Disabled" AriaDescribedBy="@describedBy"
+                                         Minimum="@((double?)field.Minimum)" Maximum="@((double?)field.Maximum)" Step="@((double?)field.Step)"
+                                         Placeholder="@field.Placeholder" aria-required="@RequiredAttribute(field)" name="@field.Name"
+                                         @bind-Value="state.Number" @bind-Value:after="() => ChangedAsync(field)" />
+                            break;
+                        case LyraDynamicFieldKind.MultilineText:
+                            <LyraTextArea Id="@inputId" Rows="@Math.Max(1, field.Rows)" Disabled="@Disabled" AriaDescribedBy="@describedBy"
+                                          Placeholder="@field.Placeholder" aria-required="@RequiredAttribute(field)" name="@field.Name"
+                                          @bind-Value="state.Text" @bind-Value:after="() => ChangedAsync(field)" />
+                            break;
+                        default:
+                            <LyraTextBox Id="@inputId" Disabled="@Disabled" AriaDescribedBy="@describedBy"
+                                         Placeholder="@field.Placeholder" aria-required="@RequiredAttribute(field)" name="@field.Name"
+                                         @bind-Value="state.Text" @bind-Value:after="() => ChangedAsync(field)" />
+                            break;
+                    }
+                </ChildContent>
+            </LyraFormField>
+        }
+    </div>
+</CascadingValue>

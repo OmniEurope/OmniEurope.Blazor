@@ -9,8 +9,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $expectedTexts = @{
-    fr = @{ Counter = 'Compteur : 1'; Title = 'Test WebAssembly OmniEurope.Blazor' }
-    en = @{ Counter = 'Counter: 1'; Title = 'OmniEurope.Blazor WebAssembly test' }
+    fr = @{ Counter = 'Compteur : 1'; Title = 'Test WebAssembly LyraEuropa.Blazor' }
+    en = @{ Counter = 'Counter: 1'; Title = 'LyraEuropa.Blazor WebAssembly test' }
 }[$BrowserLanguage]
 $psText = Import-PowerShellDataFile (Join-Path $PSScriptRoot 'PowerShellMessages.psd1')
 $resolvedRoot = (Resolve-Path -LiteralPath $WebRoot).Path
@@ -58,13 +58,13 @@ try {
     if ($csp -notmatch "script-src[^;]*'wasm-unsafe-eval'") { throw "La CSP ne permet pas l'initialisation WebAssembly : $csp" }
     if ($csp -notmatch "connect-src\s+'self'(?:;|$)" -or $csp -match 'wss?:') { throw "La directive connect-src autorise une connexion distante : $csp" }
 
-    foreach ($path in @('/_framework/blazor.webassembly.js', '/_content/OmniEurope.Blazor/omnieurope.blazor.css', '/app.css')) {
+    foreach ($path in @('/_framework/blazor.webassembly.js', '/_content/LyraEuropa.Blazor/lyraeuropa.blazor.css', '/app.css')) {
         $asset = Invoke-WebRequest -UseBasicParsing -Uri "$baseUri$path" -TimeoutSec 3
         if ($asset.StatusCode -ne 200 -or $asset.RawContentLength -le 0) { throw "Asset WebAssembly invalide : $path" }
     }
 
     $browserPath = & (Join-Path $PSScriptRoot 'Find-ProbeBrowser.ps1')
-    $browser = & (Join-Path $PSScriptRoot 'Start-ProbeBrowser.ps1') -BrowserPath $browserPath -Language $BrowserLanguage -StartUrl $baseUri -ProfilePrefix 'omni-wasm-cdp-'
+    $browser = & (Join-Path $PSScriptRoot 'Start-ProbeBrowser.ps1') -BrowserPath $browserPath -Language $BrowserLanguage -StartUrl $baseUri -ProfilePrefix 'lyra-wasm-cdp-'
 
     & node (Join-Path $PSScriptRoot 'Test-CdpProbe.mjs') `
         --endpoint "http://127.0.0.1:$($browser.Port)" `
@@ -76,7 +76,7 @@ try {
         --assert-expected '1' `
         --assert-language $BrowserLanguage `
         --assert-title $expectedTexts.Title `
-        --assert-present '#wasm-grid .omni-data-grid__table tbody tr||#wasm-list .omni-data-list__item||[role="dialog"]||.omni-notification__message'
+        --assert-present '#wasm-grid .lyra-data-grid__table tbody tr||#wasm-list .lyra-data-list__item||[role="dialog"]||.lyra-notification__message'
     if ($LASTEXITCODE -ne 0) { throw ($psText.CdpFailed -f 'WebAssembly', $LASTEXITCODE) }
 
     Write-Host ($psText.WasmPassed -f $server.Id)

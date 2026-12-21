@@ -1,8 +1,8 @@
 # Guide de publication NuGet
 
-Procédure opérationnelle pour publier `OmniEurope.Blazor` sur NuGet.org. La politique de versionnement est dans [versioning.md](versioning.md); ce guide ne décrit que les gestes et les liens.
+Procédure opérationnelle pour publier `LyraEuropa.Blazor` sur NuGet.org. La politique de versionnement est dans [versioning.md](versioning.md); ce guide ne décrit que les gestes et les liens.
 
-Dépôt : `OmniEurope/OmniEurope.Blazor`. Version déclarée dans `src/OmniEurope.Blazor/OmniEurope.Blazor.csproj` : `1.15.6`.
+Dépôt : `LyraEuropa/LyraEuropa.Blazor`. Version déclarée dans `src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj` : `1.0.0`.
 
 ## Principe
 
@@ -14,13 +14,13 @@ Conséquence : un paquet ne peut être publié que s'il provient d'un run CI ré
 
 | Réglage | Où | Attendu |
 | --- | --- | --- |
-| Environnement `release` | https://github.com/OmniEurope/OmniEurope.Blazor/settings/environments | Existe, avec les protections voulues |
-| Secret `NUGET_USER` | https://github.com/OmniEurope/OmniEurope.Blazor/settings/secrets/actions | Nom de compte NuGet.org, pas une clé API |
+| Environnement `release` | https://github.com/LyraEuropa/LyraEuropa.Blazor/settings/environments | Existe, avec les protections voulues |
+| Secret `NUGET_USER` | https://github.com/LyraEuropa/LyraEuropa.Blazor/settings/secrets/actions | Nom de compte NuGet.org, pas une clé API |
 | Trusted publishing | https://www.nuget.org/account/trustedpublishing | Déclare le dépôt, le workflow `publish-nuget.yml` et l'environnement `release` |
 
 ## Étapes
 
-0. **Rejouer la CI en local, en Release, sur le commit à publier.** Un `main` rouge en CI est public et oblige à refaire la release. Rejouer dans l'ordre de `.github/workflows/ci.yml` : tests avec couverture (`dotnet test` de la CI, `--coverlet`), `eng/Test-Coverage.ps1`, `eng/Test-Crap.ps1`, puis `eng/Test-PublicApi.ps1` après avoir reconstruit `eng/OmniEurope.PublicApiGuard` en Release (sinon la garde lit une copie périmée de la bibliothèque et passe à tort), `eng/Test-Budgets.ps1`, `dotnet pack` et les contrôles du paquet (`Test-Package.ps1`, `Test-PackageFixtures.ps1`, `Test-Budgets.ps1 -PackagePath`).
+0. **Rejouer la CI en local, en Release, sur le commit à publier.** Un `main` rouge en CI est public et oblige à refaire la release. Rejouer dans l'ordre de `.github/workflows/ci.yml` : tests avec couverture (`dotnet test` de la CI, `--coverlet`), `eng/Test-Coverage.ps1`, `eng/Test-Crap.ps1`, puis `eng/Test-PublicApi.ps1` après avoir reconstruit `eng/LyraEuropa.PublicApiGuard` en Release (sinon la garde lit une copie périmée de la bibliothèque et passe à tort), `eng/Test-Budgets.ps1`, `dotnet pack` et les contrôles du paquet (`Test-Package.ps1`, `Test-PackageFixtures.ps1`, `Test-Budgets.ps1 -PackagePath`).
 
 1. **Publier `main`.** Le push de `main` n'a lieu qu'à la demande explicite du propriétaire, dans le message courant.
 
@@ -30,21 +30,21 @@ Conséquence : un paquet ne peut être publié que s'il provient d'un run CI ré
 
 2. **Attendre la CI verte sur ce commit.** C'est ce run qui produit l'artefact publié.
 
-   https://github.com/OmniEurope/OmniEurope.Blazor/actions/workflows/ci.yml?query=branch%3Amain
+   https://github.com/LyraEuropa/LyraEuropa.Blazor/actions/workflows/ci.yml?query=branch%3Amain
 
 3. **Créer la Release.** Elle déclenche la publication.
 
-   https://github.com/OmniEurope/OmniEurope.Blazor/releases/new
+   https://github.com/LyraEuropa/LyraEuropa.Blazor/releases/new
 
-   Tag : la version exacte du `.csproj`, sans préfixe (`1.15.6`). Cible : `main`. Le workflow refuse de publier si ce tag n'est pas un numéro de version, s'il ne pointe pas sur le commit publié, ou si ce commit n'est pas sur `main` ; il compare ensuite le tag à la version du paquet et échoue en cas d'écart. Chaque version publiée garde ainsi son tag sur `main` (exception : `0.1.0-alpha.1` et `1.0.0`, publiées avant la réécriture de l'historique du 2026-09-07, dont les commits ne sont pas sur `main`).
+   Tag : la version exacte du `.csproj`, sans préfixe (`1.0.0`). Cible : `main`. Le workflow refuse de publier si ce tag n'est pas un numéro de version, s'il ne pointe pas sur le commit publié, ou si ce commit n'est pas sur `main` ; il compare ensuite le tag à la version du paquet et échoue en cas d'écart. Chaque version publiée garde ainsi son tag sur `main` (exception : `0.1.0-alpha.1` et `1.0.0`, publiées avant la réécriture de l'historique du 2026-09-07, dont les commits ne sont pas sur `main`).
 
 4. **Suivre la publication.**
 
-   https://github.com/OmniEurope/OmniEurope.Blazor/actions/workflows/publish-nuget.yml
+   https://github.com/LyraEuropa/LyraEuropa.Blazor/actions/workflows/publish-nuget.yml
 
 5. **Vérifier le paquet.** L'indexation prend quelques minutes.
 
-   https://www.nuget.org/packages/OmniEurope.Blazor
+   https://www.nuget.org/packages/LyraEuropa.Blazor
 
 Les symboles (`.snupkg`) partent dans le même appel `dotnet nuget push`; NuGet.org les route vers son serveur de symboles.
 

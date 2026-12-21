@@ -12,14 +12,14 @@ $ErrorActionPreference = 'Stop'
 # the two frameworks fails instead of being recorded.
 $frameworks = @('net11.0', 'net10.0')
 foreach ($framework in $frameworks) {
-    $tool = Join-Path $PSScriptRoot "OmniEurope.PublicApiGuard\bin\$Configuration\$framework\OmniEurope.PublicApiGuard.dll"
+    $tool = Join-Path $PSScriptRoot "LyraEuropa.PublicApiGuard\bin\$Configuration\$framework\LyraEuropa.PublicApiGuard.dll"
     if (-not (Test-Path -LiteralPath $tool)) {
-        throw "Public API guard binary for $framework is missing. Build OmniEurope.Blazor.slnx in $Configuration first."
+        throw "Public API guard binary for $framework is missing. Build LyraEuropa.Blazor.slnx in $Configuration first."
     }
 }
 
 foreach ($framework in $frameworks) {
-    $tool = Join-Path $PSScriptRoot "OmniEurope.PublicApiGuard\bin\$Configuration\$framework\OmniEurope.PublicApiGuard.dll"
+    $tool = Join-Path $PSScriptRoot "LyraEuropa.PublicApiGuard\bin\$Configuration\$framework\LyraEuropa.PublicApiGuard.dll"
     $arguments = @($tool, '--baseline', (Resolve-Path -LiteralPath $BaselinePath).Path)
     if ($Update -and $framework -eq $frameworks[0]) {
         $arguments += '--update'

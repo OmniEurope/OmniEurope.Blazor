@@ -1,0 +1,60 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* A guided sequence: the progress, the list of steps (a step already reached can be clicked back
+   to), the current step in one body the step buttons control, and the navigation at the foot. The
+   wizard draws no overlay of its own, so it sits as well in a page as in an LyraDialog. *@
+<div @attributes="AdditionalAttributes" id="@EffectiveId" class="@Css("lyra-wizard", IsFlexibleBody ? "lyra-wizard--flexible" : null)">
+    <LyraProgressBar Class="lyra-wizard__progress" Value="Progress" Label="@Localize("WizardProgress")" ValueText="@PositionText" />
+    <CascadingValue Value="SharedPanel">
+        <LyraSteps Class="lyra-wizard__steps" Label="@EffectiveLabel" Value="_current" ValueChanged="GoToAsync" CanNavigate="CanNavigateAsync">
+            @for (var index = 0; index < _context.Steps.Count; index++)
+            {
+                var position = index;
+                <LyraStepsItem Index="position"
+                               Id="@StepItemId(position)"
+                               Title="@_context.Steps[position].Title"
+                               Disabled="@(position > _highest)" />
+            }
+        </LyraSteps>
+    </CascadingValue>
+    <section @ref="_body" id="@BodyId" class="lyra-wizard__body" role="region" aria-labelledby="@CurrentButtonId" tabindex="-1">
+        <CascadingValue Value="_context" IsFixed="true">@ChildContent</CascadingValue>
+    </section>
+    <p class="lyra-visually-hidden" role="status">@Announcement</p>
+    @* The package's button convention: the actions, then cancelling in Secondary (neutral) with its icon, last.
+       The foot sticks to the bottom of the window; the band inside it is what takes a fill once stuck. *@
+    <div class="lyra-wizard__foot">
+        <div class="lyra-wizard__actions">
+            @if (_current > 0)
+            {
+                <LyraButton Class="lyra-wizard__previous" Variant="LyraButtonVariant.Secondary" OnClick="PreviousAsync">
+                    <Icon><LyraIcon Name="LyraIconName.ArrowLeft" /></Icon>
+                    <ChildContent><span>@Localize("WizardPrevious")</span></ChildContent>
+                </LyraButton>
+            }
+            @if (IsLast)
+            {
+                <LyraButton Class="lyra-wizard__finish" Disabled="@(!CurrentCanContinue)" Busy="_validating" OnClick="FinishAsync">
+                    <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+                    <ChildContent><span>@EffectiveFinishText</span></ChildContent>
+                </LyraButton>
+            }
+            else
+            {
+                <LyraButton Class="lyra-wizard__next" Disabled="@(!CurrentCanContinue)" Busy="_validating" OnClick="NextAsync">
+                    <span>@Localize("WizardNext")</span>
+                    <LyraIcon Name="LyraIconName.ArrowRight" />
+                </LyraButton>
+            }
+            @if (OnCancel.HasDelegate)
+            {
+                <LyraButton Class="lyra-wizard__cancel" Variant="LyraButtonVariant.Secondary" OnClick="CancelAsync">
+                    <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                    <ChildContent><span>@Localize("Cancel")</span></ChildContent>
+                </LyraButton>
+            }
+        </div>
+    </div>
+</div>

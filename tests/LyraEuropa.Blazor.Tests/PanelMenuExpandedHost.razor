@@ -1,0 +1,19 @@
+@namespace LyraEuropa.Blazor.Tests
+@using LyraEuropa.Blazor.Components
+
+@* A group whose unfolding the host binds: the host's value opens and closes it, a hand toggle is reported back. *@
+<LyraPanelMenu>
+    <LyraPanelMenuItem Text="Section" Id="bound" @bind-Expanded="Expanded">
+        <LyraPanelMenuItem Text="Entrée" />
+    </LyraPanelMenuItem>
+</LyraPanelMenu>
+
+@code {
+    public bool Expanded { get; set; }
+
+    public void Set(bool expanded)
+    {
+        Expanded = expanded;
+        StateHasChanged();
+    }
+}

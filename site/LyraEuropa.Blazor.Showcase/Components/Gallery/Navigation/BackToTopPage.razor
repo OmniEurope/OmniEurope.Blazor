@@ -1,0 +1,30 @@
+@page "/components/back-to-top"
+@using LyraEuropa.Blazor.Showcase.Examples.Navigation
+
+<GalleryPageFrame Slug="back-to-top">
+    <Settings>
+        <LyraSettingsSection Title="@Text["BackToTopSettingsTitle"]" Description="@Text["BackToTopSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["BackToTopLowThreshold"]" Description="@Text["BackToTopLowThresholdDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ArrowLineUp" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="LowThreshold" aria-label="@Text["BackToTopLowThreshold"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["BackToTopCustomLabel"]" Description="@Text["BackToTopCustomLabelDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="CustomLabel" aria-label="@Text["BackToTopCustomLabel"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BackToTopPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <BackToTopExample Threshold="@(LowThreshold ? 100 : 400)" Label="@(CustomLabel ? Text["BackToTopCustomLabelValue"].Value : null)" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

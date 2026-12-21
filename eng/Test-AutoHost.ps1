@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [int]$Port = 5189,
-    [string]$AssemblyPath = (Join-Path $PSScriptRoot '..\artifacts\auto-smoke\OmniEurope.Blazor.AutoSmoke.dll'),
+    [string]$AssemblyPath = (Join-Path $PSScriptRoot '..\artifacts\auto-smoke\LyraEuropa.Blazor.AutoSmoke.dll'),
     [string]$BrowserLanguage = 'fr'
 )
 
@@ -30,7 +30,7 @@ try {
     $process = Start-Process @start
 
     $rootResponse = & (Join-Path $PSScriptRoot 'Wait-ProbeHost.ps1') -Process $process -Uri "$baseUri/" -HostName 'Interactive Auto'
-    if ($rootResponse.Content -notmatch 'OmniEurope\.Blazor Interactive Auto' -or $rootResponse.Content -notmatch 'auto-action') {
+    if ($rootResponse.Content -notmatch 'LyraEuropa\.Blazor Interactive Auto' -or $rootResponse.Content -notmatch 'auto-action') {
         throw $psText.AutoMarkersMissing
     }
     $englishResponse = Invoke-WebRequest -UseBasicParsing -Uri "$baseUri/" -Headers @{ 'Accept-Language' = 'en' } -TimeoutSec 2
@@ -58,15 +58,15 @@ try {
 
     foreach ($path in @(
         '/_framework/blazor.web.js',
-        '/_content/OmniEurope.Blazor/omnieurope.blazor.css',
-        '/_content/OmniEurope.Blazor/omniInterop.js'
+        '/_content/LyraEuropa.Blazor/lyraeuropa.blazor.css',
+        '/_content/LyraEuropa.Blazor/lyraInterop.js'
     )) {
         $asset = Invoke-WebRequest -UseBasicParsing -Uri "$baseUri$path" -TimeoutSec 2
         if ($asset.StatusCode -ne 200 -or $asset.RawContentLength -le 0) { throw "Asset Interactive Auto invalide : $path" }
     }
 
     $browserPath = & (Join-Path $PSScriptRoot 'Find-ProbeBrowser.ps1')
-    $browser = & (Join-Path $PSScriptRoot 'Start-ProbeBrowser.ps1') -BrowserPath $browserPath -Language $BrowserLanguage -StartUrl $baseUri -ProfilePrefix 'omni-auto-cdp-'
+    $browser = & (Join-Path $PSScriptRoot 'Start-ProbeBrowser.ps1') -BrowserPath $browserPath -Language $BrowserLanguage -StartUrl $baseUri -ProfilePrefix 'lyra-auto-cdp-'
 
     & node (Join-Path $PSScriptRoot 'Test-CdpProbe.mjs') --endpoint "http://127.0.0.1:$($browser.Port)" --selector '#auto-action' --output '#auto-action' --expected 'Compteur Auto : 1'
     if ($LASTEXITCODE -ne 0) { throw ($psText.CdpFailed -f 'Interactive Auto', $LASTEXITCODE) }

@@ -1,0 +1,97 @@
+@* A text box, a text area, a password and a bare label with a box, every setting a parameter. A form
+   field assembles the label, the help line and the error; the paragraph under each field echoes its value. *@
+<LyraTileGrid MinColumnWidth="16rem" Columns="6" EqualHeights="false">
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraFormField Id="text-box-field"
+                       For="text-box"
+                       Required="Required"
+                       Disabled="Disabled"
+                       Description="@(ShowDescription ? "As it will appear on the invoice." : null)"
+                       Error="@(ShowError ? ErrorSample : null)">
+            <LabelContent>Full name</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="text-box"
+                             @bind-Value="TextValue"
+                             Type="BoxType"
+                             Placeholder="@(ShowPlaceholder ? PlaceholderFor(BoxType) : null)"
+                             Autocomplete="@AutocompleteFor(BoxType)"
+                             Disabled="Disabled"
+                             ReadOnly="ReadOnly"
+                             Debounce="Debounce"
+                             AriaDescribedBy="@DescribedBy("text-box-field")"
+                             maxlength="@MaxLength" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Value: "@TextValue" (@TextValue.Length characters)</LyraText>
+    </LyraStack>
+
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraFormField Id="text-area-field"
+                       For="text-area"
+                       Required="Required"
+                       Disabled="Disabled"
+                       Description="@(ShowDescription ? "Anything the delivery driver should know." : null)"
+                       Error="@(ShowError ? ErrorSample : null)">
+            <LabelContent>Remarks</LabelContent>
+            <ChildContent>
+                <LyraTextArea Id="text-area"
+                              @bind-Value="AreaValue"
+                              Rows="Rows"
+                              MaxLength="MaxLength"
+                              ShowCount="ShowCount"
+                              Placeholder="@(ShowPlaceholder ? "Code, floor, opening hours" : null)"
+                              Disabled="Disabled"
+                              ReadOnly="ReadOnly"
+                              AriaDescribedBy="@DescribedBy("text-area-field")" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Value: "@AreaValue" (@AreaValue.Length characters)</LyraText>
+    </LyraStack>
+
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraFormField Id="password-field"
+                       For="password"
+                       Required="Required"
+                       Disabled="Disabled"
+                       Description="@(ShowDescription ? "The reveal button shows what was typed without copying it anywhere." : null)"
+                       Error="@(ShowError ? ErrorSample : null)">
+            <LabelContent>Password</LabelContent>
+            <ChildContent>
+                <LyraPassword Id="password"
+                              @bind-Value="PasswordValue"
+                              Revealable="Revealable"
+                              Autocomplete="new-password"
+                              Placeholder="@(ShowPlaceholder ? "At least eight characters" : null)"
+                              Disabled="Disabled"
+                              ReadOnly="ReadOnly"
+                              AriaDescribedBy="@DescribedBy("password-field")" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Password: @PasswordValue.Length characters, never displayed here.</LyraText>
+    </LyraStack>
+
+    @* SelectOnFocus: entering the field selects its whole text, so typing replaces it; a click in the focused field places the caret. *@
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraLabel For="text-box-select-on-focus" Required="Required">Select on focus</LyraLabel>
+        <LyraTextBox Id="text-box-select-on-focus"
+                     @bind-Value="SelectOnFocusValue"
+                     SelectOnFocus="true"
+                     Placeholder="@(ShowPlaceholder ? "Camille Durand" : null)"
+                     Disabled="Disabled"
+                     ReadOnly="ReadOnly"
+                     maxlength="@MaxLength" />
+        <LyraText Id="text-box-select-on-focus-echo" Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Value: "@SelectOnFocusValue" (@SelectOnFocusValue.Length characters)</LyraText>
+    </LyraStack>
+
+    @* Label and box laid by hand, without a form field: what the form field assembles. *@
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraLabel For="bare-text-box" Required="Required">Label and box side by side</LyraLabel>
+        <LyraTextBox Id="bare-text-box"
+                     @bind-Value="BareValue"
+                     Placeholder="@(ShowPlaceholder ? "Without a form field" : null)"
+                     Disabled="Disabled"
+                     ReadOnly="ReadOnly"
+                     maxlength="@MaxLength" />
+        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Value: "@BareValue" (@BareValue.Length characters)</LyraText>
+    </LyraStack>
+</LyraTileGrid>

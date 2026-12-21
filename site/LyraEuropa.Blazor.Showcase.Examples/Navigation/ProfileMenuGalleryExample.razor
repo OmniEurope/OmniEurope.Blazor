@@ -1,0 +1,42 @@
+@* Other triggers: the user's name alone, an icon alone, and the default avatar with its initials and an
+   identity header at the top of the open menu. *@
+<LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Start" Wrap="true" Gap="LyraSpacing.ExtraLarge">
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Text summary</LyraText>
+        <LyraProfileMenu>
+            <SummaryContent>@UserName</SummaryContent>
+            <ChildContent>
+                <LyraMenuItem OnClick="@(() => Choose("Settings"))">Settings</LyraMenuItem>
+                <LyraMenuItem OnClick="@(() => Choose("Sign out"))">Sign out</LyraMenuItem>
+            </ChildContent>
+        </LyraProfileMenu>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Icon summary</LyraText>
+        <LyraProfileMenu Label="Account menu">
+            <SummaryContent><LyraIcon Name="LyraIconName.User" /></SummaryContent>
+            <ChildContent>
+                <LyraMenuItem Href="components">Components</LyraMenuItem>
+                <LyraMenuItem Disabled="true">Unavailable</LyraMenuItem>
+            </ChildContent>
+        </LyraProfileMenu>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Avatar with an identity header</LyraText>
+        <LyraProfileMenu Label="Camille Durand" Initials="CD">
+            <HeaderContent>
+                <strong>@UserName</strong>
+                <span>Administrator</span>
+            </HeaderContent>
+            <ChildContent>
+                <LyraMenuItem OnClick="@(() => Choose("Settings"))">Settings</LyraMenuItem>
+                <LyraMenuItem OnClick="@(() => Choose("Sign out"))">Sign out</LyraMenuItem>
+            </ChildContent>
+        </LyraProfileMenu>
+    </LyraStack>
+</LyraStack>
+<LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+    <LyraIcon Name="LyraIconName.Check" />
+    <LyraText>Last entry chosen:</LyraText>
+    <LyraBadge Tone="@(LastChoice is null ? LyraTone.Neutral : LyraTone.Accent)">@(LastChoice ?? "none")</LyraBadge>
+</LyraStack>

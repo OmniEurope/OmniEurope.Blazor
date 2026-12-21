@@ -1,0 +1,46 @@
+@* Tabs bound to a key: an icon before each title, a counter in the title of two tabs, a disabled tab.
+   Every setting is a parameter, and the host can bind the selected key to drive the strip from outside,
+   even towards the disabled tab (the strip refuses the click, not the value). *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraTabs Label="Sections of the file" Value="@Value" ValueChanged="@SelectAsync">
+        <LyraTabsItem Key="@SummaryKey" Title="Summary" Icon="@IconOf(LyraIconName.Info)">
+            <LyraText Element="LyraTextElement.Paragraph">The file was filed nine days ago and is being reviewed.</LyraText>
+        </LyraTabsItem>
+        <LyraTabsItem Key="@DocumentsKey" Title="Documents" Icon="@IconOf(LyraIconName.Document)">
+            <TitleContent>
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.XSmall">
+                    <span>Documents</span>
+                    @if (ShowCounters)
+                    {
+                        <LyraBadge Tone="LyraTone.Accent">@DocumentCount</LyraBadge>
+                    }
+                </LyraStack>
+            </TitleContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph">The file holds @DocumentCount documents, each with its filing date.</LyraText>
+            </ChildContent>
+        </LyraTabsItem>
+        <LyraTabsItem Key="@HistoryKey" Title="History" Icon="@IconOf(LyraIconName.Timer)">
+            <TitleContent>
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.XSmall">
+                    <span>History</span>
+                    @if (ShowCounters)
+                    {
+                        <LyraBadge Tone="LyraTone.Warning">@HistoryCount</LyraBadge>
+                    }
+                </LyraStack>
+            </TitleContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph">Twelve changes have been recorded since the filing.</LyraText>
+            </ChildContent>
+        </LyraTabsItem>
+        <LyraTabsItem Key="@ArchiveKey" Title="Archive" Disabled="DisableArchive" Icon="@IconOf(LyraIconName.Archive)">
+            <LyraText Element="LyraTextElement.Paragraph">Closed files are kept here for ten years.</LyraText>
+        </LyraTabsItem>
+    </LyraTabs>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+        <LyraIcon Name="LyraIconName.Check" />
+        <LyraText>Selected key:</LyraText>
+        <LyraBadge Tone="LyraTone.Neutral">@Value</LyraBadge>
+    </LyraStack>
+</LyraStack>

@@ -1,0 +1,43 @@
+@* A list of quality gates, one note per row: one row open at a time (the default), the first one open
+   at the start (Expanded). The "?" help sits beside the toggle button, never inside it: clicking it or
+   reaching it with the keyboard does not open the row. The value and the badge (SummaryContent) are
+   part of the clickable row. The key rebuilds the accordion when a setting changes, since the open
+   state of a row is read at its first render. *@
+<LyraAccordion @key="AccordionKey" Id="demo-accordion-gates" Multiple="Multiple" KeepContent="KeepContent" Level="Level">
+    <LyraAccordionItem Id="demo-accordion-reliability" Title="Reliability" Help="@HelpText("Issues that can break the product in production.")" Expanded="FirstOpen">
+        <SummaryContent><span>Issues: 0</span> <LyraBadge Tone="LyraTone.Success">A</LyraBadge></SummaryContent>
+        <ChildContent>
+            <LyraDescriptionList>
+                <LyraDescriptionItem Term="Measured">0</LyraDescriptionItem>
+                <LyraDescriptionItem Term="Threshold">≤ 0</LyraDescriptionItem>
+            </LyraDescriptionList>
+        </ChildContent>
+    </LyraAccordionItem>
+    <LyraAccordionItem Id="demo-accordion-security" Title="Security" Help="@HelpText("Known vulnerabilities in the code and its dependencies.")">
+        <SummaryContent><span>Issues: 2</span> <LyraBadge Tone="LyraTone.Warning">C</LyraBadge></SummaryContent>
+        <ChildContent>
+            <LyraDescriptionList>
+                <LyraDescriptionItem Term="Measured">2</LyraDescriptionItem>
+                <LyraDescriptionItem Term="Threshold">≤ 0</LyraDescriptionItem>
+            </LyraDescriptionList>
+        </ChildContent>
+    </LyraAccordionItem>
+    <LyraAccordionItem Id="demo-accordion-maintainability" Title="Maintainability">
+        <SummaryContent><span>4.2 %</span> <LyraBadge Tone="LyraTone.Info">B</LyraBadge></SummaryContent>
+        <ChildContent>
+            <LyraDescriptionList>
+                <LyraDescriptionItem Term="Measured">4.2 %</LyraDescriptionItem>
+                <LyraDescriptionItem Term="Threshold">≤ 5 %</LyraDescriptionItem>
+            </LyraDescriptionList>
+        </ChildContent>
+    </LyraAccordionItem>
+    <LyraAccordionItem Id="demo-accordion-coverage" Title="Test coverage">
+        <SummaryContent><span>78 %</span> <LyraBadge Tone="LyraTone.Warning">C</LyraBadge></SummaryContent>
+        <ChildContent>
+            <LyraDescriptionList>
+                <LyraDescriptionItem Term="Measured">78 %</LyraDescriptionItem>
+                <LyraDescriptionItem Term="Threshold">≥ 80 %</LyraDescriptionItem>
+            </LyraDescriptionList>
+        </ChildContent>
+    </LyraAccordionItem>
+</LyraAccordion>

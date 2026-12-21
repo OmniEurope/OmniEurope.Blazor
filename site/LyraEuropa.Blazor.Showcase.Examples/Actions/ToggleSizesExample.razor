@@ -1,0 +1,22 @@
+@* The three sizes of the toggle button, with a label and as an icon alone: with an icon alone the
+   button is a square at its size and its name is carried by the accessible label and the tooltip. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Medium" Align="LyraAlignment.Center">
+        @foreach (var size in Sizes)
+        {
+            <LyraToggleButton Size="size" @bind-Value="Pinned">
+                <LyraIcon Name="LyraIconName.Pin" />
+                <span>Pin</span>
+            </LyraToggleButton>
+        }
+    </LyraRow>
+    <LyraRow Gap="LyraSpacing.Medium" Align="LyraAlignment.Center">
+        @foreach (var size in Sizes)
+        {
+            <LyraToggleButton Size="size" @bind-Value="Pinned" Label="Pin" title="Pin">
+                <LyraIcon Name="LyraIconName.Pin" />
+            </LyraToggleButton>
+        }
+    </LyraRow>
+    <LyraText Tone="LyraTextTone.Muted">Pressed: @(Pinned ? "yes" : "no"), shared by all six.</LyraText>
+</LyraStack>

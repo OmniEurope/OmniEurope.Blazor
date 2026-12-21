@@ -1,0 +1,16 @@
+@* One gauge per colour of the chart palette, from 0 to 7, each a little fuller than the last. The tiles are as many
+   columns as the room allows, at least 9rem wide. *@
+<LyraTileGrid Columns="6" MinColumnWidth="9rem" EqualHeights="false" Gap="LyraSpacing.Medium">
+    @for (var index = 0; index < 8; index++)
+    {
+        var colorIndex = index;
+        <LyraStack Gap="LyraSpacing.XSmall" Align="LyraAlignment.Center">
+            <LyraArcGauge Label="@($"Colour {colorIndex}")">
+                <LyraArcGaugeScale Minimum="0" Maximum="100">
+                    <LyraArcGaugeScaleValue Value="20 + (colorIndex * 10)" ColorIndex="colorIndex" />
+                </LyraArcGaugeScale>
+            </LyraArcGauge>
+            <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Colour @colorIndex</LyraText>
+        </LyraStack>
+    }
+</LyraTileGrid>

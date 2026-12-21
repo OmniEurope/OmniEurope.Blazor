@@ -1,0 +1,32 @@
+@* Virtualized with MaxHeight: the grid takes the height of its rows up to the cap, then scrolls rendering
+   only its window. Three rows stay short, ten thousand scroll. The second grid fits Applicant, declared
+   14rem wide, to its content on a double click on its edge (AllowColumnAutoFit), also measuring the
+   very long applicant of case D-07777, far outside the window; Reference opts out (AutoFit="false"). *@
+<LyraStack Gap="LyraSpacing.Large">
+    <LyraDataGrid TItem="CaseRow" Id="demo-grid-capped-short"
+                  HeaderWrap="LyraDataGridHeaderWrap.Truncate"
+                  Items="CaseData.Few"
+                  Caption="Three cases, content height"
+                  Filterable="false"
+                  ScrollMode="LyraDataGridScrollMode.Virtual"
+                  MaxHeight="18rem">
+        <Columns>
+            <LyraDataGridColumn TItem="CaseRow" Property="Reference" Title="Reference" />
+            <LyraDataGridColumn TItem="CaseRow" Property="Applicant" Title="Applicant" />
+        </Columns>
+    </LyraDataGrid>
+
+    <LyraDataGrid TItem="CaseRow" Id="demo-grid-capped-long"
+                  HeaderWrap="LyraDataGridHeaderWrap.Truncate"
+                  Items="CaseData.Many"
+                  Caption="Ten thousand cases, 18rem cap"
+                  Filterable="false"
+                  AllowColumnAutoFit="true"
+                  ScrollMode="LyraDataGridScrollMode.Virtual"
+                  MaxHeight="18rem">
+        <Columns>
+            <LyraDataGridColumn TItem="CaseRow" Property="Reference" Title="Reference" AutoFit="false" />
+            <LyraDataGridColumn TItem="CaseRow" Property="Applicant" Title="Applicant" Width="14rem" />
+        </Columns>
+    </LyraDataGrid>
+</LyraStack>

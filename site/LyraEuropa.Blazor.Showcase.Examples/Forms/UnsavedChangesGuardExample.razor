@@ -1,0 +1,17 @@
+@* The guard watches a flag: while HasChanges is on, a navigation inside the application waits for a
+   confirmation and closing the tab raises the question of the browser. Without texts of its own, the guard
+   uses the localized texts of the library. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraText Tone="LyraTextTone.Muted">Follow the link, or a menu entry, with pending changes: the confirmation dialog opens before leaving.</LyraText>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+        <LyraIcon Name="LyraIconName.Info" />
+        <span>Page state:</span>
+        <LyraBadge Tone="@(HasChanges ? LyraTone.Warning : LyraTone.Neutral)">@(HasChanges ? "modified" : "saved")</LyraBadge>
+    </LyraStack>
+    <LyraLink Href="@LeaveHref">Back to the home page</LyraLink>
+    <LyraUnsavedChangesGuard HasChanges="HasChanges"
+                             Title="@(CustomTexts ? "Unsaved draft" : null)"
+                             Message="@(CustomTexts ? "Your draft will be lost if you leave this page." : null)"
+                             LeaveText="@(CustomTexts ? "Discard the draft" : null)"
+                             StayText="@(CustomTexts ? "Keep editing" : null)" />
+</LyraStack>

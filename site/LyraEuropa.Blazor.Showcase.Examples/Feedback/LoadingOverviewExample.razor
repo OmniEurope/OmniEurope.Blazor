@@ -1,0 +1,35 @@
+@* Waiting, as a page shows it: the bar laid under a header, sweeping or filling, follows a real load
+   (LyraLoadingState) and, at the end, runs to the end then fades. Then the wait with no known end, the busy
+   buttons (a veil breathes over them, size and content unchanged), a known progress and the skeleton. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <div>
+        <LyraHeader Brand="My application">
+            <LyraText Tone="LyraTextTone.Muted">Dashboard</LyraText>
+        </LyraHeader>
+        <LyraLoadingBar Mode="Mode" Label="Page loading" />
+    </div>
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraButton Variant="LyraButtonVariant.Secondary" Disabled="@Loading.Loading"
+                    OnClick="@(_ => LoadAsync(LyraLoadingBarMode.Sweep))">
+            <Icon><LyraIcon Name="LyraIconName.ArrowRight" /></Icon>
+            <ChildContent><span>Sweeping bar</span></ChildContent>
+        </LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Secondary" Disabled="@Loading.Loading"
+                    OnClick="@(_ => LoadAsync(LyraLoadingBarMode.Continuous))">
+            <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+            <ChildContent><span>Filling bar</span></ChildContent>
+        </LyraButton>
+        <LyraText Tone="LyraTextTone.Muted">The bar sits just under the header above. When loading finishes, it runs to the end, then fades.</LyraText>
+    </LyraRow>
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraProgressBar Shape="LyraProgressShape.Circular" Indeterminate="true" Label="Waiting" />
+        @* The logo of a site as its loader: it floats, never turns (the plane of an aviation site, here). *@
+        <LyraLogoLoader Label="Waiting"><LyraIcon Name="LyraIconName.Airplane" /></LyraLogoLoader>
+        <LyraButton Busy="true"><Icon><LyraIcon Name="LyraIconName.RocketLaunch" /></Icon><ChildContent><span>Deploying</span></ChildContent></LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Secondary" Busy="true"><Icon><LyraIcon Name="LyraIconName.ListChecks" /></Icon><ChildContent><span>Checking</span></ChildContent></LyraButton>
+        <LyraButton Busy="true" Label="Saving"><Icon><LyraIcon Name="LyraIconName.Check" /></Icon></LyraButton>
+    </LyraRow>
+    <LyraProgressBar Indeterminate="true" Label="Analysis in progress" />
+    <LyraProgressBar Value="87" ShowValue="true" Label="Coverage" />
+    <LyraSkeleton Shape="LyraSkeletonShape.Text" LineCount="3" Label="Loading the content" />
+</LyraStack>

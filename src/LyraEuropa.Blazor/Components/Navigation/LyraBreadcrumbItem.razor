@@ -1,0 +1,13 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<li @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-breadcrumb__item")">
+    @if (Current || string.IsNullOrWhiteSpace(Href))
+    {
+        <span aria-current="@(Current ? "page" : null)">@ChildContent</span>
+    }
+    else
+    {
+        <a href="@SafeHref">@ChildContent</a>
+    }
+</li>

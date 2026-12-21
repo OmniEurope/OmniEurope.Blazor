@@ -1,0 +1,45 @@
+@* The same drop-down for other value types: an enumeration and an integer, an empty entry with its own
+   text, and a disabled list. Each is bound to a typed value shown under it. *@
+<LyraTileGrid Columns="4" MinColumnWidth="16rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="dropdown-size">
+            <LabelContent>Enumeration value</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="LyraControlSize" Id="dropdown-size" Options="SizeOptions" @bind-Value="Size" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Size</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="dropdown-seats">
+            <LabelContent>Integer value</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="int" Id="dropdown-seats" Options="SeatOptions" @bind-Value="Seats" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Seats</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="dropdown-empty">
+            <LabelContent>Empty allowed, custom text</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="string"
+                              Id="dropdown-empty"
+                              Options="CityOptions"
+                              @bind-Value="City"
+                              AllowEmpty="true"
+                              Placeholder="Choose a city" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(City ?? "null")</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="dropdown-disabled" Disabled="true">
+            <LabelContent>Disabled list</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="string" Id="dropdown-disabled" Options="CityOptions" @bind-Value="FrozenCity" Disabled="true" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@FrozenCity</code></LyraText>
+    </LyraStack>
+</LyraTileGrid>

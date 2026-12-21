@@ -1,0 +1,17 @@
+@* In a dialog, the calendar opens over it: fixed to the window, it adds the dialog no scrollbar, and it stays
+   under its field when the dialog is dragged. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraButton Id="dates-dialog-open" Variant="LyraButtonVariant.Secondary" OnClick="@(_ => Open = true)">
+        <Icon><LyraIcon Name="LyraIconName.CalendarBlank" /></Icon>
+        <ChildContent><span>Pick a date in a dialog</span></ChildContent>
+    </LyraButton>
+    <LyraDialog Id="dates-dialog" Title="Date" @bind-Open="Open" Size="LyraDialogSize.Small" Draggable="true">
+        <LyraFormField For="dates-dialog-date">
+            <LabelContent>Date</LabelContent>
+            <ChildContent>
+                <LyraDatePicker Id="dates-dialog-date" @bind-Value="Date" />
+            </ChildContent>
+        </LyraFormField>
+    </LyraDialog>
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(Date?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? "null")</code></LyraText>
+</LyraStack>

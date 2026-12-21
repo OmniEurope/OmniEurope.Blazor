@@ -1,0 +1,1185 @@
+/* Layout of the showcase itself. Every value reads a library token, so the site is repainted by
+   the theme editor exactly like the components it presents. */
+
+/* The site's shell takes the window's height, so only the main area scrolls (LyraMain Scrollable) and the
+   header and the menu stay in place. Scoped to the site's own shell, not to the shells drawn in examples. */
+#showcase-theme > .lyra-layout {
+    block-size: 100dvh;
+}
+
+/* One track as wide as the page, and items capped to it, not to their longest word: the auto track and the item
+   width grew to the longest unbreakable word of the title, which a theme in tracked capitals makes wider
+   than a phone, and pushed the page sideways. The title then breaks that word (overflow-wrap) inside its box. */
+.showcase-hero {
+    display: grid;
+    gap: var(--lyra-space-md);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    padding-block: var(--lyra-space-xl);
+}
+
+.showcase-hero > * {
+    max-inline-size: 100%;
+}
+
+.showcase-hero__lead {
+    color: var(--lyra-color-text-muted);
+    font-size: var(--lyra-font-size-lg);
+    margin: 0;
+    max-width: 46rem;
+}
+
+.showcase-cards,
+.showcase-presets {
+    display: grid;
+    gap: var(--lyra-space-lg);
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    padding-block: var(--lyra-space-md);
+}
+
+.showcase-code {
+    background: var(--lyra-color-surface-muted);
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    font-size: var(--lyra-font-size-sm);
+    overflow-x: auto;
+    padding: var(--lyra-space-md);
+}
+
+/* A fieldset is at least as wide as its content by default: without min-inline-size, the token
+   rows widened the page on a phone. */
+.showcase-tokens {
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    display: grid;
+    gap: var(--lyra-space-sm);
+    margin-block: var(--lyra-space-lg);
+    max-inline-size: 100%;
+    padding: var(--lyra-space-lg);
+}
+
+.showcase-token {
+    align-items: center;
+    display: grid;
+    gap: var(--lyra-space-sm);
+    grid-template-columns: minmax(10rem, 1fr) auto minmax(8rem, 2fr);
+}
+
+.showcase-token__label {
+    color: var(--lyra-color-text);
+    font-size: var(--lyra-font-size-sm);
+}
+
+.showcase-token__color {
+    block-size: var(--lyra-control-height);
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    inline-size: 3rem;
+    padding: 0;
+}
+
+.showcase-token__text {
+    background: var(--lyra-color-surface);
+    block-size: var(--lyra-control-height);
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    color: var(--lyra-color-text);
+    font-family: var(--lyra-font-family);
+    font-size: var(--lyra-font-size-base);
+    grid-column: 3;
+    padding-inline: var(--lyra-space-sm);
+}
+
+.showcase-token__text:focus-visible,
+.showcase-token__color:focus-visible {
+    box-shadow: var(--lyra-focus-ring);
+    outline: none;
+}
+
+/* On a phone the label and the swatch share a row and the value takes the next one. */
+@media (max-width: 36rem) {
+    .showcase-token { grid-template-columns: minmax(0, 1fr) auto; }
+    .showcase-token__text { grid-column: 1 / -1; }
+}
+
+/* Workflows page of the gallery: the sign-in page in miniature, a muted dashed frame sets it apart from the rest of the preview. */
+.gallery-workflows-login { background: var(--lyra-color-surface-muted); border: var(--lyra-border-width) dashed var(--lyra-color-border); border-radius: var(--lyra-radius); padding-inline: var(--lyra-space-md); }
+
+/* Personnalisateur : la barre de réglages de la maquette, puis l'aperçu et son rail de contrastes. */
+.showcase-workshop-bar { align-items: end; background: var(--lyra-color-surface-muted); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius); display: flex; flex-wrap: wrap; gap: var(--lyra-space-md) var(--lyra-space-lg); margin-block: var(--lyra-space-lg); padding: var(--lyra-space-md) var(--lyra-space-lg); }
+.showcase-workshop-bar > * { min-inline-size: 10rem; }
+.showcase-workshop-bar__field { display: grid; gap: var(--lyra-field-gap); }
+.showcase-workshop { align-items: start; display: grid; gap: var(--lyra-space-xl); grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); }
+@media (max-width: 70rem) { .showcase-workshop { grid-template-columns: minmax(0, 1fr); } }
+.showcase-workshop__stage { min-inline-size: 0; }
+.showcase-workshop__rail { display: grid; gap: var(--lyra-space-md); min-inline-size: 0; }
+.showcase-stage { display: grid; gap: var(--lyra-space-lg); grid-template-columns: minmax(0, 1fr); }
+/* L'aperçu est plus étroit que la galerie : ses rangées de boutons et de badges passent à la ligne,
+   comme dans la maquette, au lieu de courir sous le rail des contrastes. */
+.showcase-stage .lyra-stack--horizontal { flex-wrap: wrap; }
+/* One track that may shrink: an auto track took the widest demo's minimum width and widened the page on
+   a phone under the themes with spaced capitals. No fill of its own: the block lies on the theme scope,
+   which already paints the surface, and a theme's colour field (Givre) shows through it. */
+.showcase-stage__scroll { max-inline-size: 100%; overflow-x: auto; }
+.showcase-stage__block { background: transparent; border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius); display: grid; gap: var(--lyra-space-md); grid-template-columns: minmax(0, 1fr); min-inline-size: 0; padding: var(--lyra-section-pad); }
+.showcase-stage__head { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm) var(--lyra-space-md); justify-content: space-between; }
+.showcase-stage__head .lyra-heading { margin: 0; }
+.showcase-stage__density { align-items: center; display: inline-flex; gap: var(--lyra-space-sm); }
+
+/* « Forcer le survol » : un navigateur ne fige pas :hover, ces règles rejouent celles du paquet sur
+   l'aperçu, avec les mêmes jetons, le temps de comparer les survols d'un thème d'un coup d'œil. */
+.showcase-force-hover .lyra-button:not(:disabled),
+.showcase-force-hover .lyra-split-button > :is(.lyra-split-button__main, .lyra-split-button__toggle):not(:disabled) { background: var(--lyra-button-fill-hover); }
+.showcase-force-hover .lyra-tabs__tab { background: var(--lyra-color-surface-hover); color: var(--lyra-color-text); }
+.showcase-force-hover :is(.lyra-panel-menu__link, .lyra-panel-menu__summary, .lyra-menu__item) { background: var(--lyra-color-surface-hover); }
+.showcase-force-hover .lyra-data-grid--row-hover tbody > tr { --lyra-row-fill: color-mix(in srgb, var(--lyra-color-text) 7%, transparent); }
+.showcase-force-hover .lyra-data-grid thead > tr > .lyra-data-grid__column--sortable { background: var(--lyra-header-fill-hover); color: var(--lyra-color-text); }
+
+.showcase-contrasts,
+.showcase-swatches { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.showcase-contrast { align-items: baseline; display: flex; font-size: var(--lyra-font-size-sm); gap: var(--lyra-space-sm); justify-content: space-between; padding-block: 2px; }
+.showcase-contrast > :first-child { min-inline-size: 0; }
+.showcase-contrast__ratio { flex: none; font-family: var(--lyra-font-family-monospace); white-space: nowrap; }
+.showcase-contrast--failed { color: var(--lyra-color-danger); font-weight: 600; }
+.showcase-swatch { align-items: center; display: grid; font-size: var(--lyra-font-size-sm); gap: var(--lyra-space-sm); grid-template-columns: auto minmax(0, 1fr) auto; }
+.showcase-swatch__chip { block-size: 1.25rem; border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius-sm, var(--lyra-radius)); inline-size: 1.25rem; }
+.showcase-swatch__value { font-family: var(--lyra-font-family-monospace); max-inline-size: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.showcase-swatch__chip-accent-fill { background: var(--lyra-color-accent-fill); }
+.showcase-swatch__chip-success-fill { background: var(--lyra-color-success-fill); }
+.showcase-swatch__chip-info-fill { background: var(--lyra-color-info-fill); }
+.showcase-swatch__chip-warning-fill { background: var(--lyra-color-warning-fill); }
+.showcase-swatch__chip-danger-fill { background: var(--lyra-color-danger-fill); }
+.showcase-swatch__chip-accent { background: var(--lyra-color-accent); }
+.showcase-swatch__chip-accent-strong { background: var(--lyra-color-accent-strong); }
+.showcase-swatch__chip-success { background: var(--lyra-color-success); }
+.showcase-swatch__chip-info { background: var(--lyra-color-info); }
+.showcase-swatch__chip-warning { background: var(--lyra-color-warning); }
+.showcase-swatch__chip-danger { background: var(--lyra-color-danger); }
+.showcase-swatch__chip-text { background: var(--lyra-color-text); }
+.showcase-swatch__chip-text-muted { background: var(--lyra-color-text-muted); }
+.showcase-swatch__chip-border { background: var(--lyra-color-border); }
+.showcase-swatch__chip-surface { background: var(--lyra-color-surface); }
+.showcase-swatch__chip-surface-muted { background: var(--lyra-color-surface-muted); }
+.showcase-swatch__chip-surface-hover { background: var(--lyra-color-surface-hover); }
+.showcase-swatch__chip-surface-highlight { background: var(--lyra-color-surface-highlight); }
+
+
+/* Gallery pages (PLAN-005): the frame around every page, settings on the left and preview on the right
+   on a wide screen, stacked below; the examples themselves carry no class of the showcase. */
+.gallery-page {
+    min-inline-size: 0;
+}
+
+.gallery-page__description {
+    max-inline-size: 60rem;
+}
+
+.gallery-page__body {
+    align-items: start;
+    display: grid;
+    gap: var(--lyra-space-md);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 75rem) {
+    .gallery-page__body {
+        grid-template-columns: minmax(20rem, 2fr) minmax(0, 3fr);
+    }
+
+    .gallery-page__body--single {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.gallery-page__settings,
+.gallery-page__preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lyra-space-md);
+    min-inline-size: 0;
+}
+
+.gallery-preview {
+    min-inline-size: 0;
+}
+
+/* The Mobile tab: the preview in the screen of a standard phone, 360 x 780 CSS pixels, centred in a
+   frame that recalls its shape; the content scrolls inside the screen as it would on the phone. */
+.gallery-phone {
+    border: 0.5rem solid var(--lyra-color-border);
+    border-radius: 1.5rem;
+    box-sizing: content-box;
+    inline-size: 360px;
+    margin-inline: auto;
+    max-inline-size: calc(100% - 1rem);
+}
+
+.gallery-phone__screen {
+    block-size: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lyra-space-md);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.gallery-theme-picker {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lyra-space-xs);
+}
+
+.gallery-theme-picker__select {
+    min-inline-size: 11rem;
+}
+
+/* Gallery shell (PLAN-005 fidelity): the gallery menu lives in the sidebar, the home is a dashboard of
+   family cards, and the cards of a page keep a rhythm between their hint and their example. */
+.gallery-preview .lyra-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lyra-space-md);
+    min-inline-size: 0;
+}
+
+/* The home of the gallery: the family cards flow in columns at least 17rem wide, a short card under a
+   tall one, with no script to measure them. */
+.gallery-home__grid {
+    column-gap: var(--lyra-space-lg);
+    column-width: 17rem;
+}
+
+/* The search above the cards, as wide as a comfortable line; the status line under it is empty (and
+   takes no room) until no component matches. */
+.gallery-home__search {
+    max-inline-size: 28rem;
+}
+
+.gallery-home__empty {
+    color: var(--lyra-color-text-muted);
+    margin: 0;
+}
+
+.gallery-home__empty:empty {
+    display: none;
+}
+
+.gallery-home__family {
+    break-inside: avoid;
+    margin-block-end: var(--lyra-space-lg);
+}
+
+.gallery-home__family .lyra-card__header {
+    align-items: center;
+    background: var(--lyra-color-surface-muted);
+    border-start-end-radius: inherit;
+    border-start-start-radius: inherit;
+    display: flex;
+    gap: var(--lyra-space-sm);
+}
+
+.gallery-home__family .lyra-card__body {
+    padding: var(--lyra-space-xs);
+}
+
+.gallery-home__family-icon {
+    align-items: center;
+    /* Mixed into the surface rather than a subtle token, so the square reads on a dark theme too. */
+    background: color-mix(in srgb, var(--lyra-color-accent) 18%, var(--lyra-color-surface));
+    block-size: 2.25rem;
+    border-radius: var(--lyra-radius);
+    color: var(--lyra-color-accent);
+    display: inline-flex;
+    flex: none;
+    inline-size: 2.25rem;
+    justify-content: center;
+}
+
+.gallery-home__family .gallery-home__family-title {
+    flex: 1 1 auto;
+    font-size: 1.125rem;
+    margin: 0;
+    min-inline-size: 0;
+}
+
+.gallery-home__pages {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.gallery-home__pages .gallery-home__page {
+    align-items: center;
+    border-radius: var(--lyra-radius);
+    color: var(--lyra-color-text);
+    display: flex;
+    gap: var(--lyra-space-sm);
+    padding: var(--lyra-space-xs) var(--lyra-space-sm);
+}
+
+.gallery-home__page .lyra-icon {
+    color: var(--lyra-color-text-muted);
+    flex: none;
+}
+
+.gallery-home__pages .gallery-home__page:hover {
+    background: var(--lyra-color-surface-hover);
+}
+
+.gallery-home__page:hover .lyra-icon {
+    color: var(--lyra-color-accent);
+}
+
+/* Buttons page, rest / hover / press comparison. A browser cannot freeze :hover or :active, so the page
+   repaints the two rules of the package with the same tokens around an ordinary column of buttons. */
+.gallery-buttons-hover .lyra-button:not(:disabled) {
+    background: var(--lyra-button-fill-hover);
+}
+
+.gallery-buttons-press .lyra-button:not(:disabled) {
+    background: var(--lyra-button-fill-active);
+    box-shadow: var(--lyra-button-press-shadow, var(--lyra-button-shadow));
+    transform: var(--lyra-button-press-transform, translateY(1px));
+}
+
+.gallery-buttons-press :is(.lyra-button--ghost, .lyra-button--ghostdanger):not(:disabled) {
+    box-shadow: 0 0 #0000;
+}
+
+/* Rows and columns page: a row that does not wrap overflows, so its example sits in a strip that scrolls. */
+.gallery-rows-clip {
+    overflow-x: auto;
+}
+
+/* Page shell page: the miniature scrolls inside its frame, a sticky header sticks to it, and the wide canvas
+   scrolls sideways so the three content widths can be told apart. The rules reach the example by its own
+   layout classes, so the example itself carries no showcase class. */
+.gallery-shell-markup {
+    color: var(--lyra-color-text-muted);
+    font-size: var(--lyra-font-size-sm);
+    overflow-wrap: anywhere;
+}
+
+.gallery-shell-viewport {
+    block-size: 18rem;
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    overflow: auto;
+}
+
+.gallery-shell-viewport--short {
+    block-size: auto;
+    max-block-size: 12rem;
+}
+
+.gallery-shell-canvas {
+    background: var(--lyra-color-surface-muted);
+    min-block-size: 100%;
+}
+
+.gallery-shell-canvas--wide {
+    inline-size: 100rem;
+}
+
+/* With its own scrolling the miniature takes the height of the frame and its main area is what scrolls. */
+.gallery-shell-canvas--fill,
+.gallery-shell-canvas--fill > .lyra-layout {
+    block-size: 100%;
+}
+
+.gallery-shell-viewport--short:has(.gallery-shell-canvas--fill) {
+    block-size: 12rem;
+}
+
+.gallery-shell-canvas > .lyra-layout {
+    background: var(--lyra-color-surface);
+    outline: var(--lyra-border-width) dashed var(--lyra-color-accent);
+    outline-offset: -0.0625rem;
+}
+
+.gallery-shell-canvas .lyra-header {
+    align-items: center;
+    border-block-end: var(--lyra-border-width) solid var(--lyra-color-border);
+    display: flex;
+    gap: var(--lyra-space-sm);
+    padding: var(--lyra-space-sm) var(--lyra-space-md);
+}
+
+.gallery-shell-canvas .lyra-header .lyra-heading {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+.gallery-shell-canvas .lyra-main {
+    flex: 1 1 auto;
+}
+
+/* A main area that scrolls by itself takes its margin from the package, which also centres the column. */
+.gallery-shell-canvas .lyra-main:not(.lyra-main--scrollable) {
+    padding: var(--lyra-space-md);
+}
+
+.gallery-shell-canvas .lyra-main .lyra-heading {
+    margin-block-start: 0;
+}
+
+/* The text columns are tinted to show the width of the column. */
+.gallery-shell-canvas .lyra-main p {
+    background: color-mix(in srgb, var(--lyra-color-accent) 8%, transparent);
+}
+
+/* Tabs in a frame of fixed height: only the selected panel scrolls. */
+.gallery-shell-tabs {
+    block-size: 13rem;
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    display: flex;
+    flex-direction: column;
+    padding: var(--lyra-space-sm);
+}
+
+/* A whole application shell in its frame. */
+.gallery-shell-app {
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    overflow: hidden;
+}
+
+.gallery-shell-app .lyra-main {
+    align-content: start;
+    display: grid;
+    flex: 1 1 auto;
+    gap: var(--lyra-space-md);
+    padding: var(--lyra-section-pad);
+}
+
+/* Side menu page: the miniature shell gets a height and contains the veil of a floating menu, which is
+   fixed to the window otherwise; contained, it covers the preview and not the page. */
+.gallery-shell-stage {
+    block-size: 22rem;
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    contain: layout paint;
+    display: flex;
+    flex-direction: column;
+}
+
+.gallery-shell-stage > .lyra-layout {
+    block-size: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Loading bar page: the colour is a variable declared on the bar itself, so each class sits on the bar. */
+.gallery-loading-bar-accent {
+    --lyra-loading-bar-color: var(--lyra-color-accent);
+}
+
+.gallery-loading-bar-success {
+    --lyra-loading-bar-color: var(--lyra-color-success);
+}
+
+.gallery-loading-bar-warning {
+    --lyra-loading-bar-color: var(--lyra-color-warning);
+}
+
+.gallery-loading-bar-danger {
+    --lyra-loading-bar-color: var(--lyra-color-danger);
+}
+
+/* Layout, Forms, Overlays fidelity */
+/* The examples carry no class of the showcase: each page wraps its example in a gallery-* div and these
+   rules reach the Lyra* markup inside it. */
+
+/* Context menus page: the right-click zone is a target to aim at, the file list is bordered rows. */
+.gallery-context-zone .lyra-context-menu__trigger > .lyra-stack {
+    border: 0.125rem dashed var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    color: var(--lyra-color-text-muted);
+    min-block-size: 8rem;
+    padding: var(--lyra-space-md);
+    text-align: center;
+}
+
+.gallery-context-zone .lyra-context-menu__trigger .lyra-text {
+    color: inherit;
+}
+
+.gallery-context-rows .lyra-context-menu__trigger > .lyra-stack,
+.gallery-overflow-rows .lyra-stack--vertical > .lyra-stack--justify-between {
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    padding: var(--lyra-space-sm) var(--lyra-space-md);
+}
+
+.gallery-context-rows .lyra-context-menu__trigger > .lyra-stack:hover,
+.gallery-overflow-rows .lyra-stack--vertical > .lyra-stack--justify-between:hover {
+    background: var(--lyra-color-surface-hover);
+}
+
+/* Overflow menu page: the name takes the free room, the three-dot menu stays at the end of the row. */
+.gallery-overflow-rows .lyra-stack--justify-between > .lyra-stack:first-child {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+}
+
+/* Check boxes and switches page: the states matrix scrolls inside its box on a small screen. */
+.gallery-toggles-matrix {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+.gallery-toggles-matrix table {
+    border-collapse: collapse;
+}
+
+.gallery-toggles-matrix th,
+.gallery-toggles-matrix td {
+    border-block-end: var(--lyra-border-width) solid var(--lyra-color-border);
+    padding: var(--lyra-space-sm) var(--lyra-space-md);
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.gallery-toggles-matrix thead th {
+    color: var(--lyra-color-text-muted);
+    font-size: var(--lyra-font-size-sm);
+    font-weight: 600;
+}
+
+.gallery-toggles-matrix tbody th {
+    font-weight: 600;
+}
+
+/* Stacks page: the main stack sits in a dashed frame taller than its items, so Justify and Align act in a
+   vertical stack; the specimens sit on a muted tray. */
+/* An overflow left to spill (Overflow None) scrolls in the preview rather than widening the page on a phone. */
+.gallery-stacks-main,
+.gallery-stacks-overflows {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+.gallery-stacks-main .lyra-column > :is(.lyra-stack, .lyra-stack-scroll) {
+    border: var(--lyra-border-width) dashed var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding: var(--lyra-space-sm);
+}
+
+.gallery-stacks-main .lyra-column > .lyra-stack,
+.gallery-stacks-main .lyra-column > .lyra-stack-scroll > .lyra-stack {
+    min-block-size: 12rem;
+}
+
+.gallery-stacks-tray .lyra-stack:has(> .lyra-card) {
+    background: var(--lyra-color-surface-muted);
+    border-radius: var(--lyra-radius);
+    padding: var(--lyra-space-xs);
+}
+
+/* Stacks and rows pages: the numbered blocks are compact, small and centred. */
+.gallery-stacks-tray .lyra-stack > .lyra-card,
+.gallery-rows .lyra-column > .lyra-card {
+    font-size: var(--lyra-font-size-sm);
+    text-align: center;
+}
+
+.gallery-stacks-tray .lyra-stack > .lyra-card > .lyra-card__body,
+.gallery-rows .lyra-column > .lyra-card > .lyra-card__body {
+    /* 0.25rem at the comfortable density, following the density as the package's card padding does. */
+    padding: calc(var(--lyra-item-pad-y) * 4 / 7) var(--lyra-space-sm);
+}
+
+/* Rows and columns page: the main row sits in a dashed frame. */
+.gallery-rows-frame > .lyra-row {
+    border: var(--lyra-border-width) dashed var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    padding: var(--lyra-space-sm);
+}
+
+/* Fieldsets, sign-up validation and cards pages: a form or a card is no wider than a real one would be. */
+.gallery-fieldsets-fields {
+    max-inline-size: 28rem;
+    min-inline-size: 0;
+}
+
+.gallery-validation-signup,
+.gallery-cards-stage {
+    max-inline-size: 32rem;
+    min-inline-size: 0;
+}
+
+/* A host class that sets the documented card-frame hook: every card inside draws no border. */
+.gallery-cards-stage--borderless {
+    --lyra-card-border-width: 0;
+}
+
+/* Navigation, Selection, Shell fidelity */
+
+/* Selection pages: the main field of the autocomplete, drop-down and multi-select pages stops at a readable
+   width, and the text boxes of the settings keep to one size. */
+.gallery-selection-field .lyra-form-field {
+    max-inline-size: 26rem;
+}
+
+.gallery-selection-setting-input {
+    inline-size: 14rem;
+    max-inline-size: 100%;
+}
+
+/* Slider page: an upright slider has no length of its own, so every upright preview is given one. */
+.gallery-slider .lyra-slider--vertical .lyra-slider__input {
+    flex: 0 0 auto;
+    height: 10rem;
+}
+
+/* Upload page: the file fields stop at 36rem and the picked files sit in a compact table that scrolls
+   sideways inside its own wrapper. */
+.gallery-upload .lyra-upload {
+    max-inline-size: 36rem;
+}
+
+.gallery-upload div:has(> table) {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+.gallery-upload table {
+    border-collapse: collapse;
+    font-size: var(--lyra-font-size-sm);
+    inline-size: 100%;
+}
+
+.gallery-upload :is(th, td) {
+    border-block-end: var(--lyra-border-width) solid var(--lyra-color-border);
+    padding: var(--lyra-space-xs) var(--lyra-space-sm);
+    text-align: start;
+}
+
+.gallery-upload td {
+    font-variant-numeric: tabular-nums;
+}
+
+.gallery-upload :is(th, td):nth-child(3) {
+    text-align: end;
+}
+
+/* App menu and profile menu pages: the menu sits at the end of a bordered bar tall enough for it to open. */
+.gallery-menu-bar .lyra-card__body > .lyra-stack > .lyra-stack:first-child {
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    min-block-size: 16rem;
+    padding: var(--lyra-space-sm) var(--lyra-space-md);
+}
+
+.gallery-menu-samples .lyra-card__body > .lyra-stack:first-child {
+    min-block-size: 10rem;
+}
+
+/* Tabs page: a panel has room below its content as well as above. */
+.gallery-tabs .lyra-tabs__panel {
+    padding-block-end: var(--lyra-space-md);
+}
+
+/* Breadcrumbs page: the links are a bulleted list. */
+.gallery-link-list ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lyra-space-xs);
+    margin: 0;
+    padding-inline-start: var(--lyra-space-lg);
+}
+
+.gallery-link-list .lyra-link {
+    align-items: center;
+    display: inline-flex;
+    gap: var(--lyra-space-xs);
+}
+
+/* Loading bar page: a dashed track around the header the bar is laid over, so the bar is seen on its track. */
+.gallery-loading-bar-frame .lyra-card__body > .lyra-stack > div:first-child {
+    border: var(--lyra-border-width) dashed var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    overflow: hidden;
+}
+
+/* Side menu page: with the menu at the end the toggle follows it to the end of the header. */
+.gallery-shell-stage--end .lyra-header {
+    flex-direction: row-reverse;
+}
+
+.gallery-shell-stage--end .lyra-header .lyra-sidebar-toggle {
+    margin-inline: 0 calc(-1 * var(--lyra-header-pad-x));
+}
+/* Actions, Feedback, Foundations fidelity */
+
+/* The stage: the component under test alone in a dashed frame of a stable height, so the preview does not
+   jump when an option changes. The example marks its stage as a group; the page wrapper frames it. */
+.gallery-actions-stage [role="group"],
+.gallery-feedback-stage [role="group"] {
+    border: var(--lyra-border-width) dashed var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    min-block-size: 6rem;
+    padding: var(--lyra-space-lg);
+}
+
+.gallery-actions-stage [role="group"] {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+}
+
+/* Buttons: variants as rows, sizes or states as columns; the matrix scrolls in its box on a narrow screen. */
+.gallery-buttons-matrix {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+.gallery-buttons-matrix table {
+    border-collapse: collapse;
+}
+
+.gallery-buttons-matrix th,
+.gallery-buttons-matrix td {
+    border-block-end: var(--lyra-border-width) solid var(--lyra-color-border);
+    padding: var(--lyra-space-sm) var(--lyra-space-md);
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.gallery-buttons-matrix thead th {
+    color: var(--lyra-color-text-muted);
+    font-size: var(--lyra-font-size-sm);
+    font-weight: 600;
+}
+
+.gallery-buttons-matrix tbody th {
+    font-weight: 600;
+}
+
+/* Skeletons: a profile row keeps the circle at its own size, the picture at a fixed width and gives the
+   lines the room left. */
+.gallery-skeletons-profile .lyra-row {
+    max-inline-size: 32rem;
+}
+
+.gallery-skeletons-profile .lyra-row > .lyra-skeleton--circle {
+    flex: 0 0 auto;
+}
+
+.gallery-skeletons-profile .lyra-row > .lyra-skeleton--rectangle {
+    flex: 0 0 8rem;
+}
+
+/* Icons: a uniform grid of tiles, the icon above its name, the name cut by an ellipsis. */
+.gallery-icons-grid .lyra-row[role="group"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+.gallery-icons-grid .lyra-row[role="group"] > .lyra-button {
+    font-weight: 400;
+    min-inline-size: 0;
+    padding: var(--lyra-space-md) var(--lyra-space-sm);
+}
+
+.gallery-icons-grid .lyra-row[role="group"] .lyra-button__content {
+    flex-direction: column;
+    gap: var(--lyra-space-xs);
+    max-inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.gallery-icons-grid .lyra-row[role="group"] .lyra-button__content > span {
+    font-size: var(--lyra-font-size-sm);
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Images: the stage of the single image, then the box an image is asked to fit, imposed in CSS because the
+   package leaves the height automatic, so that Natural stretches and Contain and Cover show their frame.
+   The boxes are told by the width and height the example writes on the image. */
+.gallery-images-stage [role="group"] {
+    align-items: center;
+    background: var(--lyra-color-surface-muted);
+    border: var(--lyra-border-width) dashed var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    justify-content: center;
+    min-block-size: 14rem;
+    padding: var(--lyra-space-md);
+}
+
+.gallery-images-stage .lyra-image[width][height] {
+    background: var(--lyra-color-surface);
+    outline: var(--lyra-border-width) dashed var(--lyra-color-accent);
+}
+
+.gallery-images-stage .lyra-image[width="240"][height="120"] {
+    block-size: 7.5rem;
+    inline-size: 15rem;
+}
+
+.gallery-images-stage .lyra-image[width="120"][height="200"] {
+    block-size: 12.5rem;
+    inline-size: 7.5rem;
+}
+
+.gallery-images-stage .lyra-image[width="160"][height="160"] {
+    block-size: 10rem;
+    inline-size: 10rem;
+}
+
+/* Typography: the stage is narrower than its card and the frames narrower still, so Truncate always has a
+   line to cut at every width. */
+.gallery-typography-stage [role="group"] {
+    border: var(--lyra-border-width) dashed var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    max-inline-size: 28rem;
+    padding: var(--lyra-space-md);
+}
+
+.gallery-typography-narrow [role="group"] {
+    border: var(--lyra-border-width) dashed var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    max-inline-size: 20rem;
+    padding: var(--lyra-space-sm);
+}
+
+/* Theme: a scope in the preview shows its edge; the sample sits straight in it, so its colour field or
+   canvas is not hidden under a card. */
+.gallery-theme-frame .lyra-theme-scope {
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius-lg);
+    padding: var(--lyra-space-lg);
+}
+
+/* Scheduling fidelity */
+
+/* Scheduler: the example marks one appointment apart through the Class of the appointment, with an OE
+   utility class; the page makes sure that tint wins over the background the view gives an appointment. */
+.gallery-scheduler .lyra-scheduler__appointment.lyra-u-bg-warning-subtle {
+    background: var(--lyra-color-warning-subtle);
+}
+
+/* Tree, spreadsheet, collections fidelity */
+/* The examples carry no class of the showcase: each page wraps its example in a gallery-* div and these
+   rules reach the Lyra* markup inside it. */
+
+/* Hints and echoes: small, muted, free to break anywhere; the figures inside them read in the text colour. */
+.gallery-tree-hint,
+.gallery-sheet-hint,
+.gallery-tree-stage .lyra-text--muted,
+.gallery-sheet-stage .lyra-text--muted {
+    font-size: var(--lyra-font-size-sm);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.gallery-tree-hint code,
+.gallery-sheet-hint code,
+.gallery-tree-stage .lyra-text--muted :is(strong, code),
+.gallery-sheet-stage .lyra-text--muted :is(strong, code) {
+    color: var(--lyra-color-text);
+}
+
+/* Tree page: the hand-written tree and the generated tree are no wider than a navigation tree would be. */
+.gallery-tree-capped .lyra-tree {
+    max-inline-size: 36rem;
+}
+
+/* Tree page, moving items: the tree grid sits in a box of fixed height and scrolls inside it, and its rows
+   keep a minimum height with their text cut on one line. */
+.gallery-tree-move .lyra-data-grid {
+    block-size: 36rem;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    min-block-size: 0;
+}
+
+.gallery-tree-move .lyra-data-grid__table > tbody > tr:not(.lyra-data-grid__spacer),
+.gallery-tree-move .lyra-data-grid__table > tbody > tr:not(.lyra-data-grid__spacer) > td,
+.gallery-tree-move .lyra-data-grid__table > tfoot > tr,
+.gallery-tree-move .lyra-data-grid__table > tfoot > tr > td {
+    min-block-size: 2.75rem;
+}
+
+.gallery-tree-move .lyra-data-grid__table > tbody > tr:not(.lyra-data-grid__spacer) > td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* Spreadsheet page: the column width is the package's variable, redefined on the class of the page. */
+.gallery-sheet-stage .lyra-spreadsheet {
+    --lyra-spreadsheet-height: 30rem;
+}
+
+.gallery-sheet-narrow .lyra-spreadsheet {
+    --lyra-spreadsheet-column-width: 5.5rem;
+}
+
+.gallery-sheet-wide .lyra-spreadsheet {
+    --lyra-spreadsheet-column-width: 10rem;
+}
+
+/* Details page: a side panel narrower than the responsive threshold of a description list (30rem). */
+.gallery-details-aside {
+    max-inline-size: 20rem;
+}
+
+/* Spreadsheet page: the echo of the active cell, the total and the size is a compact two-column list. */
+.gallery-sheet-stage .lyra-description-list {
+    font-size: var(--lyra-font-size-sm);
+    row-gap: var(--lyra-space-xs);
+}
+
+.gallery-sheet-stage .lyra-description-list__item {
+    border-block-start: 0;
+    padding-block: 0;
+}
+
+.gallery-sheet-stage .lyra-description-list__label {
+    font-weight: 650;
+}
+
+/* Spreadsheet page: the JSON of the model scrolls in a box of bounded height. */
+.gallery-sheet-stage .lyra-code-block__pre {
+    max-block-size: 14rem;
+    overflow: auto;
+    word-break: break-all;
+}
+
+/* Charts fidelity */
+/* A chart is square and takes the whole width of its card: it is bounded so that it stays readable. A pie
+   and its legend are wider than tall, so they share the same cap. */
+.gallery-charts-chart,
+.gallery-charts-pie {
+    max-inline-size: 36rem;
+    min-inline-size: 0;
+}
+
+/* The figures a chart writes under itself when it is given a data table. */
+:is(.gallery-charts-chart, .gallery-charts-pie) .lyra-chart__data table {
+    border-collapse: collapse;
+    font-size: var(--lyra-font-size-sm);
+    margin-block-start: var(--lyra-space-sm);
+}
+
+:is(.gallery-charts-chart, .gallery-charts-pie) .lyra-chart__data caption {
+    font-weight: 650;
+    padding-block-end: var(--lyra-space-xs);
+    text-align: start;
+}
+
+:is(.gallery-charts-chart, .gallery-charts-pie) .lyra-chart__data :is(th, td) {
+    border-block-end: var(--lyra-border-width) solid var(--lyra-color-border);
+    padding: var(--lyra-space-xs) var(--lyra-space-sm);
+    text-align: start;
+}
+
+:is(.gallery-charts-chart, .gallery-charts-pie) .lyra-chart__data td {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+/* The single gauge is a half circle of a fixed, modest width. */
+.gallery-charts-gauge {
+    max-inline-size: 22rem;
+}
+
+/* The gauge samples: each gauge fills its tile and its caption sits centred under it. */
+.gallery-charts-gauges .lyra-arc-gauge {
+    inline-size: 100%;
+}
+
+.gallery-charts-gauges .lyra-stack {
+    text-align: center;
+}
+
+/* Data fidelity: the look of the data pages, kept off the examples (which carry only lyra-* classes). */
+/* Data grid: the flight number reads as a code, a cancelled flight is struck through, the cabin load is bold above its thresholds. */
+.gallery-data-grid td[data-lyra-col="Number"] { font-variant-numeric: tabular-nums; font-weight: 650; letter-spacing: 0.02em; }
+.gallery-data-grid td[data-lyra-col="LoadFactor"] { font-variant-numeric: tabular-nums; font-weight: 650; }
+.gallery-data-grid .flight-cancelled td { color: var(--lyra-color-text-muted); text-decoration: line-through; }
+.gallery-data-grid .lyra-data-grid__detail .lyra-icon { color: var(--lyra-color-accent); flex: 0 0 auto; }
+.gallery-data-grid .lyra-description-list { font-size: var(--lyra-font-size-sm); }
+/* Data list: a bounded height gives the virtualisation a scroll to follow. */
+.gallery-data-list [role="region"], .gallery-data-list-virtual [role="region"] { border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius); overflow-y: auto; }
+.gallery-data-list [role="region"] { max-block-size: 30rem; }
+.gallery-data-list-virtual [role="region"] { max-block-size: 16rem; padding: var(--lyra-space-sm); }
+.gallery-data-list strong { font-variant-numeric: tabular-nums; }
+.gallery-data-list-samples { min-inline-size: 0; }
+/* Data grid variants: frames of fixed or bounded size. */
+.gallery-data-sizing [role="group"][aria-label^="Frame of"], .gallery-data-truncation [role="group"][aria-label^="Frame of"] { max-inline-size: 100%; min-inline-size: 0; }
+#demo-grid-fit-box { max-inline-size: 22rem; }
+#demo-grid-scope { block-size: 30rem; border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius); display: flex; flex-direction: column; gap: var(--lyra-space-sm); overflow-y: auto; padding: var(--lyra-space-md); }
+#demo-grid-scope > .lyra-text { margin: 0; }
+#demo-grid-fill-box { block-size: 36rem; border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius); display: flex; flex-direction: column; gap: var(--lyra-space-md); overflow-y: auto; padding: var(--lyra-space-md); }
+
+/* Diagram fidelity */
+/* The facts echoed under the map: a label column as wide as its longest label, the values taking the room left. */
+.gallery-diagram-facts {
+    display: grid;
+    gap: var(--lyra-space-xs) var(--lyra-space-md);
+    grid-template-columns: max-content 1fr;
+    margin: 0;
+}
+
+.gallery-diagram-facts dt {
+    color: var(--lyra-color-text-muted);
+}
+
+.gallery-diagram-facts dd {
+    margin: 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Editor fidelity */
+/* The examples carry no class of the showcase: each page wraps its example in a gallery-* div and these
+   rules reach the Lyra* markup inside it. */
+
+/* HTML editor page: the bound HTML rendered outside the editor, in a bordered frame. */
+.gallery-editor-rendered .lyra-rich-text {
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    padding: var(--lyra-space-md);
+}
+
+/* Code reading page: a frame of fixed height whose bar belongs to the page; the comparison takes the rest of it. */
+.gallery-code-reading-fill > .lyra-stack > .lyra-stack {
+    block-size: 24rem;
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    padding: var(--lyra-space-md);
+}
+
+/* Drawing pad page: the exported PNG on a chequered backdrop, so that its transparent background shows. */
+.gallery-ink-backdrop {
+    background-color: var(--lyra-color-surface);
+    background-image:
+        linear-gradient(45deg, var(--lyra-color-surface-muted) 25%, transparent 25%, transparent 75%, var(--lyra-color-surface-muted) 75%),
+        linear-gradient(45deg, var(--lyra-color-surface-muted) 25%, transparent 25%, transparent 75%, var(--lyra-color-surface-muted) 75%);
+    background-position: 0 0, 0.5rem 0.5rem;
+    background-size: 1rem 1rem;
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    max-inline-size: 100%;
+    overflow: auto;
+    padding: var(--lyra-space-sm);
+}
+
+.gallery-ink-backdrop img {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+}
+
+/* Media stage page: a participant is a coloured placeholder (a tint of a theme colour over the surface), the
+   place a video tile takes in a real call. The tint keeps the text colour of the theme readable in both modes. */
+.gallery-media-placeholder {
+    --gallery-media-tint: var(--lyra-color-accent);
+    align-items: center;
+    background-color: color-mix(in srgb, var(--gallery-media-tint) 22%, var(--lyra-color-surface));
+    color: var(--lyra-color-text);
+    display: flex;
+    flex-direction: column;
+    gap: var(--lyra-space-xs);
+    justify-content: center;
+    min-block-size: 0;
+    padding: var(--lyra-space-xs);
+}
+
+.gallery-media-placeholder--2 { --gallery-media-tint: var(--lyra-color-success); }
+.gallery-media-placeholder--3 { --gallery-media-tint: var(--lyra-color-info); }
+.gallery-media-placeholder--4 { --gallery-media-tint: var(--lyra-color-warning); }
+.gallery-media-placeholder--5 { --gallery-media-tint: var(--lyra-color-danger); }
+.gallery-media-placeholder--6 { --gallery-media-tint: var(--lyra-color-text-muted); }
+.gallery-media-placeholder--7 { --gallery-media-tint: var(--lyra-color-accent-strong); }
+
+.gallery-media-placeholder__initials {
+    align-items: center;
+    background-color: color-mix(in srgb, var(--gallery-media-tint) 55%, var(--lyra-color-surface));
+    border-radius: 50%;
+    display: inline-flex;
+    font-weight: 700;
+    justify-content: center;
+    min-inline-size: 2.25rem;
+    aspect-ratio: 1;
+}
+
+.gallery-media-placeholder__name {
+    font-weight: 600;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Media tile page: two tiles side by side when the page is wide (the second one square, so the same strokes land on a
+   picture placed differently), one under the other on a phone. The tile paints its own stage; only the layout is here. */
+.gallery-media-tiles {
+    align-items: start;
+    display: grid;
+    gap: var(--lyra-space-md);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.gallery-media-tile--square { --lyra-media-tile-aspect: 1; }
+
+.gallery-media-export {
+    border-radius: var(--lyra-radius);
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+}
+
+/* Structured document page: the style key "emphasis" the example host puts on a run is drawn bold. */
+.gallery-structured-emphasis {
+    font-weight: 700;
+}
+
+/* The map of the Map page: its height through the variable LyraMap reads, lower on a phone. */
+.gallery-map {
+    --lyra-map-height: 28rem;
+}
+
+@media (max-width: 40rem) {
+    .gallery-map {
+        --lyra-map-height: 20rem;
+    }
+}
+
+/* The sortable list example: a tile holds its picture icon over its name; the two drop zones share a row. */
+.gallery-sortable-tile {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lyra-space-xs);
+    padding-block: var(--lyra-space-sm);
+}
+
+.gallery-sortable-zones {
+    display: grid;
+    gap: var(--lyra-space-sm);
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}

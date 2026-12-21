@@ -1,0 +1,71 @@
+@page "/components/dates"
+@using LyraEuropa.Blazor.Showcase.Examples.Selection
+
+<GalleryPageFrame Slug="dates">
+    <Settings>
+        <LyraSettingsSection Title="@Text["DatesSettingsTitle"]" Description="@Text["DatesSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["DatesMinimum"]" Description="@Text["DatesMinimumDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ArrowLeft" /></Icon>
+                <ChildContent>
+                    <LyraDatePicker @bind-Value="MinimumBound" aria-label="@Text["DatesMinimum"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DatesMaximum"]" Description="@Text["DatesMaximumDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ArrowRight" /></Icon>
+                <ChildContent>
+                    <LyraDatePicker @bind-Value="MaximumBound" aria-label="@Text["DatesMaximum"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DatesShowSeconds"]" Description="@Text["DatesShowSecondsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowSeconds" aria-label="@Text["DatesShowSeconds"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DatesReadOnly"]" Description="@Text["DatesReadOnlyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="PickersReadOnly" aria-label="@Text["DatesReadOnly"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DatesDisabled"]" Description="@Text["DatesDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="PickersDisabled" aria-label="@Text["DatesDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DatesPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <DatesExample Minimum="MinimumBound"
+                              Maximum="MaximumBound"
+                              ShowSeconds="ShowSeconds"
+                              ReadOnly="PickersReadOnly"
+                              Disabled="PickersDisabled" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DatesGalleryTitle"]</HeaderContent>
+            <ChildContent><DatesGalleryExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DatesTimeTitle"]</HeaderContent>
+            <ChildContent><DatesTimeExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DatesFormTitle"]</HeaderContent>
+            <ChildContent><DatesFormExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DatesDialogTitle"]</HeaderContent>
+            <ChildContent><DatesDialogExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

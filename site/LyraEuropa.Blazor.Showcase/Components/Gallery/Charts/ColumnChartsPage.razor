@@ -1,0 +1,146 @@
+@page "/components/column-charts"
+@using LyraEuropa.Blazor.Showcase.Examples.Charts
+
+<GalleryPageFrame Slug="column-charts">
+    <Settings>
+        <LyraSettingsSection Title="@Text["ColumnChartsSettingsTitle"]" Description="@Text["ColumnChartsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["ColumnChartsColorByPoint"]">
+                <ChildContent><LyraSwitch @bind-Value="ColorByPoint" aria-label="@Text["ColumnChartsColorByPoint"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["ColumnChartsInsideLabels"]">
+                <ChildContent><LyraSwitch @bind-Value="InsideLabels" aria-label="@Text["ColumnChartsInsideLabels"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["ColumnChartsKind"]" Description="@Text["ColumnChartsKindDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ChartBarHorizontal" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="ColumnChartKind"
+                                   Options="@KindOptions"
+                                   @bind-Value="Kind"
+                                   Label="@Text["ColumnChartsKind"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ColumnChartsLegend"]" Description="@Text["ColumnChartsLegendDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowLegend" aria-label="@Text["ColumnChartsLegend"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ColumnChartsDataLabels"]" Description="@Text["ColumnChartsDataLabelsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Tag" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDataLabels" aria-label="@Text["ColumnChartsDataLabels"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ColumnChartsGridLines"]" Description="@Text["ColumnChartsGridLinesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pattern" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowGridLines" aria-label="@Text["ColumnChartsGridLines"]" />
+                </ChildContent>
+                <Details>
+                    <LyraSlider @bind-Value="GridLineCountValue"
+                                Minimum="2"
+                                Maximum="10"
+                                Step="1"
+                                ShowValue="true"
+                                Disabled="@(!ShowGridLines)"
+                                aria-label="@Text["ColumnChartsGridLineCount"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ColumnChartsAxisTitles"]" Description="@Text["ColumnChartsAxisTitlesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowAxisTitles" aria-label="@Text["ColumnChartsAxisTitles"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ColumnChartsAutoAxis"]" Description="@Text["ColumnChartsAutoAxisDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sparkle" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AutoAxis" aria-label="@Text["ColumnChartsAutoAxis"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ColumnChartsAxisMaximum"]" Description="@Text["ColumnChartsAxisMaximumDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="AxisMaximum"
+                                Minimum="50"
+                                Maximum="250"
+                                Step="10"
+                                ShowValue="true"
+                                Disabled="@AutoAxis"
+                                aria-label="@Text["ColumnChartsAxisMaximum"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ColumnChartsTickCount"]" Description="@Text["ColumnChartsTickCountDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sliders" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="TickCountValue"
+                                Minimum="1"
+                                Maximum="10"
+                                Step="1"
+                                ShowValue="true"
+                                aria-label="@Text["ColumnChartsTickCount"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ColumnChartsDataTable"]" Description="@Text["ColumnChartsDataTableDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Database" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDataTable" aria-label="@Text["ColumnChartsDataTable"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ColumnChartsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-charts-chart">
+                    <ColumnChartExample Kind="Kind"
+                                        ColorByPoint="ColorByPoint"
+                                        InsideLabels="InsideLabels"
+                                        ShowLegend="ShowLegend"
+                                        ShowDataLabels="ShowDataLabels"
+                                        ShowGridLines="ShowGridLines"
+                                        GridLineCount="GridLineCount"
+                                        ShowAxisTitles="ShowAxisTitles"
+                                        AutoAxis="AutoAxis"
+                                        AxisMaximum="AxisMaximum"
+                                        TickCount="TickCount"
+                                        ShowDataTable="ShowDataTable" />
+                </div>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["ColumnChartsPreviewHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ColumnChartsKindsTitle"]</HeaderContent>
+            <ChildContent><ColumnChartKindsExample ColorByPoint="ColorByPoint" /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ColumnChartsMaxHeightTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["ColumnChartsMaxHeightHint"]</LyraText>
+                <div class="gallery-charts-chart"><ColumnChartMaxHeightExample /></div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ColumnChartsInsideLabelsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["ColumnChartsInsideLabelsHint"]</LyraText>
+                <div class="gallery-charts-chart"><ColumnChartInsideLabelsExample /></div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ColumnChartsStackedBarsTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-charts-chart"><ColumnChartStackedBarsExample /></div>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

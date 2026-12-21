@@ -3,11 +3,11 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-// The structured document script (omni-structured-document.js): what it tells .NET about the text of a run, when, and
+// The structured document script (lyra-structured-document.js): what it tells .NET about the text of a run, when, and
 // how it keeps a run on one line and plain. It runs against a root made of the few members the script reads, and the
 // events are fired by hand; what a real browser does with contenteditable and the clipboard stays with the showcase
 // probe (eng/scripts-probe/structured-document.mjs).
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
 
 let supportsPlainText = true;
 const commands = [];
@@ -21,14 +21,14 @@ globalThis.document = {
     },
     execCommand: (...command) => { commands.push(command); return true; }
 };
-const editor = await import(pathToFileURL(path.join(wwwroot, 'omni-structured-document.js')).href);
+const editor = await import(pathToFileURL(path.join(wwwroot, 'lyra-structured-document.js')).href);
 
-// A run answers closest('[data-omni-run]') with itself; anything else answers null.
+// A run answers closest('[data-lyra-run]') with itself; anything else answers null.
 const element = (id, text) => {
     const made = {
         text,
-        closest: selector => (selector === '[data-omni-run]' ? made : null),
-        getAttribute: name => (name === 'data-omni-run' ? id : null),
+        closest: selector => (selector === '[data-lyra-run]' ? made : null),
+        getAttribute: name => (name === 'data-lyra-run' ? id : null),
         get textContent() { return this.text; }
     };
     return made;

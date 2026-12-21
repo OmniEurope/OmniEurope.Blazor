@@ -1,0 +1,7 @@
+@* A copy button takes a fixed text, or a text computed at the moment of the click (TextFactory). The
+   outcome is announced beside the button; OnCopy says whether the browser accepted it. *@
+<LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+    <LyraCopyButton Text="@Text" OnCopy="OnCopied" />
+    <LyraCopyButton Variant="LyraButtonVariant.Ghost" Size="LyraControlSize.Small" TextFactory="BuildTextAsync" OnCopy="OnCopied" />
+    <LyraText Tone="LyraTextTone.Muted">Copies accepted: @Copies.</LyraText>
+</LyraStack>

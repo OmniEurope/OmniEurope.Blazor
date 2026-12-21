@@ -1,0 +1,46 @@
+<LyraWizard @bind-Value="Step" FinishText="Créer" OnFinish="@(() => Finished++)" OnCancel="@(() => Cancelled++)">
+    <LyraWizardStep Title="Nom" CanContinue="NameReady"><span class="host-step-1">Contenu 1</span></LyraWizardStep>
+    <LyraWizardStep Title="@OptionsTitle" Validate="ValidateAsync"><span class="host-step-2">Contenu 2</span></LyraWizardStep>
+    <LyraWizardStep Title="Fin"><span class="host-step-3">Contenu 3</span></LyraWizardStep>
+</LyraWizard>
+
+@if (InDialog)
+{
+    <LyraDialog Title="Invitation" Open="true">
+        <LyraWizard Label="Étapes de l'invitation">
+            <LyraWizardStep Title="Adresse"><span class="host-dialog-step">Adresse</span></LyraWizardStep>
+            <LyraWizardStep Title="Rôle"><span class="host-dialog-step">Rôle</span></LyraWizardStep>
+        </LyraWizard>
+    </LyraDialog>
+}
+
+@code {
+    public int Step { get; set; }
+
+    public bool NameReady { get; set; } = true;
+
+    public bool Accept { get; set; } = true;
+
+    [Parameter]
+    public bool InDialog { get; set; }
+
+    public string OptionsTitle { get; set; } = "Options";
+
+    public int Validations { get; private set; }
+
+    public int Finished { get; private set; }
+
+    public int Cancelled { get; private set; }
+
+    public void Update(Action change)
+    {
+        change();
+        StateHasChanged();
+    }
+
+    private Task<bool> ValidateAsync()
+    {
+        Validations++;
+        return Task.FromResult(Accept);
+    }
+}

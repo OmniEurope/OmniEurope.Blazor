@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { installDom, packageScriptUrl } from './dom-stub.mjs';
 
-// The guard of the moving CSS fields (omni-theme.js): a renderer too slow to move the scope's field (three
-// frames in a row more than 100 ms apart) marks the scope data-omni-backdrop-slow, which the stylesheet holds
+// The guard of the moving CSS fields (lyra-theme.js): a renderer too slow to move the scope's field (three
+// frames in a row more than 100 ms apart) marks the scope data-lyra-backdrop-slow, which the stylesheet holds
 // still. It runs against the minimal DOM of dom-stub.mjs, a scope whose animations a test sets, and animation
 // frames driven by hand with their time. What the browser paints stays with the showcase probes.
-const { apply, clear } = await import(packageScriptUrl('omni-theme.js'));
+const { apply, clear } = await import(packageScriptUrl('lyra-theme.js'));
 
 let dom;
 let frames;
@@ -25,12 +25,12 @@ const installPage = () => {
     globalThis.document.hidden = false;
 };
 
-// A scope in the page whose field moves (the scope's own omni-scope-turn animation runs) or not.
+// A scope in the page whose field moves (the scope's own lyra-scope-turn animation runs) or not.
 const scope = moving => {
-    const element = dom.el('div', { class: 'omni-theme-scope' });
+    const element = dom.el('div', { class: 'lyra-theme-scope' });
     element.isConnected = true;
     element.moving = moving;
-    element.getAnimations = () => element.moving ? [{ animationName: 'omni-scope-turn', playState: 'running' }] : [];
+    element.getAnimations = () => element.moving ? [{ animationName: 'lyra-scope-turn', playState: 'running' }] : [];
     return element;
 };
 
@@ -42,7 +42,7 @@ const frameAt = now => {
     return due.length;
 };
 
-const paint = element => apply(element, { '--omni-color-text': '#000' }, { '--omni-color-text': '#fff' }, 'light', false, false);
+const paint = element => apply(element, { '--lyra-color-text': '#000' }, { '--lyra-color-text': '#fff' }, 'light', false, false);
 
 test('three frames in a row more than 100 ms apart hold the moving field still', () => {
     installPage();
@@ -51,9 +51,9 @@ test('three frames in a row more than 100 ms apart hold the moving field still',
     frameAt(1000);
     frameAt(1150);
     frameAt(1300);
-    assert.equal(element.hasAttribute('data-omni-backdrop-slow'), false, 'two slow frames are not enough');
+    assert.equal(element.hasAttribute('data-lyra-backdrop-slow'), false, 'two slow frames are not enough');
     frameAt(1450);
-    assert.equal(element.hasAttribute('data-omni-backdrop-slow'), true);
+    assert.equal(element.hasAttribute('data-lyra-backdrop-slow'), true);
     assert.equal(frames.size, 0, 'the watch stops once the field is held');
     assert.equal(element.listeners.filter(item => item.type === 'animationstart').length, 0);
     assert.equal(dom.listenerCount('visibilitychange'), 0);
@@ -69,7 +69,7 @@ test('a quick frame between slow ones starts the count again', () => {
         now += gap;
         frameAt(now);
     }
-    assert.equal(element.hasAttribute('data-omni-backdrop-slow'), false);
+    assert.equal(element.hasAttribute('data-lyra-backdrop-slow'), false);
     assert.equal(frames.size, 1, 'the watch goes on while the field moves');
 });
 
@@ -84,7 +84,7 @@ test('a still field is not watched, and its start brings the watch back', () => 
     for (const now of [2000, 2200, 2400, 2600]) {
         frameAt(now);
     }
-    assert.equal(element.hasAttribute('data-omni-backdrop-slow'), true);
+    assert.equal(element.hasAttribute('data-lyra-backdrop-slow'), true);
 });
 
 test('the time spent with the page hidden is no slow frame', () => {
@@ -98,7 +98,7 @@ test('the time spent with the page hidden is no slow frame', () => {
     dom.dispatch('visibilitychange', {});
     frameAt(9000);
     frameAt(9016);
-    assert.equal(element.hasAttribute('data-omni-backdrop-slow'), false);
+    assert.equal(element.hasAttribute('data-lyra-backdrop-slow'), false);
 });
 
 test('a hidden page asks for no frame until it is shown again', () => {
@@ -127,7 +127,7 @@ test('clear stops the watch and leaves no listener', () => {
 test('a scope already held still is not watched again', () => {
     installPage();
     const element = scope(true);
-    element.setAttribute('data-omni-backdrop-slow', '');
+    element.setAttribute('data-lyra-backdrop-slow', '');
     paint(element);
     assert.equal(frames.size, 0);
     assert.equal(element.listeners.length, 0);

@@ -1,0 +1,13 @@
+@* Tabs in a frame of fixed height: only the selected panel scrolls (ScrollablePanels), and a wheel turn anywhere
+   in the frame named by WheelScrollScope, the tab strip included, scrolls it. *@
+<LyraTabs Label="Sections" ScrollablePanels="true" WheelScrollScope="@WheelScope">
+    <LyraTabsItem Key="reading" Title="Reading column">
+        @foreach (var paragraph in PageShellWidths.Paragraphs)
+        {
+            <LyraText Element="LyraTextElement.Paragraph">@paragraph</LyraText>
+        }
+    </LyraTabsItem>
+    <LyraTabsItem Key="wide" Title="Wide view">
+        <LyraText Element="LyraTextElement.Paragraph">A short panel has nothing to scroll.</LyraText>
+    </LyraTabsItem>
+</LyraTabs>

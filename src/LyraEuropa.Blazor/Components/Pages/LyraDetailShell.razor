@@ -1,0 +1,46 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* The content is always rendered and only hidden while the entity is not there: a child that
+   triggers the load from its own lifecycle must exist for the load to start, and gating it behind
+   the state would wait forever for data nobody asks for. *@
+<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-detail-shell")" aria-busy="@(State == LyraDetailState.Loading ? "true" : null)">
+    @if (State == LyraDetailState.NotFound)
+    {
+        if (NotFoundContent is not null)
+        {
+            @NotFoundContent
+        }
+        else
+        {
+            <LyraEmptyState Class="lyra-detail-shell__not-found"
+                            Title="@EffectiveNotFoundTitle"
+                            Description="@NotFoundDescription"
+                            Level="LyraHeadingLevel.H2">
+                <Icon><LyraIcon Name="LyraIconName.Warning" Size="LyraControlSize.Large" /></Icon>
+                <ActionsContent>
+                    <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="GoBackAsync">
+                        <Icon><LyraIcon Name="LyraIconName.ArrowLeft" /></Icon>
+                        <ChildContent><span>@EffectiveBackText</span></ChildContent>
+                    </LyraButton>
+                </ActionsContent>
+            </LyraEmptyState>
+        }
+    }
+    else
+    {
+        @HeaderContent
+        if (State == LyraDetailState.Loading)
+        {
+            if (LoadingContent is not null)
+            {
+                @LoadingContent
+            }
+            else
+            {
+                <LyraSkeleton Class="lyra-detail-shell__loading" Shape="LyraSkeletonShape.Text" LineCount="4" Label="@Localize("LoadingLabel")" />
+            }
+        }
+    }
+    <div class="lyra-detail-shell__content" hidden="@(State != LyraDetailState.Found)">@ChildContent</div>
+</div>

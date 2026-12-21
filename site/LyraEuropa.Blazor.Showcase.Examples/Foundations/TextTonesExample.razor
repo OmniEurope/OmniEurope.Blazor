@@ -1,0 +1,11 @@
+@* Every tone, on a heading and on running text, read from the enumeration. A tone is a colour, never a weight. *@
+<LyraStack Gap="LyraSpacing.Small">
+    @foreach (var tone in Tones)
+    {
+        <LyraRow @key="tone" Gap="LyraSpacing.Medium" Align="LyraAlignment.Center" Wrap="true">
+            <code>@tone</code>
+            <LyraHeading Level="LyraHeadingLevel.H5" Tone="tone">@TypographySpecimens.ToneName(tone)</LyraHeading>
+            <LyraText Tone="tone">The same sentence in running text, to judge the contrast.</LyraText>
+        </LyraRow>
+    }
+</LyraStack>

@@ -1,0 +1,41 @@
+@* Notifications sent to the stack of a host. AddLyraEuropaBlazor() registers LyraOverlayService, so a
+   component injects it; the stack is drawn by an LyraComponentsHost, which an application places once
+   around its pages (for instance in the main layout) and which decides, for every notification alike,
+   where the stack sits, whether each card counts down, whether it can be dismissed and whether a burst
+   collapses into one pile. This example creates its own service and host so that it runs wherever it
+   is pasted, and takes those four options as parameters. *@
+<LyraComponentsHost OverlayService="Overlays" Notifications="Options">
+    <LyraStack Gap="LyraSpacing.Medium">
+        <LyraRow Gap="LyraSpacing.Small" Wrap="true">
+            <LyraButton Id="demo-notify-short" Size="LyraControlSize.Small" OnClick="@(() => Notify(NotificationLength.Short))">
+                <LyraIcon Name="LyraIconName.Bell" />
+                <span>Short text</span>
+            </LyraButton>
+            <LyraButton Size="LyraControlSize.Small" OnClick="@(() => Notify(NotificationLength.Long))">
+                <LyraIcon Name="LyraIconName.Bell" />
+                <span>Long text</span>
+            </LyraButton>
+            <LyraButton Size="LyraControlSize.Small" OnClick="@(() => Notify(NotificationLength.VeryLong))">
+                <LyraIcon Name="LyraIconName.Bell" />
+                <span>Very long text</span>
+            </LyraButton>
+            <LyraButton Id="demo-notify-long" Size="LyraControlSize.Small" OnClick="@(() => Notify(NotificationLength.Report))">
+                <LyraIcon Name="LyraIconName.Document" />
+                <span>4,000-character text</span>
+            </LyraButton>
+            <LyraButton Size="LyraControlSize.Small" OnClick="NotifyRoles">
+                <LyraIcon Name="LyraIconName.Palette" />
+                <span>Four roles</span>
+            </LyraButton>
+            <LyraButton Size="LyraControlSize.Small" OnClick="NotifyWithAction">
+                <LyraIcon Name="LyraIconName.Reset" />
+                <span>With an action</span>
+            </LyraButton>
+            <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="NotifyBurst">
+                <LyraIcon Name="LyraIconName.Layers" />
+                <span>Burst of four</span>
+            </LyraButton>
+        </LyraRow>
+        <LyraText Tone="LyraTextTone.Muted">Actions chosen: @ActionCount.</LyraText>
+    </LyraStack>
+</LyraComponentsHost>

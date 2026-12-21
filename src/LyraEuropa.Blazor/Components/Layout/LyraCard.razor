@@ -1,0 +1,51 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IDisposable
+
+@* Three roots, one look. Plain, the card is a section. With Href it is one real link (a link may hold
+   flow content, so the header, body and footer stay divisions). With OnClick it is one real button,
+   which may hold phrasing content only: the same three parts are then spans, drawn as blocks by the
+   stylesheet. *@
+@if (OnClick.HasDelegate)
+{
+    <button @attributes="AdditionalAttributes" id="@Id" type="button" class="@Css("lyra-card", "lyra-card--action", DoubleWidth ? "lyra-tile--double" : null)" data-lyra-density="@LyraDensityAttribute.Of(Density)"
+            @onclick="OnClick">
+        @if (HeaderContent is not null)
+        {
+            <span class="lyra-card__header">@HeaderContent</span>
+        }
+        <span class="lyra-card__body">@ChildContent</span>
+        @if (FooterContent is not null)
+        {
+            <span class="lyra-card__footer">@FooterContent</span>
+        }
+    </button>
+}
+else if (_safeHref is not null)
+{
+    <a @attributes="AdditionalAttributes" id="@Id" href="@_safeHref" class="@Css("lyra-card", "lyra-card--action", DoubleWidth ? "lyra-tile--double" : null)" data-lyra-density="@LyraDensityAttribute.Of(Density)">
+        @if (HeaderContent is not null)
+        {
+            <div class="lyra-card__header">@HeaderContent</div>
+        }
+        <div class="lyra-card__body">@ChildContent</div>
+        @if (FooterContent is not null)
+        {
+            <div class="lyra-card__footer">@FooterContent</div>
+        }
+    </a>
+}
+else
+{
+    <section @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-card", DoubleWidth ? "lyra-tile--double" : null)" data-lyra-density="@LyraDensityAttribute.Of(Density)">
+        @if (HeaderContent is not null)
+        {
+            <header class="lyra-card__header">@HeaderContent</header>
+        }
+        <div class="lyra-card__body">@ChildContent</div>
+        @if (FooterContent is not null)
+        {
+            <footer class="lyra-card__footer">@FooterContent</footer>
+        }
+    </section>
+}

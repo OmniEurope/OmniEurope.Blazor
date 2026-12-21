@@ -1,0 +1,27 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+@* Following the user's appearance, the scope draws nothing until the preference is read, so its
+   first frame is already the user's look rather than the defaults. *@
+@if (!_waiting)
+{
+    <div @attributes="AdditionalAttributes"
+         @ref="_element"
+         id="@Id"
+         class="@Css("lyra-theme-scope", _canvasDrawn ? "lyra-theme-scope--canvas" : null)"
+         data-lyra-theme="@AppearanceValue"
+         data-lyra-theme-resolved="@ResolvedValue"
+         data-lyra-density="@Density.ToString().ToLowerInvariant()"
+         data-lyra-backdrop-motion="@(BackdropMotion ? null : "off")"
+         data-lyra-theme-snapshot="@SnapshotStorageKey">
+        @if (CanvasField is not null)
+        {
+            @* A field a CSS background cannot draw, behind the content; keyed by its script (see CanvasField). *@
+            <canvas @key="CanvasField" @ref="_canvas" class="lyra-theme-scope__canvas" aria-hidden="true"></canvas>
+        }
+        @* Each scope tells the ones nested in it that it holds them: only the outermost keeps the boot copy. *@
+        <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+    </div>
+}

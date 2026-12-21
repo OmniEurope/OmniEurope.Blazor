@@ -1,0 +1,146 @@
+@page "/components/theme"
+@using LyraEuropa.Blazor.Showcase.Examples.Foundations
+
+<GalleryPageFrame Slug="theme">
+    <Settings>
+        @* The appearance of the whole showcase, bound to the showcase's own theme state: the same state the
+           pickers beside every page title and the customizer write. The text size and the size of the
+           controls are not bound, so their rows are not shown; the font and the content width only reach
+           the nested preview. *@
+        <LyraAppearanceSettings Compact="true"
+                                Appearance="@ModuleAppearance" AppearanceChanged="@SetAppearanceAsync"
+                                Preset="@Look.Theme" PresetChanged="@SetPresetAsync"
+                                Palette="@PaletteSetting" PaletteChanged="@SetPaletteAsync"
+                                Density="@Look.Density" DensityChanged="@SetDensityAsync"
+                                Font="@PreviewFont" FontChanged="@SetFont"
+                                FullWidth="@PreviewFullWidth" FullWidthChanged="@SetFullWidth"
+                                Backdrop="@Look.Backdrop" BackdropChanged="@SetBackdropAsync"
+                                BackdropMotion="@Look.BackdropMotion" BackdropMotionChanged="@SetBackdropMotionAsync" />
+
+        <LyraSettingsSection Title="@Text["ThemeSettingsTitle"]" Description="@Text["ThemeSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["ThemeAppearance"]" Description="@Text["ThemeAppearanceDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ThemeSystem" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraAppearance" Options="@AppearanceOptions" @bind-Value="ScopeAppearance" Label="@Text["ThemeAppearance"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ThemeDensity"]" Description="@Text["ThemeDensityDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraDensity" Options="@DensityOptions" @bind-Value="ScopeDensity" Label="@Text["ThemeDensity"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ThemeBackdropMotion"]" Description="@Text["ThemeBackdropMotionDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sparkle" /></Icon>
+                <ChildContent>
+                    <LyraSwitch TValue="bool" @bind-Value:get="Look.BackdropMotion" @bind-Value:set="SetBackdropMotionAsync" aria-label="@Text["ThemeBackdropMotion"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ThemeWindow"]" Description="@Text["ThemeWindowDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.PictureInPicture" /></Icon>
+                <ChildContent>
+                    <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="@(() => WindowOpen = true)">
+                        <LyraIcon Name="LyraIconName.OpenExternal" />
+                        <span>@Text["ThemeWindowOpen"]</span>
+                    </LyraButton>
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+
+        @* The window alone, as a host opens it from a menu entry: only the bound rows show. *@
+        <LyraAppearanceWindow @bind-Open="WindowOpen"
+                              Appearance="@ModuleAppearance" AppearanceChanged="@SetAppearanceAsync"
+                              Font="@PreviewFont" FontChanged="@SetFont"
+                              FullWidth="@PreviewFullWidth" FullWidthChanged="@SetFullWidth"
+                              Preset="@Look.Theme" PresetChanged="@SetPresetAsync"
+                              Palette="@PaletteSetting" PaletteChanged="@SetPaletteAsync"
+                              Backdrop="@Look.Backdrop" BackdropChanged="@SetBackdropAsync"
+                              BackdropMotion="@Look.BackdropMotion" BackdropMotionChanged="@SetBackdropMotionAsync"
+                              Title="@Text["ThemeWindowTitle"]" />
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ThemeThemesTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["ThemeThemesDescription"]</LyraText>
+                    <ThemePresetsExample Preset="Look.Theme" PresetChanged="SelectPresetAsync" Palette="Look.Palette" Appearance="ModuleAppearance" />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ThemePalettesTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["ThemePalettesDescription"]</LyraText>
+                    <ThemePalettesExample Preset="Look.Theme" Palette="Look.Palette" PaletteChanged="SelectPaletteAsync" Appearance="ModuleAppearance" />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ThemeCombinationsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["ThemeCombinationsDescription"]</LyraText>
+                    <LyraText Element="LyraTextElement.Paragraph">@CombinationCount</LyraText>
+                    <ThemeCombinationsExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ThemeComponentsTitle"]</HeaderContent>
+            <ChildContent><ThemeComponentsExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ThemePreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center" Justify="LyraJustification.End">
+                        <LyraText Tone="LyraTextTone.Muted">@Text["ThemeToggleHint"]</LyraText>
+                        <LyraButton Variant="LyraButtonVariant.Secondary" Label="@Text["ThemeToggleAria"]" title="@Text["ThemeToggleAria"]" OnClick="ToggleScopeAppearance">
+                            <LyraIcon Name="@ScopeToggleIcon" />
+                        </LyraButton>
+                    </LyraRow>
+                    <div class="gallery-theme-frame">
+                        <ThemeScopeExample Appearance="ScopeAppearance" Density="ScopeDensity" Preset="Look.Theme" Palette="Look.Palette"
+                                           Font="PreviewFont" Backdrop="Look.Backdrop" BackdropMotion="Look.BackdropMotion" FullWidth="PreviewFullWidth" />
+                    </div>
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ThemeAppearancesTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["ThemeAppearancesDescription"]</LyraText>
+                    <div class="gallery-theme-frame">
+                        <ThemeScopesExample Preset="Look.Theme" Palette="Look.Palette" />
+                    </div>
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ThemeDensitiesTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["ThemeDensitiesDescription"]</LyraText>
+                    <div class="gallery-theme-frame">
+                        <ThemeScopesExample ByDensity="true" Appearance="ScopeAppearance" Preset="Look.Theme" Palette="Look.Palette" />
+                    </div>
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ThemeFollowingTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["ThemeFollowingDescription"]</LyraText>
+                    <ThemeFollowingExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

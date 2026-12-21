@@ -1,0 +1,397 @@
+@page "/components/data-grid"
+@using LyraEuropa.Blazor.Showcase.Examples.Data
+
+<GalleryPageFrame Slug="data-grid">
+    <Settings>
+        <LyraSettingsSection Title="@Text["DataGridDataTitle"]" Description="@Text["DataGridDataDescription"]">
+            <LyraSettingsTile Title="@Text["DataGridVirtualization"]" Description="@Text["DataGridVirtualizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Virtualize" aria-label="@Text["DataGridVirtualization"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridEmptyData"]" Description="@Text["DataGridEmptyDataDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Archive" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="EmptyData" aria-label="@Text["DataGridEmptyData"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridLoading"]" Description="@Text["DataGridLoadingDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="IsLoading" aria-label="@Text["DataGridLoading"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridShowLoadingBar"]" Description="@Text["DataGridShowLoadingBarDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowLoadingBar" aria-label="@Text["DataGridShowLoadingBar"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridLoadingBarMode"]" Description="@Text["DataGridLoadingBarModeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Path" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraLoadingBarMode" Options="@LoadingBarModeOptions" @bind-Value="LoadingBarMode" Disabled="@(!ShowLoadingBar)" Label="@Text["DataGridLoadingBarMode"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+
+        <LyraSettingsSection Title="@Text["DataGridPagingTitle"]" Description="@Text["DataGridPagingSectionDescription"]">
+            <LyraSettingsTile Title="@Text["DataGridAllowPaging"]" Description="@Text["DataGridAllowPagingDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Cards" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AllowPaging" Disabled="@Virtualize" aria-label="@Text["DataGridAllowPaging"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridPageSize"]" Description="@Text["DataGridPageSizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="int" Options="@PageSizeChoices" @bind-Value="PageSize" Disabled="@PagingDisabled" Label="@Text["DataGridPageSize"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridPagerPosition"]" Description="@Text["DataGridPagerPositionDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Swap" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraDataGridPlacement" Options="@PagerPositionOptions" @bind-Value="PagerPlacement" Disabled="@PagingDisabled" Label="@Text["DataGridPagerPosition"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridPagerAlign"]" Description="@Text["DataGridPagerAlignDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sliders" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraJustification" Options="@PagerAlignOptions" @bind-Value="PagerJustify" Disabled="@PagingDisabled" Label="@Text["DataGridPagerAlign"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridNumericPages"]" Description="@Text["DataGridNumericPagesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="int" Options="@NumericPageChoices" @bind-Value="NumericPageCount" Disabled="@PagingDisabled" Label="@Text["DataGridNumericPages"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridPageSizeOptions"]" Description="@Text["DataGridPageSizeOptionsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ChevronDown" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowPageSizeOptions" Disabled="@PagingDisabled" aria-label="@Text["DataGridPageSizeOptions"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridPagingSummary"]" Description="@Text["DataGridPagingSummaryDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowPagingSummary" Disabled="@PagingDisabled" aria-label="@Text["DataGridPagingSummary"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridAlwaysShowPager"]" Description="@Text["DataGridAlwaysShowPagerDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AlwaysShowPager" Disabled="@PagingDisabled" aria-label="@Text["DataGridAlwaysShowPager"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+
+        <LyraSettingsSection Title="@Text["DataGridFilteringTitle"]" Description="@Text["DataGridFilteringSectionDescription"]">
+            <LyraSettingsTile Title="@Text["DataGridAllowSorting"]" Description="@Text["DataGridSortingDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.SortAscending" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AllowSorting" aria-label="@Text["DataGridAllowSorting"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridAllowFiltering"]" Description="@Text["DataGridFilteringShapesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Filter" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AllowFiltering" aria-label="@Text["DataGridAllowFiltering"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridFilterMode"]" Description="@Text["DataGridFilterModesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sliders" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraDataGridFilterMode" Options="@FilterModeOptions" @bind-Value="FilterMode" Disabled="@(!AllowFiltering)" Label="@Text["DataGridFilterMode"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridHeaderFilterMenu"]" Description="@Text["DataGridHeaderMenuDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Menu" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="HeaderFilterMenu" Disabled="@(!AllowFiltering)" aria-label="@Text["DataGridHeaderFilterMenu"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridHideMenuOnSelect"]" Description="@Text["DataGridHideMenuOnSelectDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="HideFilterMenuOnSelect" Disabled="@(!AllowFiltering || !HeaderFilterMenu)" aria-label="@Text["DataGridHideMenuOnSelect"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridCaseSensitivity"]" Description="@Text["DataGridCaseSensitivityDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="CaseSensitiveFilters" Disabled="@(!AllowFiltering)" aria-label="@Text["DataGridCaseSensitivity"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridIgnoreDiacritics"]" Description="@Text["DataGridIgnoreDiacriticsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Search" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="IgnoreDiacritics" Disabled="@(!AllowFiltering)" aria-label="@Text["DataGridIgnoreDiacritics"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+
+        <LyraSettingsSection Title="@Text["DataGridRowsTitle"]" Description="@Text["DataGridRowsSectionDescription"]">
+            <LyraSettingsTile Title="@Text["DataGridSelectionMode"]" Description="@Text["DataGridSelectionModesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.CheckCircle" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraDataGridSelectionMode" Options="@SelectionModeOptions" @bind-Value="SelectionMode" Label="@Text["DataGridSelectionMode"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridSelectOnRowClick"]" Description="@Text["DataGridSelectOnRowClickDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="SelectOnRowClick" Disabled="@(SelectionMode == LyraDataGridSelectionMode.None)" aria-label="@Text["DataGridSelectOnRowClick"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridLockCancelled"]" Description="@Text["DataGridLockCancelledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="LockCancelled" aria-label="@Text["DataGridLockCancelled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridShowEditColumn"]" Description="@Text["DataGridEditColumnDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowEditColumn" aria-label="@Text["DataGridShowEditColumn"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridEditMode"]" Description="@Text["DataGridEditModeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraDataGridRowMode" Options="@EditModeOptions" @bind-Value="EditMode" Disabled="@(!ShowEditColumn)" Label="@Text["DataGridEditMode"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridDetailRows"]" Description="@Text["DataGridDetailRowsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDetails" Disabled="@Virtualize" aria-label="@Text["DataGridDetailRows"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridExpandMode"]" Description="@Text["DataGridExpandModeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sliders" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraDataGridRowMode" Options="@ExpandModeOptions" @bind-Value="ExpandMode" Disabled="@DetailsDisabled" Label="@Text["DataGridExpandMode"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridExpandAll"]" Description="@Text["DataGridExpandAllDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowExpandAll" Disabled="@(DetailsDisabled || ExpandMode == LyraDataGridRowMode.Single)" aria-label="@Text["DataGridExpandAll"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridAllowGrouping"]" Description="@Text["DataGridGroupingDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Package" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AllowGrouping" Disabled="@Virtualize" aria-label="@Text["DataGridAllowGrouping"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridGroupPanel"]" Description="@Text["DataGridGroupPanelDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Tag" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowGroupPanel" Disabled="@GroupingDisabled" aria-label="@Text["DataGridGroupPanel"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridGroupsExpanded"]" Description="@Text["DataGridGroupsExpandedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ChevronDown" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AllGroupsExpanded" Disabled="@GroupingDisabled" aria-label="@Text["DataGridGroupsExpanded"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridExpandAllGroups"]" Description="@Text["DataGridExpandAllGroupsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ChevronUp" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowExpandAllGroups" Disabled="@GroupingDisabled" aria-label="@Text["DataGridExpandAllGroups"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+
+        <LyraSettingsSection Title="@Text["DataGridColumnsTitle"]" Description="@Text["DataGridColumnsDescription"]">
+            <LyraSettingsTile Title="@Text["DataGridColumnReorder"]">
+                <ChildContent><LyraSwitch @bind-Value="AllowColumnReorder" aria-label="@Text["DataGridColumnReorder"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["DataGridColumnHide"]">
+                <ChildContent><LyraSwitch @bind-Value="AllowColumnHide" aria-label="@Text["DataGridColumnHide"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["DataGridResetLayout"]">
+                <ChildContent><LyraSwitch @bind-Value="ShowResetLayout" aria-label="@Text["DataGridResetLayout"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["DataGridColumnFreeze"]">
+                <ChildContent><LyraSwitch @bind-Value="AllowColumnFreeze" aria-label="@Text["DataGridColumnFreeze"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["DataGridExportLabels"]">
+                <ChildContent><LyraSwitch @bind-Value="ShowExportButtonText" aria-label="@Text["DataGridExportLabels"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["DataGridColumnResize"]" Description="@Text["DataGridColumnResizeHowDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Swap" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AllowColumnResize" aria-label="@Text["DataGridColumnResize"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridFreezeNumber"]" Description="@Text["DataGridFreezeNumberDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="FreezeNumber" aria-label="@Text["DataGridFreezeNumber"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridHeaderWrap"]" Description="@Text["DataGridHeaderWrapDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraDataGridHeaderWrap" Options="@HeaderWrapOptions" @bind-Value="HeaderWrap" Label="@Text["DataGridHeaderWrap"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridActiveColumn"]" Description="@Text["DataGridActiveColumnDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sparkle" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="HighlightActiveColumn" aria-label="@Text["DataGridActiveColumn"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+
+        <LyraSettingsSection Title="@Text["DataGridLookTitle"]" Description="@Text["DataGridLookSectionDescription"]">
+            <LyraSettingsTile Title="@Text["DataGridDensity"]" Description="@Text["DataGridDensityDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraDensity" Options="@DensityOptions" @bind-Value="Density" Label="@Text["DataGridDensity"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridGridLines"]" Description="@Text["DataGridGridLinesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pattern" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraDataGridLines" Options="@GridLinesOptions" @bind-Value="GridLines" Label="@Text["DataGridGridLines"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridAlternating"]" Description="@Text["DataGridAlternatingDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AlternatingRows" aria-label="@Text["DataGridAlternating"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridRowHover"]" Description="@Text["DataGridRowHoverDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.UserFocus" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="HighlightRowOnHover" aria-label="@Text["DataGridRowHover"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridFixedRowHeight"]" Description="@Text["DataGridFixedRowHeightDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="FixedRowHeight" aria-label="@Text["DataGridFixedRowHeight"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridFooterPosition"]" Description="@Text["DataGridFooterPositionDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Calculator" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraDataGridPlacement" Options="@FooterPositionOptions" @bind-Value="FooterPlacement" Label="@Text["DataGridFooterPosition"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataGridResponsive"]" Description="@Text["DataGridResponsiveDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Monitor" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Responsive" aria-label="@Text["DataGridResponsive"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DataGridPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-data-grid">
+                    <DataGridExample Virtualize="Virtualize"
+                                     EmptyData="EmptyData"
+                                     Busy="IsLoading"
+                                     ShowLoadingBar="ShowLoadingBar"
+                                     LoadingBarMode="LoadingBarMode"
+                                     AllowPaging="AllowPaging"
+                                     @bind-PageSize="PageSize"
+                                     PagerPlacement="PagerPlacement"
+                                     PagerJustify="PagerJustify"
+                                     NumericPageCount="NumericPageCount"
+                                     ShowPageSizeOptions="ShowPageSizeOptions"
+                                     ShowPagingSummary="ShowPagingSummary"
+                                     AlwaysShowPager="AlwaysShowPager"
+                                     AllowSorting="AllowSorting"
+                                     Filterable="AllowFiltering"
+                                     FilterMode="FilterMode"
+                                     FilterPlacement="@(HeaderFilterMenu ? LyraDataGridFilterPlacement.HeaderMenu : LyraDataGridFilterPlacement.Row)"
+                                     HideFilterMenuOnSelect="HideFilterMenuOnSelect"
+                                     CaseSensitiveFilters="CaseSensitiveFilters"
+                                     IgnoreDiacritics="IgnoreDiacritics"
+                                     SelectionMode="SelectionMode"
+                                     SelectOnRowClick="SelectOnRowClick"
+                                     LockCancelled="LockCancelled"
+                                     ShowEditColumn="ShowEditColumn"
+                                     EditMode="EditMode"
+                                     ShowDetails="ShowDetails"
+                                     ExpandMode="ExpandMode"
+                                     ShowExpandAll="ShowExpandAll"
+                                     AllowGrouping="AllowGrouping"
+                                     ShowGroupPanel="ShowGroupPanel"
+                                     AllGroupsExpanded="AllGroupsExpanded"
+                                     ShowExpandAllGroups="ShowExpandAllGroups"
+                                     AllowColumnResize="AllowColumnResize"
+                                     AllowColumnReorder="AllowColumnReorder"
+                                     AllowColumnHide="AllowColumnHide"
+                                     ShowResetLayout="ShowResetLayout"
+                                     AllowColumnFreeze="AllowColumnFreeze"
+                                     ShowExportButtonText="ShowExportButtonText"
+                                     FreezeNumber="FreezeNumber"
+                                     HeaderWrap="HeaderWrap"
+                                     HighlightActiveColumn="HighlightActiveColumn"
+                                     Density="Density"
+                                     GridLines="GridLines"
+                                     AlternatingRows="AlternatingRows"
+                                     HighlightRowOnHover="HighlightRowOnHover"
+                                     FixedRowHeight="FixedRowHeight"
+                                     FooterPlacement="FooterPlacement"
+                                     Responsive="Responsive" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DataGridDateRangeTitle"]</HeaderContent>
+            <ChildContent>
+                <DataGridDateRangeExample />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

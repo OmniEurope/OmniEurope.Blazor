@@ -6,7 +6,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $docsRoot = Join-Path $repoRoot 'docs'
 $licenseRoot = Join-Path $docsRoot 'third-party-licenses'
 $messages = Import-PowerShellDataFile (Join-Path $PSScriptRoot 'PowerShellMessages.psd1')
-[xml]$packageProject = Get-Content -LiteralPath (Join-Path $repoRoot 'src/OmniEurope.Blazor/OmniEurope.Blazor.csproj') -Raw
+[xml]$packageProject = Get-Content -LiteralPath (Join-Path $repoRoot 'src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj') -Raw
 $packageVersion = [string]$packageProject.Project.PropertyGroup.Version
 if ([string]::IsNullOrWhiteSpace($packageVersion)) { throw 'The package project version is missing.' }
 $packageRoot = if ($env:NUGET_PACKAGES) {
@@ -135,12 +135,12 @@ foreach ($package in $packages) {
         [ordered]@{ license = $license }
     }
     $properties = @(
-        [ordered]@{ name = 'omnieurope:license-kind'; value = $licenseKind },
-        [ordered]@{ name = 'omnieurope:lock-files'; value = ($lockFiles -join ';') }
+        [ordered]@{ name = 'lyraeuropa:license-kind'; value = $licenseKind },
+        [ordered]@{ name = 'lyraeuropa:lock-files'; value = ($lockFiles -join ';') }
     )
     if ($localLicense) {
-        $properties += [ordered]@{ name = 'omnieurope:license-file'; value = $localLicense }
-        $properties += [ordered]@{ name = 'omnieurope:license-file-sha256'; value = $localLicenseHash }
+        $properties += [ordered]@{ name = 'lyraeuropa:license-file'; value = $localLicense }
+        $properties += [ordered]@{ name = 'lyraeuropa:license-file-sha256'; value = $localLicenseHash }
     }
     $escapedId = [Uri]::EscapeDataString($package.id)
     $escapedVersion = [Uri]::EscapeDataString($package.version)
@@ -212,12 +212,12 @@ foreach ($asset in $assets) {
         purl = "pkg:generic/$escapedAssetId@$escapedAssetVersion"
         licenses = @($assetLicenseChoice)
         properties = @(
-            [ordered]@{ name = 'omnieurope:origin'; value = 'vendored' },
-            [ordered]@{ name = 'omnieurope:display-name'; value = [string]$asset.name },
-            [ordered]@{ name = 'omnieurope:license-kind'; value = [string]$asset.license.kind },
-            [ordered]@{ name = 'omnieurope:license-file'; value = $assetLicenseFile },
-            [ordered]@{ name = 'omnieurope:license-file-sha256'; value = $assetLicenseHash },
-            [ordered]@{ name = 'omnieurope:vendored-files'; value = (@($asset.vendoredFiles) -join ';') }
+            [ordered]@{ name = 'lyraeuropa:origin'; value = 'vendored' },
+            [ordered]@{ name = 'lyraeuropa:display-name'; value = [string]$asset.name },
+            [ordered]@{ name = 'lyraeuropa:license-kind'; value = [string]$asset.license.kind },
+            [ordered]@{ name = 'lyraeuropa:license-file'; value = $assetLicenseFile },
+            [ordered]@{ name = 'lyraeuropa:license-file-sha256'; value = $assetLicenseHash },
+            [ordered]@{ name = 'lyraeuropa:vendored-files'; value = (@($asset.vendoredFiles) -join ';') }
         )
     }
 }
@@ -236,12 +236,12 @@ $sbom = [ordered]@{
         timestamp = '2026-08-11T00:00:00Z'
         component = [ordered]@{
             type = 'library'
-            name = 'OmniEurope.Blazor'
+            name = 'LyraEuropa.Blazor'
             version = $packageVersion
         }
         properties = @(
-            [ordered]@{ name = 'omnieurope:source'; value = 'packages.lock.json' },
-            [ordered]@{ name = 'omnieurope:generator'; value = 'eng/Generate-Sbom.ps1' }
+            [ordered]@{ name = 'lyraeuropa:source'; value = 'packages.lock.json' },
+            [ordered]@{ name = 'lyraeuropa:generator'; value = 'eng/Generate-Sbom.ps1' }
         )
     }
     components = $components

@@ -26,8 +26,8 @@ export async function focusSteps(session, results) {
   step('dialogue ouvert depuis un dialogue : le focus revient au bouton qui l\'a ouvert, puis au déclencheur');
 
   // 2. The arrows of a tab strip follow what the reader sees: right to left, the right arrow goes to the previous tab.
-  await session.visit('/components/tabs', '#tabs-overflow .omni-tabs__viewport[role="tablist"] [role="tab"]');
-  const tabs = "[...document.querySelector('#tabs-overflow .omni-tabs__viewport[role=\"tablist\"]').querySelectorAll('[role=\"tab\"]')]";
+  await session.visit('/components/tabs', '#tabs-overflow .lyra-tabs__viewport[role="tablist"] [role="tab"]');
+  const tabs = "[...document.querySelector('#tabs-overflow .lyra-tabs__viewport[role=\"tablist\"]').querySelectorAll('[role=\"tab\"]')]";
   const keys = await evaluate(`${tabs}.map(tab => tab.dataset.key)`);
   check(keys.length >= 3, `Il faut trois onglets pour distinguer les deux sens, la page en montre ${keys.length}.`);
   const focusedKey = () => evaluate('document.activeElement?.dataset?.key ?? ""');
@@ -77,7 +77,7 @@ export async function focusSteps(session, results) {
     const seen = [];
     const onRejection = event => { seen.push(String(event.reason?.message ?? event.reason)); event.preventDefault(); };
     window.addEventListener('unhandledrejection', onRejection);
-    const focus = await import('/_content/OmniEurope.Blazor/omni-focus.js');
+    const focus = await import('/_content/LyraEuropa.Blazor/lyra-focus.js');
     const lost = { invokeMethodAsync: () => Promise.reject(new Error('circuit perdu')) };
     const strip = document.createElement('div');
     strip.setAttribute('role', 'tablist');
@@ -91,7 +91,7 @@ export async function focusSteps(session, results) {
     focus.attachEscape(owner, lost);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     // The log viewer reports its viewport on the next frame after a scroll: the report is rejected too.
-    const logViewer = await import('/_content/OmniEurope.Blazor/omni-log-viewer.js');
+    const logViewer = await import('/_content/LyraEuropa.Blazor/lyra-log-viewer.js');
     const viewport = document.createElement('div');
     // Sized through the CSSOM: an inline style attribute is refused by the strict CSP.
     viewport.style.height = '40px';
@@ -125,7 +125,7 @@ export async function focusSteps(session, results) {
     window.addEventListener('unhandledrejection', onRejection);
     const original = console.error;
     console.error = (...parts) => lines.push(parts.map(String).join(' '));
-    const grid = await import('/_content/OmniEurope.Blazor/omni-grid.js');
+    const grid = await import('/_content/LyraEuropa.Blazor/lyra-grid.js');
     const viewport = document.createElement('div');
     document.body.append(viewport);
     grid.attachResize(viewport, { invokeMethodAsync: () => Promise.reject(new Error('echec net')) }, 48);

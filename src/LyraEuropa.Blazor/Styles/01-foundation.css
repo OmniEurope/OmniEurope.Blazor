@@ -1,0 +1,160 @@
+/* The four web fonts of LyraThemeFonts, served from the package itself (font-src 'self'): variable,
+   Latin subset, SIL Open Font License 1.1, licences beside them in fonts/. Loaded only when used. */
+@font-face { font-display: swap; font-family: "Inter"; font-style: normal; font-weight: 100 900; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2-variations"), url("fonts/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Lexend"; font-style: normal; font-weight: 100 900; src: url("fonts/lexend-latin-wght-normal.woff2") format("woff2-variations"), url("fonts/lexend-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Source Serif 4"; font-style: normal; font-weight: 100 900; src: url("fonts/source-serif-4-latin-wght-normal.woff2") format("woff2-variations"), url("fonts/source-serif-4-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 900; src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations"), url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+:root {
+    /* The focus rings (--lyra-focus-ring, its danger and inset forms) name palette tokens, so they are
+       declared with the shape defaults on :root and again on every theme scope (block below the
+       generated tokens): declared on the root alone, they would keep the root's accent inside a scope
+       that repaints it. */
+    /* Layers, lowest first. Only these values stack a surface against the rest of the page; a small
+       z-index inside a component (1 to 4) orders its own parts and is not a layer. */
+    --lyra-z-sticky: 10;
+    --lyra-z-drawer-backdrop: 25;
+    --lyra-z-drawer: 30;
+    --lyra-z-popover: 30;
+    --lyra-z-progress: 35;
+    /* A floating surface that may open from another one (a grid filter popover, a combo list). */
+    --lyra-z-popover-top: 40;
+    --lyra-z-overlay: 100;
+    --lyra-z-portal: 120;
+    --lyra-z-toast: 120;
+    --lyra-z-window: 1200;
+    /* A tooltip rises above the window that holds its trigger. */
+    --lyra-z-tooltip: 1300;
+    /* The connection overlay: while the circuit is down nothing under it can be acted on. */
+    --lyra-z-blocking: 1400;
+    --lyra-z-splash: 2147483000;
+    /* Durations of the transitions: the press of a button, a hover or fade, a chevron or a fill that
+       moves, a panel that slides. Looping animations keep their own cycle. */
+    --lyra-duration-press: 80ms;
+    --lyra-duration-fast: 120ms;
+    --lyra-duration-medium: 200ms;
+    --lyra-duration-slow: 300ms;
+    --lyra-space-xs: 0.25rem;
+    --lyra-space-xl: 1.5rem;
+    /* The narrowest column of a tile grid with UniformSize (LyraTileGrid): the grid has the largest number of
+       columns, at most Columns, that keeps each one at least this wide. A grid overrides it with MinColumnWidth;
+       a host retunes every uniform grid by setting it on the root or on a scope. The height floor of a tile
+       row, --lyra-tile-height, follows the density and lives in the density blocks below. */
+    --lyra-tile-min-width: 18rem;
+    /* The spacing steps sm to lg, the control height and every other size a component reads live
+       in the density blocks below the generated tokens, comfortable being the default. */
+    /* 14px, the base body size of the hosts this package was drawn for. This package sets no
+       base font-size anywhere, so without this token a component dropped into a page that sets
+       14px renders visibly larger at the browser's 1rem default. */
+    --lyra-font-size-base: 0.875rem;
+    /* Sizes above the base, so a host that repaints the scale moves every component with it
+       instead of leaving the small print behind. */
+    --lyra-font-size-xs: 0.6875rem;
+    --lyra-font-size-sm: 0.75rem;
+    /* Labels, legends, hints and counts: between the small print and the base. */
+    --lyra-font-size-label: 0.8125rem;
+    --lyra-font-size-lg: 1rem;
+    /* The heading scale, the border width, the scrim and the shape of buttons and headings are shape
+       tokens a theme may set: they are declared with the theme scope reset below the generated tokens. */
+    /* Colours, radii, the body font and the elevation of the shipped look are generated from the
+       first theme and palette of the catalogue (block lyra:theme-tokens below). The only webfonts are
+       the four @font-face above. */
+    --lyra-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    /* The reading serif of the font catalogue (Source Serif), for long prose such as the document sheet. */
+    --lyra-font-family-serif: "Source Serif 4", Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    /* One thickness for every progress and loading bar, in px like the border width: a
+       hairline stays crisp and does not grow with the size of the components. */
+    --lyra-progress-thickness: 2px;
+    /* Rounded shapes that are geometric rather than stylistic keep their own tokens: a pill and a
+       disc must stay a pill and a disc whatever the theme does to --lyra-radius. */
+    --lyra-radius-pill: 999px;
+    --lyra-radius-circle: 50%;
+    --lyra-shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+    --lyra-shadow-md: 0 0.5rem 1.5rem rgb(0 0 0 / 16%);
+    /* Ombre qu'une carte empilée jette vers le haut sur celle de derrière ; un thème sombre la fonce. */
+    --lyra-shadow-stack: 0 -0.375rem 0.75rem -0.25rem rgb(0 0 0 / 35%);
+    --lyra-shadow-lg: 0 1rem 3rem rgb(0 0 0 / 30%);
+    /* The eight categorical series colours are generated with the palette (block below): series 5 to 7
+       are picked so their hue stays clear of the accent and the severities. */
+    --lyra-shadow-md-strong: 0 0.5rem 1.5rem rgb(0 0 0 / 25%);
+    /* Public contract for host components, read by no rule of this stylesheet and kept on purpose (PLAN-007
+       decision): --lyra-shadow-md-dark here, and in the generated block the hover and press shades of the
+       info, success, warning and danger fills (--lyra-color-<severity>-fill-hover, -fill-active), the inks
+       --lyra-color-on-<severity> and --lyra-color-on-<severity>-fill, and --lyra-color-info-subtle. A host
+       drawing its own control on the palette finds there the shades our own controls are built from. */
+    --lyra-shadow-md-dark: 0 0.5rem 1.5rem rgb(0 0 0 / 45%);
+}
+
+/* Mind map colour groups: fill, outline and text of each node colour, text at least 4.5:1 on its fill.
+   Light values on the root and on light and system scopes; the dark scopes redefine them (block after
+   the generated tokens), so a light scope nested in a dark one gets its light groups back. */
+:root,
+[data-lyra-theme="light"],
+[data-lyra-theme="system"] {
+    --lyra-mindmap-root-fill: #ffffff;
+    --lyra-mindmap-root-stroke: #999999;
+    --lyra-mindmap-root-text: #333333;
+    --lyra-mindmap-green-fill: #c8e6c9;
+    --lyra-mindmap-green-stroke: #66bb6a;
+    --lyra-mindmap-green-text: #1b5e20;
+    --lyra-mindmap-blue-fill: #bbdefb;
+    --lyra-mindmap-blue-stroke: #42a5f5;
+    --lyra-mindmap-blue-text: #0d47a1;
+    --lyra-mindmap-yellow-fill: #fff9c4;
+    --lyra-mindmap-yellow-stroke: #ffee58;
+    --lyra-mindmap-yellow-text: #8a4b00;
+    --lyra-mindmap-red-fill: #ffcdd2;
+    --lyra-mindmap-red-stroke: #ef5350;
+    --lyra-mindmap-red-text: #b71c1c;
+    --lyra-mindmap-pink-fill: #f8bbd0;
+    --lyra-mindmap-pink-stroke: #ec407a;
+    --lyra-mindmap-pink-text: #880e4f;
+    --lyra-mindmap-orange-fill: #ffe0b2;
+    --lyra-mindmap-orange-stroke: #ffa726;
+    --lyra-mindmap-orange-text: #9a3b00;
+    --lyra-mindmap-purple-fill: #d1c4e9;
+    --lyra-mindmap-purple-stroke: #ab47bc;
+    --lyra-mindmap-purple-text: #6a1b9a;
+    --lyra-mindmap-teal-fill: #b2dfdb;
+    --lyra-mindmap-teal-stroke: #26a69a;
+    --lyra-mindmap-teal-text: #00695c;
+    --lyra-mindmap-indigo-fill: #c5cae9;
+    --lyra-mindmap-indigo-stroke: #5c6bc0;
+    --lyra-mindmap-indigo-text: #283593;
+    --lyra-mindmap-gray-fill: #eceff1;
+    --lyra-mindmap-gray-stroke: #90a4ae;
+    --lyra-mindmap-gray-text: #37474f;
+    --lyra-mindmap-note-fill: #fff8e1;
+    --lyra-mindmap-note-stroke: #ffd54f;
+    --lyra-mindmap-note-text: #6d4c00;
+    --lyra-mindmap-edge: #7b8494;
+}
+
+/* A host may set data-oe-text-size on <html> so rem-based controls, headings and spacing all
+   scale together. Level 5 preserves the browser's normal root size. */
+html[data-oe-text-size="1"] { font-size: 75%; }
+html[data-oe-text-size="2"] { font-size: 81.25%; }
+html[data-oe-text-size="3"] { font-size: 87.5%; }
+html[data-oe-text-size="4"] { font-size: 93.75%; }
+html[data-oe-text-size="5"] { font-size: 100%; }
+html[data-oe-text-size="6"] { font-size: 106.25%; }
+html[data-oe-text-size="7"] { font-size: 112.5%; }
+html[data-oe-text-size="8"] { font-size: 118.75%; }
+html[data-oe-text-size="9"] { font-size: 125%; }
+html[data-oe-text-size="10"] { font-size: 131.25%; }
+
+/* A host may set data-oe-control-size on <html> to scale the controls alone without touching the text of
+   the page: the control height and text (--lyra-control-height, --lyra-control-font, read by buttons,
+   fields, select bars, tabs and list items) and the side padding of buttons and fields. Level 5 is the
+   drawn size; the steps are those of the text size. */
+html[data-oe-control-size="1"] { --lyra-control-scale: 0.75; }
+html[data-oe-control-size="2"] { --lyra-control-scale: 0.8125; }
+html[data-oe-control-size="3"] { --lyra-control-scale: 0.875; }
+html[data-oe-control-size="4"] { --lyra-control-scale: 0.9375; }
+html[data-oe-control-size="5"] { --lyra-control-scale: 1; }
+html[data-oe-control-size="6"] { --lyra-control-scale: 1.0625; }
+html[data-oe-control-size="7"] { --lyra-control-scale: 1.125; }
+html[data-oe-control-size="8"] { --lyra-control-scale: 1.1875; }
+html[data-oe-control-size="9"] { --lyra-control-scale: 1.25; }
+html[data-oe-control-size="10"] { --lyra-control-scale: 1.3125; }
+

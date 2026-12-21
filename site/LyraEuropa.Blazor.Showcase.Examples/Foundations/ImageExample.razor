@@ -1,0 +1,15 @@
+@* One image whose source, box, fit and loading are parameters. Width and Height reserve the box before
+   the image arrives, and with Contain or Cover they are the box the image is fitted into. The group
+   around the image is the stage a host can frame. The line under it is the markup the component writes,
+   to read the attributes without opening the browser tools. *@
+<LyraStack Gap="LyraSpacing.Medium" Align="LyraAlignment.Center">
+    <LyraStack Align="LyraAlignment.Center" Justify="LyraJustification.Center" role="group" aria-label="Image preview">
+        <LyraImage Source="@SampleImages.SourceOf(Source)"
+                   Alt="@SampleImages.AltOf(Source)"
+                   Width="@SampleImages.WidthOf(Box)"
+                   Height="@SampleImages.HeightOf(Box)"
+                   Fit="Fit"
+                   Loading="Loading" />
+    </LyraStack>
+    <code>@Markup</code>
+</LyraStack>

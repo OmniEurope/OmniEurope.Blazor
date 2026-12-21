@@ -1,0 +1,125 @@
+using System.Reflection;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using LyraEuropa.Blazor.Components;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// The selection inputs through their life in a form: released from the edit context when they leave
+/// it, following a value their parent replaces, and holding still while disabled.
+/// </summary>
+public sealed class SelectionLifecycleTests : LyraBunitContext
+{
+    private static readonly LyraOption<string>[] Options = [new("a", "Alpha"), new("b", "Beta")];
+
+    [Fact]
+    public async Task SelectBar_LeavingThePage_UnsubscribesFromTheEditContext()
+    {
+        JSInterop.SetupModule(LyraModules.Focus).Mode = JSRuntimeMode.Loose;
+        var model = new Model();
+        var context = new EditContext(model);
+        this.RenderBound<LyraSelectBar<string>, string>(model.Text, () => model.Text, parameters => parameters
+            .AddCascadingValue(context)
+            .Add(component => component.Options, Options));
+        await AssertSubscribedUntilThePageIsLeftAsync(context);
+    }
+
+    [Fact]
+    public async Task Autocomplete_LeavingThePage_UnsubscribesFromTheEditContext()
+    {
+        var model = new Model();
+        var context = new EditContext(model);
+        this.RenderBound<LyraAutocomplete<string>, string>(model.Text, () => model.Text, parameters => parameters
+            .AddCascadingValue(context)
+            .Add(component => component.Search, (_, _) => Task.FromResult<IReadOnlyList<LyraOption<string>>>(Options)));
+        await AssertSubscribedUntilThePageIsLeftAsync(context);
+    }
+
+    [Fact]
+    public async Task MultiSelect_LeavingThePage_UnsubscribesFromTheEditContext()
+    {
+        var model = new Model();
+        var context = new EditContext(model);
+        this.RenderBound<LyraMultiSelect<string>, IReadOnlyList<string>>(model.Many, () => model.Many, parameters => parameters
+            .AddCascadingValue(context)
+            .Add(component => component.Options, Options));
+        await AssertSubscribedUntilThePageIsLeftAsync(context);
+    }
+
+    [Fact]
+    public void Autocomplete_ValueReplacedByTheParent_ShowsTheNewValueOrNothing()
+    {
+        var value = "a";
+        var autocomplete = this.RenderBound<LyraAutocomplete<string>, string>(value, parameters => parameters
+            .Add(component => component.Search, (_, _) => Task.FromResult<IReadOnlyList<LyraOption<string>>>(Options))
+            .Add(component => component.FormatValue, key => key == "a" ? "Alpha" : "Beta"));
+        Assert.Equal("Alpha", autocomplete.Find("input").GetAttribute("value"));
+
+        autocomplete.Render(parameters => parameters.Add(component => component.Value, "b"));
+        Assert.Equal("Beta", autocomplete.Find("input").GetAttribute("value"));
+
+        autocomplete.Render(parameters => parameters.Add(component => component.Value, (string?)null));
+        Assert.True(string.IsNullOrEmpty(autocomplete.Find("input").GetAttribute("value")));
+    }
+
+    [Fact]
+    public async Task Autocomplete_ChoiceEchoedBackByTheParent_KeepsTheChosenText()
+    {
+        string? value = null;
+        var autocomplete = Render<LyraAutocomplete<string>>(parameters => parameters
+            .Add(component => component.Debounce, TimeSpan.Zero)
+            .Add(component => component.Search, (_, _) => Task.FromResult<IReadOnlyList<LyraOption<string>>>(Options))
+            .Add(component => component.Value, value)
+            .Add(component => component.ValueExpression, () => value!)
+            .Add(component => component.ValueChanged, next => value = next));
+
+        await autocomplete.Find("input").InputAsync(new ChangeEventArgs { Value = "be" });
+        autocomplete.FindAll(".lyra-autocomplete__option")[1].Click();
+        autocomplete.Render(parameters => parameters.Add(component => component.Value, value));
+
+        Assert.Equal("b", value);
+        Assert.Equal("Beta", autocomplete.Find("input").GetAttribute("value"));
+    }
+
+    [Fact]
+    public async Task Autocomplete_Disabled_RefusesTheSuggestionsStillShown()
+    {
+        var value = "a";
+        var autocomplete = this.RenderBound<LyraAutocomplete<string>, string>(value, parameters => parameters
+            .Add(component => component.Debounce, TimeSpan.Zero)
+            .Add(component => component.Search, (_, _) => Task.FromResult<IReadOnlyList<LyraOption<string>>>(Options))
+            .Add(component => component.ValueChanged, next => value = next));
+        await autocomplete.Find("input").InputAsync(new ChangeEventArgs { Value = "be" });
+
+        autocomplete.Render(parameters => parameters.Add(component => component.Disabled, true));
+        var option = autocomplete.FindAll(".lyra-autocomplete__option")[1];
+        Assert.Equal("true", option.GetAttribute("aria-disabled"));
+        await autocomplete.InvokeAsync(() => option.Click());
+
+        Assert.Equal("a", value);
+    }
+
+    /// <summary>The handlers an input base registers on its edit context to follow validation.</summary>
+    private static int ValidationStateSubscribers(EditContext context) =>
+        (typeof(EditContext).GetField(nameof(EditContext.OnValidationStateChanged), BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(context) as Delegate)?.GetInvocationList().Length ?? 0;
+
+    /// <summary>The input rendered over <paramref name="context"/> listens to it once, and stops when the page is left.</summary>
+    private async Task AssertSubscribedUntilThePageIsLeftAsync(EditContext context)
+    {
+        Assert.Equal(1, ValidationStateSubscribers(context));
+
+        await DisposeComponentsAsync();
+
+        Assert.Equal(0, ValidationStateSubscribers(context));
+    }
+
+    private sealed class Model
+    {
+        public string Text { get; set; } = string.Empty;
+
+        public IReadOnlyList<string> Many { get; set; } = [];
+    }
+}

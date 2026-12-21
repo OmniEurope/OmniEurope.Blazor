@@ -1,0 +1,81 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TValue
+@inherits LyraInputBase<TValue>
+
+@if (Filterable)
+{
+    <LyraAutocomplete TValue="TValue"
+                      @attributes="AdditionalAttributes"
+                      Id="@Id"
+                      Class="@Class"
+                      Size="@Size"
+                      Value="@CurrentValue"
+                      ValueChanged="HandleAutocompleteChange"
+                      ValueExpression="@ValueExpression"
+                      Search="SearchOptionsAsync"
+                      FormatValue="FormatValue"
+                      MinimumLength="0"
+                      Debounce="TimeSpan.Zero"
+                      Placeholder="@EffectivePlaceholder"
+                      Label="@Label"
+                      Disabled="@Disabled"
+                      ReadOnly="@ReadOnly"
+                      ShowToggle="true"
+                      AriaDescribedBy="@AriaDescribedBy" />
+}
+else if (ReadOnly)
+{
+    @* A native select cannot be read-only, and an open list would let the reader pick: the chosen text is
+       shown in a read-only field of the same look instead, which keeps the focus and the Id. *@
+    <input @attributes="AdditionalAttributes"
+           id="@Id"
+           class="@InputCss("lyra-input", "lyra-drop-down", "lyra-drop-down--readonly")"
+           type="text"
+           value="@SelectedText"
+           readonly
+           disabled="@Disabled"
+           aria-readonly="true"
+           aria-label="@LyraAriaLabel.Of(Label, AdditionalAttributes)"
+           aria-invalid="@AriaInvalid"
+           aria-describedby="@AriaDescribedBy" />
+}
+else
+{
+    <select @attributes="AdditionalAttributes"
+            id="@Id"
+            class="@InputCss("lyra-input", "lyra-drop-down")"
+            disabled="@Disabled"
+            aria-label="@LyraAriaLabel.Of(Label, AdditionalAttributes)"
+            aria-invalid="@AriaInvalid"
+            aria-describedby="@AriaDescribedBy"
+            value="@SelectedOptionValue"
+            @onchange="HandleChange">
+        @* Where the browser styles a select (appearance: base-select), this button draws its closed face: the
+           chosen text sits in its own box, so a label longer than the field ends with an ellipsis instead of
+           wrapping onto a second line out of the field. Other browsers ignore it and draw the system select. *@
+        <button type="button" class="lyra-drop-down__face" disabled="@Disabled"><selectedcontent></selectedcontent></button>
+        @if (AllowEmpty)
+        {
+            <option value="">@EffectivePlaceholder</option>
+        }
+        @foreach (var group in IndexedOptions.GroupBy(entry => entry.Option.Group))
+        {
+            if (group.Key is null)
+            {
+                @foreach (var entry in group)
+                {
+                    @OptionMarkup(entry.Option, entry.Index)
+                }
+            }
+            else
+            {
+                <optgroup label="@group.Key">
+                    @foreach (var entry in group)
+                    {
+                        @OptionMarkup(entry.Option, entry.Index)
+                    }
+                </optgroup>
+            }
+        }
+    </select>
+}

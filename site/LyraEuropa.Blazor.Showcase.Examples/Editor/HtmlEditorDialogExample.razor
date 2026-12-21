@@ -1,0 +1,15 @@
+@* The editor in a dialog: Escape in the search of the special characters closes that panel, keeps the text typed
+   there, gives the focus back to the surface and leaves the dialog open; a second Escape closes the dialog. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraButton Id="editor-dialog-open" Variant="LyraButtonVariant.Secondary" OnClick="@(_ => Open = true)">
+        <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+        <ChildContent><span>Edit in a dialog</span></ChildContent>
+    </LyraButton>
+    <LyraDialog Id="editor-dialog" Title="Edit the text" @bind-Open="Open" Size="LyraDialogSize.Large">
+        <LyraHtmlEditor Id="editor-in-dialog"
+                        @bind-Value="Body"
+                        Label="Text"
+                        Rows="6"
+                        Commands="DialogCommands" />
+    </LyraDialog>
+</LyraStack>

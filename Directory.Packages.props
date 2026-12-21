@@ -22,7 +22,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
     <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.20" />
-    <!-- The showcase application (site/OmniEurope.Blazor.Showcase.Back and its tests), never the package. -->
+    <!-- The showcase application (site/LyraEuropa.Blazor.Showcase.Back and its tests), never the package. -->
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="11.0.1" />

@@ -1,0 +1,77 @@
+@* The account menu of an application header: a summary that opens a list of menu items. The host keeps the
+   open state (Open / OpenChanged), an item with an address is a link, an item can be disabled, and a press
+   outside closes the menu unless CloseOnOutsideClick is off. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Orientation="LyraOrientation.Horizontal" Justify="LyraJustification.End">
+        <LyraProfileMenu Label="Account menu"
+                         MenuLabel="Account actions"
+                         Disabled="@Disabled"
+                         Density="@(Compact ? LyraDensity.Compact : null)"
+                         Open="@MenuOpen"
+                         OpenChanged="@(value => MenuOpen = value)"
+                         CloseOnOutsideClick="@CloseOnOutsideClick">
+            <SummaryContent>
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                    <LyraIcon Name="LyraIconName.User" />
+                    <span>@UserName</span>
+                    <LyraIcon Name="LyraIconName.ChevronDown" />
+                </LyraStack>
+            </SummaryContent>
+            <ChildContent>
+                @if (ShowLinkItem)
+                {
+                    <LyraMenuItem Href="components/profile-menu">
+                        <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                            @if (ShowIcons)
+                            {
+                                <LyraIcon Name="LyraIconName.UserFocus" />
+                            }
+                            <span>My profile</span>
+                        </LyraStack>
+                    </LyraMenuItem>
+                }
+                <LyraMenuItem OnClick="@(() => Choose("Settings"))">
+                    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                        @if (ShowIcons)
+                        {
+                            <LyraIcon Name="LyraIconName.Settings" />
+                        }
+                        <span>Settings</span>
+                    </LyraStack>
+                </LyraMenuItem>
+                <LyraMenuItem OnClick="@(() => Choose("Appearance"))">
+                    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                        @if (ShowIcons)
+                        {
+                            <LyraIcon Name="LyraIconName.Palette" />
+                        }
+                        <span>Appearance</span>
+                    </LyraStack>
+                </LyraMenuItem>
+                <LyraMenuItem Disabled="@DisableAdministration" OnClick="@(() => Choose("Administration"))">
+                    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                        @if (ShowIcons)
+                        {
+                            <LyraIcon Name="LyraIconName.ShieldCheck" />
+                        }
+                        <span>Administration</span>
+                    </LyraStack>
+                </LyraMenuItem>
+                <LyraMenuItem OnClick="@(() => Choose("Sign out"))">
+                    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                        @if (ShowIcons)
+                        {
+                            <LyraIcon Name="LyraIconName.ArrowRight" />
+                        }
+                        <span>Sign out</span>
+                    </LyraStack>
+                </LyraMenuItem>
+            </ChildContent>
+        </LyraProfileMenu>
+    </LyraStack>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+        <LyraIcon Name="LyraIconName.Check" />
+        <LyraText>Last entry chosen:</LyraText>
+        <LyraBadge Tone="@(LastChoice is null ? LyraTone.Neutral : LyraTone.Accent)">@(LastChoice ?? "none")</LyraBadge>
+    </LyraStack>
+</LyraStack>

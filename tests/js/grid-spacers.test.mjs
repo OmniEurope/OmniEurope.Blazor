@@ -31,8 +31,8 @@ class FakeElement {
 
 globalThis.HTMLElement = FakeElement;
 globalThis.document = { addEventListener: () => {}, removeEventListener: () => {} };
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
-const { applyLayout } = await import(pathToFileURL(path.join(wwwroot, 'omni-grid.js')).href);
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
+const { applyLayout } = await import(pathToFileURL(path.join(wwwroot, 'lyra-grid.js')).href);
 
 const viewportWith = (top, bottom) => {
     const viewport = new FakeElement();
@@ -62,6 +62,6 @@ test('a log viewer spacer, a block without a cell, stays sized by its custom pro
 
     applyLayout(viewportWith(top, bottom), 80, 0, null, null);
 
-    assert.equal(top.properties.get('--omni-grid-spacer'), '80px');
-    assert.equal(bottom.properties.get('--omni-grid-spacer'), '0px');
+    assert.equal(top.properties.get('--lyra-grid-spacer'), '80px');
+    assert.equal(bottom.properties.get('--lyra-grid-spacer'), '0px');
 });

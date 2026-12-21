@@ -1,0 +1,25 @@
+@* An item whose label is more than text: TextContent replaces Text in the select button (an icon, the name
+   and a remark here), and Text stays the accessible name. A disabled item keeps its place in the
+   traversal. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraTree TValue="string"
+              Id="tree-custom"
+              Label="Folder tree"
+              Multiple="Multiple"
+              @bind-Value="Selection">
+        <LyraTreeItem TValue="string" Value="@("europe")" Text="Europe" Expanded="true">
+            <LyraTreeItem TValue="string" Value="@("be")" Text="Belgium" Expanded="true">
+                <LyraTreeItem TValue="string" Value="@("bru")" Text="Brussels, capital">
+                    <TextContent><LyraIcon Name="LyraIconName.Buildings" /> <span>Brussels</span> <em>capital</em></TextContent>
+                </LyraTreeItem>
+                <LyraTreeItem TValue="string" Value="@("anv")" Text="Antwerp" />
+            </LyraTreeItem>
+            <LyraTreeItem TValue="string" Value="@("fr")" Text="France">
+                <LyraTreeItem TValue="string" Value="@("par")" Text="Paris" />
+                <LyraTreeItem TValue="string" Value="@("lyo")" Text="Lyon" />
+            </LyraTreeItem>
+            <LyraTreeItem TValue="string" Value="@("lu")" Text="Luxembourg" Disabled="DisableItems" />
+        </LyraTreeItem>
+    </LyraTree>
+    <LyraText Tone="LyraTextTone.Muted">Selection: <strong>@(Selection.Count == 0 ? "none" : string.Join(", ", Selection))</strong></LyraText>
+</LyraStack>

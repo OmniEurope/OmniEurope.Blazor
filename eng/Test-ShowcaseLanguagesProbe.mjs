@@ -43,19 +43,19 @@ const PLAN = ALL_LANGUAGES
   .filter(step => step.widths.length > 0);
 const LANGUAGES = PLAN.map(step => step.language);
 const SHARD_WIDTHS = WIDTHS.filter(width => PLAN.some(step => step.widths.includes(width)));
-const CULTURE_KEY = 'omnieurope.showcase.culture';
-const THEME_KEY = 'omnieurope.showcase.theme';
-// OMNI_LANGUAGES_THEME is the customizer entry to measure under, written before every page load, for example
+const CULTURE_KEY = 'lyraeuropa.showcase.culture';
+const THEME_KEY = 'lyraeuropa.showcase.theme';
+// LYRA_LANGUAGES_THEME is the customizer entry to measure under, written before every page load, for example
 // '{"theme":"Néon","mode":"Dark"}'. Unset, the probe measures the shipped theme, as the fresh browser of the host
 // draws it; the entry is how a theme another probe left in the storage of a shared browser is reproduced.
-const THEME_ENTRY = process.env.OMNI_LANGUAGES_THEME ?? null;
+const THEME_ENTRY = process.env.LYRA_LANGUAGES_THEME ?? null;
 const THEME_MODE = THEME_ENTRY === null ? null : String(JSON.parse(THEME_ENTRY).mode ?? 'Light').toLowerCase();
 
 // Selectors exempted from the check, each with the reason its text may leave its box. Text inside
 // one of them is not measured.
 const EXEMPT = [
   // Text for screen readers only is clipped to one pixel by construction.
-  ['.omni-visually-hidden', 'texte réservé aux technologies d\'assistance, rogné à 1 px par construction'],
+  ['.lyra-visually-hidden', 'texte réservé aux technologies d\'assistance, rogné à 1 px par construction'],
   // Source code keeps its lines: a code block scrolls, it does not wrap.
   ['pre, code', 'code source : ses lignes défilent, elles ne passent pas à la ligne'],
   // SVG text is placed by coordinates, not laid out in a box: a chart label has no padding box to
@@ -68,7 +68,7 @@ const { socket, consoleErrors, coverage, send, evaluate, waitFor } = await conne
 // Runs in the page: returns every text node of the scope that reaches past the padding box of the
 // element laying it out, with the element, the overflow in pixels and the start of the text.
 const detectorSource = `
-window.__omniTextOverflow = exempt => {
+window.__lyraTextOverflow = exempt => {
   const scope = document.getElementById('showcase-theme');
   const exemptSelector = exempt.join(', ');
   const layoutBox = node => {
@@ -110,7 +110,7 @@ window.__omniTextOverflow = exempt => {
     const bottom = top + box.clientHeight;
     if (box.clientWidth === 0 || box.clientHeight === 0) continue;
     // A label taken out of view but kept for assistive technologies (a clip-path over a one pixel
-    // box, as a collapsed OmniStack does to its buttons' text) is hidden on purpose, not cut.
+    // box, as a collapsed LyraStack does to its buttons' text) is hidden on purpose, not cut.
     if (box.clientWidth <= 1 && style.clipPath !== 'none') continue;
     // Across, one pixel is already a spill. Down, the rectangle of a text is the font's whole content
     // area, taller than a tight line-height: a few pixels past the box are the glyphs' leading, not a
@@ -147,7 +147,7 @@ try {
     await waitFor(`la vitrine en ${language}`, `${ready} && document.documentElement.lang === ${JSON.stringify(language)}`, 20_000);
     await pause(1000);
     if (THEME_MODE !== null) {
-      const drawn = await evaluate("document.getElementById('showcase-theme').getAttribute('data-omni-theme-resolved')");
+      const drawn = await evaluate("document.getElementById('showcase-theme').getAttribute('data-lyra-theme-resolved')");
       if (drawn !== THEME_MODE) throw new Error(`Langues : le thème demandé (${THEME_ENTRY}) n'est pas appliqué, la page est en mode ${drawn}.`);
     }
     await evaluate(detectorSource);
@@ -155,12 +155,12 @@ try {
     // The detector must see a text it overflows on purpose, or it proves nothing.
     const selfCheck = await evaluate(`(() => {
       const box = document.createElement('div');
-      box.className = 'omni-probe-overflow';
+      box.className = 'lyra-probe-overflow';
       box.textContent = 'Donaudampfschifffahrtsgesellschaftskapitän';
       box.style.setProperty('inline-size', '40px');
       box.style.setProperty('white-space', 'nowrap');
       document.getElementById('showcase-theme').append(box);
-      const seen = window.__omniTextOverflow([]).some(entry => entry.element === 'div.omni-probe-overflow');
+      const seen = window.__lyraTextOverflow([]).some(entry => entry.element === 'div.lyra-probe-overflow');
       box.remove();
       // The sideways measure must see a row wider than the window as well.
       const row = document.createElement('div');
@@ -186,7 +186,7 @@ try {
         await evaluate(`Blazor.navigateTo(${JSON.stringify(path)})`);
         await waitFor(`la page ${path} (${language}, ${width} px)`, `location.pathname === ${JSON.stringify(path)} && document.querySelector('main') !== null`);
         await pause(900);
-        const found = await evaluate(`window.__omniTextOverflow(${JSON.stringify(exemptSelectors)})`);
+        const found = await evaluate(`window.__lyraTextOverflow(${JSON.stringify(exemptSelectors)})`);
         measuredPages++;
         for (const entry of found) failures.push({ language, width, path, ...entry });
         const measureSideways = () => evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth');
@@ -215,7 +215,7 @@ try {
       }
     }
 
-    csp.push(...await evaluate('window.__omniCsp'));
+    csp.push(...await evaluate('window.__lyraCsp'));
   }
 } finally {
   // The next probe of the pass starts in French, as the host's browser does.

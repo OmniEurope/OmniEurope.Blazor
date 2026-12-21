@@ -1,0 +1,37 @@
+@* Size: Small is the compact tile (tighter padding, a smaller value), Medium the standard one, Large the roomy one.
+   The value starts from the size of the tile and still shrinks to fit its width. The same figures in the three. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraTileGrid Id="demo-stat-tile-size-small" Columns="3">
+        <LyraStatTile Size="LyraControlSize.Small" Value="12,4 k" Title="Tokens today">
+            <Icon><LyraIcon Name="LyraIconName.ChartBar" /></Icon>
+        </LyraStatTile>
+        <LyraStatTile Size="LyraControlSize.Small" Value="08/11/2026 10:27" Title="Updated">
+            <Icon><LyraIcon Name="LyraIconName.CalendarBlank" /></Icon>
+        </LyraStatTile>
+        <LyraStatTile Size="LyraControlSize.Small" Value="83 %" Title="Weekly">
+            <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+        </LyraStatTile>
+    </LyraTileGrid>
+    <LyraTileGrid Id="demo-stat-tile-size-medium" Columns="3">
+        <LyraStatTile Value="12,4 k" Title="Tokens today">
+            <Icon><LyraIcon Name="LyraIconName.ChartBar" /></Icon>
+        </LyraStatTile>
+        <LyraStatTile Value="08/11/2026 10:27" Title="Updated">
+            <Icon><LyraIcon Name="LyraIconName.CalendarBlank" /></Icon>
+        </LyraStatTile>
+        <LyraStatTile Value="83 %" Title="Weekly">
+            <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+        </LyraStatTile>
+    </LyraTileGrid>
+    <LyraTileGrid Id="demo-stat-tile-size-large" Columns="3">
+        <LyraStatTile Size="LyraControlSize.Large" Value="12,4 k" Title="Tokens today">
+            <Icon><LyraIcon Name="LyraIconName.ChartBar" /></Icon>
+        </LyraStatTile>
+        <LyraStatTile Size="LyraControlSize.Large" Value="08/11/2026 10:27" Title="Updated">
+            <Icon><LyraIcon Name="LyraIconName.CalendarBlank" /></Icon>
+        </LyraStatTile>
+        <LyraStatTile Size="LyraControlSize.Large" Value="83 %" Title="Weekly">
+            <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+        </LyraStatTile>
+    </LyraTileGrid>
+</LyraStack>

@@ -1,0 +1,27 @@
+@* The same sample in every scope: a title, a text, buttons, badges and fields, to compare at a glance. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraHeading Level="LyraHeadingLevel.H4">Customer file</LyraHeading>
+    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">Last updated this morning by the support team.</LyraText>
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraButton Variant="LyraButtonVariant.Primary" Size="LyraControlSize.Small" OnClick="NotifySample">
+            <LyraIcon Name="LyraIconName.Save" />
+            <span>Save</span>
+        </LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="NotifySample">
+            <LyraIcon Name="LyraIconName.Edit" />
+            <span>Edit</span>
+        </LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Danger" Size="LyraControlSize.Small" OnClick="NotifySample">
+            <LyraIcon Name="LyraIconName.Delete" />
+            <span>Delete</span>
+        </LyraButton>
+    </LyraRow>
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraBadge Tone="LyraTone.Accent">New</LyraBadge>
+        <LyraBadge Tone="LyraTone.Success">Done</LyraBadge>
+        <LyraBadge Tone="LyraTone.Warning">Late</LyraBadge>
+        <LyraBadge Tone="LyraTone.Danger" Fill="LyraFill.Outline">Blocked</LyraBadge>
+    </LyraRow>
+    <LyraTextBox @bind-Value="Name" Placeholder="Contact name" aria-label="Contact name" />
+    <LyraSwitch @bind-Value="Notify">Notify the customer</LyraSwitch>
+</LyraStack>

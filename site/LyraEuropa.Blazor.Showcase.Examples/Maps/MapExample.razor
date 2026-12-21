@@ -1,0 +1,22 @@
+@* A commute through Brussels in three stretches, each coloured by the rain forecast at the time of passage (a tone per
+   stretch, its forecast in the tooltip and its duration as a permanent text at its middle), with its start, a stop, its end and a bike rental as markers. FitToContent frames
+   the whole route; Center and Zoom are bound, so the page reads where the reader moved the map. A click on the map (not a
+   drag) gives its place, a marker pressed (click, Enter or Space) gives itself. The gallery-map class sets the height
+   through --lyra-map-height. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraMap Id="map-demo"
+             Class="gallery-map"
+             Label="Commute through Brussels"
+             Lines="Route"
+             Markers="Stops"
+             FitToContent="Fit"
+             @bind-Center="Center"
+             @bind-Zoom="Zoom"
+             OnMapClick="ShowClick"
+             OnMarkerClick="ShowMarker" />
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraBadge Id="map-view" Tone="LyraTone.Info">View: @Describe(Center), zoom @Zoom</LyraBadge>
+        <LyraBadge Id="map-click" Tone="LyraTone.Neutral">Clicked: @(Clicked is { } point ? Describe(point) : "nothing yet")</LyraBadge>
+        <LyraBadge Id="map-marker" Tone="LyraTone.Accent">Marker: @(Pressed?.Label ?? "none")</LyraBadge>
+    </LyraRow>
+</LyraStack>

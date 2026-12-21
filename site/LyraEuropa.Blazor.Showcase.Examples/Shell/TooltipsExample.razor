@@ -1,0 +1,24 @@
+@* A tooltip appears after its delay and either follows the pointer (Pointer) or stays where it opened
+   (Pinned). Focusable puts the trigger in the tab order, so a tooltip is reachable from the keyboard and
+   not only on hover. Past its width, the text wraps; it is never cut. Past CompactLength (240 characters
+   by default) the tooltip opens on a preview and a "Show more" action unfolds the full text. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraText>Rest the pointer on a word, or reach it with the keyboard.</LyraText>
+    <LyraRow Gap="LyraSpacing.Medium" Wrap="true">
+        <LyraTooltip Text="One line."
+                     Tracking="Tracking"
+                     MaxWidth="MaxWidth"
+                     Delay="Delay"
+                     Focusable="true">Short tooltip</LyraTooltip>
+        <LyraTooltip Text="A merged record combines two source records once both have reached their final status."
+                     Tracking="Tracking"
+                     MaxWidth="MaxWidth"
+                     Delay="Delay"
+                     Focusable="true">Long tooltip</LyraTooltip>
+        <LyraTooltip Text="@VeryLongText"
+                     Tracking="Tracking"
+                     MaxWidth="MaxWidth"
+                     Delay="Delay"
+                     Focusable="true">Very long tooltip</LyraTooltip>
+    </LyraRow>
+</LyraStack>

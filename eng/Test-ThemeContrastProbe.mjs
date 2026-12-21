@@ -101,7 +101,7 @@ const FOREIGN_SHOTS = { 'Halo': ['Océan', 'Braise', 'Mono'], 'Néon': ['Essenti
 // ---------------------------------------------------------------------------------------------------
 const pageLibrary = String.raw`
 (() => {
-  if (window.__omniContrast) return;
+  if (window.__lyraContrast) return;
 
   const WHITE = { r: 255, g: 255, b: 255, a: 1 };
   const TRANSPARENT = { r: 0, g: 0, b: 0, a: 0 };
@@ -284,7 +284,7 @@ const pageLibrary = String.raw`
   // blank, skipping text kept for assistive technologies only.
   const textHolder = root => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: node => node.nodeValue.trim() && visible(node.parentElement) && !node.parentElement.closest('.omni-visually-hidden, [aria-hidden="true"]:not(svg)')
+      acceptNode: node => node.nodeValue.trim() && visible(node.parentElement) && !node.parentElement.closest('.lyra-visually-hidden, [aria-hidden="true"]:not(svg)')
         ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
     });
     const node = walker.nextNode();
@@ -294,7 +294,7 @@ const pageLibrary = String.raw`
   const block = key => document.querySelector('.showcase-stage section[aria-labelledby="stage-' + key + '-title"]');
   const within = (root, selector) => (root ? [...root.querySelectorAll(selector)] : []).filter(visible);
   const first = (root, selector) => within(root, selector)[0] ?? null;
-  const ICON_ONLY = ':has(> .omni-button__content > .omni-icon:only-child)';
+  const ICON_ONLY = ':has(> .lyra-button__content > .lyra-icon:only-child)';
 
   // The closed list. kind: text (4.5), icon (3.0, the icon's stroke or fill against the pixel beside
   // it), dot (3.0, a ::before mark), border (1.7, the border against the pixel outside the element).
@@ -307,69 +307,69 @@ const pageLibrary = String.raw`
       // The buttons section shows one button of a chosen variant; every variant at rest is in the states table.
       const states = block('button-states');
       for (const variant of ['primary', 'secondary', 'ghost', 'success', 'warning', 'info', 'danger', 'ghostdanger']) {
-        add('bouton ' + variant, first(states,'.omni-button--' + variant + '.omni-button--medium:not(.omni-busy):not(:disabled):not(' + ICON_ONLY + ')'), 'text', true);
+        add('bouton ' + variant, first(states,'.lyra-button--' + variant + '.lyra-button--medium:not(.lyra-busy):not(:disabled):not(' + ICON_ONLY + ')'), 'text', true);
       }
-      within(buttons, '.omni-button:not(.omni-busy)' + ICON_ONLY).forEach((button, index) => add('bouton icône seul ' + (index + 1), button, 'icon', true));
-      within(block('application-shell'), '.omni-button' + ICON_ONLY).forEach((button, index) => add('bouton icône seul de la coquille ' + (index + 1), button, 'icon', true));
+      within(buttons, '.lyra-button:not(.lyra-busy)' + ICON_ONLY).forEach((button, index) => add('bouton icône seul ' + (index + 1), button, 'icon', true));
+      within(block('application-shell'), '.lyra-button' + ICON_ONLY).forEach((button, index) => add('bouton icône seul de la coquille ' + (index + 1), button, 'icon', true));
       const surfaces = block('surfaces');
-      add('lien', first(surfaces, '.omni-link'), 'text', true);
-      add('onglet', first(surfaces, '.omni-tabs__tab[aria-selected="false"]'), 'text', true);
-      add('onglet choisi', first(surfaces, '.omni-tabs__tab[aria-selected="true"]'), 'text', true);
-      add('élément de menu', first(surfaces, '.omni-panel-menu__link:not(.omni-panel-menu__link--current):not([aria-current])'), 'text', true);
-      add('élément de menu courant', first(surfaces, '.omni-panel-menu__link--current, .omni-panel-menu__link[aria-current]'), 'text', true);
-      add('menu latéral de la vitrine', first(document.querySelector('#showcase-theme > .omni-layout .omni-sidebar'), '.omni-panel-menu__link:not(.omni-panel-menu__link--current):not([aria-current])'), 'text', true);
-      add('menu latéral de la vitrine, page courante', first(document.querySelector('#showcase-theme > .omni-layout .omni-sidebar'), '.omni-panel-menu__link--current, .omni-panel-menu__link[aria-current]'), 'text', true);
-      const card = first(surfaces, '.omni-card');
-      add('titre de carte', card ? first(card, '.omni-heading') : null);
+      add('lien', first(surfaces, '.lyra-link'), 'text', true);
+      add('onglet', first(surfaces, '.lyra-tabs__tab[aria-selected="false"]'), 'text', true);
+      add('onglet choisi', first(surfaces, '.lyra-tabs__tab[aria-selected="true"]'), 'text', true);
+      add('élément de menu', first(surfaces, '.lyra-panel-menu__link:not(.lyra-panel-menu__link--current):not([aria-current])'), 'text', true);
+      add('élément de menu courant', first(surfaces, '.lyra-panel-menu__link--current, .lyra-panel-menu__link[aria-current]'), 'text', true);
+      add('menu latéral de la vitrine', first(document.querySelector('#showcase-theme > .lyra-layout .lyra-sidebar'), '.lyra-panel-menu__link:not(.lyra-panel-menu__link--current):not([aria-current])'), 'text', true);
+      add('menu latéral de la vitrine, page courante', first(document.querySelector('#showcase-theme > .lyra-layout .lyra-sidebar'), '.lyra-panel-menu__link--current, .lyra-panel-menu__link[aria-current]'), 'text', true);
+      const card = first(surfaces, '.lyra-card');
+      add('titre de carte', card ? first(card, '.lyra-heading') : null);
       add('texte de carte', card ? first(card, 'p') : null);
       add('bord de carte', card, 'card');
       const sorted = document.getElementById('runs-sorted');
-      add('en-tête de grille', first(sorted, 'thead th.omni-data-grid__column--sortable:not(.omni-data-grid__column--active)'), 'text', true);
-      add('en-tête de grille trié', first(sorted, 'thead th.omni-data-grid__column--active'), 'text', true);
-      const row = first(sorted, 'tbody tr.omni-data-grid__row:not(.omni-data-grid__row--selected)');
-      add('ligne de grille', row, 'text', true, { text: row ? first(row, 'td.omni-data-grid__column--align-start:not(.omni-data-grid__column--active)') : null });
-      add('ligne de grille, colonne triée', row, 'text', true, { text: row ? first(row, 'td.omni-data-grid__column--active') : null });
-      const selected = first(sorted, 'tbody tr.omni-data-grid__row--selected');
-      add('ligne de grille choisie', selected, 'text', true, { text: selected ? first(selected, 'td.omni-data-grid__column--align-start:not(.omni-data-grid__column--active)') : null });
-      const striped = first(document.getElementById('runs-striped'), 'tbody tr.omni-data-grid__row--alternate');
-      add('ligne de grille alternée', striped, 'text', true, { text: striped ? first(striped, 'td.omni-data-grid__column--align-start') : null });
-      add('statut dans la grille', first(sorted, '.omni-status'));
+      add('en-tête de grille', first(sorted, 'thead th.lyra-data-grid__column--sortable:not(.lyra-data-grid__column--active)'), 'text', true);
+      add('en-tête de grille trié', first(sorted, 'thead th.lyra-data-grid__column--active'), 'text', true);
+      const row = first(sorted, 'tbody tr.lyra-data-grid__row:not(.lyra-data-grid__row--selected)');
+      add('ligne de grille', row, 'text', true, { text: row ? first(row, 'td.lyra-data-grid__column--align-start:not(.lyra-data-grid__column--active)') : null });
+      add('ligne de grille, colonne triée', row, 'text', true, { text: row ? first(row, 'td.lyra-data-grid__column--active') : null });
+      const selected = first(sorted, 'tbody tr.lyra-data-grid__row--selected');
+      add('ligne de grille choisie', selected, 'text', true, { text: selected ? first(selected, 'td.lyra-data-grid__column--align-start:not(.lyra-data-grid__column--active)') : null });
+      const striped = first(document.getElementById('runs-striped'), 'tbody tr.lyra-data-grid__row--alternate');
+      add('ligne de grille alternée', striped, 'text', true, { text: striped ? first(striped, 'td.lyra-data-grid__column--align-start') : null });
+      add('statut dans la grille', first(sorted, '.lyra-status'));
       const forms = block('form-layouts');
-      add('liste déroulante', first(block('form-choices'), 'select.omni-drop-down'), 'text', true);
-      const input = first(forms, 'input.omni-input:not([type="checkbox"]):not([type="radio"]):not([readonly]):not(:disabled)');
+      add('liste déroulante', first(block('form-choices'), 'select.lyra-drop-down'), 'text', true);
+      const input = first(forms, 'input.lyra-input:not([type="checkbox"]):not([type="radio"]):not([readonly]):not(:disabled)');
       add('champ de saisie', input, 'value', true);
       add('bord du champ de saisie', input, 'border', true);
       const badges = block('badges');
       for (const variant of ['neutral', 'accent', 'info', 'success', 'warning', 'danger']) {
-        add('badge ' + variant, first(badges, '.omni-badge--' + variant + ':not(.omni-badge--outline):not(.omni-badge--solid)'));
-        add('badge plein ' + variant, first(badges, '.omni-badge--solid.omni-badge--' + variant));
-        if (variant !== 'info') add('badge contour ' + variant, first(badges, '.omni-badge--outline.omni-badge--' + variant));
+        add('badge ' + variant, first(badges, '.lyra-badge--' + variant + ':not(.lyra-badge--outline):not(.lyra-badge--solid)'));
+        add('badge plein ' + variant, first(badges, '.lyra-badge--solid.lyra-badge--' + variant));
+        if (variant !== 'info') add('badge contour ' + variant, first(badges, '.lyra-badge--outline.lyra-badge--' + variant));
       }
       const alerts = block('alerts');
       for (const severity of ['info', 'success', 'warning', 'danger']) {
         for (const [variant, label] of [['solid', 'pleine'], ['outline', 'contour'], ...(severity === 'info' ? [['tonal', 'tonale']] : [])]) {
-          const alert = first(alerts, '.omni-alert--' + variant + '.omni-alert--' + severity);
-          add('alerte ' + label + ' ' + severity, alert, 'text', false, { text: alert ? textHolder(first(alert, '.omni-alert__content') ?? alert) : null });
-          add('glyphe d\'alerte ' + label + ' ' + severity, alert ? first(alert, '.omni-alert__icon') : null, 'icon');
+          const alert = first(alerts, '.lyra-alert--' + variant + '.lyra-alert--' + severity);
+          add('alerte ' + label + ' ' + severity, alert, 'text', false, { text: alert ? textHolder(first(alert, '.lyra-alert__content') ?? alert) : null });
+          add('glyphe d\'alerte ' + label + ' ' + severity, alert ? first(alert, '.lyra-alert__icon') : null, 'icon');
         }
       }
-      add('fermeture d\'alerte', first(alerts, '.omni-alert__dismiss'), 'icon', true);
+      add('fermeture d\'alerte', first(alerts, '.lyra-alert__dismiss'), 'icon', true);
       const settings = block('settings-tabs');
-      add('titre de tuile de réglage', first(settings, '.omni-settings-tile__title'));
-      add('indice de tuile de réglage', first(settings, '.omni-settings-hint'));
+      add('titre de tuile de réglage', first(settings, '.lyra-settings-tile__title'));
+      add('indice de tuile de réglage', first(settings, '.lyra-settings-hint'));
       add('texte de la page', first(document.querySelector('main'), 'section > p'));
     } else if (page === '/components/collections') {
-      const board = first(document, '.omni-kanban');
-      const column = board ? first(board, '.omni-kanban__column') : null;
-      add('titre de colonne de Kanban', column ? first(column, '.omni-kanban__title') : null);
-      add('compteur de colonne de Kanban', column ? first(column, '.omni-kanban__count') : null);
-      add('carte de Kanban', column ? first(column, '.omni-kanban__card') : null, 'text', true);
+      const board = first(document, '.lyra-kanban');
+      const column = board ? first(board, '.lyra-kanban__column') : null;
+      add('titre de colonne de Kanban', column ? first(column, '.lyra-kanban__title') : null);
+      add('compteur de colonne de Kanban', column ? first(column, '.lyra-kanban__count') : null);
+      add('carte de Kanban', column ? first(column, '.lyra-kanban__card') : null, 'text', true);
       add('bord de colonne de Kanban', column, 'border');
     } else if (page === '/components/progress') {
       const seen = new Set();
-      for (const item of within(document, '.omni-status-strip__item')) {
-        const strip = item.closest('.omni-status-strip');
-        const key = (strip.classList.contains('omni-status-strip--segment') ? 'segment ' : 'pastille ') + (item.getAttribute('data-omni-status') ?? '?');
+      for (const item of within(document, '.lyra-status-strip__item')) {
+        const strip = item.closest('.lyra-status-strip');
+        const key = (strip.classList.contains('lyra-status-strip--segment') ? 'segment ' : 'pastille ') + (item.getAttribute('data-lyra-status') ?? '?');
         if (seen.has(key)) continue;
         seen.add(key);
         add('bande d\'état, ' + key, item, 'dot', item.matches('a, button'));
@@ -385,10 +385,10 @@ const pageLibrary = String.raw`
       // surface of its ancestors, which is what lies under it on this demonstration.
       const compact = document.getElementById('multiselect-compact');
       if (compact && !compact.open) compact.open = true;
-      add('option de liste déroulante', compact ? first(compact, '.omni-multi-select-compact__option') : null, 'text', true);
-      add('action de liste déroulante', compact ? first(compact, '.omni-multi-select-compact__clear') : null, 'text', true);
+      add('option de liste déroulante', compact ? first(compact, '.lyra-multi-select-compact__option') : null, 'text', true);
+      add('action de liste déroulante', compact ? first(compact, '.lyra-multi-select-compact__clear') : null, 'text', true);
     } else if (page === '/components/page-shell') {
-      add('bouton ghostdanger du bandeau d\'accent', first(document, '.omni-header--accent .omni-button--ghostdanger'), 'text', true);
+      add('bouton ghostdanger du bandeau d\'accent', first(document, '.lyra-header--accent .lyra-button--ghostdanger'), 'text', true);
     }
     return entries;
   };
@@ -398,10 +398,10 @@ const pageLibrary = String.raw`
   // Tags the targets of the page and returns what the probe needs to force their states. One element
   // may serve several entries (a grid row, measured in two of its cells), so the tag is a list.
   const collect = page => {
-    for (const element of document.querySelectorAll('[data-omni-contrast]')) element.removeAttribute('data-omni-contrast');
+    for (const element of document.querySelectorAll('[data-lyra-contrast]')) element.removeAttribute('data-lyra-contrast');
     current = targets(page);
     return current.map((entry, index) => {
-      if (entry.element) entry.element.setAttribute('data-omni-contrast', ((entry.element.getAttribute('data-omni-contrast') ?? '') + ' ' + index).trim());
+      if (entry.element) entry.element.setAttribute('data-lyra-contrast', ((entry.element.getAttribute('data-lyra-contrast') ?? '') + ' ' + index).trim());
       return { index, id: entry.id, kind: entry.kind, interactive: entry.interactive, found: Boolean(entry.element) && ('text' in entry ? Boolean(entry.text) : true), node: describe(entry.element) };
     });
   };
@@ -472,7 +472,7 @@ const pageLibrary = String.raw`
   const measureBusy = () => {
     fieldCache.clear();
     const results = [];
-    for (const control of [...document.querySelectorAll('.showcase-stage .omni-busy')].filter(visible)) {
+    for (const control of [...document.querySelectorAll('.showcase-stage .lyra-busy')].filter(visible)) {
       const veil = getComputedStyle(control, '::after');
       const color = parse(veil.backgroundColor);
       if (!color) { results.push({ node: describe(control), error: 'voile illisible : ' + veil.backgroundColor }); continue; }
@@ -513,15 +513,15 @@ const pageLibrary = String.raw`
   const geometry = () => {
     const failures = [];
     let checks = 0;
-    for (const cell of document.querySelectorAll('.omni-data-grid__table th, .omni-data-grid__table td')) {
+    for (const cell of document.querySelectorAll('.lyra-data-grid__table th, .lyra-data-grid__table td')) {
       if (!cell.isConnected || cell.closest('[hidden]')) continue;
       checks++;
       const display = getComputedStyle(cell).display;
       if (display !== 'table-cell') failures.push({ check: 'cellule de grille', node: describe(cell), detail: 'display: ' + display });
     }
-    for (const button of [...document.querySelectorAll('.omni-button' + ICON_ONLY)].filter(visible)) {
+    for (const button of [...document.querySelectorAll('.lyra-button' + ICON_ONLY)].filter(visible)) {
       checks++;
-      const icon = button.querySelector('.omni-button__content > .omni-icon');
+      const icon = button.querySelector('.lyra-button__content > .lyra-icon');
       const svg = icon?.querySelector('svg') ?? icon;
       const box = svg?.getBoundingClientRect();
       const frame = button.getBoundingClientRect();
@@ -550,11 +550,11 @@ const pageLibrary = String.raw`
       return color ? css(color) : null;
     };
     return [
-      ['--omni-color-on-accent', '--omni-color-accent'],
-      ['--omni-color-on-accent', '--omni-color-accent-strong'],
-      ['--omni-color-on-danger', '--omni-color-danger'],
-      ['--omni-color-on-success', '--omni-color-success'],
-      ['--omni-color-on-warning', '--omni-color-warning']
+      ['--lyra-color-on-accent', '--lyra-color-accent'],
+      ['--lyra-color-on-accent', '--lyra-color-accent-strong'],
+      ['--lyra-color-on-danger', '--lyra-color-danger'],
+      ['--lyra-color-on-success', '--lyra-color-success'],
+      ['--lyra-color-on-warning', '--lyra-color-warning']
     ].map(([text, fill]) => ({ text, fill, foreground: token(text), background: token(fill) }));
   };
 
@@ -600,7 +600,7 @@ const pageLibrary = String.raw`
     return { x: rect.left + scrollX, y: rect.top + scrollY, width: rect.width, height: rect.height };
   };
 
-  window.__omniContrast = { collect, measure, measureBusy, geometry, marginPairs, settle, stripTheme, restoreTheme, overflow, box };
+  window.__lyraContrast = { collect, measure, measureBusy, geometry, marginPairs, settle, stripTheme, restoreTheme, overflow, box };
 })();`;
 
 // ---------------------------------------------------------------------------------------------------
@@ -609,7 +609,7 @@ const pageLibrary = String.raw`
 const { socket, consoleErrors, coverage, send, evaluate, waitFor } = await connectProbe(endpoint, 'Contrast', 50);
 
 const library = () => evaluate(pageLibrary);
-const lib = (call) => evaluate(`window.__omniContrast.${call}`);
+const lib = (call) => evaluate(`window.__lyraContrast.${call}`);
 
 // ---------------------------------------------------------------------------------------------------
 // The run.
@@ -633,7 +633,7 @@ const shots = [];
 // 3:1 in the four themes that draw a solid ring (Relief, Givre, Aplat, Épure) with every palette, waiver or not (owner decision of 2026-09-28: only the ring
 // stays mandatory). Geometry, overflow, CSP, console and coverage are never waived.
 const waivers = new Map();
-// Themes drawn in one mode only (OmniThemePreset.DarkOnly): the customizer fixes their mode
+// Themes drawn in one mode only (LyraThemePreset.DarkOnly): the customizer fixes their mode
 // picker on that mode, so their other half is never drawn and is not measured; a dark-only theme asked
 // for light must still draw dark.
 const fixedMode = new Map();
@@ -667,7 +667,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', {
 // in this browser's storage, and the combination must come from the pickers alone.
 await send('Page.navigate', { url: siteUrl });
 await waitFor('la vitrine', "document.readyState === 'complete'", 30_000);
-await evaluate("localStorage.removeItem('omnieurope.showcase.theme')");
+await evaluate("localStorage.removeItem('lyraeuropa.showcase.theme')");
 await send('Page.navigate', { url: siteUrl });
 await waitFor('le runtime Blazor', "typeof Blazor !== 'undefined' && typeof Blazor.navigateTo === 'function' && document.getElementById('showcase-theme') !== null", 30_000);
 await pause(1500);
@@ -680,20 +680,20 @@ const navigate = async (path, ready) => {
 };
 
 const READY = {
-  [CUSTOMIZER]: "document.getElementById('workshop-theme') && document.getElementById('runs-sorted') && document.querySelector('.showcase-stage .omni-card')",
-  '/': "document.querySelector('main h1, main .omni-heading')",
-  '/components/collections': "document.querySelector('.omni-kanban__card')",
-  '/components/progress': "document.querySelector('.omni-status-strip__item')",
+  [CUSTOMIZER]: "document.getElementById('workshop-theme') && document.getElementById('runs-sorted') && document.querySelector('.showcase-stage .lyra-card')",
+  '/': "document.querySelector('main h1, main .lyra-heading')",
+  '/components/collections': "document.querySelector('.lyra-kanban__card')",
+  '/components/progress': "document.querySelector('.lyra-status-strip__item')",
   '/components/lists': "document.getElementById('listbox-city')",
   '/components/multi-select': "document.getElementById('multiselect-compact')",
-  '/components/page-shell': "document.querySelector('.omni-header--accent .omni-button--ghostdanger')"
+  '/components/page-shell': "document.querySelector('.lyra-header--accent .lyra-button--ghostdanger')"
 };
 
 // The customizer's pickers. Selecting a theme gives it its own palette; the mode is kept.
 const readState = () => evaluate(`({
   theme: document.getElementById('workshop-theme').selectedOptions[0]?.textContent.trim(),
   palette: document.getElementById('workshop-palette').selectedOptions[0]?.textContent.trim(),
-  mode: document.getElementById('showcase-theme').getAttribute('data-omni-theme')
+  mode: document.getElementById('showcase-theme').getAttribute('data-lyra-theme')
 })`);
 
 const pick = async (id, name) => {
@@ -709,8 +709,8 @@ const pick = async (id, name) => {
 const setMode = async mode => {
   // The showcase speaks French or English: the mode is found under either name.
   const labels = mode === 'dark' ? ['Sombre', 'Dark'] : ['Clair', 'Light'];
-  await evaluate(`[...document.querySelectorAll('#workshop-mode .omni-select-bar__item')].find(item => ${JSON.stringify(labels)}.includes(item.textContent.trim())).click()`);
-  await waitFor(`le mode ${mode}`, `document.getElementById('showcase-theme').getAttribute('data-omni-theme') === ${JSON.stringify(mode)}`);
+  await evaluate(`[...document.querySelectorAll('#workshop-mode .lyra-select-bar__item')].find(item => ${JSON.stringify(labels)}.includes(item.textContent.trim())).click()`);
+  await waitFor(`le mode ${mode}`, `document.getElementById('showcase-theme').getAttribute('data-lyra-theme') === ${JSON.stringify(mode)}`);
 };
 
 const apply = async (theme, palette, mode) => {
@@ -742,7 +742,7 @@ const force = async (combo, page, entries, states) => {
   const { root } = await send('DOM.getDocument', { depth: 0 });
   const forced = new Set();
   for (const entry of entries.filter(candidate => candidate.interactive && candidate.found)) {
-    const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: `[data-omni-contrast~="${entry.index}"]` });
+    const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: `[data-lyra-contrast~="${entry.index}"]` });
     if (!nodeId) {
       fail(combo, { page, target: entry.id, state: states.join('+'), check: 'forçage', detail: 'nœud introuvable par CDP' });
       entry.unforced = true;
@@ -920,12 +920,12 @@ for (const theme of chosenThemes) {
   fixedMode.set(theme, await evaluate(`(() => {
     const picker = document.getElementById('workshop-mode');
     if (picker.getAttribute('aria-disabled') !== 'true') return null;
-    const index = [...picker.querySelectorAll('.omni-select-bar__item')].findIndex(item => item.classList.contains('omni-select-bar__item--selected'));
+    const index = [...picker.querySelectorAll('.lyra-select-bar__item')].findIndex(item => item.classList.contains('lyra-select-bar__item--selected'));
     return ['light', 'dark', 'system'][index] ?? null;
   })()`));
   if (fixedMode.get(theme) && lightAsked && fixedMode.get(theme) !== 'light') {
     measures++;
-    const drawn = await evaluate("document.getElementById('showcase-theme').getAttribute('data-omni-theme')");
+    const drawn = await evaluate("document.getElementById('showcase-theme').getAttribute('data-lyra-theme')");
     if (drawn !== 'dark') {
       // Its combinations cannot be applied either: the mode picker stays fixed while the page is light.
       fail({ theme, palette: defaultPalette.get(theme), mode: 'light' }, { page: CUSTOMIZER, check: 'thème sombre seulement', detail: `mode dessiné ${drawn}, attendu dark` });
@@ -977,7 +977,7 @@ for (const theme of chosenThemes) {
 }
 await send('Emulation.setDeviceMetricsOverride', DESKTOP);
 
-const csp = await evaluate('window.__omniCsp');
+const csp = await evaluate('window.__lyraCsp');
 await coverage.finish();
 socket.close();
 for (const violation of csp) failures.push({ check: 'CSP', detail: violation });

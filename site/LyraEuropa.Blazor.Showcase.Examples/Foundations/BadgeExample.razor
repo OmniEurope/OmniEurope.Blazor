@@ -1,0 +1,11 @@
+@* One badge whose tone, fill, label and icon are parameters. An empty label would leave a dot without
+   text, so the badge keeps a sample word instead. *@
+<LyraRow Justify="LyraJustification.Center" Align="LyraAlignment.Center">
+    <LyraBadge Tone="Tone" Fill="Fill" Shape="Shape">
+        @if (WithIcon)
+        {
+            <LyraIcon Name="LyraIconName.Tag" Size="LyraControlSize.Small" />
+        }
+        <span>@DisplayedLabel</span>
+    </LyraBadge>
+</LyraRow>

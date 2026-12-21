@@ -1,0 +1,12 @@
+@* The content of the header area of the preview card, according to the kind chosen. *@
+@if (Kind == CardHeaderKind.TitleAndBadge)
+{
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Justify="LyraJustification.Between">
+        <LyraHeading Level="LyraHeadingLevel.H4">@CardSample.Title</LyraHeading>
+        <LyraBadge Tone="LyraTone.Warning">@CardSample.Badge</LyraBadge>
+    </LyraStack>
+}
+else if (Kind == CardHeaderKind.Title)
+{
+    <LyraHeading Level="LyraHeadingLevel.H4">@CardSample.Title</LyraHeading>
+}

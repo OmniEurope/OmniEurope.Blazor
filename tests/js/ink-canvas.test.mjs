@@ -3,11 +3,11 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-// The drawing pad script (omni-ink-canvas.js): pointer to stroke, stroke to .NET, strokes from .NET to
+// The drawing pad script (lyra-ink-canvas.js): pointer to stroke, stroke to .NET, strokes from .NET to
 // pixels, the keys, the size and the PNG export. It runs against a canvas, a 2D context and observers made of
 // the few members the script reads, and the context writes down what it was asked to draw. What the browser
 // makes of the pixels and the real events stays with the showcase probe (eng/scripts-probe/ink.mjs).
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
 
 class FakeContext {
     log = [];
@@ -74,7 +74,7 @@ const installPage = () => {
 };
 
 installPage();
-const ink = await import(pathToFileURL(path.join(wwwroot, 'omni-ink-canvas.js')).href);
+const ink = await import(pathToFileURL(path.join(wwwroot, 'lyra-ink-canvas.js')).href);
 
 // A canvas 600 by 200 CSS pixels whose box starts at (10, 20), and the .NET side that records what it is told.
 const pad = ({ width = 600, height = 200, locked = false, color = 'currentColor', penWidth = '2', scope = null, text = null, tool = 'pen' } = {}) => {
@@ -88,7 +88,7 @@ const pad = ({ width = 600, height = 200, locked = false, color = 'currentColor'
         clientHeight: height,
         width: 0,
         height: 0,
-        dataset: { omniInkColor: color, omniInkWidth: penWidth, omniInkTool: tool, ...(locked ? { omniInkLocked: 'true' } : {}) },
+        dataset: { lyraInkColor: color, lyraInkWidth: penWidth, lyraInkTool: tool, ...(locked ? { lyraInkLocked: 'true' } : {}) },
         context,
         listeners,
         focused: false,
@@ -364,7 +364,7 @@ test('a change of size, of theme or of colour scheme redraws', () => {
     const [resize, theme] = observers;
 
     assert.deepEqual(theme.target, { name: 'scope' });
-    assert.deepEqual(theme.options, { attributes: true, attributeFilter: ['data-omni-theme', 'style', 'class'] });
+    assert.deepEqual(theme.options, { attributes: true, attributeFilter: ['data-lyra-theme', 'style', 'class'] });
     for (const trigger of [resize.callback, theme.callback, mediaListeners[0]]) {
         context.log.length = 0;
         trigger();
@@ -408,10 +408,10 @@ test('setLayout writes the size as custom properties of the root, and removes wh
     const root = { style: { setProperty: (name, value) => properties.set(name, value), removeProperty: name => properties.delete(name) } };
 
     ink.setLayout(root, '30rem', '10rem', null);
-    assert.deepEqual([...properties], [['--omni-ink-width', '30rem'], ['--omni-ink-height', '10rem']]);
+    assert.deepEqual([...properties], [['--lyra-ink-width', '30rem'], ['--lyra-ink-height', '10rem']]);
 
     ink.setLayout(root, null, '10rem', 3);
-    assert.deepEqual([...properties], [['--omni-ink-height', 'auto'], ['--omni-ink-aspect', '3']]);
+    assert.deepEqual([...properties], [['--lyra-ink-height', 'auto'], ['--lyra-ink-aspect', '3']]);
 
     ink.setLayout(root, undefined, undefined, undefined);
     assert.deepEqual([...properties], []);
@@ -570,7 +570,7 @@ test('the tool is read at each press: with the pen the same gesture draws, with 
 
     fire('pointerdown', pointer(300, 100));
     fire('pointerup', pointer(300, 100));
-    canvas.dataset.omniInkTool = 'eraser';
+    canvas.dataset.lyraInkTool = 'eraser';
     fire('pointerdown', pointer(300, 100));
     fire('pointerup', pointer(300, 100));
 

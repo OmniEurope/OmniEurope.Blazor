@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [int]$Port = 5187,
-    [string]$AssemblyPath = (Join-Path $PSScriptRoot '..\artifacts\catalog-smoke\OmniEurope.Blazor.Catalog.dll'),
+    [string]$AssemblyPath = (Join-Path $PSScriptRoot '..\artifacts\catalog-smoke\LyraEuropa.Blazor.Catalog.dll'),
     [ValidateRange(1, 60)]
     [int]$RequestTimeoutSeconds = 10
 )
@@ -87,15 +87,15 @@ try {
 
     foreach ($path in @(
         '/_framework/blazor.web.js',
-        '/_content/OmniEurope.Blazor/omnieurope.blazor.css',
-        '/_content/OmniEurope.Blazor/omniInterop.js'
+        '/_content/LyraEuropa.Blazor/lyraeuropa.blazor.css',
+        '/_content/LyraEuropa.Blazor/lyraInterop.js'
     )) {
         $asset = Invoke-WebRequest -UseBasicParsing -Uri "$baseUri$path" -TimeoutSec $RequestTimeoutSeconds
         if ($asset.StatusCode -ne 200 -or $asset.RawContentLength -le 0) { throw "Asset catalogue invalide : $path" }
     }
 
     $browserPath = & (Join-Path $PSScriptRoot 'Find-ProbeBrowser.ps1')
-    $browser = & (Join-Path $PSScriptRoot 'Start-ProbeBrowser.ps1') -BrowserPath $browserPath -Language '' -ProfilePrefix 'omni-catalog-cdp-'
+    $browser = & (Join-Path $PSScriptRoot 'Start-ProbeBrowser.ps1') -BrowserPath $browserPath -Language '' -ProfilePrefix 'lyra-catalog-cdp-'
 
     & node (Join-Path $PSScriptRoot 'Test-CatalogProbe.mjs') --endpoint "http://127.0.0.1:$($browser.Port)" --url $baseUri
     if ($LASTEXITCODE -ne 0) { throw ($psText.CdpFailed -f 'Catalog', $LASTEXITCODE) }

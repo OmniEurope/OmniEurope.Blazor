@@ -1,0 +1,14 @@
+@* A status badge reads the tone, the text and the icon of a value from a map. With no step (Auto) each
+   badge is as wide as its word; with the same step (Medium) on each badge of a column, words of
+   different lengths line up on one width. A status strip shows a series of states in dots or in segments;
+   it reads only the tone of each status, each run keeping its own label. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Small" Align="LyraAlignment.Center">
+        <LyraStatusBadge TValue="string" Value="@("ready")" Map="BadgeMap" Width="LyraBadgeWidth.Auto" />
+        <LyraStatusBadge TValue="string" Value="@("failed")" Map="BadgeMap" Width="LyraBadgeWidth.Auto" />
+        <LyraStatusBadge TValue="string" Value="@("ready")" Map="BadgeMap" Width="LyraBadgeWidth.Medium" />
+        <LyraStatusBadge TValue="string" Value="@("failed")" Map="BadgeMap" Width="LyraBadgeWidth.Medium" />
+    </LyraRow>
+    <LyraStatusStrip Items="Runs" Map="RunMap" Label="Recent runs" />
+    <LyraStatusStrip Items="Runs" Map="RunMap" Shape="LyraStatusStripShape.Segment" Label="Availability" />
+</LyraStack>

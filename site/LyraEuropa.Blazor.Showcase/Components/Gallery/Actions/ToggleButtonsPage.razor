@@ -1,0 +1,65 @@
+@page "/components/toggle-buttons"
+@using LyraEuropa.Blazor.Showcase.Examples.Actions
+
+<GalleryPageFrame Slug="toggle-buttons">
+    <Settings>
+        <LyraSettingsSection Title="@Text["ToggleButtonsSettingsTitle"]" Description="@Text["ToggleButtonsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["ToggleButtonsPressed"]" Description="@Text["ToggleButtonsPressedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Pinned" aria-label="@Text["ToggleButtonsPressed"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ToggleButtonsSize"]" Description="@Text["ToggleButtonsSizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraControlSize" Options="@SizeOptions" @bind-Value="Size" Label="@Text["ToggleButtonsSize"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ToggleButtonsContent"]" Description="@Text["ToggleButtonsContentDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Star" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="bool" Options="@ContentOptions" @bind-Value="IconOnly" Label="@Text["ToggleButtonsContent"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ToggleButtonsDisabled"]" Description="@Text["ToggleButtonsDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["ToggleButtonsDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ToggleButtonsBusy"]" Description="@Text["ToggleButtonsBusyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Busy" aria-label="@Text["ToggleButtonsBusy"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ToggleButtonsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-actions-stage">
+                    <ToggleButtonExample @bind-Value="Pinned" Size="Size" IconOnly="IconOnly" Disabled="Disabled" Busy="Busy" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ToggleButtonsToolbarTitle"]</HeaderContent>
+            <ChildContent><ToggleToolbarExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ToggleButtonsStatesTitle"]</HeaderContent>
+            <ChildContent><ToggleStatesExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ToggleButtonsSizesTitle"]</HeaderContent>
+            <ChildContent><ToggleSizesExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

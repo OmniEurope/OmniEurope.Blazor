@@ -1,0 +1,59 @@
+@page "/components/fieldsets"
+@using LyraEuropa.Blazor.Showcase.Examples.Layout
+
+<GalleryPageFrame Slug="fieldsets">
+    <Settings>
+        <LyraSettingsSection Title="@Text["FieldsetsSettingsTitle"]" Description="@Text["FieldsetsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["FieldsetsLegend"]" Description="@Text["FieldsetsLegendDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>
+                    <LyraTextBox @bind-Value="LegendText" aria-label="@Text["FieldsetsLegend"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["FieldsetsDisabled"]" Description="@Text["FieldsetsDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["FieldsetsDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["FieldsetsCollapsible"]" Description="@Text["FieldsetsCollapsibleDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ChevronDown" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Collapsible" aria-label="@Text["FieldsetsCollapsible"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["FieldsetsCollapsed"]" Description="@Text["FieldsetsCollapsedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ChevronUp" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Collapsed" Disabled="@(!Collapsible)" aria-label="@Text["FieldsetsCollapsed"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["FieldsetsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-fieldsets-fields">
+                    <FieldsetsExample LegendText="@LegendText" Disabled="Disabled" Collapsible="Collapsible" Collapsed="Collapsed" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["FieldsetsGalleryTitle"]</HeaderContent>
+            <ChildContent>
+                <FieldsetsGalleryExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["FieldsetsBoundTitle"]</HeaderContent>
+            <ChildContent>
+                <FieldsetBoundExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["FieldsetsBoundDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

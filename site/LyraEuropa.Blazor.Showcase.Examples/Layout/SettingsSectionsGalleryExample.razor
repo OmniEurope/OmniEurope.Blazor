@@ -1,0 +1,53 @@
+@* A section without description, a tile without icon, and a tile with its actions under the row.
+   A tile that carries a switch or a check box toggles on a click anywhere on it: its name labels the
+   control. Clicking the control itself toggles it once. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraSettingsSection Title="Privacy">
+        <LyraSettingsTile Title="Public profile" Description="Other members see your name and your picture.">
+            <Icon><LyraIcon Name="LyraIconName.User" /></Icon>
+            <ChildContent>
+                <LyraSwitch @bind-Value="PublicProfile" aria-label="Public profile" />
+            </ChildContent>
+        </LyraSettingsTile>
+
+        <LyraSettingsTile Title="Keep the search history">
+            <ChildContent>
+                <LyraSwitch @bind-Value="KeepHistory" aria-label="Keep the search history" />
+            </ChildContent>
+        </LyraSettingsTile>
+
+        <LyraSettingsTile Title="Receive the newsletter" Description="A check box: the whole tile ticks and unticks it.">
+            <Icon><LyraIcon Name="LyraIconName.Bell" /></Icon>
+            <ChildContent>
+                <LyraCheckBox @bind-Value="Newsletter" />
+            </ChildContent>
+        </LyraSettingsTile>
+
+        <LyraSettingsTile Title="Synchronise the devices" Description="A three-state switch: yes, no, then undecided.">
+            <Icon><LyraIcon Name="LyraIconName.Sync" /></Icon>
+            <ChildContent>
+                <LyraSwitch @bind-Value="SyncMode" />
+            </ChildContent>
+        </LyraSettingsTile>
+
+        <LyraSettingsTile Title="Your data" Description="A copy of everything the application keeps about you.">
+            <Icon><LyraIcon Name="LyraIconName.Database" /></Icon>
+            <Details>
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true" Gap="LyraSpacing.Small">
+                    <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="@(() => Last = "Export")">
+                        <LyraIcon Name="LyraIconName.Download" />
+                        <span>Export</span>
+                    </LyraButton>
+                    <LyraButton Variant="LyraButtonVariant.Danger" Size="LyraControlSize.Small" OnClick="@(() => Last = "Erase")">
+                        <LyraIcon Name="LyraIconName.Delete" />
+                        <span>Erase</span>
+                    </LyraButton>
+                </LyraStack>
+            </Details>
+        </LyraSettingsTile>
+    </LyraSettingsSection>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+        <LyraIcon Name="LyraIconName.Check" />
+        <span>Public profile: @OnOff(PublicProfile), history: @OnOff(KeepHistory), newsletter: @OnOff(Newsletter), synchronisation: @(SyncMode is null ? "undecided" : OnOff(SyncMode.Value)). Last action: @(Last ?? "none").</span>
+    </LyraStack>
+</LyraStack>

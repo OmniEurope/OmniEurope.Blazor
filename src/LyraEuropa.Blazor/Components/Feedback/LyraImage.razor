@@ -1,0 +1,12 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<img @attributes="AdditionalAttributes"
+     id="@Id"
+     class="@Css("lyra-image", $"lyra-image--{Fit.ToString().ToLowerInvariant()}")"
+     src="@Source"
+     alt="@Alt"
+     width="@Width"
+     height="@Height"
+     loading="@Loading.ToString().ToLowerInvariant()"
+     decoding="async" />

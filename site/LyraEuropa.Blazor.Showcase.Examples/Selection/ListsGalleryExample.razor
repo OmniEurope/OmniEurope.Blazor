@@ -1,0 +1,39 @@
+@* The same lists for other value types: an integer list box and a check box list bound to enumeration
+   values, each next to its disabled twin. *@
+<LyraTileGrid Columns="4" MinColumnWidth="16rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="listbox-year">
+            <LabelContent>Integer value</LabelContent>
+            <ChildContent>
+                <LyraListBox Id="listbox-year" Options="YearOptions" @bind-Value="Year" VisibleRows="4" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Year</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="listbox-disabled" Disabled="true">
+            <LabelContent>Disabled list box</LabelContent>
+            <ChildContent>
+                <LyraListBox Id="listbox-disabled" Options="CityOptions" @bind-Value="FrozenCity" VisibleRows="3" Disabled="true" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@FrozenCity</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraCheckBoxList TValue="LyraTone"
+                          Id="checkboxlist-tones"
+                          Options="ToneOptions"
+                          @bind-Value="Tones"
+                          Label="Enumeration values" />
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Join(Tones)</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraCheckBoxList TValue="string"
+                          Id="checkboxlist-disabled"
+                          Options="ExtraOptions"
+                          @bind-Value="FrozenExtras"
+                          Label="Disabled check box list"
+                          Disabled="true" />
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Join(FrozenExtras)</code></LyraText>
+    </LyraStack>
+</LyraTileGrid>

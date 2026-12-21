@@ -1,0 +1,39 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraInputBase<int?>
+
+@if (IsReadOnlyDisplay)
+{
+    @* Read-only: one image that announces the value ("Note : 3 sur 5"), with the stars drawn inside it;
+       nothing to press, so no tab stop, and not dimmed like a disabled control. *@
+    <span @attributes="AdditionalAttributes" id="@Id" class="@InputCss("lyra-rating", "lyra-rating--readonly")" role="img" aria-label="@ValueLabel">
+        @foreach (var star in Enumerable.Range(1, Maximum))
+        {
+            <span class="lyra-rating__star" aria-hidden="true">
+                <LyraIcon Name="@(star <= CurrentValue ? LyraIconName.StarFilled : LyraIconName.Star)" Size="LyraControlSize.Small" />
+            </span>
+        }
+    </span>
+}
+else
+{
+    @* Picking one of N is a radio group: native radio buttons, visually hidden behind their stars, give
+       the checked state, the single tab stop and the arrow keys (which move and check) without script. *@
+    <span @attributes="AdditionalAttributes" id="@Id" class="@InputCss("lyra-rating", Disabled ? "lyra-rating--disabled" : null)"
+          role="radiogroup" aria-label="@(GroupLabelledBy is null ? EffectiveLabel : null)" aria-labelledby="@GroupLabelledBy" aria-disabled="@(Disabled ? "true" : null)" aria-invalid="@AriaInvalid">
+        @foreach (var star in Enumerable.Range(1, Maximum))
+        {
+            var position = star;
+            <label class="lyra-rating__star">
+                <input type="radio"
+                       class="lyra-rating__input"
+                       name="@GroupName"
+                       value="@position"
+                       checked="@(CurrentValue == position)"
+                       disabled="@Disabled"
+                       aria-label="@StarLabel(position)"
+                       @onchange="() => Select(position)" />
+                <LyraIcon Name="@(position <= CurrentValue ? LyraIconName.StarFilled : LyraIconName.Star)" Size="LyraControlSize.Small" />
+            </label>
+        }
+    </span>
+}

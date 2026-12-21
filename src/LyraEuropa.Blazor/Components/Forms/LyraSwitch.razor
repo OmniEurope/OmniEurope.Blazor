@@ -1,0 +1,22 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TValue
+@inherits LyraInputBase<TValue>
+
+<button @attributes="AdditionalAttributes"
+        id="@EffectiveId"
+        class="@InputCss("lyra-switch", State == true ? "lyra-switch--checked" : null, IsNullable && State is null ? "lyra-switch--mixed" : null, TextFirst && ChildContent is not null ? "lyra-switch--text-first" : null)"
+        type="button"
+        role="switch"
+        disabled="@Disabled"
+        aria-readonly="@(ReadOnly ? "true" : null)"
+        aria-checked="@(State == true ? "true" : "false")"
+        aria-description="@(IsNullable && State is null ? EffectiveIndeterminateDescription : null)"
+        aria-invalid="@AriaInvalid"
+        aria-describedby="@AriaDescribedBy"
+        @onclick="Toggle">
+    <span class="lyra-switch__track" aria-hidden="true"><span class="lyra-switch__thumb"></span></span>
+    @if (ChildContent is not null)
+    {
+        <span class="lyra-switch__label">@ChildContent</span>
+    }
+</button>

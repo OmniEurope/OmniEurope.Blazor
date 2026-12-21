@@ -1,0 +1,19 @@
+@* A figure on the card surface: a tinted icon, a value, a title and an optional detail line. Without Icon the
+   tile draws no tinted square, so the fragment is only given when the icon is on; the tile becomes one
+   button only when OnClick has a delegate. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @if (ShowIcon)
+    {
+        <LyraStatTile Value="@Value" Title="@Title" Detail="@Detail" OnClick="@Click">
+            <Icon><LyraIcon Name="LyraIconName.MapPin" /></Icon>
+        </LyraStatTile>
+    }
+    else
+    {
+        <LyraStatTile Value="@Value" Title="@Title" Detail="@Detail" OnClick="@Click" />
+    }
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true" Gap="LyraSpacing.Small">
+        <LyraIcon Name="LyraIconName.Info" />
+        <LyraText>Clicks: @Clicks</LyraText>
+    </LyraStack>
+</LyraStack>

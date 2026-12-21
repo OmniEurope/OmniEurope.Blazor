@@ -1,0 +1,100 @@
+@* Two tiles bound to the same stream, each with a drawing layer. A tile transports nothing: this page is the transport. A
+   stroke drawn on one tile (StrokeAdded) is appended, with the same Id, to the strokes of the other, and the strokes one
+   removes (StrokesRemoved: eraser, undo, clear) are removed by Id from the other, so what one draws appears on the other
+   whatever its size: a stroke is 0 to 1 of the video picture. The second tile is square, so its picture is placed
+   differently, and gives its initials itself. The settings of the page choose the stream, the fit, the sound, the status
+   icons, the connection state, the pop-out and full-screen buttons and the drawing parameters. The first tile can show its
+   stream in a window of its own (ShowPopOut): the badge below the tiles follows PopOutChanged and PopOutBlocked. With
+   Zoomable, the first tile zooms (Ctrl + wheel, +, - and 0, its buttons, a pinch) up to MaxZoom 5 and is dragged; the badge
+   follows @bind-Zoom. The rename button changes the first tile's Name: the title of its window, when open, follows. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <div class="gallery-media-tiles">
+        <LyraMediaTile @ref="_first"
+                       Id="media-tile-a"
+                       Stream="CurrentStream"
+                       Name="@FirstName"
+                       Fit="Fit"
+                       Muted="Muted"
+                       ShowPopOut="ShowPopOut"
+                       PopOutChanged="PopOutChanged"
+                       Zoomable="Zoomable"
+                       ShowZoom="ShowZoom"
+                       MaxZoom="5"
+                       @bind-Zoom="ZoomLevel"
+                       PopOutBlocked="PopOutBlocked"
+                       ShowFullscreen="ShowFullscreen"
+                       MicrophoneMuted="MicrophoneMuted"
+                       ScreenSharing="ScreenSharing"
+                       CameraActive="CameraActive"
+                       Status="@Status"
+                       StatusTone="StatusTone"
+                       Drawing="Drawing"
+                       ShowDrawingToolbar="ShowDrawingToolbar"
+                       DrawingReadOnly="DrawingReadOnly"
+                       DrawingTool="Tool"
+                       DrawingToolChanged="ToolChanged"
+                       @bind-Strokes="StrokesA"
+                       StrokeAdded="DrawnOnFirst"
+                       StrokesRemoved="RemovedOnFirst">
+            <ActionsContent>
+                <LyraButton Id="media-tile-capture" Variant="LyraButtonVariant.Ghost" Label="Capture the frame" OnClick="ExportAsync">
+                    <Icon><LyraIcon Name="LyraIconName.Image" /></Icon>
+                </LyraButton>
+            </ActionsContent>
+        </LyraMediaTile>
+        <LyraMediaTile @ref="_second"
+                       Id="media-tile-b"
+                       Class="gallery-media-tile--square"
+                       Stream="CurrentStream"
+                       Name="Grace Hopper"
+                       Initials="GH"
+                       Fit="Fit"
+                       Muted="Muted"
+                       ShowFullscreen="ShowFullscreen"
+                       MicrophoneMuted="MicrophoneMuted"
+                       ScreenSharing="ScreenSharing"
+                       CameraActive="CameraActive"
+                       Status="@Status"
+                       StatusTone="StatusTone"
+                       Drawing="Drawing"
+                       ShowDrawingToolbar="ShowDrawingToolbar"
+                       DrawingReadOnly="DrawingReadOnly"
+                       DrawingTool="Tool"
+                       DrawingToolChanged="ToolChanged"
+                       @bind-Strokes="StrokesB"
+                       StrokeAdded="DrawnOnSecond"
+                       StrokesRemoved="RemovedOnSecond" />
+    </div>
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraBadge Id="media-tile-count-a" Tone="LyraTone.Info">First tile: @StrokesA.Count @(StrokesA.Count == 1 ? "stroke" : "strokes")</LyraBadge>
+        <LyraBadge Id="media-tile-count-b" Tone="LyraTone.Info">Second tile: @StrokesB.Count @(StrokesB.Count == 1 ? "stroke" : "strokes")</LyraBadge>
+        <LyraBadge Id="media-tile-popout-state" Tone="@(PopOutState == "blocked" ? LyraTone.Warning : LyraTone.Neutral)">Window: @PopOutState</LyraBadge>
+        <LyraBadge Id="media-tile-zoom-state" Tone="LyraTone.Neutral">Zoom: @Math.Round(ZoomLevel * 100) %</LyraBadge>
+        <LyraButton Id="media-tile-camera" Variant="LyraButtonVariant.Secondary" OnClick="UseCameraAsync">
+            <Icon><LyraIcon Name="LyraIconName.VideoCamera" /></Icon>
+            <ChildContent><span>Use my camera</span></ChildContent>
+        </LyraButton>
+        <LyraButton Id="media-tile-rename" Variant="LyraButtonVariant.Secondary" OnClick="RenameFirst">
+            <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+            <ChildContent><span>Rename the first tile</span></ChildContent>
+        </LyraButton>
+        <LyraButton Id="media-tile-demo" Variant="LyraButtonVariant.Secondary" OnClick="UseDemoAsync">
+            <Icon><LyraIcon Name="LyraIconName.Monitor" /></Icon>
+            <ChildContent><span>Use the demo stream</span></ChildContent>
+        </LyraButton>
+        <LyraButton Id="media-tile-fullscreen-code" Variant="LyraButtonVariant.Secondary" OnClick="FullscreenAsync">
+            <Icon><LyraIcon Name="LyraIconName.CornersOut" /></Icon>
+            <ChildContent><span>Full screen from code</span></ChildContent>
+        </LyraButton>
+        <LyraButton Id="media-tile-export" Variant="LyraButtonVariant.Secondary" OnClick="ExportAsync">
+            <Icon><LyraIcon Name="LyraIconName.Image" /></Icon>
+            <ChildContent><span>Export as PNG</span></ChildContent>
+        </LyraButton>
+    </LyraRow>
+    <LyraText Id="media-tile-message" Tone="LyraTextTone.Muted" role="status">@Message</LyraText>
+    @if (Exported is not null)
+    {
+        <img id="media-tile-export-image" class="gallery-media-export" src="@Exported" alt="The exported video frame with the strokes drawn over it" />
+        <LyraText Tone="LyraTextTone.Muted">The current frame at the native size of the video, with the strokes of the first tile over it: @ExportKilobytes KB of PNG, made in the browser.</LyraText>
+    }
+</LyraStack>

@@ -1,0 +1,7 @@
+@namespace LyraEuropa.Blazor.Components
+@if (!Hidden)
+{
+    <polyline class="@CssClass" points="@PointText" fill="none" data-lyra-tip="@LyraChartContext.Tip(ChartContext, Title)" />
+}
+
+@implements IDisposable

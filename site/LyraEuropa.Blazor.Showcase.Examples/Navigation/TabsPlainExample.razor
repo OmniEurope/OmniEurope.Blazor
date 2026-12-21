@@ -1,0 +1,12 @@
+@* The simplest strip: titles only, the last tab disabled. *@
+<LyraTabs Label="Period" @bind-Value="Selected">
+    <LyraTabsItem Key="day" Title="Day">
+        <LyraText Element="LyraTextElement.Paragraph">The appointments of the day.</LyraText>
+    </LyraTabsItem>
+    <LyraTabsItem Key="week" Title="Week">
+        <LyraText Element="LyraTextElement.Paragraph">The appointments of the week.</LyraText>
+    </LyraTabsItem>
+    <LyraTabsItem Key="month" Title="Month" Disabled="true">
+        <LyraText Element="LyraTextElement.Paragraph">The appointments of the month.</LyraText>
+    </LyraTabsItem>
+</LyraTabs>

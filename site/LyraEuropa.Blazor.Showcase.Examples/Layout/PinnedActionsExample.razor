@@ -1,0 +1,32 @@
+@* PinnedActionsContent: the action that must stay within reach is never folded behind "Show more". Wide, it
+   ends line 1 just before the "⋮" menu; under 40rem it takes a line below line 2 (here the subtitle), aligned to the end, the
+   menu staying at the end of the title row, "Show more" closed or open. ActionsContent (here a split button)
+   and the badges fold as elsewhere. *@
+<LyraPageHeader Id="details-pinned" Level="LyraHeadingLevel.H2" Framed="true" ShowBack="true" ShowTrail="false"
+                Title="Pipeline run #2842" Subtitle="Started by the nightly schedule">
+    <Icon><LyraIcon Name="LyraIconName.RocketLaunch" /></Icon>
+    <Badges>
+        <LyraBadge Tone="LyraTone.Success">Online</LyraBadge>
+        <LyraBadge Tone="LyraTone.Neutral">Production</LyraBadge>
+    </Badges>
+    <ActionsContent>
+        <LyraSplitButton Id="details-pinned-split" Size="LyraControlSize.Small" Text="Edit">
+            <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+            <ChildContent>
+                <LyraMenuItem>Duplicate</LyraMenuItem>
+            </ChildContent>
+        </LyraSplitButton>
+    </ActionsContent>
+    <PinnedActionsContent>
+        <LyraButton Id="details-pinned-relaunch" Variant="LyraButtonVariant.Primary" Size="LyraControlSize.Small">
+            <Icon><LyraIcon Name="LyraIconName.Refresh" /></Icon>
+            <ChildContent><span>Run again</span></ChildContent>
+        </LyraButton>
+    </PinnedActionsContent>
+    <MenuContent>
+        <LyraMenuItem><Icon><LyraIcon Name="LyraIconName.Edit" /></Icon><ChildContent>Edit</ChildContent></LyraMenuItem>
+        <LyraMenuItem><Icon><LyraIcon Name="LyraIconName.Copy" /></Icon><ChildContent>Duplicate</ChildContent></LyraMenuItem>
+        <LyraMenuItem><Icon><LyraIcon Name="LyraIconName.Archive" /></Icon><ChildContent>Archive</ChildContent></LyraMenuItem>
+        <LyraMenuItem><Icon><LyraIcon Name="LyraIconName.Delete" /></Icon><ChildContent>Remove</ChildContent></LyraMenuItem>
+    </MenuContent>
+</LyraPageHeader>

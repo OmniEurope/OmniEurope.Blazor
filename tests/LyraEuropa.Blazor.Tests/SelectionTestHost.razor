@@ -1,0 +1,62 @@
+<EditForm EditContext="@EditContext">
+    <LyraDropDown TValue="string" Id="drop-down" Options="@Options" AllowEmpty="true" @bind-Value="Model.Single" />
+    <LyraListBox Id="multi-select" Multiple="true" Options="@Options" @bind-Value="Model.Multiple" />
+    <LyraListBox Id="list-box" Options="@Options" @bind-Value="Model.ListValue" />
+    <LyraAutocomplete TValue="string" Id="autocomplete" Search="SearchAsync" Debounce="@Debounce" @bind-Value="Model.Autocomplete" />
+    <LyraCheckBoxList TValue="string" Id="checkbox-list" Label="Choix" Options="@Options" @bind-Value="Model.Checked" />
+    <LyraRadioButtonList TValue="string" Id="radio-list" Label="Choix unique" Options="@Options" @bind-Value="Model.Radio" />
+    <LyraSelectBar TValue="string" Id="select-bar" Label="Vue" Options="@Options" @bind-Value="Model.Bar" />
+    <LyraDatePicker Id="date" Minimum="@MinimumDate" Maximum="@MaximumDate" @bind-Value="Model.Date" />
+    <LyraDateTimePicker Id="date-time" Minimum="@MinimumMoment" Maximum="@MaximumMoment" @bind-Value="Model.Moment" />
+    <LyraSlider Id="slider" Minimum="0" Maximum="10" Step="0.5" @bind-Value="Model.Amount" />
+    <LyraColorPicker Id="color" @bind-Value="Model.Color" />
+</EditForm>
+
+@code {
+    public IReadOnlyList<LyraOption<string>> Options { get; } =
+    [
+        new("alpha", "Alpha"),
+        new("beta", "Beta"),
+        new("gamma", "Gamma")
+    ];
+
+    [Parameter]
+    public TimeSpan Debounce { get; set; } = TimeSpan.FromMilliseconds(1);
+
+    public SelectionTestModel Model { get; } = new();
+    public EditContext EditContext { get; private set; } = default!;
+    public int SearchCount { get; private set; }
+    public string? LastSearch { get; private set; }
+    private DateOnly MinimumDate { get; } = new(2020, 1, 1);
+    private DateOnly MaximumDate { get; } = new(2030, 12, 31);
+    private DateTime MinimumMoment { get; } = new(2020, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
+    private DateTime MaximumMoment { get; } = new(2030, 12, 31, 23, 59, 0, DateTimeKind.Unspecified);
+
+    protected override void OnInitialized() => EditContext = new EditContext(Model);
+
+    private Task<IReadOnlyList<LyraOption<string>>> SearchAsync(string text, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        SearchCount++;
+        LastSearch = text;
+        IReadOnlyList<LyraOption<string>> results = Options
+            .Where(option => option.Text.Contains(text, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        return Task.FromResult(results);
+    }
+
+    public sealed class SelectionTestModel
+    {
+        public string Single { get; set; } = string.Empty;
+        public IReadOnlyList<string> Multiple { get; set; } = Array.Empty<string>();
+        public string ListValue { get; set; } = string.Empty;
+        public string Autocomplete { get; set; } = string.Empty;
+        public IReadOnlyList<string> Checked { get; set; } = Array.Empty<string>();
+        public string Radio { get; set; } = string.Empty;
+        public string Bar { get; set; } = string.Empty;
+        public DateOnly? Date { get; set; }
+        public DateTime? Moment { get; set; }
+        public double Amount { get; set; }
+        public string Color { get; set; } = "#000000";
+    }
+}

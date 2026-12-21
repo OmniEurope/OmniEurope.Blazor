@@ -1,0 +1,29 @@
+@* The menu floats over the content, which keeps its width, and leaves a rail of icons once closed; a click on
+   the veil closes it again. *@
+<LyraThemeScope Appearance="LyraAppearance.Light" Density="LyraDensity.Compact">
+    <LyraLayout>
+        <LyraHeader>
+            <LyraSidebarToggle Open="Open" OpenChanged="@(value => Open = value)"
+                               Controls="shell-rail" Reveal="LyraSidebarReveal.Overlay" Label="Show or hide the floating menu" />
+            <LyraHeading Level="LyraHeadingLevel.H4">Floating menu</LyraHeading>
+        </LyraHeader>
+        <LyraBody>
+            <LyraSidebar Id="shell-rail" Open="Open" OpenChanged="@(value => Open = value)"
+                         Reveal="LyraSidebarReveal.Overlay" Collapse="LyraSidebarCollapse.Icons" Backdrop="true"
+                         Label="Floating menu">
+                <LyraPanelMenu Label="Sections" Display="LyraPanelMenuDisplay.IconAndText" Density="LyraDensity.Spacious">
+                    <LyraPanelMenuItem Text="Logs" Href="components/page-shell" Match="LyraNavMatch.Exact">
+                        <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+                    </LyraPanelMenuItem>
+                    <LyraPanelMenuItem Text="Filters" Match="LyraNavMatch.None">
+                        <Icon><LyraIcon Name="LyraIconName.Filter" /></Icon>
+                    </LyraPanelMenuItem>
+                </LyraPanelMenu>
+            </LyraSidebar>
+            <LyraMain ContentWidth="LyraLayoutWidth.Content" AriaLabelledBy="shell-rail-title">
+                <LyraHeading Id="shell-rail-title" Level="LyraHeadingLevel.H5">Content</LyraHeading>
+                <LyraText Element="LyraTextElement.Paragraph">Open the menu: it floats over this text instead of pushing it.</LyraText>
+            </LyraMain>
+        </LyraBody>
+    </LyraLayout>
+</LyraThemeScope>

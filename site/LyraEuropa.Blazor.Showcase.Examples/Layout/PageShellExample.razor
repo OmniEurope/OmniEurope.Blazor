@@ -1,0 +1,25 @@
+@* The frame of an application page: the layout takes the full width, the header can stay pinned at the top,
+   and the body holds the main area, which sets the reading width and stays the landmark that skip links and
+   focus aim at. *@
+<LyraLayout>
+    <LyraSkipLink TargetId="page-shell-main" />
+    <LyraHeader Sticky="Sticky" Surface="Surface">
+        <LyraIcon Name="LyraIconName.Home" />
+        <LyraHeading Level="LyraHeadingLevel.H4">My application</LyraHeading>
+        <LyraBadge Tone="LyraTone.Accent">@PageShellWidths.Label(ContentWidth)</LyraBadge>
+    </LyraHeader>
+    <LyraBody>
+        <LyraMain Id="page-shell-main" FocusTarget="FocusTarget" AriaLabelledBy="@(LabelledBy ? "page-shell-title" : null)"
+                  ContentWidth="ContentWidth" Scrollable="Scrollable" AutoHideScrollbar="AutoHideScrollbar">
+            <LyraHeading Id="page-shell-title" Level="LyraHeadingLevel.H5">Main content</LyraHeading>
+            @foreach (var paragraph in PageShellWidths.Paragraphs)
+            {
+                <LyraText Element="LyraTextElement.Paragraph">@paragraph</LyraText>
+            }
+        </LyraMain>
+    </LyraBody>
+</LyraLayout>
+
+@* A host-owned startup splash sits outside Blazor's root; here none exists, which is the safe absence path. *@
+<LyraBootSplash SplashId="page-shell-absent-splash" OnHide="@(found => SplashFound = found)" />
+<LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@SplashStatus</LyraText>

@@ -1,5 +1,5 @@
 // PLAN-019 lots 1 and 2: the user preferences in a real browser, through the appearance the package
-// keeps (OmniAppearanceState) and the live preview of the Thèmes page, which binds nothing. A change made
+// keeps (LyraAppearanceState) and the live preview of the Thèmes page, which binds nothing. A change made
 // in the appearance window lands in localStorage under omni:pref: and survives a reload; the same change
 // made in a second tab repaints the first one through the storage event, without any action there; with
 // localStorage refused (a page whose storage throws, as blocked site data does) the page keeps working
@@ -19,7 +19,7 @@ const windowButton = '#demo-appearance-window';
 // The showcase speaks French or English (a refused localStorage keeps the default language): a label is
 // looked for in both.
 const english = { Sombre: 'Dark', Clair: 'Light' };
-const modeButton = mode => [mode, english[mode]].map(title => `.omni-appearance-window .omni-appearance-window__mode[title="${title}"]`).join(', ');
+const modeButton = mode => [mode, english[mode]].map(title => `.lyra-appearance-window .lyra-appearance-window__mode[title="${title}"]`).join(', ');
 const storedAppearance = `(() => {
   const key = Object.keys(localStorage).find(name => name.startsWith('omni:pref:') && name.endsWith(':omni.appearance'));
   if (!key) return null;
@@ -27,11 +27,11 @@ const storedAppearance = `(() => {
   return { key, entry, value: JSON.parse(entry.Value) };
 })()`;
 // The preferences of every scope, and the rows of the demonstration store.
-const clearPreferences = "(() => { for (const key of Object.keys(localStorage)) if (key.startsWith('omni:pref')) localStorage.removeItem(key); for (const key of Object.keys(sessionStorage)) if (key.startsWith('omni-showcase-demo-store:')) sessionStorage.removeItem(key); })()";
-// The demonstration store of the showcase (site/OmniEurope.Blazor.Showcase/Preferences/DemoPreferenceStore.cs,
+const clearPreferences = "(() => { for (const key of Object.keys(localStorage)) if (key.startsWith('omni:pref')) localStorage.removeItem(key); for (const key of Object.keys(sessionStorage)) if (key.startsWith('lyra-showcase-demo-store:')) sessionStorage.removeItem(key); })()";
+// The demonstration store of the showcase (site/LyraEuropa.Blazor.Showcase/Preferences/DemoPreferenceStore.cs,
 // opted in by ?store=demo): its row of the appearance in sessionStorage, the cache entry of its scope in
 // localStorage, and the mark of the last synchronization, which only a synchronization writes.
-const demoRowKey = 'omni-showcase-demo-store:omni.appearance';
+const demoRowKey = 'lyra-showcase-demo-store:omni.appearance';
 const demoCacheKey = 'omni:pref:demo:omni.appearance';
 const demoState = `(() => {
   const parse = text => { if (!text) return null; const entry = JSON.parse(text); return { ...entry, Value: entry.Value === null ? null : JSON.parse(entry.Value) }; };
@@ -48,7 +48,7 @@ export async function preferenceSteps(session, results) {
   const { endpoint, siteUrl } = probeOptions('Test-ShowcaseScriptsProbe.mjs');
   const step = session.stepRecorder(results);
   const { cspClean } = session;
-  const previewMode = () => evaluate(`document.querySelector(${JSON.stringify(preview)})?.getAttribute('data-omni-theme') ?? null`);
+  const previewMode = () => evaluate(`document.querySelector(${JSON.stringify(preview)})?.getAttribute('data-lyra-theme') ?? null`);
   // Reloads the application at its root (the static host has no fallback for deep links), then opens the page.
   const reload = async (query = '') => {
     await session.reloadShowcase(siteUrl + query);
@@ -67,14 +67,14 @@ export async function preferenceSteps(session, results) {
   check(await previewMode() === 'system', `Aperçu inattendu au départ : ${await previewMode()}.`);
   await openWindow();
   await clickOn(modeButton('Sombre'));
-  await waitFor('l\'aperçu repeint en sombre', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-omni-theme') === 'dark'`);
-  await evaluate("document.querySelector('.omni-appearance-window button[aria-label=\"Augmenter la taille du texte\"], .omni-appearance-window button[aria-label=\"Increase the text size\"]').click()");
+  await waitFor('l\'aperçu repeint en sombre', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-lyra-theme') === 'dark'`);
+  await evaluate("document.querySelector('.lyra-appearance-window button[aria-label=\"Augmenter la taille du texte\"], .lyra-appearance-window button[aria-label=\"Increase the text size\"]').click()");
   await waitFor('la taille du texte posée sur la racine', "document.documentElement.dataset.oeTextSize === '6'");
   await waitFor('la préférence écrite', `${storedAppearance}?.value.textSize === 6`);
   const written = await evaluate(storedAppearance);
   check(written.key === 'omni:pref:local:omni.appearance' && written.value.appearance === 'Dark' && written.value.version === 1 && written.entry.Dirty === false,
     `Préférence écrite inattendue : ${JSON.stringify(written)}.`);
-  await clickOn('.omni-appearance-window .omni-appearance-window__apply');
+  await clickOn('.lyra-appearance-window .lyra-appearance-window__apply');
   step(`fenêtre d'apparence sans liaison : aperçu repeint et préférence écrite sous ${written.key}`);
 
   // 2. The look survives a reload: read back from localStorage before the preview draws.
@@ -90,12 +90,12 @@ export async function preferenceSteps(session, results) {
     await second.navigate(siteUrl);
     await second.waitFor("typeof Blazor !== 'undefined' && typeof Blazor.navigateTo === 'function' && document.getElementById('showcase-theme') !== null");
     await second.evaluate(`Blazor.navigateTo(${JSON.stringify(themesPage)})`);
-    await second.waitFor(`document.querySelector(${JSON.stringify(windowButton)}) !== null && document.querySelector(${JSON.stringify(preview)})?.getAttribute('data-omni-theme') === 'dark'`);
+    await second.waitFor(`document.querySelector(${JSON.stringify(windowButton)}) !== null && document.querySelector(${JSON.stringify(preview)})?.getAttribute('data-lyra-theme') === 'dark'`);
     await second.evaluate(`document.querySelector(${JSON.stringify(windowButton)}).click()`);
     await second.waitFor(`document.querySelector(${JSON.stringify(modeButton('Clair'))}) !== null`);
     await second.evaluate(`document.querySelector(${JSON.stringify(modeButton('Clair'))}).click()`);
-    await second.waitFor(`document.querySelector(${JSON.stringify(preview)}).getAttribute('data-omni-theme') === 'light'`);
-    const secondCsp = await second.evaluate('JSON.stringify(window.__omniSecondCsp ?? [])');
+    await second.waitFor(`document.querySelector(${JSON.stringify(preview)}).getAttribute('data-lyra-theme') === 'light'`);
+    const secondCsp = await second.evaluate('JSON.stringify(window.__lyraSecondCsp ?? [])');
     check(second.errors.length === 0, `Console du second onglet en erreur : ${second.errors.join(' | ')}`);
     check(secondCsp === '[]', `Violations CSP dans le second onglet : ${secondCsp}`);
   }
@@ -103,7 +103,7 @@ export async function preferenceSteps(session, results) {
     second.close();
     await send('Target.closeTarget', { targetId });
   }
-  await waitFor('le premier onglet repeint par l\'autre', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-omni-theme') === 'light'`);
+  await waitFor('le premier onglet repeint par l\'autre', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-lyra-theme') === 'light'`);
   step('changement fait dans un second onglet appliqué au premier par l\'événement storage');
 
   // 4. localStorage refused: the preferences live in memory for the page, without any error.
@@ -115,10 +115,10 @@ export async function preferenceSteps(session, results) {
     check(await previewMode() === 'system', `Aperçu inattendu sans stockage : ${await previewMode()}.`);
     await openWindow();
     await clickOn(modeButton('Sombre'));
-    await waitFor('l\'aperçu repeint sans stockage', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-omni-theme') === 'dark'`);
-    await clickOn('.omni-appearance-window .omni-appearance-window__apply');
+    await waitFor('l\'aperçu repeint sans stockage', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-lyra-theme') === 'dark'`);
+    await clickOn('.lyra-appearance-window .lyra-appearance-window__apply');
     // Within the page the look still holds: away and back, read from the memory copy.
-    await session.visit('/components/badges', '.omni-badge');
+    await session.visit('/components/badges', '.lyra-badge');
     await session.visit(themesPage, preview);
     check(await previewMode() === 'dark', `Apparence perdue dans la page sans stockage : ${await previewMode()}.`);
     await pause(300);
@@ -134,7 +134,7 @@ export async function preferenceSteps(session, results) {
   await reload();
   await evaluate(clearPreferences);
   await reload('?store=demo');
-  check(await evaluate('window.omniShowcaseDemoStore.active') === 0, 'La page n\'a pas demandé la base de démonstration.');
+  check(await evaluate('window.lyraShowcaseDemoStore.active') === 0, 'La page n\'a pas demandé la base de démonstration.');
   const empty = await evaluate(demoState);
   check(empty.row === null && empty.cache === null && empty.syncMark === null, `Base de démonstration non vide au départ : ${JSON.stringify(empty)}.`);
   check(await previewMode() === 'system', `Aperçu inattendu avec la base de démonstration : ${await previewMode()}.`);
@@ -143,10 +143,10 @@ export async function preferenceSteps(session, results) {
   // is confirmed with the same date.
   await openWindow();
   await clickOn(modeButton('Sombre'));
-  await waitFor('l\'aperçu repeint en sombre avec la base', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-omni-theme') === 'dark'`);
+  await waitFor('l\'aperçu repeint en sombre avec la base', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-lyra-theme') === 'dark'`);
   await waitFor('la préférence écrite dans la base de démonstration et confirmée dans le cache',
     `(state => state.row?.Value?.appearance === 'Dark' && state.cache?.Dirty === false && Date.parse(state.cache.UpdatedAt) === Date.parse(state.row.UpdatedAt))(${demoState})`);
-  await clickOn('.omni-appearance-window .omni-appearance-window__apply');
+  await clickOn('.lyra-appearance-window .lyra-appearance-window__apply');
   const stored = await evaluate(demoState);
   check(stored.cache.Value.appearance === 'Dark' && stored.row.Key === 'omni.appearance' && await evaluate("localStorage.getItem('omni:pref:local:omni.appearance') === null"),
     `Écriture inattendue avec la base : ${JSON.stringify(stored)}.`);
@@ -155,7 +155,7 @@ export async function preferenceSteps(session, results) {
   // 5b. Another device writes a newer row: nothing changes until a synchronization, then the stale cache
   // entry is replaced and the page repaints without a reload. The tab coming back into view is the trigger
   // (the package listens to visibilitychange; a headless tab never leaves the view, so the event is dispatched).
-  await evaluate('window.__omniDemoNoReload = true');
+  await evaluate('window.__lyraDemoNoReload = true');
   const newer = new Date(Date.parse(stored.cache.UpdatedAt) + 60_000).toISOString();
   await evaluate(writeDemoRow({ ...stored.cache.Value, appearance: 'Light' }, newer));
   await pause(1500);
@@ -163,10 +163,10 @@ export async function preferenceSteps(session, results) {
     'Le cache a suivi la base sans synchronisation : l\'étape ne prouverait pas la synchronisation.');
   check(await evaluate("document.visibilityState === 'visible'"), 'Onglet non visible : le retour au premier plan ne serait pas éprouvé.');
   await evaluate("document.dispatchEvent(new Event('visibilitychange'))");
-  await waitFor('l\'aperçu repeint par la base, sans rechargement', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-omni-theme') === 'light'`);
+  await waitFor('l\'aperçu repeint par la base, sans rechargement', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-lyra-theme') === 'light'`);
   const synced = await evaluate(demoState);
   check(synced.cache.Value.appearance === 'Light' && Date.parse(synced.cache.UpdatedAt) === Date.parse(newer) && synced.cache.Dirty === false
-    && Date.parse(synced.syncMark) === Date.parse(newer) && await evaluate('window.__omniDemoNoReload === true'),
+    && Date.parse(synced.syncMark) === Date.parse(newer) && await evaluate('window.__lyraDemoNoReload === true'),
     `Synchronisation inattendue : ${JSON.stringify(synced)}.`);
   step('base de démonstration : ligne plus récente écrite côté base, cache périmé remplacé et page repeinte au retour sur l\'onglet, sans rechargement');
 
@@ -175,18 +175,18 @@ export async function preferenceSteps(session, results) {
   await evaluate(writeDemoRow({ ...synced.cache.Value, appearance: 'Dark' }, later));
   check((await evaluate(demoState)).cache.Value.appearance === 'Light', 'Le cache a changé avant le rechargement.');
   await reload('?store=demo');
-  await waitFor('l\'aperçu repeint par la base après rechargement', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-omni-theme') === 'dark'`);
+  await waitFor('l\'aperçu repeint par la base après rechargement', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-lyra-theme') === 'dark'`);
   await waitFor('le cache remplacé par la ligne de la base', `(state => state.cache?.Value?.appearance === 'Dark' && Date.parse(state.cache.UpdatedAt) === ${Date.parse(later)})(${demoState})`);
   step('base de démonstration : après rechargement, la ligne plus récente de la base l\'emporte sur le cache');
 
   // 5d. The periodic synchronization (&sync=1): a newer row reaches the page with no trigger at all.
   await reload('?store=demo&sync=1');
-  check(await evaluate('window.omniShowcaseDemoStore.active') === 1, 'La synchronisation périodique de démonstration n\'est pas demandée.');
+  check(await evaluate('window.lyraShowcaseDemoStore.active') === 1, 'La synchronisation périodique de démonstration n\'est pas demandée.');
   check(await previewMode() === 'dark', `Aperçu inattendu avant la synchronisation périodique : ${await previewMode()}.`);
   const latest = new Date(Date.parse(later) + 60_000).toISOString();
   const current = await evaluate(demoState);
   await evaluate(writeDemoRow({ ...current.cache.Value, appearance: 'Light' }, latest));
-  await waitFor('l\'aperçu repeint par la synchronisation périodique', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-omni-theme') === 'light'`);
+  await waitFor('l\'aperçu repeint par la synchronisation périodique', `document.querySelector(${JSON.stringify(preview)}).getAttribute('data-lyra-theme') === 'light'`);
   check(Date.parse((await evaluate(demoState)).syncMark) === Date.parse(latest), 'Marque de synchronisation non avancée par la synchronisation périodique.');
   step('base de démonstration : synchronisation périodique, ligne plus récente appliquée sans action');
 
@@ -198,7 +198,7 @@ export async function preferenceSteps(session, results) {
   check(beforeReload.row.Value.appearance === 'Light', `Ligne de la base inattendue avant l'écriture interrompue : ${JSON.stringify(beforeReload.row)}.`);
   await evaluate(`localStorage.setItem('${demoCacheKey}', ${JSON.stringify(JSON.stringify({ Value: JSON.stringify({ ...beforeReload.cache.Value, appearance: 'Dark' }), UpdatedAt: interrupted, Dirty: true }))})`);
   await reload('?store=demo');
-  check(await evaluate('window.omniShowcaseDemoStore.active') === 0, 'Une synchronisation périodique de démonstration tourne : la preuve ne vaut rien.');
+  check(await evaluate('window.lyraShowcaseDemoStore.active') === 0, 'Une synchronisation périodique de démonstration tourne : la preuve ne vaut rien.');
   const reloadedAt = Date.now();
   await waitFor('l\'écriture interrompue envoyée à la base dès l\'ouverture', `(state => state.row?.Value?.appearance === 'Dark' && Date.parse(state.row.UpdatedAt) === ${Date.parse(interrupted)} && state.cache?.Dirty === false)(${demoState})`);
   const sentAfter = Date.now() - reloadedAt;
@@ -212,7 +212,7 @@ export async function preferenceSteps(session, results) {
   // The shipped look again for whatever follows: nothing kept, the root attributes gone.
   await reload();
   check(await evaluate(storedAppearance) === null && await previewMode() === 'system', 'Préférences d\'apparence restées après la sonde.');
-  await session.visit('/components/badges', '.omni-badge');
+  await session.visit('/components/badges', '.lyra-badge');
 }
 
 // A second tab driven through its own CDP connection: evaluation, waits, and its console errors.
@@ -238,7 +238,7 @@ async function connectTab(endpoint, targetId) {
   await send('Log.enable');
   await send('Page.enable');
   await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: "window.__omniSecondCsp = []; document.addEventListener('securitypolicyviolation', event => window.__omniSecondCsp.push(`${event.violatedDirective} ${event.blockedURI}`));"
+    source: "window.__lyraSecondCsp = []; document.addEventListener('securitypolicyviolation', event => window.__lyraSecondCsp.push(`${event.violatedDirective} ${event.blockedURI}`));"
   });
   const navigate = url => send('Page.navigate', { url });
   return { evaluate, waitFor, navigate, errors, close: () => socket.close() };

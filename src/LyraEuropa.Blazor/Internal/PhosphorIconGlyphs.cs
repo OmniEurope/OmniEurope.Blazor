@@ -1,0 +1,47 @@
+using System.Collections.Frozen;
+using System.Text;
+
+namespace LyraEuropa.Blazor.Components;
+
+// Built-in outlines, traced from the Phosphor Icons "regular" set (MIT).
+// Attribution and licence text live in docs/third-party-licenses and eng/vendored-assets.json.
+// A chosen catalogue, not the full set: the glyphs the package renders itself plus every icon its
+// applications display, one per LyraIconName value. The outlines live in PhosphorIcons.txt, embedded
+// as UTF-8 and read once, on the first icon rendered: as C# string literals they cost two bytes a
+// character. An application that needs a new icon adds its name there; LyraIcon.Glyph stays
+// available for a one-off outline.
+internal static class PhosphorIconGlyphs
+{
+    private const string ResourceName = "LyraEuropa.Blazor.PhosphorIcons.txt";
+
+    private static readonly Lazy<FrozenDictionary<LyraIconName, LyraIconGlyph>> Catalog = new(Load);
+
+    /// <summary>The built-in outline of an icon name; a value without one throws.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The name has no built-in outline.</exception>
+    internal static LyraIconGlyph For(LyraIconName name) =>
+        Catalog.Value.TryGetValue(name, out var glyph)
+            ? glyph
+            : throw new ArgumentOutOfRangeException(nameof(name), name, "The icon name has no glyph.");
+
+    // One line per icon: the LyraIconName member, a tab, then the path data on the 256 unit grid.
+    private static FrozenDictionary<LyraIconName, LyraIconGlyph> Load()
+    {
+        using var resource = typeof(PhosphorIconGlyphs).Assembly.GetManifestResourceStream(ResourceName)
+            ?? throw new InvalidOperationException($"The icon catalogue resource {ResourceName} is missing from the assembly.");
+        using var reader = new StreamReader(resource, Encoding.UTF8);
+
+        var glyphs = new Dictionary<LyraIconName, LyraIconGlyph>();
+        while (reader.ReadLine() is { } line)
+        {
+            if (line.Length == 0 || line[0] == '#')
+            {
+                continue;
+            }
+
+            var tab = line.IndexOf('\t', StringComparison.Ordinal);
+            glyphs.Add(Enum.Parse<LyraIconName>(line.AsSpan(0, tab)), LyraIconGlyph.Phosphor(line[(tab + 1)..]));
+        }
+
+        return glyphs.ToFrozenDictionary();
+    }
+}

@@ -1,4 +1,4 @@
-namespace OmniEurope.Blazor.Tests;
+namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
 /// A stream that is only read forward, never sought nor written: the base of the test streams that wrap a

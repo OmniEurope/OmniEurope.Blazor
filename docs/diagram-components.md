@@ -1,19 +1,19 @@
 # Carte mentale (famille Diagram)
 
-La famille Diagram fournit une carte mentale interactive dessinée en SVG : `OmniMindMap`, sa barre
-d'actions `OmniMindMapToolbar` et son panneau `OmniMindMapNodeProperties`. Le comportement est celui de
+La famille Diagram fournit une carte mentale interactive dessinée en SVG : `LyraMindMap`, sa barre
+d'actions `LyraMindMapToolbar` et son panneau `LyraMindMapNodeProperties`. Le comportement est celui de
 l'éditeur de cartes mentales d'origine, porté sans dépendance ni emprunt à une autre bibliothèque de
 composants ; seuls le clavier et l'accessibilité ont été ajoutés, parce que le contrat les exige.
-S'y ajoutent la disposition en couches d'un graphe orienté (`OmniGraphLayout`) et l'historique de
-commits en graphe (`OmniGitGraph`), décrits plus bas.
+S'y ajoutent la disposition en couches d'un graphe orienté (`LyraGraphLayout`) et l'historique de
+commits en graphe (`LyraGitGraph`), décrits plus bas.
 
 ## Document
 
-`OmniMindMapDocument` est la carte : `RootId`, `Nodes`, `Edges` et `Notes`. Il est immuable ; chaque
+`LyraMindMapDocument` est la carte : `RootId`, `Nodes`, `Edges` et `Notes`. Il est immuable ; chaque
 modification produit un nouveau document, remonté par `DocumentChanged`, et l'historique garde les
 trente derniers.
 
-`OmniMindMapDocument.FromJson` et `ToJson` lisent et écrivent le format de graphe que cet éditeur stocke
+`LyraMindMapDocument.FromJson` et `ToJson` lisent et écrivent le format de graphe que cet éditeur stocke
 (`{"rootId","nodes","edges","notes"}`), à la main et dans l'ordre des propriétés du format. Les
 propriétés inconnues sont conservées à chaque niveau (`AdditionalProperties`) et réécrites telles
 quelles. Les caractères accentués et les apostrophes sont écrits comme l'éditeur d'origine les écrivait,
@@ -28,18 +28,18 @@ graphe dont tous les nœuds sont à l'origine est disposé une fois en étoile �
 compte comme une modification.
 
 ```razor
-<OmniMindMap @bind-Document="Carte"
+<LyraMindMap @bind-Document="Carte"
              @bind-ViewState="Vue"
              ReadOnly="LectureSeule"
              Label="Carte du projet"
              OnNodeSelect="SurSelection">
     <ToolbarContent>
-        <OmniMindMapToolbar />
+        <LyraMindMapToolbar />
     </ToolbarContent>
     <PanelContent>
-        <OmniMindMapNodeProperties />
+        <LyraMindMapNodeProperties />
     </PanelContent>
-</OmniMindMap>
+</LyraMindMap>
 ```
 
 ## Paramètres et événements
@@ -48,16 +48,16 @@ compte comme une modification.
 | --- | --- |
 | `Document` / `DocumentChanged` | La carte, et la nouvelle carte après chaque modification (ajout, déplacement, renommage, couleur, suppression, lien, réorganisation, annulation, rétablissement). |
 | `ReadOnly` | La carte se sélectionne, se déplace, se zoome, se centre et s'ajuste, mais rien n'est ajouté, déplacé, recoloré ni supprimé. |
-| `ContextLabels` | `OmniMindMapLabels` : textes des actions pour un hôte dont le vocabulaire diffère. Un texte laissé nul vient des ressources. Le menu contextuel, la barre et les annonces emploient les mêmes. |
+| `ContextLabels` | `LyraMindMapLabels` : textes des actions pour un hôte dont le vocabulaire diffère. Un texte laissé nul vient des ressources. Le menu contextuel, la barre et les annonces emploient les mêmes. |
 | `OnNodeSelect` | Le nœud sélectionné, ou `null` quand aucun nœud seul ne l'est (rien, un lien, plusieurs nœuds). |
 | `ViewState` / `ViewStateChanged` | Décalage et zoom (0,1 à 5). Nul au premier rendu : la carte s'ajuste au canevas, et se réajuste quand le canevas change de taille tant que le lecteur n'a pas agi sur la carte (appui, clic, touche, menu) et que l'hôte n'a pas déplacé la vue. Ensuite, un canevas redimensionné (le panneau des propriétés qui s'ouvre à la sélection et se ferme au clic sur le fond) ne change plus le zoom : seuls la molette, le pincement, les touches de zoom et les actions de la barre ou du menu le font. |
-| `OnNodeRename` | Demande de renommage (double clic, F2, Entrée, menu). Sans gestionnaire, le focus va au champ texte d'un `OmniMindMapNodeProperties` de la carte. |
-| `Label` | Nom accessible du canevas (`string?`), « Carte mentale » par défaut. `OmniMindMapToolbar.Label` nomme de même la barre d'actions. |
+| `OnNodeRename` | Demande de renommage (double clic, F2, Entrée, menu). Sans gestionnaire, le focus va au champ texte d'un `LyraMindMapNodeProperties` de la carte. |
+| `Label` | Nom accessible du canevas (`string?`), « Carte mentale » par défaut. `LyraMindMapToolbar.Label` nomme de même la barre d'actions. |
 | `ToolbarContent`, `PanelContent` | Emplacements au-dessus et à côté du canevas. |
 
-`OmniMindMapToolbar` propose exactement les actions de la page d'origine : nœud, supprimer, dupliquer,
+`LyraMindMapToolbar` propose exactement les actions de la page d'origine : nœud, supprimer, dupliquer,
 lien, centrer, réorganiser, ajuster ; en lecture seule, centrer et ajuster seulement.
-`OmniMindMapNodeProperties` édite le texte, la couleur (liste et pastilles), la taille de police (8 à
+`LyraMindMapNodeProperties` édite le texte, la couleur (liste et pastilles), la taille de police (8 à
 48), le gras, l'italique, la largeur (0 à 500) et la hauteur (0 à 300) du nœud sélectionné ; sans
 sélection il garde sa place, avec son titre et « Sélectionnez un nœud pour modifier ses propriétés », pour que
 l'appui sur un nœud ne rétrécisse pas le dessin sous le pointeur. Il reste visible mais désactivé en lecture seule. Tous deux doivent être
@@ -90,14 +90,14 @@ gauche dans une page écrite de droite à gauche comme dans les autres.
 
 ## CSP et thème
 
-Razor rend tout le dessin ; `omni-mindmap.js` ne fait que suivre le geste en cours en écrivant des
+Razor rend tout le dessin ; `lyra-mindmap.js` ne fait que suivre le geste en cours en écrivant des
 attributs SVG (`transform`, `d`, `x`, `y`, `width`, `height`, `visibility`) et des classes, puis rend le
 résultat à .NET. Il n'écrit ni `style`, ni propriété CSS, ni `innerHTML`. Le menu contextuel est placé
 par les attributs géométriques d'un `foreignObject`. La carte fonctionne donc sous `style-src 'self'`.
 
-Chaque couleur de nœud est un groupe de trois jetons, `--omni-mindmap-{groupe}-fill`, `-stroke` et
+Chaque couleur de nœud est un groupe de trois jetons, `--lyra-mindmap-{groupe}-fill`, `-stroke` et
 `-text`, pour `root`, `green`, `blue`, `yellow`, `red`, `pink`, `orange`, `purple`, `teal`, `indigo`,
-`gray` et `note`, plus `--omni-mindmap-edge` pour les liens. Le texte de chaque groupe atteint au moins
+`gray` et `note`, plus `--lyra-mindmap-edge` pour les liens. Le texte de chaque groupe atteint au moins
 4,5:1 sur son fond. La sélection, le lien en cours et le lasso reprennent les jetons d'accent, de succès
 et de danger du thème. `prefers-reduced-motion` coupe la transition du contour des nœuds.
 
@@ -106,49 +106,49 @@ et de danger du thème. `prefers-reduced-motion` coupe la transition du contour 
 Trois paramètres, tous inactifs par défaut, font de la carte un graphe orienté :
 
 - `Directed` : chaque lien part du bord de sa source et s'arrête sur le bord de sa cible, sous une pointe
-  de flèche (un `marker` SVG, teinte `--omni-mindmap-edge`) ; il court à l'horizontale quand les boîtes
-  sont plus éloignées en largeur qu'en hauteur, à la verticale sinon. `omni-mindmap.js` recalcule le
+  de flèche (un `marker` SVG, teinte `--lyra-mindmap-edge`) ; il court à l'horizontale quand les boîtes
+  sont plus éloignées en largeur qu'en hauteur, à la verticale sinon. `lyra-mindmap.js` recalcule le
   même tracé pendant un glisser.
 - `NodeTemplate` : le contenu de l'hôte (icône, état, compteur) dessiné dans la boîte à la place du
   libellé, dans un `foreignObject` qui ne capte pas le pointeur. Le nœud reste annoncé par son libellé
   et se sélectionne, se déplace et se relie comme un autre ; le contenu ne doit donc porter aucun
   contrôle. Un nœud dessiné ainsi devrait fixer `Width` et `Height`.
-- `LayeredLayout` (`OmniGraphLayoutOptions`) : la disposition automatique, appliquée à un document sans
+- `LayeredLayout` (`LyraGraphLayoutOptions`) : la disposition automatique, appliquée à un document sans
   positions et par l'action « Réorganiser », devient la disposition en couches ci-dessous, centrée sur le
   canevas, au lieu de la disposition radiale autour de la racine.
 
-## Disposition en couches : `OmniGraphLayout`
+## Disposition en couches : `LyraGraphLayout`
 
-`OmniGraphLayout.Layered(nodes, edges, options)` place un graphe orienté en couches, à la manière de
+`LyraGraphLayout.Layered(nodes, edges, options)` place un graphe orienté en couches, à la manière de
 Sugiyama, en .NET, pour la carte mentale ou pour un hôte qui dessine son propre graphe. Chaque lien va
 d'une couche vers une couche ultérieure (un cycle est rompu en retournant l'un de ses liens), un long lien
 traverse les couches intermédiaires, l'ordre dans chaque couche est choisi pour réduire les croisements
 et chaque nœud est centré sur ses voisins autant que l'espacement le permet. Le résultat
-(`OmniGraphLayoutResult`) donne le centre de chaque nœud (`OmniGraphPoint`) et la taille du dessin ; le
+(`LyraGraphLayoutResult`) donne le centre de chaque nœud (`LyraGraphPoint`) et la taille du dessin ; le
 même graphe, dans le même ordre, donne toujours le même dessin.
 
-- `OmniGraphLayoutNode(Id, Width, Height)` : un identifiant répété est ignoré, une taille négative ou non
-  finie compte pour zéro. `OmniGraphLayoutEdge(From, To)` : un lien vers un nœud inconnu, une boucle ou
+- `LyraGraphLayoutNode(Id, Width, Height)` : un identifiant répété est ignoré, une taille négative ou non
+  finie compte pour zéro. `LyraGraphLayoutEdge(From, To)` : un lien vers un nœud inconnu, une boucle ou
   un lien répété sont ignorés.
-- `OmniGraphLayoutOptions` : `Direction` (`OmniGraphDirection.LeftToRight` par défaut, ou
+- `LyraGraphLayoutOptions` : `Direction` (`LyraGraphDirection.LeftToRight` par défaut, ou
   `TopToBottom`), `NodeSpacing` (40) et `LayerSpacing` (80).
-- `OmniGraphLayout.Layered(document, options)` rend le document de carte mentale avec chaque nœud placé,
+- `LyraGraphLayout.Layered(document, options)` rend le document de carte mentale avec chaque nœud placé,
   positions arrondies à l'unité, rien d'autre ne changeant.
 
-## Historique de commits : `OmniGitGraph`
+## Historique de commits : `LyraGitGraph`
 
-`OmniGitGraph<TItem>` dessine un historique de commits en graphe : une ligne par commit, du plus récent
+`LyraGitGraph<TItem>` dessine un historique de commits en graphe : une ligne par commit, du plus récent
 au plus ancien, ses voies calculées à partir des seuls identifiants de parents (`KeyOf`, `ParentsOf`, le
 premier parent d'abord) et dessinées à côté de la ligne de l'hôte (`RowTemplate`). Chaque commit
 prolonge la voie du premier enfant qui l'attend ; son premier parent la reprend, tout autre parent en
 ouvre une (ou rejoint la sienne), et les voies des autres enfants se referment sur lui. Un parent absent
 de la page, plus ancien, garde sa voie jusqu'en bas. Les voies prennent tour à tour les huit couleurs de
-graphique (`--omni-chart-color-0` à `-7`) ; un commit de fusion est un point évidé.
+graphique (`--lyra-chart-color-0` à `-7`) ; un commit de fusion est un point évidé.
 
 `Items` (obligatoire) donne les commits, du plus récent au plus ancien, chacun avant ses parents.
 
 - Chaque ligne porte son propre petit dessin SVG, masqué aux technologies d'assistance ; toutes les
-  lignes ont la même hauteur, `--omni-git-graph-row-height` (par défaut la hauteur de contrôle moins 0,25 rem, 1,5 rem en densité confortable), pour que les traits d'une
+  lignes ont la même hauteur, `--lyra-git-graph-row-height` (par défaut la hauteur de contrôle moins 0,25 rem, 1,5 rem en densité confortable), pour que les traits d'une
   ligne rejoignent ceux de la suivante, et un texte plus long est coupé d'une ellipse.
 - La liste est une `ol` nommée par `Label` (« Historique des commits » par défaut) ; un commit de
   fusion est annoncé par une phrase masquée à l'œil (« Commit de fusion. »), seule information du dessin

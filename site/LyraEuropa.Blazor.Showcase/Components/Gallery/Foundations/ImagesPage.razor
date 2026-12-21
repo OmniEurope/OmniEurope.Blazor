@@ -1,0 +1,65 @@
+@page "/components/images"
+@using LyraEuropa.Blazor.Showcase.Examples.Foundations
+
+<GalleryPageFrame Slug="images">
+    <Settings>
+        <LyraSettingsSection Title="@Text["ImagesSettingsTitle"]" Description="@Text["ImagesSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["ImagesSource"]" Description="@Text["ImagesSourceDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Image" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="SampleImage" Options="@SourceOptions" @bind-Value="Source" Label="@Text["ImagesSource"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ImagesBox"]" Description="@Text["ImagesBoxDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="ImageBox" Options="@BoxOptions" @bind-Value="Box" Label="@Text["ImagesBox"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ImagesFit"]" Description="@Text["ImagesFitDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.PictureInPicture" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraImageFit" Options="@FitOptions" @bind-Value="Fit" Label="@Text["ImagesFit"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ImagesLoading"]" Description="@Text["ImagesLoadingDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraImageLoading" Options="@LoadingOptions" @bind-Value="Loading" Label="@Text["ImagesLoading"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ImagesPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-images-stage">
+                    <ImageExample Source="Source" Box="Box" Fit="Fit" Loading="Loading" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ImagesFitsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["ImagesFitsDescription"]</LyraText>
+                    <div class="gallery-images-stage">
+                        <ImageFitsExample />
+                    </div>
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ImagesLoadingsTitle"]</HeaderContent>
+            <ChildContent><ImageLoadingsExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ImagesSourcesTitle"]</HeaderContent>
+            <ChildContent><ImageSourcesExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

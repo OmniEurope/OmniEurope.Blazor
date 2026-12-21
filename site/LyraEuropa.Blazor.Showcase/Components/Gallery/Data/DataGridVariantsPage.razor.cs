@@ -1,0 +1,10 @@
+using LyraEuropa.Blazor.Showcase.Resources.Gallery;
+
+namespace LyraEuropa.Blazor.Showcase.Components.Gallery.Data;
+
+/// <summary>The Data grid variants page: the grid sized, capped, edited, grouped and filled in many ways.</summary>
+public partial class DataGridVariantsPage
+{
+    [Inject]
+    private IStringLocalizer<DataStrings> Text { get; set; } = default!;
+}
