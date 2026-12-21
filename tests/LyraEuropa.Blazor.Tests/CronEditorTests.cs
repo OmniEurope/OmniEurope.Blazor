@@ -1084,6 +1084,263 @@ public sealed class CronEditorTests : LyraBunitContext
         Assert.Empty(_failures);
     }
 
+    [Theory]
+    [InlineData(HostAnswer.NormalisesLate, "0 4 * * mon", "0 4 * * mon,fri", "0 4 * * MON,FRI")]
+    [InlineData(HostAnswer.OptimisticLate, "0 4 * * 1", "0 4 * * 1,5", "0 4 * * 1,5")]
+    public void A_text_whose_save_runs_is_kept_when_a_former_save_renders_another_value(HostAnswer answer, string first, string second, string kept)
+    {
+        using var _ = English();
+        var host = RenderSavingHost("0 3 * * *", answer);
+        host.Instance.FailingSave = answer == HostAnswer.OptimisticLate ? 0 : null;
+        host.FindAll("button[role=radio]")[4].Click();
+        host.Find("input.lyra-text-box").Input(first);
+        host.Find("input.lyra-text-box").Input(second);
+
+        Act(host, () => host.InvokeAsync(() => host.Instance.Finish(0)));
+        Assert.Equal(second, host.Find("input.lyra-text-box").GetAttribute("value"));
+
+        Act(host, () => host.InvokeAsync(() => host.Instance.Finish(1)));
+        Assert.Equal(kept, host.Find("input.lyra-text-box").GetAttribute("value"));
+        Assert.Equal(kept, host.Instance.Value);
+    }
+
+    [Theory]
+    [InlineData(HostAnswer.NormalisesLate, "0 4 * * mon", "0 4 * * mon,", "0 4 * * MON")]
+    [InlineData(HostAnswer.OptimisticLate, "0 4 * * 1", "0 4 * * 1,", "0 3 * * *")]
+    [InlineData(HostAnswer.KeepsLateWithoutTask, "0 4 * * 1", "0 4 * * 1,", "0 4 * * 1")]
+    public void An_unfinished_text_is_kept_when_the_save_before_it_renders_another_value(HostAnswer answer, string first, string unfinished, string held)
+    {
+        using var _ = English();
+        var host = RenderSavingHost("0 3 * * *", answer);
+        host.Instance.FailingSave = answer == HostAnswer.OptimisticLate ? 0 : null;
+        host.FindAll("button[role=radio]")[4].Click();
+        var field = host.FindComponent<LyraTextBox>().Instance;
+        host.Find("input.lyra-text-box").Input(first);
+        host.Find("input.lyra-text-box").Input(unfinished);
+
+        Act(host, () => host.InvokeAsync(() => host.Instance.Finish(0)));
+
+        Assert.Equal(held, host.Instance.Value);
+        Assert.Equal(unfinished, host.Find("input.lyra-text-box").GetAttribute("value"));
+        Assert.Same(field, host.FindComponent<LyraTextBox>().Instance);
+        host.Find("form").Submit();
+        Assert.Empty(host.Instance.Submitted);
+        // Leaving the text shows what the host holds.
+        host.Instance.Answer = HostAnswer.Keeps;
+        host.FindAll("button[role=radio]")[0].Click();
+        host.FindAll("button[role=radio]")[4].Click();
+        Assert.Equal(held, host.Find("input.lyra-text-box").GetAttribute("value"));
+    }
+
+    [Theory]
+    [InlineData(HostAnswer.RefusesLate, "0 */6 * * *", 2)]
+    [InlineData(HostAnswer.ThrowsLate, "0 */6 * * *", 2)]
+    [InlineData(HostAnswer.KeepsLate, "0 3 * * 1", 1)]
+    public void A_value_from_elsewhere_during_a_save_waits_for_its_end(HostAnswer answer, string kept, int radio)
+    {
+        using var _ = English();
+        var host = RenderSavingHost("0 3 * * *", answer);
+        host.FindAll("button[role=radio]")[1].Click();
+
+        host.InvokeAsync(() => host.Instance.Set("0 */6 * * *"));
+        Assert.Equal("0 3 * * 1", host.Find(".lyra-cron__expression code").TextContent);
+        Act(host, () => host.InvokeAsync(() => host.Instance.Finish(0)));
+
+        Assert.Equal(kept, host.Instance.Value);
+        Assert.Equal(kept, host.Find(".lyra-cron__expression code").TextContent);
+        Assert.Equal("true", host.FindAll("button[role=radio]")[radio].GetAttribute("aria-checked"));
+
+        // With no save running and nothing being typed, a value from elsewhere is shown at once.
+        host.InvokeAsync(() => host.Instance.Set("0 3 5 * *"));
+        Assert.Equal("0 3 5 * *", host.Find(".lyra-cron__expression code").TextContent);
+        Assert.Equal("true", host.FindAll("button[role=radio]")[3].GetAttribute("aria-checked"));
+    }
+
+    [Fact]
+    public void A_value_from_elsewhere_does_not_cut_an_unfinished_text_and_a_reset_shows_it()
+    {
+        using var _ = English();
+        var host = RenderSavingHost("0 3 * * *", HostAnswer.Keeps);
+        host.FindAll("button[role=radio]")[4].Click();
+        host.Find("input.lyra-text-box").Input("0 4 * *");
+
+        host.InvokeAsync(() => host.Instance.Set("0 */6 * * *"));
+        Assert.Equal("0 4 * *", host.Find("input.lyra-text-box").GetAttribute("value"));
+        host.Find("form").Submit();
+        Assert.Empty(host.Instance.Submitted);
+
+        host.InvokeAsync(() => host.Instance.Reset("0 */6 * * *"));
+        Assert.Equal("0 */6 * * *", host.Find(".lyra-cron__expression code").TextContent);
+        host.Find("form").Submit();
+        Assert.Equal(["0 */6 * * *"], host.Instance.Submitted);
+    }
+
+    [Fact]
+    public void An_emptied_text_agrees_with_a_host_that_removes_the_schedule()
+    {
+        using var _ = English();
+        var host = RenderSavingHost("0 3 * * *", HostAnswer.Keeps);
+        host.FindAll("button[role=radio]")[4].Click();
+        host.Find("input.lyra-text-box").Input(string.Empty);
+        Assert.Single(host.FindAll(".lyra-cron__error"));
+
+        host.InvokeAsync(() => host.Instance.Set(null));
+
+        Assert.Empty(host.FindAll(".lyra-cron__error"));
+        Assert.Equal("No schedule set.", host.Find(".lyra-cron__description").TextContent);
+        host.Find("form").Submit();
+        Assert.Equal([null], host.Instance.Submitted);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_form_marked_unmodified_during_a_save_keeps_the_unfinished_text_and_can_be_reset_after_it(bool markedByTheSave)
+    {
+        using var _ = English();
+        var host = RenderSavingHost("0 3 * * *", HostAnswer.RefusesLate);
+        host.Instance.MarksUnmodified = markedByTheSave;
+        host.FindAll("button[role=radio]")[4].Click();
+        host.Find("input.lyra-text-box").Input("0 4 * * 1");
+        host.Find("input.lyra-text-box").Input("0 4 * * 1,");
+        if (!markedByTheSave)
+        {
+            host.InvokeAsync(() => host.Instance.Reset("0 3 * * *"));
+        }
+
+        Act(host, () => host.InvokeAsync(() => host.Instance.Finish(0)));
+
+        // The text is not saved: it stays, and the field says again that it is modified.
+        Assert.Equal("0 4 * * 1,", host.Find("input.lyra-text-box").GetAttribute("value"));
+        Assert.True(host.Instance.IsModified);
+        host.Find("form").Submit();
+        Assert.Empty(host.Instance.Submitted);
+
+        host.InvokeAsync(() => host.Instance.Reset("0 3 * * *"));
+        Assert.Equal("0 3 * * *", host.Find(".lyra-cron__expression code").TextContent);
+        Assert.False(host.Instance.IsModified);
+        host.Find("form").Submit();
+        Assert.Equal(["0 3 * * *"], host.Instance.Submitted);
+    }
+
+    [Fact]
+    public void A_host_that_fails_when_the_field_is_marked_modified_again_is_heard()
+    {
+        using var _ = English();
+        var host = RenderSavingHost("0 3 * * *", HostAnswer.KeepsLate);
+        host.Instance.MarksUnmodified = true;
+        host.FindAll("button[role=radio]")[4].Click();
+        host.Find("input.lyra-text-box").Input("0 4 * * 1");
+        host.Find("input.lyra-text-box").Input("0 4 * * 1,");
+        host.Instance.FailsOnFieldChanged();
+
+        Act(host, () => host.InvokeAsync(() => host.Instance.Finish(0)));
+
+        Assert.Equal(["not followed"], _failures);
+        Assert.Equal("0 4 * * 1,", host.Find("input.lyra-text-box").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void A_form_marked_unmodified_during_a_save_with_no_unfinished_text_stays_unmodified()
+    {
+        using var _ = English();
+        var host = RenderSavingHost("0 3 * * *", HostAnswer.RefusesLate);
+        host.FindAll("button[role=radio]")[1].Click();
+
+        host.InvokeAsync(() => host.Instance.Reset("0 3 * * *"));
+        Act(host, () => host.InvokeAsync(() => host.Instance.Finish(0)));
+
+        Assert.Equal("0 3 * * *", host.Find(".lyra-cron__expression code").TextContent);
+        Assert.False(host.Instance.IsModified);
+    }
+
+    [Fact]
+    public void A_locked_editor_with_an_unfinished_text_is_reset_like_another()
+    {
+        using var _ = English();
+        var host = RenderSavingHost("0 3 * * *", HostAnswer.Keeps);
+        host.FindAll("button[role=radio]")[4].Click();
+        host.Find("input.lyra-text-box").Input("garbage");
+        host.InvokeAsync(() => host.Instance.Lock());
+
+        host.InvokeAsync(() => host.Instance.Reset("0 3 * * *"));
+
+        Assert.DoesNotContain("garbage", host.Markup, StringComparison.Ordinal);
+        Assert.Equal("0 3 * * *", host.Find(".lyra-cron__expression code").TextContent);
+    }
+
+    [Fact]
+    public void A_save_the_host_does_not_return_passes_for_a_refusal_until_its_value_arrives()
+    {
+        using var _ = English();
+        var host = RenderSavingHost("0 3 * * 1", HostAnswer.KeepsLateWithoutTask);
+        host.FindAll("button[role=radio]")[4].Click();
+
+        host.Find("input.lyra-text-box").Input("0 4 * * *");
+        Assert.Equal("0 3 * * 1", host.Find("input.lyra-text-box").GetAttribute("value"));
+
+        // The value then comes as one from elsewhere: the simple choice that writes it replaces the raw field.
+        host.InvokeAsync(() => host.Instance.Finish(0));
+        Assert.Equal("0 4 * * *", host.Find(".lyra-cron__expression code").TextContent);
+        Assert.Equal("true", host.FindAll("button[role=radio]")[0].GetAttribute("aria-checked"));
+        Assert.Empty(host.FindAll("input.lyra-text-box"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_host_that_does_not_render_after_the_save_is_answered_by_a_failure_or_by_its_next_render(bool fails)
+    {
+        using var _ = English();
+        var save = new TaskCompletionSource();
+        var value = "0 3 * * *";
+        var editor = Render<LyraCronEditor>(parameters => parameters
+            .Add(component => component.Value, value)
+            .Add(component => component.ValueExpression, () => value)
+            .Add(component => component.ValueChanged, new EventCallback<string>(null, (Func<string, Task>)(_ => save.Task))));
+        Pick(editor, 1);
+
+        var failure = Record.Exception(() =>
+        {
+            editor.InvokeAsync(() =>
+            {
+                if (fails)
+                {
+                    save.SetException(new InvalidOperationException("not saved"));
+                }
+                else
+                {
+                    save.SetResult();
+                }
+            });
+            // Nothing the host passed says that the choice was refused: it stays until the host renders.
+            Assert.Equal(fails ? "0 3 * * *" : "0 3 * * 1", editor.Find(".lyra-cron__expression code").TextContent);
+            editor.Render(parameters => parameters.Add(component => component.Value, value));
+        });
+
+        Assert.Equal(fails ? "not saved" : null, failure?.Message);
+        Assert.Equal("0 3 * * *", editor.Find(".lyra-cron__expression code").TextContent);
+        Assert.Equal("true", Radio(editor, 0).GetAttribute("aria-checked"));
+    }
+
+    [Fact]
+    public void A_save_that_ends_after_the_editor_is_removed_with_an_unfinished_text_leaves_the_form_alone()
+    {
+        using var _ = English();
+        var host = RenderSavingHost("0 3 * * *", HostAnswer.RefusesLate);
+        host.FindAll("button[role=radio]")[4].Click();
+        host.Find("input.lyra-text-box").Input("0 4 * * 1");
+        host.Find("input.lyra-text-box").Input("0 4 * * 1,");
+        host.InvokeAsync(() => host.Instance.Remove());
+        host.InvokeAsync(() => host.Instance.Reset("0 3 * * *"));
+
+        Act(host, () => host.InvokeAsync(() => host.Instance.Finish(0)));
+
+        Assert.False(host.Instance.IsModified);
+        host.Find("form").Submit();
+        Assert.Equal(["0 3 * * *"], host.Instance.Submitted);
+    }
+
     private IRenderedComponent<SavingHost> RenderSavingHost(string? initial, HostAnswer answer)
     {
         var host = Render<SavingHost>(parameters => parameters.Add(component => component.Initial, initial));
@@ -1246,7 +1503,13 @@ public sealed class CronEditorTests : LyraBunitContext
         ThrowsAtOnce,
         ThrowsLate,
         NormalisesAtOnce,
-        NormalisesLate
+        NormalisesLate,
+
+        /// <summary>Assigns at once, saves, and puts the last saved value back when the save fails.</summary>
+        OptimisticLate,
+
+        /// <summary>Saves then assigns, like <see cref="KeepsLate"/>, without returning its task.</summary>
+        KeepsLateWithoutTask
     }
 
     /// <summary>
@@ -1259,6 +1522,8 @@ public sealed class CronEditorTests : LyraBunitContext
         private EditContext _form = default!;
         private int _key;
         private bool _removed;
+        private bool _locked;
+        private string? _saved;
 
         [Parameter]
         public string? Initial { get; set; }
@@ -1271,12 +1536,14 @@ public sealed class CronEditorTests : LyraBunitContext
 
         public string? Value { get; private set; }
 
-        /// <summary>The index of the one late save that throws whatever the answer; none when null.</summary>
+        /// <summary>The index of the one late save that fails whatever the answer; none when null.</summary>
         public int? FailingSave { get; set; }
 
         public bool MarksUnmodified { get; set; }
 
         public int SaveCount => _saves.Count;
+
+        public bool IsModified => _form.IsModified();
 
         public List<string?> Submitted { get; } = [];
 
@@ -1287,6 +1554,22 @@ public sealed class CronEditorTests : LyraBunitContext
             {
                 _saves[save].SetResult();
             }
+        }
+
+        /// <summary>Takes a value from elsewhere than the editor.</summary>
+        public void Set(string? value)
+        {
+            Value = value;
+            StateHasChanged();
+        }
+
+        public void FailsOnFieldChanged() =>
+            _form.OnFieldChanged += (_, _) => throw new InvalidOperationException("not followed");
+
+        public void Lock()
+        {
+            _locked = true;
+            StateHasChanged();
         }
 
         public void Reset(string? value)
@@ -1311,6 +1594,7 @@ public sealed class CronEditorTests : LyraBunitContext
         protected override void OnInitialized()
         {
             Value = Initial;
+            _saved = Initial;
             _form = new EditContext(this);
         }
 
@@ -1355,22 +1639,55 @@ public sealed class CronEditorTests : LyraBunitContext
                 content.AddAttribute(2, "Value", Value);
                 content.AddAttribute(3, "ValueChanged", EventCallback.Factory.Create<string>(this, Save));
                 content.AddAttribute(4, "ValueExpression", (Expression<Func<string>>)(() => Value!));
+                content.AddAttribute(5, "Disabled", _locked);
                 content.CloseComponent();
             }));
             builder.CloseComponent();
         }
 
-        private Task Save(string value) =>
-            Answer == HostAnswer.ThrowsAtOnce ? throw new InvalidOperationException("not saved: " + value) : SaveAsync(value);
+        private Task Save(string value)
+        {
+            if (Answer == HostAnswer.ThrowsAtOnce)
+            {
+                throw new InvalidOperationException("not saved: " + value);
+            }
+
+            var save = SaveAsync(value);
+            if (Answer != HostAnswer.KeepsLateWithoutTask)
+            {
+                return save;
+            }
+
+            _ = RenderAfterAsync(save);
+            return Task.CompletedTask;
+        }
+
+        private async Task RenderAfterAsync(Task save)
+        {
+            await save;
+            StateHasChanged();
+        }
 
         private async Task SaveAsync(string value)
         {
             var index = _saves.Count;
-            if (Answer is HostAnswer.KeepsLate or HostAnswer.RefusesLate or HostAnswer.ThrowsLate or HostAnswer.NormalisesLate)
+            if (Answer == HostAnswer.OptimisticLate)
+            {
+                Value = value;
+            }
+
+            if (Answer is HostAnswer.KeepsLate or HostAnswer.RefusesLate or HostAnswer.ThrowsLate or HostAnswer.NormalisesLate
+                or HostAnswer.OptimisticLate or HostAnswer.KeepsLateWithoutTask)
             {
                 var save = new TaskCompletionSource();
                 _saves.Add(save);
                 await save.Task;
+            }
+
+            if (Answer == HostAnswer.OptimisticLate && FailingSave == index)
+            {
+                Value = _saved;
+                return;
             }
 
             if (Answer == HostAnswer.ThrowsLate || FailingSave == index)
@@ -1381,6 +1698,7 @@ public sealed class CronEditorTests : LyraBunitContext
             if (Answer is not (HostAnswer.RefusesAtOnce or HostAnswer.RefusesLate))
             {
                 Value = Answer is HostAnswer.NormalisesAtOnce or HostAnswer.NormalisesLate ? value.ToUpperInvariant() : value;
+                _saved = Value;
             }
 
             if (MarksUnmodified)

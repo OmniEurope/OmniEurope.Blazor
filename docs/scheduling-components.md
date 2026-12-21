@@ -243,7 +243,7 @@ et la syntaxe reste disponible.
 | Paramètre | Rôle |
 | --- | --- |
 | `Value` / `ValueChanged` | L'expression. Nulle ou vide : aucune planification, aucun choix n'est sélectionné, l'éditeur montre « Aucune planification définie » et la valeur ne change pas tant qu'un choix n'est pas fait ; « Tous les jours » écrit alors minuit (`0 0 * * *`). L'éditeur montre ce que l'hôte détient : voir « Refuser une valeur » ci-dessous. |
-| `Format` | `LyraCronFormat.Standard` (défaut) : cinq champs (minute, heure, jour du mois, mois, jour de la semaine). `LyraCronFormat.WithSeconds` : six champs, les secondes d'abord. Un changement de format relit la valeur ; une expression de l'autre format est une erreur affichée, jamais réécrite. |
+| `Format` | `LyraCronFormat.Standard` (défaut) : cinq champs (minute, heure, jour du mois, mois, jour de la semaine). `LyraCronFormat.WithSeconds` : six champs, les secondes d'abord. Un changement de format relit la valeur (un texte inachevé est remplacé) ; une expression de l'autre format est une erreur affichée, jamais réécrite. |
 | `TimeZone` | Le fuseau (`TimeZoneInfo?`, UTC si nul) dans lequel les champs sont lus, donc celui des prochaines exécutions. |
 | `TimeZoneLabel` | Le nom du fuseau écrit sous le sens de la planification (`string?`) ; l'identifiant de `TimeZone` (`UTC` par défaut) si nul. |
 | `Label` | Nomme le groupe ; nul, le libellé de l'`LyraFormField` englobant (par `aria-labelledby`), sinon « Planification ». |
@@ -267,18 +267,32 @@ et la syntaxe reste disponible.
   alors l'erreur : `EditForm` ne soumet pas l'ancienne valeur à la place du texte affiché. Une valeur liée invalide est
   montrée telle quelle, avec son erreur, conservée, et retient aussi le formulaire ; un éditeur désactivé ou en lecture
   seule ne le retient pas. Un choix simple fait après une frappe part des réglages du texte tapé.
-- **Refuser une valeur** : l'hôte ne l'affecte pas, ou son `ValueChanged` échoue. Dès que `ValueChanged` a fini et que l'hôte
-  s'est rendu, l'éditeur revient à la valeur que l'hôte lui passe, comme `LyraTextBox` et `LyraSelectBar` ; si l'hôte en a écrit une
-  autre (valeur normalisée), c'est elle qui s'affiche. Rien n'est écrit à l'écran pour dire pourquoi : le message est à l'hôte.
-  - Un hôte asynchrone **rend sa tâche** (`async Task`, jamais `async void` ni une tâche lancée sans être attendue) : tant
-    qu'elle court, l'éditeur garde l'expression choisie ou tapée, quels que soient les rendus de l'hôte, et la frappe n'est pas coupée.
-    De plusieurs enregistrements en cours, c'est la fin du dernier qui décide. Sans la tâche, la valeur non encore affectée passe pour un refus.
-  - Un texte tapé depuis, pas encore valide, n'est pas remplacé quand l'expression précédente est refusée : il retient déjà le formulaire.
+- **Refuser une valeur** : l'hôte ne l'affecte pas, ou son `ValueChanged` échoue. Quand le dernier `ValueChanged` en cours a fini,
+  l'éditeur montre la dernière valeur que l'hôte lui a passée depuis le choix ou la frappe : l'ancienne s'il a refusé, une autre s'il
+  l'a normalisée. Un hôte qui ne s'est pas rendu depuis n'a rien refusé : son prochain rendu décide, ou l'échec de son gestionnaire.
+  Rien n'est écrit à l'écran pour dire pourquoi : le message est à l'hôte.
+  - Un hôte asynchrone **rend sa tâche** (`async Task`). Tant qu'un enregistrement court, l'éditeur garde ce qui est choisi ou tapé,
+    quelle que soit la valeur que l'hôte passe : l'ancienne, celle d'un enregistrement précédent (normalisée, ou remise après un
+    échec), ou une valeur venue d'ailleurs, qui n'est donc montrée qu'à la fin, si l'hôte la détient encore. La fin du dernier
+    enregistrement décide, dans quelque ordre qu'ils finissent.
+  - Un hôte optimiste (il affecte, enregistre, puis remet l'ancienne valeur en cas d'échec) ne remet l'ancienne que si sa valeur est encore
+    celle de l'enregistrement qui échoue, ou réaffecte la sienne quand le suivant réussit : l'éditeur montre à la fin ce que l'hôte détient.
+  - Sans la tâche (`async void`, ou une tâche lancée sans être attendue), `ValueChanged` finit aussitôt : la valeur pas encore affectée
+    passe pour un refus et l'ancienne revient. Affectée plus tard, elle est montrée comme une valeur venue d'ailleurs : si un choix simple
+    l'écrit (`0 4 * * *`), l'éditeur **quitte « Avancé » pour ce choix** et le champ où l'on tapait disparaît.
   - Une exception du gestionnaire, immédiate ou tardive, va à l'`ErrorBoundary` englobant, sinon au moteur de rendu (sur Blazor Server, elle
     ferme alors le circuit, comme celle d'un clic) : un hôte qui veut garder la page l'attrape et affiche son message.
-- **Remettre la même valeur** à la place d'un texte invalide : repasser une valeur identique ne se distingue pas d'un rendu
-  quelconque de l'hôte, donc le texte reste. L'hôte qui remet son formulaire à zéro appelle `EditContext.MarkAsUnmodified()` (ou
-  `MarkAsUnmodified(champ)`) et se rend : l'éditeur reprend la valeur et libère le formulaire. Sans `EditContext`, il change la `@key` de l'éditeur.
+- **Un texte inachevé n'est jamais coupé par une valeur de l'hôte** : un texte tapé qui n'est pas encore une expression reste dans son
+  champ et retient le formulaire, que l'hôte repasse la même valeur ou une autre, pendant un enregistrement ou non. Choisir un choix
+  simple en sort. Sans texte inachevé ni enregistrement en cours, une valeur changée par l'hôte est montrée aussitôt. Un changement
+  de `Format` relit la valeur et remplace le texte.
+- **Remettre la valeur de l'hôte** à la place d'un texte inachevé : l'hôte appelle `EditContext.MarkAsUnmodified()` (ou
+  `MarkAsUnmodified(champ)`) et se rend ; l'éditeur reprend la valeur et libère le formulaire. Sans `EditContext`, ou pour passer à un autre
+  enregistrement, il change la `@key` de l'éditeur.
+  - Appelé **pendant un enregistrement**, `MarkAsUnmodified` ne remplace pas le texte inachevé : un gestionnaire qui vient d'enregistrer
+    l'appelle aussi, et rien ne distingue les deux. À la fin du dernier enregistrement l'éditeur garde le texte et marque de nouveau son
+    champ comme modifié (`OnFieldChanged` est donc levé) ; un `MarkAsUnmodified` appelé ensuite est suivi. Pour annuler sans
+    attendre, l'hôte change la `@key`. Sans texte inachevé, le champ reste non modifié.
 - **Lecture d'une expression existante** : une expression qu'un choix simple écrirait (aux équivalences près :
   `*/6`, `0,6,12,18` ou `0-23/6` sont « toutes les 6 h »), est montrée avec ce choix et ses réglages ; toute autre expression
   sélectionne « Avancé ». Rien n'est réécrit à la lecture.

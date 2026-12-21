@@ -11,10 +11,13 @@ Notable changes to this project are documented here, following the Keep a Change
   until a setting is edited; an advanced field takes the raw expression, shows its error without overwriting the bound
   value and holds the form meanwhile; a sentence in the interface language says what it means and the next five runs
   (over about nine years) are listed in `TimeZone`. A value the host refuses, normalises or fails to save, at once or
-  late, is replaced by the one the host holds, and a failure of its handler reaches its error boundary. The syntax, the
-  days (both day fields must match, unlike a Linux crontab) and the clock changes are those of Cronos, with no new
-  dependency; `L`, `W`, `#` and macros are kept but have no preview. `Format` selects five fields or six with the
-  seconds, `TimeZoneLabel` names the zone. Texts in the 24 languages of the package.
+  late, is replaced by the one the host holds once the last call of `ValueChanged` has ended; until then what is chosen or
+  typed stays, whatever the host renders. No value of the host replaces a typed text that is not yet an expression: a form
+  marked unmodified while nothing is being saved, another `@key` or a change of `Format` does. A failure of the handler
+  reaches the error boundary of the host. The syntax, the days (both day fields must match, unlike a Linux crontab) and
+  the clock changes are those of Cronos, with no new dependency; `L`, `W`, `#` and macros are kept but have no preview.
+  `Format` selects five fields or six with the seconds, `TimeZoneLabel` names the zone. Texts in the 24 languages of the
+  package.
 
 ### Changed
 
