@@ -32,6 +32,12 @@ internal static class SchedulingFamily
             [
                 "Scheduling/StepTimelineExample.razor", "Scheduling/StepTimelineExample.razor.cs",
                 "Scheduling/StepTimelineOutcome.cs"
+            ]),
+        new("cron-editor", "CronEditorTitle", "CronEditorDescription", LyraIconName.Timer,
+            ["LyraCronEditor"],
+            [
+                "Scheduling/CronEditorExample.razor", "Scheduling/CronEditorExample.razor.cs",
+                "Scheduling/CronSchedulesExample.razor", "Scheduling/CronSchedulesExample.razor.cs"
             ])
     ]);
 }

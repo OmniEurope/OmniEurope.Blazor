@@ -106,4 +106,20 @@
   <data name="SchedulerViewPicker" xml:space="preserve"><value>Sélecteur intégré</value></data>
   <data name="SchedulerViewPickerDescription" xml:space="preserve"><value>Affiche le choix jour, semaine ou mois dans l&apos;en-tête ; un hôte qui a sa propre barre le retire.</value></data>
   <data name="GanttFixedTitle" xml:space="preserve"><value>Zoom imposé</value></data>
+  <data name="CronEditorTitle" xml:space="preserve"><value>Planification cron</value></data>
+  <data name="CronEditorDescription" xml:space="preserve"><value>Une expression cron éditée sans connaître la syntaxe : des choix simples l&apos;écrivent, un champ avancé la prend brute et refuse un texte invalide, et le sens et les cinq prochaines exécutions sont toujours montrés dans le fuseau choisi.</value></data>
+  <data name="CronEditorSettingsTitle" xml:space="preserve"><value>Réglages de l&apos;éditeur</value></data>
+  <data name="CronEditorSettingsDescription" xml:space="preserve"><value>Chaque réglage s&apos;applique au premier éditeur de l&apos;aperçu.</value></data>
+  <data name="CronEditorFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="CronEditorFormatDescription" xml:space="preserve"><value>Cinq champs, ou six avec les secondes d&apos;abord (forme courante des pipelines de nuit).</value></data>
+  <data name="CronEditorFormatStandard" xml:space="preserve"><value>5 champs</value></data>
+  <data name="CronEditorFormatWithSeconds" xml:space="preserve"><value>6 champs, secondes</value></data>
+  <data name="CronEditorParis" xml:space="preserve"><value>Europe/Paris</value></data>
+  <data name="CronEditorParisDescription" xml:space="preserve"><value>Lit les champs à Paris au lieu d&apos;UTC : essayez 02:30 autour du dernier dimanche de mars pour voir le changement d&apos;heure.</value></data>
+  <data name="CronEditorDisabled" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="CronEditorDisabledDescription" xml:space="preserve"><value>Désactive tous les champs de l&apos;éditeur.</value></data>
+  <data name="CronEditorReadOnly" xml:space="preserve"><value>Lecture seule</value></data>
+  <data name="CronEditorReadOnlyDescription" xml:space="preserve"><value>Montre la planification, son sens et ses prochaines exécutions sans laisser l&apos;expression changer.</value></data>
+  <data name="CronEditorPreviewTitle" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="CronEditorSchedulesTitle" xml:space="preserve"><value>Autres planifications</value></data>
 </root>

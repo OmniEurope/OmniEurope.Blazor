@@ -14,6 +14,10 @@ public partial class LyraTextBox
 
     private string TypeAttribute => Type.ToString().ToLowerInvariant();
 
+    // A host that judges the text itself, outside any edit context, marks the field with its own aria-invalid.
+    private string? InvalidAttribute => AriaInvalid
+        ?? (AdditionalAttributes?.TryGetValue("aria-invalid", out var given) == true ? given as string : null);
+
     /// <summary>A hint shown while the field is empty (<c>placeholder</c>); none by default. Not a label.</summary>
     [Parameter]
     public string? Placeholder { get; set; }

@@ -25,7 +25,7 @@ valeur (« Note : 3 sur 5 »), hors de l'ordre de tabulation, et dessine ses ét
 - `LyraCheckBoxList.Columns` (`int?`, de 1 à 6) range les cases en colonnes équilibrées, lues de haut en bas, de 5rem au moins chacune : une liste étroite en dessine moins. La ligne d'erreur reste sous toutes les colonnes.
 - `LyraListBox<TValue, TSelection>`, et `LyraCheckBoxList<TValue>`, dont `Error` marque la liste `aria-invalid` et la fait décrire par l'erreur ;
 - `LyraRadioButtonList<TValue>`, qui dessine lui-même chaque bouton radio ; `Error` (facultatif) dessine sous les choix, dans le `fieldset`, la ligne d'erreur d'`LyraFormField` (glyphe décoratif, dans une région live polie, identifiant `{Id}-error`, ou `{Name}-error` sans identifiant), marque le groupe `aria-invalid="true"` (aussi quand l'`EditContext` porte une erreur), le fait décrire par cette ligne après `AriaDescribedBy` et borde chaque bouton radio de la couleur de danger ; les options désactivées sont marquées comme telles ;
-- `LyraSelectBar<TValue>`, qui dessine lui-même chaque option ; `IconTemplate` (`RenderFragment<TValue>`) dessine une icône avant le texte de chacune, d'après sa valeur.
+- `LyraSelectBar<TValue>`, qui dessine lui-même chaque option ; `IconTemplate` (`RenderFragment<TValue>`) dessine une icône avant le texte de chacune, d'après sa valeur. Trop étroite pour ses options, la barre défile et amène l'option choisie en vue, hors des chevrons, à l'affichage puis à chaque changement de choix ; ni la page ni le focus ne bougent.
 
 `LyraListBox` est une liste native toujours ouverte (`select` à `size`) dont la hauteur est donnée
 par `VisibleRows`. Elle choisit une option ; avec `Multiple="true"`, elle devient un `select multiple`

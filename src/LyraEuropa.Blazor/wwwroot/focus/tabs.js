@@ -84,7 +84,7 @@ export function disposeSidebarOverflow(panel) {
 const OVERFLOW_STOP = 2;
 const OVERFLOW_LIGHT = 4;
 
-function configureOverflow(strip, viewportSelector, startSelector, endSelector, upright = false) {
+function configureOverflow(strip, viewportSelector, startSelector, endSelector, upright = false, chosenSelector = null) {
     if (!strip || tabOverflow.has(strip)) {
         return;
     }
@@ -112,21 +112,13 @@ function configureOverflow(strip, viewportSelector, startSelector, endSelector, 
         return box;
     };
 
-    // The browser leaves a focused item partly clipped when it is already partly in view, or under a
-    // chevron. The item reached by the keyboard is brought wholly inside the content box and clear of
-    // the chevrons, at once rather than smoothly, so the measure after it is the final one. Only keyboard
-    // focus: a button clicked earlier must not pull the strip back while the reader scrolls by hand, so
-    // a plain scroll never calls this. At either end of the box the browser stops the move, where the
-    // chevron of that side is out anyway.
-    const reveal = () => {
-        const focused = document.activeElement;
-        if (!focused || focused === viewport || !viewport.contains(focused) || !focused.matches(':focus-visible')) {
-            return;
-        }
-
+    // Brings an item wholly inside the content box and clear of the chevrons, at once rather than smoothly,
+    // so the measure after it is the final one. Only the box scrolls, never the page. At either end of the
+    // box the browser stops the move, where the chevron of that side is out anyway.
+    const bringIntoView = element => {
         const box = viewport.getBoundingClientRect();
         const padding = getComputedStyle(viewport);
-        const item = focused.getBoundingClientRect();
+        const item = element.getBoundingClientRect();
         let [low, high, itemLow, itemHigh] = upright
             ? [box.top + parseFloat(padding.paddingTop), box.bottom - parseFloat(padding.paddingBottom), item.top, item.bottom]
             : [box.left + parseFloat(padding.paddingLeft), box.right - parseFloat(padding.paddingRight), item.left, item.right];
@@ -146,6 +138,28 @@ function configureOverflow(strip, viewportSelector, startSelector, endSelector, 
         const delta = itemLow < low ? itemLow - low : itemHigh > high ? itemHigh - high : 0;
         if (Math.abs(delta) > 0.5) {
             viewport.scrollBy({ [upright ? 'top' : 'left']: delta, behavior: 'instant' });
+        }
+    };
+
+    // The browser leaves a focused item partly clipped when it is already partly in view, or under a
+    // chevron. Only keyboard focus: a button clicked earlier must not pull the strip back while the reader
+    // scrolls by hand, so a plain scroll never calls this.
+    const reveal = () => {
+        const focused = document.activeElement;
+        if (focused && focused !== viewport && viewport.contains(focused) && focused.matches(':focus-visible')) {
+            bringIntoView(focused);
+        }
+    };
+
+    // The chosen item is shown once, when the strip is first laid out (a strip drawn hidden has no width
+    // yet), then again each time another item is chosen or the items are replaced; never on a plain scroll
+    // or resize, which would take the strip back from the reader.
+    let chosenUnseen = chosenSelector !== null;
+    const revealChosen = () => {
+        const chosen = chosenUnseen && viewport.clientWidth > 0 ? viewport.querySelector(chosenSelector) : null;
+        if (chosen) {
+            chosenUnseen = false;
+            bringIntoView(chosen);
         }
     };
 
@@ -181,14 +195,24 @@ function configureOverflow(strip, viewportSelector, startSelector, endSelector, 
     // The strip also overflows when the window narrows or when a tab is added, neither of which
     // fires a scroll event.
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+        revealChosen();
         update();
         reveal();
     });
     observer?.observe(viewport);
-    const mutations = typeof MutationObserver === 'undefined' ? null : new MutationObserver(update);
-    mutations?.observe(viewport, { childList: true, subtree: true });
+    const mutations = typeof MutationObserver === 'undefined' ? null : new MutationObserver(records => {
+        // An item chosen, or items added or replaced; not a change inside an item, such as its icon.
+        if (chosenSelector !== null && records.some(record => record.type === 'attributes' || record.target === viewport)) {
+            chosenUnseen = true;
+            revealChosen();
+        }
+
+        update();
+    });
+    mutations?.observe(viewport, { childList: true, subtree: true, ...(chosenSelector === null ? {} : { attributeFilter: ['aria-checked'] }) });
 
     tabOverflow.set(strip, { viewport, start, end, onStart, onEnd, update, reveal, observer, mutations });
+    revealChosen();
     update();
 }
 
@@ -196,9 +220,9 @@ export function disposeScrollOverflow(strip) {
     disposeTabsOverflow(strip);
 }
 
-// LyraSelectBar: same chevrons, no scrollbar.
+// LyraSelectBar: same chevrons, no scrollbar, and the chosen option in view.
 export function configureSelectBarOverflow(strip) {
-    configureOverflow(strip, ':scope > .lyra-select-bar__viewport', ':scope > .lyra-select-bar__scroll--start', ':scope > .lyra-select-bar__scroll--end');
+    configureOverflow(strip, ':scope > .lyra-select-bar__viewport', ':scope > .lyra-select-bar__scroll--start', ':scope > .lyra-select-bar__scroll--end', false, '[role="radio"][aria-checked="true"]');
 }
 
 export function disposeTabsOverflow(strip) {

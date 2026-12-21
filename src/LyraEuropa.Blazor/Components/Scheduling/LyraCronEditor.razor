@@ -1,0 +1,166 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraInputBase<string>
+
+@* One group: the kind of schedule, the few settings of that kind (or the raw expression), then what the
+   expression means and when it runs next. No kind is chosen while there is no value. The inner fields are LyraNumeric, LyraToggleButton and LyraTextBox over
+   private state: they take no part in the edit context or in the enclosing form field, which belong to the
+   group's own value. A @key that moves when an entry is clamped makes the browser show the held number. *@
+<div @attributes="AdditionalAttributes"
+     id="@Id"
+     class="@InputCss("lyra-cron", Disabled ? "lyra-cron--disabled" : null)"
+     role="group"
+     aria-label="@(GroupLabelledBy is null ? EffectiveLabel : null)"
+     aria-labelledby="@GroupLabelledBy"
+     aria-invalid="@AriaInvalid"
+     aria-disabled="@(Disabled ? "true" : null)">
+    <CascadingValue TValue="EditContext" Value="null" IsFixed="true">
+        <CascadingValue TValue="FormFieldRequirement" Value="null" IsFixed="true">
+            <CascadingValue TValue="LyraFormFieldLabel" Value="null" IsFixed="true">
+                <LyraSelectBar TValue="CronPreset?"
+                               Options="PresetOptions"
+                               Label="@Localize("CronPresetLabel")"
+                               Disabled="Disabled"
+                               ReadOnly="ReadOnly"
+                               Value="_preset"
+                               ValueChanged="SelectPreset"
+                               ValueExpression="@(() => _preset)" />
+                @switch (_preset)
+                {
+                    case CronPreset.Custom:
+                        <div class="lyra-cron__section">
+                            <label class="lyra-cron__caption" for="@ExpressionId">@Localize("CronExpressionLabel")</label>
+                            <LyraTextBox Id="@ExpressionId"
+                                         Class="lyra-cron__input"
+                                         Size="Size"
+                                         Disabled="Disabled"
+                                         ReadOnly="ReadOnly"
+                                         Autocomplete="off"
+                                         AriaDescribedBy="@ExpressionDescribedBy"
+                                         aria-invalid="@(IsWrong ? "true" : null)"
+                                         Value="@_text"
+                                         ValueChanged="SetText"
+                                         ValueExpression="@(() => _text)" />
+                            <p id="@HintId" class="lyra-cron__hint">@Localize("CronFieldsHint", FieldNames)</p>
+                            @if (IsWrong)
+                            {
+                                <p id="@ErrorId" class="lyra-cron__error" role="alert">@ErrorText</p>
+                            }
+                            else if (_error.Kind == CronErrorKind.Unsupported)
+                            {
+                                <p id="@ErrorId" class="lyra-cron__unread" role="status">@ErrorText</p>
+                            }
+                        </div>
+                        break;
+                    case CronPreset.Weekly:
+                        <div class="lyra-cron__section" role="group" aria-label="@Localize("CronWeekdaysLabel")">
+                            <span class="lyra-cron__caption" aria-hidden="true">@Localize("CronWeekdaysLabel")</span>
+                            <div class="lyra-cron__days">
+                                @foreach (var day in DaysInOrder)
+                                {
+                                    var current = day;
+                                    <LyraToggleButton Size="@(Size ?? LyraControlSize.Medium)"
+                                                      Disabled="@(Disabled || ReadOnly)"
+                                                      Label="@FullDayName(current)"
+                                                      Value="_draft.Weekdays[current]"
+                                                      ValueChanged="@(on => SetDay(current, on))">@ShortDayName(current)</LyraToggleButton>
+                                }
+                            </div>
+                        </div>
+                        break;
+                    case CronPreset.EveryHours:
+                        <div class="lyra-cron__section">
+                            <span class="lyra-cron__caption">@Localize("CronEveryLabel")</span>
+                            <div class="lyra-cron__fields">
+                                <LyraSelectBar TValue="int"
+                                               Options="HourGapOptions"
+                                               Label="@Localize("CronEveryLabel")"
+                                               Disabled="Disabled"
+                                               ReadOnly="ReadOnly"
+                                               Value="_draft.EveryHours"
+                                               ValueChanged="SetEveryHours"
+                                               ValueExpression="@(() => _draft.EveryHours)" />
+                                <span class="lyra-cron__unit" aria-hidden="true">@Localize("FormatHour")</span>
+                            </div>
+                        </div>
+                        <div class="lyra-cron__section">
+                            <span class="lyra-cron__caption">@Localize("CronAtMinuteLabel")</span>
+                            <div class="lyra-cron__fields">
+                                <LyraNumeric @key="_revision + 2000000" TValue="int?" Class="lyra-cron__field" Minimum="0" Maximum="59" Step="1"
+                                             Disabled="Disabled" ReadOnly="ReadOnly" Size="Size"
+                                             aria-label="@Localize("CronAtMinuteLabel")"
+                                             Value="MinuteValue" ValueChanged="SetMinute" ValueExpression="@(() => MinuteValue)" />
+                                <span class="lyra-cron__unit" aria-hidden="true">@Localize("FormatMinute")</span>
+                            </div>
+                        </div>
+                        break;
+                    case CronPreset.Monthly:
+                        <div class="lyra-cron__section">
+                            <span class="lyra-cron__caption">@Localize("CronDayOfMonthLabel")</span>
+                            <div class="lyra-cron__fields">
+                                <LyraNumeric @key="_revision + 3000000" TValue="int?" Class="lyra-cron__field" Minimum="1" Maximum="31" Step="1"
+                                             Disabled="Disabled" ReadOnly="ReadOnly" Size="Size"
+                                             aria-label="@Localize("CronDayOfMonthLabel")"
+                                             Value="DayOfMonthValue" ValueChanged="SetDayOfMonth" ValueExpression="@(() => DayOfMonthValue)" />
+                            </div>
+                        </div>
+                        break;
+                    default:
+                        break;
+                }
+                @if (_preset is CronPreset.Daily or CronPreset.Weekly or CronPreset.Monthly)
+                {
+                    <div class="lyra-cron__section" role="group" aria-label="@Localize("CronTimeLabel")">
+                        <span class="lyra-cron__caption" aria-hidden="true">@Localize("CronTimeLabel")</span>
+                        <div class="lyra-cron__fields">
+                            <LyraNumeric @key="_revision" TValue="int?" Class="lyra-cron__field" Minimum="0" Maximum="23" Step="1"
+                                         Disabled="Disabled" ReadOnly="ReadOnly" Size="Size"
+                                         aria-label="@Localize("TimePickerHours")"
+                                         Value="HourValue" ValueChanged="SetHour" ValueExpression="@(() => HourValue)" />
+                            <span class="lyra-cron__unit" aria-hidden="true">@Localize("FormatHour")</span>
+                            <LyraNumeric @key="_revision + 1000000" TValue="int?" Class="lyra-cron__field" Minimum="0" Maximum="59" Step="1"
+                                         Disabled="Disabled" ReadOnly="ReadOnly" Size="Size"
+                                         aria-label="@Localize("TimePickerMinutes")"
+                                         Value="MinuteValue" ValueChanged="SetMinute" ValueExpression="@(() => MinuteValue)" />
+                            <span class="lyra-cron__unit" aria-hidden="true">@Localize("FormatMinute")</span>
+                        </div>
+                    </div>
+                }
+            </CascadingValue>
+        </CascadingValue>
+    </CascadingValue>
+    <div class="lyra-cron__summary">
+        @if (_schedule is null)
+        {
+            @if (_error.Kind == CronErrorKind.None)
+            {
+                <p class="lyra-cron__description" role="status">@Localize("CronEmpty")</p>
+            }
+        }
+        else
+        {
+            @if (_preset != CronPreset.Custom)
+            {
+                <p class="lyra-cron__expression">
+                    <span class="lyra-cron__caption">@Localize("CronExpressionLabel")</span>
+                    <code>@_synced</code>
+                </p>
+            }
+            <p class="lyra-cron__description" role="status">@_description</p>
+            <p class="lyra-cron__zone">@Localize("CronTimeZone", ZoneLabel)</p>
+            <p id="@NextId" class="lyra-cron__caption">@Localize("CronNextRunsLabel")</p>
+            @if (_next.Count == 0)
+            {
+                <p class="lyra-cron__hint">@Localize("CronNoRuns")</p>
+            }
+            else
+            {
+                <ol class="lyra-cron__next" aria-labelledby="@NextId">
+                    @foreach (var occurrence in _next)
+                    {
+                        <li><time datetime="@occurrence.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture)">@FormatOccurrence(occurrence)</time></li>
+                    }
+                </ol>
+            }
+        }
+    </div>
+</div>

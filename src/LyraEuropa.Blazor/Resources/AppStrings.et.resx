@@ -897,4 +897,38 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Vaata uuendusi</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Väljalaske märkmed</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Muudatusi pole kirjeldatud.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>Ajakava</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Ajakava liik</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Iga päev</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Valitud päevad</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>Iga N tunni järel</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Iga kuu</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Täpsem</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Kellaaeg</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>Nädalapäevad</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>Iga</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>Minutil</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>Kuupäev</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Cron-avaldis</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Väljad järjekorras: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>Järgmised käivitused</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Ajavöönd: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>Lähiaastatel käivitusi pole.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Ajakava pole määratud.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Sekundid</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Minutid</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Tunnid</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>Kuu päevad</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Kuud</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>Nädalapäevad</value></data>
+  <data name="CronAny" xml:space="preserve"><value>suvaline väärtus</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Sisestage cron-avaldis.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>Oodatakse {0} tühikutega eraldatud välja.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Vigane väärtus väljas {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Eelvaade pole saadaval: see redaktor ei loe märke L, W, # ega makrosid nagu @daily. Väärtust ei muudeta.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Iga päev kell {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Igal nädalal: {0}, kell {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>Iga {0} {1} järel, minutil {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Igal kuul, päeval {0}, kell {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Päev peab vastama mõlemale päevaväljale.</value></data>
 </root>

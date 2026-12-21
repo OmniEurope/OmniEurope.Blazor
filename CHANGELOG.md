@@ -2,6 +2,34 @@
 
 Notable changes to this project are documented here, following the Keep a Changelog format.
 
+## [Unreleased]
+
+### Added
+
+- `LyraCronEditor` and `LyraCronFormat`: an editor for a cron expression bound to a string. Simple choices (every
+  day, chosen weekdays, every N hours, a day of the month) write the expression, and the one they replace comes back
+  until a setting is edited; an advanced field takes the raw expression, shows its error without overwriting the bound
+  value and holds the form meanwhile; a sentence in the interface language says what it means and the next five runs
+  (over about nine years) are listed in `TimeZone`. A value the host refuses, normalises or fails to save, at once or
+  late, is replaced by the one the host holds once the last call of `ValueChanged` has ended; until then what is chosen or
+  typed stays, whatever the host renders. No value of the host replaces a typed text that is not yet an expression: a form
+  marked unmodified while nothing is being saved, another `@key`, a locked editor (`Disabled`, `ReadOnly`) or a change of
+  `Format`, which applies at once even during a save, does. A failure of the handler
+  reaches the error boundary of the host. The syntax, the days (both day fields must match, unlike a Linux crontab) and
+  the clock changes are those of Cronos, with no new dependency; `L`, `W`, `#` and macros are kept but have no preview.
+  `Format` selects five fields or six with the seconds, `TimeZoneLabel` names the zone. Texts in the 24 languages of the
+  package.
+
+### Changed
+
+- `LyraTextBox` keeps an `aria-invalid` passed by its host when it is outside any form, where it used to be dropped.
+  In a form (an `EditContext`) the messages of the form alone decide, as before: Blazor removes the attribute of the host.
+
+### Fixed
+
+- `LyraSelectBar`: in a place too narrow for its options, the chosen one is scrolled into view, clear of the chevrons, when
+  the bar is first shown and when the choice changes. Neither the page nor the focus moves.
+
 ## [1.0.0]
 
 Formerly OmniEurope.Blazor. The package is renamed LyraEuropa.Blazor and its version restarts at 1.0.0. The

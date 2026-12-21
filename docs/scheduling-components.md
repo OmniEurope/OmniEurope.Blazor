@@ -1,8 +1,8 @@
 # Planification (famille Scheduling)
 
 La famille Scheduling réunit ce qui place des éléments dans le temps : l'agenda (`LyraScheduler`, qui
-dessine lui-même ses trois vues jour, semaine et mois), la frise `LyraTimeline`, le diagramme de Gantt `LyraGantt` et le déroulement d'étapes
-`LyraStepTimeline`. Tout est dessiné en HTML et en SVG ; aucune position n'est posée par un attribut
+dessine lui-même ses trois vues jour, semaine et mois), la frise `LyraTimeline`, le diagramme de Gantt `LyraGantt`, le déroulement d'étapes
+`LyraStepTimeline` et l'éditeur d'expression cron `LyraCronEditor`. Tout est dessiné en HTML et en SVG ; aucune position n'est posée par un attribut
 `style` ni par un script : la frise se place par des classes, le Gantt et le déroulement par des
 attributs géométriques SVG.
 
@@ -228,6 +228,108 @@ visible, une fin antérieure à son début (horloges en désaccord) est ramenée
 exécution sans durée donne à chaque barre toute la largeur. Les durées s'écrivent comme dans un
 journal : `42s`, `3m05`, `1h20`. Chaque ligne annonce son statut et son départ par un texte réservé
 aux lecteurs d'écran (« en échec, démarrée à 1m00, durée 2m00 »).
+
+## Expression cron : `LyraCronEditor`
+
+```razor
+<LyraCronEditor @bind-Value="Planification" Format="LyraCronFormat.WithSeconds" TimeZoneLabel="UTC" />
+```
+
+Un éditeur d'expression cron lié à un `string` (`Value`/`ValueChanged`/`ValueExpression`, donc dans un `EditForm`
+comme les autres champs). Il sert à planifier un redémarrage de serveur ou des pipelines de nuit
+(`0 30 1 * * 1,5`, six champs avec secondes, en UTC) : on règle une planification sans connaître la syntaxe,
+et la syntaxe reste disponible.
+
+| Paramètre | Rôle |
+| --- | --- |
+| `Value` / `ValueChanged` | L'expression. Nulle ou vide : aucune planification, aucun choix n'est sélectionné, l'éditeur montre « Aucune planification définie » et la valeur ne change pas tant qu'un choix n'est pas fait ; « Tous les jours » écrit alors minuit (`0 0 * * *`). L'éditeur montre ce que l'hôte détient : voir « Refuser une valeur » ci-dessous. |
+| `Format` | `LyraCronFormat.Standard` (défaut) : cinq champs (minute, heure, jour du mois, mois, jour de la semaine). `LyraCronFormat.WithSeconds` : six champs, les secondes d'abord. Un changement de format montre aussitôt la dernière valeur passée par l'hôte, lue dans le nouveau format, même pendant un enregistrement ou à la place d'un texte inachevé ; une expression de l'autre format est une erreur affichée, jamais réécrite. |
+| `TimeZone` | Le fuseau (`TimeZoneInfo?`, UTC si nul) dans lequel les champs sont lus, donc celui des prochaines exécutions. |
+| `TimeZoneLabel` | Le nom du fuseau écrit sous le sens de la planification (`string?`) ; l'identifiant de `TimeZone` (`UTC` par défaut) si nul. |
+| `Label` | Nomme le groupe ; nul, le libellé de l'`LyraFormField` englobant (par `aria-labelledby`), sinon « Planification ». |
+| `Disabled`, `ReadOnly` | Désactive tous les champs ; ou montre la planification, son sens et ses exécutions sans laisser l'expression changer. |
+
+`Id`, `Class`, `Size` et `PresetName` sont ceux de `LyraInputBase` ([public-api-conventions.md](public-api-conventions.md)).
+
+- **Choix simples** (une barre de sélection) : tous les jours à HH:MM ; des jours de la semaine choisis (sept boutons
+  à bascule, dans l'ordre de la culture, au moins un reste choisi) à HH:MM ; toutes les N heures à la minute voulue ; un jour
+  du mois (1 à 31) à HH:MM. Chacun n'affiche que ses réglages et écrit son expression dès qu'il est choisi (`30 1 * * 1,5`,
+  `0 */6 * * *`) ; avec `WithSeconds` le champ des secondes vaut 0. N vaut 1, 2, 3, 4, 6, 8 ou 12, les diviseurs de 24 :
+  `*/7` tourne à 0, 7, 14 et 21 h puis à minuit, trois heures après, ce n'est pas « toutes les 7 heures ». Un nombre
+  hors bornes est ramené à la borne et le champ montre le nombre retenu.
+- **Parcourir les choix ne perd rien** : les flèches du clavier sélectionnent chaque choix au passage, comme dans tout
+  groupe de boutons radio, et chacun écrit son expression. Tant qu'aucun réglage n'est modifié, l'expression de départ est
+  gardée : revenir sur « Avancé », ou sur le choix dont elle venait, la remet telle qu'elle était écrite. Modifier un réglage
+  (une heure, un jour) ou taper une expression valide en fait la nouvelle expression de départ ; un nombre ramené à celui qui
+  était déjà retenu ne modifie rien.
+- **Avancé** : le champ de l'expression brute, avec les noms des champs dans l'ordre. Chaque frappe est relue ;
+  tant que le texte n'est pas une expression valide du format, l'erreur s'affiche sous le champ (`role="alert"`, relié
+  par `aria-describedby`, champ marqué `aria-invalid`) et **la valeur liée n'est pas modifiée**. L'`EditContext` du formulaire porte
+  alors l'erreur : `EditForm` ne soumet pas l'ancienne valeur à la place du texte affiché. Une valeur liée invalide est
+  montrée telle quelle, avec son erreur, conservée, et retient aussi le formulaire ; un éditeur désactivé ou en lecture
+  seule ne le retient pas. Un choix simple fait après une frappe part des réglages de la dernière expression valide tapée, ou de
+  la valeur que l'hôte a passée depuis (il a refusé l'expression, ou changé la valeur pendant qu'un texte restait inachevé).
+- **Ce qui est montré est ce que l'hôte détient** : quand aucun enregistrement ne court et que l'hôte s'est rendu, le choix, ses
+  réglages, l'expression, son sens et les prochaines exécutions décrivent tous la valeur de l'hôte ; seul un texte inachevé fait
+  exception : il est montré sans sens ni exécutions et retient le formulaire. Prendre un choix écrit donc toujours
+  l'expression des réglages montrés (ou celle de départ, d'où ils viennent), et la passe à l'hôte si elle diffère de la sienne.
+- **Refuser une valeur** : l'hôte ne l'affecte pas, ou son `ValueChanged` échoue. Quand le dernier `ValueChanged` en cours a fini,
+  l'éditeur montre la dernière valeur que l'hôte lui a passée depuis le choix ou la frappe : l'ancienne s'il a refusé, une autre s'il
+  l'a normalisée. Un hôte qui ne s'est pas rendu depuis n'a rien refusé : son prochain rendu décide, ou l'échec de son gestionnaire.
+  Rien n'est écrit à l'écran pour dire pourquoi : le message est à l'hôte.
+  - Un hôte asynchrone **rend sa tâche** (`async Task`). Tant qu'un enregistrement court, l'éditeur garde ce qui est choisi ou tapé,
+    quelle que soit la valeur que l'hôte passe (au même `Format`) : l'ancienne, celle d'un enregistrement précédent
+    (normalisée, ou remise après un échec), ou une valeur venue d'ailleurs, qui n'est donc montrée qu'à la fin, si l'hôte la détient encore. La fin du dernier
+    enregistrement décide, dans quelque ordre qu'ils finissent.
+  - Un hôte optimiste (il affecte, enregistre, puis remet l'ancienne valeur en cas d'échec) ne remet l'ancienne que si sa valeur est encore
+    celle de l'enregistrement qui échoue, ou réaffecte la sienne quand le suivant réussit : l'éditeur montre à la fin ce que l'hôte détient.
+  - Sans la tâche (`async void`, ou une tâche lancée sans être attendue), `ValueChanged` finit aussitôt : la valeur pas encore affectée
+    passe pour un refus et l'ancienne revient. Affectée plus tard, elle est montrée comme une valeur venue d'ailleurs : si un choix simple
+    l'écrit (`0 4 * * *`), l'éditeur **quitte « Avancé » pour ce choix** et le champ où l'on tapait disparaît.
+  - Une exception du gestionnaire, immédiate ou tardive, va à l'`ErrorBoundary` englobant, sinon au moteur de rendu (sur Blazor Server, elle
+    ferme alors le circuit, comme celle d'un clic) : un hôte qui veut garder la page l'attrape et affiche son message.
+- **Un texte inachevé n'est jamais coupé par une valeur de l'hôte** : un texte tapé qui n'est pas encore une expression reste dans son
+  champ et retient le formulaire, que l'hôte repasse la même valeur ou une autre, pendant un enregistrement ou non. Choisir un choix
+  simple en sort. Un éditeur verrouillé (`Disabled` ou `ReadOnly`), où personne ne peut le finir, montre à sa place la valeur
+  de l'hôte (pendant un enregistrement, l'expression en cours d'enregistrement) ; le texte ne revient pas au déverrouillage. Un
+  changement de `Format` remplace aussi le texte par la valeur de l'hôte. Sans texte inachevé ni enregistrement en cours, une
+  valeur changée par l'hôte est montrée aussitôt.
+- **Remettre la valeur de l'hôte** à la place d'un texte inachevé : l'hôte appelle `EditContext.MarkAsUnmodified()` (ou
+  `MarkAsUnmodified(champ)`) et se rend ; l'éditeur reprend la valeur et libère le formulaire. Sans `EditContext`, ou pour passer à un autre
+  enregistrement, il change la `@key` de l'éditeur.
+  - Appelé **pendant un enregistrement**, `MarkAsUnmodified` ne remplace pas le texte inachevé : un gestionnaire qui vient d'enregistrer
+    l'appelle aussi, et rien ne distingue les deux. À la fin du dernier enregistrement l'éditeur garde le texte et marque de nouveau son
+    champ comme modifié (`OnFieldChanged` est donc levé) ; un `MarkAsUnmodified` appelé ensuite est suivi. Pour annuler sans
+    attendre, l'hôte change la `@key`. Sans texte inachevé, le champ reste non modifié.
+- **Lecture d'une expression existante** : une expression qu'un choix simple écrirait (aux équivalences près :
+  `*/6`, `0,6,12,18` ou `0-23/6` sont « toutes les 6 h »), est montrée avec ce choix et ses réglages ; toute autre expression
+  sélectionne « Avancé ». Rien n'est réécrit à la lecture.
+- **Pas pour un crontab Linux** : l'éditeur suit Cronos, où un jour doit convenir **aux deux** champs de jours. Le cron d'Unix
+  se contente de l'un des deux : `0 0 13 * 5` y tourne tous les 13 **et** tous les vendredis, alors que l'éditeur annonce les seuls
+  vendredis 13. Ne pas s'en servir pour écrire ou relire un crontab : le sens et les prochaines exécutions affichés y seraient faux.
+- **Syntaxe lue**, celle de Cronos (comparée à Cronos 0.13.0) : `*` et son synonyme `?`, seuls ou avec un pas (`*/n`), dans tous
+  les champs ; valeurs, plages `a-b`, listes, pas (`a-b/n`, `a/n`) ; une plage à l'envers fait le tour (`22-2`, `FRI-MON`,
+  `NOV-FEB`) ; noms anglais à trois lettres des mois et des jours, `7` pour dimanche. Une étoile ne se mélange pas à une liste
+  (`*,5` est refusé). Les champs sont séparés par des espaces ou des tabulations ; une espace insécable tapée ou collée est
+  remplacée par une espace ordinaire. Quand les deux champs de jours sont restreints, un jour doit convenir **aux deux** :
+  `0 0 13 * 5` est le vendredi 13, `0 3 1-7 * 0` le premier dimanche du mois. La lecture champ par champ le rappelle en toutes lettres.
+- **Syntaxe non lue** : `L`, `L-3`, `LW`, `15W` (jour du mois), `5L`, `5#2` (jour de la semaine) et les macros
+  (`@every_second`, `@every_minute`, `@hourly`, `@daily`, `@midnight`, `@weekly`, `@monthly`, `@yearly`, `@annually`). Cronos les
+  comprend : l'éditeur ne dit donc pas qu'elles sont fausses, il dit que l'aperçu est indisponible. Déjà liée, une telle
+  expression est conservée et le formulaire se soumet ; tapée, elle n'est pas écrite dans la valeur et retient le
+  formulaire. Le `H` de Cronos (répartition), qui exige une graine, est une erreur.
+- **Sens et prochaines exécutions** : une phrase dans la langue de l'interface (une phrase complète pour les quatre choix,
+  une lecture champ par champ pour une expression libre) et les cinq prochaines exécutions (`<time datetime>`), calculées par
+  l'éditeur sans dépendance (un lecteur interne, aucun paquet ajouté) à partir de l'horloge de l'hôte (`TimeProvider`),
+  dans `TimeZone`. La recherche porte sur environ neuf ans : une planification plus rare en montre moins de cinq (deux pour
+  `0 0 29 2 *`), ou aucune. Les changements d'heure suivent Cronos. Une heure locale qui n'existe pas (à Paris, le dernier
+  dimanche de mars) a lieu au premier instant après le saut. Dans l'heure répétée (le dernier dimanche d'octobre), une heure fixe
+  (`30 2 * * *`) n'a lieu qu'une fois, à son premier instant, et un intervalle (une étoile, une plage ou un pas dans les
+  secondes, les minutes ou les heures : `30 * * * *`, `0 */2 * * *`) a lieu aux deux passages. Les dates et les noms
+  de jours suivent `CurrentCulture`, les textes `CurrentUICulture` (les 24 langues du paquet).
+- **Accessibilité** : un groupe nommé, la barre de sélection et celle des N heures en `radiogroup`, des champs numériques nommés (« Heures »,
+  « Minutes »), des boutons de jour à `aria-pressed` et au nom complet du jour, une phrase en `role="status"`.
+  Aucun style en ligne ; la mise en page passe à la ligne dans un conteneur étroit.
 
 ## Preuves et limites
 

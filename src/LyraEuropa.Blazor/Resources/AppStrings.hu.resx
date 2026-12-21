@@ -897,4 +897,38 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Újdonságok megtekintése</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Kiadási megjegyzések</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Nincs leírt változás.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>Ütemezés</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Az ütemezés típusa</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Minden nap</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Kiválasztott napok</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>N óránként</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Minden hónap</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Speciális</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Időpont</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>A hét napjai</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>Minden</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>Percben</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>A hónap napja</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Cron-kifejezés</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Mezők sorrendben: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>Következő futások</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Időzóna: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>A következő években nincs futás.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Nincs ütemezés beállítva.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Másodpercek</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Percek</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Órák</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>A hónap napjai</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Hónapok</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>A hét napjai</value></data>
+  <data name="CronAny" xml:space="preserve"><value>bármilyen érték</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Adjon meg egy cron-kifejezést.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>{0} szóközzel elválasztott mező szükséges.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Érvénytelen érték, mező: {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Az előnézet nem érhető el: ez a szerkesztő nem olvassa az L, W, # jeleket és az olyan makrókat, mint a @daily. Az érték nem változik.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Minden nap, időpont: {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Minden héten: {0}, időpont: {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>Minden {0} {1}, perc: {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Minden hónap {0}. napján, időpont: {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>A napnak mindkét napmezőnek meg kell felelnie.</value></data>
 </root>

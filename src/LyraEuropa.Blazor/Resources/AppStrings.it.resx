@@ -897,4 +897,38 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Vedi le novità</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Note di rilascio</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Nessuna modifica descritta.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>Pianificazione</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Tipo di pianificazione</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Ogni giorno</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Giorni scelti</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>Ogni N ore</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Ogni mese</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Avanzata</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Ora</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>Giorni della settimana</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>Ogni</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>Al minuto</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>Giorno del mese</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Espressione cron</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Campi, in ordine: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>Prossime esecuzioni</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Fuso orario: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>Nessuna esecuzione nei prossimi anni.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Nessuna pianificazione impostata.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Secondi</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Minuti</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Ore</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>Giorni del mese</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Mesi</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>Giorni della settimana</value></data>
+  <data name="CronAny" xml:space="preserve"><value>qualsiasi valore</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Inserisci un'espressione cron.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>Sono attesi {0} campi separati da spazi.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Valore non valido nel campo {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Anteprima non disponibile: questo editor non legge L, W, # né macro come @daily. Il valore non viene modificato.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Ogni giorno alle {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Ogni settimana: {0}, alle {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>Ogni {0} {1}, al minuto {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Ogni mese, il giorno {0}, alle {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Un giorno deve soddisfare entrambi i campi dei giorni.</value></data>
 </root>

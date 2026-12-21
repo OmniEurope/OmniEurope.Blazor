@@ -897,4 +897,38 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Zobrazit novinky</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Poznámky k verzím</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Nejsou popsány žádné změny.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>Plán</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Typ plánu</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Každý den</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Vybrané dny</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>Každých N hodin</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Každý měsíc</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Pokročilé</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Čas</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>Dny v týdnu</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>Každých</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>V minutě</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>Den v měsíci</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Výraz cron</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Pole v pořadí: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>Další spuštění</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Časové pásmo: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>V následujících letech žádné spuštění.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Není nastaven žádný plán.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Sekundy</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Minuty</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Hodiny</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>Dny v měsíci</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Měsíce</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>Dny v týdnu</value></data>
+  <data name="CronAny" xml:space="preserve"><value>libovolná hodnota</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Zadejte výraz cron.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>Očekává se {0} polí oddělených mezerami.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Neplatná hodnota v poli {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Náhled není k dispozici: tento editor nečte L, W, # ani makra jako @daily. Hodnota zůstává beze změny.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Každý den v {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Každý týden: {0}, v {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>Každých {0} {1}, v minutě {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Každý měsíc, v den {0}, v {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Den musí vyhovovat oběma polím dnů.</value></data>
 </root>

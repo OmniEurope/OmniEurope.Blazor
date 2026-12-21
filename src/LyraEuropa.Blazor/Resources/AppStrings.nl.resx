@@ -897,4 +897,38 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Bekijk wat er nieuw is</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Versie-informatie</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Er zijn geen wijzigingen beschreven.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>Planning</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Soort planning</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Elke dag</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Gekozen dagen</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>Elke N uur</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Elke maand</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Geavanceerd</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Tijd</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>Dagen van de week</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>Elke</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>Op minuut</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>Dag van de maand</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Cron-expressie</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Velden, in volgorde: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>Volgende uitvoeringen</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Tijdzone: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>Geen uitvoering in de komende jaren.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Geen planning ingesteld.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Seconden</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Minuten</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Uren</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>Dagen van de maand</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Maanden</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>Dagen van de week</value></data>
+  <data name="CronAny" xml:space="preserve"><value>elke waarde</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Voer een cron-expressie in.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>Er worden {0} velden verwacht, gescheiden door spaties.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Ongeldige waarde in het veld {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Voorbeeld niet beschikbaar: deze editor leest L, W, # en macro's zoals @daily niet. De waarde blijft ongewijzigd.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Elke dag om {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Elke week: {0}, om {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>Elke {0} {1}, op minuut {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Elke maand, op dag {0}, om {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Een dag moet aan beide dagvelden voldoen.</value></data>
 </root>

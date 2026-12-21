@@ -411,3 +411,26 @@ polyline.lyra-chart__line { fill: none; }
 .lyra-scheduler__past { background-image: repeating-linear-gradient(135deg, transparent 0 0.375rem, color-mix(in srgb, var(--lyra-color-text-muted) 24%, transparent) 0.375rem 0.5rem); }
 .lyra-scheduler__past > .lyra-scheduler__date { color: var(--lyra-color-text-muted); }
 
+/* The cron editor (LyraCronEditor): the kind of schedule, the settings of that kind (each a caption over its
+   fields, side by side when there is room), then the meaning and the next runs. Nothing is placed by a style
+   attribute; the groups wrap in a narrow container. */
+.lyra-cron { display: grid; gap: var(--lyra-space-md); inline-size: 100%; max-inline-size: 40rem; min-inline-size: 0; }
+.lyra-cron--disabled { opacity: 0.6; }
+.lyra-cron__section { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); min-inline-size: 0; }
+.lyra-cron__caption { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); font-weight: 600; margin: 0; }
+.lyra-cron__fields { align-items: center; display: inline-flex; flex-wrap: wrap; gap: var(--lyra-space-xs); }
+.lyra-cron__field { inline-size: 4.5rem; }
+.lyra-cron__unit { color: var(--lyra-color-text-muted); font-size: calc(var(--lyra-control-font) - 0.0625rem); }
+.lyra-cron__days { display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); }
+.lyra-cron__input { font-family: var(--lyra-font-family-monospace); inline-size: 100%; }
+.lyra-cron__hint { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); margin: 0; }
+.lyra-cron__unread { font-size: var(--lyra-font-size-sm); font-weight: 500; margin: 0; }
+.lyra-cron__error { color: var(--lyra-color-danger); font-size: var(--lyra-font-size-sm); font-weight: 500; margin: 0; }
+.lyra-cron__summary { background: var(--lyra-color-surface-muted); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius); display: grid; gap: var(--lyra-space-xs); padding: var(--lyra-space-md); }
+.lyra-cron__summary > p { margin: 0; }
+.lyra-cron__summary:not(:has(*)) { display: none; }
+.lyra-cron__description { font-weight: 600; }
+.lyra-cron__expression code { font-family: var(--lyra-font-family-monospace); }
+.lyra-cron__zone { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); }
+.lyra-cron__next { display: grid; gap: 0.125rem; margin: 0; padding-inline-start: 1.5rem; }
+.lyra-cron__next time { font-variant-numeric: tabular-nums; }
