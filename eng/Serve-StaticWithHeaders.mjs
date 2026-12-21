@@ -65,9 +65,12 @@ const contentTypes = new Map([
 // once, then answers 404: the update check of a worker registered with that token then fails, as it does for a worker
 // whose script was removed from the server.
 const PROBE_WORKER_PATH = '/__probe/service-worker.js';
-// An address the host drops (the connection closed without an answer), as a network that fails: the probes' worker
-// then gives its own answer for it (eng/scripts-probe/new-version-auto.mjs).
+// An address the host drops, with everything under it (the connection closed without an answer), as a network that fails:
+// the probes' worker then gives its own answer for it (eng/scripts-probe/new-version-auto.mjs).
 const PROBE_OFFLINE_PATH = '/__probe/offline';
+// A page the host answers 404 with a document of its own (typed, or the browser shows its error page instead; with an
+// icon, or it asks for /favicon.ico).
+const PROBE_MISSING_PATH = '/__probe/missing';
 const probeWorkerSource = await readFile(new URL('./scripts-probe/probe-service-worker.js', import.meta.url), 'utf8');
 const probeWorkerTokensServed = new Set();
 
@@ -96,8 +99,14 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  if (pathname === PROBE_OFFLINE_PATH) {
+  if (pathname === PROBE_OFFLINE_PATH || pathname.startsWith(`${PROBE_OFFLINE_PATH}/`)) {
     request.socket.destroy();
+    return;
+  }
+
+  if (pathname === PROBE_MISSING_PATH) {
+    response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+      .end('<!doctype html><html><head><link rel="icon" href="data:,"><title>probe host 404</title></head><body>probe host 404</body></html>');
     return;
   }
 
