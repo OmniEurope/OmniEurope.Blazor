@@ -105,7 +105,7 @@
   <data name="NewVersionSettingsTitle" xml:space="preserve"><value>Bandeau</value></data>
   <data name="NewVersionSettingsDescription" xml:space="preserve"><value>La version que la page exécute, et ce que dit le bandeau.</value></data>
   <data name="NewVersionUpToDate" xml:space="preserve"><value>Déjà à jour</value></data>
-  <data name="NewVersionUpToDateDescription" xml:space="preserve"><value>CurrentVersion : la page exécute la version déployée, 2.0.0, donc rien ne s’affiche.</value></data>
+  <data name="NewVersionUpToDateDescription" xml:space="preserve"><value>VersionUrl : l’adresse donne 2.0.0, la version que la page exécute, donc rien ne s’affiche.</value></data>
   <data name="NewVersionCustomTexts" xml:space="preserve"><value>Textes propres</value></data>
   <data name="NewVersionCustomTextsDescription" xml:space="preserve"><value>Title, Message et ReloadLabel : les mots de la page au lieu des textes localisés.</value></data>
   <data name="NewVersionPreviewTitle" xml:space="preserve"><value>Une page sur une version ancienne</value></data>

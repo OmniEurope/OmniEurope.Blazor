@@ -22,6 +22,8 @@ Conséquence : un paquet ne peut être publié que s'il provient d'un run CI ré
 
 0. **Rejouer la CI en local, en Release, sur le commit à publier.** Un `main` rouge en CI est public et oblige à refaire la release. Rejouer dans l'ordre de `.github/workflows/ci.yml` : tests avec couverture (`dotnet test` de la CI, `--coverlet`), `eng/Test-Coverage.ps1`, `eng/Test-Crap.ps1`, puis `eng/Test-PublicApi.ps1` après avoir reconstruit `eng/LyraEuropa.PublicApiGuard` en Release (sinon la garde lit une copie périmée de la bibliothèque et passe à tort), `eng/Test-Budgets.ps1`, `dotnet pack` et les contrôles du paquet (`Test-Package.ps1`, `Test-PackageFixtures.ps1`, `Test-Budgets.ps1 -PackagePath`).
 
+   La version affichée par la vitrine ouvre `site/LyraEuropa.Blazor.Showcase/wwwroot/release-notes.json` : quand la version change, y ajouter en tête l'entrée de la nouvelle version, tirée du `CHANGELOG.md` et écrite pour les lecteurs (`ShowcaseReleaseNotesTests` échoue sinon).
+
 1. **Publier `main`.** Le push de `main` n'a lieu qu'à la demande explicite du propriétaire, dans le message courant.
 
    ```bash

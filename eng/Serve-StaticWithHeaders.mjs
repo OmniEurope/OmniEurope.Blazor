@@ -71,11 +71,19 @@ const PROBE_OFFLINE_PATH = '/__probe/offline';
 // A page the host answers 404 with a document of its own (typed, or the browser shows its error page instead; with an
 // icon, or it asks for /favicon.ico).
 const PROBE_MISSING_PATH = '/__probe/missing';
+// A small application of its own, deployed as build A then B: /__probe/build/page is its page, the same bytes in every
+// build, /__probe/build/file.txt a file whose name carries no hash, /__probe/build/file.<build>.txt one whose name does
+// (immutable, gone with its build), and /__probe/build/deploy?build=<build> deploys. The script of the probes' worker
+// names the build deployed, as the published worker of a Blazor application names its assets manifest.
+const PROBE_BUILD_PATH = '/__probe/build/';
+let probeBuild = 'A';
 const probeWorkerSource = await readFile(new URL('./scripts-probe/probe-service-worker.js', import.meta.url), 'utf8');
 const probeWorkerTokensServed = new Set();
 
 function serveProbeWorker(request, response) {
-  const token = new URL(request.url ?? '/', 'http://127.0.0.1').searchParams.get('once');
+  const parameters = new URL(request.url ?? '/', 'http://127.0.0.1').searchParams;
+  // A worker that names its build reads its own script again on the host: it is always there.
+  const token = parameters.has('build') ? null : parameters.get('once');
   if (token !== null && probeWorkerTokensServed.has(token)) {
     response.writeHead(404, { 'Cache-Control': 'no-store' }).end('Not found');
     return;
@@ -87,8 +95,25 @@ function serveProbeWorker(request, response) {
     'Cache-Control': 'no-store',
     'Service-Worker-Allowed': '/'
   });
-  response.end(probeWorkerSource);
+  response.end(`${probeWorkerSource}\n/* probe build ${probeBuild} */\n`);
 }
+
+function serveProbeBuild(name, url, response) {
+  const answer = (status, type, cache, body) => response.writeHead(status, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': cache }).end(body);
+  if (name === 'deploy') {
+    probeBuild = url.searchParams.get('build') ?? 'A';
+    answer(200, 'text/plain', 'no-store', probeBuild);
+  } else if (name === 'page') {
+    answer(200, 'text/html', 'no-store', '<!doctype html><html><head><link rel="icon" href="data:,"><title>probe build page</title></head><body>probe build page</body></html>');
+  } else if (name === 'file.txt') {
+    answer(200, 'text/plain', 'no-cache', `host ${probeBuild}`);
+  } else if (name === `file.${probeBuild}.txt`) {
+    answer(200, 'text/plain', 'public, max-age=31536000, immutable', `host hashed ${probeBuild}`);
+  } else {
+    answer(404, 'text/plain', 'no-store', 'Not found');
+  }
+}
+
 const server = createServer(async (request, response) => {
   let pathname;
   try {
@@ -107,6 +132,11 @@ const server = createServer(async (request, response) => {
   if (pathname === PROBE_MISSING_PATH) {
     response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
       .end('<!doctype html><html><head><link rel="icon" href="data:,"><title>probe host 404</title></head><body>probe host 404</body></html>');
+    return;
+  }
+
+  if (pathname.startsWith(PROBE_BUILD_PATH)) {
+    serveProbeBuild(pathname.slice(PROBE_BUILD_PATH.length), new URL(request.url, 'http://127.0.0.1'), response);
     return;
   }
 

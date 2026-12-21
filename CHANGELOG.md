@@ -7,10 +7,15 @@ Notable changes to this project are documented here, following the Keep a Change
 ### Added
 
 - `LyraNewVersion.respond(event, fallback, { everyNavigation: true })` in `lyra-new-version-worker.js`: the application's
-  service worker asks the network first for every navigation and for the requests of the page it creates, so a load, a
-  reload or a return to the link runs the build the server holds, whatever the number of tabs and after the browser
-  stopped the idle worker. A page started from the cache, because the network failed, keeps the cached files until its
-  next navigation.
+  service worker asks the network first for every navigation, so a load, a reload or a return to the link runs the build
+  the server holds, and each page keeps the build it started with: a page of the build the worker holds gets its files,
+  hashed or not, from the worker's cache after a newer build is deployed, a page of another build from the network, whatever
+  the number of tabs and after the browser stopped the idle worker. The build is named by the Blazor assets manifest, or by
+  the `build` option. What is not guaranteed is listed in the README.
+- `LyraNewVersion.respond`: a navigation the server leaves without an answer for 5 seconds gets the cached page, when there
+  is one; a file the server declares `immutable` comes from the HTTP cache without a request; a file the server no longer has
+  and that a cache holds as `immutable` is given from there.
+- The showcase opens the release notes of the library from the version of its application menu.
 
 ### Changed
 
@@ -26,6 +31,8 @@ Notable changes to this project are documented here, following the Keep a Change
 - `LyraNewVersion.respond`: when the network fails and the worker's fallback finds nothing for a navigation (`/` or a deep
   link, with a cache that holds `index.html`), the cached `index.html` answers instead of a network error. The documented
   example now gives the worker's own rules as the fallback.
+- `LyraNewVersion.respond`: a fallback that ends in `fetch(request)` no longer asks the server a second time after a
+  network failure or a 502, 503 or 504; the request it receives is then already aborted.
 
 ## [1.0.0]
 

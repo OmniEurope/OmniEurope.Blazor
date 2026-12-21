@@ -136,10 +136,21 @@ self.addEventListener('fetch', event => {
 
 `respond` returns the promise of an answer, or null when the worker's own rules answer. Its second argument is those same rules, for when the network does not answer; `caches.match(request)` alone is not enough, a cache that holds `index.html` finds nothing for `/` or `/orders/42`.
 
-- **`{ everyNavigation: true }`**: once this worker is in control, every navigation, and the requests of the page it creates, ask the network first, so a load, a reload or a return to the link runs the build the server holds even when the worker keeps the shell in its cache. This holds after the browser stopped the idle worker and whatever the number of tabs. Without the option, only the reload of the banner's button does, for the last 20 pages so created and until the browser stops the worker.
-- **When the network does not answer**: a request that fails (offline), or that the server answers 502, 503 or 504 (a deployment in progress), gets the worker's own answer; a navigation for which that finds nothing gets the cached `index.html`. With the option, the page so started keeps the cached files until its next navigation, even once the server is back.
-- **Every other answer is shown as the server sent it**, 404 and 500 included: the host must answer the application's deep links with its shell.
-- **Limit**: a page loaded from the network that then loses it gets its later files from the cache, which still holds the previous build until the new worker has replaced it.
+- **`{ everyNavigation: true }`**: once this worker is in control, every navigation asks the network first, so a load, a reload or a return to the link runs the build the server holds even when the worker keeps the shell in its cache. Each page then keeps the build it started with: a page of the build the worker holds gets its files by the worker's own rules, those it loads late included, after a newer build is deployed; a page of another build gets them from the network. This holds after the browser stopped the idle worker and whatever the number of tabs. Without the option, only the reload of the banner's button takes the network, for the last 20 pages so created and until the browser stops the worker.
+- **How the build of a page is known**: its document is compared with the shell the worker holds, and the worker's script, read again on the server at each navigation, must still contain the name of the worker's build. That name is `self.assetsManifest.version` when the worker imports `service-worker-assets.js` (the SDK writes it into the published worker); any other worker gives it as `{ everyNavigation: true, build: '...' }`, the same text in every call, written in its script and different in every build.
+- **When the network does not answer**: a request that fails (offline), or that the server answers 502, 503 or 504 (a deployment in progress), gets the worker's own answer; a navigation for which that finds nothing gets the cached `index.html`, and one the server leaves without an answer for 5 seconds gets it too. With the option, the page so started keeps the cached files until its next navigation, even once the server is back. The rules must use the request they are given (`fetch(request)`, not `fetch(event.request)`): it is already aborted then, so the server is not asked twice.
+- **Every other answer is shown as the server sent it**, 404 and 500 included: the host must answer the application's deep links with its shell. A 404 for a file that a cache still holds as `immutable` gets that copy.
+- **Freshness**: a file the server declares `immutable` comes from the HTTP cache without a request; any other one the network answers is asked again. Give every response a `Cache-Control`: a file with a date and none costs two requests.
+
+Limits, with the option:
+
+- a file the worker does not hold, or a file without a hash asked by a page of another build, comes from the server, so from the build deployed at that moment;
+- a page of another build that loses the network gets its later files from the worker's cache;
+- a page whose worker was replaced under it by another build's (`skipWaiting`) gets that build's files without a hash;
+- an `index.html` the server changes at every request (a nonce) never equals the cached one, so its pages all count as of another build;
+- without a name for the build and with the same `index.html` in both builds, the first navigation after a deployment may start the cached build, whole; the banner's button does not;
+- the record of a page of another build (a cache named `lyra-new-version-other-pages`) lost with the storage full or cleared, once the browser has stopped the worker, makes that page count as of the worker's build; so does a frame or a worker without an address of its own (`srcdoc`, `blob:`);
+- Chrome before 72, Firefox before 65 and Safari before 16 do not name the page a navigation opens: the option is ignored there.
 
 The banner also reads the version at once on every load and whenever the reader comes back to the tab (visible again, focused, or shown again from the back-forward cache).
 

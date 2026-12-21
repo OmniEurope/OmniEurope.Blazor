@@ -40,15 +40,17 @@
 //   and its page's requests are answered from the network, before and after the browser stopped the worker (a real stop,
 //   ServiceWorker.stopAllWorkers); a page the host answers 404 is shown as sent; a page started from the worker's own
 //   answer because the host drops its address keeps that answer for its requests, although the host is there and after
-//   the worker stopped too; a dropped address the worker's own rules find nothing for gets the cached index.html;
+//   the worker stopped too; a dropped address the worker's own rules find nothing for gets the cached index.html; a page
+//   of build A keeps the worker's files, its fixed name and its hashed one, once the host deployed build B, whose page is
+//   the same bytes and is known by the worker's script only, while a page opened then gets the files of B from the host,
+//   after the worker stopped too; under a worker that names no build, a page equal to its shell gets the worker's files;
 // - loop: the reloaded page is the showcase again, still running 2.0.0 while the version file stays ahead (a stale
 //   cache, a deployment not finished): it shows the banner and its button, and never reloads on its own again;
 // - an occasion that cannot reach .NET (the bridge's call rejected, as by a circuit reconnecting) is logged at the debug
 //   level and keeps the arming, and a newer version that can no longer be told stops the watch: played on that page with
 //   the real module and bridge doubles whose call rejects; a refused worker registration (test double: getRegistration
 //   replaced by one that rejects, then put back) is logged and the watch goes on without a worker; the release
-//   history's reads (readText, rememberVersion) are called directly on that module, the showcase registering no release
-//   notes.
+//   history's reads (readText, rememberVersion) are called directly on that module.
 
 import { probeOptions } from '../ShowcaseCdp.mjs';
 
@@ -109,7 +111,7 @@ export async function autoReloadSteps(session, results) {
   const unregisterWorkers = () => evaluate('navigator.serviceWorker.getRegistrations().then(registrations => Promise.all(registrations.map(registration => registration.unregister()))).then(() => true)');
 
   // The caches the steps under everyNavigation fill: the shell put by the probe, the helper's record of the pages.
-  const clearProbeCaches = () => evaluate("Promise.all(['probe-shell', 'lyra-new-version-cached-pages'].map(name => caches.delete(name))).then(() => true)");
+  const clearProbeCaches = () => evaluate("Promise.all(['probe-shell', 'probe-files', 'lyra-new-version-other-pages'].map(name => caches.delete(name))).then(() => true)");
 
   // A field of the wizard, brought to the middle of its scrolling area first: at the bottom of the preview card, the
   // wizard's sticky foot covers it while its box is still inside the window, where clickOn does not scroll.
@@ -499,8 +501,59 @@ export async function autoReloadSteps(session, results) {
     await evaluate("caches.open('probe-shell').then(cache => cache.put('/index.html', new Response('<!doctype html><html><head><link rel=\"icon\" href=\"data:,\"><title>probe cached shell</title></head><body>probe cached shell</body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))).then(() => true)");
     await goTo('/__probe/offline/deep-link', "document.title === 'probe cached shell'");
     await measure();
-    await clearProbeCaches();
     step("rechargement automatique : avec everyNavigation, quand le réseau échoue, la page part de la réponse du worker et la garde pour ses requêtes, après l'arrêt du worker aussi ; sans réponse du worker, elle reçoit l'index.html du cache");
+
+    // The build a page belongs to. The probe host's application is deployed as build A: the worker holds its page (the
+    // shell) and answers its two files itself. The page's bytes are the same in both builds, as those of an index.html
+    // whose scripts keep their names: the build deployed is read in the worker's script on the host.
+    const BUILD_PAGE = '/__probe/build/page';
+    const buildPage = "document.title === 'probe build page'";
+    const deployBuild = build => evaluate(`fetch('/__probe/build/deploy?build=${build}', { cache: 'no-store' }).then(response => response.text())`);
+    const buildFile = name => evaluate(`fetch('/__probe/build/${name}').then(response => response.ok ? response.text() : \`host \${response.status}\`)`);
+    const buildFiles = async () => `${await buildFile('file.txt')}, ${await buildFile('file.A.txt')}, ${await buildFile('file.B.txt')}`;
+    const openBuildPage = async () => {
+      await goTo('/__probe/missing', "document.title === 'probe host 404'");
+      await goTo(BUILD_PAGE, buildPage);
+    };
+    const underWorker = async query => {
+      await session.reloadShowcase(siteUrl);
+      check(await registerWorker(`${token}-${query}`), `Le worker de la sonde (${query}) n'a pas été inscrit.`);
+      await waitFor(`la page contrôlée par le worker (${query})`, `navigator.serviceWorker.controller?.scriptURL.endsWith(${JSON.stringify(query)}) === true`);
+    };
+    check(await deployBuild('A') === 'A', "L'hôte de la sonde n'a pas déployé sa version A.");
+    await clearProbeCaches();
+    await evaluate(`fetch('${BUILD_PAGE}').then(page => caches.open('probe-shell').then(cache => cache.put('/index.html', page))).then(() => true)`);
+    await withExpectedErrors(/404/, "pages et fichiers absents de l'hôte", true, async () => {
+      // Without a name for its build, the shell alone tells: the page equals it, and no newer worker was found.
+      await stopWorkers();
+      await openBuildPage();
+      check(await buildFile('file.txt') === 'worker copy', "Une page égale à celle que garde un worker sans nom de version n'a pas ses fichiers.");
+
+      await underWorker('5&every=1&build=probe%20build%20A');
+      await openBuildPage();
+      check(await deployBuild('B') === 'B', "L'hôte de la sonde n'a pas déployé sa version B.");
+      let files = await buildFiles();
+      check(files === 'worker copy, worker copy, host hashed B', `Une page de la version A ouverte pendant le déploiement de B n'a pas gardé ses fichiers (${files}).`);
+      await stopWorkers();
+      files = await buildFiles();
+      check(files === 'worker copy, worker copy, host hashed B', `Après l'arrêt du worker, une page de la version A n'a pas gardé ses fichiers (${files}).`);
+    });
+    step("rechargement automatique : avec everyNavigation, une page ouverte garde les fichiers de sa version (nom fixe et nom haché) après le déploiement d'une autre et l'arrêt du worker");
+    await withExpectedErrors(/404/, "pages et fichiers absents de l'hôte", true, async () => {
+      // A page opened now is of build B: the host's files, one of them from the HTTP cache the second time. The hashed
+      // file of A, gone from the host, is found in a cache that holds it as immutable.
+      await evaluate("caches.open('probe-files').then(cache => cache.put('/__probe/build/file.A.txt', new Response('kept hashed A', { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } }))).then(() => true)");
+      await openBuildPage();
+      let files = await buildFiles();
+      check(files === 'host B, kept hashed A, host hashed B', `Une page ouverte après le déploiement de B n'a pas les fichiers de B (${files}).`);
+      await stopWorkers();
+      files = await buildFiles();
+      check(files === 'host B, kept hashed A, host hashed B', `Après l'arrêt du worker, une page de la version B n'a pas gardé ses fichiers (${files}).`);
+      await measure();
+    });
+    await deployBuild('A');
+    await clearProbeCaches();
+    step("rechargement automatique : avec everyNavigation, une page ouverte après un déploiement, aux mêmes octets que la précédente, prend les fichiers de la nouvelle version, après l'arrêt du worker aussi");
 
     // A worker that does not import the helper never answers: the probe's worker in its silent form (served as such
     // by the probe host) takes control. The answering worker's ten seconds were spent by the navigation above.
