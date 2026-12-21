@@ -11,5 +11,6 @@ coverage/
 *.snupkg
 appsettings.Local.json
 
-# Local planning files, never published
-/docs/plans/
+# Local planning files (docs/plans), never published; a bare directory name, the only form the
+# public content guard reads without git (PublicContentGuardTests)
+plans/
