@@ -471,15 +471,15 @@ const clientsOpen = new Set();
 // cannot make a request whose mode is 'navigate'.
 globalThis.Request = class {
     constructor(input, init = {}) {
-        const from = typeof input === 'string' ? { url: addressOf(input), mode: 'cors', method: 'GET', cache: 'default' } : input;
-        Object.assign(this, { url: from.url, method: from.method, cache: from.cache, signal: init.signal ?? from.signal });
+        const from = typeof input === 'string' ? { url: addressOf(input), mode: 'cors', method: 'GET', cache: 'default', headers: new Headers() } : input;
+        Object.assign(this, { url: from.url, method: from.method, cache: from.cache, headers: from.headers, signal: init.signal ?? from.signal });
         for (const [name, value] of [['mode', from.mode === 'navigate' ? 'same-origin' : from.mode], ['destination', '']]) {
             Object.defineProperty(this, name, { configurable: true, value });
         }
     }
 };
 const request = (path, mode = 'cors', extra = {}) =>
-    ({ url: `https://app.test${path}`, mode, method: 'GET', cache: 'default', destination: mode === 'navigate' ? 'document' : '', ...extra });
+    ({ url: `https://app.test${path}`, mode, method: 'GET', cache: 'default', headers: new Headers(), destination: mode === 'navigate' ? 'document' : '', ...extra });
 
 // The server: the build it holds, and how it answers ('' normally, 'offline', 'silent', or an HTTP status for everything).
 // Every build has a stylesheet whose name carries no hash and a script whose name does; the shell names the build unless
@@ -948,6 +948,175 @@ test('a storage that refuses the record: the page is known until the worker stop
         assert.equal(await ask(startWorker('A'), '/app.css', 'refused storage'), 'css A');
     } finally {
         Object.assign(caches, { has, open });
+    }
+});
+
+test('the name of the build is compared whole, and the button takes the network whatever the names say', async () => {
+    const versions = [['1.0.1', '1.0.10', B => `const BUILD = '${B}';`], ['1.0.1', '11.0.1', B => `/* ${B} */`], ['1', '11', B => B],
+        ['1.0.1', '1.0.1-beta', B => `"${B}"`], ['k3Jd+9aQ', 'k3Jd+9aQ/', B => `/* Manifest version: ${B} */`]];
+    for (const [a, b, script] of versions) {
+        site({ sameShell: true });
+        let deployed = a;
+        globalThis.fetch = (input, options) => typeof input === 'string' ? Promise.resolve(new Response(script(deployed))) : serverFetch(input, options);
+        const worker = startWorker();
+        const named = { everyNavigation: true, build: a };
+        const css = client => text(worker.respond(fetchEvent(request('/app.css'), { clientId: client }), rules, named));
+        await load(worker, '/', 'before', named);
+        await css('before');
+        server.build = 'B';
+        assert.equal(await css('before'), 'css A', `${a}: its own name is found`);
+        deployed = b;
+        await load(worker, '/', 'after', named);
+        assert.equal(await css('after'), 'css B', `${a}, then ${b}`);
+        deployed = a;
+        press(worker);
+        await load(worker, '/', 'pressed', named);
+        assert.equal(await css('pressed'), 'css B', 'the button, while the script still names the running build');
+    }
+});
+
+test('a slow navigation the rules send to the network is waited for, never replaced nor cut', async () => {
+    const realTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = (callback, ms, ...args) => realTimeout(callback, 0, ...args);
+    try {
+        const own = async req => new URL(req.url).pathname.startsWith('/api/') ? fetch(req) : rules(req);
+        for (const options of [every, null]) {
+            site();
+            const worker = startWorker('A');
+            let answer;
+            let signal;
+            globalThis.fetch = (input, init) => typeof input === 'string' || init === undefined
+                ? serverFetch(input, init)
+                : new Promise(resolve => { answer = resolve; signal = init.signal; });
+            press(worker);
+            const report = load(worker, '/api/export', 'report', options, own);
+            assert.equal(await Promise.race([report, new Promise(resolve => realTimeout(resolve, 50, 'still waiting'))]), 'still waiting');
+            assert.equal(signal.aborted, false);
+            answer(new Response('the report', { headers: html }));
+            assert.equal(await report, 'the report');
+            assert.equal(signal.aborted, false);
+
+            press(worker);
+            assert.equal(await load(worker, '/orders/42', 'page', options, own), 'shell A', 'an address of the application');
+            assert.equal(signal.aborted, true);
+            press(worker);
+            assert.equal(await load(worker, '/orders/42', 'page', options, req => caches.match(req)), 'shell A', 'rules that find nothing');
+        }
+    } finally {
+        globalThis.setTimeout = realTimeout;
+    }
+});
+
+// The comparison of a page's build, with the bound of its first files run by hand.
+async function underBound(action) {
+    const realTimeout = globalThis.setTimeout;
+    const bounds = [];
+    globalThis.setTimeout = (callback, ms) => {
+        bounds.push({ callback, ms });
+        return bounds.length;
+    };
+    const pause = () => new Promise(resolve => realTimeout(resolve, 10));
+    const settled = promise => Promise.race([promise, pause().then(() => 'waiting')]);
+    try {
+        await action(settled, () => bounds.filter(({ ms }) => ms === 1000).forEach(({ callback }) => callback()));
+    } finally {
+        globalThis.setTimeout = realTimeout;
+    }
+}
+
+test('a document still arriving holds its first files for a second only, then they come from its server', async () => {
+    await underBound(async (settled, expire) => {
+        site({ build: 'B', sameShell: true });
+        let worker = startWorker('A');
+        let end;
+        const stream = new ReadableStream({ start: controller => {
+            controller.enqueue(new TextEncoder().encode('the sh'));
+            end = () => controller.close();
+        } });
+        globalThis.fetch = (input, init) => input.mode === 'navigate' ? Promise.resolve(new Response(stream, { headers: html })) : serverFetch(input, init);
+        await worker.respond(fetchEvent(request('/', 'navigate'), { resultingClientId: 'streamed' }), rules, every);
+        const first = ask(worker, '/app.css', 'streamed');
+        assert.equal(await settled(first), 'waiting');
+        expire();
+        assert.equal(await settled(first), 'css B');
+        end();
+        worker = startWorker('A');
+        assert.equal(await ask(worker, '/app.css', 'streamed'), 'css B', 'after the worker stopped too');
+    });
+});
+
+test('a script of the worker that is slow holds the first files for a second only, and leaves the page whole', async () => {
+    await underBound(async (settled, expire) => {
+        site({ sameShell: true });
+        const worker = startWorker('A');
+        let signal;
+        globalThis.fetch = (input, init) => typeof input === 'string'
+            ? new Promise((_, reject) => { signal = init.signal; signal.addEventListener('abort', () => reject(signal.reason)); })
+            : serverFetch(input, init);
+        await load(worker, '/', 'slow script');
+        const first = ask(worker, '/app.css', 'slow script');
+        assert.equal(await settled(first), 'waiting');
+        server.build = 'B';
+        expire();
+        assert.equal(await settled(first), 'css A');
+        await Promise.all(background);
+        assert.equal(signal.aborted, true, 'the read is let go');
+    });
+});
+
+test('a server changing builds: a document of A stays with the files of A when the manifest of B names another index.html', async () => {
+    const manifestOf = hash => `self.assetsManifest = ${JSON.stringify({ version: 'build-B', assets: [{ hash: 'sha256-x', url: 'app.css' }, { hash, url: 'index.html' }] }, null, 2)};`;
+    for (const [manifest, expected, what] of [
+        [manifestOf('sha256-of/B='), 'css A', 'another index.html'],
+        [manifestOf('sha256-of/A='), 'css B', 'the same index.html in both builds'],
+        ['<html>the shell</html>', 'css B', 'an answer that is no manifest'],
+        [null, 'css B', 'no manifest on the server']
+    ]) {
+        site({ sameShell: true, build: 'B' });
+        const worker = startWorker('A');
+        globalThis.self.assetsManifest.assets = [{ hash: 'sha256-of/A=', url: 'index.html' }];
+        globalThis.fetch = (input, init) => manifest && String(input).endsWith('/service-worker-assets.js') ? Promise.resolve(new Response(manifest)) : serverFetch(input, init);
+        await load(worker, '/', 'page');
+        assert.equal(await ask(worker, '/app.css', 'page'), expected, what);
+    }
+});
+
+test('a part of a file of a page of another build is asked with the request itself, which keeps its Range header', async () => {
+    site({ build: 'B' });
+    const worker = startWorker('A');
+    await load(worker, '/', 'page');
+    const part = request('/film', 'no-cors', { headers: new Headers({ Range: 'bytes=0-' }) });
+    const asked = [];
+    globalThis.fetch = async (...given) => {
+        asked.push(given);
+        return new Response('part', { status: 206, headers: { 'Last-Modified': 'Mon, 21 Dec 2026 10:00:00 GMT' } });
+    };
+    const answer = await worker.respond(fetchEvent(part, { clientId: 'page' }), rules, every);
+    assert.equal(answer.status, 206);
+    assert.deepEqual(asked, [[part]]);
+});
+
+test('a browser without what tells pages apart ignores the option; the static methods of AbortSignal are not needed', async () => {
+    site({ build: 'B' });
+    const { crypto } = globalThis;
+    const { abort, timeout } = AbortSignal;
+    try {
+        Object.assign(AbortSignal, { abort: undefined, timeout: undefined });
+        const worker = startWorker('A');
+        await load(worker, '/', 'page B');
+        assert.equal(await ask(worker, '/app.css', 'page B'), 'css B');
+        server.mode = 'offline';
+        assert.equal(await load(worker, '/', 'offline'), 'shell A');
+
+        server.mode = '';
+        Object.defineProperty(globalThis, 'crypto', { configurable: true, value: {} });
+        const navigation = fetchEvent(request('/', 'navigate'), { resultingClientId: 'x' });
+        assert.equal(worker.respond(navigation, rules, every), null);
+        press(worker);
+        assert.equal(await text(worker.respond(navigation, rules, every)), 'shell B', 'the button does not need it');
+    } finally {
+        Object.defineProperty(globalThis, 'crypto', { configurable: true, value: crypto });
+        Object.assign(AbortSignal, { abort, timeout });
     }
 });
 

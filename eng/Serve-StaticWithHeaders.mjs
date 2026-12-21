@@ -74,7 +74,9 @@ const PROBE_MISSING_PATH = '/__probe/missing';
 // A small application of its own, deployed as build A then B: /__probe/build/page is its page, the same bytes in every
 // build, /__probe/build/file.txt a file whose name carries no hash, /__probe/build/file.<build>.txt one whose name does
 // (immutable, gone with its build), and /__probe/build/deploy?build=<build> deploys. The script of the probes' worker
-// names the build deployed, as the published worker of a Blazor application names its assets manifest.
+// names the build deployed, as the published worker of a Blazor application names its assets manifest, served beside it
+// (PROBE_MANIFEST_PATH): the index.html it lists is the same in A and B, another one in any other build.
+const PROBE_MANIFEST_PATH = '/__probe/service-worker-assets.js';
 const PROBE_BUILD_PATH = '/__probe/build/';
 let probeBuild = 'A';
 const probeWorkerSource = await readFile(new URL('./scripts-probe/probe-service-worker.js', import.meta.url), 'utf8');
@@ -132,6 +134,12 @@ const server = createServer(async (request, response) => {
   if (pathname === PROBE_MISSING_PATH) {
     response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
       .end('<!doctype html><html><head><link rel="icon" href="data:,"><title>probe host 404</title></head><body>probe host 404</body></html>');
+    return;
+  }
+
+  if (pathname === PROBE_MANIFEST_PATH) {
+    const manifest = { version: `probe build ${probeBuild}`, assets: [{ hash: ['A', 'B'].includes(probeBuild) ? 'sha256-probe' : `sha256-${probeBuild}`, url: 'index.html' }] };
+    response.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }).end(`self.assetsManifest = ${JSON.stringify(manifest, null, 2)};\n`);
     return;
   }
 

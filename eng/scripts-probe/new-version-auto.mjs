@@ -43,7 +43,8 @@
 //   the worker stopped too; a dropped address the worker's own rules find nothing for gets the cached index.html; a page
 //   of build A keeps the worker's files, its fixed name and its hashed one, once the host deployed build B, whose page is
 //   the same bytes and is known by the worker's script only, while a page opened then gets the files of B from the host,
-//   after the worker stopped too; under a worker that names no build, a page equal to its shell gets the worker's files;
+//   after the worker stopped too; a page of A given while the host's manifest already names another index.html (build C)
+//   keeps the worker's files; under a worker that names no build, a page equal to its shell gets the worker's files;
 // - loop: the reloaded page is the showcase again, still running 2.0.0 while the version file stays ahead (a stale
 //   cache, a deployment not finished): it shows the banner and its button, and never reloads on its own again;
 // - an occasion that cannot reach .NET (the bridge's call rejected, as by a circuit reconnecting) is logged at the debug
@@ -549,11 +550,16 @@ export async function autoReloadSteps(session, results) {
       await stopWorkers();
       files = await buildFiles();
       check(files === 'host B, kept hashed A, host hashed B', `Après l'arrêt du worker, une page de la version B n'a pas gardé ses fichiers (${files}).`);
+      // Build C has another index.html, by its manifest, while the host still gives the page of A: a deployment under way.
+      check(await deployBuild('C') === 'C', "L'hôte de la sonde n'a pas déployé sa version C.");
+      await openBuildPage();
+      files = await buildFile('file.txt');
+      check(files === 'worker copy', `Une page encore de la version A, donnée pendant un déploiement, n'a pas les fichiers de A (${files}).`);
       await measure();
     });
     await deployBuild('A');
     await clearProbeCaches();
-    step("rechargement automatique : avec everyNavigation, une page ouverte après un déploiement, aux mêmes octets que la précédente, prend les fichiers de la nouvelle version, après l'arrêt du worker aussi");
+    step("rechargement automatique : avec everyNavigation, une page ouverte après un déploiement, aux mêmes octets que la précédente, prend les fichiers de la nouvelle version, après l'arrêt du worker aussi, et une page de l'ancienne donnée pendant un déploiement garde les anciens");
 
     // A worker that does not import the helper never answers: the probe's worker in its silent form (served as such
     // by the probe host) takes control. The answering worker's ten seconds were spent by the navigation above.

@@ -11,9 +11,10 @@ Notable changes to this project are documented here, following the Keep a Change
   the server holds, and each page keeps the build it started with: a page of the build the worker holds gets its files,
   hashed or not, from the worker's cache after a newer build is deployed, a page of another build from the network, whatever
   the number of tabs and after the browser stopped the idle worker. The build is named by the Blazor assets manifest, or by
-  the `build` option. What is not guaranteed is listed in the README.
-- `LyraNewVersion.respond`: a navigation the server leaves without an answer for 5 seconds gets the cached page, when there
-  is one; a file the server declares `immutable` comes from the HTTP cache without a request; a file the server no longer has
+  the `build` option, compared whole. The first files of a page wait one second at the most for its build to be known.
+  What is not guaranteed is listed in the README.
+- `LyraNewVersion.respond`: a navigation the server leaves without an answer for 5 seconds gets the page the worker's rules
+  hold for it, while one those rules send to the network (a report, a sign-in return) is waited for and never cut; a file the server declares `immutable` comes from the HTTP cache without a request; a file the server no longer has
   and that a cache holds as `immutable` is given from there.
 - The showcase opens the release notes of the library from the version of its application menu.
 

@@ -14,6 +14,11 @@ const COPY_PATH = '/__probe/copy';
 const BUILD_FILES = ['/__probe/build/file.txt', '/__probe/build/file.A.txt'];
 const parameters = new URL(self.location.href).searchParams;
 const options = { everyNavigation: parameters.has('every'), build: parameters.get('build') ?? undefined };
+if (options.build) {
+    // As service-worker-assets.js gives it: the host's manifest of the same name says which index.html its build has.
+    self.assetsManifest = { version: options.build, assets: [{ hash: 'sha256-probe', url: 'index.html' }] };
+}
+
 const fallback = request => [COPY_PATH, ...BUILD_FILES].includes(new URL(request.url).pathname)
     ? new Response('worker copy', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } })
     : new URL(request.url).pathname === OFFLINE_PATH
