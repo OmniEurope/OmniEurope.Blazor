@@ -1046,7 +1046,12 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
     /// <summary>Narrowest the table may become, as a CSS length (see <see cref="GridColumnLayout{TItem}.TableMinimumWidth"/>).</summary>
     internal string TableMinimumWidth() => ColumnLayout.TableMinimumWidth();
 
-    private sealed record FilterEditorRequest(LyraDataGridColumnDefinition<TItem> Column, string Id, bool InPanel);
+    private sealed class FilterEditorRequest(LyraDataGridColumnDefinition<TItem> column, string id, bool inPanel)
+    {
+        public LyraDataGridColumnDefinition<TItem> Column { get; } = column;
+        public string Id { get; } = id;
+        public bool InPanel { get; } = inPanel;
+    }
 
     /// <inheritdoc />
     protected override void OnInitialized()

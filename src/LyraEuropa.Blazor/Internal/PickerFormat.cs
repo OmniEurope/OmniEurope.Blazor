@@ -107,8 +107,15 @@ internal static class PickerFormat
 }
 
 /// <summary>The letters a placeholder spells each part of a date or a time with.</summary>
-internal readonly record struct PickerLetters(string Day, string Month, string Year, string Hour, string Minute, string Second)
+internal readonly struct PickerLetters(string day, string month, string year, string hour, string minute, string second)
 {
+    public string Day { get; } = day;
+    public string Month { get; } = month;
+    public string Year { get; } = year;
+    public string Hour { get; } = hour;
+    public string Minute { get; } = minute;
+    public string Second { get; } = second;
+
     internal static PickerLetters From(Func<string, string> localize) => new(
         localize("PickerLetterDay"), localize("PickerLetterMonth"), localize("PickerLetterYear"),
         localize("PickerLetterHour"), localize("PickerLetterMinute"), localize("PickerLetterSecond"));

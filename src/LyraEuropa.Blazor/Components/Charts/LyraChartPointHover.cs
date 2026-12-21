@@ -116,5 +116,12 @@ internal sealed class LyraChartPointHover : ComponentBase
             : LyraChartGeometry.Pair(series.Title, Context.PointTitle(index, point)));
     }
 
-    private sealed record Zone(double X, double Y, int ColorIndex, string Reach, string Text);
+    private sealed class Zone(double x, double y, int colorIndex, string reach, string text)
+    {
+        public double X { get; } = x;
+        public double Y { get; } = y;
+        public int ColorIndex { get; } = colorIndex;
+        public string Reach { get; } = reach;
+        public string Text { get; } = text;
+    }
 }

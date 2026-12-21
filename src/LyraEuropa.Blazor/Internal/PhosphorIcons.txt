@@ -1,8 +1,8 @@
 # Built-in outlines, traced from the Phosphor Icons "regular" set 2.1.1 (MIT), one per LyraIconName
 # value. Attribution and licence text live in docs/third-party-licenses and eng/vendored-assets.json.
 # One icon per line: the LyraIconName member, a tab, then the SVG path data on the 256 unit grid.
-# Lines starting with # are comments. The file is embedded in the assembly as is; PhosphorIconGlyphs
-# reads it once, on the first icon rendered.
+# Lines starting with # are comments, left out of the copy the build embeds in the assembly;
+# PhosphorIconGlyphs reads that copy once, on the first icon rendered.
 # plus (regular)
 Add	M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z
 # airplane (regular)

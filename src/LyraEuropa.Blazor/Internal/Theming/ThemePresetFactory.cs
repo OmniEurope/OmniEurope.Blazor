@@ -222,7 +222,14 @@ internal static class ThemePresetFactory
         ? (ThemeColor.Lighten(surface, 0.06), ThemeColor.Lighten(surface, 0.12), ThemeColor.Lighten(surface, 0.16))
         : (ThemeColor.Darken(surface, 0.04), ThemeColor.Darken(surface, 0.08), ThemeColor.Darken(surface, 0.1));
 
-    private readonly record struct Fills(string Accent, string Success, string Info, string Warning, string Danger);
+    private readonly struct Fills(string accent, string success, string info, string warning, string danger)
+    {
+        public string Accent { get; } = accent;
+        public string Success { get; } = success;
+        public string Info { get; } = info;
+        public string Warning { get; } = warning;
+        public string Danger { get; } = danger;
+    }
 
     /// <summary>The fill of each tone: the authored colour moved until it stands out from the surface, then made readable.</summary>
     private static Fills BuildFills(PaletteDefinition palette, string accentColor, string surface)

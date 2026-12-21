@@ -199,7 +199,11 @@ internal static class LyraChartGeometry
     }
 
     /// <summary>The ranges of X and Y a series is drawn over, from the finite points only, in one pass.</summary>
-    internal readonly record struct ChartDomain((double Minimum, double Maximum) X, (double Minimum, double Maximum) Y);
+    internal readonly struct ChartDomain((double Minimum, double Maximum) x, (double Minimum, double Maximum) y)
+    {
+        public (double Minimum, double Maximum) X { get; } = x;
+        public (double Minimum, double Maximum) Y { get; } = y;
+    }
 
     internal static ChartDomain Domains(IReadOnlyList<LyraChartPoint> points)
     {

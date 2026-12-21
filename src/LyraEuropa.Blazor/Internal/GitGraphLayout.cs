@@ -12,7 +12,12 @@ namespace LyraEuropa.Blazor.Components;
 internal sealed record GitGraphSegment(int FromLane, int ToLane, bool Upper, int ColorLane);
 
 /// <summary>One row: the lane of its commit, whether it merges, and the lines crossing the row.</summary>
-internal sealed record GitGraphRow(int Lane, bool IsMerge, IReadOnlyList<GitGraphSegment> Segments);
+internal sealed class GitGraphRow(int lane, bool isMerge, IReadOnlyList<GitGraphSegment> segments)
+{
+    public int Lane { get; } = lane;
+    public bool IsMerge { get; } = isMerge;
+    public IReadOnlyList<GitGraphSegment> Segments { get; } = segments;
+}
 
 /// <summary>
 /// The lanes of a commit graph, computed from parent identifiers alone, one row per commit, newest
@@ -21,8 +26,11 @@ internal sealed record GitGraphRow(int Lane, bool IsMerge, IReadOnlyList<GitGrap
 /// waiting for it close on it. Each row is drawn on its own, so rows stay aligned with the host's text
 /// whatever the height of a row.
 /// </summary>
-internal sealed record GitGraphLayout(IReadOnlyList<GitGraphRow> Rows, int LaneCount)
+internal sealed class GitGraphLayout(IReadOnlyList<GitGraphRow> rows, int laneCount)
 {
+    public IReadOnlyList<GitGraphRow> Rows { get; } = rows;
+    public int LaneCount { get; } = laneCount;
+
     /// <summary>Width of a lane, in the units of a row's drawing.</summary>
     internal const double LaneWidth = 16;
 

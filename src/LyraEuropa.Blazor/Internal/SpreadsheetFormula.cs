@@ -185,8 +185,14 @@ internal sealed class SpreadsheetFormula
     // ---- functions ------------------------------------------------------------------------------
 
     /// <summary>One argument: a range, a lone reference (read like a one-cell range), or a value.</summary>
-    private readonly record struct Argument(LyraSpreadsheetValue? Value, int Top, int Left, int Bottom, int Right)
+    private readonly struct Argument(LyraSpreadsheetValue? value, int top, int left, int bottom, int right)
     {
+        public LyraSpreadsheetValue? Value { get; } = value;
+        public int Top { get; } = top;
+        public int Left { get; } = left;
+        public int Bottom { get; } = bottom;
+        public int Right { get; } = right;
+
         internal bool IsRange => Value is null;
     }
 

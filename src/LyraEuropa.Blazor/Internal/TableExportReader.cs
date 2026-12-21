@@ -2,10 +2,15 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>What an export read: the rows kept, and how many the source holds as far as the reading can tell.</summary>
-/// <param name="Rows">The rows, at most the row limit.</param>
-/// <param name="TotalCount">Rows the source announced, or the distinct rows read when it announced fewer than it returned.</param>
-/// <param name="TotalIsLowerBound">True when the total was counted and the reading stopped on a full page: more rows may exist.</param>
-internal sealed record TableExportRows<TItem>(IReadOnlyList<TItem> Rows, int TotalCount, bool TotalIsLowerBound);
+/// <param name="rows">The rows, at most the row limit.</param>
+/// <param name="totalCount">Rows the source announced, or the distinct rows read when it announced fewer than it returned.</param>
+/// <param name="totalIsLowerBound">True when the total was counted and the reading stopped on a full page: more rows may exist.</param>
+internal sealed class TableExportRows<TItem>(IReadOnlyList<TItem> rows, int totalCount, bool totalIsLowerBound)
+{
+    public IReadOnlyList<TItem> Rows { get; } = rows;
+    public int TotalCount { get; } = totalCount;
+    public bool TotalIsLowerBound { get; } = totalIsLowerBound;
+}
 
 /// <summary>
 /// Reads the rows of an export page by page, for every format. Reading stops at a page shorter than

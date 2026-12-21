@@ -21,7 +21,15 @@ internal static class PieLabelLayout
     private const double Bottom = 99;
 
     /// <summary>One label: its leader line (three points), where its text starts, its anchor and its text.</summary>
-    internal sealed record Label(string Points, double X, double Y, string? Anchor, string Text, string FullText);
+    internal sealed class Label(string points, double x, double y, string? anchor, string text, string fullText)
+    {
+        public string Points { get; } = points;
+        public double X { get; } = x;
+        public double Y { get; } = y;
+        public string? Anchor { get; } = anchor;
+        public string Text { get; } = text;
+        public string FullText { get; } = fullText;
+    }
 
     /// <summary>The radius that leaves room on each side for the longest of <paramref name="texts"/>.</summary>
     /// <param name="texts">The labels.</param>

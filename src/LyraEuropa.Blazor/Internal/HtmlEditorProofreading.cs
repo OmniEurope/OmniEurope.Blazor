@@ -204,8 +204,16 @@ internal sealed class HtmlEditorProofreading(IHtmlEditorHost owner) : IDisposabl
 }
 
 /// <summary>The passage a context menu opened on, as the surface script describes it.</summary>
-internal sealed record ProofreadingMenuIssue(int Proofreader, string Text, string? Language, int Start, int Length, LyraHtmlEditorProofreadingKind Kind, string? Message)
+internal sealed class ProofreadingMenuIssue(int proofreader, string text, string? language, int start, int length, LyraHtmlEditorProofreadingKind kind, string? message)
 {
+    public int Proofreader { get; } = proofreader;
+    public string Text { get; } = text;
+    public string? Language { get; } = language;
+    public int Start { get; } = start;
+    public int Length { get; } = length;
+    public LyraHtmlEditorProofreadingKind Kind { get; } = kind;
+    public string? Message { get; } = message;
+
     /// <summary>The flagged text itself.</summary>
     internal string Passage => Text.Substring(Start, Length);
 

@@ -2,7 +2,14 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>One bar of an <see cref="LyraStepTimeline"/>, as percentages of the run.</summary>
-internal sealed record StepTimelineBar(LyraStepTimelineStep Step, double OffsetPercent, double WidthPercent, TimeSpan Offset, TimeSpan Duration);
+internal sealed class StepTimelineBar(LyraStepTimelineStep step, double offsetPercent, double widthPercent, TimeSpan offset, TimeSpan duration)
+{
+    public LyraStepTimelineStep Step { get; } = step;
+    public double OffsetPercent { get; } = offsetPercent;
+    public double WidthPercent { get; } = widthPercent;
+    public TimeSpan Offset { get; } = offset;
+    public TimeSpan Duration { get; } = duration;
+}
 
 /// <summary>
 /// How far a running step is through its usual duration, as shares of its bar: <c>Fill</c> up to the
@@ -11,11 +18,15 @@ internal sealed record StepTimelineBar(LyraStepTimelineStep Step, double OffsetP
 internal readonly record struct StepTimelineProgress(double Fill, double Overrun);
 
 /// <summary>The bars of a run, the span they are measured against, and the steps that never started.</summary>
-internal sealed record StepTimelineLayout(
-    IReadOnlyList<StepTimelineBar> Bars,
-    TimeSpan Total,
-    IReadOnlyList<LyraStepTimelineStep> NeverStarted)
+internal sealed class StepTimelineLayout(
+    IReadOnlyList<StepTimelineBar> bars,
+    TimeSpan total,
+    IReadOnlyList<LyraStepTimelineStep> neverStarted)
 {
+    public IReadOnlyList<StepTimelineBar> Bars { get; } = bars;
+    public TimeSpan Total { get; } = total;
+    public IReadOnlyList<LyraStepTimelineStep> NeverStarted { get; } = neverStarted;
+
     /// <summary>
     /// A bar narrower than this vanishes, so a step that took a sliver of the run is drawn at this
     /// width and reads as brief, which is true, rather than as absent, which is not.

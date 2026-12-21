@@ -271,5 +271,11 @@ internal static class PluralMessage
     }
 
     /// <summary>One plural block: where it sits in the text, the argument it counts and its forms by selector.</summary>
-    internal sealed record Block(int Start, int End, int Argument, IReadOnlyDictionary<string, string> Forms);
+    internal sealed class Block(int start, int end, int argument, IReadOnlyDictionary<string, string> forms)
+    {
+        public int Start { get; } = start;
+        public int End { get; } = end;
+        public int Argument { get; } = argument;
+        public IReadOnlyDictionary<string, string> Forms { get; } = forms;
+    }
 }

@@ -34,7 +34,11 @@ public partial class LyraMediaStage<TItem>
     // The style sheet holds a class per row count up to this one (lyra-media-stage--rows-N); beyond, rows-many.
     private const int MaxCappedRows = 6;
 
-    private readonly record struct Entry(TItem Item, object Key);
+    private readonly struct Entry(TItem item, object key)
+    {
+        public TItem Item { get; } = item;
+        public object Key { get; } = key;
+    }
 
     private Entry[] _entries = [];
     // By key, never by position: Blazor captures a reference when it inserts the element and keeps it while the same

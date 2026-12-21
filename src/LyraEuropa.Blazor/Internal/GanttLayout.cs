@@ -3,13 +3,33 @@ using System.Globalization;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>A labelled stretch of the time header, in pixels from the chart's left edge.</summary>
-internal sealed record GanttHeaderCell(double X, double Width, string Label);
+internal sealed class GanttHeaderCell(double x, double width, string label)
+{
+    public double X { get; } = x;
+    public double Width { get; } = width;
+    public string Label { get; } = label;
+}
 
 /// <summary>One row of the chart: a group heading or a task.</summary>
-internal sealed record GanttRow(double Top, string Label, LyraGanttTask? Task, GanttBar? Bar, bool IsGroup);
+internal sealed class GanttRow(double top, string label, LyraGanttTask? task, GanttBar? bar, bool isGroup)
+{
+    public double Top { get; } = top;
+    public string Label { get; } = label;
+    public LyraGanttTask? Task { get; } = task;
+    public GanttBar? Bar { get; } = bar;
+    public bool IsGroup { get; } = isGroup;
+}
 
 /// <summary>Where a task's bar, or a group's summary bar, is drawn.</summary>
-internal sealed record GanttBar(double X, double Y, double Width, double Height, double ProgressWidth, bool LabelInside);
+internal sealed class GanttBar(double x, double y, double width, double height, double progressWidth, bool labelInside)
+{
+    public double X { get; } = x;
+    public double Y { get; } = y;
+    public double Width { get; } = width;
+    public double Height { get; } = height;
+    public double ProgressWidth { get; } = progressWidth;
+    public bool LabelInside { get; } = labelInside;
+}
 
 /// <summary>
 /// Everything an <see cref="LyraGantt"/> draws, in pixels: the rows, the two header tiers, the

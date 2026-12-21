@@ -4,8 +4,13 @@ namespace LyraEuropa.Blazor.Components;
 /// The formatting at the caret of an <see cref="LyraHtmlEditor"/>, as its visual surface reports it:
 /// the marks in force, the block, the alignment and the font size.
 /// </summary>
-internal sealed record HtmlEditorFormatState(IReadOnlySet<string> Marks, string Block, string Align, string Size)
+internal sealed class HtmlEditorFormatState(IReadOnlySet<string> marks, string block, string align, string size)
 {
+    public IReadOnlySet<string> Marks { get; } = marks;
+    public string Block { get; } = block;
+    public string Align { get; } = align;
+    public string Size { get; } = size;
+
     /// <summary>A caret in a plain left-aligned paragraph of normal size, with no mark.</summary>
     public static HtmlEditorFormatState Empty { get; } = new(new HashSet<string>(StringComparer.Ordinal), "p", "left", "normal");
 
