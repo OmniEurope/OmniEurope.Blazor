@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Ievadiet cron izteiksmi.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Tiek gaidīti {0} lauki, atdalīti ar atstarpēm.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Nederīga vērtība laukā {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Priekšskatījums nav pieejams: šis redaktors nelasa L, W, # un makro, piemēram, @daily. Vērtība netiek mainīta.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Katru dienu plkst. {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Katru nedēļu: {0}, plkst. {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Ik pēc {0} {1}, minūtē {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Katru mēnesi, {0}. dienā, plkst. {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Dienai jāatbilst abiem dienu laukiem.</value></data>
 </root>

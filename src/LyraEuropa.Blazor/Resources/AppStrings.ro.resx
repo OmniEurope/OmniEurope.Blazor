@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Introduceți o expresie cron.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Se așteaptă {0} câmpuri separate prin spații.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Valoare nevalidă în câmpul {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Previzualizare indisponibilă: acest editor nu citește L, W, # sau macrocomenzi precum @daily. Valoarea nu se modifică.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>În fiecare zi la {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>În fiecare săptămână: {0}, la {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>La fiecare {0} {1}, la minutul {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>În fiecare lună, în ziua {0}, la {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>O zi trebuie să corespundă ambelor câmpuri de zile.</value></data>
 </root>

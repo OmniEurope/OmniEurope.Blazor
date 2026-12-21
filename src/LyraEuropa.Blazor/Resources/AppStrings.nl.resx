@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Voer een cron-expressie in.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Er worden {0} velden verwacht, gescheiden door spaties.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Ongeldige waarde in het veld {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Voorbeeld niet beschikbaar: deze editor leest L, W, # en macro's zoals @daily niet. De waarde blijft ongewijzigd.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Elke dag om {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Elke week: {0}, om {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Elke {0} {1}, op minuut {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Elke maand, op dag {0}, om {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Een dag moet aan beide dagvelden voldoen.</value></data>
 </root>

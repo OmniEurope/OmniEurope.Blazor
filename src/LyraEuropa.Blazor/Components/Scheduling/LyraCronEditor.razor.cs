@@ -9,20 +9,30 @@ namespace LyraEuropa.Blazor.Components;
 /// <remarks>
 /// <para>
 /// An expression already bound is read: when it is one the simple choices write (a time of day, chosen weekdays, a
-/// regular gap in hours, a day of the month), that choice is selected with its settings; any other valid expression
-/// selects the raw expression and is described field by field. Selecting the raw expression, or typing in it, never
-/// rewrites the bound value until the text is a valid expression of the <see cref="Format"/>: an invalid text shows its
-/// error under the field and leaves the bound value as it was. A bound value that is not valid is shown in the raw
-/// field with its error, and kept. A null or empty value shows the simple choices with a neutral time, says that no
-/// schedule is set and stays null until a setting is changed.
+/// gap in hours that divides the day, a day of the month), that choice is selected with its settings; any other
+/// expression selects the raw expression and is described field by field. A simple choice writes its expression as
+/// soon as it is picked, and until a setting is edited the expression it replaced is kept: picking the raw
+/// expression, or the choice that expression came from, puts it back as it was, so moving through the choices with
+/// the arrow keys loses nothing. A null or empty value selects no choice, says that no schedule is set and stays as
+/// it is until a choice is picked.
 /// </para>
 /// <para>
-/// The fields accept <c>*</c>, values, ranges, lists and steps, the English three-letter names of the months and of
-/// the weekdays, and 7 for Sunday; <c>?</c>, the extensions <c>L</c>, <c>W</c> and <c>#</c>, and macros such as
-/// <c>@daily</c> are not read. When both day fields are restricted a day matches if either does, as in the classic
-/// cron. The next occurrences are computed in the editor, in <see cref="TimeZone"/>, from the clock of the host
-/// (<see cref="TimeProvider"/>): a wall-clock time skipped when the clocks go forward happens at the first instant
-/// after the gap, and one repeated when they go back happens once, at its first instant.
+/// Typing in the raw expression rewrites the bound value only when the text is a valid expression of the
+/// <see cref="Format"/>. Until then the error is shown under the field, the bound value stays as it was, and the
+/// <see cref="EditContext"/> of the form holds the error, so the form does not submit the former value in place of the
+/// text shown. A bound value that is not valid is shown in the raw field with its error, and kept. A value the
+/// editor raised never resets it when the host hands it back, even late.
+/// </para>
+/// <para>
+/// The syntax and the runs are those of the Cronos library: <c>*</c> and <c>?</c>, values, ranges (<c>22-2</c> wraps),
+/// lists and steps, the English three-letter names of the months and of the weekdays, and 7 for Sunday. When both day
+/// fields are restricted a day must match both: <c>0 0 13 * 5</c> is Friday the 13th. The extensions <c>L</c>,
+/// <c>W</c> and <c>#</c> and macros such as <c>@daily</c> are not read: the editor says that it has no preview for
+/// them, keeps a bound one untouched and does not write a typed one. The next occurrences are computed in the
+/// editor, in <see cref="TimeZone"/>, from the clock of the host (<see cref="TimeProvider"/>), over about nine years: a
+/// rarer schedule shows fewer than five. A wall-clock time skipped when the clocks go forward happens at the first
+/// instant after the gap; in the hour repeated when they go back, a fixed time happens once and an interval (a star, a
+/// range or a step in the seconds, the minutes or the hours) happens in both.
 /// </para>
 /// </remarks>
 public partial class LyraCronEditor
@@ -30,16 +40,23 @@ public partial class LyraCronEditor
     private const int OccurrenceCount = 5;
 
     private readonly string _generatedId = $"lyra-cron-{Guid.NewGuid():N}";
+    private readonly HashSet<string> _raised = [];
+    private CronPreset? _preset;
     private CronDraft _draft = new();
     private CronSchedule? _schedule;
     private CronError _error;
     private string _text = string.Empty;
+    // The value the editor holds, the last one the host passed, and the one a simple choice replaced (kept until an edit).
     private string? _synced;
+    private string? _received;
+    private string? _original;
     private bool _first = true;
     private bool _syncedFormatWithSeconds;
     private int _revision;
     private string _description = string.Empty;
     private IReadOnlyList<DateTimeOffset> _next = [];
+    private ValidationMessageStore? _messages;
+    private string? _refusal;
 
     /// <summary>
     /// Names the group. Null uses the label of an enclosing <see cref="LyraFormField"/> whose <c>For</c> is
@@ -97,11 +114,12 @@ public partial class LyraCronEditor
 
     private string ExpressionDescribedBy => _error.Kind == CronErrorKind.None ? HintId : HintId + " " + ErrorId;
 
+    /// <summary>Whether the text is wrong, rather than an expression the editor only cannot read.</summary>
+    private bool IsWrong => _error.Kind is not (CronErrorKind.None or CronErrorKind.Unsupported);
+
     private int? HourValue => _draft.Hour;
 
     private int? MinuteValue => _draft.Minute;
-
-    private int? EveryHoursValue => _draft.EveryHours;
 
     private int? DayOfMonthValue => _draft.DayOfMonth;
 
@@ -114,10 +132,11 @@ public partial class LyraCronEditor
         CronErrorKind.Empty => Localize("CronErrorEmpty"),
         CronErrorKind.FieldCount => Localize("CronErrorFieldCount", _error.ExpectedFields),
         CronErrorKind.Field => Localize("CronErrorField", Localize(CronDescription.FieldKey(_error.Field))),
+        CronErrorKind.Unsupported => Localize("CronUnsupported"),
         _ => null
     };
 
-    private IReadOnlyList<LyraOption<CronPreset>> PresetOptions =>
+    private IReadOnlyList<LyraOption<CronPreset?>> PresetOptions =>
     [
         new(CronPreset.Daily, Localize("CronPresetDaily")),
         new(CronPreset.Weekly, Localize("CronPresetWeekly")),
@@ -125,6 +144,9 @@ public partial class LyraCronEditor
         new(CronPreset.Monthly, Localize("CronPresetMonthly")),
         new(CronPreset.Custom, Localize("CronPresetCustom"))
     ];
+
+    private static readonly IReadOnlyList<LyraOption<int>> HourGapOptions =
+        [.. CronDraft.HourGaps.Select(gap => new LyraOption<int>(gap, gap.ToString(CultureInfo.InvariantCulture)))];
 
     /// <summary>The seven days from the first day of the week of the current culture, as indexes from Sunday.</summary>
     private static IEnumerable<int> DaysInOrder
@@ -151,14 +173,52 @@ public partial class LyraCronEditor
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        if (_first || CurrentValue != _synced || _syncedFormatWithSeconds != WithSeconds)
+        var fromHost = TakeValueOfHost();
+        if (fromHost || _syncedFormatWithSeconds != WithSeconds)
         {
-            _first = false;
             _syncedFormatWithSeconds = WithSeconds;
-            Load(CurrentValue);
+            Load(fromHost ? CurrentValue : _synced);
         }
 
+        // The parameter may still be a value older than the one raised: the editor goes on from its own.
+        Value = _synced;
         Refresh();
+        ReportRefusal();
+    }
+
+    /// <summary>
+    /// Whether the value passed is one the host chose. It is not when the host has not changed it since the last time
+    /// (an enclosing field that renders again passes the former one before the host answers), nor when it is one the
+    /// editor raised, which a host that saves before it assigns hands back late.
+    /// </summary>
+    private bool TakeValueOfHost()
+    {
+        if (!_first && CurrentValue == _received)
+        {
+            return false;
+        }
+
+        _received = CurrentValue;
+        if (!_first && CurrentValue == _synced)
+        {
+            _raised.Clear();
+            return false;
+        }
+
+        _first = false;
+        return CurrentValue is null || !_raised.Contains(CurrentValue);
+    }
+
+    /// <summary>Withdraws the message of a refused text from the form and disposes the input.</summary>
+    /// <param name="disposing">True when called from <see cref="IDisposable.Dispose"/>.</param>
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing && _refusal is not null)
+        {
+            _messages!.Clear();
+            EditContext.NotifyValidationStateChanged();
+        }
     }
 
     /// <summary>Takes the text as it is: the editor reads and checks the expression itself, in <see cref="SetText"/>.</summary>
@@ -173,26 +233,31 @@ public partial class LyraCronEditor
         return true;
     }
 
+    /// <summary>Shows a value of the host: the choice it is written with, or the raw expression when none fits.</summary>
     private void Load(string? value)
     {
+        _raised.Clear();
         _synced = value;
-        _text = value ?? string.Empty;
-        _error = default;
-        _schedule = null;
-        _draft = new CronDraft();
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return;
-        }
+        _original = value;
+        Read(value);
+        _draft = _schedule is null ? new CronDraft() : CronDraft.From(_schedule);
+        _preset = string.IsNullOrWhiteSpace(value) ? null
+            : _schedule is null ? CronPreset.Custom
+            : _draft.Preset;
+    }
 
-        if (CronSchedule.TryParse(value, WithSeconds, out var schedule, out _error))
+    /// <summary>Reads a text into the schedule or its error; an empty text is no error while there is no value.</summary>
+    private void Read(string? text)
+    {
+        _text = text ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(_text) && string.IsNullOrWhiteSpace(_synced))
         {
-            _schedule = schedule;
-            _draft = CronDraft.From(schedule!);
+            _schedule = null;
+            _error = default;
         }
         else
         {
-            _draft.Preset = CronPreset.Custom;
+            CronSchedule.TryParse(_text, WithSeconds, out _schedule, out _error);
         }
     }
 
@@ -210,24 +275,50 @@ public partial class LyraCronEditor
         _next = _schedule.Occurrences(Clock.GetUtcNow(), Zone).Take(OccurrenceCount).ToList();
     }
 
+    /// <summary>
+    /// Holds in the edit context of the form the message of a text that is not the bound value, or not an expression,
+    /// so that the form does not submit something else than what is shown. A locked editor, which nobody can correct,
+    /// holds none.
+    /// </summary>
+    private void ReportRefusal()
+    {
+        var refused = !Locked && (IsWrong || (_error.Kind == CronErrorKind.Unsupported && _text.Trim() != _synced?.Trim()));
+        var message = refused ? ErrorText : null;
+        if (EditContext is null || message == _refusal)
+        {
+            return;
+        }
+
+        _refusal = message;
+        _messages ??= new ValidationMessageStore(EditContext);
+        _messages.Clear();
+        if (message is not null)
+        {
+            _messages.Add(FieldIdentifier, message);
+        }
+
+        EditContext.NotifyValidationStateChanged();
+    }
+
     private bool Locked => ReadOnly || Disabled;
 
-    private void SelectPreset(CronPreset preset)
+    private void SelectPreset(CronPreset? preset)
     {
-        if (Locked || preset == _draft.Preset)
+        if (Locked || preset is not { } chosen || preset == _preset)
         {
             return;
         }
 
-        _draft.Preset = preset;
-        if (preset == CronPreset.Custom)
+        _preset = preset;
+        var hasOriginal = !string.IsNullOrWhiteSpace(_original);
+        if (hasOriginal && (chosen == CronPreset.Custom || chosen == _draft.Preset))
         {
-            // Leaving the simple choices for the raw text changes nothing in the value: it shows what it holds.
-            _text = _synced ?? string.Empty;
-            return;
+            Write(_original);
         }
-
-        Commit();
+        else
+        {
+            Write(chosen == CronPreset.Custom ? _synced : _draft.Build(chosen, WithSeconds));
+        }
     }
 
     private void SetText(string? typed)
@@ -237,26 +328,36 @@ public partial class LyraCronEditor
             return;
         }
 
-        _text = typed ?? string.Empty;
-        if (CronSchedule.TryParse(_text, WithSeconds, out var schedule, out _error))
+        // A space pasted from a page may be a non-breaking one, which no scheduler reads.
+        Read(string.Concat((typed ?? string.Empty).Select(each => char.IsWhiteSpace(each) ? ' ' : each)));
+        if (_schedule is not null)
         {
-            _schedule = schedule;
-            _synced = _text.Trim();
-            CurrentValue = _synced;
+            _draft = CronDraft.From(_schedule);
+            _original = _text.Trim();
+            Raise(_original);
         }
         else
         {
-            _schedule = null;
+            // What the form shows changed although its value did not.
+            EditContext?.NotifyFieldChanged(FieldIdentifier);
         }
 
         Refresh();
+        ReportRefusal();
     }
 
     private void SetHour(int? typed) => SetNumber(typed, 0, 23, value => _draft.Hour = value);
 
     private void SetMinute(int? typed) => SetNumber(typed, 0, 59, value => _draft.Minute = value);
 
-    private void SetEveryHours(int? typed) => SetNumber(typed, 1, 23, value => _draft.EveryHours = value);
+    private void SetEveryHours(int gap)
+    {
+        if (!Locked)
+        {
+            _draft.EveryHours = gap;
+            CommitEdit();
+        }
+    }
 
     private void SetDayOfMonth(int? typed) => SetNumber(typed, 1, 31, value => _draft.DayOfMonth = value);
 
@@ -276,7 +377,7 @@ public partial class LyraCronEditor
         }
 
         apply(held);
-        Commit();
+        CommitEdit();
     }
 
     private void SetDay(int day, bool selected)
@@ -293,16 +394,39 @@ public partial class LyraCronEditor
         }
 
         _draft.Weekdays[day] = selected;
-        Commit();
+        CommitEdit();
     }
 
-    private void Commit()
+    /// <summary>Writes the expression of the settings shown, which replaces the original one: from here there is no going back to it.</summary>
+    private void CommitEdit()
     {
-        var expression = _draft.Build(WithSeconds);
-        CronSchedule.TryParse(expression, WithSeconds, out _schedule, out _error);
-        _text = expression;
-        _synced = expression;
-        CurrentValue = expression;
+        _draft.Preset = _preset ?? _draft.Preset;
+        _original = _draft.Build(_draft.Preset, WithSeconds);
+        Write(_original);
+    }
+
+    /// <summary>Shows an expression and hands it to the host.</summary>
+    private void Write(string? expression)
+    {
+        Read(expression);
+        if (!string.IsNullOrWhiteSpace(expression))
+        {
+            Raise(expression);
+        }
+
         Refresh();
+        ReportRefusal();
+    }
+
+    private void Raise(string expression)
+    {
+        if (expression == _synced)
+        {
+            return;
+        }
+
+        _synced = expression;
+        _raised.Add(expression);
+        CurrentValue = expression;
     }
 }

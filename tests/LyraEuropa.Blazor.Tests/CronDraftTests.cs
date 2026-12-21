@@ -20,20 +20,15 @@ public sealed class CronDraftTests
         var draft = new CronDraft { Hour = 1, Minute = 30, DayOfMonth = 15, EveryHours = 4 };
         draft.Weekdays[5] = true;
 
-        draft.Preset = CronPreset.Daily;
-        Assert.Equal("30 1 * * *", draft.Build(false));
-        Assert.Equal("0 30 1 * * *", draft.Build(true));
-        draft.Preset = CronPreset.Weekly;
-        Assert.Equal("30 1 * * 1,5", draft.Build(false));
-        Assert.Equal("0 30 1 * * 1,5", draft.Build(true));
-        draft.Preset = CronPreset.EveryHours;
-        Assert.Equal("30 */4 * * *", draft.Build(false));
+        Assert.Equal("30 1 * * *", draft.Build(CronPreset.Daily, false));
+        Assert.Equal("0 30 1 * * *", draft.Build(CronPreset.Daily, true));
+        Assert.Equal("30 1 * * 1,5", draft.Build(CronPreset.Weekly, false));
+        Assert.Equal("0 30 1 * * 1,5", draft.Build(CronPreset.Weekly, true));
+        Assert.Equal("30 */4 * * *", draft.Build(CronPreset.EveryHours, false));
         draft.EveryHours = 1;
-        Assert.Equal("30 * * * *", draft.Build(false));
-        draft.Preset = CronPreset.Monthly;
-        Assert.Equal("30 1 15 * *", draft.Build(false));
-        draft.Preset = CronPreset.Custom;
-        Assert.Equal(string.Empty, draft.Build(true));
+        Assert.Equal("30 * * * *", draft.Build(CronPreset.EveryHours, false));
+        Assert.Equal("30 1 15 * *", draft.Build(CronPreset.Monthly, false));
+        Assert.Equal(string.Empty, draft.Build(CronPreset.Custom, true));
     }
 
     [Theory]
@@ -50,7 +45,12 @@ public sealed class CronDraftTests
     [InlineData("0,30 1 * * *", "Custom")]
     [InlineData("0 0,7 * * *", "Custom")]
     [InlineData("0 0,6,12 * * *", "Custom")]
+    [InlineData("0 */12 * * *", "EveryHours")]
+    [InlineData("0 */7 * * *", "Custom")]
+    [InlineData("0 */5 * * *", "Custom")]
+    [InlineData("0 */23 * * *", "Custom")]
     [InlineData("0 1 15 * 1", "Custom")]
+    [InlineData("0 0 1 * 0-6", "Monthly")]
     [InlineData("0 1 1,15 * *", "Custom")]
     public void An_expression_is_recognised_as_the_kind_it_is_equivalent_to(string expression, string expected)
     {
@@ -68,6 +68,16 @@ public sealed class CronDraftTests
         Assert.Equal(15, From("30 4 15 * *").DayOfMonth);
         Assert.Equal(1, From("15 * * * *").EveryHours);
         Assert.Equal(15, From("15 * * * *").Minute);
+    }
+
+    [Fact]
+    public void An_expression_no_kind_describes_still_gives_the_settings_its_fields_hold()
+    {
+        var draft = From("30 5 13 * 5");
+
+        Assert.Equal(CronPreset.Custom, draft.Preset);
+        Assert.Equal((5, 30, 13), (draft.Hour, draft.Minute, draft.DayOfMonth));
+        Assert.Equal([false, false, false, false, false, true, false], draft.Weekdays);
     }
 
     [Fact]

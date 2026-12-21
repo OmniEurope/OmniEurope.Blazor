@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Въведете cron израз.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Очакват се {0} полета, разделени с интервали.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Невалидна стойност в полето {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Прегледът не е наличен: този редактор не чете L, W, # и макроси като @daily. Стойността не се променя.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Всеки ден в {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Всяка седмица: {0}, в {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>На всеки {0} {1}, в минута {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Всеки месец, на ден {0}, в {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Денят трябва да отговаря и на двете полета за дни.</value></data>
 </root>

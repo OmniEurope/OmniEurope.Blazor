@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Wpisz wyrażenie cron.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Oczekiwane pola: {0}, oddzielone spacjami.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Nieprawidłowa wartość w polu {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Podgląd niedostępny: ten edytor nie odczytuje L, W, # ani makr takich jak @daily. Wartość pozostaje bez zmian.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Codziennie o {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Co tydzień: {0}, o {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Co {0} {1}, w minucie {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Co miesiąc, w dniu {0}, o {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Dzień musi pasować do obu pól dni.</value></data>
 </root>

@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Vnesite izraz cron.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Pričakovanih je {0} polj, ločenih s presledki.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Neveljavna vrednost v polju {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Predogled ni na voljo: ta urejevalnik ne bere L, W, # in makrov, kot je @daily. Vrednost ostane nespremenjena.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Vsak dan ob {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Vsak teden: {0}, ob {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Vsakih {0} {1}, ob minuti {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Vsak mesec, na dan {0}, ob {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Dan mora ustrezati obema poljema dni.</value></data>
 </root>

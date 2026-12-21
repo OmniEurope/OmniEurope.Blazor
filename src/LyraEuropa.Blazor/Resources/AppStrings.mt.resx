@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Daħħal espressjoni cron.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Huma mistennija {0} oqsma separati b'spazji.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Valur invalidu fil-qasam {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Il-previżjoni mhix disponibbli: dan l-editur ma jaqrax L, W, # jew macros bħal @daily. Il-valur ma jinbidilx.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Kuljum fil-{0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Kull ġimgħa: {0}, fil-{1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Kull {0} {1}, fil-minuta {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Kull xahar, fil-jum {0}, fil-{1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Jum irid jaqbel maż-żewġ oqsma tal-jiem.</value></data>
 </root>

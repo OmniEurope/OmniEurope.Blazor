@@ -11,13 +11,16 @@ internal enum CronField
     DayOfWeek
 }
 
-/// <summary>Why a text is not a cron expression.</summary>
+/// <summary>Why a text gives no schedule.</summary>
 internal enum CronErrorKind
 {
     None,
     Empty,
     FieldCount,
-    Field
+    Field,
+
+    /// <summary>Not wrong for every scheduler, but not read here: <c>L</c>, <c>W</c>, <c>#</c> or a macro.</summary>
+    Unsupported
 }
 
 /// <summary>The reason a text was refused: the kind, the field that holds the fault and the number of fields expected.</summary>
@@ -31,11 +34,13 @@ internal readonly record struct CronError(CronErrorKind Kind, CronField Field = 
 /// (the seconds first), with the next occurrences it gives in a time zone.
 /// </summary>
 /// <remarks>
-/// Each field takes <c>*</c>, a value, a range (<c>a-b</c>), a list (<c>a,b</c>) and steps (<c>*/n</c>,
-/// <c>a-b/n</c>, <c>a/n</c>); the month and the day of the week also take their three-letter English names, and 7 is
-/// a Sunday. <c>?</c> stands for <c>*</c> in the two day fields. When both day fields are restricted, a day
-/// matches if either does, as in the classic cron; otherwise both must match. The extensions of some
-/// schedulers (<c>L</c>, <c>W</c>, <c>#</c>, macros such as <c>@daily</c>) are refused.
+/// The syntax and the instants are those of Cronos, the scheduler the expressions are written for. Each field takes
+/// <c>*</c> (or <c>?</c>, its synonym) alone or with a step (<c>*/n</c>), or a list of values, ranges (<c>a-b</c>) and
+/// steps (<c>a-b/n</c>, <c>a/n</c>); a range whose end is before its start wraps (<c>22-2</c>). The month and the day of
+/// the week also take their three-letter English names, and 7 is a Sunday. Fields are separated by spaces or tabs.
+/// A day matches when both day fields match it: <c>0 0 13 * 5</c> is Friday the 13th. The well-formed extensions
+/// <c>L</c>, <c>W</c> and <c>#</c> of the day fields and the macros such as <c>@daily</c> are recognised but not
+/// read (<see cref="CronErrorKind.Unsupported"/>); the <c>H</c> jitter, which Cronos refuses without a seed, is an error.
 /// </remarks>
 internal sealed class CronSchedule
 {
@@ -43,14 +48,15 @@ internal sealed class CronSchedule
 
     private static readonly string[] MonthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
     private static readonly string[] WeekdayNames = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    private static readonly string[] Macros = ["@every_second", "@every_minute", "@hourly", "@daily", "@midnight", "@weekly", "@monthly", "@yearly", "@annually"];
 
     private readonly bool[][] _masks = new bool[6][];
     private readonly int[][] _values = new int[6][];
-    private readonly bool _daysOr;
+    private readonly bool _interval;
 
-    private CronSchedule(bool[][] masks, bool daysOr)
+    private CronSchedule(bool[][] masks, bool interval)
     {
-        _daysOr = daysOr;
+        _interval = interval;
         for (var field = 0; field < _masks.Length; field++)
         {
             _masks[field] = masks[field];
@@ -90,11 +96,17 @@ internal sealed class CronSchedule
     public static bool TryParse(string? text, bool withSeconds, out CronSchedule? schedule, out CronError error)
     {
         schedule = null;
-        var parts = (text ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var parts = (text ?? string.Empty).Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
         var expected = withSeconds ? 6 : 5;
         if (parts.Length == 0)
         {
             error = new CronError(CronErrorKind.Empty);
+            return false;
+        }
+
+        if (parts.Length == 1 && Macros.Contains(parts[0], StringComparer.OrdinalIgnoreCase))
+        {
+            error = new CronError(CronErrorKind.Unsupported);
             return false;
         }
 
@@ -107,9 +119,16 @@ internal sealed class CronSchedule
         var masks = new bool[6][];
         masks[(int)CronField.Second] = withSeconds ? [] : Single(60, 0);
         var offset = withSeconds ? 0 : 1;
+        var unsupported = false;
         for (var index = withSeconds ? 0 : 1; index < 6; index++)
         {
             var field = (CronField)index;
+            if (IsDayExtension(parts[index - offset], field))
+            {
+                unsupported = true;
+                continue;
+            }
+
             var mask = ParseField(parts[index - offset], field);
             if (mask is null)
             {
@@ -120,40 +139,60 @@ internal sealed class CronSchedule
             masks[index] = mask;
         }
 
+        if (unsupported)
+        {
+            error = new CronError(CronErrorKind.Unsupported);
+            return false;
+        }
+
         error = default;
-        schedule = new CronSchedule(masks, !IsStar(parts[(int)CronField.DayOfMonth - offset]) && !IsStar(parts[(int)CronField.DayOfWeek - offset]));
+        // A star, a range or a step in the time fields makes an interval, which also runs in the repeated hour.
+        schedule = new CronSchedule(masks, parts[..((int)CronField.Hour - offset + 1)].Any(part => part.AsSpan().ContainsAny("*?-/")));
         return true;
     }
 
     /// <summary>The next occurrences after an instant, in ascending order, read in a time zone, over about nine years.</summary>
     /// <remarks>
-    /// A wall-clock time that does not exist (the hour skipped when the clocks go forward) happens at the first
-    /// instant after the gap; a time that exists twice (the hour repeated when they go back) happens once, at its first
-    /// instant. The enumeration is lazy: take only what is needed.
+    /// As in Cronos: a wall-clock time that does not exist (the hour skipped when the clocks go forward) happens at
+    /// the first instant after the gap. In the hour repeated when they go back, fixed times (<c>30 2 * * *</c>) happen
+    /// once, at their first instant, and intervals (a star, a range or a step in the seconds, the minutes or the hours,
+    /// as in <c>30 * * * *</c>) happen in both. The enumeration is lazy: take only what is needed.
     /// </remarks>
     /// <param name="after">The instant the occurrences must follow, excluded.</param>
     /// <param name="zone">The time zone the fields are read in.</param>
     public IEnumerable<DateTimeOffset> Occurrences(DateTimeOffset after, TimeZoneInfo zone)
     {
-        var start = TimeZoneInfo.ConvertTime(after, zone).DateTime;
         var last = after;
-        for (var offset = 0; offset < HorizonDays; offset++)
+        // The second instants of the times met in a repeated hour, given once the first pass over that hour is done.
+        var repeated = new Queue<DateTimeOffset>();
+        foreach (var wall in WallTimes(after, zone))
         {
-            var day = start.Date.AddDays(offset);
-            if (!MatchesDay(day))
+            var instant = ToInstant(wall, zone);
+            while (repeated.TryPeek(out var second) && second < instant)
             {
-                continue;
+                last = repeated.Dequeue();
+                yield return last;
             }
 
-            foreach (var wall in TimesOf(day, offset == 0 ? start.Hour : 0))
+            if (_interval && zone.IsAmbiguousTime(wall))
             {
-                var instant = ToInstant(wall, zone);
-                if (instant > last)
+                var again = new DateTimeOffset(wall, zone.GetAmbiguousTimeOffsets(wall).Min());
+                if (again > after)
                 {
-                    last = instant;
-                    yield return instant;
+                    repeated.Enqueue(again);
                 }
             }
+
+            if (instant > last)
+            {
+                last = instant;
+                yield return instant;
+            }
+        }
+
+        while (repeated.TryDequeue(out var second))
+        {
+            yield return second;
         }
     }
 
@@ -171,17 +210,31 @@ internal sealed class CronSchedule
         return new DateTimeOffset(wall, offset);
     }
 
-    private bool MatchesDay(DateTime day)
+    /// <summary>The matching wall-clock times in ascending order, from the hour of an instant to the end of the horizon.</summary>
+    private IEnumerable<DateTime> WallTimes(DateTimeOffset after, TimeZoneInfo zone)
     {
-        if (!_masks[(int)CronField.Month][day.Month])
+        var start = TimeZoneInfo.ConvertTime(after, zone).DateTime;
+        // Inside a repeated period, the times already passed once may still have their second instant to come.
+        var firstHour = zone.IsAmbiguousTime(start) ? 0 : start.Hour;
+        for (var offset = 0; offset < HorizonDays; offset++)
         {
-            return false;
-        }
+            var day = start.Date.AddDays(offset);
+            if (!MatchesDay(day))
+            {
+                continue;
+            }
 
-        var ofMonth = _masks[(int)CronField.DayOfMonth][day.Day];
-        var ofWeek = _masks[(int)CronField.DayOfWeek][(int)day.DayOfWeek];
-        return _daysOr ? ofMonth || ofWeek : ofMonth && ofWeek;
+            foreach (var wall in TimesOf(day, offset == 0 ? firstHour : 0))
+            {
+                yield return wall;
+            }
+        }
     }
+
+    private bool MatchesDay(DateTime day) =>
+        _masks[(int)CronField.Month][day.Month]
+        && _masks[(int)CronField.DayOfMonth][day.Day]
+        && _masks[(int)CronField.DayOfWeek][(int)day.DayOfWeek];
 
     private IEnumerable<DateTime> TimesOf(DateTime day, int fromHour)
     {
@@ -197,7 +250,27 @@ internal sealed class CronSchedule
         }
     }
 
-    private static bool IsStar(string text) => text.StartsWith('*') || text.StartsWith('?');
+    /// <summary>
+    /// Whether a day field is a well-formed extension: <c>L</c>, <c>L-3</c>, <c>LW</c>, <c>L-3W</c> or <c>15W</c> for the
+    /// day of the month, <c>5L</c> or <c>5#2</c> for the day of the week.
+    /// </summary>
+    private static bool IsDayExtension(string text, CronField field)
+    {
+        var upper = text.ToUpperInvariant();
+        if (field == CronField.DayOfMonth)
+        {
+            var day = upper.EndsWith('W') ? upper[..^1] : upper;
+            return day == "L"
+                || (day.StartsWith("L-", StringComparison.Ordinal) && TryNumber(day[2..], 0, 30, out _))
+                || (day.Length < upper.Length && TryNumber(day, 1, 31, out _));
+        }
+
+        var halves = upper.Split('#');
+        return field == CronField.DayOfWeek
+            && (halves.Length == 2
+                ? TryValue(halves[0], field, 7, out _) && TryNumber(halves[1], 1, 5, out _)
+                : upper.EndsWith('L') && TryValue(upper[..^1], field, 7, out _));
+    }
 
     private static bool[] Single(int length, int value)
     {
@@ -211,9 +284,11 @@ internal sealed class CronSchedule
     {
         var last = field == CronField.DayOfWeek ? 7 : Lowest(field) + Span(field) - 1;
         var mask = new bool[last + 1];
-        foreach (var part in text.Split(','))
+        var parts = text.Split(',');
+        foreach (var part in parts)
         {
-            if (!TryParsePart(part, field, last, mask))
+            // A star is a whole field, never an item of a list.
+            if ((parts.Length > 1 && part.AsSpan().ContainsAny('*', '?')) || !TryParsePart(part, field, last, mask))
             {
                 return null;
             }
@@ -243,9 +318,14 @@ internal sealed class CronSchedule
             return false;
         }
 
-        for (var value = from; value <= to; value += step)
+        // A range written backwards wraps past the end of the field. The week wraps at Saturday: its 0 and its 7 are one day.
+        var wraps = to < from;
+        var length = Span(field);
+        // Cronos leaves out the Sunday of a backward range that starts at 7 with a step (7-2/2 is Tuesday alone).
+        var first = wraps && step > 1 && field == CronField.DayOfWeek && from == 7 ? from + step : from;
+        for (var value = first; value <= (wraps ? to + length : to); value += step)
         {
-            mask[value] = true;
+            mask[wraps && value - Lowest(field) >= length ? value - length : value] = true;
         }
 
         return true;
@@ -256,8 +336,7 @@ internal sealed class CronSchedule
         var first = Lowest(field);
         from = first;
         to = field == CronField.DayOfWeek ? 6 : last;
-        var dayField = field is CronField.DayOfMonth or CronField.DayOfWeek;
-        if (text == "*" || (text == "?" && dayField && !hasStep))
+        if (text is "*" or "?")
         {
             return true;
         }
@@ -270,7 +349,7 @@ internal sealed class CronSchedule
 
         if (ends.Length == 2)
         {
-            return TryValue(ends[1], field, last, out to) && from <= to;
+            return TryValue(ends[1], field, last, out to);
         }
 
         // A single value runs to the end of the field only when a step follows (5/10), else it is itself.

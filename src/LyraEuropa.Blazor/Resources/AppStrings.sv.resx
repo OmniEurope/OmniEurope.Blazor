@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Ange ett cron-uttryck.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>{0} fält avgränsade med blanksteg förväntas.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Ogiltigt värde i fältet {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Förhandsvisning är inte tillgänglig: den här redigeraren läser inte L, W, # eller makron som @daily. Värdet ändras inte.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Varje dag kl. {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Varje vecka: {0}, kl. {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Var {0} {1}, vid minut {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Varje månad, dag {0}, kl. {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>En dag måste stämma med båda dagfälten.</value></data>
 </root>

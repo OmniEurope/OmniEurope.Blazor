@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Anna cron-lauseke.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Odotetaan {0} välilyönnein erotettua kenttää.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Virheellinen arvo kentässä {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Esikatselu ei ole saatavilla: tämä muokkain ei lue merkkejä L, W, # eikä makroja kuten @daily. Arvoa ei muuteta.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Joka päivä klo {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Joka viikko: {0}, klo {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Joka {0} {1}, minuutilla {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Joka kuukausi, päivänä {0}, klo {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Päivän on vastattava molempia päiväkenttiä.</value></data>
 </root>

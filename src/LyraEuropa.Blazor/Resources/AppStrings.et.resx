@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Sisestage cron-avaldis.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Oodatakse {0} tühikutega eraldatud välja.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Vigane väärtus väljas {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Eelvaade pole saadaval: see redaktor ei loe märke L, W, # ega makrosid nagu @daily. Väärtust ei muudeta.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Iga päev kell {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Igal nädalal: {0}, kell {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Iga {0} {1} järel, minutil {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Igal kuul, päeval {0}, kell {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Päev peab vastama mõlemale päevaväljale.</value></data>
 </root>

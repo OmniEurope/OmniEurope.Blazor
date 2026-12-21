@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>The kinds of schedule the simple mode of <see cref="LyraCronEditor"/> builds; <see cref="Custom"/> is the raw expression.</summary>
+/// <summary>The kinds of schedule <see cref="LyraCronEditor"/> offers; <see cref="Custom"/> is the raw expression.</summary>
 internal enum CronPreset
 {
     Daily,
@@ -11,13 +11,22 @@ internal enum CronPreset
 }
 
 /// <summary>
-/// What the simple mode of <see cref="LyraCronEditor"/> holds: the chosen kind and its few settings. It writes
-/// the expression of the kind and recognises a kind in an expression already written.
+/// The few settings behind the simple choices of <see cref="LyraCronEditor"/>, and the kind they were read from. It
+/// writes the expression of a kind and recognises a kind in an expression already written.
 /// </summary>
 internal sealed class CronDraft
 {
-    /// <summary>The kind of schedule.</summary>
-    public CronPreset Preset { get; set; } = CronPreset.Daily;
+    /// <summary>
+    /// The gaps in hours that divide the day, the only ones a cron step keeps regular: <c>*/7</c> runs at 0, 7, 14 and
+    /// 21 h, then three hours later at midnight.
+    /// </summary>
+    public static readonly IReadOnlyList<int> HourGaps = [1, 2, 3, 4, 6, 8, 12];
+
+    /// <summary>
+    /// The kind of the expression the settings come from: the one it was recognised as, or the one last edited;
+    /// <see cref="CronPreset.Custom"/> while they come from none.
+    /// </summary>
+    public CronPreset Preset { get; set; } = CronPreset.Custom;
 
     /// <summary>The hour of the day, 0 to 23.</summary>
     public int Hour { get; set; }
@@ -28,19 +37,20 @@ internal sealed class CronDraft
     /// <summary>The days of the week of <see cref="CronPreset.Weekly"/>, indexed from Sunday (0); Monday by default.</summary>
     public bool[] Weekdays { get; } = [false, true, false, false, false, false, false];
 
-    /// <summary>The gap in hours of <see cref="CronPreset.EveryHours"/>, 1 to 23.</summary>
+    /// <summary>The gap in hours of <see cref="CronPreset.EveryHours"/>, one of <see cref="HourGaps"/>.</summary>
     public int EveryHours { get; set; } = 6;
 
     /// <summary>The day of the month of <see cref="CronPreset.Monthly"/>, 1 to 31.</summary>
     public int DayOfMonth { get; set; } = 1;
 
-    /// <summary>The expression of the chosen kind; for <see cref="CronPreset.Custom"/> nothing can be built and the result is empty.</summary>
+    /// <summary>The expression of a simple kind with these settings; for <see cref="CronPreset.Custom"/> nothing can be built and the result is empty.</summary>
+    /// <param name="preset">The kind to write.</param>
     /// <param name="withSeconds">Whether the expression has the seconds field, written as 0.</param>
-    public string Build(bool withSeconds)
+    public string Build(CronPreset preset, bool withSeconds)
     {
         var minute = Minute.ToString(CultureInfo.InvariantCulture);
         var hour = Hour.ToString(CultureInfo.InvariantCulture);
-        var body = Preset switch
+        var body = preset switch
         {
             CronPreset.Daily => $"{minute} {hour} * * *",
             CronPreset.Weekly => $"{minute} {hour} * * {WeekdayList()}",
@@ -51,94 +61,83 @@ internal sealed class CronDraft
         return body.Length == 0 ? body : withSeconds ? "0 " + body : body;
     }
 
-    /// <summary>Reads the kind and the settings of a schedule; a schedule no kind describes is <see cref="CronPreset.Custom"/>.</summary>
+    /// <summary>
+    /// Reads the kind of a schedule, <see cref="CronPreset.Custom"/> when no simple kind describes it, and every setting
+    /// one of its fields gives, so that a simple choice made next starts from the expression.
+    /// </summary>
     /// <param name="schedule">The schedule to recognise.</param>
     public static CronDraft From(CronSchedule schedule)
     {
         var draft = new CronDraft();
-        var minutes = schedule.Values(CronField.Minute);
-        var hours = schedule.Values(CronField.Hour);
-        if (minutes.Count == 1)
+        if (schedule.Values(CronField.Minute) is [var minute])
         {
-            draft.Minute = minutes[0];
+            draft.Minute = minute;
         }
 
-        if (hours.Count == 1)
+        if (schedule.Values(CronField.Hour) is [var hour])
         {
-            draft.Hour = hours[0];
+            draft.Hour = hour;
         }
 
-        draft.Preset = draft.Recognise(schedule);
+        if (schedule.Values(CronField.DayOfMonth) is [var day])
+        {
+            draft.DayOfMonth = day;
+        }
+
+        var weekdays = schedule.Values(CronField.DayOfWeek);
+        if (weekdays.Count > 0 && !schedule.IsFull(CronField.DayOfWeek))
+        {
+            for (var index = 0; index < draft.Weekdays.Length; index++)
+            {
+                draft.Weekdays[index] = weekdays.Contains(index);
+            }
+        }
+
+        if (RegularGap(schedule.Values(CronField.Hour)) is { } gap)
+        {
+            draft.EveryHours = gap;
+        }
+
+        draft.Preset = Recognise(schedule);
         return draft;
     }
 
-    private CronPreset Recognise(CronSchedule schedule)
+    private static CronPreset Recognise(CronSchedule schedule)
     {
-        var minutes = schedule.Values(CronField.Minute);
-        var hours = schedule.Values(CronField.Hour);
-        var simple = schedule.Values(CronField.Second) is [0] && schedule.IsFull(CronField.Month) && minutes.Count == 1;
-        if (!simple)
+        if (schedule.Values(CronField.Second) is not [0] || !schedule.IsFull(CronField.Month) || schedule.Values(CronField.Minute).Count != 1)
         {
             return CronPreset.Custom;
         }
 
         var everyDay = schedule.IsFull(CronField.DayOfMonth);
         var everyWeekday = schedule.IsFull(CronField.DayOfWeek);
-        if (hours.Count == 1)
+        if (schedule.Values(CronField.Hour).Count != 1)
         {
-            return RecogniseAtTime(schedule, everyDay, everyWeekday);
-        }
-
-        return everyDay && everyWeekday && TryEveryHours(hours, out var gap) ? Adopt(CronPreset.EveryHours, gap) : CronPreset.Custom;
-    }
-
-    private CronPreset RecogniseAtTime(CronSchedule schedule, bool everyDay, bool everyWeekday)
-    {
-        if (everyDay && everyWeekday)
-        {
-            return CronPreset.Daily;
+            return everyDay && everyWeekday && RegularGap(schedule.Values(CronField.Hour)) is not null ? CronPreset.EveryHours : CronPreset.Custom;
         }
 
         if (everyDay)
         {
-            Array.Clear(Weekdays);
-            foreach (var day in schedule.Values(CronField.DayOfWeek))
-            {
-                Weekdays[day] = true;
-            }
-
-            return CronPreset.Weekly;
+            return everyWeekday ? CronPreset.Daily
+                : schedule.Values(CronField.DayOfWeek).Count > 0 ? CronPreset.Weekly
+                : CronPreset.Custom;
         }
 
-        var days = schedule.Values(CronField.DayOfMonth);
-        if (everyWeekday && days.Count == 1)
-        {
-            DayOfMonth = days[0];
-            return CronPreset.Monthly;
-        }
-
-        return CronPreset.Custom;
+        return everyWeekday && schedule.Values(CronField.DayOfMonth).Count == 1 ? CronPreset.Monthly : CronPreset.Custom;
     }
 
-    private CronPreset Adopt(CronPreset preset, int gap)
+    /// <summary>The gap of <see cref="HourGaps"/> whose multiples are exactly these hours, or null.</summary>
+    private static int? RegularGap(IReadOnlyList<int> hours)
     {
-        EveryHours = gap;
-        return preset;
-    }
-
-    /// <summary>Whether the hours are 0, n, 2n... below 24 for some n from 1 to 23, which is what <c>*/n</c> selects.</summary>
-    private static bool TryEveryHours(IReadOnlyList<int> hours, out int gap)
-    {
-        gap = hours[1];
-        for (var index = 0; index < hours.Count; index++)
+        foreach (var gap in HourGaps)
         {
-            if (hours[index] != index * gap)
+            if (hours.Count == 24 / gap && hours.All(hour => hour % gap == 0))
             {
-                return false;
+                return gap;
             }
         }
 
-        return hours[^1] + gap >= 24;
+        return null;
     }
 
     private string WeekdayList() =>

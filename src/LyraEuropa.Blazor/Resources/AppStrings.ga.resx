@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Cuir slonn cron isteach.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Táthar ag súil le {0} réimse scartha le spásanna.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Luach neamhbhailí sa réimse {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Níl réamhamharc ar fáil: ní léann an t-eagarthóir seo L, W, # ná macraí ar nós @daily. Ní athraítear an luach.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Gach lá ag {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Gach seachtain: {0}, ag {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Gach {0} {1}, ag nóiméad {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Gach mí, ar lá {0}, ag {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Ní mór do lá a bheith ag teacht leis an dá réimse lae.</value></data>
 </root>

@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Adjon meg egy cron-kifejezést.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>{0} szóközzel elválasztott mező szükséges.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Érvénytelen érték, mező: {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Az előnézet nem érhető el: ez a szerkesztő nem olvassa az L, W, # jeleket és az olyan makrókat, mint a @daily. Az érték nem változik.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Minden nap, időpont: {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Minden héten: {0}, időpont: {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Minden {0} {1}, perc: {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Minden hónap {0}. napján, időpont: {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>A napnak mindkét napmezőnek meg kell felelnie.</value></data>
 </root>

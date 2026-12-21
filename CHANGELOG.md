@@ -7,11 +7,16 @@ Notable changes to this project are documented here, following the Keep a Change
 ### Added
 
 - `LyraCronEditor` and `LyraCronFormat`: an editor for a cron expression bound to a string. Simple choices (every
-  day, chosen weekdays, every N hours, a day of the month) write the expression; an advanced field takes the raw
-  expression and shows its error without overwriting the bound value; a sentence in the interface language says what
-  it means and the next five runs are listed in `TimeZone` (computed in the editor from the host `TimeProvider`,
-  Daylight Saving Time aware, no new dependency). `Format` selects five fields or six with the seconds, `TimeZoneLabel`
-  names the zone. Texts in the 24 languages of the package.
+  day, chosen weekdays, every N hours, a day of the month) write the expression, and the one they replace comes back
+  until a setting is edited; an advanced field takes the raw expression, shows its error without overwriting the bound
+  value and holds the form meanwhile; a sentence in the interface language says what it means and the next five runs
+  (over about nine years) are listed in `TimeZone`. The syntax, the days (both day fields must match) and the clock changes
+  are those of Cronos, with no new dependency; `L`, `W`, `#` and macros are kept but have no preview. `Format`
+  selects five fields or six with the seconds, `TimeZoneLabel` names the zone. Texts in the 24 languages of the package.
+
+### Changed
+
+- `LyraTextBox` keeps an `aria-invalid` passed by its host when no edit context marks the field.
 
 ## [1.0.0]
 

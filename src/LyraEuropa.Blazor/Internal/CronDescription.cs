@@ -1,8 +1,8 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The sentence that says what a cron schedule does, in the interface language: a full sentence for the four kinds
-/// of the simple mode, a field by field reading for any other expression.
+/// The sentence that says what a cron schedule does, in the interface language: a full sentence for the four simple
+/// kinds, a field by field reading for any other expression, which says so when both day fields must match.
 /// </summary>
 internal static class CronDescription
 {
@@ -43,7 +43,10 @@ internal static class CronDescription
     private static string ByField(CronSchedule schedule, bool withSeconds, CultureInfo culture, Func<string, object[], string> text)
     {
         var fields = Enum.GetValues<CronField>().Where(field => withSeconds || field != CronField.Second);
-        return string.Join("; ", fields.Select(field => $"{text(FieldKey(field), [])}: {Values(schedule, field, culture, text)}"));
+        var reading = string.Join("; ", fields.Select(field => $"{text(FieldKey(field), [])}: {Values(schedule, field, culture, text)}"));
+        return schedule.IsFull(CronField.DayOfMonth) || schedule.IsFull(CronField.DayOfWeek)
+            ? reading
+            : $"{reading}. {text("CronDescBothDays", [])}";
     }
 
     private static string Values(CronSchedule schedule, CronField field, CultureInfo culture, Func<string, object[], string> text) =>

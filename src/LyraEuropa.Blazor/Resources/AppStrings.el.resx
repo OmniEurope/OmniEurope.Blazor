@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Εισαγάγετε μια έκφραση cron.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Αναμένονται {0} πεδία χωρισμένα με κενά.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Μη έγκυρη τιμή στο πεδίο {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Η προεπισκόπηση δεν είναι διαθέσιμη: αυτός ο επεξεργαστής δεν διαβάζει τα L, W, # ούτε μακροεντολές όπως @daily. Η τιμή δεν αλλάζει.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Κάθε μέρα στις {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Κάθε εβδομάδα: {0}, στις {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Κάθε {0} {1}, στο λεπτό {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Κάθε μήνα, την ημέρα {0}, στις {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Μια ημέρα πρέπει να ταιριάζει και στα δύο πεδία ημερών.</value></data>
 </root>

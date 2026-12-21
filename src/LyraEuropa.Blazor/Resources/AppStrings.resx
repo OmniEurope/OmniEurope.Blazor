@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Saisissez une expression cron.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>{0} champs séparés par des espaces sont attendus.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Valeur invalide dans le champ {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Aperçu indisponible : cet éditeur ne lit pas L, W, # ni les macros comme @daily. La valeur n'est pas modifiée.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Tous les jours à {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Chaque semaine : {0}, à {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Toutes les {0} {1}, à la minute {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Chaque mois, le jour {0}, à {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Un jour doit convenir aux deux champs de jours.</value></data>
 </root>

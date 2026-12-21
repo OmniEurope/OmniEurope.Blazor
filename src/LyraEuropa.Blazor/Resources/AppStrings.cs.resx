@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Zadejte výraz cron.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Očekává se {0} polí oddělených mezerami.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Neplatná hodnota v poli {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Náhled není k dispozici: tento editor nečte L, W, # ani makra jako @daily. Hodnota zůstává beze změny.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Každý den v {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Každý týden: {0}, v {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Každých {0} {1}, v minutě {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Každý měsíc, v den {0}, v {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Den musí vyhovovat oběma polím dnů.</value></data>
 </root>

@@ -925,8 +925,10 @@
   <data name="CronErrorEmpty" xml:space="preserve"><value>Geben Sie einen Cron-Ausdruck ein.</value></data>
   <data name="CronErrorFieldCount" xml:space="preserve"><value>Erwartet werden {0} durch Leerzeichen getrennte Felder.</value></data>
   <data name="CronErrorField" xml:space="preserve"><value>Ungültiger Wert im Feld {0}.</value></data>
+  <data name="CronUnsupported" xml:space="preserve"><value>Vorschau nicht verfügbar: Dieser Editor liest L, W, # und Makros wie @daily nicht. Der Wert bleibt unverändert.</value></data>
   <data name="CronDescDaily" xml:space="preserve"><value>Jeden Tag um {0}.</value></data>
   <data name="CronDescWeekly" xml:space="preserve"><value>Jede Woche: {0}, um {1}.</value></data>
   <data name="CronDescHours" xml:space="preserve"><value>Alle {0} {1}, in Minute {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Jeden Monat am Tag {0}, um {1}.</value></data>
+  <data name="CronDescBothDays" xml:space="preserve"><value>Ein Tag muss beiden Tagesfeldern entsprechen.</value></data>
 </root>

@@ -424,6 +424,7 @@ polyline.lyra-chart__line { fill: none; }
 .lyra-cron__days { display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); }
 .lyra-cron__input { font-family: var(--lyra-font-family-monospace); inline-size: 100%; }
 .lyra-cron__hint { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); margin: 0; }
+.lyra-cron__unread { font-size: var(--lyra-font-size-sm); font-weight: 500; margin: 0; }
 .lyra-cron__error { color: var(--lyra-color-danger); font-size: var(--lyra-font-size-sm); font-weight: 500; margin: 0; }
 .lyra-cron__summary { background: var(--lyra-color-surface-muted); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius); display: grid; gap: var(--lyra-space-xs); padding: var(--lyra-space-md); }
 .lyra-cron__summary > p { margin: 0; }

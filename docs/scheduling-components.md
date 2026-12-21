@@ -242,7 +242,7 @@ et la syntaxe reste disponible.
 
 | Paramètre | Rôle |
 | --- | --- |
-| `Value` / `ValueChanged` | L'expression. Nulle ou vide : aucune planification, l'éditeur montre « Aucune planification définie » et la valeur reste nulle tant qu'aucun réglage ne change. |
+| `Value` / `ValueChanged` | L'expression. Nulle ou vide : aucune planification, aucun choix n'est sélectionné, l'éditeur montre « Aucune planification définie » et la valeur ne change pas tant qu'un choix n'est pas fait ; « Tous les jours » écrit alors minuit (`0 0 * * *`). Une valeur que l'éditeur a lui-même émise ne le réinitialise jamais quand l'hôte la lui rend, même en retard (un hôte qui enregistre avant d'affecter) ; un hôte qui veut refuser une valeur en passe donc une autre. |
 | `Format` | `LyraCronFormat.Standard` (défaut) : cinq champs (minute, heure, jour du mois, mois, jour de la semaine). `LyraCronFormat.WithSeconds` : six champs, les secondes d'abord. Un changement de format relit la valeur ; une expression de l'autre format est une erreur affichée, jamais réécrite. |
 | `TimeZone` | Le fuseau (`TimeZoneInfo?`, UTC si nul) dans lequel les champs sont lus, donc celui des prochaines exécutions. |
 | `TimeZoneLabel` | Le nom du fuseau écrit sous le sens de la planification (`string?`) ; l'identifiant de `TimeZone` (`UTC` par défaut) si nul. |
@@ -252,29 +252,46 @@ et la syntaxe reste disponible.
 `Id`, `Class`, `Size` et `PresetName` sont ceux de `LyraInputBase` ([public-api-conventions.md](public-api-conventions.md)).
 
 - **Choix simples** (une barre de sélection) : tous les jours à HH:MM ; des jours de la semaine choisis (sept boutons
-  à bascule, dans l'ordre de la culture, au moins un reste choisi) à HH:MM ; toutes les N heures (1 à 23) à la minute
-  voulue ; un jour du mois (1 à 31) à HH:MM. Chacun n'affiche que ses réglages et écrit son expression (`30 1 * * 1,5`,
-  `0 */6 * * *`) ; avec `WithSeconds` le champ des secondes vaut 0. Une valeur hors bornes est ramenée à la borne et le champ
-  montre le nombre retenu.
+  à bascule, dans l'ordre de la culture, au moins un reste choisi) à HH:MM ; toutes les N heures à la minute voulue ; un jour
+  du mois (1 à 31) à HH:MM. Chacun n'affiche que ses réglages et écrit son expression dès qu'il est choisi (`30 1 * * 1,5`,
+  `0 */6 * * *`) ; avec `WithSeconds` le champ des secondes vaut 0. N vaut 1, 2, 3, 4, 6, 8 ou 12, les diviseurs de 24 :
+  `*/7` tourne à 0, 7, 14 et 21 h puis à minuit, trois heures après, ce n'est pas « toutes les 7 heures ». Un nombre
+  hors bornes est ramené à la borne et le champ montre le nombre retenu.
+- **Parcourir les choix ne perd rien** : les flèches du clavier sélectionnent chaque choix au passage, comme dans tout
+  groupe de boutons radio, et chacun écrit son expression. Tant qu'aucun réglage n'est modifié, l'expression de départ est
+  gardée : revenir sur « Avancé », ou sur le choix dont elle venait, la remet telle qu'elle était écrite. Modifier un réglage
+  (une heure, un jour) ou taper une expression valide en fait la nouvelle expression de départ.
 - **Avancé** : le champ de l'expression brute, avec les noms des champs dans l'ordre. Chaque frappe est relue ;
   tant que le texte n'est pas une expression valide du format, l'erreur s'affiche sous le champ (`role="alert"`, relié
-  par `aria-describedby`) et **la valeur liée n'est pas modifiée**. Une valeur liée invalide est montrée telle quelle, avec
-  son erreur, et conservée. Choisir « Avancé » ne change rien à la valeur.
+  par `aria-describedby`, champ marqué `aria-invalid`) et **la valeur liée n'est pas modifiée**. L'`EditContext` du formulaire porte
+  alors l'erreur : `EditForm` ne soumet pas l'ancienne valeur à la place du texte affiché. Une valeur liée invalide est
+  montrée telle quelle, avec son erreur, conservée, et retient aussi le formulaire ; un éditeur désactivé ou en lecture
+  seule ne le retient pas. Un choix simple fait après une frappe part des réglages du texte tapé.
 - **Lecture d'une expression existante** : une expression qu'un choix simple écrirait (aux équivalences près :
   `*/6`, `0,6,12,18` ou `0-23/6` sont « toutes les 6 h »), est montrée avec ce choix et ses réglages ; toute autre expression
-  valide sélectionne « Avancé ». Rien n'est réécrit à la lecture.
-- **Syntaxe lue** : `*`, valeurs, plages `a-b`, listes, pas (`*/n`, `a-b/n`, `a/n`), noms anglais à trois lettres des mois et
-  des jours, `7` pour dimanche, `?` pour `*` dans les deux champs de jours. Quand les deux champs de jours sont restreints, un jour
-  convient si l'un des deux convient (cron classique). `L`, `W`, `#` et les macros (`@daily`) ne sont pas lus : ces
-  expressions sont refusées, pas interprétées de travers.
+  sélectionne « Avancé ». Rien n'est réécrit à la lecture.
+- **Syntaxe lue**, celle de Cronos (comparée à Cronos 0.13.0) : `*` et son synonyme `?`, seuls ou avec un pas (`*/n`), dans tous
+  les champs ; valeurs, plages `a-b`, listes, pas (`a-b/n`, `a/n`) ; une plage à l'envers fait le tour (`22-2`, `FRI-MON`,
+  `NOV-FEB`) ; noms anglais à trois lettres des mois et des jours, `7` pour dimanche. Une étoile ne se mélange pas à une liste
+  (`*,5` est refusé). Les champs sont séparés par des espaces ou des tabulations ; une espace insécable tapée ou collée est
+  remplacée par une espace ordinaire. Quand les deux champs de jours sont restreints, un jour doit convenir **aux deux** :
+  `0 0 13 * 5` est le vendredi 13, `0 3 1-7 * 0` le premier dimanche du mois (le cron classique d'Unix, lui, se contente de l'un
+  des deux). La lecture champ par champ le rappelle en toutes lettres.
+- **Syntaxe non lue** : `L`, `L-3`, `LW`, `15W` (jour du mois), `5L`, `5#2` (jour de la semaine) et les macros
+  (`@every_second`, `@every_minute`, `@hourly`, `@daily`, `@midnight`, `@weekly`, `@monthly`, `@yearly`, `@annually`). Cronos les
+  comprend : l'éditeur ne dit donc pas qu'elles sont fausses, il dit que l'aperçu est indisponible. Déjà liée, une telle
+  expression est conservée et le formulaire se soumet ; tapée, elle n'est pas écrite dans la valeur et retient le
+  formulaire. Le `H` de Cronos (répartition), qui exige une graine, est une erreur.
 - **Sens et prochaines exécutions** : une phrase dans la langue de l'interface (une phrase complète pour les quatre choix,
   une lecture champ par champ pour une expression libre) et les cinq prochaines exécutions (`<time datetime>`), calculées par
   l'éditeur sans dépendance (un lecteur interne, aucun paquet ajouté) à partir de l'horloge de l'hôte (`TimeProvider`),
-  dans `TimeZone`. Une heure locale qui n'existe pas (le changement d'heure d'avril à Paris) a lieu au premier instant après le
-  saut ; une heure répétée (le changement d'octobre) n'a lieu qu'une fois, à son premier instant. Un « toutes les N heures »
-  ne rejoue donc pas l'heure répétée, ce qu'un planificateur qui rejoue les heures répétées ferait. Les dates et les noms
+  dans `TimeZone`. La recherche porte sur environ neuf ans : une planification plus rare en montre moins de cinq (deux pour
+  `0 0 29 2 *`), ou aucune. Les changements d'heure suivent Cronos. Une heure locale qui n'existe pas (à Paris, le dernier
+  dimanche de mars) a lieu au premier instant après le saut. Dans l'heure répétée (le dernier dimanche d'octobre), une heure fixe
+  (`30 2 * * *`) n'a lieu qu'une fois, à son premier instant, et un intervalle (une étoile, une plage ou un pas dans les
+  secondes, les minutes ou les heures : `30 * * * *`, `0 */2 * * *`) a lieu aux deux passages. Les dates et les noms
   de jours suivent `CurrentCulture`, les textes `CurrentUICulture` (les 24 langues du paquet).
-- **Accessibilité** : un groupe nommé, la barre de sélection en `radiogroup`, des champs numériques nommés (« Heures »,
+- **Accessibilité** : un groupe nommé, la barre de sélection et celle des N heures en `radiogroup`, des champs numériques nommés (« Heures »,
   « Minutes »), des boutons de jour à `aria-pressed` et au nom complet du jour, une phrase en `role="status"`.
   Aucun style en ligne ; la mise en page passe à la ligne dans un conteneur étroit.
 

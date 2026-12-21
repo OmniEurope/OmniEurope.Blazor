@@ -51,6 +51,19 @@ public sealed class CronEditorTests : LyraBunitContext
     private static IElement Day(IRenderedComponent<LyraCronEditor> editor, string name) =>
         editor.Find($"button[aria-pressed][aria-label='{name}']");
 
+    private static void PickGap(IRenderedComponent<LyraCronEditor> editor, string hours) =>
+        editor.FindAll("button[role=radio]").Skip(5).Single(option => option.TextContent == hours).Click();
+
+    /// <summary>Types a text over the raw expression as a reader does: one input event per key, each on the field then on screen.</summary>
+    private static void TypeKeyByKey<TComponent>(IRenderedComponent<TComponent> host, string text)
+        where TComponent : IComponent
+    {
+        for (var length = 1; length <= text.Length; length++)
+        {
+            host.Find("input.lyra-text-box").Input(text[..length]);
+        }
+    }
+
     private static IDisposable English()
     {
         var culture = CultureInfo.CurrentCulture;
@@ -75,6 +88,7 @@ public sealed class CronEditorTests : LyraBunitContext
         using var _ = English();
         var editor = RenderEditor();
 
+        Pick(editor, 0);
         Number(editor, 0).Change("3");
         Assert.Equal("0 3 * * *", _value);
         Number(editor, 1).Change("45");
@@ -87,6 +101,7 @@ public sealed class CronEditorTests : LyraBunitContext
         using var _ = English();
         var editor = RenderEditor(null, parameters => parameters.Add(component => component.Format, LyraCronFormat.WithSeconds));
 
+        Pick(editor, 0);
         Number(editor, 0).Change("1");
         Number(editor, 1).Change("30");
 
@@ -144,12 +159,14 @@ public sealed class CronEditorTests : LyraBunitContext
 
         Pick(editor, 2);
         Assert.Equal("0 */6 * * *", _value);
-        Number(editor, 0).Change("4");
+        PickGap(editor, "4");
         Assert.Equal("0 */4 * * *", _value);
-        Number(editor, 1).Change("15");
+        Number(editor, 0).Change("15");
         Assert.Equal("15 */4 * * *", _value);
-        Number(editor, 0).Change("1");
+        PickGap(editor, "1");
         Assert.Equal("15 * * * *", _value);
+        // Only the gaps that divide the day: a cron step of 5 or 7 hours is not regular over midnight.
+        Assert.Equal(["1", "2", "3", "4", "6", "8", "12"], editor.FindAll("button[role=radio]").Skip(5).Select(option => option.TextContent).ToArray());
     }
 
     [Fact]
@@ -225,7 +242,7 @@ public sealed class CronEditorTests : LyraBunitContext
             .Add(component => component.ValueExpression, () => _value));
 
         Assert.Equal("true", Radio(editor, 2).GetAttribute("aria-checked"));
-        Assert.Equal("6", Number(editor, 0).GetAttribute("value"));
+        Assert.Equal("6", editor.FindAll("button[role=radio][aria-checked=true]")[1].TextContent);
     }
 
     [Fact]
@@ -392,7 +409,7 @@ public sealed class CronEditorTests : LyraBunitContext
         var editor = RenderEditor("*/20 8-18 1,2 jan,MAR 1-5");
 
         Assert.Equal(
-            "Minutes: 0, 20, 40; Hours: 8-18; Days of the month: 1, 2; Months: January, March; Days of the week: Monday-Friday",
+            "Minutes: 0, 20, 40; Hours: 8-18; Days of the month: 1, 2; Months: January, March; Days of the week: Monday-Friday. A day must match both day fields.",
             editor.Find(".lyra-cron__description").TextContent);
         Assert.Empty(editor.FindAll(".lyra-cron__expression"));
     }
@@ -415,6 +432,28 @@ public sealed class CronEditorTests : LyraBunitContext
         Assert.Equal("Every day at 1:30 AM.", RenderEditor("30 1 * * *").Find(".lyra-cron__description").TextContent);
         Assert.Equal("Every 6 h, at minute 15.", RenderEditor("15 */6 * * *").Find(".lyra-cron__description").TextContent);
         Assert.Equal("Every month, on day 15, at 4:30 AM.", RenderEditor("30 4 15 * *").Find(".lyra-cron__description").TextContent);
+    }
+
+    [Fact]
+    public void A_gap_that_does_not_divide_the_day_is_described_by_its_hours()
+    {
+        using var _ = English();
+
+        var editor = RenderEditor("0 */7 * * *");
+
+        Assert.Equal("true", Radio(editor, 4).GetAttribute("aria-checked"));
+        Assert.Contains("Hours: 0, 7, 14, 21;", editor.Find(".lyra-cron__description").TextContent);
+    }
+
+    [Fact]
+    public void Two_restricted_day_fields_are_described_as_both_required()
+    {
+        using var _ = English();
+
+        var editor = RenderEditor("0 0 13 * 5");
+
+        Assert.EndsWith("Days of the week: Friday. A day must match both day fields.", editor.Find(".lyra-cron__description").TextContent);
+        Assert.Equal("2026-02-13T00:00:00+00:00", editor.Find(".lyra-cron__next time").GetAttribute("datetime"));
     }
 
     [Fact]
@@ -514,6 +553,265 @@ public sealed class CronEditorTests : LyraBunitContext
         Assert.Equal("30 5 * * *", model.Schedule);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Typing_key_by_key_inside_a_form_field_keeps_the_raw_field_and_the_whole_text(bool savesBeforeAssigning)
+    {
+        using var _ = English();
+        var host = Render<FieldHost>(parameters => parameters
+            .Add(component => component.Initial, "0 0 3 * * *")
+            .Add(component => component.SavesBeforeAssigning, savesBeforeAssigning));
+        host.FindAll("button[role=radio]")[4].Click();
+        var field = host.FindComponent<LyraTextBox>().Instance;
+
+        TypeKeyByKey(host, "0 30 1 * * 1,5");
+
+        Assert.Same(field, host.FindComponent<LyraTextBox>().Instance);
+        Assert.Equal("0 30 1 * * 1,5", host.Find("input.lyra-text-box").GetAttribute("value"));
+        host.Instance.FinishSaves();
+        host.WaitForAssertion(() => Assert.Equal("0 30 1 * * 1,5", host.Instance.Value));
+        Assert.Same(field, host.FindComponent<LyraTextBox>().Instance);
+        Assert.Equal("true", host.FindAll("button[role=radio]")[4].GetAttribute("aria-checked"));
+        Assert.Equal("0 30 1 * * 1,5", host.Find("input.lyra-text-box").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void A_host_that_goes_back_to_a_former_value_is_followed()
+    {
+        using var _ = English();
+        var host = Render<FieldHost>(parameters => parameters.Add(component => component.Initial, "0 0 3 * * *"));
+        host.FindAll("button[role=radio]")[4].Click();
+        TypeKeyByKey(host, "0 30 1 * * 1,5");
+
+        host.InvokeAsync(() => host.Instance.Set("0 30 1 * * 1"));
+
+        Assert.Equal("true", host.FindAll("button[role=radio]")[1].GetAttribute("aria-checked"));
+        Assert.Equal("0 30 1 * * 1", host.Find(".lyra-cron__expression code").TextContent);
+        host.InvokeAsync(() => host.Instance.Set(null));
+        Assert.Equal("No schedule set.", host.Find(".lyra-cron__description").TextContent);
+    }
+
+    [Fact]
+    public void A_simple_choice_made_after_typing_starts_from_the_text_typed()
+    {
+        using var _ = English();
+        var editor = RenderEditor("30 1 * * 1,2,3");
+        Pick(editor, 4);
+
+        editor.Find("input.lyra-text-box").Input("0 5 * * 2");
+        Pick(editor, 1);
+
+        Assert.Equal("0 5 * * 2", _value);
+        Assert.Equal("true", Day(editor, "Tuesday").GetAttribute("aria-pressed"));
+        Assert.Equal("false", Day(editor, "Monday").GetAttribute("aria-pressed"));
+        Assert.Equal("5", Number(editor, 0).GetAttribute("value"));
+        Pick(editor, 0);
+        Assert.Equal("0 5 * * *", _value);
+    }
+
+    [Fact]
+    public void Midnight_every_day_is_one_pick_away_from_no_schedule()
+    {
+        using var _ = English();
+        var editor = RenderEditor();
+
+        Assert.Empty(editor.FindAll("button[role=radio][aria-checked=true]"));
+        Assert.Single(editor.FindAll("button[role=radio][tabindex='0']"));
+        Pick(editor, 0);
+
+        Assert.Equal("0 0 * * *", _value);
+        Assert.Equal("Every day at 12:00 AM.", editor.Find(".lyra-cron__description").TextContent);
+        // Nothing was replaced: the raw expression shows the choice just made.
+        Pick(editor, 4);
+        Assert.Equal("0 0 * * *", editor.Find("input.lyra-text-box").GetAttribute("value"));
+        Assert.Equal("0 0 * * *", _value);
+    }
+
+    [Theory]
+    [InlineData("0 3 1-7 * 0", 4)]
+    [InlineData("30 1 * * MON,FRI", 1)]
+    [InlineData("0 0-23/6 * * ?", 2)]
+    [InlineData("0 0 L * *", 4)]
+    [InlineData("61 * * * *", 4)]
+    public void Moving_through_the_choices_and_back_puts_the_original_expression_back(string original, int radio)
+    {
+        using var _ = English();
+        var editor = RenderEditor(original);
+        Assert.Equal("true", Radio(editor, radio).GetAttribute("aria-checked"));
+
+        // The arrow keys pick each option on their way, then come back round to the first one.
+        for (var step = 1; step <= 5; step++)
+        {
+            Pick(editor, (radio + step) % 5);
+            if (step < 5 && (radio + step) % 5 != 4)
+            {
+                Assert.NotEqual(original, _value);
+            }
+        }
+
+        Assert.Equal(original, _value);
+        Pick(editor, radio == 0 ? 1 : 0);
+        Pick(editor, 4);
+        Assert.Equal(original, _value);
+        Assert.Equal(original, editor.Find("input.lyra-text-box").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void An_edited_setting_replaces_the_original_expression()
+    {
+        using var _ = English();
+        var editor = RenderEditor("0 3 1-7 * 0");
+
+        Pick(editor, 0);
+        Number(editor, 1).Change("20");
+        Pick(editor, 4);
+
+        Assert.Equal("20 3 * * *", _value);
+        Assert.Equal("20 3 * * *", editor.Find("input.lyra-text-box").GetAttribute("value"));
+    }
+
+    [Theory]
+    [InlineData("0 0 L * *")]
+    [InlineData("0 0 * * 5#2")]
+    [InlineData("@daily")]
+    public void An_expression_the_editor_does_not_read_is_kept_and_said_to_have_no_preview(string expression)
+    {
+        using var _ = English();
+        var model = new Model { Schedule = expression };
+        var submitted = 0;
+        var form = RenderForm(model, () => submitted++);
+
+        Assert.Empty(form.FindAll(".lyra-cron__error"));
+        Assert.StartsWith("Preview unavailable:", form.Find(".lyra-cron__unread").TextContent);
+        Assert.Contains(form.Find(".lyra-cron__unread").Id!, form.Find("input.lyra-text-box").GetAttribute("aria-describedby")!);
+        Assert.Null(form.Find("input.lyra-text-box").GetAttribute("aria-invalid"));
+        form.Find("form").Submit();
+        Assert.Equal(1, submitted);
+        Assert.Equal(expression, model.Schedule);
+    }
+
+    [Fact]
+    public void A_typed_expression_the_editor_does_not_read_is_not_written_and_holds_the_form()
+    {
+        using var _ = English();
+        var model = new Model { Schedule = "*/5 * * * *" };
+        var submitted = 0;
+        var form = RenderForm(model, () => submitted++);
+
+        form.Find("input.lyra-text-box").Input("0 0 L * *");
+        form.Find("form").Submit();
+
+        Assert.Equal("*/5 * * * *", model.Schedule);
+        Assert.Empty(form.FindAll(".lyra-cron__error"));
+        Assert.StartsWith("Preview unavailable:", form.Find(".lyra-cron__unread").TextContent);
+        Assert.Equal(0, submitted);
+    }
+
+    [Fact]
+    public void A_non_breaking_space_is_never_bound()
+    {
+        using var _ = English();
+        var editor = RenderEditor("*/5 * * * *");
+
+        editor.Find("input.lyra-text-box").Input("0\u00a01 *\u202f* *");
+
+        Assert.Equal("0 1 * * *", _value);
+        Assert.NotEmpty(RenderEditor("0\u00a01 * * *").FindAll(".lyra-cron__error"));
+    }
+
+    [Fact]
+    public void A_form_does_not_submit_the_former_value_in_place_of_a_wrong_text()
+    {
+        using var _ = English();
+        var model = new Model { Schedule = "*/5 * * * *" };
+        var submitted = 0;
+        var form = RenderForm(model, () => submitted++);
+        Assert.Null(form.Find("input.lyra-text-box").GetAttribute("aria-invalid"));
+
+        form.Find("input.lyra-text-box").Input("61 * * * *");
+        form.Find("form").Submit();
+
+        Assert.Equal(0, submitted);
+        Assert.Equal("true", form.Find("input.lyra-text-box").GetAttribute("aria-invalid"));
+        Assert.Equal("true", form.Find("div.lyra-cron").GetAttribute("aria-invalid"));
+        Assert.Equal("*/5 * * * *", model.Schedule);
+
+        form.Find("input.lyra-text-box").Input("*/10 * * * *");
+        form.Find("form").Submit();
+
+        Assert.Equal(1, submitted);
+        Assert.Equal("*/10 * * * *", model.Schedule);
+        Assert.Null(form.Find("input.lyra-text-box").GetAttribute("aria-invalid"));
+        Assert.Null(form.Find("div.lyra-cron").GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public void A_simple_choice_releases_the_form_a_wrong_text_held()
+    {
+        using var _ = English();
+        var model = new Model { Schedule = "*/5 * * * *" };
+        var submitted = 0;
+        var form = RenderForm(model, () => submitted++);
+        form.Find("input.lyra-text-box").Input("garbage");
+
+        form.FindAll("button[role=radio]")[0].Click();
+        form.Find("form").Submit();
+
+        Assert.Equal(1, submitted);
+        Assert.Equal("0 0 * * *", model.Schedule);
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public void A_wrong_bound_value_holds_the_form_unless_the_editor_is_locked(bool readOnly, int expected)
+    {
+        using var _ = English();
+        var submitted = 0;
+
+        var form = RenderForm(new Model { Schedule = "61 * * * *" }, () => submitted++, readOnly);
+        form.Find("form").Submit();
+
+        Assert.Equal(expected, submitted);
+    }
+
+    [Fact]
+    public void An_editor_removed_with_a_wrong_text_releases_its_form()
+    {
+        using var _ = English();
+        var model = new Model { Schedule = "*/5 * * * *", Shown = true };
+        var submitted = 0;
+        var form = RenderForm(model, () => submitted++);
+        form.Find("input.lyra-text-box").Input("garbage");
+
+        model.Shown = false;
+        form.Render();
+        form.Find("form").Submit();
+
+        Assert.Empty(form.FindAll("div.lyra-cron"));
+        Assert.Equal(1, submitted);
+    }
+
+    private IRenderedComponent<EditForm> RenderForm(Model model, Action submitted, bool readOnly = false) =>
+        Render<EditForm>(parameters => parameters
+            .Add(component => component.Model, model)
+            .Add(component => component.OnValidSubmit, EventCallback.Factory.Create<EditContext>(this, _ => submitted()))
+            .Add(component => component.ChildContent, (EditContext _) => (RenderFragment)(builder =>
+            {
+                if (!model.Shown)
+                {
+                    return;
+                }
+
+                builder.OpenComponent<LyraCronEditor>(0);
+                builder.AddAttribute(1, "Value", model.Schedule);
+                builder.AddAttribute(2, "ValueChanged", EventCallback.Factory.Create<string>(this, changed => model.Schedule = changed));
+                builder.AddAttribute(3, "ValueExpression", (Expression<Func<string>>)(() => model.Schedule!));
+                builder.AddAttribute(4, "ReadOnly", readOnly);
+                builder.CloseComponent();
+            })));
+
     [Fact]
     public void Every_language_has_every_text_of_the_editor()
     {
@@ -524,7 +822,7 @@ public sealed class CronEditorTests : LyraBunitContext
             foreach (var culture in new[] { "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "ga", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl", "pt", "ro", "sk", "sl", "sv" })
             {
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
-                foreach (var expression in new[] { "30 1 * * 1,5", "30 1 * * *", "0 */6 * * *", "30 4 15 * *", "*/5 8 * * *", "61 * * * *", "* * *" })
+                foreach (var expression in new[] { "30 1 * * 1,5", "30 1 * * *", "0 */6 * * *", "30 4 15 * *", "*/5 8 * * *", "61 * * * *", "* * *", "0 0 L * *", "0 0 13 * 5" })
                 {
                     var text = RenderEditor(expression).Markup;
                     Assert.False(keys.IsMatch(text.Replace("lyra-cron", string.Empty, StringComparison.Ordinal)), $"{culture}: {expression}: {keys.Match(text).Value}");
@@ -540,5 +838,70 @@ public sealed class CronEditorTests : LyraBunitContext
     private sealed class Model
     {
         public string? Schedule { get; set; }
+
+        public bool Shown { get; set; } = true;
+    }
+
+    /// <summary>
+    /// A page with the editor in a form field that names it: the label of the field is a cascade that renders the editor
+    /// again before the page passes the new value. It can also await a save before it assigns the value, as many hosts do.
+    /// </summary>
+    private sealed class FieldHost : ComponentBase
+    {
+        private readonly Queue<TaskCompletionSource> _saves = new();
+
+        [Parameter]
+        public string? Initial { get; set; }
+
+        [Parameter]
+        public bool SavesBeforeAssigning { get; set; }
+
+        public string? Value { get; private set; }
+
+        public void Set(string? value)
+        {
+            Value = value;
+            StateHasChanged();
+        }
+
+        public void FinishSaves()
+        {
+            while (_saves.TryDequeue(out var save))
+            {
+                save.SetResult();
+            }
+        }
+
+        protected override void OnInitialized() => Value = Initial;
+
+        protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<LyraFormField>(0);
+            builder.AddAttribute(1, "For", "schedule");
+            builder.AddAttribute(2, "Label", "Schedule");
+            builder.AddAttribute(3, "ChildContent", (RenderFragment)(content =>
+            {
+                content.OpenComponent<LyraCronEditor>(0);
+                content.AddAttribute(1, "Id", "schedule");
+                content.AddAttribute(2, "Format", LyraCronFormat.WithSeconds);
+                content.AddAttribute(3, "Value", Value);
+                content.AddAttribute(4, "ValueChanged", EventCallback.Factory.Create<string>(this, Assign));
+                content.AddAttribute(5, "ValueExpression", (Expression<Func<string>>)(() => Value!));
+                content.CloseComponent();
+            }));
+            builder.CloseComponent();
+        }
+
+        private async Task Assign(string value)
+        {
+            if (SavesBeforeAssigning)
+            {
+                var save = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                _saves.Enqueue(save);
+                await save.Task;
+            }
+
+            Value = value;
+        }
     }
 }
