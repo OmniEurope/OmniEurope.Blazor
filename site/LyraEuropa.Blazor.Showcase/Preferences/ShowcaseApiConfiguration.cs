@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 namespace LyraEuropa.Blazor.Showcase.Preferences;
 
 /// <summary>
-/// STD-CFGOVERRIDE: the one chain that resolves the API base address. <c>wwwroot/appsettings.json</c>
+/// The one chain that resolves the API base address. <c>wwwroot/appsettings.json</c>
 /// holds the deployed value (the front container writes it from <c>API_BASE_URL</c>; empty in the
 /// repository), and <c>wwwroot/appsettings.Local.json</c>, written by the local launcher and never
 /// committed or published, overrides it. <see cref="BaseAddress"/> is the only reader.
@@ -20,7 +20,7 @@ public static class ShowcaseApiConfiguration
     public static readonly TimeSpan LocalSettingsTimeout = TimeSpan.FromSeconds(3);
 
     /// <summary>
-    /// STD-BOOTFETCH: adds the local override when the site serves one. Called in development only (a
+    /// Adds the local override when the site serves one. Called in development only (a
     /// deployment never has the file); there too a 404, no network or a slow answer lets the start-up go
     /// on without it.
     /// </summary>

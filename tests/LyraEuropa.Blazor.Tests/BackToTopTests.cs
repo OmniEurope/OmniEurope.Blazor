@@ -8,7 +8,7 @@ using LyraEuropa.Blazor.Components;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// The back-to-top button (a request of the Astranya application): a real, named button in a fixed frame that its
+/// The back-to-top button (a request of a consuming application): a real, named button in a fixed frame that its
 /// script shows past a scroll threshold, which asks the script to bring the content back to its top, and which
 /// survives prerendering and a lost circuit. What the script does with the scroll and the focus is proved by
 /// <c>tests/js/back-to-top.test.mjs</c>, and in a browser on the showcase page.

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <EnforceRazorCodeBehind>true</EnforceRazorCodeBehind>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <!-- STD-WASMOPT: the showcase runs in English (en-IE) or French (fr-FR), picked in its header
+    <!-- The showcase runs in English (en-IE) or French (fr-FR), picked in its header
          (Program.cs, Localization/ShowcaseLanguages.cs). Both are in the EFIGS ICU shard, so that shard
          is loaded whatever the browser language, instead of the full ICU data the 24 languages needed;
          invariant globalization would format amounts with the generic currency sign. The satellite
@@ -24,7 +24,7 @@
     <ProjectReference Include="../LyraEuropa.Blazor.Showcase.Shared/LyraEuropa.Blazor.Showcase.Shared.csproj" />
   </ItemGroup>
 
-  <!-- STD-CFGOVERRIDE: the local launcher writes wwwroot/appsettings.Local.json (the API address of this
+  <!-- The local launcher writes wwwroot/appsettings.Local.json (the API address of this
        checkout, Preferences/ShowcaseApiConfiguration.cs). It is a developer file: never published, so a
        published copy of the site never points at a developer machine. -->
   <ItemGroup>

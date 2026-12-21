@@ -71,7 +71,7 @@
     --lyra-radius-circle: 50%;
     --lyra-shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
     --lyra-shadow-md: 0 0.5rem 1.5rem rgb(0 0 0 / 16%);
-    /* Ombre qu'une carte empilée jette vers le haut sur celle de derrière ; un thème sombre la fonce. */
+    /* Shadow a stacked card casts upwards on the one behind it; a dark theme deepens it. */
     --lyra-shadow-stack: 0 -0.375rem 0.75rem -0.25rem rgb(0 0 0 / 35%);
     --lyra-shadow-lg: 0 1rem 3rem rgb(0 0 0 / 30%);
     /* The eight categorical series colours are generated with the palette (block below): series 5 to 7

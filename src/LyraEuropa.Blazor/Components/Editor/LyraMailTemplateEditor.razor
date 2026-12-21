@@ -82,7 +82,7 @@
     </LyraTabs>
     @if (OnSendTest.HasDelegate)
     {
-        @* The host sends the mail rendered with the sample values; busy, not disabled, while it does (STD-BUSY). *@
+        @* The host sends the mail rendered with the sample values; busy, not disabled, while it does. *@
         <div class="lyra-mail-template-editor__actions">
             <LyraButton Variant="LyraButtonVariant.Secondary" Class="lyra-mail-template-editor__send-test" Busy="_sending"
                         Disabled="Disabled" OnClick="SendTestAsync">

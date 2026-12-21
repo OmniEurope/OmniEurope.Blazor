@@ -4,7 +4,7 @@ using LyraEuropa.Blazor.Tests.Guards;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// An empty catch hides a failure (STD-NOSUPPRESS, owner decision: an empty catch block is an error). These guards read the
+/// An empty catch hides a failure (owner decision: an empty catch block is an error). These guards read the
 /// package and the showcase sources: no catch holds only whitespace and comments, in C# or in the scripts, and the lost
 /// circuit of Blazor Server is caught in one place only, <c>ScriptCall</c>, which turns it into an outcome the call site
 /// branches on or discards in plain sight.

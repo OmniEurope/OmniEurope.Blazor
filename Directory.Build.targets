@@ -1,6 +1,6 @@
 <Project>
   <!--
-    STD-SDKPIN: the SDK injects three implicit package references into the WebAssembly hosts, at the
+    The SDK injects three implicit package references into the WebAssembly hosts, at the
     version of the runtime it bundles (Microsoft.NETCoreSdk.BundledVersions.props): on .NET 10 it was 10.0.6 under SDK
     10.0.202, 10.0.11 under 10.0.303, 10.0.12 under 10.0.401, 11.0.0 under 11.0.100 and 11.0.1 under 11.0.101. Left implicit, each packages.lock.json
     only restores in locked mode under the band that wrote it (NU1004 under any other, ADR-001).

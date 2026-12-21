@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param()
 
-# STD-SDKPIN (ADR-002): global.json declares a floor with rollForward latestFeature. The resolved SDK
+# SDK floor (ADR-002): global.json declares a floor with rollForward latestFeature. The resolved SDK
 # must be the same major.minor and at least the floor; any later feature band is accepted, because the
 # implicit SDK packs are pinned in Directory.Build.targets and the locks no longer depend on the band.
 $ErrorActionPreference = 'Stop'

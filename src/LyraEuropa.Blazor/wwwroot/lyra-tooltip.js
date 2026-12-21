@@ -171,9 +171,9 @@ const place = (tooltip, x, y) => {
         return;
     }
 
-    // Figée, une infobulle déjà affichée ne bouge plus : la replacer à chaque mouvement est exactement
-    // ce que ce mode refuse. Pendant son délai d'apparition, elle suit encore le pointeur, pour
-    // paraître là où il s'est posé et non là où il est entré.
+    // Frozen, a tooltip already shown no longer moves: placing it again on each movement is exactly
+    // what this mode refuses. During its appearance delay, it still follows the pointer, so that it
+    // appears where the pointer settled and not where it entered.
     if (tracked === tooltip && tooltip.dataset.lyraTooltipTrack === 'pinned'
         && getComputedStyle(content).visibility === 'visible') {
         return;

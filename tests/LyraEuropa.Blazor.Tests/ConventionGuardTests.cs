@@ -272,7 +272,7 @@ public sealed partial class ConventionGuardTests
         using var configuration = JsonDocument.Parse(Read("global.json"));
         var sdk = configuration.RootElement.GetProperty("sdk");
 
-        // STD-SDKPIN: one floor, any later 10.0 feature band accepted (ADR-002).
+        // One SDK floor, any later 10.0 feature band accepted (ADR-002).
         Assert.Equal("latestFeature", sdk.GetProperty("rollForward").GetString());
         Assert.False(sdk.TryGetProperty("workloadVersion", out _));
     }
@@ -340,7 +340,7 @@ public sealed partial class ConventionGuardTests
             targets);
     }
 
-    /// <summary>SDK feature band of the global.json floor, and the Roslyn version its compiler ships (kit STD-SDKPIN table).</summary>
+    /// <summary>SDK feature band of the global.json floor, and the Roslyn version its compiler ships (the version table of the SDK floor).</summary>
     private static readonly (string Band, string Roslyn)[] RoslynBySdkBand =
     [
         ("9.0.1", "4.12.0"),
@@ -352,7 +352,7 @@ public sealed partial class ConventionGuardTests
     ];
 
     /// <summary>
-    /// STD-SDKPIN: the Microsoft.CodeAnalysis packages stay on the compiler of the global.json floor. A
+    /// The Microsoft.CodeAnalysis packages stay on the compiler of the global.json floor. A
     /// project that references this repository by ProjectReference loads the analyzers with its own SDK;
     /// one Roslyn version above the floor and an SDK still at the floor fails with CS9057 (PLAN-004 lot 3).
     /// The guard checks the pin against the floor, never the floor itself: moving global.json is a
@@ -364,7 +364,7 @@ public sealed partial class ConventionGuardTests
         using var configuration = JsonDocument.Parse(Read("global.json"));
         var floor = configuration.RootElement.GetProperty("sdk").GetProperty("version").GetString()!;
         var expected = RoslynBySdkBand.FirstOrDefault(entry => floor.StartsWith(entry.Band, StringComparison.Ordinal)).Roslyn;
-        Assert.True(expected is not null, $"SDK floor {floor} is missing from the STD-SDKPIN table.");
+        Assert.True(expected is not null, $"SDK floor {floor} is missing from the SDK floor version table.");
 
         var packages = Read("Directory.Packages.props");
         foreach (var package in new[]

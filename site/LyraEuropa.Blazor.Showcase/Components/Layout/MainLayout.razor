@@ -2,7 +2,7 @@
 @using LyraEuropa.Blazor.Showcase.Components.Gallery
 @using LyraEuropa.Blazor.Showcase.Localization
 
-@* The OE shell (STD-SHELL): one theme scope around the whole site, the header with the sidebar toggle and the
+@* The OE shell: one theme scope around the whole site, the header with the sidebar toggle and the
    application menu at its end, the loading bar under it, then the sidebar and the main area. The application
    only fills their slots. The theme is handed over painted (palette and hand edits included): a theme with a
    canvas backdrop draws it behind every page, as in a real application. ThemeState still pushes the same
@@ -15,7 +15,7 @@
        receives the injected instance, so a dialog content reaching the service by injection gets the same. *@
     <LyraComponentsHost OverlayService="@Overlay">
     <LyraLayout>
-        @* Le premier arrêt de Tab : il mène au contenu par-dessus l'en-tête et la navigation. *@
+        @* The first Tab stop: it leads to the content, past the header and the navigation. *@
         <LyraSkipLink />
         <LyraHeader Sticky="true" Brand="LyraEuropa.Blazor" BrandHref="/">
             <SidebarToggle>

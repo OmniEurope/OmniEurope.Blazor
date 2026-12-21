@@ -41,15 +41,15 @@
     transform: var(--lyra-button-press-transform, translateY(1px));
 }
 
-/* Désactivé : éteint et assombri, une opacité seule l'éclaircissait sur fond clair. */
+/* Disabled: muted and darkened, an opacity alone lightened it on a light background. */
 /* A disabled button keeps a faded tint of its colour (a blue action stays blue) instead of turning grey-brown. */
 .lyra-button:disabled,
 .lyra-toggle-button:disabled,
 .lyra-split-button__main:disabled,
 .lyra-split-button__toggle:disabled { box-shadow: none; cursor: not-allowed; filter: saturate(0.6); opacity: 0.55; }
 
-/* Trois tailles distinctes (hauteur, marge, corps) ; le moyen garde la hauteur du champ voisin.
-   --lyra-button-size est aussi le côté d'un bouton à icône seule. */
+/* Three distinct sizes (height, padding, font size); the medium one keeps the height of the field beside it.
+   --lyra-button-size is also the side of an icon-only button. */
 .lyra-button--small,
 .lyra-toggle-button--small,
 .lyra-split-button--small { --lyra-button-size: calc(var(--lyra-control-height) - 0.5rem); --lyra-button-padding-inline: var(--lyra-space-sm); --lyra-button-font-size: var(--lyra-font-size-sm); }
@@ -190,8 +190,8 @@
 .lyra-card__footer { padding: var(--lyra-card-pad); }
 .lyra-card__header { border-bottom: var(--lyra-border-width) solid var(--lyra-color-border); }
 .lyra-card__body { padding: var(--lyra-card-pad); }
-/* Règle générale du débordement : un cadre peut devenir plus étroit que son contenu le plus large, et
-   c'est ce contenu qui défile (barre de choix, rangée, tableau) au lieu de pousser le cadre hors de sa
+/* General overflow rule: a frame may become narrower than its widest content, and it is that
+   content that scrolls (choice bar, row, table) instead of pushing the frame out of its
    place. */
 .lyra-card,
 .lyra-card__body,
@@ -237,17 +237,17 @@
 .lyra-stack--justify-end { justify-content: flex-end; }
 .lyra-stack--justify-between { justify-content: space-between; }
 
-/* Rangée étroite : défiler ou replier en icônes (sous 480px). Qui défile ne montre pas de barre :
-   comme l'en-tête des onglets, un chevron de chaque côté qui cache encore des éléments, ôté en
-   butée ; la rangée ne prend donc aucune hauteur de plus que ses boutons. */
+/* Narrow row: scroll or fold into icons (below 480px). A row that scrolls shows no scrollbar:
+   like the header of the tabs, a chevron on each side that still hides elements, removed at the
+   end of the travel; the row therefore takes no more height than its buttons. */
 .lyra-stack-scroll { align-items: center; display: flex; min-inline-size: 0; position: relative; }
-/* Le rembourrage, repris par une marge négative, laisse sa place à l'anneau de focus que le
-   défilement rognerait. */
+/* The padding, taken back by a negative margin, leaves room for the focus ring that the
+   scrolling would clip. */
 .lyra-stack--overflow-scroll { flex: 1 1 auto; flex-wrap: nowrap; margin: -0.1875rem; min-inline-size: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 0.1875rem; scrollbar-width: none; }
 .lyra-stack--overflow-scroll::-webkit-scrollbar { display: none; }
 .lyra-stack--overflow-scroll > * { flex: 0 0 auto; }
-/* Les chevrons recouvrent les bouts de la rangée et ne prennent aucune place : la rangée garde sa largeur
-   qu'un chevron paraisse ou non (recette R1-22). Presque opaques, pour que le glyphe reste lisible. */
+/* The chevrons cover the ends of the row and take no room: the row keeps its width
+   whether a chevron shows or not (review R1-22). Almost opaque, so that the glyph stays readable. */
 .lyra-stack-scroll__button { align-items: center; background: color-mix(in srgb, var(--lyra-card-background, var(--lyra-color-surface)) 90%, transparent); border: 0; color: var(--lyra-color-text); cursor: pointer; display: inline-flex; inset-block: 0; padding: 0 var(--lyra-space-xs); position: absolute; z-index: 2; }
 .lyra-stack-scroll__button--start { inset-inline-start: 0; }
 .lyra-stack-scroll__button--end { inset-inline-end: 0; }
@@ -256,8 +256,8 @@
 .lyra-stack--overflow-collapse { flex-wrap: nowrap; min-inline-size: 0; }
 
 @media (max-width: 39.99rem) {
-    /* Seul le libellé quitte le flux (il reste lu) ; l'icône, décorative ou nommée, reste. Viser le
-       contenu entier du bouton emportait l'icône avec lui. */
+    /* Only the label leaves the flow (it is still read out); the icon, decorative or named, stays. Targeting
+       the whole content of the button took the icon away with it. */
     .lyra-stack--overflow-collapse :is(.lyra-button__content,.lyra-select-bar__item) > span:not([aria-hidden="true"],[role="img"]) {
         clip-path: inset(50%);
         block-size: 1px;
@@ -267,13 +267,13 @@
         white-space: nowrap;
     }
 
-    /* Réduit à son icône, un bouton est carré : sa largeur reprend la hauteur de sa taille. */
+    /* Reduced to its icon, a button is square: its width takes the height of its size. */
     .lyra-stack--overflow-collapse .lyra-button:has(> .lyra-button__content > :is([aria-hidden="true"],[role="img"],svg,img)) {
         inline-size: var(--lyra-button-size, var(--lyra-control-height));
         padding-inline: 0;
     }
 
-    /* Un bouton sans icône garderait une surface vide : son libellé reste. */
+    /* A button without an icon would keep an empty surface: its label stays. */
     .lyra-stack--overflow-collapse :is(.lyra-button__content,.lyra-select-bar__item):not(:has([aria-hidden="true"],[role="img"],svg,img)) > span {
         clip-path: none;
         block-size: auto;
@@ -413,7 +413,7 @@
 .lyra-icon--format-sheet { color: var(--lyra-color-success); }
 .lyra-icon--format-text { color: var(--lyra-color-text-muted); }
 
-/* Pastille tonale : l'encre de la variante mêlée à la surface et au texte, lisible en clair et en sombre. */
+/* Tonal badge: the ink of the variant mixed with the surface and the text, readable in light and in dark. */
 .lyra-badge { --lyra-badge-ink: var(--lyra-color-text-muted); align-items: center; background: color-mix(in srgb, var(--lyra-badge-ink) 14%, var(--lyra-color-surface)); border: var(--lyra-border-width) solid color-mix(in srgb, var(--lyra-badge-ink) 32%, transparent); border-radius: var(--lyra-radius-pill); box-sizing: border-box; color: color-mix(in srgb, var(--lyra-badge-ink) 40%, var(--lyra-color-text)); display: inline-flex; font-size: calc(var(--lyra-control-font) - 0.0625rem); font-variant-numeric: lining-nums tabular-nums; font-weight: 650; gap: var(--lyra-space-xs); justify-content: center; line-height: 1; min-height: var(--lyra-badge-height); min-width: var(--lyra-badge-height); padding: var(--lyra-badge-pad-y) 0.5rem; white-space: nowrap; }
 /* The icon follows the badge's own text (1em), so a host that resizes the text resizes the icon with it
    instead of leaving a glyph taller than the letters (client application acceptance review R-42). */
@@ -500,7 +500,7 @@
 .lyra-badge--solid.lyra-badge--ink-black.lyra-badge--warning { background: var(--lyra-badge-solid-black-fill-warning); }
 .lyra-badge--solid.lyra-badge--ink-black.lyra-badge--danger { background: var(--lyra-badge-solid-black-fill-danger); }
 
-/* Souligné au survol seulement. */
+/* Underlined on hover only. */
 .lyra-link { color: var(--lyra-color-accent-strong); text-decoration: none; text-underline-offset: 0.15em; }
 .lyra-link:hover { text-decoration: underline 0.08em; }
 .lyra-link:focus-visible { border-radius: var(--lyra-radius-sm); box-shadow: var(--lyra-focus-ring); outline: none; }

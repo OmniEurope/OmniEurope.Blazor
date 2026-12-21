@@ -22,7 +22,7 @@
 // whole (RET-002 n°48, n°53), and no page overflows horizontally at 375 px (RET-002 n°28).
 //
 // The busy veil is the one declared exception (owner decision, 2026-09-18): its black veil
-// (#000000 at a peak of at most 0.55, the STD-BUSY rendering) may take the content of a busy control
+// (#000000 at a peak of at most 0.55, the rendering of the busy veil) may take the content of a busy control
 // below its ratio. Those readings are measured, counted and written to the registry under
 // acceptedBusyVeil, and they do not fail the probe. A veil of another colour or a higher peak is not
 // covered: it fails as before, so changing the veil reopens the question.
