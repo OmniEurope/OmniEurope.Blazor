@@ -25,10 +25,11 @@ namespace LyraEuropa.Blazor.Components;
 /// <para>
 /// What the editor shows is what the host holds. While <c>ValueChanged</c> runs (a host that saves before it assigns, or
 /// that assigns at once and goes back when its save fails), the editor keeps what the reader chose or typed, whatever
-/// value the host renders meanwhile, one from elsewhere included. Once the last call has ended, the editor shows the last
-/// value the host passed: the one raised, the one the host wrote instead, or, when the host refused it or its handler
-/// failed, the former one. A host that has not rendered since the choice has refused nothing: its next render tells, or
-/// the failure of its handler. An exception of the handler goes to the enclosing error boundary.
+/// value the host renders meanwhile, one from elsewhere included; only another <see cref="Format"/> shows the value of the
+/// host at once. Once the last call has ended, the editor shows the last value the host passed: the one raised, the one
+/// the host wrote instead, or, when the host refused it or its handler failed, the former one. A host that has not
+/// rendered since the choice has refused nothing: its next render tells, or the failure of its handler. An exception of
+/// the handler goes to the enclosing error boundary.
 /// </para>
 /// <para>
 /// A host whose handler is asynchronous returns its task. With one it does not return (<c>async void</c>), the call ends
@@ -36,8 +37,10 @@ namespace LyraEuropa.Blazor.Components;
 /// elsewhere, so an expression that a simple choice writes selects that choice and the raw field goes away.
 /// </para>
 /// <para>
-/// A typed text that is not the bound value stays, and holds the form, whatever value the host passes. To show the value
-/// in its place, the host marks the field as unmodified in the <see cref="EditContext"/>
+/// A typed text that is not the bound value stays, and holds the form, whatever value the host passes; a simple choice
+/// picked next starts from that value. A locked editor (<see cref="Disabled"/> or <see cref="ReadOnly"/>), where nobody can
+/// finish the text, shows the value in its place, or the expression being saved; another <see cref="Format"/> replaces the
+/// text too. To show the value in place of the text without either, the host marks the field as unmodified in the <see cref="EditContext"/>
 /// (<see cref="EditContext.MarkAsUnmodified()"/>) and renders, or gives the editor another <c>@key</c>. A mark set while
 /// <c>ValueChanged</c> runs does not do it, since a handler that has saved sets the same one: when the last call ends with
 /// such a text, the editor marks its field as modified again, and a mark set from then on is followed.
@@ -60,15 +63,18 @@ public partial class LyraCronEditor
     private const int OccurrenceCount = 5;
 
     private readonly string _generatedId = $"lyra-cron-{Guid.NewGuid():N}";
+    // What is shown comes from four values. _synced is the expression the editor holds: the one raised last, or the one
+    // of the host once it has answered. _draft is the expression the simple choices start from with its settings, one
+    // value that is replaced or edited as a whole. _preset is the choice, and _synced is what _draft gives for it. _text
+    // is _synced, except while a typed text is not an expression yet (IsTextUnbound), which only the raw field shows.
     private CronPreset? _preset;
     private CronDraft _draft = new();
     private CronSchedule? _schedule;
     private CronError _error;
     private string _text = string.Empty;
-    // The expression the editor holds, the last one the host passed, and the one a simple choice replaced (kept until an edit).
     private string? _synced;
+    // The last expression the host passed.
     private string? _received;
-    private string? _original;
     // The calls of ValueChanged still running, whether the last expression raised still waits for the answer of the
     // host, and whether the host has passed its parameters since.
     private int _saving;
@@ -202,16 +208,22 @@ public partial class LyraCronEditor
         _received = CurrentValue;
 
         // While a save runs, no value of the host is an answer yet, even a new one (a former save that ends, a host that
-        // goes back, a value from elsewhere): OnAfterRender takes the last one once the last save has ended.
-        if (_saving == 0 && ((changed && _received != _synced) || IsReset))
-        {
-            TakeValueOfHost(_unanswered && _preset == CronPreset.Custom);
-        }
-
+        // goes back, a value from elsewhere): OnAfterRender takes the last one once the last save has ended. Another
+        // format does not wait: what is shown, and what is being saved, is written in the former one.
         if (_syncedFormatWithSeconds != WithSeconds)
         {
             _syncedFormatWithSeconds = WithSeconds;
-            Load(_synced, _unanswered && _preset == CronPreset.Custom);
+            Load(_received);
+        }
+        else if (_saving == 0 && ((changed && _received != _synced) || IsReset))
+        {
+            TakeValueOfHost();
+        }
+
+        // Nobody can finish the text of a locked editor.
+        if (Locked && IsTextUnbound)
+        {
+            Load(_synced);
         }
 
         // The parameter may still be a value older than the one raised: the editor goes on from its own until the host
@@ -223,18 +235,17 @@ public partial class LyraCronEditor
 
     /// <summary>
     /// Shows the value the host holds. A text the reader is typing, which is not a value yet, is not cut: it holds the
-    /// form and claims nothing, so only what the editor goes back to changes, unless the host reset its form.
+    /// form and claims nothing, so only what the simple choices start from changes, unless the host reset its form.
     /// </summary>
-    private void TakeValueOfHost(bool keepRaw)
+    private void TakeValueOfHost()
     {
         if (!IsTextUnbound || IsReset)
         {
-            Load(_received, keepRaw);
+            Load(_received);
             return;
         }
 
-        _synced = _received;
-        _original = _received;
+        Hold(_received);
         // An emptied text is no error once the host has no value either.
         Read(_text);
     }
@@ -258,13 +269,14 @@ public partial class LyraCronEditor
             return;
         }
 
-        _unanswered = false;
         if (_received == _synced)
         {
+            _unanswered = false;
             return;
         }
 
-        TakeValueOfHost(_preset == CronPreset.Custom);
+        TakeValueOfHost();
+        _unanswered = false;
         Value = _synced;
         Refresh();
         ReportRefusal();
@@ -297,19 +309,24 @@ public partial class LyraCronEditor
     }
 
     /// <summary>
-    /// Shows a value of the host: the choice it is written with, or the raw expression when none fits or when the reader
-    /// is typing in it, whose field would lose the focus.
+    /// Shows a value: the choice it is written with, or the raw expression when none fits or when the value answers what
+    /// was typed in it, whose field would lose the focus.
     /// </summary>
-    private void Load(string? value, bool keepRaw)
+    private void Load(string? value)
+    {
+        Hold(value);
+        Read(value);
+        if (!_unanswered || _preset != CronPreset.Custom)
+        {
+            _preset = _draft.Expression is null ? null : _draft.Preset;
+        }
+    }
+
+    /// <summary>Holds a value and starts the simple choices from it.</summary>
+    private void Hold(string? value)
     {
         _synced = value;
-        _original = value;
-        Read(value);
-        _draft = _schedule is null ? new CronDraft() : CronDraft.From(_schedule);
-        _preset = keepRaw ? CronPreset.Custom
-            : string.IsNullOrWhiteSpace(value) ? null
-            : _schedule is null ? CronPreset.Custom
-            : _draft.Preset;
+        _draft = CronDraft.Read(value, WithSeconds);
     }
 
     /// <summary>Reads a text into the schedule or its error; an empty text is no error while there is no value.</summary>
@@ -379,15 +396,7 @@ public partial class LyraCronEditor
         }
 
         _preset = preset;
-        var hasOriginal = !string.IsNullOrWhiteSpace(_original);
-        if (hasOriginal && (chosen == CronPreset.Custom || chosen == _draft.Preset))
-        {
-            Write(_original);
-        }
-        else
-        {
-            Write(chosen == CronPreset.Custom ? _synced : _draft.Build(chosen, WithSeconds));
-        }
+        Write(chosen);
     }
 
     private void SetText(string? typed)
@@ -401,9 +410,9 @@ public partial class LyraCronEditor
         Read(string.Concat((typed ?? string.Empty).Select(each => char.IsWhiteSpace(each) ? ' ' : each)));
         if (_schedule is not null)
         {
-            _draft = CronDraft.From(_schedule);
-            _original = _text.Trim();
-            Raise(_original);
+            var expression = _text.Trim();
+            _draft = CronDraft.Read(expression, WithSeconds);
+            Raise(expression);
         }
         else
         {
@@ -415,22 +424,21 @@ public partial class LyraCronEditor
         ReportRefusal();
     }
 
-    private void SetHour(int? typed) => SetNumber(typed, 0, 23, value => _draft.Hour = value);
+    private void SetHour(int? typed) => SetNumber(typed, 0, 23, (draft, value) => draft.Hour = value);
 
-    private void SetMinute(int? typed) => SetNumber(typed, 0, 59, value => _draft.Minute = value);
+    private void SetMinute(int? typed) => SetNumber(typed, 0, 59, (draft, value) => draft.Minute = value);
 
     private void SetEveryHours(int gap)
     {
         if (!Locked)
         {
-            _draft.EveryHours = gap;
-            CommitEdit();
+            Edit(draft => draft.EveryHours = gap);
         }
     }
 
-    private void SetDayOfMonth(int? typed) => SetNumber(typed, 1, 31, value => _draft.DayOfMonth = value);
+    private void SetDayOfMonth(int? typed) => SetNumber(typed, 1, 31, (draft, value) => draft.DayOfMonth = value);
 
-    private void SetNumber(int? typed, int minimum, int maximum, Action<int> apply)
+    private void SetNumber(int? typed, int minimum, int maximum, Action<CronDraft, int> apply)
     {
         if (Locked)
         {
@@ -445,8 +453,7 @@ public partial class LyraCronEditor
             _revision++;
         }
 
-        apply(held);
-        CommitEdit();
+        Edit(draft => apply(draft, held));
     }
 
     private void SetDay(int day, bool selected)
@@ -462,21 +469,23 @@ public partial class LyraCronEditor
             return;
         }
 
-        _draft.Weekdays[day] = selected;
-        CommitEdit();
+        Edit(draft => draft.Weekdays[day] = selected);
     }
 
-    /// <summary>Writes the expression of the settings shown, which replaces the original one: from here there is no going back to it.</summary>
-    private void CommitEdit()
+    /// <summary>Changes a setting of the choice shown and writes its expression, which replaces the original one: from here there is no going back to it.</summary>
+    private void Edit(Action<CronDraft> change)
     {
-        _draft.Preset = _preset ?? _draft.Preset;
-        _original = _draft.Build(_draft.Preset, WithSeconds);
-        Write(_original);
+        if (_preset is { } shown && shown != CronPreset.Custom)
+        {
+            _draft.Edit(shown, WithSeconds, change);
+            Write(shown);
+        }
     }
 
-    /// <summary>Shows an expression and hands it to the host.</summary>
-    private void Write(string? expression)
+    /// <summary>Shows the expression of a choice and hands it to the host; while there is no original one, the raw expression is the one held.</summary>
+    private void Write(CronPreset chosen)
     {
+        var expression = _draft.Choose(chosen, WithSeconds) ?? _synced;
         Read(expression);
         if (!string.IsNullOrWhiteSpace(expression))
         {

@@ -11,8 +11,9 @@ internal enum CronPreset
 }
 
 /// <summary>
-/// The few settings behind the simple choices of <see cref="LyraCronEditor"/>, and the kind they were read from. It
-/// writes the expression of a kind and recognises a kind in an expression already written.
+/// The few settings behind the simple choices of <see cref="LyraCronEditor"/>, with the expression and the kind they come
+/// from. It writes the expression of a kind and recognises a kind in an expression already written. The settings and the
+/// expression are one value: <see cref="Read"/> takes both from a text, <see cref="Edit"/> changes both.
 /// </summary>
 internal sealed class CronDraft
 {
@@ -26,7 +27,10 @@ internal sealed class CronDraft
     /// The kind of the expression the settings come from: the one it was recognised as, or the one last edited;
     /// <see cref="CronPreset.Custom"/> while they come from none.
     /// </summary>
-    public CronPreset Preset { get; set; } = CronPreset.Custom;
+    public CronPreset Preset { get; private set; } = CronPreset.Custom;
+
+    /// <summary>The expression the settings come from, as it was written, even one that cannot be read; null while there is none.</summary>
+    public string? Expression { get; private set; }
 
     /// <summary>The hour of the day, 0 to 23.</summary>
     public int Hour { get; set; }
@@ -59,6 +63,44 @@ internal sealed class CronDraft
             _ => string.Empty
         };
         return body.Length == 0 ? body : withSeconds ? "0 " + body : body;
+    }
+
+    /// <summary>Takes an expression with the settings it gives, the default ones when it cannot be read.</summary>
+    /// <param name="expression">The expression, null or blank for none.</param>
+    /// <param name="withSeconds">Whether the expression has the seconds field.</param>
+    public static CronDraft Read(string? expression, bool withSeconds)
+    {
+        var draft = CronSchedule.TryParse(expression, withSeconds, out var schedule, out _) ? From(schedule!) : new CronDraft();
+        draft.Expression = string.IsNullOrWhiteSpace(expression) ? null : expression;
+        return draft;
+    }
+
+    /// <summary>
+    /// The expression of a choice: the one the settings come from for its own kind and for <see cref="CronPreset.Custom"/>
+    /// (null while there is none), else the one these settings write.
+    /// </summary>
+    /// <param name="preset">The choice.</param>
+    /// <param name="withSeconds">Whether the expression has the seconds field.</param>
+    public string? Choose(CronPreset preset, bool withSeconds) =>
+        preset == CronPreset.Custom || preset == Preset ? Expression : Build(preset, withSeconds);
+
+    /// <summary>
+    /// Changes a setting of a simple kind, whose expression then replaces the one the settings came from. An edit that
+    /// changes nothing leaves that one as it was written.
+    /// </summary>
+    /// <param name="preset">The kind whose setting is edited.</param>
+    /// <param name="withSeconds">Whether the expression has the seconds field.</param>
+    /// <param name="change">Changes the setting.</param>
+    public void Edit(CronPreset preset, bool withSeconds, Action<CronDraft> change)
+    {
+        var before = Build(preset, withSeconds);
+        change(this);
+        var after = Build(preset, withSeconds);
+        if (after != before)
+        {
+            Preset = preset;
+            Expression = after;
+        }
     }
 
     /// <summary>
