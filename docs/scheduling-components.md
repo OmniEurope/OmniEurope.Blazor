@@ -242,7 +242,7 @@ et la syntaxe reste disponible.
 
 | Paramètre | Rôle |
 | --- | --- |
-| `Value` / `ValueChanged` | L'expression. Nulle ou vide : aucune planification, aucun choix n'est sélectionné, l'éditeur montre « Aucune planification définie » et la valeur ne change pas tant qu'un choix n'est pas fait ; « Tous les jours » écrit alors minuit (`0 0 * * *`). Une valeur que l'éditeur a lui-même émise ne le réinitialise jamais quand l'hôte la lui rend, même en retard (un hôte qui enregistre avant d'affecter) ; un hôte qui veut refuser une valeur en passe donc une autre. |
+| `Value` / `ValueChanged` | L'expression. Nulle ou vide : aucune planification, aucun choix n'est sélectionné, l'éditeur montre « Aucune planification définie » et la valeur ne change pas tant qu'un choix n'est pas fait ; « Tous les jours » écrit alors minuit (`0 0 * * *`). L'éditeur montre ce que l'hôte détient : voir « Refuser une valeur » ci-dessous. |
 | `Format` | `LyraCronFormat.Standard` (défaut) : cinq champs (minute, heure, jour du mois, mois, jour de la semaine). `LyraCronFormat.WithSeconds` : six champs, les secondes d'abord. Un changement de format relit la valeur ; une expression de l'autre format est une erreur affichée, jamais réécrite. |
 | `TimeZone` | Le fuseau (`TimeZoneInfo?`, UTC si nul) dans lequel les champs sont lus, donc celui des prochaines exécutions. |
 | `TimeZoneLabel` | Le nom du fuseau écrit sous le sens de la planification (`string?`) ; l'identifiant de `TimeZone` (`UTC` par défaut) si nul. |
@@ -267,16 +267,30 @@ et la syntaxe reste disponible.
   alors l'erreur : `EditForm` ne soumet pas l'ancienne valeur à la place du texte affiché. Une valeur liée invalide est
   montrée telle quelle, avec son erreur, conservée, et retient aussi le formulaire ; un éditeur désactivé ou en lecture
   seule ne le retient pas. Un choix simple fait après une frappe part des réglages du texte tapé.
+- **Refuser une valeur** : l'hôte ne l'affecte pas, ou son `ValueChanged` échoue. Dès que `ValueChanged` a fini et que l'hôte
+  s'est rendu, l'éditeur revient à la valeur que l'hôte lui passe, comme `LyraTextBox` et `LyraSelectBar` ; si l'hôte en a écrit une
+  autre (valeur normalisée), c'est elle qui s'affiche. Rien n'est écrit à l'écran pour dire pourquoi : le message est à l'hôte.
+  - Un hôte asynchrone **rend sa tâche** (`async Task`, jamais `async void` ni une tâche lancée sans être attendue) : tant
+    qu'elle court, l'éditeur garde l'expression choisie ou tapée, quels que soient les rendus de l'hôte, et la frappe n'est pas coupée.
+    De plusieurs enregistrements en cours, c'est la fin du dernier qui décide. Sans la tâche, la valeur non encore affectée passe pour un refus.
+  - Un texte tapé depuis, pas encore valide, n'est pas remplacé quand l'expression précédente est refusée : il retient déjà le formulaire.
+  - Une exception du gestionnaire, immédiate ou tardive, va à l'`ErrorBoundary` englobant, sinon au moteur de rendu (sur Blazor Server, elle
+    ferme alors le circuit, comme celle d'un clic) : un hôte qui veut garder la page l'attrape et affiche son message.
+- **Remettre la même valeur** à la place d'un texte invalide : repasser une valeur identique ne se distingue pas d'un rendu
+  quelconque de l'hôte, donc le texte reste. L'hôte qui remet son formulaire à zéro appelle `EditContext.MarkAsUnmodified()` (ou
+  `MarkAsUnmodified(champ)`) et se rend : l'éditeur reprend la valeur et libère le formulaire. Sans `EditContext`, il change la `@key` de l'éditeur.
 - **Lecture d'une expression existante** : une expression qu'un choix simple écrirait (aux équivalences près :
   `*/6`, `0,6,12,18` ou `0-23/6` sont « toutes les 6 h »), est montrée avec ce choix et ses réglages ; toute autre expression
   sélectionne « Avancé ». Rien n'est réécrit à la lecture.
+- **Pas pour un crontab Linux** : l'éditeur suit Cronos, où un jour doit convenir **aux deux** champs de jours. Le cron d'Unix
+  se contente de l'un des deux : `0 0 13 * 5` y tourne tous les 13 **et** tous les vendredis, alors que l'éditeur annonce les seuls
+  vendredis 13. Ne pas s'en servir pour écrire ou relire un crontab : le sens et les prochaines exécutions affichés y seraient faux.
 - **Syntaxe lue**, celle de Cronos (comparée à Cronos 0.13.0) : `*` et son synonyme `?`, seuls ou avec un pas (`*/n`), dans tous
   les champs ; valeurs, plages `a-b`, listes, pas (`a-b/n`, `a/n`) ; une plage à l'envers fait le tour (`22-2`, `FRI-MON`,
   `NOV-FEB`) ; noms anglais à trois lettres des mois et des jours, `7` pour dimanche. Une étoile ne se mélange pas à une liste
   (`*,5` est refusé). Les champs sont séparés par des espaces ou des tabulations ; une espace insécable tapée ou collée est
   remplacée par une espace ordinaire. Quand les deux champs de jours sont restreints, un jour doit convenir **aux deux** :
-  `0 0 13 * 5` est le vendredi 13, `0 3 1-7 * 0` le premier dimanche du mois (le cron classique d'Unix, lui, se contente de l'un
-  des deux). La lecture champ par champ le rappelle en toutes lettres.
+  `0 0 13 * 5` est le vendredi 13, `0 3 1-7 * 0` le premier dimanche du mois. La lecture champ par champ le rappelle en toutes lettres.
 - **Syntaxe non lue** : `L`, `L-3`, `LW`, `15W` (jour du mois), `5L`, `5#2` (jour de la semaine) et les macros
   (`@every_second`, `@every_minute`, `@hourly`, `@daily`, `@midnight`, `@weekly`, `@monthly`, `@yearly`, `@annually`). Cronos les
   comprend : l'éditeur ne dit donc pas qu'elles sont fausses, il dit que l'aperçu est indisponible. Déjà liée, une telle

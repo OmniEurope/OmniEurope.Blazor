@@ -1240,6 +1240,7 @@ method protected override LyraEuropa.Blazor.Components.LyraCopyButton.BuildRende
 method protected override LyraEuropa.Blazor.Components.LyraCountryFlag.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraCronEditor.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraCronEditor.Dispose(System.Boolean disposing) : System.Void
+method protected override LyraEuropa.Blazor.Components.LyraCronEditor.OnAfterRender(System.Boolean firstRender) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraCronEditor.OnParametersSet() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraCronEditor.TryParseValueFromString(System.String? value, out System.String result, out System.String validationErrorMessage) : System.Boolean
 method protected override LyraEuropa.Blazor.Components.LyraDataAnnotationsValidator.OnParametersSet() : System.Void

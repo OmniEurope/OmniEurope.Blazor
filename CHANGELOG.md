@@ -10,13 +10,21 @@ Notable changes to this project are documented here, following the Keep a Change
   day, chosen weekdays, every N hours, a day of the month) write the expression, and the one they replace comes back
   until a setting is edited; an advanced field takes the raw expression, shows its error without overwriting the bound
   value and holds the form meanwhile; a sentence in the interface language says what it means and the next five runs
-  (over about nine years) are listed in `TimeZone`. The syntax, the days (both day fields must match) and the clock changes
-  are those of Cronos, with no new dependency; `L`, `W`, `#` and macros are kept but have no preview. `Format`
-  selects five fields or six with the seconds, `TimeZoneLabel` names the zone. Texts in the 24 languages of the package.
+  (over about nine years) are listed in `TimeZone`. A value the host refuses, normalises or fails to save, at once or
+  late, is replaced by the one the host holds, and a failure of its handler reaches its error boundary. The syntax, the
+  days (both day fields must match, unlike a Linux crontab) and the clock changes are those of Cronos, with no new
+  dependency; `L`, `W`, `#` and macros are kept but have no preview. `Format` selects five fields or six with the
+  seconds, `TimeZoneLabel` names the zone. Texts in the 24 languages of the package.
 
 ### Changed
 
-- `LyraTextBox` keeps an `aria-invalid` passed by its host when no edit context marks the field.
+- `LyraTextBox` keeps an `aria-invalid` passed by its host when it is outside any form, where it used to be dropped.
+  In a form (an `EditContext`) the messages of the form alone decide, as before: Blazor removes the attribute of the host.
+
+### Fixed
+
+- `LyraSelectBar`: in a place too narrow for its options, the chosen one is scrolled into view, clear of the chevrons, when
+  the bar is first shown and when the choice changes. Neither the page nor the focus moves.
 
 ## [1.0.0]
 

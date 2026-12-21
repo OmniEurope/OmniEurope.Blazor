@@ -20,19 +20,29 @@ namespace LyraEuropa.Blazor.Components;
 /// Typing in the raw expression rewrites the bound value only when the text is a valid expression of the
 /// <see cref="Format"/>. Until then the error is shown under the field, the bound value stays as it was, and the
 /// <see cref="EditContext"/> of the form holds the error, so the form does not submit the former value in place of the
-/// text shown. A bound value that is not valid is shown in the raw field with its error, and kept. A value the
-/// editor raised never resets it when the host hands it back, even late.
+/// text shown. A bound value that is not valid is shown in the raw field with its error, and kept.
 /// </para>
 /// <para>
-/// The syntax and the runs are those of the Cronos library: <c>*</c> and <c>?</c>, values, ranges (<c>22-2</c> wraps),
-/// lists and steps, the English three-letter names of the months and of the weekdays, and 7 for Sunday. When both day
-/// fields are restricted a day must match both: <c>0 0 13 * 5</c> is Friday the 13th. The extensions <c>L</c>,
-/// <c>W</c> and <c>#</c> and macros such as <c>@daily</c> are not read: the editor says that it has no preview for
-/// them, keeps a bound one untouched and does not write a typed one. The next occurrences are computed in the
-/// editor, in <see cref="TimeZone"/>, from the clock of the host (<see cref="TimeProvider"/>), over about nine years: a
-/// rarer schedule shows fewer than five. A wall-clock time skipped when the clocks go forward happens at the first
-/// instant after the gap; in the hour repeated when they go back, a fixed time happens once and an interval (a star, a
-/// range or a step in the seconds, the minutes or the hours) happens in both.
+/// What the editor shows is what the host holds. While <c>ValueChanged</c> runs (a host that saves before it assigns),
+/// the editor keeps the expression it raised, whatever the host renders meanwhile. Once the last one raised has ended,
+/// the editor shows the value the host then passes: the one raised, the one the host wrote instead, or, when the host
+/// refused it or its handler failed, the former one. An exception of the handler goes to the enclosing error boundary.
+/// A host whose handler is asynchronous returns its task: one it does not return is a refusal until the value arrives.
+/// A text that is not an expression stays through the renders of the host, even one that passes the same value again:
+/// to put that value back in its place, the host marks the field as unmodified in the <see cref="EditContext"/>
+/// (<see cref="EditContext.MarkAsUnmodified()"/>), or gives the editor another <c>@key</c>.
+/// </para>
+/// <para>
+/// The syntax and the runs are those of the Cronos library, not of a Linux crontab: <c>*</c> and <c>?</c>, values,
+/// ranges (<c>22-2</c> wraps), lists and steps, the English three-letter names of the months and of the weekdays, and 7
+/// for Sunday. When both day fields are restricted a day must match both, where a crontab runs when either one does:
+/// <c>0 0 13 * 5</c> is Friday the 13th here, every 13th and every Friday there. The extensions <c>L</c>, <c>W</c> and
+/// <c>#</c> and macros such as <c>@daily</c> are not read: the editor says that it has no preview for them, keeps a
+/// bound one untouched and does not write a typed one. The next occurrences are computed in the editor, in
+/// <see cref="TimeZone"/>, from the clock of the host (<see cref="TimeProvider"/>), over about nine years: a rarer
+/// schedule shows fewer than five. A wall-clock time skipped when the clocks go forward happens at the first instant after the
+/// gap; in the hour repeated when they go back, a fixed time happens once and an interval (a star, a range or a step in
+/// the seconds, the minutes or the hours) happens in both.
 /// </para>
 /// </remarks>
 public partial class LyraCronEditor
@@ -46,11 +56,19 @@ public partial class LyraCronEditor
     private CronSchedule? _schedule;
     private CronError _error;
     private string _text = string.Empty;
-    // The value the editor holds, the last one the host passed, and the one a simple choice replaced (kept until an edit).
+    // The expression the editor holds, the last one the host passed, and the one a simple choice replaced (kept until an edit).
     private string? _synced;
     private string? _received;
     private string? _original;
     private bool _first = true;
+    // The calls of ValueChanged still running, whether the last expression raised still waits for the answer of the
+    // host, and whether the host has passed its parameters since.
+    private int _saving;
+    private bool _unanswered;
+    private bool _heard;
+    private bool _disposed;
+    // Whether the editor marked its field as modified in the form.
+    private bool _markedModified;
     private bool _syncedFormatWithSeconds;
     private int _revision;
     private string _description = string.Empty;
@@ -177,36 +195,73 @@ public partial class LyraCronEditor
         if (fromHost || _syncedFormatWithSeconds != WithSeconds)
         {
             _syncedFormatWithSeconds = WithSeconds;
-            Load(fromHost ? CurrentValue : _synced);
+            Load(fromHost ? CurrentValue : _synced, _unanswered && _preset == CronPreset.Custom);
         }
 
-        // The parameter may still be a value older than the one raised: the editor goes on from its own.
+        // The parameter may still be a value older than the one raised: the editor goes on from its own until the host
+        // has answered (OnAfterRender).
         Value = _synced;
         Refresh();
         ReportRefusal();
     }
 
     /// <summary>
-    /// Whether the value passed is one the host chose. It is not when the host has not changed it since the last time
-    /// (an enclosing field that renders again passes the former one before the host answers), nor when it is one the
-    /// editor raised, which a host that saves before it assigns hands back late.
+    /// Whether the value passed is to be shown now. It is not when the host has not changed it since the last time (an
+    /// enclosing field that renders again passes the former one before the host answers), unless the form was reset, nor
+    /// when it is one the editor raised, which a host that saves before it assigns hands back late.
     /// </summary>
     private bool TakeValueOfHost()
     {
-        if (!_first && CurrentValue == _received)
-        {
-            return false;
-        }
-
-        _received = CurrentValue;
-        if (!_first && CurrentValue == _synced)
-        {
-            _raised.Clear();
-            return false;
-        }
-
+        var first = _first;
+        var changed = first || CurrentValue != _received;
         _first = false;
-        return CurrentValue is null || !_raised.Contains(CurrentValue);
+        _heard = true;
+        _received = CurrentValue;
+        return changed
+            ? first || (CurrentValue != _synced && (CurrentValue is null || !_raised.Contains(CurrentValue)))
+            : IsReset;
+    }
+
+    /// <summary>
+    /// Whether the host marked the field as unmodified while a text that is not its value holds the form: the same value
+    /// passed again says nothing by itself, any render of the host does it.
+    /// </summary>
+    private bool IsReset => _refusal is not null && _markedModified && _saving == 0 && !EditContext.IsModified(FieldIdentifier);
+
+    /// <summary>
+    /// Shows what the host holds once it has answered the last expression raised. Only a finished render tells: within
+    /// one, an enclosing field can pass the former value before the host passes the new one.
+    /// </summary>
+    /// <param name="firstRender">True on the first render of the component.</param>
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        if (!_unanswered || !_heard || _saving > 0)
+        {
+            return;
+        }
+
+        _unanswered = false;
+        if (_received == _synced)
+        {
+            return;
+        }
+
+        if (IsTextUnbound)
+        {
+            // The reader typed on: the text is not cut, it already holds the form and claims nothing.
+            _synced = _received;
+            _original = _received;
+        }
+        else
+        {
+            Load(_received, _preset == CronPreset.Custom);
+        }
+
+        Value = _synced;
+        Refresh();
+        ReportRefusal();
+        StateHasChanged();
     }
 
     /// <summary>Withdraws the message of a refused text from the form and disposes the input.</summary>
@@ -214,6 +269,7 @@ public partial class LyraCronEditor
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
+        _disposed = true;
         if (disposing && _refusal is not null)
         {
             _messages!.Clear();
@@ -233,15 +289,19 @@ public partial class LyraCronEditor
         return true;
     }
 
-    /// <summary>Shows a value of the host: the choice it is written with, or the raw expression when none fits.</summary>
-    private void Load(string? value)
+    /// <summary>
+    /// Shows a value of the host: the choice it is written with, or the raw expression when none fits or when the reader
+    /// is typing in it, whose field would lose the focus.
+    /// </summary>
+    private void Load(string? value, bool keepRaw)
     {
         _raised.Clear();
         _synced = value;
         _original = value;
         Read(value);
         _draft = _schedule is null ? new CronDraft() : CronDraft.From(_schedule);
-        _preset = string.IsNullOrWhiteSpace(value) ? null
+        _preset = keepRaw ? CronPreset.Custom
+            : string.IsNullOrWhiteSpace(value) ? null
             : _schedule is null ? CronPreset.Custom
             : _draft.Preset;
     }
@@ -275,6 +335,9 @@ public partial class LyraCronEditor
         _next = _schedule.Occurrences(Clock.GetUtcNow(), Zone).Take(OccurrenceCount).ToList();
     }
 
+    /// <summary>Whether the text shown is not the expression the editor holds: it was typed and could not be raised.</summary>
+    private bool IsTextUnbound => _text.Trim() != (_synced ?? string.Empty).Trim();
+
     /// <summary>
     /// Holds in the edit context of the form the message of a text that is not the bound value, or not an expression,
     /// so that the form does not submit something else than what is shown. A locked editor, which nobody can correct,
@@ -282,7 +345,7 @@ public partial class LyraCronEditor
     /// </summary>
     private void ReportRefusal()
     {
-        var refused = !Locked && (IsWrong || (_error.Kind == CronErrorKind.Unsupported && _text.Trim() != _synced?.Trim()));
+        var refused = !Locked && (IsWrong || (_error.Kind == CronErrorKind.Unsupported && IsTextUnbound));
         var message = refused ? ErrorText : null;
         if (EditContext is null || message == _refusal)
         {
@@ -339,7 +402,7 @@ public partial class LyraCronEditor
         else
         {
             // What the form shows changed although its value did not.
-            EditContext?.NotifyFieldChanged(FieldIdentifier);
+            MarkModified();
         }
 
         Refresh();
@@ -426,7 +489,50 @@ public partial class LyraCronEditor
         }
 
         _synced = expression;
+        Value = expression;
         _raised.Add(expression);
-        CurrentValue = expression;
+        _unanswered = true;
+        _heard = false;
+        _ = HandToHostAsync(expression);
+        MarkModified();
+    }
+
+    /// <summary>
+    /// Hands an expression to the host and waits until it has done with it, which <see cref="InputBase{TValue}.CurrentValue"/>
+    /// does not. A failure reaches the renderer as it would from an event of the host, after the editor went back.
+    /// </summary>
+    private async Task HandToHostAsync(string expression)
+    {
+        Exception? failure = null;
+        _saving++;
+        try
+        {
+            await ValueChanged.InvokeAsync(expression);
+        }
+        catch (Exception exception) when (!_disposed)
+        {
+            // Nothing more to wait for: the host may not render after a failure.
+            failure = exception;
+            _heard = true;
+        }
+
+        if (--_saving == 0)
+        {
+            _raised.Clear();
+        }
+
+        // A handler that saves may mark its form unmodified: that is no reset.
+        _markedModified = EditContext?.IsModified(FieldIdentifier) == true;
+        StateHasChanged();
+        if (failure is not null)
+        {
+            await DispatchExceptionAsync(failure);
+        }
+    }
+
+    private void MarkModified()
+    {
+        EditContext?.NotifyFieldChanged(FieldIdentifier);
+        _markedModified = EditContext is not null;
     }
 }
