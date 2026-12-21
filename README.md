@@ -60,7 +60,7 @@ Requires .NET 10 or .NET 11: the package ships `lib/net10.0` (built against the 
 Install the package:
 
 ```xml
-<PackageReference Include="LyraEuropa.Blazor" Version="1.15.6" />
+<PackageReference Include="LyraEuropa.Blazor" Version="1.0.0" />
 ```
 
 Register the services:

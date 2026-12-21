@@ -497,9 +497,9 @@
       "lyraeuropa.blazor.showcase.back": {
         "type": "Project",
         "dependencies": {
+          "LyraEuropa.Blazor.Showcase.Shared": "[1.0.0, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[11.0.1, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
-          "LyraEuropa.Blazor.Showcase.Shared": "[1.0.0, )"
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )"
         }
       },
       "lyraeuropa.blazor.showcase.shared": {

@@ -872,16 +872,16 @@
       "lyraeuropa.blazor.showcase": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.AspNetCore.Components.WebAssembly": "[11.0.1, )",
-          "LyraEuropa.Blazor": "[1.15.6, )",
+          "LyraEuropa.Blazor": "[1.0.0, )",
           "LyraEuropa.Blazor.Showcase.Examples": "[1.0.0, )",
-          "LyraEuropa.Blazor.Showcase.Shared": "[1.0.0, )"
+          "LyraEuropa.Blazor.Showcase.Shared": "[1.0.0, )",
+          "Microsoft.AspNetCore.Components.WebAssembly": "[11.0.1, )"
         }
       },
       "lyraeuropa.blazor.showcase.examples": {
         "type": "Project",
         "dependencies": {
-          "LyraEuropa.Blazor": "[1.15.6, )"
+          "LyraEuropa.Blazor": "[1.0.0, )"
         }
       },
       "lyraeuropa.blazor.showcase.shared": {
