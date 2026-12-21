@@ -7,14 +7,25 @@ Notable changes to this project are documented here, following the Keep a Change
 ### Added
 
 - `LyraNewVersion.respond(event, fallback, { everyNavigation: true })` in `lyra-new-version-worker.js`: the application's
-  service worker answers every navigation, and the requests of the page it creates, from the network first, so a load,
-  a reload or a return to the link always runs the newest build; its cache answers only offline.
+  service worker asks the network first for every navigation and for the requests of the page it creates, so a load, a
+  reload or a return to the link runs the build the server holds, whatever the number of tabs and after the browser
+  stopped the idle worker. A page started from the cache, because the network failed, keeps the cached files until its
+  next navigation.
 
 ### Changed
 
 - `LyraNewVersionBanner` also reads the deployed version at once when the window gets the focus back and when the
   browser shows the page again from its back-forward cache (`pageshow` with `persisted`, read without the 5 s spacing),
   besides the first render, the timer, a visible tab, coming back online and a new service worker.
+- `LyraNewVersion.respond` shows an HTTP error as the server sent it (404 and 500 included) instead of the cached page;
+  a network failure, or 502, 503 or 504 (a deployment in progress), still falls back to the worker's own answer. The host
+  must therefore answer the application's deep links with its shell.
+
+### Fixed
+
+- `LyraNewVersion.respond`: when the network fails and the worker's fallback finds nothing for a navigation (`/` or a deep
+  link, with a cache that holds `index.html`), the cached `index.html` answers instead of a network error. The documented
+  example now gives the worker's own rules as the fallback.
 
 ## [1.0.0]
 

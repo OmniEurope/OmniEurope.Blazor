@@ -119,17 +119,29 @@ A script of the application that must know the button's reload is about to happe
 ```js
 self.importScripts('_content/LyraEuropa.Blazor/lyra-new-version-worker.js');
 self.addEventListener('message', event => LyraNewVersion.handleMessage(event));
+
+// The worker's own rules, in one function: the shell for every navigation ('/', '/orders/42'), the build's files from the
+// cache, the network for what the cache does not hold.
+async function ownAnswer(request) {
+    const cached = await caches.match(request.mode === 'navigate' ? 'index.html' : request);
+    return cached ?? fetch(request);
+}
+
 self.addEventListener('fetch', event => {
-    const newest = LyraNewVersion.respond(event, request => caches.match(request));
-    if (newest) {
-        event.respondWith(newest);
-        return;
+    if (event.request.method === 'GET') {
+        event.respondWith(LyraNewVersion.respond(event, ownAnswer, { everyNavigation: true }) ?? ownAnswer(event.request));
     }
-    // ... the worker's own rules.
 });
 ```
 
-So that a load, a reload or a return to the link always runs the newest build, even when the worker keeps the shell in its cache, pass `{ everyNavigation: true }` as the third argument of `respond`: every navigation, and the requests of the page it creates, then come from the network, and the worker's cache only answers offline. The banner also reads the version at once on every load and whenever the reader comes back to the tab (visible again, focused, or shown again from the back-forward cache).
+`respond` returns the promise of an answer, or null when the worker's own rules answer. Its second argument is those same rules, for when the network does not answer; `caches.match(request)` alone is not enough, a cache that holds `index.html` finds nothing for `/` or `/orders/42`.
+
+- **`{ everyNavigation: true }`**: once this worker is in control, every navigation, and the requests of the page it creates, ask the network first, so a load, a reload or a return to the link runs the build the server holds even when the worker keeps the shell in its cache. This holds after the browser stopped the idle worker and whatever the number of tabs. Without the option, only the reload of the banner's button does, for the last 20 pages so created and until the browser stops the worker.
+- **When the network does not answer**: a request that fails (offline), or that the server answers 502, 503 or 504 (a deployment in progress), gets the worker's own answer; a navigation for which that finds nothing gets the cached `index.html`. With the option, the page so started keeps the cached files until its next navigation, even once the server is back.
+- **Every other answer is shown as the server sent it**, 404 and 500 included: the host must answer the application's deep links with its shell.
+- **Limit**: a page loaded from the network that then loses it gets its later files from the cache, which still holds the previous build until the new worker has replaced it.
+
+The banner also reads the version at once on every load and whenever the reader comes back to the tab (visible again, focused, or shown again from the back-forward cache).
 
 Without a service worker, nothing more is needed. Details: [docs/feedback-components.md](docs/feedback-components.md).
 

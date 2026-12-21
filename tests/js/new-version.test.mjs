@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { runInThisContext } from 'node:vm';
 import { packageScriptUrl } from './dom-stub.mjs';
 
 // LyraNewVersionBanner, its two scripts. The page module (lyra-new-version.js) reads the version endpoint at once
 // when the watch starts, then on its timer while the tab is visible, when the tab returns and when a new service
 // worker is found, and reports the first other version once; its reload asks the worker in control to answer from the
 // network and leaves as soon as the worker answers. The worker helper (lyra-new-version-worker.js) answers that
-// message and serves the one navigation, then the requests of the page it created, from the network. Everything the
-// browser provides is a double here; the real reload is proved in a browser on the showcase.
+// message and serves the one navigation, then the requests of the page it created, from the network, or every navigation
+// with the everyNavigation option. Everything the browser
+// provides is a double here; the real reload is proved in a browser on the showcase.
 
 // The clock, the timers, the document and the window the page module sees.
 let now = 1_000_000;
@@ -443,10 +446,46 @@ test('the public reload event also fires without a service worker and without a 
     assert.equal(reloads, 2);
 });
 
-// The worker helper, loaded as the application's worker loads it, in a worker scope of its own.
-globalThis.self = { location: { origin: 'https://app.test' } };
-await import(packageScriptUrl('lyra-new-version-worker.js'));
-const helper = globalThis.self.LyraNewVersion;
+// The storage of the browser, which outlives the worker: the caches by name, each one a map of answers by address.
+const storage = new Map();
+const addressOf = key => new URL(typeof key === 'string' ? key : key.url, 'https://app.test/').href;
+const cacheNamed = name => ({
+    keys: async () => [...storage.get(name).keys()].map(url => ({ url })),
+    put: async (key, response) => { storage.get(name).set(addressOf(key), response); },
+    delete: async key => storage.get(name).delete(addressOf(key))
+});
+const caches = {
+    has: async name => storage.has(name),
+    open: async name => {
+        if (!storage.has(name)) {
+            storage.set(name, new Map());
+        }
+
+        return cacheNamed(name);
+    },
+    match: async key => [...storage.values()].map(entries => entries.get(addressOf(key))).find(Boolean)
+};
+const clientsOpen = new Set();
+
+// The worker helper, loaded as the application's worker loads it, in a worker scope of its own. Loading it again is the
+// browser starting the worker again after it stopped it: the memory is new, the storage is the same.
+const workerSource = readFileSync(new URL(packageScriptUrl('lyra-new-version-worker.js')), 'utf8');
+function startWorker() {
+    globalThis.self = {
+        location: { origin: 'https://app.test' },
+        registration: { scope: 'https://app.test/' },
+        caches,
+        clients: { get: async id => clientsOpen.has(id) ? { id } : undefined }
+    };
+    runInThisContext(workerSource);
+    return globalThis.self.LyraNewVersion;
+}
+const helper = startWorker();
+globalThis.Response = class {
+    static error() {
+        return 'network error';
+    }
+};
 
 const request = (url, mode = 'cors', method = 'GET') => ({ url: `https://app.test${url}`, mode, method });
 const fetchEvent = (req, { clientId = '', resultingClientId = '' } = {}) => ({ request: req, clientId, resultingClientId });
@@ -499,40 +538,144 @@ test('the message is good for a few seconds only', () => {
     assert.equal(helper.respond(fetchEvent(request('/', 'navigate')), cached), null);
 });
 
-test('a failed or refused network answer falls back to the worker, and keeps no client', async () => {
-    globalThis.Response = { error: () => 'network error' };
+test('a network that fails falls back to the worker, and keeps no client', async () => {
     serve(new Error('offline'));
     helper.handleMessage({ data: { type: helper.message } });
     assert.equal(await helper.respond(fetchEvent(request('/', 'navigate'), { resultingClientId: 'offline-page' }), cached), 'from cache');
     assert.equal(helper.respond(fetchEvent(request('/app.js'), { clientId: 'offline-page' }), cached), null);
+    assert.equal(storage.size, 0, 'without the option, nothing is recorded in the storage');
 
-    serve({ ok: false, type: 'basic' });
     helper.handleMessage({ data: { type: helper.message } });
-    assert.equal(await helper.respond(fetchEvent(request('/', 'navigate')), async () => undefined), 'network error');
+    assert.equal(await helper.respond(fetchEvent(request('/', 'navigate')), async () => undefined), 'network error', 'with no cache at all, a network error');
 });
+
+test('a 4xx or 500 is shown as the server sent it; 502, 503 and 504 fall back to the worker', async () => {
+    const options = { everyNavigation: true };
+    for (const status of [400, 401, 403, 404, 410, 500, 501]) {
+        const sent = { ok: false, type: 'basic', status };
+        serve(sent);
+        assert.equal(await helper.respond(fetchEvent(request('/report', 'navigate'), { resultingClientId: 'refused' }), cached, options), sent, `${status}, with the option`);
+        assert.equal(await helper.respond(fetchEvent(request('/api/report'), { clientId: 'refused' }), cached, options), sent, `${status}, a request of the page`);
+        helper.handleMessage({ data: { type: helper.message } });
+        assert.equal(await helper.respond(fetchEvent(request('/report', 'navigate')), cached), sent, `${status}, after the button`);
+    }
+
+    for (const status of [502, 503, 504]) {
+        const sent = { ok: false, type: 'basic', status };
+        serve(sent);
+        const navigation = () => fetchEvent(request('/', 'navigate'));
+        assert.equal(await helper.respond(navigation(), cached, options), 'from cache', `${status}: a deployment in progress`);
+        assert.equal(await helper.respond(navigation(), async () => undefined, options), sent, `${status}, nothing in the cache: the server's answer`);
+        assert.equal(await helper.respond(navigation(), async () => { throw new Error('nothing'); }, options), sent);
+    }
+});
+
+const every = { everyNavigation: true };
+const load = (worker, path, client, fallback = cached) => worker.respond(fetchEvent(request(path, 'navigate'), { resultingClientId: client }), fallback, every);
+const ask = (worker, path, client, fallback = cached, extra = {}) => worker.respond(fetchEvent(request(path), { clientId: client, ...extra }), fallback, every);
 
 test('with everyNavigation, every navigation and the requests of its page come from the network, without the message', async () => {
     serve({ ok: true, type: 'basic', body: 'newest' });
     now += 10_000; // No message window is open.
-    const options = { everyNavigation: true };
     assert.equal(helper.respond(fetchEvent(request('/', 'navigate'), { resultingClientId: 'x' }), cached), null, 'without the option, the worker answers');
 
     for (const [path, client] of [['/', 'load-1'], ['/', 'load-2'], ['/orders/42', 'load-3']]) {
-        const navigation = await helper.respond(fetchEvent(request(path, 'navigate'), { resultingClientId: client }), cached, options);
-        assert.equal(navigation.body, 'newest', `the navigation to ${path} comes from the network`);
+        assert.equal((await load(helper, path, client)).body, 'newest', `the navigation to ${path} comes from the network`);
         assert.deepEqual(network.at(-1), { url: `https://app.test${path}`, options: { cache: 'no-cache' } });
     }
 
-    const script = await helper.respond(fetchEvent(request('/app.js'), { clientId: 'load-3' }), cached, options);
-    assert.equal(script.body, 'newest', 'the requests of a page served from the network come from the network too');
-    assert.equal(helper.respond(fetchEvent(request('/app.js'), { clientId: 'old-page' }), cached, options), null, 'a page the worker served keeps its rules');
-    assert.equal(helper.respond(fetchEvent(request('/', 'navigate', 'POST')), cached, options), null);
-    assert.equal(helper.respond(fetchEvent({ url: 'https://other.test/', mode: 'navigate', method: 'GET' }), cached, options), null);
+    assert.equal((await ask(helper, '/app.js', 'load-3')).body, 'newest', 'the requests of a page served from the network come from the network too');
+    assert.equal(helper.respond(fetchEvent(request('/', 'navigate', 'POST')), cached, every), null);
+    assert.equal(helper.respond(fetchEvent({ url: 'https://other.test/', mode: 'navigate', method: 'GET' }), cached, every), null);
     assert.equal(helper.respond(fetchEvent(request('/', 'navigate')), cached, { everyNavigation: 'yes' }), null, 'only true turns it on');
+    assert.equal(storage.size, 0, 'pages of the network are not recorded');
+});
 
+test('with everyNavigation, a page of the network stays on the network after the worker stopped, whatever the number of tabs', async () => {
+    serve({ ok: true, type: 'basic', body: 'build B' });
+    let worker = startWorker();
+    for (let tab = 0; tab < 30; tab++) {
+        await load(worker, '/', `tab-${tab}`);
+    }
+
+    assert.equal((await ask(worker, '/app.js', 'tab-0')).body, 'build B', 'the first of thirty tabs');
+    worker = startWorker();
+    for (let tab = 0; tab < 30; tab++) {
+        assert.equal((await ask(worker, '/app.js', `tab-${tab}`))?.body, 'build B', `tab ${tab}, the worker started again`);
+    }
+});
+
+test('with everyNavigation, a page started from the cache keeps the cached build when the server is back, after the worker stopped too', async () => {
+    const own = async ({ url }) => new URL(url).pathname === '/api/orders' ? undefined : 'build A';
+    let worker = startWorker();
     serve(new Error('offline'));
-    assert.equal(await helper.respond(fetchEvent(request('/', 'navigate'), { resultingClientId: 'offline' }), cached, options), 'from cache', 'offline, the worker answers');
-    assert.equal(helper.respond(fetchEvent(request('/app.js'), { clientId: 'offline' }), cached, options), null, 'and the page it served keeps its rules');
+    assert.equal(await load(worker, '/', 'offline page', own), 'build A');
+    assert.equal(await ask(worker, '/app.js', 'offline page', own), 'build A');
+
+    serve({ ok: true, type: 'basic', body: 'build B' });
+    assert.equal(await ask(worker, '/late.js', 'offline page', own), 'build A', 'the server is back');
+    worker = startWorker();
+    assert.equal(await ask(worker, '/late.js', 'offline page', own), 'build A', 'and the worker started again');
+    assert.equal((await ask(worker, '/api/orders', 'offline page', own)).body, 'build B', 'what the cache does not hold comes from the network');
+    assert.equal((await ask(worker, '/late.js', 'other page', own)).body, 'build B', 'another page is on the network');
+
+    // A worker of the page (new Worker) has a client of its own, and stays on the same build.
+    assert.equal(await ask(worker, '/worker.js', 'offline page', own, { resultingClientId: 'its worker' }), 'build A');
+    assert.equal(await ask(startWorker(), '/late.js', 'its worker', own), 'build A');
+
+    assert.equal((await load(worker, '/', 'reloaded page', own)).body, 'build B', 'the next navigation takes the newest build');
+    storage.clear();
+});
+
+test('offline, a navigation whose fallback finds nothing gets the cached shell', async () => {
+    const byAddress = req => caches.match(req);
+    const failing = async () => { throw new Error('offline'); };
+    const worker = startWorker();
+    storage.set('app', new Map([['https://app.test/index.html', 'the shell'], ['https://app.test/app.js', 'the script']]));
+    serve(new Error('offline'));
+    for (const path of ['/', '/orders/42']) {
+        assert.equal(await load(worker, path, 'started offline', byAddress), 'the shell', path);
+        assert.equal(await load(worker, path, 'started offline', failing), 'the shell', `${path}, a fallback that fails`);
+        assert.equal(await load(worker, path, 'started offline', async () => ({ status: 503 })), 'the shell', `${path}, a fallback that asked the replaced server`);
+    }
+
+    assert.equal(await ask(worker, '/app.js', 'started offline', byAddress), 'the script');
+    assert.equal(await ask(worker, '/missing.js', 'a page of the network', byAddress), 'network error', 'only a navigation gets the shell');
+
+    storage.set('app', new Map([['https://app.test/', 'the root']]));
+    assert.equal(await load(worker, '/orders/42', 'started offline', byAddress), 'the root', 'a cache that holds the root only');
+    storage.clear();
+});
+
+test('the records of pages closed for a day are removed, those of open pages stay', async () => {
+    const worker = startWorker();
+    serve(new Error('offline'));
+    await load(worker, '/', 'closed');
+    await load(worker, '/', 'open');
+    clientsOpen.add('open');
+    now += 24 * 60 * 60 * 1000;
+    await load(worker, '/', 'the same day');
+    now += 1;
+    await load(worker, '/', 'today');
+    const recorded = [...storage.get('lyra-new-version-cached-pages').keys()].map(url => new URL(url).searchParams.get('client'));
+    assert.deepEqual(recorded, ['open', 'the same day', 'today']);
+    clientsOpen.clear();
+    storage.clear();
+});
+
+test('a storage that refuses still lets the page start, on what this worker remembers', async () => {
+    const { has, open } = caches;
+    const refused = async () => { throw new Error('storage refused'); };
+    Object.assign(caches, { has: refused, open: refused });
+    try {
+        const worker = startWorker();
+        serve(new Error('offline'));
+        assert.equal(await load(worker, '/', 'refused storage'), 'from cache');
+        serve({ ok: true, type: 'basic', body: 'newest' });
+        assert.equal(await ask(worker, '/app.js', 'refused storage'), 'from cache');
+    } finally {
+        Object.assign(caches, { has, open });
+    }
 });
 
 test('a redirected navigation is passed on, and only the last clients are kept', async () => {
