@@ -1,0 +1,107 @@
+@page "/components/mind-map"
+@using LyraEuropa.Blazor.Showcase.Examples.Diagram
+
+<GalleryPageFrame Slug="mind-map">
+    <Settings>
+        <LyraSettingsSection Title="@Text["MindMapSettingsTitle"]" Description="@Text["MindMapSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["MindMapReadOnly"]" Description="@Text["MindMapReadOnlyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ShieldCheck" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ReadOnly" aria-label="@Text["MindMapReadOnly"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MindMapDirected"]" Description="@Text["MindMapDirectedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ArrowRight" /></Icon>
+                <ChildContent>
+                    <LyraSwitch Id="demo-mindmap-directed" @bind-Value="Directed" aria-label="@Text["MindMapDirected"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MindMapShowToolbar"]" Description="@Text["MindMapShowToolbarDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Menu" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowToolbar" aria-label="@Text["MindMapShowToolbar"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MindMapShowPanel"]" Description="@Text["MindMapShowPanelDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sidebar" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowPanel" aria-label="@Text["MindMapShowPanel"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MindMapCustomLabels"]" Description="@Text["MindMapCustomLabelsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Tag" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="UseCustomLabels" aria-label="@Text["MindMapCustomLabels"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MindMapShowJson"]" Description="@Text["MindMapShowJsonDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.BracketsCurly" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowJson" aria-label="@Text["MindMapShowJson"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["MindMapActions"]" Description="@Text["MindMapActionsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Refresh" /></Icon>
+                <Details>
+                    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+                        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="ResetView">
+                            <LyraIcon Name="LyraIconName.Monitor" />
+                            <span>@Text["MindMapResetView"]</span>
+                        </LyraButton>
+                        <LyraButton Variant="LyraButtonVariant.Danger" Size="LyraControlSize.Small" OnClick="ResetDocument">
+                            <LyraIcon Name="LyraIconName.Reset" />
+                            <span>@Text["MindMapResetDocument"]</span>
+                        </LyraButton>
+                    </LyraRow>
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["MindMapPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <MindMapExample @bind-Document="Map"
+                                @bind-ViewState="View"
+                                ReadOnly="ReadOnly"
+                                Directed="Directed"
+                                ShowToolbar="ShowToolbar"
+                                ShowPanel="ShowPanel"
+                                UseCustomLabels="UseCustomLabels"
+                                OnNodeSelect="OnNodeSelected" />
+                <dl class="gallery-diagram-facts">
+                    <dt>@Text["MindMapSelectedNode"]</dt>
+                    <dd>@(SelectedLabel ?? Text["MindMapNoSelection"].Value)</dd>
+                    <dt>@Text["MindMapSummary"]</dt>
+                    <dd>@Text["MindMapSummaryValue", Map.Nodes.Count, Map.Edges.Count, Map.Notes.Count]</dd>
+                    <dt>@Text["MindMapZoom"]</dt>
+                    <dd>@ZoomText</dd>
+                </dl>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["MindMapKeyboardHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+
+        @if (ShowJson)
+        {
+            <LyraCard Class="gallery-preview">
+                <HeaderContent>@Text["MindMapJsonTitle"]</HeaderContent>
+                <ChildContent>
+                    <MindMapJsonExample Document="Map" />
+                </ChildContent>
+            </LyraCard>
+        }
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["MindMapGitGraphTitle"]</HeaderContent>
+            <ChildContent>
+                <GitGraphExample />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

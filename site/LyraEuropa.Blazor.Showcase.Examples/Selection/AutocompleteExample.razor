@@ -1,0 +1,25 @@
+@* A field that queries an asynchronous source as you type. Debounce waits after the last keystroke,
+   MinimumLength sets how many characters start a search, a new keystroke cancels the pending search, and a
+   search that throws shows SearchErrorMessage and raises OnSearchError. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraFormField For="autocomplete-city">
+        <LabelContent>City</LabelContent>
+        <ChildContent>
+            <LyraAutocomplete TValue="string"
+                              Id="autocomplete-city"
+                              ShowToggle="ShowToggle"
+                              Search="SearchAsync"
+                              @bind-Value="City"
+                              Debounce="@TimeSpan.FromMilliseconds(DebounceMilliseconds)"
+                              MinimumLength="MinimumLength"
+                              Placeholder="@Placeholder"
+                              HighlightMatches="HighlightMatches"
+                              Disabled="Disabled"
+                              SearchErrorMessage="The city search failed. Try again."
+                              OnSearchError="OnSearchFailed" />
+        </ChildContent>
+    </LyraFormField>
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(City ?? "null")</code></LyraText>
+    <LyraText Tone="LyraTextTone.Muted">City: <strong>@(City is null ? "(none)" : AutocompleteCities.NameOf(City))</strong></LyraText>
+    <LyraText Tone="LyraTextTone.Muted">Failed searches: @FailureCount</LyraText>
+</LyraStack>

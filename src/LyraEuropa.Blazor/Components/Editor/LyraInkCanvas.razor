@@ -1,0 +1,78 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* A freehand drawing pad. The strokes are the value; lyra-ink-canvas.js reads the pointer on the canvas, draws the
+   stroke being put down and reports it when the pointer is released. The pen (colour and width) is read by the
+   script from the data attributes of the canvas, so changing it costs no call. *@
+<div @ref="_root"
+     @attributes="AdditionalAttributes"
+     id="@BaseId"
+     class="@Css("lyra-ink-canvas", Disabled ? "lyra-ink-canvas--disabled" : null, ReadOnly ? "lyra-ink-canvas--readonly" : null, CurrentTool == LyraInkTool.Eraser ? "lyra-ink-canvas--eraser" : null)">
+    @if (ShowToolbar)
+    {
+        <div class="lyra-ink-canvas__toolbar" role="toolbar" aria-label="@Localize("InkToolbar")">
+            <LyraToggleButton Class="lyra-ink-canvas__tool"
+                              Label="@Localize("InkPen")"
+                              title="@Localize("InkPen")"
+                              Disabled="@Locked"
+                              Value="@(CurrentTool == LyraInkTool.Pen)"
+                              ValueChanged="@(_ => SelectToolAsync(LyraInkTool.Pen))">
+                <LyraIcon Name="LyraIconName.Edit" />
+            </LyraToggleButton>
+            <LyraToggleButton Class="lyra-ink-canvas__tool"
+                              Label="@Localize("InkEraser")"
+                              title="@Localize("InkEraser")"
+                              Disabled="@Locked"
+                              Value="@(CurrentTool == LyraInkTool.Eraser)"
+                              ValueChanged="@(_ => SelectToolAsync(LyraInkTool.Eraser))">
+                <LyraIcon Name="LyraIconName.Eraser" />
+            </LyraToggleButton>
+            <LyraColorPicker Class="lyra-ink-canvas__color"
+                             ShowValue="false"
+                             Disabled="@Locked"
+                             aria-label="@Localize("InkColor")"
+                             title="@Localize("InkColor")"
+                             @bind-Value:get="PickerColor"
+                             @bind-Value:set="ChooseColor" />
+            <LyraSlider Class="lyra-ink-canvas__width"
+                        Minimum="1"
+                        Maximum="12"
+                        Step="0.5"
+                        ShowValue="false"
+                        Disabled="@Locked"
+                        aria-label="@Localize("InkWidth")"
+                        title="@Localize("InkWidth")"
+                        @bind-Value:get="PenWidth"
+                        @bind-Value:set="ChooseWidth" />
+            <LyraButton Variant="LyraButtonVariant.Ghost"
+                        Label="@Localize("InkUndo")"
+                        title="@Localize("InkUndo")"
+                        Disabled="@(!CanUndo)"
+                        OnClick="UndoAsync">
+                <Icon><LyraIcon Name="LyraIconName.ArrowUUpLeft" /></Icon>
+            </LyraButton>
+            <LyraButton Variant="LyraButtonVariant.Ghost"
+                        Label="@Localize("InkClear")"
+                        title="@Localize("InkClear")"
+                        Disabled="@(!CanUndo)"
+                        OnClick="ClearAsync">
+                <Icon><LyraIcon Name="LyraIconName.Delete" /></Icon>
+            </LyraButton>
+        </div>
+    }
+    <p id="@HelpId" class="lyra-visually-hidden">@Localize("InkCanvasHelp")</p>
+    <div class="lyra-ink-canvas__frame">
+        <canvas @ref="_canvas"
+                class="lyra-ink-canvas__surface"
+                role="img"
+                tabindex="@(Disabled ? null : "0")"
+                aria-label="@EffectiveLabel"
+                aria-describedby="@HelpId"
+                data-lyra-ink-color="@StrokeColor"
+                data-lyra-ink-width="@PenWidth.ToString("0.##", CultureInfo.InvariantCulture)"
+                data-lyra-ink-tool="@(CurrentTool == LyraInkTool.Eraser ? "eraser" : "pen")"
+                data-lyra-ink-locked="@(Locked ? "true" : null)"></canvas>
+    </div>
+    <div class="lyra-visually-hidden" role="status" aria-live="polite" aria-atomic="true">@_announcement</div>
+</div>

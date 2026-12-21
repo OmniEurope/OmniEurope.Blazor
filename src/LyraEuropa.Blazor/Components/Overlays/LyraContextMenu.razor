@@ -1,0 +1,23 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements ILyraMenu
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+@* The wrapped content is the trigger: a right-click opens the menu at the pointer, the ContextMenu key
+   or Shift+F10 under the trigger. The menu is drawn in the overlay portal, or here without a host. *@
+<div @attributes="AdditionalAttributes"
+     @ref="_trigger"
+     id="@Id"
+     class="@Css("lyra-context-menu")"
+     data-lyra-density="@LyraDensityAttribute.Of(Density)"
+     tabindex="0"
+     @oncontextmenu="OpenAtPointerAsync"
+     @oncontextmenu:preventDefault="!Disabled"
+     @onkeydown="HandleTriggerKeyDownAsync">
+    <div class="lyra-context-menu__trigger">@TriggerContent</div>
+    @if (IsOpen && Coordinator is null)
+    {
+        @Popup
+    }
+</div>

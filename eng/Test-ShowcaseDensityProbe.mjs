@@ -21,48 +21,48 @@ const { endpoint, siteUrl } = probeOptions('Test-ShowcaseDensityProbe.mjs');
 const EXEMPT = [
   // Text: a line of text keeps the height of its font, and density sets fonts on controls, not on
   // prose. Text for screen readers only is one pixel by construction.
-  ['.omni-visually-hidden', 'texte réservé aux technologies d\'assistance, 1 px par construction'],
+  ['.lyra-visually-hidden', 'texte réservé aux technologies d\'assistance, 1 px par construction'],
   // Icon glyphs are text marks: the mockup (docs/plans/archive/PLAN-004-maquette-themes.html) sizes every glyph
   // in fixed rem outside the density blocks (button, tab, menu, upload, dialog close, date toggle at
   // 1.05rem), the alert glyph being the one token of its own, while the box around a glyph (disc,
-  // button, toggle) follows the density. OmniIcon's size is also the consumer's explicit choice.
+  // button, toggle) follows the density. LyraIcon's size is also the consumer's explicit choice.
   // The field error glyph is one of them: 0.875rem beside an error line of fixed 0.75rem text in the
-  // mockup (.omni-field__error svg there, .omni-form-field__error-icon in the package), which no
+  // mockup (.lyra-field__error svg there, .lyra-form-field__error-icon in the package), which no
   // density rule of the mockup resizes.
-  ['.omni-icon, .omni-date__toggle svg, .omni-form-field__error-icon', 'glyphe d\'icône, marque de texte gardée fixe par la maquette ; sa boîte suit la densité'],
-  // The logo of OmniLogoLoader is the site's mark at the size its Size parameter chooses (1.5, 3 or
+  ['.lyra-icon, .lyra-date__toggle svg, .lyra-form-field__error-icon', 'glyphe d\'icône, marque de texte gardée fixe par la maquette ; sa boîte suit la densité'],
+  // The logo of LyraLogoLoader is the site's mark at the size its Size parameter chooses (1.5, 3 or
   // 5 rem): the consumer's explicit choice, as an icon's size is, not a control the density scales.
-  ['.omni-logo-loader__mark', 'logo d\'OmniLogoLoader à la taille choisie par Size, comme une icône'],
+  ['.lyra-logo-loader__mark', 'logo d\'LyraLogoLoader à la taille choisie par Size, comme une icône'],
   // The sort arrow of a grid header is 0.9em of the title and the accordion chevron a 1.25rem box
-  // around one OmniIcon: glyphs, kept fixed like every other icon. The header button and the row it
+  // around one LyraIcon: glyphs, kept fixed like every other icon. The header button and the row it
   // sits in do follow the density, and are measured.
   // The chevrons of the panel menu, of the tab strip and of a scrolling stack are the same 1.25em glyphs.
-  ['.omni-data-grid__sort-icon, .omni-accordion__chevron, .omni-panel-menu__chevron, .omni-tabs__chevron, .omni-stack-scroll__chevron', 'glyphe de tri ou de chevron : marque de texte gardée fixe comme les icônes ; le contrôle et la ligne qui l\'entourent suivent la densité'],
+  ['.lyra-data-grid__sort-icon, .lyra-accordion__chevron, .lyra-panel-menu__chevron, .lyra-tabs__chevron, .lyra-stack-scroll__chevron', 'glyphe de tri ou de chevron : marque de texte gardée fixe comme les icônes ; le contrôle et la ligne qui l\'entourent suivent la densité'],
   // The title of a page header is a line of heading text: its padding-block is given back by an equal
   // negative margin-block (the optical centring of R-83, text-box trim), so it has no size of its own.
-  ['.omni-page-header .omni-page-header__title', 'titre d\'en-tête de page : une ligne de texte, son padding-block rendu par une marge négative égale (centrage optique R-83)'],
+  ['.lyra-page-header .lyra-page-header__title', 'titre d\'en-tête de page : une ligne de texte, son padding-block rendu par une marge négative égale (centrage optique R-83)'],
   // The error line a form field keeps (R-12) is one line of the fixed 0.75rem error text (min-block-size
   // 1lh): text, which the density does not resize; the field and its control do follow the density.
-  ['.omni-form-field__message, .omni-form-field__control .omni-validation-message', 'ligne d\'erreur réservée d\'un champ (R-12) : une ligne du texte d\'erreur fixe, 1lh'],
+  ['.lyra-form-field__message, .lyra-form-field__control .lyra-validation-message', 'ligne d\'erreur réservée d\'un champ (R-12) : une ligne du texte d\'erreur fixe, 1lh'],
   // The label line a form field keeps, labelled or not (min-block-size 1lh, so a button in a field without a
   // label lines up with its labelled neighbours): one line of the label text, which the density does not resize.
-  ['.omni-form-field > .omni-label', 'ligne de libellé réservée d\'un champ : une ligne du texte du libellé, 1lh'],
+  ['.lyra-form-field > .lyra-label', 'ligne de libellé réservée d\'un champ : une ligne du texte du libellé, 1lh'],
   // The counter of a tab title is a mark of the fixed xs text beside the title, as a status dot is.
-  ['.omni-tabs__title .omni-badge', 'compteur d\'un titre d\'onglet : marque du texte xs fixe, comme une pastille de statut'],
+  ['.lyra-tabs__title .lyra-badge', 'compteur d\'un titre d\'onglet : marque du texte xs fixe, comme une pastille de statut'],
   // The spreadsheet page echoes the active cell in a compact list of its own (showcase CSS: no padding,
   // no rule): each item is a line of text.
-  ['.gallery-sheet-stage .omni-description-list__item', 'écho compact de la cellule active (CSS de la vitrine, sans padding) : une ligne de texte'],
+  ['.gallery-sheet-stage .lyra-description-list__item', 'écho compact de la cellule active (CSS de la vitrine, sans padding) : une ligne de texte'],
   // Status dots: a mark the size of a letter, not a control; the plan exempts them. The status strip
   // is a row of them (or, in its segment form, a status bar).
-  ['.omni-status, .omni-status-strip', 'pastille de statut : repère de la taille d\'une lettre, pas un contrôle'],
+  ['.lyra-status, .lyra-status-strip', 'pastille de statut : repère de la taille d\'une lettre, pas un contrôle'],
   // A chart legend swatch is the same kind of mark: a 0.75em square in the legend's text, which keeps
-  // the fixed small font (--omni-font-size-sm) outside the density blocks, so it is text by the plan.
-  ['.omni-chart__swatch', 'pastille de légende en em du texte de légende, marque de texte que la densité ne redimensionne pas'],
+  // the fixed small font (--lyra-font-size-sm) outside the density blocks, so it is text by the plan.
+  ['.lyra-chart__swatch', 'pastille de légende en em du texte de légende, marque de texte que la densité ne redimensionne pas'],
   // An inline button is a word of a sentence: its height is the line of the text around it, which keeps
   // its own size in every density, and it has no padding or floor of its own.
-  ['.omni-button--inline', 'bouton dans une phrase : la hauteur de la ligne de texte, que la densité ne change pas'],
+  ['.lyra-button--inline', 'bouton dans une phrase : la hauteur de la ligne de texte, que la densité ne change pas'],
   // Progress bars: the track is a hairline whose thickness is the drawing, the plan exempts them.
-  ['.omni-progress, .omni-loading-bar, [role="progressbar"]', 'barre de progression : épaisseur fixe par dessin'],
+  ['.lyra-progress, .lyra-loading-bar, [role="progressbar"]', 'barre de progression : épaisseur fixe par dessin'],
   // Separators: a rule of one border width.
   ['hr, [role="separator"]','séparateur : un trait d\'une épaisseur de bordure'],
   // STD-BTN: this target keeps 44 px whatever the density, by rule (audited by
@@ -70,35 +70,35 @@ const EXEMPT = [
   // an element that merely measures 44 px in both densities is not exempted, it is a size to derive.
   // The pager and the tree follow the density since PLAN-007 lot 5, their 44 px target drawn by a
   // transparent layer, so they are measured like every other control.
-  ['.omni-notification__dismiss', 'cible de 44 px exigée par STD-BTN'],
+  ['.lyra-notification__dismiss', 'cible de 44 px exigée par STD-BTN'],
   // A height the consumer sets through a Height parameter (applied by the component's module as an
   // inline custom property) is the consumer's explicit length, as a Density of its own would be: the
   // page density must not override it. Only such an explicit height is exempted; without it the
   // element keeps being measured.
-  ['.omni-log-viewer__viewport[style*="--omni-grid-viewport:"], [style*="--omni-code-editor-height:"] .omni-diff-viewer__text', 'hauteur explicite du consommateur (paramètre Height), que la densité ne remplace pas'],
+  ['.lyra-log-viewer__viewport[style*="--lyra-grid-viewport:"], [style*="--lyra-code-editor-height:"] .lyra-diff-viewer__text', 'hauteur explicite du consommateur (paramètre Height), que la densité ne remplace pas'],
   // Heights that are not a control's: tabs with scrollable panels fill their parent (block-size 100%), so
   // they are as tall as the frame the host sized; the spacers of a virtual data list stand for the items
   // outside its window, their height the sum the list computed, not a size of their own.
-  ['.omni-tabs--scrollable-panels', 'onglets à panneaux défilants : 100 % du cadre que l\'hôte dimensionne'],
-  ['.omni-data-list__spacer', 'espace d\'une liste virtuelle : la hauteur calculée des éléments hors fenêtre'],
-  ['.omni-data-grid__spacer', 'espace d\'une grille virtuelle : la hauteur calculée des lignes hors fenêtre, portée par une cellule vide'],
+  ['.lyra-tabs--scrollable-panels', 'onglets à panneaux défilants : 100 % du cadre que l\'hôte dimensionne'],
+  ['.lyra-data-list__spacer', 'espace d\'une liste virtuelle : la hauteur calculée des éléments hors fenêtre'],
+  ['.lyra-data-grid__spacer', 'espace d\'une grille virtuelle : la hauteur calculée des lignes hors fenêtre, portée par une cellule vide'],
   // The Gantt chart is drawn in pixels computed in C# (GanttLayout.RowHeight 36, HeaderHeight 44,
   // BarHeight 20), because a dependency arrow's path cannot mix units, and the name column mirrors
   // that row height so each name faces its bar. The density is an inherited CSS value the render does
   // not know, so the drawing cannot follow it without breaking the name-to-bar alignment.
-  ['.omni-gantt__body', 'géométrie du Gantt calculée en pixels en C# (GanttLayout), la colonne des noms la reflète'],
-  // The drawing of OmniMap is cartography: tiles of 256 px in Web Mercator, the SVG of the lines as large as
+  ['.lyra-gantt__body', 'géométrie du Gantt calculée en pixels en C# (GanttLayout), la colonne des noms la reflète'],
+  // The drawing of LyraMap is cartography: tiles of 256 px in Web Mercator, the SVG of the lines as large as
   // the map, and the markers, symbols placed on the map (their touch target is the 2.75rem ::before), which a
   // page density would make lie about the scale. The attribution is one line of xs text, as the label line of
   // a form field is. The frame itself and its zoom buttons are not exempted here (see EXEMPT_SELF).
-  ['.omni-map__tile, .omni-map__lines, .omni-map__marker', 'dessin de la carte : tuiles de 256 px, tracés à la taille de la carte, repères posés sur la carte, que la densité ne redimensionne pas'],
-  ['.omni-map__attribution', 'attribution de la carte : une ligne de texte xs, que la densité ne redimensionne pas'],
-  // The text of an OmniMapLine (Text) is a label of the drawing, set at the middle of its line: one line of xs text in a
+  ['.lyra-map__tile, .lyra-map__lines, .lyra-map__marker', 'dessin de la carte : tuiles de 256 px, tracés à la taille de la carte, repères posés sur la carte, que la densité ne redimensionne pas'],
+  ['.lyra-map__attribution', 'attribution de la carte : une ligne de texte xs, que la densité ne redimensionne pas'],
+  // The text of an LyraMapLine (Text) is a label of the drawing, set at the middle of its line: one line of xs text in a
   // thin plate (padding 0.125rem), without pointer, as the attribution is. A page density would make the labels of
   // the map grow while its tiles, lines and markers keep their size.
-  ['.omni-map__line-text', 'texte d\x27un tracé de la carte : une ligne de texte xs posée sur le dessin, sans pointeur, que la densité ne redimensionne pas'],
+  ['.lyra-map__line-text', 'texte d\x27un tracé de la carte : une ligne de texte xs posée sur le dessin, sans pointeur, que la densité ne redimensionne pas'],
   // A section with a Density of its own keeps it by contract (T21): the page density does not reach it.
-  ['[data-omni-density]:not(#showcase-theme)', 'densité propre au composant (T21), qui l\'emporte sur celle de la page']
+  ['[data-lyra-density]:not(#showcase-theme)', 'densité propre au composant (T21), qui l\'emporte sur celle de la page']
 ];
 
 // Selectors exempted for the element itself only: what it holds is still measured, because a control
@@ -106,45 +106,45 @@ const EXEMPT = [
 const EXEMPT_SELF = [
   // A grid height the consumer gives (MaxHeight, applied as a custom property on the viewport) is the
   // consumer's explicit length, as the Height of the log viewer above is. The rows inside are measured.
-  ['.omni-data-grid__viewport[style*="--omni-grid-viewport-max:"]', 'hauteur maximale explicite du consommateur (paramètre MaxHeight), que la densité ne remplace pas'],
-  // FixedRowHeight draws every row at EstimatedRowHeight pixels (the module applies it as --omni-row-height
+  ['.lyra-data-grid__viewport[style*="--lyra-grid-viewport-max:"]', 'hauteur maximale explicite du consommateur (paramètre MaxHeight), que la densité ne remplace pas'],
+  // FixedRowHeight draws every row at EstimatedRowHeight pixels (the module applies it as --lyra-row-height
   // on the viewport): the consumer opted into a row height of its own, which no density overrides. A
   // group row (the row and its full-width header cell) and a data row (the row and its cells) are
   // exactly that height; the buttons and texts they hold are measured.
-  ['[style*="--omni-row-height:"] tbody tr:not(.omni-data-grid__spacer), [style*="--omni-row-height:"] tbody tr:not(.omni-data-grid__spacer) > :is(th, td)', 'hauteur de ligne explicite du consommateur (FixedRowHeight avec EstimatedRowHeight), que la densité ne remplace pas'],
-  // The body of OmniWizard is a frame of fixed height so the page does not jump from one step to the
+  ['[style*="--lyra-row-height:"] tbody tr:not(.lyra-data-grid__spacer), [style*="--lyra-row-height:"] tbody tr:not(.lyra-data-grid__spacer) > :is(th, td)', 'hauteur de ligne explicite du consommateur (FixedRowHeight avec EstimatedRowHeight), que la densité ne remplace pas'],
+  // The body of LyraWizard is a frame of fixed height so the page does not jump from one step to the
   // next (BodyHeight, min(24rem, 60vh) by default): the height of a frame, not of a control. The
   // controls the steps hold are measured.
-  ['.omni-wizard__body', 'cadre de hauteur fixe voulue (BodyHeight, min(24rem, 60vh) par défaut) pour que la page ne saute pas d\'une étape à l\'autre'],
-  // The frame of OmniInkCanvas and its surface are the drawing sheet: Height (12rem by default) or AspectRatio
+  ['.lyra-wizard__body', 'cadre de hauteur fixe voulue (BodyHeight, min(24rem, 60vh) par défaut) pour que la page ne saute pas d\'une étape à l\'autre'],
+  // The frame of LyraInkCanvas and its surface are the drawing sheet: Height (12rem by default) or AspectRatio
   // gives their shape, which a signature must keep whatever the page density (owner decision 2026-11-05). The
   // toolbar above the sheet is outside the frame and stays measured.
-  // The thumbnail strip of OmniMediaStage and the frame of each item are picture frames: 16:9 from the width of the
+  // The thumbnail strip of LyraMediaStage and the frame of each item are picture frames: 16:9 from the width of the
   // stage (container query lengths), like a video, whatever the density. What an item holds (a tile, its name and
   // buttons) stays measured.
-  ['.omni-media-stage__items, .omni-media-stage__content', 'cadres d\x27image de la scène média : 16:9 depuis la largeur de la scène, comme une vidéo, la densité ne les redimensionne pas'],
-  ['.omni-ink-canvas__frame, .omni-ink-canvas__surface', 'feuille de dessin : sa forme (Height ou AspectRatio) ne dépend pas de la densité, une signature garde ses proportions'],
-  // The height of OmniMap is the host's --omni-map-height (24rem by default), the frame of a map; its zoom
+  ['.lyra-media-stage__items, .lyra-media-stage__content', 'cadres d\x27image de la scène média : 16:9 depuis la largeur de la scène, comme une vidéo, la densité ne les redimensionne pas'],
+  ['.lyra-ink-canvas__frame, .lyra-ink-canvas__surface', 'feuille de dessin : sa forme (Height ou AspectRatio) ne dépend pas de la densité, une signature garde ses proportions'],
+  // The height of LyraMap is the host's --lyra-map-height (24rem by default), the frame of a map; its zoom
   // buttons stay measured.
-  ['.omni-map', 'cadre de la carte : hauteur --omni-map-height de l\x27hôte (24rem par défaut), que la densité ne remplace pas'],
-  // A grid Height (applied as --omni-grid-viewport on the viewport) is the consumer's explicit length, as
+  ['.lyra-map', 'cadre de la carte : hauteur --lyra-map-height de l\x27hôte (24rem par défaut), que la densité ne remplace pas'],
+  // A grid Height (applied as --lyra-grid-viewport on the viewport) is the consumer's explicit length, as
   // MaxHeight is; the rows inside are measured.
-  ['.omni-data-grid__viewport[style*="--omni-grid-viewport:"]', 'hauteur explicite du consommateur (paramètre Height), que la densité ne remplace pas'],
+  ['.lyra-data-grid__viewport[style*="--lyra-grid-viewport:"]', 'hauteur explicite du consommateur (paramètre Height), que la densité ne remplace pas'],
   // A diff viewer in Fill mode takes the height of the frame its host sized, as scrollable tab panels do;
   // its bar, its notice and its text are measured.
-  ['.omni-diff-viewer--fill, .omni-diff-viewer--fill > :is(.omni-diff-viewer__host, .omni-diff-viewer__panes)', 'comparaison en mode Fill : la hauteur du cadre que l\'hôte dimensionne'],
+  ['.lyra-diff-viewer--fill, .lyra-diff-viewer--fill > :is(.lyra-diff-viewer__host, .lyra-diff-viewer__panes)', 'comparaison en mode Fill : la hauteur du cadre que l\'hôte dimensionne'],
   // The open panel of the compact multi-select scrolls within a maximum of 16rem, a frame; its options
   // are measured.
-  ['.omni-multi-select-compact__panel', 'panneau défilant de hauteur maximale fixe (16rem) ; les options qu\'il contient suivent la densité']
+  ['.lyra-multi-select-compact__panel', 'panneau défilant de hauteur maximale fixe (16rem) ; les options qu\'il contient suivent la densité']
 ];
 
 const { socket, consoleErrors, coverage, send, evaluate, waitFor } = await connectProbe(endpoint, 'Density');
 
 // Runs in the page: tags every candidate of the scope and returns its height in the density asked.
 const measureSource = `
-window.__omniDensityMeasure = async (density, exempt, exemptSelf) => {
+window.__lyraDensityMeasure = async (density, exempt, exemptSelf) => {
   const scope = document.getElementById('showcase-theme');
-  scope.setAttribute('data-omni-density', density);
+  scope.setAttribute('data-lyra-density', density);
   void scope.offsetHeight;
   // The package scripts follow the new sizes through their resize observers (the chevrons of a scrolling
   // sidebar, tab strip or stack, shown only while items are hidden that way), which run with the next
@@ -183,7 +183,7 @@ window.__omniDensityMeasure = async (density, exempt, exemptSelf) => {
   };
   const sized = style => blockProperties.some(property => !neutral.has(style.getPropertyValue(property).trim()))
     || verticalShorthand(style).some(value => !neutral.has(value));
-  const sheet = [...document.styleSheets].find(candidate => (candidate.href ?? '').includes('omnieurope.blazor'));
+  const sheet = [...document.styleSheets].find(candidate => (candidate.href ?? '').includes('lyraeuropa.blazor'));
   const rules = [];
   const walk = list => {
     for (const rule of list) {
@@ -221,8 +221,8 @@ window.__omniDensityMeasure = async (density, exempt, exemptSelf) => {
     const box = element.getBoundingClientRect();
     const style = getComputedStyle(element);
     if (style.display === 'none' || style.visibility === 'hidden' || box.width === 0 || box.height === 0) continue;
-    const key = element.getAttribute('data-omni-density-probe') ?? String(index++ + '-' + Math.random().toString(36).slice(2, 7));
-    element.setAttribute('data-omni-density-probe', key);
+    const key = element.getAttribute('data-lyra-density-probe') ?? String(index++ + '-' + Math.random().toString(36).slice(2, 7));
+    element.setAttribute('data-lyra-density-probe', key);
     result[key] = { height: Math.round(box.height * 100) / 100, selector, tag: element.tagName.toLowerCase() + (element.className && typeof element.className === 'string' ? '.' + element.className.trim().split(/\\s+/).join('.') : '') };
   }
   return result;
@@ -248,10 +248,10 @@ for (const path of paths) {
   await evaluate(`Blazor.navigateTo(${JSON.stringify(path)})`);
   await waitFor(`la page ${path}`, `location.pathname === ${JSON.stringify(path)} && document.querySelector('main') !== null`);
   await pause(900);
-  const compact = await evaluate(`window.__omniDensityMeasure('compact', ${JSON.stringify(exemptSelectors)}, ${JSON.stringify(exemptSelfSelectors)})`);
+  const compact = await evaluate(`window.__lyraDensityMeasure('compact', ${JSON.stringify(exemptSelectors)}, ${JSON.stringify(exemptSelfSelectors)})`);
   await pause(150);
-  const spacious = await evaluate(`window.__omniDensityMeasure('spacious', ${JSON.stringify(exemptSelectors)}, ${JSON.stringify(exemptSelfSelectors)})`);
-  await evaluate("document.getElementById('showcase-theme').setAttribute('data-omni-density', 'comfortable')");
+  const spacious = await evaluate(`window.__lyraDensityMeasure('spacious', ${JSON.stringify(exemptSelectors)}, ${JSON.stringify(exemptSelfSelectors)})`);
+  await evaluate("document.getElementById('showcase-theme').setAttribute('data-lyra-density', 'comfortable')");
   for (const [key, small] of Object.entries(compact)) {
     const large = spacious[key];
     if (!large) {
@@ -265,7 +265,7 @@ for (const path of paths) {
   }
 }
 
-const csp = await evaluate('window.__omniCsp');
+const csp = await evaluate('window.__lyraCsp');
 if (measured === 0) {
   console.error(`Densité : aucune comparaison mesurée sur ${paths.length} pages ; la découverte ne renvoie plus de cible, la sonde ne prouve rien.`);
   process.exitCode = 1;

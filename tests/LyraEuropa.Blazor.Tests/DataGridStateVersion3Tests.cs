@@ -1,0 +1,214 @@
+using System.Text.Json;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using LyraEuropa.Blazor.Components;
+
+using Row = LyraEuropa.Blazor.Tests.OrderRow;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// Version 3 of the saved grid state: the page size, the groups and the frozen columns the reader chose
+/// survive a reload (a new circuit over the same browser storage), a state of version 2 still reads without
+/// loss, and the acceptance case of the client application (sort, unfreeze the first frozen column, reload) comes back identical.
+/// </summary>
+public sealed class DataGridStateVersion3Tests : LyraBunitContext
+{
+    /// <summary>A second circuit over the same browser storage: what a reload of the page sees.</summary>
+    private sealed class Reloaded : LyraBunitContext;
+
+    private static RenderFragment Columns(bool nameFrozen = false, bool amountFrozen = false) =>
+        DataGridTestSetup.PropertyColumns<Row>(
+            ("Name", [(nameof(LyraDataGridColumn<Row>.Frozen), nameFrozen)]),
+            ("Amount", [(nameof(LyraDataGridColumn<Row>.Frozen), amountFrozen)]),
+            ("City", []));
+
+    private static IRenderedComponent<LyraDataGrid<Row>> RenderGrid(
+        BunitContext context,
+        Action<ComponentParameterCollectionBuilder<LyraDataGrid<Row>>>? more = null,
+        RenderFragment? columns = null) =>
+        context.RenderOrders(columns ?? Columns(), more);
+
+    /// <summary>The same browser storage in a new circuit, as after a reload.</summary>
+    private static (Reloaded Context, GridPreferenceHarness Preferences) Reload(GridPreferenceHarness before)
+    {
+        var context = new Reloaded();
+        var preferences = new GridPreferenceHarness(context.Services);
+        foreach (var (key, value) in before.Browser.Storage)
+        {
+            preferences.Browser.Storage[key] = value;
+        }
+
+        return (context, preferences);
+    }
+
+    private static string[] FirstColumn(IRenderedComponent<LyraDataGrid<Row>> grid) =>
+        [.. grid.FindAll("tbody tr[data-lyra-row-index] td[data-lyra-col='Name']").Select(cell => cell.TextContent.Trim())];
+
+    [Fact]
+    public async Task ThePageSizeTheReaderPicked_IsSaved_AndComesBackAfterAReload_ReportedToTheHost()
+    {
+        var preferences = new GridPreferenceHarness(Services);
+        var grid = RenderGrid(this, parameters => parameters
+            .PagedByTen());
+
+        await grid.InvokeAsync(() => grid.Instance.Paging.ChangePageSizeAsync(20));
+
+        var saved = preferences.Saved("orders")!.Value;
+        Assert.Equal(4, saved.GetProperty("version").GetInt32());
+        Assert.Equal(20, saved.GetProperty("pageSize").GetInt32());
+
+        var (reloaded, _) = Reload(preferences);
+        await using (reloaded)
+        {
+            var reported = new List<int>();
+            var again = RenderGrid(reloaded, parameters => parameters
+                .PagedByTen()
+                .Add(component => component.PageSizeChanged, size => reported.Add(size)));
+
+            Assert.Equal(20, again.FindAll("tbody tr[data-lyra-row-index]").Count);
+            Assert.Equal([20], reported);
+        }
+    }
+
+    [Fact]
+    public void ASavedPageSize_ThePagerDoesNotOffer_IsLeftAside()
+    {
+        var preferences = new GridPreferenceHarness(Services);
+        preferences.Seed("orders", """{"version":3,"pageSize":50}""");
+
+        var grid = RenderGrid(this, parameters => parameters
+            .PagedByTen());
+
+        Assert.Equal(10, grid.FindAll("tbody tr[data-lyra-row-index]").Count);
+    }
+
+    [Fact]
+    public void AnUntouchedPageSize_IsNotSaved_SoTheHostsDefaultStillRules()
+    {
+        var preferences = new GridPreferenceHarness(Services);
+        var grid = RenderGrid(this, parameters => parameters
+            .PagedByTen());
+
+        grid.Find("thead th[data-lyra-col='Amount'] .lyra-data-grid__sort").Click();
+
+        var saved = preferences.Saved("orders")!.Value;
+        Assert.Equal(JsonValueKind.Null, saved.GetProperty("pageSize").ValueKind);
+        Assert.Equal(JsonValueKind.Null, saved.GetProperty("groups").ValueKind);
+    }
+
+    [Fact]
+    public async Task TheGroupsTheReaderSet_AreSaved_AndComeBackAfterAReload_ReportedToTheHost()
+    {
+        var preferences = new GridPreferenceHarness(Services);
+        var grid = RenderGrid(this, parameters => parameters.Add(component => component.AllowGrouping, true));
+
+        // No @bind-Groups: the grid keeps its own groups.
+        grid.Find("thead th[data-lyra-col='City'] .lyra-data-grid__group-toggle").Click();
+
+        Assert.Equal([new LyraDataGridGroup("City")], grid.Instance.Grouping.ActiveGroups);
+        var groups = preferences.Saved("orders")!.Value.GetProperty("groups");
+        Assert.Equal("City", groups[0].GetProperty("key").GetString());
+
+        var (reloaded, _) = Reload(preferences);
+        await using (reloaded)
+        {
+            var reported = new List<IReadOnlyList<LyraDataGridGroup>>();
+            var again = RenderGrid(reloaded, parameters => parameters
+                .Add(component => component.AllowGrouping, true)
+                .Add(component => component.GroupsChanged, value => reported.Add(value)));
+
+            Assert.Equal([new LyraDataGridGroup("City")], again.Instance.Grouping.ActiveGroups);
+            Assert.Equal([new LyraDataGridGroup("City")], Assert.Single(reported));
+            Assert.Equal("true", again.Find("thead th[data-lyra-col='City'] .lyra-data-grid__group-toggle").GetAttribute("aria-pressed"));
+        }
+    }
+
+    [Fact]
+    public void SavedGroups_AreNotApplied_WhileTheGridDoesNotGroup()
+    {
+        var preferences = new GridPreferenceHarness(Services);
+        preferences.Seed("orders", """{"version":3,"groups":[{"key":"City","descending":false}]}""");
+
+        var grid = RenderGrid(this);
+
+        Assert.Empty(grid.Instance.Grouping.ActiveGroups);
+    }
+
+    [Fact]
+    public void AStateOfVersion2_ReadsWithoutLoss_AndKeepsThePageSizeGroupsAndFrozenColumnsDeclared()
+    {
+        var preferences = new GridPreferenceHarness(Services);
+        preferences.Seed("orders", """
+            {"version":2,"filters":{},"sorts":[{"key":"Amount","descending":false}],"columnWidths":{"City":"180px"},
+             "columnOrder":["City","Amount","Name"],"columnVisibility":{"Amount":false}}
+            """);
+
+        var grid = RenderGrid(this, parameters => parameters
+            .PagedByTen()
+            .Add(component => component.AllowGrouping, true)
+            .Add(component => component.AllowColumnFreeze, true)
+            .Add(component => component.AllowColumnHide, true)
+            .Add(component => component.AllowColumnReorder, true),
+            Columns(nameFrozen: true));
+
+        // The order and the visibility of version 2 come back, the declared frozen column keeps its place.
+        Assert.Equal(["Name", "City"], DataGridTestSetup.HeaderKeys(grid));
+        Assert.Equal(["Name"], DataGridTestSetup.FrozenHeaderKeys(grid));
+        Assert.Equal("n30", FirstColumn(grid)[0]);
+        Assert.Equal("180px", grid.Instance.ColumnLayout.Widths["City"]);
+        Assert.Equal(10, grid.FindAll("tbody tr[data-lyra-row-index]").Count);
+        Assert.Empty(grid.Instance.Grouping.ActiveGroups);
+    }
+
+    [Fact]
+    public async Task SortThenUnfreezeTheFirstFrozenColumn_ThenReload_GivesTheSameGrid()
+    {
+        // Acceptance case of the client application.
+        var preferences = new GridPreferenceHarness(Services);
+        Action<ComponentParameterCollectionBuilder<LyraDataGrid<Row>>> options = parameters => parameters
+            .Add(component => component.AllowColumnFreeze, true);
+        var grid = RenderGrid(this, options, Columns(nameFrozen: true, amountFrozen: true));
+        Assert.Equal(["Name", "Amount"], DataGridTestSetup.FrozenHeaderKeys(grid));
+
+        grid.Find("thead th[data-lyra-col='Amount'] .lyra-data-grid__sort").Click();
+        grid.Find(".lyra-data-grid__chooser-toggle").Click();
+        grid.Find(".lyra-data-grid__chooser-freeze[data-lyra-col='Name']").Click();
+
+        var headers = DataGridTestSetup.HeaderKeys(grid);
+        var frozen = DataGridTestSetup.FrozenHeaderKeys(grid);
+        var rows = FirstColumn(grid);
+        Assert.Equal(["Amount", "Name", "City"], headers);
+        Assert.Equal(["Amount"], frozen);
+        Assert.Equal("n30", rows[0]);
+
+        var (reloaded, _) = Reload(preferences);
+        await using (reloaded)
+        {
+            var again = RenderGrid(reloaded, options, Columns(nameFrozen: true, amountFrozen: true));
+
+            Assert.Equal(headers, DataGridTestSetup.HeaderKeys(again));
+            Assert.Equal(frozen, DataGridTestSetup.FrozenHeaderKeys(again));
+            Assert.Equal(rows, FirstColumn(again));
+            Assert.Equal("Amount", again.Instance.Query.Sorts.Single().Key);
+        }
+    }
+
+    [Fact]
+    public void ASavedFrozenChoice_FreezesNothing_WhileTheGridDoesNotAllowIt()
+    {
+        var preferences = new GridPreferenceHarness(Services);
+        preferences.Seed("orders", """{"version":3,"columnFrozen":{"City":true,"Name":false}}""");
+
+        var grid = RenderGrid(this, columns: Columns(nameFrozen: true));
+
+        Assert.Equal(["Name", "Amount", "City"], DataGridTestSetup.HeaderKeys(grid));
+        Assert.Equal(["Name"], DataGridTestSetup.FrozenHeaderKeys(grid));
+
+        grid.Render(parameters => parameters.Add(component => component.AllowColumnFreeze, true));
+
+        // Frozen first, then the others in their order.
+        Assert.Equal(["City", "Name", "Amount"], DataGridTestSetup.HeaderKeys(grid));
+        Assert.Equal(["City"], DataGridTestSetup.FrozenHeaderKeys(grid));
+    }
+}

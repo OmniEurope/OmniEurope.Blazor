@@ -1,0 +1,22 @@
+@* Several values at once in a compact single-line control. Filterable adds a search field whose text can
+   be bound with FilterText, CloseOnOutsideClick closes the panel on a click elsewhere, and an option can
+   be disabled. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraFormField For="multiselect-countries">
+        <LabelContent>Countries served</LabelContent>
+        <ChildContent>
+            <LyraMultiSelect TValue="string"
+                             Id="multiselect-countries"
+                             Options="CountryOptions"
+                             @bind-Value="Countries"
+                             Placeholder="@Placeholder"
+                             Filterable="Filterable"
+                             @bind-FilterText="CountrySearch"
+                             FilterPlaceholder="@EffectiveFilterPlaceholder"
+                             CloseOnOutsideClick="CloseOnOutsideClick"
+                             Disabled="Disabled" />
+        </ChildContent>
+    </LyraFormField>
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(Countries.Count == 0 ? "(none)" : string.Join(", ", Countries))</code></LyraText>
+    <LyraText Tone="LyraTextTone.Muted">Search text (FilterText): <code>@(CountrySearch ?? "null")</code></LyraText>
+</LyraStack>

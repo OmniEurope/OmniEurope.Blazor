@@ -14,7 +14,7 @@ const { endpoint, siteUrl } = probeOptions('Test-ShowcaseGridBarProbe.mjs');
 const { evaluate, waitFor, start, visit, finish } = await openShowcaseSession(endpoint, 'GridBar');
 const results = [];
 
-const grid = '.omni-data-grid:has(> .omni-data-grid__frame > .omni-data-grid__bar--header .omni-data-grid__chooser)';
+const grid = '.lyra-data-grid:has(> .lyra-data-grid__frame > .lyra-data-grid__bar--header .lyra-data-grid__chooser)';
 await start(siteUrl);
 await visit('/components/data-grid', grid);
 await waitFor('les lignes de la grille', `document.querySelectorAll(${JSON.stringify(`${grid} tbody tr`)}).length > 0`);
@@ -23,10 +23,10 @@ await waitFor('les lignes de la grille', `document.querySelectorAll(${JSON.strin
 // the CSS object model, which the strict style-src allows (no style attribute written in markup).
 const measure = () => evaluate(`(() => {
   const root = document.querySelector(${JSON.stringify(grid)});
-  const frame = root.querySelector(':scope > .omni-data-grid__frame');
-  const bar = frame.querySelector(':scope > .omni-data-grid__bar--header');
-  const toggle = bar.querySelector('.omni-data-grid__chooser-toggle');
-  const viewport = frame.querySelector(':scope > .omni-data-grid__viewport');
+  const frame = root.querySelector(':scope > .lyra-data-grid__frame');
+  const bar = frame.querySelector(':scope > .lyra-data-grid__bar--header');
+  const toggle = bar.querySelector('.lyra-data-grid__chooser-toggle');
+  const viewport = frame.querySelector(':scope > .lyra-data-grid__viewport');
   const style = getComputedStyle(bar);
   const height = element => element.getBoundingClientRect().height;
   return {
@@ -75,9 +75,9 @@ await evaluate(`(() => { const root = document.querySelector(${JSON.stringify(gr
 // summary sit beside the frame in the grid's root. Stretched in the same card, every block of the root
 // keeps its height and the frame alone takes the 300 px (same report: a root that
 // shared them gave the pager and the summary empty bands of their own).
-await evaluate("document.querySelector('.omni-switch[aria-label=\"Virtualization\"]').click()");
-await waitFor('la virtualisation coupée', `document.querySelector('.omni-switch[aria-label="Virtualization"]').getAttribute('aria-checked') === 'false'`);
-await waitFor('le pager et le résumé de la grille paginée', `document.querySelector(${JSON.stringify(`${grid} > .omni-pager`)}) !== null && document.querySelector(${JSON.stringify(`${grid} > .omni-data-grid__summary`)}) !== null`);
+await evaluate("document.querySelector('.lyra-switch[aria-label=\"Virtualization\"]').click()");
+await waitFor('la virtualisation coupée', `document.querySelector('.lyra-switch[aria-label="Virtualization"]').getAttribute('aria-checked') === 'false'`);
+await waitFor('le pager et le résumé de la grille paginée', `document.querySelector(${JSON.stringify(`${grid} > .lyra-pager`)}) !== null && document.querySelector(${JSON.stringify(`${grid} > .lyra-data-grid__summary`)}) !== null`);
 const blocks = () => evaluate(`(() => {
   const root = document.querySelector(${JSON.stringify(grid)});
   const inFlow = [...root.children].filter(child => getComputedStyle(child).position !== 'absolute' && child.getClientRects().length > 0);
@@ -98,14 +98,14 @@ const pagedNatural = await settledBlocks();
 await evaluate(`document.querySelector(${JSON.stringify(grid)}).style.blockSize = '${Math.round(pagedNatural.root + 300)}px'`);
 const pagedStretched = await settledBlocks();
 const names = pagedNatural.blocks.map(block => block.name);
-check(names.includes('omni-pager') && names.includes('omni-data-grid__summary') && names.includes('omni-data-grid__frame'), `Blocs inattendus dans la grille paginée : ${names.join(', ')}.`);
+check(names.includes('lyra-pager') && names.includes('lyra-data-grid__summary') && names.includes('lyra-data-grid__frame'), `Blocs inattendus dans la grille paginée : ${names.join(', ')}.`);
 check(JSON.stringify(names) === JSON.stringify(pagedStretched.blocks.map(block => block.name)), `Les blocs ont changé à l'étirement : ${names.join(', ')}.`);
 for (const [index, block] of pagedNatural.blocks.entries()) {
   const after = pagedStretched.blocks[index].height;
-  const expected = block.name === 'omni-data-grid__frame' ? block.height + 300 : block.height;
+  const expected = block.name === 'lyra-data-grid__frame' ? block.height + 300 : block.height;
   check(Math.abs(after - expected) < 1, `${block.name} : ${Math.round(block.height)} px, puis ${Math.round(after)} px dans la carte étirée de 300 px (attendu ${Math.round(expected)} px).`);
 }
-results.push(`grille paginée : ${pagedNatural.blocks.filter(block => block.name !== 'omni-data-grid__frame').map(block => `${block.name} ${Math.round(block.height)} px`).join(', ')} inchangés, cadre +300 px`);
+results.push(`grille paginée : ${pagedNatural.blocks.filter(block => block.name !== 'lyra-data-grid__frame').map(block => `${block.name} ${Math.round(block.height)} px`).join(', ')} inchangés, cadre +300 px`);
 await evaluate(`(() => { const root = document.querySelector(${JSON.stringify(grid)}); root.style.removeProperty('block-size'); root.style.removeProperty('inline-size'); })()`);
 await finish();
 console.log(`Sonde barre de grille validée : ${results.join(', ')} ; aucune violation CSP, console sans erreur.`);

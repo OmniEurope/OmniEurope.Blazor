@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 import { Attributed } from './dom-stub.mjs';
 
-// omni-boot.js is a plain script a host puts in the head of its page, before Blazor starts. Its logic is
+// lyra-boot.js is a plain script a host puts in the head of its page, before Blazor starts. Its logic is
 // proved here (the showcase loads it, and the scripts probe proves its first frames in a real browser): the
 // script runs in a fresh context per test, against a page made of the few objects it reads.
-const source = fs.readFileSync(path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot/omni-boot.js'), 'utf8');
+const source = fs.readFileSync(path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot/lyra-boot.js'), 'utf8');
 
 class FakeElement extends Attributed {
     constructor(attributes = {}) {
@@ -27,7 +27,7 @@ class FakeElement extends Attributed {
 
     closest(selector) {
         for (let element = this; element; element = element.parentElement) {
-            if (selector === '.omni-theme-scope' && element.classes?.includes('omni-theme-scope')) {
+            if (selector === '.lyra-theme-scope' && element.classes?.includes('lyra-theme-scope')) {
                 return element;
             }
         }
@@ -99,7 +99,7 @@ const boot = ({ data = {}, stored = {}, elements = [], dark = false, storage = '
     return {
         root,
         page,
-        api: window.OmniBoot,
+        api: window.LyraBoot,
         // Runs the callbacks of the observers still connected, as a mutation of the page would.
         mutate: () => page.observers.filter(observer => observer.connected).forEach(observer => observer.callback()),
         prefer: scheme => { darkQuery.matches = scheme === 'dark'; page.schemeListeners.slice().forEach(listener => listener()); }
@@ -113,8 +113,8 @@ const snapshot = (overrides = {}) => JSON.stringify({
     backdropMotion: false,
     textSize: 7,
     controlSize: 5,
-    light: { '--omni-color-surface': '#ffffff' },
-    dark: { '--omni-color-surface': '#1e1e1e', '--omni-color-text': '#f5f5f5' },
+    light: { '--lyra-color-surface': '#ffffff' },
+    dark: { '--lyra-color-surface': '#1e1e1e', '--lyra-color-text': '#f5f5f5' },
     ...overrides
 });
 
@@ -124,8 +124,8 @@ test('the plain keys set the appearance, the preset, the levels and the language
         stored: { a: 'dark', t: 'Givre', s: '8', c: '3', l: 'nl-BE' }
     });
 
-    assert.equal(root.getAttribute('data-omni-theme'), 'dark');
-    assert.equal(root.getAttribute('data-omni-theme-preset'), 'Givre');
+    assert.equal(root.getAttribute('data-lyra-theme'), 'dark');
+    assert.equal(root.getAttribute('data-lyra-theme-preset'), 'Givre');
     assert.equal(root.getAttribute('data-oe-text-size'), '8');
     assert.equal(root.getAttribute('data-oe-control-size'), '3');
     assert.equal(root.lang, 'nl-BE');
@@ -140,8 +140,8 @@ test('a value that is not well formed is ignored, and the browser language stand
         stored: { a: 'purple', t: 'bad name!', s: '11', l: '<script>' }
     });
 
-    assert.equal(root.getAttribute('data-omni-theme'), null);
-    assert.equal(root.getAttribute('data-omni-theme-preset'), null);
+    assert.equal(root.getAttribute('data-lyra-theme'), null);
+    assert.equal(root.getAttribute('data-lyra-theme-preset'), null);
     assert.equal(root.getAttribute('data-oe-text-size'), null);
     assert.equal(api.culture, null);
     assert.equal(root.lang, 'fr-BE');
@@ -150,21 +150,21 @@ test('a value that is not well formed is ignored, and the browser language stand
 test('blocked site data leaves the page to its defaults, and no language key leaves the lang alone', () => {
     const { root, api } = boot({ data: { appearanceKey: 'a', themeSnapshotKey: 'snap' }, stored: { a: 'dark' }, storage: 'blocked' });
 
-    assert.equal(root.getAttribute('data-omni-theme'), null);
+    assert.equal(root.getAttribute('data-lyra-theme'), null);
     assert.equal(root.lang, '');
     assert.equal(api.culture, null);
 });
 
 // The attributes of the look the boot script lays on the root, read back by name.
-const lookOf = root => Object.fromEntries(['data-omni-theme', 'data-omni-theme-resolved', 'data-omni-density', 'data-omni-backdrop-motion', 'data-omni-theme-boot', 'data-oe-text-size', 'data-oe-control-size'].map(name => [name, root.getAttribute(name)]));
-const darkCompactLook = { 'data-omni-theme': 'dark', 'data-omni-theme-resolved': 'dark', 'data-omni-density': 'compact', 'data-omni-theme-boot': '', 'data-oe-text-size': '7' };
+const lookOf = root => Object.fromEntries(['data-lyra-theme', 'data-lyra-theme-resolved', 'data-lyra-density', 'data-lyra-backdrop-motion', 'data-lyra-theme-boot', 'data-oe-text-size', 'data-oe-control-size'].map(name => [name, root.getAttribute(name)]));
+const darkCompactLook = { 'data-lyra-theme': 'dark', 'data-lyra-theme-resolved': 'dark', 'data-lyra-density': 'compact', 'data-lyra-theme-boot': '', 'data-oe-text-size': '7' };
 
 test('a snapshot paints the root in the stored look: attributes, levels and the tokens of the half the mode resolves to', () => {
     const { root } = boot({ data: { themeSnapshotKey: 'snap' }, stored: { snap: snapshot() } });
 
     // The default control level 5 leaves its attribute out.
-    assert.deepEqual(lookOf(root), { ...darkCompactLook, 'data-omni-backdrop-motion': 'off', 'data-oe-control-size': null });
-    assert.deepEqual([...root.tokens], [['--omni-color-surface', '#1e1e1e'], ['--omni-color-text', '#f5f5f5']]);
+    assert.deepEqual(lookOf(root), { ...darkCompactLook, 'data-lyra-backdrop-motion': 'off', 'data-oe-control-size': null });
+    assert.deepEqual([...root.tokens], [['--lyra-color-surface', '#1e1e1e'], ['--lyra-color-text', '#f5f5f5']]);
 });
 
 test('a corrupt or foreign snapshot paints nothing, and a half with one refused token is dropped whole', () => {
@@ -176,57 +176,57 @@ test('a corrupt or foreign snapshot paints nothing, and a half with one refused 
     ];
     for (const raw of refused) {
         const { root } = boot({ data: { themeSnapshotKey: 'snap' }, stored: { snap: raw } });
-        assert.equal(root.getAttribute('data-omni-theme-boot'), null, raw.slice(0, 20));
+        assert.equal(root.getAttribute('data-lyra-theme-boot'), null, raw.slice(0, 20));
     }
 
-    const tooMany = Object.fromEntries(Array.from({ length: 257 }, (_, index) => [`--omni-t${index}`, '#000']));
-    for (const dark of [{ '--omni-x': 'url(https://example.test/a.png)' }, { 'color': 'red' }, { '--omni-x': 3 }, [], tooMany, {}]) {
+    const tooMany = Object.fromEntries(Array.from({ length: 257 }, (_, index) => [`--lyra-t${index}`, '#000']));
+    for (const dark of [{ '--lyra-x': 'url(https://example.test/a.png)' }, { 'color': 'red' }, { '--lyra-x': 3 }, [], tooMany, {}]) {
         const { root } = boot({ data: { themeSnapshotKey: 'snap' }, stored: { snap: snapshot({ dark, density: 'huge', backdropMotion: true }) } });
-        assert.equal(root.getAttribute('data-omni-theme-boot'), '', 'the attributes still apply');
-        assert.equal(root.getAttribute('data-omni-density'), null, 'an unknown density is left out');
-        assert.equal(root.getAttribute('data-omni-backdrop-motion'), null);
+        assert.equal(root.getAttribute('data-lyra-theme-boot'), '', 'the attributes still apply');
+        assert.equal(root.getAttribute('data-lyra-density'), null, 'an unknown density is left out');
+        assert.equal(root.getAttribute('data-lyra-backdrop-motion'), null);
         assert.equal(root.tokens.size, 0);
     }
 });
 
 test('a scope with the same snapshot key takes the copy only when it draws the same half', () => {
-    const same = new FakeElement({ 'data-omni-theme-snapshot': 'snap', 'data-omni-theme': 'system' });
-    const other = new FakeElement({ 'data-omni-theme-snapshot': 'snap', 'data-omni-theme': 'light' });
-    const foreign = new FakeElement({ 'data-omni-theme-snapshot': 'another', 'data-omni-theme': 'dark' });
+    const same = new FakeElement({ 'data-lyra-theme-snapshot': 'snap', 'data-lyra-theme': 'system' });
+    const other = new FakeElement({ 'data-lyra-theme-snapshot': 'snap', 'data-lyra-theme': 'light' });
+    const foreign = new FakeElement({ 'data-lyra-theme-snapshot': 'another', 'data-lyra-theme': 'dark' });
     const { page, mutate } = boot({ data: { themeSnapshotKey: 'snap' }, stored: { snap: snapshot() }, dark: true });
 
     page.elements.push(same, other, foreign);
     mutate();
     mutate();
 
-    assert.equal(same.tokens.get('--omni-color-surface'), '#1e1e1e');
-    assert.equal(same.getAttribute('data-omni-theme-resolved'), 'dark');
+    assert.equal(same.tokens.get('--lyra-color-surface'), '#1e1e1e');
+    assert.equal(same.getAttribute('data-lyra-theme-resolved'), 'dark');
     assert.equal(other.tokens.size, 0);
     assert.equal(foreign.tokens.size, 0);
 });
 
 test('the hand-over releases the scopes at once and the root once the splash is gone, restoring what the root had', () => {
-    const splash = Object.assign(new FakeElement(), { classes: ['omni-boot-splash'] });
-    const scope = new FakeElement({ 'data-omni-theme-snapshot': 'snap', 'data-omni-theme': 'dark' });
+    const splash = Object.assign(new FakeElement(), { classes: ['lyra-boot-splash'] });
+    const scope = new FakeElement({ 'data-lyra-theme-snapshot': 'snap', 'data-lyra-theme': 'dark' });
     const { root, page, api, mutate } = boot({ data: { themeSnapshotKey: 'snap' }, stored: { snap: snapshot() }, elements: [splash, scope] });
     mutate();
     assert.equal(scope.tokens.size, 2);
     // Something else changes an attribute the copy set: that value stays after the release.
-    root.setAttribute('data-omni-density', 'spacious');
+    root.setAttribute('data-lyra-density', 'spacious');
 
     assert.equal(api.handOverTheme(), true);
     assert.equal(scope.tokens.size, 0);
-    assert.equal(root.getAttribute('data-omni-theme-boot'), '', 'the splash still holds the root copy');
+    assert.equal(root.getAttribute('data-lyra-theme-boot'), '', 'the splash still holds the root copy');
     assert.equal(api.handOverTheme(), false, 'handed over once');
 
     mutate();
-    assert.equal(root.getAttribute('data-omni-theme-boot'), '', 'a mutation that leaves the splash changes nothing');
+    assert.equal(root.getAttribute('data-lyra-theme-boot'), '', 'a mutation that leaves the splash changes nothing');
     page.elements.splice(page.elements.indexOf(splash), 1);
     mutate();
 
-    assert.equal(root.getAttribute('data-omni-theme-boot'), null);
-    assert.equal(root.getAttribute('data-omni-theme'), null);
-    assert.equal(root.getAttribute('data-omni-density'), 'spacious');
+    assert.equal(root.getAttribute('data-lyra-theme-boot'), null);
+    assert.equal(root.getAttribute('data-lyra-theme'), null);
+    assert.equal(root.getAttribute('data-lyra-density'), 'spacious');
     assert.equal(root.tokens.size, 0);
     assert.equal(api.releaseTheme(), false, 'released once');
 });
@@ -240,32 +240,32 @@ test('a hold that matches nothing, an empty hold, a selector the browser cannot 
     for (const extra of cases) {
         const { root, api } = boot({ data: { themeSnapshotKey: 'snap', ...extra }, stored: { snap: snapshot() } });
         assert.equal(api.handOverTheme(), true);
-        assert.equal(root.getAttribute('data-omni-theme-boot'), null, JSON.stringify(extra));
+        assert.equal(root.getAttribute('data-lyra-theme-boot'), null, JSON.stringify(extra));
     }
 
-    const splash = Object.assign(new FakeElement(), { classes: ['omni-boot-splash'] });
+    const splash = Object.assign(new FakeElement(), { classes: ['lyra-boot-splash'] });
     const { root, api } = boot({ data: { themeSnapshotKey: 'snap' }, stored: { snap: snapshot() }, elements: [splash], observers: false });
     assert.equal(api.handOverTheme(), true);
-    assert.equal(root.getAttribute('data-omni-theme-boot'), null);
+    assert.equal(root.getAttribute('data-lyra-theme-boot'), null);
 });
 
 test('a root attribute the copy found already set gets its previous value back on release', () => {
     const { root, api } = boot({ data: { themeSnapshotKey: 'snap', appearanceKey: 'a' }, stored: { a: 'light', snap: snapshot() } });
-    assert.equal(root.getAttribute('data-omni-theme'), 'dark');
+    assert.equal(root.getAttribute('data-lyra-theme'), 'dark');
 
     assert.equal(api.releaseTheme(), true);
 
-    assert.equal(root.getAttribute('data-omni-theme'), 'light');
+    assert.equal(root.getAttribute('data-lyra-theme'), 'light');
 });
 
 test('under the system mode the copy follows the colour scheme until it is released', () => {
     const { root, page, api, prefer } = boot({ data: { themeSnapshotKey: 'snap' }, stored: { snap: snapshot({ appearance: 'system' }) } });
-    assert.equal(root.getAttribute('data-omni-theme-resolved'), 'light');
-    assert.equal(root.tokens.get('--omni-color-surface'), '#ffffff');
+    assert.equal(root.getAttribute('data-lyra-theme-resolved'), 'light');
+    assert.equal(root.tokens.get('--lyra-color-surface'), '#ffffff');
 
     prefer('dark');
-    assert.equal(root.getAttribute('data-omni-theme-resolved'), 'dark');
-    assert.equal(root.tokens.get('--omni-color-surface'), '#1e1e1e');
+    assert.equal(root.getAttribute('data-lyra-theme-resolved'), 'dark');
+    assert.equal(root.tokens.get('--lyra-color-surface'), '#1e1e1e');
 
     api.releaseTheme();
     prefer('light');
@@ -273,13 +273,13 @@ test('under the system mode the copy follows the colour scheme until it is relea
     assert.equal(root.tokens.size, 0);
 });
 
-// ---- The package's own copy: the appearance entry of the OmniPreferences cache ----
+// ---- The package's own copy: the appearance entry of the LyraPreferences cache ----
 
 const look = (overrides = {}) => ({
     version: 1, appearance: 'Dark', preset: 'Halo', palette: null, font: null, backdrop: null,
     density: 'Compact', backdropMotion: true, textSize: 7, controlSize: 3, fullWidth: false, ...overrides
 });
-// A cache entry as PreferenceCache writes it, with the boot copy omni-preferences.js keeps beside it.
+// A cache entry as PreferenceCache writes it, with the boot copy lyra-preferences.js keeps beside it.
 const cached = ({ value = look(), boot = {}, updatedAt = '2026-11-18T10:00:00+00:00', withBoot = true } = {}) => JSON.stringify({
     Value: value === null ? null : JSON.stringify(value),
     UpdatedAt: updatedAt,
@@ -288,33 +288,33 @@ const cached = ({ value = look(), boot = {}, updatedAt = '2026-11-18T10:00:00+00
         Boot: {
             version: 1, value: JSON.stringify(value ?? look()), appearance: 'dark', density: 'compact', backdropMotion: true,
             textSize: 7, controlSize: 3, drawnAt: Date.parse('2026-11-18T11:00:00Z'),
-            light: { '--omni-color-surface': '#fafafa' }, dark: { '--omni-color-surface': '#101820', '--omni-color-text': '#eeeeee' },
+            light: { '--lyra-color-surface': '#fafafa' }, dark: { '--lyra-color-surface': '#101820', '--lyra-color-text': '#eeeeee' },
             ...boot
         }
     } : {})
 });
-const scopeElement = (attributes, parent = null) => Object.assign(new FakeElement(attributes), { classes: ['omni-theme-scope'], parentElement: parent });
+const scopeElement = (attributes, parent = null) => Object.assign(new FakeElement(attributes), { classes: ['lyra-theme-scope'], parentElement: parent });
 const appearanceKey = 'omni:pref:local:omni.appearance';
 
 test('without any attribute, the appearance the cache holds is laid on the root before the first paint, tokens included', () => {
     const { root } = boot({ stored: { 'omni:pref:user-1:omni.appearance': cached(), 'omni:pref:user-1:omni.grid.x': '{"Value":"{}"}' } });
 
-    assert.deepEqual(lookOf(root), { ...darkCompactLook, 'data-omni-backdrop-motion': null, 'data-oe-control-size': '3' });
-    assert.deepEqual([...root.tokens], [['--omni-color-surface', '#101820'], ['--omni-color-text', '#eeeeee']]);
+    assert.deepEqual(lookOf(root), { ...darkCompactLook, 'data-lyra-backdrop-motion': null, 'data-oe-control-size': '3' });
+    assert.deepEqual([...root.tokens], [['--lyra-color-surface', '#101820'], ['--lyra-color-text', '#eeeeee']]);
 });
 
 test('the copy paints the outermost theme scope only, when it draws the same half', () => {
-    const outer = scopeElement({ 'data-omni-theme': 'dark' });
-    const inner = scopeElement({ 'data-omni-theme': 'dark' }, outer);
+    const outer = scopeElement({ 'data-lyra-theme': 'dark' });
+    const inner = scopeElement({ 'data-lyra-theme': 'dark' }, outer);
     const { page, mutate } = boot({ stored: { [appearanceKey]: cached() } });
 
     page.elements.push(inner, outer);
     mutate();
 
-    assert.equal(outer.tokens.get('--omni-color-surface'), '#101820');
+    assert.equal(outer.tokens.get('--lyra-color-surface'), '#101820');
     assert.equal(inner.tokens.size, 0, 'a nested scope draws its own look');
 
-    const light = scopeElement({ 'data-omni-theme': 'light' });
+    const light = scopeElement({ 'data-lyra-theme': 'light' });
     const other = boot({ stored: { [appearanceKey]: cached() } });
     other.page.elements.push(light);
     other.mutate();
@@ -325,10 +325,10 @@ test('a copy drawn for another look, or no copy at all, leaves the tokens out an
     const changed = look({ appearance: 'light', density: 'spacious', backdropMotion: false, textSize: 9, controlSize: 5 });
     for (const raw of [cached({ value: changed, boot: { value: JSON.stringify(look()) } }), cached({ value: changed, withBoot: false })]) {
         const { root } = boot({ stored: { [appearanceKey]: raw } });
-        assert.equal(root.getAttribute('data-omni-theme'), 'light');
-        assert.equal(root.getAttribute('data-omni-theme-resolved'), 'light');
-        assert.equal(root.getAttribute('data-omni-density'), 'spacious');
-        assert.equal(root.getAttribute('data-omni-backdrop-motion'), 'off');
+        assert.equal(root.getAttribute('data-lyra-theme'), 'light');
+        assert.equal(root.getAttribute('data-lyra-theme-resolved'), 'light');
+        assert.equal(root.getAttribute('data-lyra-density'), 'spacious');
+        assert.equal(root.getAttribute('data-lyra-backdrop-motion'), 'off');
         assert.equal(root.getAttribute('data-oe-text-size'), '9');
         assert.equal(root.getAttribute('data-oe-control-size'), null);
         assert.equal(root.tokens.size, 0);
@@ -338,7 +338,7 @@ test('a copy drawn for another look, or no copy at all, leaves the tokens out an
 test('names are compared without case, as the state reads them, and the content width does not matter', () => {
     const drawn = look({ appearance: 'dark', density: 'compact', fullWidth: true });
     const { root } = boot({ stored: { [appearanceKey]: cached({ value: look(), boot: { value: JSON.stringify(drawn) } }) } });
-    assert.equal(root.tokens.get('--omni-color-surface'), '#101820');
+    assert.equal(root.tokens.get('--lyra-color-surface'), '#101820');
 });
 
 test('a removed, malformed or foreign entry lays nothing, and an unknown setting keeps its default', () => {
@@ -352,17 +352,17 @@ test('a removed, malformed or foreign entry lays nothing, and an unknown setting
     ];
     for (const raw of refused) {
         const { root, api } = boot({ stored: { [appearanceKey]: raw } });
-        assert.equal(root.getAttribute('data-omni-theme-boot'), null, raw.slice(0, 30));
+        assert.equal(root.getAttribute('data-lyra-theme-boot'), null, raw.slice(0, 30));
         assert.equal(api.handOverTheme(true), false);
     }
 
     const odd = boot({ stored: { [appearanceKey]: cached({ value: look({ appearance: 'Sepia', density: 'Huge', textSize: 12, controlSize: '4' }), withBoot: false }) } });
-    assert.equal(odd.root.getAttribute('data-omni-theme'), 'system');
-    assert.equal(odd.root.getAttribute('data-omni-density'), null);
+    assert.equal(odd.root.getAttribute('data-lyra-theme'), 'system');
+    assert.equal(odd.root.getAttribute('data-lyra-density'), null);
     assert.equal(odd.root.getAttribute('data-oe-text-size'), null);
 
-    const corrupt = boot({ stored: { [appearanceKey]: cached({ boot: { dark: { '--omni-x': 'url(https://example.test/a.png)' } } }) } });
-    assert.equal(corrupt.root.getAttribute('data-omni-theme'), 'dark', 'the attributes still apply');
+    const corrupt = boot({ stored: { [appearanceKey]: cached({ boot: { dark: { '--lyra-x': 'url(https://example.test/a.png)' } } }) } });
+    assert.equal(corrupt.root.getAttribute('data-lyra-theme'), 'dark', 'the attributes still apply');
     assert.equal(corrupt.root.tokens.size, 0, 'a half with a refused token is dropped whole');
 });
 
@@ -374,8 +374,8 @@ test('with several users in the browser, the entry drawn or changed last is laid
         }
     });
 
-    assert.equal(root.getAttribute('data-omni-theme'), 'light');
-    assert.equal(root.getAttribute('data-omni-density'), 'spacious');
+    assert.equal(root.getAttribute('data-lyra-theme'), 'light');
+    assert.equal(root.getAttribute('data-lyra-density'), 'spacious');
 });
 
 test('a valid host snapshot wins over the package copy, which the outermost scope then cannot hand over', () => {
@@ -384,19 +384,19 @@ test('a valid host snapshot wins over the package copy, which the outermost scop
         stored: { snap: snapshot({ density: 'spacious' }), [appearanceKey]: cached() }
     });
 
-    assert.equal(root.getAttribute('data-omni-density'), 'spacious');
+    assert.equal(root.getAttribute('data-lyra-density'), 'spacious');
     assert.equal(api.handOverTheme(true), false, 'the host snapshot belongs to its own scope');
     assert.equal(api.settleTheme(), false);
     assert.equal(api.handOverTheme(), true);
 
     const fallback = boot({ data: { themeSnapshotKey: 'snap' }, stored: { snap: '{broken', [appearanceKey]: cached() } });
-    assert.equal(fallback.root.getAttribute('data-omni-density'), 'compact', 'an unusable host snapshot falls back to the package copy');
+    assert.equal(fallback.root.getAttribute('data-lyra-density'), 'compact', 'an unusable host snapshot falls back to the package copy');
 });
 
 // A page booted from the package copy, its splash still shown above an outermost dark scope.
 const bootUnderSplash = () => {
-    const splash = Object.assign(new FakeElement(), { classes: ['omni-boot-splash'] });
-    const scope = scopeElement({ 'data-omni-theme': 'dark' });
+    const splash = Object.assign(new FakeElement(), { classes: ['lyra-boot-splash'] });
+    const scope = scopeElement({ 'data-lyra-theme': 'dark' });
     const booted = boot({ stored: { [appearanceKey]: cached() }, elements: [splash, scope] });
     booted.mutate();
     return { splash, scope, ...booted };
@@ -408,10 +408,10 @@ test('the outermost scope hands the package copy over: the scope at once, the ro
 
     assert.equal(api.handOverTheme(true), true);
     assert.equal(scope.tokens.size, 0);
-    assert.equal(root.getAttribute('data-omni-theme-boot'), '');
+    assert.equal(root.getAttribute('data-lyra-theme-boot'), '');
     page.elements.splice(page.elements.indexOf(splash), 1);
     mutate();
-    assert.equal(root.getAttribute('data-omni-theme-boot'), null);
+    assert.equal(root.getAttribute('data-lyra-theme-boot'), null);
     assert.equal(root.tokens.size, 0);
     assert.equal(root.getAttribute('data-oe-text-size'), '7', 'the levels stay for good, as the scope writes the same');
 });
@@ -424,19 +424,19 @@ test('the leaving splash takes the package copy with it, scope included; without
     page.elements.splice(page.elements.indexOf(splash), 1);
     mutate();
     assert.equal(scope.tokens.size, 0);
-    assert.equal(root.getAttribute('data-omni-theme-boot'), null);
+    assert.equal(root.getAttribute('data-lyra-theme-boot'), null);
     assert.equal(api.settleTheme(), false, 'released once');
 
     const bare = boot({ stored: { [appearanceKey]: cached() } });
     assert.equal(bare.api.settleTheme(), false);
-    assert.equal(bare.root.getAttribute('data-omni-theme-boot'), '');
+    assert.equal(bare.root.getAttribute('data-lyra-theme-boot'), '');
 });
 
 test('a storage that throws on every access, the length included, leaves the page to its defaults without an error', () => {
     const { root, api } = boot({ stored: { [appearanceKey]: cached() }, storage: 'blocked' });
 
-    assert.equal(root.getAttribute('data-omni-theme'), null);
-    assert.equal(root.getAttribute('data-omni-theme-boot'), null);
+    assert.equal(root.getAttribute('data-lyra-theme'), null);
+    assert.equal(root.getAttribute('data-lyra-theme-boot'), null);
     assert.equal(api.handOverTheme(true), false);
     assert.equal(api.settleTheme(), false);
 });

@@ -1,0 +1,55 @@
+<LyraDataGrid TItem="Region"
+              Id="regions"
+              Items="@Regions"
+              KeyOf="@(region => region.Id)"
+              ScrollMode="LyraDataGridScrollMode.All"
+              FilterPlacement="LyraDataGridFilterPlacement.HeaderMenu"
+              IgnoreDiacritics="@IgnoreDiacritics">
+    <Columns>
+        <LyraDataGridColumn TItem="Region"
+                            Key="name"
+                            Title="Nom"
+                            Value="region => region.Name"
+                            Filterable="true"
+                            FilterType="LyraDataGridColumnFilterType.MultiSelect"
+                            FilterSearchable="@FilterSearchable"
+                            FilterValues="@NameValues" />
+        <LyraDataGridColumn TItem="Region"
+                            Key="code"
+                            Title="Code"
+                            Value="region => region.Code"
+                            Filterable="true"
+                            FilterType="LyraDataGridColumnFilterType.Combo" />
+        <LyraDataGridColumn TItem="Region"
+                            Key="id"
+                            Title="Id"
+                            Value="region => region.Id"
+                            Filterable="true">
+            <FilterTemplate Context="filter">
+                <input id="@filter.Id"
+                       class="lyra-input custom-filter"
+                       placeholder="@filter.Placeholder"
+                       data-candidates="@filter.Suggestions.Count"
+                       value="@filter.Value"
+                       @onchange="args => filter.ValueChanged(args.Value?.ToString() ?? string.Empty)" />
+            </FilterTemplate>
+        </LyraDataGridColumn>
+    </Columns>
+</LyraDataGrid>
+
+@code {
+    public IReadOnlyList<Region> Regions { get; } =
+    [
+        new(1, "Liège", "LG"),
+        new(2, "Namur", "NA"),
+        new(3, "Anvers", "AN")
+    ];
+
+    [Parameter] public bool IgnoreDiacritics { get; set; }
+
+    [Parameter] public bool FilterSearchable { get; set; }
+
+    [Parameter] public IReadOnlyList<string>? NameValues { get; set; }
+
+    public sealed record Region(int Id, string Name, string Code);
+}

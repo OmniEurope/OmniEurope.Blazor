@@ -1,0 +1,12 @@
+@* The three shapes of a skeleton, each with its name above it. *@
+<LyraRow Gap="LyraSpacing.Large" Align="LyraAlignment.Start">
+    @foreach (var shape in Shapes)
+    {
+        <LyraColumn Span="12" MediumSpan="4">
+            <LyraStack Gap="LyraSpacing.Small">
+                <LyraText Tone="LyraTextTone.Muted">@shape</LyraText>
+                <LyraSkeleton Shape="shape" LineCount="3" />
+            </LyraStack>
+        </LyraColumn>
+    }
+</LyraRow>

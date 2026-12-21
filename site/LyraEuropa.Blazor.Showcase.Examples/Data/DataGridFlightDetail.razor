@@ -1,0 +1,20 @@
+@* The panel that opens under a flight: aircraft, route, seats and arrival, in short cards. The tile grid
+   adapts to the width of its container, one column in a narrow one. *@
+<LyraTileGrid Columns="4" MinColumnWidth="14rem" EqualHeights="false" Gap="LyraSpacing.Small">
+    <LyraRow Gap="LyraSpacing.XSmall" Align="LyraAlignment.Center">
+        <LyraIcon Name="LyraIconName.Airplane" />
+        <span>@AircraftText</span>
+    </LyraRow>
+    <LyraRow Gap="LyraSpacing.XSmall" Align="LyraAlignment.Center">
+        <LyraIcon Name="LyraIconName.MapPinLine" />
+        <span>@RouteText</span>
+    </LyraRow>
+    <LyraRow Gap="LyraSpacing.XSmall" Align="LyraAlignment.Center">
+        <LyraIcon Name="LyraIconName.User" />
+        <span>@SeatsText</span>
+    </LyraRow>
+    <LyraRow Gap="LyraSpacing.XSmall" Align="LyraAlignment.Center">
+        <LyraIcon Name="LyraIconName.AirplaneLanding" />
+        <span>@ArrivalText</span>
+    </LyraRow>
+</LyraTileGrid>

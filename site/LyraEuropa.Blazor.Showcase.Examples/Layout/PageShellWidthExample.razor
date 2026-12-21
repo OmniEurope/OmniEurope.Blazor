@@ -1,0 +1,16 @@
+@* A main area that scrolls by itself, with one of the three content widths: the scrollbar stays at the
+   right edge of the frame, only the column changes width. Each copy needs ids of its own, since two main
+   elements cannot share one. *@
+<LyraLayout>
+    <LyraHeader>
+        <LyraHeading Level="LyraHeadingLevel.H5">@PageShellWidths.Label(Width)</LyraHeading>
+    </LyraHeader>
+    <LyraBody>
+        <LyraMain Id="@MainId" AriaLabelledBy="@TitleId" ContentWidth="Width" Scrollable="true">
+            <LyraText Element="LyraTextElement.Strong" Id="@TitleId">Main content</LyraText>
+            <LyraText Element="LyraTextElement.Paragraph">@PageShellWidths.Paragraphs[0]</LyraText>
+            <LyraText Element="LyraTextElement.Paragraph">@PageShellWidths.Paragraphs[3]</LyraText>
+            <LyraText Element="LyraTextElement.Paragraph">@PageShellWidths.Paragraphs[1]</LyraText>
+        </LyraMain>
+    </LyraBody>
+</LyraLayout>

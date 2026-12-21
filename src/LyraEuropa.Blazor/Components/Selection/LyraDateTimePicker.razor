@@ -1,0 +1,22 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraInputBase<DateTime?>
+
+@* While the panel is open, no key pressed in the picker goes up to a Blazor handler around it:
+   lyra-focus.js already keeps Escape in the panel, and this keeps it there too before the script is
+   attached, so a dialog holding the picker never closes on the Escape meant for the panel. *@
+<div @ref="_root" class="@RootClass" @onkeydown:stopPropagation="@Popup.IsOpen">
+    @FieldContent
+    @if (Popup.IsOpen)
+    {
+        <div @ref="_panel" id="@PanelId" class="lyra-calendar lyra-calendar--datetime" role="dialog" aria-label="@ToggleLabel">
+            <div class="lyra-picker__body">
+                @CalendarContent
+                @TimeContent
+            </div>
+            <div class="lyra-calendar__foot">
+                <LyraButton Variant="LyraButtonVariant.Ghost" Disabled="@NowIsOutside" OnClick="SelectNow">@Localize("TimePickerNow")</LyraButton>
+                <LyraButton Variant="LyraButtonVariant.Primary" OnClick="Confirm">@Localize("TimePickerConfirm")</LyraButton>
+            </div>
+        </div>
+    }
+</div>

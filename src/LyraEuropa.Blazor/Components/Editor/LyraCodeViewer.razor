@@ -1,0 +1,51 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* Read-only code with its line numbers, without Monaco: plain markup, valid under the strict policy.
+   Line numbers are drawn beside the text, never inside it, so selecting and copying the code by hand
+   does not pick them up. *@
+<section @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-code-viewer", SidePanelContent is not null ? "lyra-code-viewer--with-panel" : null, _wrap ? "lyra-code-viewer--wrap" : null)"
+         aria-labelledby="@TitleId">
+    @Header
+    <div class="lyra-code-viewer__body">
+        <div class="lyra-code-viewer__code" role="region" aria-labelledby="@TitleId" tabindex="0">
+            @* Splitting always yields one line at least: an empty code is that one empty line. *@
+            @if (_lines is [{ Length: 0 }])
+            {
+                <p class="lyra-code-viewer__empty">@EffectiveEmptyText</p>
+            }
+            else
+            {
+                @for (var index = 0; index < _lines.Count; index++)
+                {
+                    var number = Math.Max(1, FirstLineNumber) + index;
+                    <div class="@LineClass(number)">
+                        @if (ShowLineNumbers)
+                        {
+                            <span class="lyra-code-viewer__number" aria-hidden="true">@number</span>
+                        }
+                        <code class="lyra-code-viewer__text">
+                            @foreach (var segment in Segments(_lines[index], number))
+                            {
+                                if (segment.Link is { } link)
+                                {
+                                    <button type="button" class="lyra-code-viewer__link" title="@link.Tooltip" @onclick="() => ActivateLinkAsync(link)">@segment.Text</button>
+                                }
+                                else
+                                {
+                                    @segment.Text
+                                }
+                            }
+                        </code>
+                    </div>
+                }
+            }
+        </div>
+        @if (SidePanelContent is not null)
+        {
+            <aside class="lyra-code-viewer__panel" aria-label="@SidePanelLabel">@SidePanelContent</aside>
+        }
+    </div>
+    <span class="lyra-visually-hidden" role="status" aria-live="polite">@CopyAnnouncement</span>
+</section>

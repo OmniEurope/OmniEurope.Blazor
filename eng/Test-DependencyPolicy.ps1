@@ -105,7 +105,7 @@ if ([string]$global.sdk.version -ne [string]$policy.toolchain.sdk -or
     throw 'global.json does not match the reviewed toolchain policy.'
 }
 
-$testLock = Get-Content -LiteralPath (Join-Path $repoRoot 'tests/OmniEurope.Blazor.Tests/packages.lock.json') -Raw | ConvertFrom-Json
+$testLock = Get-Content -LiteralPath (Join-Path $repoRoot 'tests/LyraEuropa.Blazor.Tests/packages.lock.json') -Raw | ConvertFrom-Json
 $testFrameworks = @($testLock.dependencies.PSObject.Properties)
 if ($testFrameworks.Count -eq 0) { throw 'Test lock has no target framework.' }
 foreach ($testFramework in $testFrameworks) {
@@ -119,10 +119,10 @@ foreach ($testFramework in $testFrameworks) {
 
 # The package lock: each target framework of the library resolves its framework packages at the reviewed
 # version of that framework (frameworkVersions.<tfm>, otherwise version), so lib/net10.0 never ships with 11.0.
-$libraryLock = Get-Content -LiteralPath (Join-Path $repoRoot 'src/OmniEurope.Blazor/packages.lock.json') -Raw | ConvertFrom-Json
-[xml]$libraryProject = Get-Content -LiteralPath (Join-Path $repoRoot 'src/OmniEurope.Blazor/OmniEurope.Blazor.csproj') -Raw
+$libraryLock = Get-Content -LiteralPath (Join-Path $repoRoot 'src/LyraEuropa.Blazor/packages.lock.json') -Raw | ConvertFrom-Json
+[xml]$libraryProject = Get-Content -LiteralPath (Join-Path $repoRoot 'src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj') -Raw
 $libraryFrameworks = @(([string]$libraryProject.Project.PropertyGroup.TargetFrameworks).Split(';', [StringSplitOptions]::RemoveEmptyEntries))
-if ($libraryFrameworks.Count -eq 0) { throw 'OmniEurope.Blazor.csproj declares no TargetFrameworks.' }
+if ($libraryFrameworks.Count -eq 0) { throw 'LyraEuropa.Blazor.csproj declares no TargetFrameworks.' }
 foreach ($framework in $libraryFrameworks) {
     $resolved = $libraryLock.dependencies.PSObject.Properties[$framework]
     if ($null -eq $resolved) { throw "Library lock has no $framework section." }
@@ -144,7 +144,7 @@ foreach ($framework in $libraryFrameworks) {
 # command line), and a later restore without it then fails in locked mode. Consumer builds keep their
 # own lock file under their per-consumer obj (Directory.Build.props), so only a restore of this
 # repository with a RID can write one here.
-foreach ($ridAgnosticLock in @('src/OmniEurope.Blazor/packages.lock.json', 'src/OmniEurope.Blazor.Analyzers/packages.lock.json', 'eng/OmniEurope.Analyzers/packages.lock.json')) {
+foreach ($ridAgnosticLock in @('src/LyraEuropa.Blazor/packages.lock.json', 'src/LyraEuropa.Blazor.Analyzers/packages.lock.json', 'eng/LyraEuropa.Analyzers/packages.lock.json')) {
     $lock = Get-Content -LiteralPath (Join-Path $repoRoot $ridAgnosticLock) -Raw | ConvertFrom-Json
     $runtimeSections = @($lock.dependencies.PSObject.Properties.Name | Where-Object { $_.Contains('/') })
     if ($runtimeSections.Count -gt 0) {
@@ -152,7 +152,7 @@ foreach ($ridAgnosticLock in @('src/OmniEurope.Blazor/packages.lock.json', 'src/
     }
 }
 
-$hybridLock = Get-Content -LiteralPath (Join-Path $repoRoot 'samples/OmniEurope.Blazor.HybridSmoke/packages.lock.json') -Raw | ConvertFrom-Json
+$hybridLock = Get-Content -LiteralPath (Join-Path $repoRoot 'samples/LyraEuropa.Blazor.HybridSmoke/packages.lock.json') -Raw | ConvertFrom-Json
 $hybridFramework = @($hybridLock.dependencies.PSObject.Properties | Where-Object Name -Like 'net11.0-windows*')[0].Value
 foreach ($id in @('Microsoft.Maui.Controls', 'Microsoft.AspNetCore.Components.WebView.Maui')) {
     $entry = $hybridFramework.PSObject.Properties[$id]

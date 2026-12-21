@@ -1,0 +1,132 @@
+@page "/components/progress"
+@using LyraEuropa.Blazor.Showcase.Examples.Feedback
+
+<GalleryPageFrame Slug="progress">
+    <Settings>
+        <LyraSettingsSection Title="@Text["ProgressSettingsTitle"]" Description="@Text["ProgressSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["ProgressShape"]">
+                <Icon><LyraIcon Name="LyraIconName.ThemeSystem" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraProgressShape" Options="@ShapeOptions" @bind-Value="Shape" Label="@Text["ProgressShape"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProgressTone"]" Description="@Text["ProgressToneDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraTone" Options="@ToneOptions" @bind-Value="Tone" Label="@Text["ProgressTone"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProgressValue"]" Description="@Text["ProgressValueDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sliders" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="Value"
+                                Minimum="0"
+                                Maximum="100"
+                                Step="1"
+                                ShowValue="true"
+                                Disabled="Indeterminate"
+                                aria-label="@Text["ProgressValue"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProgressIndeterminate"]" Description="@Text["ProgressIndeterminateDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sync" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Indeterminate" aria-label="@Text["ProgressIndeterminate"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProgressShowValue"]" Description="@Text["ProgressShowValueDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowValue" aria-label="@Text["ProgressShowValue"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProgressCustomValueText"]" Description="@Text["ProgressCustomValueTextDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="CustomValueText" aria-label="@Text["ProgressCustomValueText"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProgressLabel"]" Description="@Text["ProgressLabelDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Tag" /></Icon>
+                <Details>
+                    <LyraTextBox @bind-Value="Label" aria-label="@Text["ProgressLabel"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProgressSimulate"]" Description="@Text["ProgressSimulateDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Play" /></Icon>
+                <Details>
+                    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="LyraAlignment.Center">
+                        <LyraButton Size="LyraControlSize.Small" Busy="Running" OnClick="RunAsync">
+                            <LyraIcon Name="LyraIconName.Play" />
+                            <span>@Text["ProgressSimulateStart"]</span>
+                        </LyraButton>
+                        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" Disabled="@(!Running)" OnClick="Stop">
+                            <LyraIcon Name="LyraIconName.Close" />
+                            <span>@Text["ProgressSimulateStop"]</span>
+                        </LyraButton>
+                    </LyraStack>
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ProgressPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-feedback-stage">
+                    <ProgressExample Shape="Shape" Tone="Tone" Value="Value" Indeterminate="Indeterminate"
+                                     ShowValue="ShowValue" CustomValueText="CustomValueText" Label="@Label" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ProgressLinearTitle"]</HeaderContent>
+            <ChildContent><ProgressSamplesExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ProgressCircularTitle"]</HeaderContent>
+            <ChildContent><ProgressSamplesExample Circular="true" /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ProgressStepsTitle"]</HeaderContent>
+            <ChildContent><ProgressStepsExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ProgressSegmentsTitle"]</HeaderContent>
+            <ChildContent><ProgressSegmentsExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ProgressPassTrackerTitle"]</HeaderContent>
+            <ChildContent><PassTrackerExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ProgressLogoTitle"]</HeaderContent>
+            <ChildContent><LogoLoaderExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ProgressVeilTitle"]</HeaderContent>
+            <ChildContent>
+                <PageVeilExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["ProgressVeilDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ProgressStatusTitle"]</HeaderContent>
+            <ChildContent><StatusExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ProgressLoadingTitle"]</HeaderContent>
+            <ChildContent>
+                <LoadingOverviewExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["ProgressLoadingDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

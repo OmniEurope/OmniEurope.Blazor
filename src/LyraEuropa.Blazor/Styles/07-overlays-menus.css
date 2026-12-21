@@ -1,0 +1,421 @@
+/* Floating surfaces (menus, popovers, lists, notifications) share one layer: a theme may give them a
+   translucent blurred fill (--lyra-overlay-background, --lyra-overlay-filter), the card's rule and a
+   deeper shadow than a card's (--lyra-overlay-shadow). Without those tokens each keeps its previous
+   surface, border and shadow. Every menu of the package, the HTML editor's context menu included,
+   is .lyra-menu below. */
+/* A theme may frost the scrim (--lyra-scrim-filter, Givre). The scrim covers the viewport exactly, so
+   becoming the containing block of the dialog's position: fixed descendants moves none of them. */
+.lyra-overlay { align-items: center; backdrop-filter: var(--lyra-scrim-filter, none); background: var(--lyra-color-overlay); display: flex; inset: 0; justify-content: center; padding: var(--lyra-space-lg); position: fixed; z-index: var(--lyra-z-overlay); }
+.lyra-overlay:has(.lyra-dialog[inert]) { pointer-events: none; }
+body:has(.lyra-overlay) { overflow: hidden; }
+/* The dialog takes the layer's opaque fill, its rule (drawn as an inset ring, so a dialog without the
+   token keeps its size) and the floating shadow. Deliberate exception to the floating layer: no
+   backdrop-filter here. A filter makes the dialog the containing block of its position: fixed
+   descendants (grid filter popovers, tracked tooltips), which would then be moved and clipped by it;
+   the dialog already sits on the modal scrim, so the opaque fill replaces the blurred one. A theme
+   whose cards are translucent gives the dialog an opaque fill of its own (--lyra-dialog-background). */
+.lyra-dialog { background: var(--lyra-dialog-background, var(--lyra-card-background, var(--lyra-color-surface))); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-shadow: inset 0 0 0 var(--lyra-border-width) var(--lyra-card-border-color, transparent), var(--lyra-overlay-shadow, var(--lyra-shadow-lg)); color: var(--lyra-color-text); display: flex; flex-direction: column; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); max-width: 40rem; overflow: hidden; width: 100%; }
+/* Never taller than the window that shows it, whatever the size (client application acceptance review
+   R-60): the ceiling is in dvh, after a vh fallback for a browser without it, since on a phone 100vh
+   counts the room under the address bar and a centred dialog lost its title and its buttons past both
+   edges. The header and the footer keep their
+   height and stay whole; only the content scrolls between them. */
+.lyra-dialog__header,
+.lyra-dialog__footer { flex: none; }
+.lyra-dialog__content { flex: 1 1 auto; min-block-size: 0; overflow: auto; }
+/* LyraDialogSize: each width is a ceiling capped by the viewport; the overlay padding keeps a narrow screen full width. */
+.lyra-dialog--small { max-width: min(25rem, calc(100vw - 2rem)); } .lyra-dialog--large { max-width: min(56rem, calc(100vw - 2rem)); } .lyra-dialog--xlarge { max-width: min(72rem, calc(100vw - 2rem)); }
+.lyra-dialog--full { max-height: calc(100vh - 1rem); max-height: calc(100dvh - 1rem); max-width: min(96vw, 100rem); }
+/* LyraDialog.Width: a free ceiling, written by lyra-dialog.js as --lyra-dialog-width (the policy forbids a style
+   attribute) and capped by the viewport like the sizes. Until the script marks it ready the dialog waits
+   transparent, still focusable, so it does not jump from 40rem to its width; with no script, the wait ends
+   after a second and the dialog shows at 40rem. */
+.lyra-dialog--width { max-width: min(var(--lyra-dialog-width, 40rem), calc(100vw - 2rem)); }
+.lyra-dialog--width:not([data-lyra-dialog-width-ready]) { animation: lyra-dialog-width-wait 1s step-end; }
+@keyframes lyra-dialog-width-wait { from { opacity: 0; } }
+.lyra-dialog--resizable { min-height: 12rem; min-width: 18rem; resize: both; }
+/* LyraDialog.FreezeScale: the content is frozen at the width it had, so a scroll bar that comes later
+   must not take its room from it; the gutter is held from the start. */
+.lyra-dialog[data-lyra-scale-frozen] > .lyra-dialog__content { scrollbar-gutter: stable; }
+/* The header shows the move cursor only once lyra-dialog.js listens to it (data-lyra-dialog-drag-ready).
+   Dragged by its relative offsets (lyra-dialog.js writes left and top): unlike a transform, they leave
+   the position: fixed surfaces the dialog holds anchored to the window. */
+.lyra-dialog--draggable { position: relative; }
+/* The hidden focus sentinels of a modal are pinned to its corner: left where the flow puts them, the
+   last one hangs under a positioned dialog and gives it a scrollbar for three pixels. */
+.lyra-dialog > [data-focus-sentinel] { inset-block-start: 0; inset-inline-start: 0; }
+.lyra-dialog--draggable[data-lyra-dialog-drag-ready] .lyra-dialog__header { cursor: move; touch-action: none; user-select: none; }
+.lyra-dialog__content { padding: calc(var(--lyra-card-pad) + 2px); }
+/* Boutons de dialogue : au bout du pied, l'action puis Annuler (Secondary, neutre), chacun avec son icône. */
+.lyra-dialog__footer { align-items: center; border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); justify-content: end; padding: calc(var(--lyra-card-pad) - 2px) calc(var(--lyra-card-pad) + 2px); }
+/* Header and footer are two bands of one height, the footer's: the close button is as tall as a
+   footer button (the control height) instead of the 2.75rem square that made the header taller, and
+   it is discreet, no fill and no frame at rest, a light wash on hover, in light and dark alike. */
+.lyra-dialog__header { align-items: center; border-block-end: var(--lyra-border-width) solid var(--lyra-color-border); box-sizing: border-box; display: flex; gap: var(--lyra-space-sm); justify-content: space-between; min-block-size: calc(var(--lyra-control-height) + 2 * (var(--lyra-card-pad) - 2px)); padding: calc(var(--lyra-card-pad) - 2px) calc(var(--lyra-card-pad) + 2px); }
+.lyra-dialog__title { flex: 1 1 auto; font-size: var(--lyra-font-size-h4); margin: 0; min-inline-size: 0; }
+.lyra-dialog .lyra-dialog__close { align-items: center; background: transparent; block-size: var(--lyra-control-height); border: 0; border-radius: var(--lyra-radius); color: var(--lyra-color-text-muted); cursor: pointer; display: inline-flex; font: inherit; flex: none; inline-size: var(--lyra-control-height); justify-content: center; line-height: 1; min-height: 0; min-width: 0; padding: 0; position: relative; transition: background-color var(--lyra-duration-fast) ease, color var(--lyra-duration-fast) ease; }
+/* The drawn button follows the control height; its target keeps the 44 px of the audited targets,
+   reaching into the band's padding without taking room in the layout. */
+.lyra-dialog .lyra-dialog__close::before { content: ""; inset: min(0px, calc((var(--lyra-control-height) - 2.75rem) / 2)); position: absolute; }
+.lyra-dialog .lyra-dialog__close:hover { background: color-mix(in srgb, var(--lyra-color-text) 10%, transparent); color: var(--lyra-color-text); }
+.lyra-dialog .lyra-dialog__close:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+/* The panel focused by itself (InitialFocus Panel, a dialog that cannot be dismissed) is not a control:
+   no ring, so nothing looks selected until the reader clicks or presses Tab. */
+.lyra-dialog[tabindex="-1"]:focus { outline: none; }
+/* An intention leads the title with a round mark carrying its icon, on the tint of the intention:
+   the bands stay on the surface of the dialog, which reads neutral whatever its gravity (recette
+   R2-029, the tinted bands read as an odd brown under a warning). Only the palette's own tokens, so
+   every theme follows. */
+.lyra-dialog--intent-accent { --lyra-dialog-band: var(--lyra-color-accent-subtle); --lyra-dialog-intent-ink: var(--lyra-color-accent-strong); }
+.lyra-dialog--intent-info { --lyra-dialog-band: var(--lyra-color-info-subtle); --lyra-dialog-intent-ink: var(--lyra-color-info); }
+.lyra-dialog--intent-success { --lyra-dialog-band: var(--lyra-color-success-subtle); --lyra-dialog-intent-ink: var(--lyra-color-success); }
+.lyra-dialog--intent-warning { --lyra-dialog-band: var(--lyra-color-warning-subtle); --lyra-dialog-intent-ink: var(--lyra-color-warning); }
+.lyra-dialog--intent-danger { --lyra-dialog-band: var(--lyra-color-danger-subtle); --lyra-dialog-intent-ink: var(--lyra-color-danger); }
+.lyra-dialog__intent { align-items: center; background: var(--lyra-dialog-band, color-mix(in srgb, var(--lyra-color-text) 12%, transparent)); block-size: var(--lyra-control-height); border-radius: var(--lyra-radius-circle); color: var(--lyra-dialog-intent-ink, var(--lyra-color-accent-strong)); display: inline-flex; flex: none; inline-size: var(--lyra-control-height); justify-content: center; }
+.lyra-dialog__intent .lyra-icon,
+.lyra-dialog__glyph { block-size: 1.125rem; inline-size: 1.125rem; }
+@media (prefers-reduced-motion: reduce) { .lyra-dialog .lyra-dialog__close { transition: none; } }
+.lyra-confirm__message { margin: 0; }
+/* What a confirmation asks of the user under its question (LyraConfirmRequest.Details): a field, a box. */
+.lyra-confirm__details { display: grid; gap: var(--lyra-space-sm); margin-block-start: var(--lyra-space-md); }
+/* La pile se pose sur un coin ou un bord, nommés en logique (lecture de droite à gauche). */
+/* --lyra-notification-top: a host with a fixed top bar starts the top regions under it. */
+.lyra-notification-region { display: grid; gap: var(--lyra-space-sm); max-width: min(24rem, 90vw); position: fixed; z-index: var(--lyra-z-toast); }
+.lyra-notification-region--topstart { inset-block-start: var(--lyra-notification-top, var(--lyra-space-md)); inset-inline-start: var(--lyra-space-md); }
+.lyra-notification-region--topcenter { inset-block-start: var(--lyra-notification-top, var(--lyra-space-md)); inset-inline: 0; justify-self: center; margin-inline: auto; }
+.lyra-notification-region--topend { inset-block-start: var(--lyra-notification-top, var(--lyra-space-md)); inset-inline-end: var(--lyra-space-md); }
+.lyra-notification-region--bottomstart { inset-block-end: var(--lyra-space-md); inset-inline-start: var(--lyra-space-md); }
+.lyra-notification-region--bottomcenter { inset-block-end: var(--lyra-space-md); inset-inline: 0; justify-self: center; margin-inline: auto; }
+.lyra-notification-region--bottomend { inset-block-end: var(--lyra-space-md); inset-inline-end: var(--lyra-space-md); }
+
+/* Pile en cascade : la plus ancienne derrière, chaque plus récente posée par-dessus juste sous le
+   titre de la précédente, la plus récente devant, entière. Trois titres au plus restent visibles
+   derrière elle, les autres sont cachés sous le plus ancien. La cascade descend toujours vers la carte
+   de devant : en haut, la plus ancienne tient le bord ; en bas, la zone ancrée pousse les titres vers
+   le haut et la plus récente tient le bord. Survol ou focus : la pile s'ouvre en liste. Les erreurs
+   restent hors de la pile, entières. */
+/* Un pas de cascade découvre le titre (marge haute plus la ligne du titre, haute comme la marque) avec
+   2 px de marge, et couvre le message qui commence 4 px plus bas : 38 px en confortable, dans chaque densité. */
+.lyra-notification-region__pile { --lyra-pile-step: calc(var(--lyra-alert-pad-y) + var(--lyra-alert-icon) + 2px); display: grid; gap: var(--lyra-space-sm); }
+.lyra-notification-region__pile--stacked { --lyra-pile-depth: 1; gap: 0; }
+.lyra-notification-region__pile--stacked:has(> :nth-child(3)) { --lyra-pile-depth: 2; }
+.lyra-notification-region__pile--stacked:has(> :nth-child(4)) { --lyra-pile-depth: 3; }
+.lyra-notification-region__pile--stacked > .lyra-notification { --lyra-pile-back: 3; align-self: start; grid-area: 1 / 1; margin-block-start: calc(max(0, var(--lyra-pile-depth) - var(--lyra-pile-back)) * var(--lyra-pile-step)); transition: margin var(--lyra-duration-medium) ease, opacity var(--lyra-duration-medium) ease; }
+.lyra-notification-region__pile--stacked > .lyra-notification:last-child { --lyra-pile-back: 0; }
+.lyra-notification-region__pile--stacked > .lyra-notification:nth-last-child(2) { --lyra-pile-back: 1; }
+.lyra-notification-region__pile--stacked > .lyra-notification:nth-last-child(3) { --lyra-pile-back: 2; }
+/* Une carte de derrière ne montre que son titre : plus haute, elle dépasserait sous celle de devant. */
+.lyra-notification-region__pile--stacked > .lyra-notification:not(:last-child) { max-block-size: calc(var(--lyra-pile-step) + 1rem); }
+.lyra-notification-region__pile--stacked > .lyra-notification:nth-last-child(n+5) { opacity: 0; }
+/* Empilée, chaque carte posée sur une autre y jette une ombre par son bord haut : la cascade se lit
+   comme des cartes superposées, pas comme des bandeaux collés. */
+.lyra-notification-region__pile--stacked:not(:hover,:focus-within) > .lyra-notification:nth-last-child(-n+3):not(:first-child) { box-shadow: var(--lyra-shadow-stack), var(--lyra-overlay-shadow, var(--lyra-shadow-md)); }
+@media (prefers-reduced-motion: reduce) { .lyra-notification-region__pile--stacked > .lyra-notification { transition: none; } }
+.lyra-notification-region__pile--stacked:is(:hover,:focus-within) { gap: var(--lyra-space-sm); }
+.lyra-notification-region__pile--stacked:is(:hover,:focus-within) > .lyra-notification { grid-area: auto; margin-block: 0; max-block-size: none; opacity: 1; }
+/* Le compteur ferme la zone, erreurs comprises : tout en bas quand la pile part du haut, tout en haut
+   quand elle part du bas. Une erreur arrive du côté opposé au bord d'ancrage : la pile ne bouge pas. */
+.lyra-notification-region__count { order: 3; }
+.lyra-notification-region:is(.lyra-notification-region--bottomstart,.lyra-notification-region--bottomcenter,.lyra-notification-region--bottomend) .lyra-notification-region__count { order: -3; }
+.lyra-notification-region--grouped > .lyra-notification { order: 2; }
+.lyra-notification-region--grouped:is(.lyra-notification-region--bottomstart,.lyra-notification-region--bottomcenter,.lyra-notification-region--bottomend) > .lyra-notification { order: -2; }
+.lyra-notification-region__count {
+    background: var(--lyra-color-accent);
+    border-radius: var(--lyra-radius-pill);
+    color: var(--lyra-color-on-accent);
+    font-weight: 650;
+    justify-self: end;
+    margin: 0;
+    padding: 0 var(--lyra-space-sm);
+}
+/* Teinte du rôle vidée par la droite sur la vie de la carte, tenue au survol et au focus. */
+/* Une pile, une largeur : la zone prend celle de son message le plus long et chaque carte la remplit, en pile
+   regroupée ou non. Posée à la main hors d'une zone, une carte garde la sienne (16,25rem, 22,5rem si longue). */
+.lyra-notification-region { justify-items: stretch; width: 16.25rem; }
+.lyra-notification-region--wide { width: 22.5rem; }
+.lyra-notification { --lyra-notification-ink: var(--lyra-color-accent); --lyra-notification-tint: color-mix(in srgb, var(--lyra-notification-ink) 16%, var(--lyra-color-surface)); align-items: start; backdrop-filter: var(--lyra-overlay-filter, none); background: var(--lyra-overlay-background, var(--lyra-color-surface)); border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-shadow: var(--lyra-overlay-shadow, var(--lyra-shadow-md)); box-sizing: border-box; display: grid; gap: 0.625rem; grid-template-columns: auto 1fr auto; inline-size: 16.25rem; max-inline-size: 90vw; overflow: hidden; padding: var(--lyra-alert-pad-y) 0.5rem var(--lyra-alert-pad-y) var(--lyra-alert-pad-x); position: relative; }
+.lyra-notification-region .lyra-notification { inline-size: auto; }
+.lyra-notification--long { inline-size: 22.5rem; }
+/* Narrow screen: whatever its position, the stack lies along the bottom edge, as wide as the window less
+   a margin, so it never covers the page header. */
+@media (max-width: 39.99rem) {
+    .lyra-notification-region.lyra-notification-region { inset-block: auto var(--lyra-space-sm); inset-inline: var(--lyra-space-sm); justify-items: stretch; justify-self: auto; margin-inline: 0; max-width: none; width: auto; }
+    .lyra-notification-region.lyra-notification-region .lyra-notification { inline-size: auto; }
+}
+.lyra-notification--info { --lyra-notification-ink: var(--lyra-color-info); }
+.lyra-notification--success { --lyra-notification-ink: var(--lyra-color-success); }
+.lyra-notification--warning { --lyra-notification-ink: var(--lyra-color-warning); }
+.lyra-notification--danger { --lyra-notification-ink: var(--lyra-color-danger); }
+.lyra-notification--tinted { --lyra-notification-life: calc(var(--lyra-nt, 0s) + var(--lyra-nu, 0s)); }
+.lyra-notification--t1 { --lyra-nt: 10s; } .lyra-notification--t2 { --lyra-nt: 20s; } .lyra-notification--t3 { --lyra-nt: 30s; }
+.lyra-notification--u1 { --lyra-nu: 1s; } .lyra-notification--u2 { --lyra-nu: 2s; } .lyra-notification--u3 { --lyra-nu: 3s; }
+.lyra-notification--u4 { --lyra-nu: 4s; } .lyra-notification--u5 { --lyra-nu: 5s; } .lyra-notification--u6 { --lyra-nu: 6s; }
+.lyra-notification--u7 { --lyra-nu: 7s; } .lyra-notification--u8 { --lyra-nu: 8s; } .lyra-notification--u9 { --lyra-nu: 9s; }
+.lyra-notification--tinted::before { animation: lyra-notification-drain var(--lyra-notification-life) linear forwards; will-change: transform; background: var(--lyra-notification-tint); content: ""; inset: 0; position: absolute; transform-origin: left; }
+/* Right to left, the tint drains from the left edge towards the start. */
+.lyra-notification--tinted:dir(rtl)::before { transform-origin: right; }
+.lyra-notification > * { position: relative; }
+.lyra-notification:is(:hover,:focus-within)::before { animation-play-state: paused; }
+/* The severity mark is the alert's disc: the glyph of the severity alone in a disc of the alert size,
+   on the fill and ink of the alert of the same intention (bright with the dark ink for information and
+   success, deep with the light ink for warning and error). No side bar. The title line is as tall as
+   the disc, so mark, title and close button share one axis: the title is often all a card shows in a
+   pile. */
+.lyra-notification__mark { --lyra-notification-mark-fill: var(--lyra-color-info-bright); --lyra-notification-mark-ink: var(--lyra-color-on-bright); align-items: center; background: var(--lyra-notification-mark-fill); block-size: var(--lyra-alert-icon); border-radius: var(--lyra-radius-circle); color: var(--lyra-notification-mark-ink); display: inline-flex; flex: none; inline-size: var(--lyra-alert-icon); justify-content: center; }
+.lyra-notification--success .lyra-notification__mark { --lyra-notification-mark-fill: var(--lyra-color-success-bright); }
+.lyra-notification--warning .lyra-notification__mark { --lyra-notification-mark-fill: var(--lyra-color-warning-deep); --lyra-notification-mark-ink: var(--lyra-color-on-deep); }
+.lyra-notification--danger .lyra-notification__mark { --lyra-notification-mark-fill: var(--lyra-color-danger-deep); --lyra-notification-mark-ink: var(--lyra-color-on-deep); }
+.lyra-notification__glyph { block-size: var(--lyra-alert-glyph); display: block; flex: none; inline-size: var(--lyra-alert-glyph); }
+.lyra-notification__body { display: grid; gap: 0.25rem; min-inline-size: 0; }
+.lyra-notification__title { font-size: var(--lyra-font-size-base); font-weight: 600; line-height: var(--lyra-alert-icon); }
+.lyra-notification__message { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-base); line-height: 1.4; overflow-wrap: anywhere; }
+.lyra-notification--long .lyra-notification__message { max-block-size: 10.5rem; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 0.375rem; scrollbar-width: thin; }
+.lyra-notification--long .lyra-notification__message[data-collapsed] { mask: linear-gradient(#000 60%, transparent); max-block-size: calc(1.4em * 4); overflow: hidden; padding-inline-end: 0; }
+.lyra-notification__more,.lyra-notification__details,.lyra-notification__action { background: none; border: 0; color: var(--lyra-color-accent-strong); cursor: pointer; font: inherit; font-size: var(--lyra-font-size-base); justify-self: start; padding: 0; text-decoration: none; }
+:is(.lyra-notification__more,.lyra-notification__details,.lyra-notification__action):hover { text-decoration: underline; }
+/* The close button: a bare 44 px target whose top reaches up so the cross sits on the title's axis. */
+.lyra-notification__dismiss { align-items: center; background: transparent; color: var(--lyra-color-text); cursor: pointer; display: inline-flex; font: inherit; justify-content: center; margin: calc((var(--lyra-alert-icon) - 2.75rem) / 2) -0.375rem 0 0; padding: 0; }
+.lyra-notification__dismiss { border: 0; border-radius: var(--lyra-radius); font-size: var(--lyra-font-size-h4); min-height: 2.75rem; min-width: 2.75rem; }
+@keyframes lyra-notification-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .lyra-notification--tinted::before { animation: none; } }
+.lyra-tooltip { display: inline-block; position: relative; }
+.lyra-tooltip__content { background: var(--lyra-color-inverse-surface); border-radius: var(--lyra-radius); color: var(--lyra-color-on-inverse); inset-block-end: calc(100% + var(--lyra-space-xs)); inset-inline-start: 50%; max-width: 18rem; opacity: 0; padding: calc(var(--lyra-item-pad-y) - 2px) calc(var(--lyra-button-pad-x) - 0.25rem); pointer-events: none; position: absolute; transform: translateX(-50%); transition: opacity var(--lyra-duration-fast) ease; visibility: hidden; white-space: normal; width: max-content; overflow-wrap: anywhere; z-index: var(--lyra-z-tooltip); }
+/* Placed on the pointer by lyra-tooltip.js, which also keeps it inside the viewport. Fixed rather
+   than absolute so a tooltip raised from inside a scrolling grid is not clipped by it. The
+   data-lyra-tooltip-placed attribute only appears once that script is running, so without it the anchored
+   position above stays. The script keeps its state in attributes the component never renders: a render
+   writes the class again (a long tooltip unfolding) and would drop a class the script had added. */
+[data-lyra-tooltip-placed] .lyra-tooltip__content { inset: auto; inset-block-start: var(--lyra-tooltip-y); inset-inline-start: var(--lyra-tooltip-x); position: fixed; transform: translate(-50%, -100%); }
+/* A placed tooltip sits in the top layer (a manual popover, lyra-tooltip.js): the browser's own popover
+   frame, margin and scrolling are taken off, so it looks as it does in place and its arrow is not cut. */
+.lyra-tooltip__content:popover-open { block-size: auto; border: 0; margin: 0; overflow: visible; }
+/* At rest the hidden bubble keeps within its trigger: centred and up to 18rem wide, a hidden bubble
+   still counts in the page's scrollable width, and one near the edge of a 375 px screen made the page
+   scroll sideways (RET-002 n°28, PLAN-004 lot 10). Border-box, so its padding does not reach past the trigger
+   either. It hides at once, so the jump back is never seen. */
+.lyra-tooltip:not(:hover):not(:focus-within):not([data-lyra-tooltip-placed]) .lyra-tooltip__content { box-sizing: border-box; inset-inline-start: 0; max-width: 100%; transform: none; }
+.lyra-tooltip:hover .lyra-tooltip__content,
+.lyra-tooltip:focus-within .lyra-tooltip__content { opacity: 1; visibility: visible; }
+/* A small arrow ties the box to what it describes: centred under a box placed over its trigger, on
+   the pointer for a tracked one (lyra-tooltip.js), turned upward when the box is flipped below. */
+.lyra-tooltip__content::after { border: 0.3125rem solid transparent; border-top-color: var(--lyra-color-inverse-surface); content: ""; inset-block-start: 100%; inset-inline-start: clamp(0.5rem, var(--lyra-tooltip-arrow, 50%), calc(100% - 0.5rem)); position: absolute; transform: translateX(-50%); }
+[data-lyra-tooltip-below] .lyra-tooltip__content::after { border-bottom-color: var(--lyra-color-inverse-surface); border-top-color: transparent; inset-block-end: 100%; inset-block-start: auto; }
+/* MaxWidth: the widest the open box grows before it wraps; the text wraps, it is never cut. */
+.lyra-tooltip--narrow:is(:hover, :focus-within, [data-lyra-tooltip-placed]) .lyra-tooltip__content { max-width: 12rem; }
+/* The box stays 1rem narrower than the window, its padding included (its width is the content-box one). */
+.lyra-tooltip--wide:is(:hover, :focus-within, [data-lyra-tooltip-placed]) .lyra-tooltip__content { max-width: min(28rem, 100vw - 1rem - 2 * (var(--lyra-button-pad-x) - 0.25rem)); }
+/* A long text opens on a preview and a "Show more" action. The box then takes the pointer, and a
+   transparent bridge over the gap between it and the pointer keeps the hover alive on the way up
+   (or down when it is flipped below), so the action can be reached. Unfolded, the box scrolls
+   rather than overflow the window. */
+.lyra-tooltip--expandable:is(:hover, :focus-within) .lyra-tooltip__content { pointer-events: auto; }
+/* Lifted into the top layer (lyra-tooltip.js), the box is hovered alone: the browser no longer passes the
+   pointer's hover on to the tooltip around it, which then hid the box under the pointer on its way to
+   "Show more", and the press fell through to the page. The lifted box of a long tooltip stays open by its
+   own hover or focus. */
+.lyra-tooltip--expandable .lyra-tooltip__content:popover-open:is(:hover, :focus-within) { opacity: 1; pointer-events: auto; visibility: visible; }
+.lyra-tooltip--expandable .lyra-tooltip__content::before { block-size: 0.875rem; content: ""; inset-block-start: 100%; inset-inline: 0; position: absolute; }
+.lyra-tooltip--expandable[data-lyra-tooltip-below] .lyra-tooltip__content::before { inset-block-end: 100%; inset-block-start: auto; }
+.lyra-tooltip--expanded .lyra-tooltip__text { max-block-size: min(20rem, 55vh); overflow-y: auto; overscroll-behavior: contain; }
+.lyra-tooltip__text { display: block; }
+.lyra-tooltip__more { background: none; border: 0; border-radius: var(--lyra-radius); color: inherit; cursor: pointer; display: block; font: inherit; font-weight: 650; margin-block-start: var(--lyra-space-xs); padding: 0; text-decoration: underline; text-underline-offset: 0.15em; }
+.lyra-tooltip__more:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+/* Le pointeur doit se poser avant que l'infobulle paraisse ; elle part aussitôt qu'il s'en va. Le
+   focus clavier, lui, la montre sans attendre. */
+.lyra-tooltip { --lyra-tooltip-delay: 300ms; }
+/* Title tooltips (LyraTitleTooltips): one floating box for every title attribute of the page. */
+.lyra-title-tooltip { background: var(--lyra-color-inverse-surface); border-radius: var(--lyra-radius); box-shadow: var(--lyra-shadow-md); color: var(--lyra-color-on-inverse); font-size: var(--lyra-font-size-sm); inset-block-start: var(--lyra-title-tooltip-y, 0); inset-inline-start: var(--lyra-title-tooltip-x, 0); line-height: 1.35; max-width: 12rem; opacity: 0; overflow-wrap: anywhere; padding: 0.3125rem 0.5rem; pointer-events: none; position: fixed; transform: translateX(-50%); transition: opacity var(--lyra-duration-fast) ease; visibility: hidden; white-space: pre-line; width: max-content; z-index: var(--lyra-z-tooltip); }
+.lyra-title-tooltip--visible { opacity: 1; visibility: visible; }
+.lyra-title-tooltip::after { border: 0.3125rem solid transparent; border-top-color: var(--lyra-color-inverse-surface); content: ""; inset-block-start: 100%; inset-inline-start: clamp(0.5rem, var(--lyra-title-tooltip-arrow, 50%), calc(100% - 0.5rem)); position: absolute; transform: translateX(-50%); }
+.lyra-title-tooltip--below::after { border-bottom-color: var(--lyra-color-inverse-surface); border-top-color: transparent; inset-block-end: 100%; inset-block-start: auto; }
+@media (prefers-reduced-motion: reduce) { .lyra-title-tooltip { transition: none; } }
+.lyra-tooltip:hover .lyra-tooltip__content { transition: opacity var(--lyra-duration-fast) ease var(--lyra-tooltip-delay), visibility 0s linear var(--lyra-tooltip-delay); }
+.lyra-tooltip:focus-within .lyra-tooltip__content { transition: opacity var(--lyra-duration-fast) ease; }
+/* Animations réduites : le délai reste (ce n'est pas un mouvement), le fondu disparaît. */
+@media (prefers-reduced-motion: reduce) {
+    .lyra-tooltip__content,
+    .lyra-tooltip:focus-within .lyra-tooltip__content { transition: none; }
+    .lyra-tooltip:hover .lyra-tooltip__content { transition: opacity 0s linear var(--lyra-tooltip-delay), visibility 0s linear var(--lyra-tooltip-delay); }
+}
+.lyra-tooltip--delay-0 { --lyra-tooltip-delay: 0ms; }
+.lyra-tooltip--delay-100 { --lyra-tooltip-delay: 100ms; }
+.lyra-tooltip--delay-200 { --lyra-tooltip-delay: 200ms; }
+.lyra-tooltip--delay-300 { --lyra-tooltip-delay: 300ms; }
+.lyra-tooltip--delay-400 { --lyra-tooltip-delay: 400ms; }
+.lyra-tooltip--delay-500 { --lyra-tooltip-delay: 500ms; }
+.lyra-tooltip--delay-600 { --lyra-tooltip-delay: 600ms; }
+.lyra-tooltip--delay-700 { --lyra-tooltip-delay: 700ms; }
+.lyra-tooltip--delay-800 { --lyra-tooltip-delay: 800ms; }
+.lyra-tooltip--delay-900 { --lyra-tooltip-delay: 900ms; }
+.lyra-tooltip--delay-1000 { --lyra-tooltip-delay: 1000ms; }
+.lyra-tooltip--delay-1100 { --lyra-tooltip-delay: 1100ms; }
+.lyra-tooltip--delay-1200 { --lyra-tooltip-delay: 1200ms; }
+.lyra-tooltip--delay-1300 { --lyra-tooltip-delay: 1300ms; }
+.lyra-tooltip--delay-1400 { --lyra-tooltip-delay: 1400ms; }
+.lyra-tooltip--delay-1500 { --lyra-tooltip-delay: 1500ms; }
+.lyra-tooltip--delay-1600 { --lyra-tooltip-delay: 1600ms; }
+.lyra-tooltip--delay-1700 { --lyra-tooltip-delay: 1700ms; }
+.lyra-tooltip--delay-1800 { --lyra-tooltip-delay: 1800ms; }
+.lyra-tooltip--delay-1900 { --lyra-tooltip-delay: 1900ms; }
+.lyra-tooltip--delay-2000 { --lyra-tooltip-delay: 2000ms; }
+.lyra-context-menu { position: relative; }
+.lyra-overlay-portal { inset: 0; pointer-events: none; position: fixed; z-index: var(--lyra-z-portal); }
+.lyra-overlay-portal__entry { pointer-events: auto; position: relative; }
+/* The "⋮" menu: a borderless three-dot trigger, a vertical list of icon and label rows, placed under
+   the trigger by lyra-focus.js and kept inside the window. Its rows are menu rows, not buttons, so the
+   rules that size the buttons of a grid row do not reach them. */
+.lyra-overflow-menu { display: inline-flex; position: relative; vertical-align: middle; }
+.lyra-overflow-menu > .lyra-overflow-menu__trigger { border-color: transparent; }
+.lyra-overflow-menu > .lyra-overflow-menu__trigger:not(:hover, :active, [aria-expanded="true"]) { background: transparent; }
+/* At rest the trigger drops its relief, but a keyboard focus keeps the ring the relief sits beside. */
+.lyra-overflow-menu > .lyra-overflow-menu__trigger:not(:hover, :active, :focus-visible, [aria-expanded="true"]) { box-shadow: none; }
+.lyra-overflow-menu > .lyra-overflow-menu__trigger:focus-visible:not(:hover, :active, [aria-expanded="true"]) { box-shadow: var(--lyra-focus-ring); }
+/* One menu for the overflow, context, split button and profile menus (.lyra-menu, LyraMenuItem rows):
+   fixed to the window in the overlay portal, placed by lyra-focus.js under its trigger or at the
+   pointer and kept inside the window, hidden until placed. Its rows are menu rows, not buttons, so the
+   rules that size the buttons of a grid row do not reach them. */
+.lyra-menu { backdrop-filter: var(--lyra-overlay-filter, none); background: var(--lyra-overlay-background, var(--lyra-color-surface)); border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-shadow: var(--lyra-overlay-shadow, var(--lyra-shadow-md)); display: grid; gap: 1px; inset: auto; left: var(--lyra-menu-x, var(--lyra-space-md)); min-width: 11rem; padding: calc(var(--lyra-pop-pad) - 2px); position: fixed; top: var(--lyra-menu-y, var(--lyra-space-md)); z-index: var(--lyra-z-portal); }
+.lyra-menu:not([data-lyra-placed]) { visibility: hidden; }
+/* Never taller than the window, less its margin (8px each side, the margin lyra-focus.js keeps): a long
+   menu scrolls inside itself, without scrolling the page behind it, and the focus script keeps the
+   focused row in view. Its top is placed inside the window. */
+.lyra-menu { box-sizing: border-box; max-block-size: calc(100vh - 16px); max-block-size: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; }
+.lyra-menu:focus-visible,
+.lyra-menu [role="menu"]:focus-visible { outline: none; }
+.lyra-menu__item { align-items: center; background: transparent; border: 0; border-radius: var(--lyra-radius-sm); box-sizing: border-box; color: var(--lyra-color-text); cursor: pointer; display: flex; font: inherit; font-size: var(--lyra-control-font); gap: var(--lyra-space-sm); inline-size: 100%; padding: var(--lyra-item-pad-y) 0.625rem; text-align: start; text-decoration: none; white-space: nowrap; }
+.lyra-menu__item:hover:not(:disabled),
+.lyra-menu__item:focus-visible { background: var(--lyra-color-surface-hover); outline: none; }
+.lyra-menu__item:disabled { cursor: not-allowed; opacity: 0.5; }
+.lyra-menu__item--accent { color: var(--lyra-color-accent-strong); }
+.lyra-menu__item--info { color: var(--lyra-color-info); }
+.lyra-menu__item--success { color: var(--lyra-color-success); }
+.lyra-menu__item--warning { color: var(--lyra-color-warning); }
+.lyra-menu__item--danger { color: var(--lyra-color-danger); }
+.lyra-menu__icon { --lyra-icon-size: 1rem; align-items: center; block-size: 1.25rem; display: inline-flex; flex: none; inline-size: 1.25rem; justify-content: center; }
+.lyra-menu__label { flex: 1 1 auto; min-inline-size: 0; }
+/* A submenu (LyraSubMenu): the entry is a menu row with a chevron toward the inline end, mirrored in a
+   right-to-left page and shown filled while its list is open; the list is an .lyra-menu nested in the
+   entry's wrapper, fixed to the window like any menu and placed beside the entry by lyra-focus.js.
+   A menu that holds submenus scrolls like any other: its submenu is a manual popover, drawn by the
+   browser in the top layer, so the scrolling list never clips it (a menu with a backdrop filter is the
+   containing block of its fixed descendants, which its overflow would otherwise cut). A scroll of the
+   list closes the submenus opened from it. The popover's own box rules (auto margin, border, colour,
+   inset) are reset to those of a menu. */
+.lyra-menu__sub { display: block; }
+.lyra-menu__chevron { --lyra-icon-size: 1rem; align-items: center; color: var(--lyra-color-text-muted); display: inline-flex; flex: none; }
+.lyra-menu__chevron:dir(rtl) { transform: scaleX(-1); }
+.lyra-menu__item[aria-expanded="true"] { background: var(--lyra-color-surface-hover); }
+.lyra-menu__submenu { color: var(--lyra-color-text); margin: 0; max-inline-size: calc(100vw - 16px); }
+
+.lyra-breadcrumb__list { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); list-style: none; margin: 0; padding: 0; }
+.lyra-breadcrumb__item + .lyra-breadcrumb__item::before { color: var(--lyra-color-text-muted); content: "/"; margin-inline-end: var(--lyra-space-xs); }
+.lyra-breadcrumb a { color: var(--lyra-color-accent-strong); }
+/* Entries touch: their hover and current fills meet, with no strip of page between them. */
+.lyra-panel-menu { display: grid; gap: 0; grid-template-columns: minmax(0, 1fr); }
+.lyra-panel-menu__group { border: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+/* A group row is a link plus a chevron sitting side by side, so highlighting only the link left
+   the row half painted: the gap and the chevron stayed the surface colour. The row carries the
+   highlight instead, in the same colour the link paints, so the two coincide rather than differ. */
+.lyra-panel-menu__summary {
+    align-items: center;
+    border-radius: var(--lyra-radius);
+    display: flex;
+    gap: var(--lyra-space-xs);
+    transition: background-color var(--lyra-duration-fast) ease-in-out;
+}
+.lyra-panel-menu__summary:hover { background: var(--lyra-color-surface-hover); }
+.lyra-panel-menu__summary:has(.lyra-panel-menu__link--current) { background: var(--lyra-color-accent-subtle); }
+.lyra-panel-menu__summary .lyra-panel-menu__link { flex: 1 1 auto; min-width: 0; }
+
+/* A navigation entry is a destination, not body copy: it takes the text colour and drops the
+   underline, or every sidebar reads as a paragraph of links. */
+.lyra-panel-menu__link,
+.lyra-panel-menu__label {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    color: var(--lyra-color-text);
+    display: flex;
+    font: inherit;
+    gap: var(--lyra-space-sm);
+    padding: var(--lyra-item-pad-y) 11px;
+    text-align: start;
+    text-decoration: none;
+    width: 100%;
+}
+.lyra-panel-menu__link { cursor: pointer; transition: background-color var(--lyra-duration-fast) ease-in-out; }
+.lyra-panel-menu__link:hover { background: var(--lyra-color-surface-hover); }
+.lyra-panel-menu__link:focus-visible,
+.lyra-panel-menu__toggle:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-panel-menu__icon { align-items: center; display: inline-flex; flex: 0 0 auto; justify-content: center; }
+.lyra-panel-menu__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* An entry badge sits at the end of the row, after the text that may shrink before it. */
+.lyra-panel-menu__badge { align-items: center; display: inline-flex; flex: 0 0 auto; margin-inline-start: auto; }
+
+.lyra-panel-menu__toggle {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: var(--lyra-radius);
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    flex: 0 0 auto;
+    justify-content: center;
+    /* 0.25rem at the comfortable density, the box around the chevron following the row's density. */
+    padding: calc(var(--lyra-item-pad-y) * 4 / 7);
+}
+.lyra-panel-menu__chevron { height: 1.25em; transition: transform var(--lyra-duration-medium) ease; width: 1.25em; }
+.lyra-panel-menu__group--open > .lyra-panel-menu__summary .lyra-panel-menu__chevron { transform: rotate(180deg); }
+.lyra-panel-menu__children { background: color-mix(in srgb, var(--lyra-color-accent) 6%, transparent); border-radius: var(--lyra-radius); display: grid; margin-inline-start: var(--lyra-space-md); padding-inline-start: var(--lyra-space-sm); }
+/* display:grid l'emporterait sur le display:none implicite de [hidden] : le groupe replié doit
+   rester monté, ses enfants étant seuls à savoir qu'ils sont la page courante. */
+.lyra-panel-menu__children[hidden] { display: none; }
+/* The filter: an entry it leaves out stays mounted, and hidden, so the groups can still ask it whether
+   it matches. Their display would beat the implicit display:none of [hidden], hence the rule. */
+.lyra-panel-menu :is(.lyra-panel-menu__group, .lyra-panel-menu__link, .lyra-panel-menu__label)[hidden] { display: none; }
+.lyra-panel-menu__filter { margin-block-end: var(--lyra-space-sm); }
+.lyra-panel-menu__empty { color: var(--lyra-color-text-muted); margin: 0; padding: var(--lyra-item-pad-y) 11px; }
+.lyra-panel-menu__empty:empty { display: none; }
+.lyra-panel-menu [aria-current="page"],
+.lyra-panel-menu__link--current { background: var(--lyra-color-accent-subtle); color: var(--lyra-color-accent-strong); font-weight: 600; }
+
+/* Icon-only mode. The text stays in the tree for assistive technology and is taken out of the
+   visual flow rather than removed, which a title attribute could not replace. */
+.lyra-panel-menu--icons .lyra-panel-menu__text {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+/* Down to its icon, an entry has no room for its badge: the count is read on the full menu. */
+.lyra-panel-menu--icons .lyra-panel-menu__badge { display: none; }
+/* Rail icons keep their open-menu inset (centring moved them); size the rail to 2 insets + icon. */
+/* Rail: no chevron, the icon unfolds its group; children stay reachable and unindented. */
+.lyra-panel-menu--icons .lyra-panel-menu__toggle { display: none; }
+.lyra-panel-menu--icons .lyra-panel-menu__children {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+}
+/* An open group keeps a mark in the rail, by fill and never by an edge bar: its row takes the hover
+   fill and its unindented children sit on a faint accent tint, so they read as one group. */
+.lyra-panel-menu--icons .lyra-panel-menu__group--open > .lyra-panel-menu__summary > .lyra-panel-menu__link { background: var(--lyra-color-surface-hover); }
+/* Every entry of a sidebar menu is as tall as the rail is wide, open or folded: folded, each entry is
+   a square filling the rail from edge to edge, its fills cover the whole row, and neither the icons
+   nor the rows move between the two states. */
+.lyra-sidebar .lyra-panel-menu__link,
+.lyra-sidebar .lyra-panel-menu__label { min-block-size: var(--lyra-sidebar-rail); padding-inline: var(--lyra-sidebar-inset); }
+/* The group row itself stays bare in the rail: its square link carries the fills. */
+.lyra-panel-menu--icons .lyra-panel-menu__summary,
+.lyra-panel-menu--icons .lyra-panel-menu__summary:hover { background: transparent; }
+.lyra-panel-menu--icons .lyra-panel-menu__group--open > .lyra-panel-menu__children { background: color-mix(in srgb, var(--lyra-color-accent) 6%, transparent); border-radius: var(--lyra-radius); }
+
+@media (prefers-reduced-motion: reduce) {
+    .lyra-panel-menu__summary,
+    .lyra-panel-menu__link,
+    .lyra-panel-menu__chevron { transition: none; }
+}

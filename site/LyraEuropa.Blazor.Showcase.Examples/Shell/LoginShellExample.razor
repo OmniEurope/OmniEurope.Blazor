@@ -1,0 +1,36 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* The sign-in page laid out. The shell carries no authentication: the form and what submitting does are the
+   host's. LyraReturnUrl only ever renders a path of the application, never an outside address. SignUpHref
+   is the discreet invitation at the head of the footer, never a second button: without an address the line
+   is not drawn. *@
+<LyraLoginShell Title="Sign in" Description="Presentation only; no credentials are sent." Level="LyraHeadingLevel.H3"
+                SignUpHref="@SignUpHref" SignUpPrompt="No account?" SignUpText="Sign up">
+    <Logo><LyraIcon Name="LyraIconName.ShieldCheck" Size="LyraControlSize.Large" Label="Operations" /></Logo>
+    <ChildContent>
+        <EditForm Model="Credentials" OnSubmit="Submit">
+            <LyraStack Gap="LyraSpacing.Medium">
+                <LyraFormField For="workflows-login-user">
+                    <LabelContent>Username</LabelContent>
+                    <ChildContent><LyraTextBox Id="workflows-login-user" @bind-Value="Credentials.Name" Autocomplete="username" /></ChildContent>
+                </LyraFormField>
+                <LyraFormField For="workflows-login-password">
+                    <LabelContent>Password</LabelContent>
+                    <ChildContent><LyraPassword Id="workflows-login-password" @bind-Value="Credentials.Secret" Revealable="true" Autocomplete="current-password" /></ChildContent>
+                </LyraFormField>
+                @* LyraFormActions: the button stays in the form and sits at the end. *@
+                <LyraFormActions>
+                    <LyraButton ButtonType="LyraButtonType.Submit"><Icon><LyraIcon Name="LyraIconName.SignIn" /></Icon><ChildContent><span>Sign in</span></ChildContent></LyraButton>
+                </LyraFormActions>
+            </LyraStack>
+        </EditForm>
+    </ChildContent>
+    <FooterContent>
+        @if (Note is not null)
+        {
+            <LyraText role="status">@Note</LyraText>
+        }
+        <LyraText>Return after sign-in: @LyraReturnUrl.Resolve("/projects/12?tab=journal")</LyraText>
+        <LyraText>External address refused: @LyraReturnUrl.Resolve("//example.invalid/trap")</LyraText>
+    </FooterContent>
+</LyraLoginShell>

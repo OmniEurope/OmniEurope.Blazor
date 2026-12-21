@@ -1,0 +1,146 @@
+@page "/components/page-shell"
+@using LyraEuropa.Blazor.Showcase.Examples.Layout
+
+<GalleryPageFrame Slug="page-shell">
+    <Settings>
+        <LyraSettingsSection Title="@Text["PageShellSettingsTitle"]" Description="@Text["PageShellSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["PageShellContentWidth"]" Description="@Text["PageShellContentWidthDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraLayoutWidth" Options="@WidthOptions" @bind-Value="ContentWidth" Label="@Text["PageShellContentWidth"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PageShellScrollable"]" Description="@Text["PageShellScrollableDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Scrollable" aria-label="@Text["PageShellScrollable"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PageShellAutoHide"]" Description="@Text["PageShellAutoHideDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Eye" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AutoHideScrollbar" aria-label="@Text["PageShellAutoHide"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PageShellSticky"]" Description="@Text["PageShellStickyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Sticky" aria-label="@Text["PageShellSticky"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PageShellSurface"]" Description="@Text["PageShellSurfaceDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraHeaderSurface" Options="@SurfaceOptions" @bind-Value="Surface" Label="@Text["PageShellSurface"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PageShellFocusTarget"]" Description="@Text["PageShellFocusTargetDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.UserFocus" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="FocusTarget" aria-label="@Text["PageShellFocusTarget"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PageShellLabelledBy"]" Description="@Text["PageShellLabelledByDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Tag" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="LabelledBy" aria-label="@Text["PageShellLabelledBy"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PageShellWideCanvas"]" Description="@Text["PageShellWideCanvasDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="WideCanvas" aria-label="@Text["PageShellWideCanvas"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        @* Without its own scrolling, the frame scrolls and a sticky header sticks to it; with it, the shell takes
+           the height of the frame and the main area scrolls. *@
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PageShellPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["PageShellPreviewHint"]</LyraText>
+                <code class="gallery-shell-markup">@MainMarkup</code>
+                <div class="gallery-shell-viewport">
+                    <div class="@CanvasClass">
+                        <PageShellExample ContentWidth="ContentWidth" Scrollable="Scrollable" Sticky="Sticky" Surface="Surface"
+                                          FocusTarget="FocusTarget" LabelledBy="LabelledBy" AutoHideScrollbar="AutoHideScrollbar" />
+                    </div>
+                </div>
+            </ChildContent>
+        </LyraCard>
+
+        @* ContentWidth on a main area that scrolls by itself: the scrollbar stays at the right edge of the frame,
+           whether the column is centred or not. *@
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PageShellWidthsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["PageShellWidthsDescription"]</LyraText>
+                @foreach (var width in PageShellWidths.All)
+                {
+                    <LyraStack Gap="LyraSpacing.XSmall">
+                        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@WidthCaption(width)</LyraText>
+                        <div class="gallery-shell-viewport gallery-shell-viewport--short">
+                            <div class="gallery-shell-canvas gallery-shell-canvas--wide gallery-shell-canvas--fill">
+                                <PageShellWidthExample Width="width" />
+                            </div>
+                        </div>
+                    </LyraStack>
+                }
+            </ChildContent>
+        </LyraCard>
+
+        @* The side menu in its arrangements: pushing the content, at the end of a full-width shell, and floating over it. *@
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PageShellSidebarTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["PageShellSidebarDescription"]</LyraText>
+                <SidebarShellExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PageShellEndSidebarTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["PageShellEndSidebarDescription"]</LyraText>
+                <EndSidebarShellExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PageShellRailTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["PageShellRailDescription"]</LyraText>
+                <OverlayRailShellExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PageShellTabsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["PageShellTabsDescription"]</LyraText>
+                <div id="page-shell-tabs-scope" class="gallery-shell-tabs">
+                    <ScrollingTabsExample WheelScope="#page-shell-tabs-scope" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PageShellApplicationTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["PageShellApplicationDescription"]</LyraText>
+                <div class="gallery-shell-app">
+                    <ApplicationShellExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

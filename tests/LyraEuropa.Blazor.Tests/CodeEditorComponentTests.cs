@@ -1,0 +1,210 @@
+using Bunit;
+using Microsoft.JSInterop;
+using LyraEuropa.Blazor.Components;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// The .NET side of <see cref="LyraCodeEditor"/>: when Monaco is asked for, with what, and what
+/// happens without it. Monaco itself, served by the host, is exercised in a browser.
+/// </summary>
+public sealed class CodeEditorComponentTests : LyraBunitContext
+{
+    private const string ModulePath = LyraModules.CodeEditor;
+
+    /// <summary>The editor module, whose Monaco loads and mounts.</summary>
+    private BunitJSModuleInterop SetupMountingMonaco()
+    {
+        var module = JSInterop.SetupModule(ModulePath);
+        module.Setup<bool>("load", _ => true).SetResult(true);
+        module.Setup<bool>("mount", _ => true).SetResult(true);
+        return module;
+    }
+
+    /// <summary>An editor bound to <paramref name="value"/>, reporting its changes to <paramref name="changed"/> when given; <paramref name="extra"/> adds the rest.</summary>
+    private IRenderedComponent<LyraCodeEditor> RenderEditor(
+        string value,
+        Action<string>? changed = null,
+        Action<ComponentParameterCollectionBuilder<LyraCodeEditor>>? extra = null) =>
+        Render<LyraCodeEditor>(parameters =>
+        {
+            parameters.Add(component => component.Value, value);
+            if (changed is not null)
+            {
+                parameters.Add(component => component.ValueChanged, changed);
+            }
+
+            parameters.Add(component => component.ValueExpression, () => value);
+            extra?.Invoke(parameters);
+        });
+
+    [Fact]
+    public void PlainText_IsATextareaWithNoScriptAtAll()
+    {
+        var value = "a: 1";
+        var editor = RenderEditor(value, updated => value = updated, parameters => parameters
+            .Add(component => component.Id, "code")
+            .Add(component => component.Engine, LyraCodeEditorEngine.PlainText));
+
+        var area = editor.Find("textarea#code");
+        Assert.False(area.HasAttribute("hidden"));
+        Assert.Equal("off", area.GetAttribute("wrap"));
+        Assert.Empty(editor.FindAll(".lyra-code-editor__status"));
+
+        area.Input("a: 2");
+
+        Assert.Equal("a: 2", value);
+        Assert.Empty(JSInterop.Invocations);
+    }
+
+    [Fact]
+    public void Monaco_IsLoadedFromTheHostPath_ThenMountedWithTheValueAndTheOptions()
+    {
+        var module = SetupMountingMonaco();
+        var value = "stages:\n  - pipeline: build\n";
+        var editor = RenderEditor(value, extra: parameters => parameters
+            .Add(component => component.Language, "yaml")
+            .Add(component => component.ReadOnly, true)
+            .Add(component => component.MonacoPath, "assets/monaco/vs")
+            .Add(component => component.Links, [new LyraCodeEditorLink("pipeline", "pipeline:\\s*(\\S+)")]));
+
+        var load = Assert.Single(module.Invocations["load"]);
+        Assert.Equal("assets/monaco/vs", load.Arguments[0]);
+        Assert.Equal("fr-FR", load.Arguments[1]);
+        editor.WaitForAssertion(() => Assert.Single(module.Invocations["mount"]));
+        var mount = module.Invocations["mount"][0];
+        Assert.IsType<DotNetObjectReference<CodeEditorInteropBridge>>(mount.Arguments[1]);
+        var options = System.Text.Json.JsonSerializer.SerializeToElement(mount.Arguments[2]);
+        Assert.Equal(value, options.GetProperty("value").GetString());
+        Assert.Equal("yaml", options.GetProperty("language").GetString());
+        Assert.True(options.GetProperty("readOnly").GetBoolean());
+        Assert.Equal("pipeline", options.GetProperty("links")[0].GetProperty("name").GetString());
+        Assert.Equal("Ctrl+clic pour suivre le lien", options.GetProperty("links")[0].GetProperty("tooltip").GetString());
+        Assert.True(editor.Find("textarea").HasAttribute("hidden"));
+        Assert.False(editor.Find(".lyra-code-editor__host").HasAttribute("hidden"));
+        Assert.Equal("Ligne 1, colonne 1", editor.Find(".lyra-code-editor__status span").TextContent);
+    }
+
+    [Fact]
+    public async Task Monaco_ChangesReachTheValue_AndTheValueReachesMonaco_WithoutAnEcho()
+    {
+        var module = SetupMountingMonaco();
+        module.SetupVoid("setValue", _ => true).SetVoidResult();
+        module.SetupVoid("configure", _ => true).SetVoidResult();
+        var value = "{}";
+        var editor = RenderEditor(value, updated => value = updated, parameters => parameters
+            .Add(component => component.Language, "json"));
+        editor.WaitForAssertion(() => Assert.Single(module.Invocations["mount"]));
+        var bridge = editor.Instance.CreateInteropBridge();
+
+        await editor.InvokeAsync(() => bridge.OnCodeChanged("{ \"a\": 1 }"));
+        await editor.InvokeAsync(() => bridge.OnCursorChanged(1, 9));
+
+        Assert.Equal("{ \"a\": 1 }", value);
+        Assert.Empty(module.Invocations["setValue"]);
+        Assert.Equal("Ligne 1, colonne 9", editor.Find(".lyra-code-editor__status span").TextContent);
+
+        editor.Render(parameters => parameters.Add(component => component.Value, "[]").Add(component => component.Language, "yaml"));
+
+        Assert.Equal("[]", Assert.Single(module.Invocations["setValue"]).Arguments[1]);
+        var configure = Assert.Single(module.Invocations["configure"]);
+        Assert.Equal("yaml", System.Text.Json.JsonSerializer.SerializeToElement(configure.Arguments[1]).GetProperty("language").GetString());
+    }
+
+    [Fact]
+    public void Monaco_ThatCannotBeLoaded_LeavesAWorkingTextareaAndSaysSo()
+    {
+        var module = JSInterop.SetupModule(ModulePath);
+        module.Setup<bool>("load", _ => true).SetResult(false);
+        var value = "SELECT 1";
+        var editor = RenderEditor(value, updated => value = updated);
+
+        editor.WaitForAssertion(() => Assert.NotNull(editor.Find(".lyra-code-editor__notice")));
+        Assert.Empty(module.Invocations["mount"]);
+        var area = editor.Find("textarea");
+        Assert.False(area.HasAttribute("hidden"));
+
+        area.Input("SELECT 2");
+
+        Assert.Equal("SELECT 2", value);
+    }
+
+    [Fact]
+    public async Task FollowedLink_IsReportedWithItsTargetAndLine()
+    {
+        var module = SetupMountingMonaco();
+        LyraCodeEditorLinkEventArgs? followed = null;
+        var value = "pipeline: build";
+        var editor = RenderEditor(value, extra: parameters => parameters
+            .Add(component => component.OnLinkActivate, args => followed = args));
+
+        await editor.InvokeAsync(() => editor.Instance.CreateInteropBridge().OnLinkActivated("pipeline", "build", 1));
+
+        Assert.Equal(new LyraCodeEditorLinkEventArgs("pipeline", "build", 1), followed);
+    }
+
+    [Fact]
+    public void Height_IsSetThroughTheModule_AndMustBeACssLength()
+    {
+        var module = JSInterop.SetupModule(ModulePath);
+        module.SetupVoid("setHeight", _ => true).SetVoidResult();
+        var value = string.Empty;
+
+        RenderEditor(value, extra: parameters => parameters
+            .Add(component => component.Engine, LyraCodeEditorEngine.PlainText)
+            .Add(component => component.Height, "24rem"));
+
+        Assert.Equal("24rem", Assert.Single(module.Invocations["setHeight"]).Arguments[1]);
+        Assert.Throws<ArgumentException>(() => RenderEditor(value, extra: parameters => parameters
+            .Add(component => component.Height, "10rem; color: red")));
+    }
+
+    [Theory]
+    [InlineData("https://cdn.example.test/monaco/vs")]
+    [InlineData("//cdn.example.test/monaco/vs")]
+    public void MonacoPath_OnAnotherOrigin_IsRefused(string path)
+    {
+        var value = string.Empty;
+
+        var exception = Assert.Throws<ArgumentException>(() => RenderEditor(value, extra: parameters => parameters
+            .Add(component => component.MonacoPath, path)));
+
+        Assert.Equal(nameof(LyraCodeEditor.MonacoPath), exception.ParamName);
+    }
+
+    [Theory]
+    [InlineData("https://cdn.example.test/editor.js")]
+    [InlineData("//cdn.example.test/editor.js")]
+    [InlineData("data:text/javascript,export%20default%200")]
+    [InlineData(@"\\evil.example.test\editor.js")]
+    [InlineData("/\t/evil.example.test/editor.js")]
+    [InlineData("javascript:alert(1)")]
+    public void InteropModulePath_OnAnotherOrigin_IsRefused(string path)
+    {
+        var value = string.Empty;
+
+        var exception = Assert.Throws<ArgumentException>(() => RenderEditor(value, extra: parameters => parameters
+            .Add(component => component.InteropModulePath, path)));
+
+        Assert.Equal(nameof(LyraCodeEditor.InteropModulePath), exception.ParamName);
+    }
+
+    [Fact]
+    public async Task Disabled_MakesMonacoReadOnly_DisablesTheFallback_AndKeepsTheValue()
+    {
+        var module = SetupMountingMonaco();
+        var value = "a: 1";
+        var editor = RenderEditor(value, updated => value = updated, parameters => parameters
+            .Add(component => component.Disabled, true));
+
+        editor.WaitForAssertion(() => Assert.Single(module.Invocations["mount"]));
+        var options = System.Text.Json.JsonSerializer.SerializeToElement(module.Invocations["mount"][0].Arguments[2]);
+        Assert.True(options.GetProperty("readOnly").GetBoolean());
+        Assert.True(editor.Find("textarea").HasAttribute("disabled"));
+        Assert.Contains("lyra-code-editor--disabled", editor.Find(".lyra-code-editor").ClassList);
+
+        await editor.InvokeAsync(() => editor.Instance.CreateInteropBridge().OnCodeChanged("a: 2"));
+
+        Assert.Equal("a: 1", value);
+    }
+}

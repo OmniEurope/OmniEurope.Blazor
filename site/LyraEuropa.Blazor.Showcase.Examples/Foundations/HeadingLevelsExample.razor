@@ -1,0 +1,10 @@
+@* The six heading levels: each is the HTML tag of the same number and a size on the scale. *@
+<LyraStack Gap="LyraSpacing.Small">
+    @foreach (var level in Levels)
+    {
+        <LyraRow @key="level" Gap="LyraSpacing.Medium" Align="LyraAlignment.Center" Wrap="true">
+            <code>@TypographySpecimens.LevelTag(level)</code>
+            <LyraHeading Level="level">Level @((int)level) heading</LyraHeading>
+        </LyraRow>
+    }
+</LyraStack>

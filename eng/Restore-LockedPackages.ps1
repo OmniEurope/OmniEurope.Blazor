@@ -36,7 +36,7 @@ if ($wanted.Count -eq 0) { throw 'The lock files declare no downloadable package
 
 # The project is written outside the repository on purpose: a Directory.Build.props or a central
 # package management file would otherwise apply to it and change what gets restored.
-$stagingRoot = Join-Path ([IO.Path]::GetTempPath()) ("omnieurope-download-" + [Guid]::NewGuid().ToString('n'))
+$stagingRoot = Join-Path ([IO.Path]::GetTempPath()) ("lyraeuropa-download-" + [Guid]::NewGuid().ToString('n'))
 New-Item -ItemType Directory -Path $stagingRoot -Force | Out-Null
 try {
     $downloads = foreach ($package in $wanted.Values) {

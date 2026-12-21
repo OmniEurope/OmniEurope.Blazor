@@ -1,0 +1,139 @@
+@page "/"
+
+<PageTitle>@Text["PageTitle"]</PageTitle>
+
+<LyraComponentsHost OverlayService="@Overlays">
+    <header class="catalog-hero">
+        <LyraHeading Level="LyraHeadingLevel.H1">@Text["CatalogHeading"]</LyraHeading>
+        <p>@Text["HeroBefore"] <code>unsafe-inline</code> @Text["HeroBetween"] <code>unsafe-eval</code>, @Text["HeroAfter"]</p>
+        <div class="catalog-summary">
+            <div><strong>37</strong><span>@Text["CoverageLabel"]</span></div>
+            <div><strong>0</strong><span>@Text["InlineStyleLabel"]</span></div>
+            <div><strong>12</strong><span>@Text["FamilyLabel"]</span></div>
+        </div>
+    </header>
+
+    <section class="catalog-section" aria-labelledby="foundations-title">
+        <LyraHeading Level="LyraHeadingLevel.H2" Id="foundations-title">@Text["FoundationsTitle"]</LyraHeading>
+        <div class="catalog-grid">
+            <LyraCard Class="catalog-card">
+                <HeaderContent>@Text["ButtonsStates"]</HeaderContent>
+                <ChildContent>
+                    <div class="catalog-row">
+                        <LyraButton>@Text["Primary"]</LyraButton>
+                        <LyraButton Variant="LyraButtonVariant.Secondary">@Text["Secondary"]</LyraButton>
+                        <LyraButton Variant="LyraButtonVariant.Danger">@Text["Danger"]</LyraButton>
+                        <LyraButton Busy="true">@Text["Loading"]</LyraButton>
+                        <LyraToggleButton @bind-Value="ToggleValue">@Text["Toggle"]</LyraToggleButton>
+                    </div>
+                </ChildContent>
+            </LyraCard>
+            <LyraCard Class="catalog-card">
+                <HeaderContent>@Text["Messages"]</HeaderContent>
+                <ChildContent>
+                    <div class="catalog-list">
+                        <LyraAlert Severity="LyraSeverity.Info" Title="@Text["Information"]">@Text["InfoMessage"]</LyraAlert>
+                        <LyraAlert Severity="LyraSeverity.Success" Title="@Text["Success"]">@Text["SuccessMessage"]</LyraAlert>
+                        <LyraProgressBar Value="68" Label="@Text["Progress"]" />
+                        <LyraSkeleton LineCount="2" />
+                    </div>
+                </ChildContent>
+            </LyraCard>
+            <LyraCard Class="catalog-card">
+                <HeaderContent>@Text["Overlays"]</HeaderContent>
+                <ChildContent>
+                    <div class="catalog-row">
+                        <LyraButton Id="catalog-open-dialog" OnClick="@(_ => OpenDialog())"><Icon><LyraIcon Name="LyraIconName.Info" Size="LyraControlSize.Small" /></Icon> <ChildContent><span>@Text["OpenDialog"]</span></ChildContent></LyraButton>
+                        <LyraButton Id="catalog-notify" Variant="LyraButtonVariant.Secondary" OnClick="@(_ => Notify())"><Icon><LyraIcon Name="LyraIconName.Warning" Size="LyraControlSize.Small" /></Icon> <ChildContent><span>@Text["Notify"]</span></ChildContent></LyraButton>
+                        <LyraTooltip Text="@Text["Tooltip"]" Focusable="true">@Text["TooltipTrigger"]</LyraTooltip>
+                    </div>
+                </ChildContent>
+            </LyraCard>
+        </div>
+    </section>
+
+    <section class="catalog-section" aria-labelledby="forms-title">
+        <LyraHeading Level="LyraHeadingLevel.H2" Id="forms-title">@Text["FormsTitle"]</LyraHeading>
+        <LyraCard Class="catalog-card">
+            <EditForm EditContext="@EditContext" class="catalog-form">
+                <LyraFormField For="catalog-name" Label="@Text["NameLabel"]" Required="true">
+                    <LyraTextBox Id="catalog-name" Placeholder="@Text["NamePlaceholder"]" @bind-Value="Model.Name" />
+                    <LyraRequiredValidator TValue="string" For="@(() => Model.Name)" />
+                </LyraFormField>
+                <LyraFormField For="catalog-notes">
+                    <LabelContent>@Text["Notes"]</LabelContent>
+                    <ChildContent><LyraTextArea Id="catalog-notes" ShowCount="true" MaxLength="120" @bind-Value="Model.Notes" /></ChildContent>
+                </LyraFormField>
+                <LyraFormField For="catalog-choice">
+                    <LabelContent>@Text["Choice"]</LabelContent>
+                    <ChildContent><LyraDropDown TValue="string" Id="catalog-choice" Options="@Options" @bind-Value="Model.Choice" /></ChildContent>
+                </LyraFormField>
+                <LyraFormField For="catalog-search">
+                    <LabelContent>@Text["Search"]</LabelContent>
+                    <ChildContent><LyraAutocomplete TValue="string" Id="catalog-search" Search="SearchAsync" Debounce="TimeSpan.FromMilliseconds(100)" @bind-Value="Model.Search" /></ChildContent>
+                </LyraFormField>
+                <LyraFormField For="catalog-date">
+                    <LabelContent>@Text["Date"]</LabelContent>
+                    <ChildContent><LyraDatePicker Id="catalog-date" @bind-Value="Model.Date" /></ChildContent>
+                </LyraFormField>
+                <LyraFormField For="catalog-slider">
+                    <LabelContent>@Text["Value"]</LabelContent>
+                    <ChildContent><LyraSlider Id="catalog-slider" @bind-Value="Model.Amount" /></ChildContent>
+                </LyraFormField>
+                <LyraFormField For="catalog-color">
+                    <LabelContent>@Text["Color"]</LabelContent>
+                    <ChildContent><LyraColorPicker Id="catalog-color" @bind-Value="Model.Color" /></ChildContent>
+                </LyraFormField>
+                <LyraFormField For="catalog-upload-input">
+                    <LabelContent>@Text["File"]</LabelContent>
+                    <ChildContent><LyraUpload Id="catalog-upload-input" AllowedContentTypes="@AllowedTypes" /></ChildContent>
+                </LyraFormField>
+            </EditForm>
+        </LyraCard>
+    </section>
+
+    <section class="catalog-section" aria-labelledby="navigation-title">
+        <LyraHeading Level="LyraHeadingLevel.H2" Id="navigation-title">@Text["NavigationTitle"]</LyraHeading>
+        <LyraBreadcrumb><LyraBreadcrumbItem Href="/">@Text["Home"]</LyraBreadcrumbItem><LyraBreadcrumbItem Current="true">@Text["Catalog"]</LyraBreadcrumbItem></LyraBreadcrumb>
+        <LyraTabs @bind-Value="Tab">
+            <LyraTabsItem Key="list" Title="@Text["List"]">
+                <LyraDataList TItem="string" Items="@Names" ItemTemplate="@NameTemplate" />
+            </LyraTabsItem>
+            <LyraTabsItem Key="tree" Title="@Text["Tree"]">
+                <LyraTree TValue="string" Multiple="true" @bind-Value="TreeSelection">
+                    <LyraTreeItem TValue="string" Value="@Alpha" Text="@Text["Europe"]" Expanded="true">
+                        <LyraTreeItem TValue="string" Value="@Beta" Text="@Text["Belgium"]" />
+                    </LyraTreeItem>
+                </LyraTree>
+            </LyraTabsItem>
+        </LyraTabs>
+    </section>
+
+    <section class="catalog-section" aria-labelledby="data-title">
+        <LyraHeading Level="LyraHeadingLevel.H2" Id="data-title">@Text["DataTitle"]</LyraHeading>
+        <LyraDataGrid TItem="CatalogRow" Items="@Rows" Caption="@Text["GridCaption"]" ScrollMode="LyraDataGridScrollMode.Paged" HeaderWrap="LyraDataGridHeaderWrap.Truncate" PageSize="5" SelectionMode="LyraDataGridSelectionMode.Multiple" KeyOf="row => row.Id" @bind-Value="GridSelection">
+            <Columns>
+                <LyraDataGridColumn TItem="CatalogRow" Key="name" Title="@Text["NameColumn"]" Value="row => row.Name" Filterable="true" />
+                <LyraDataGridColumn TItem="CatalogRow" Key="value" Title="@Text["ValueColumn"]" Value="row => row.Value" />
+            </Columns>
+        </LyraDataGrid>
+        <div class="catalog-chart">
+            <LyraChart Id="catalog-chart" Label="@Text["ChartTitle"]" Description="@Text["ChartDescription"]" DataTableContent="@ChartTable">
+                <LyraGridLines />
+                <LyraCategoryAxis Labels="@ChartLabels" />
+                <LyraValueAxis />
+                <LyraLineSeries Data="@ChartPoints" Title="@Text["Measure"]" />
+                <LyraMarkers Data="@ChartPoints" />
+            </LyraChart>
+        </div>
+    </section>
+
+    <section class="catalog-section" aria-labelledby="time-title">
+        <LyraHeading Level="LyraHeadingLevel.H2" Id="time-title">@Text["TimeTitle"]</LyraHeading>
+        <LyraScheduler Date="@SchedulerDate" Items="@Appointments" TimeZone="@TimeZoneInfo.Utc" />
+        <EditForm EditContext="@EditContext">
+            @* The CDP probe (eng/Test-CatalogProbe.mjs) drives the source face: it selects text in the textarea. *@
+            <LyraHtmlEditor Id="catalog-editor" Mode="LyraHtmlEditorMode.Source" @bind-Value="Model.Html" />
+        </EditForm>
+    </section>
+</LyraComponentsHost>

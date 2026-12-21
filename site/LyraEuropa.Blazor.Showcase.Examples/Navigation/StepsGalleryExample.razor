@@ -1,0 +1,15 @@
+@* The same three steps on the first, a middle and the last step, then with a disabled step. Each strip
+   derives its element ids from the index alone, so each is given a distinct id prefix. *@
+<LyraTileGrid Columns="4" MinColumnWidth="18rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    @foreach (var sample in Samples)
+    {
+        <LyraStack Gap="LyraSpacing.XSmall">
+            <LyraText Element="LyraTextElement.Strong">@sample.Caption</LyraText>
+            <LyraSteps Label="@sample.Caption" Value="@sample.Value">
+                <LyraStepsItem Id="@($"steps-{sample.Key}-0")" Index="0" Title="Filing" />
+                <LyraStepsItem Id="@($"steps-{sample.Key}-1")" Index="1" Title="Review" />
+                <LyraStepsItem Id="@($"steps-{sample.Key}-2")" Index="2" Title="Decision" Disabled="@sample.DecisionDisabled" />
+            </LyraSteps>
+        </LyraStack>
+    }
+</LyraTileGrid>

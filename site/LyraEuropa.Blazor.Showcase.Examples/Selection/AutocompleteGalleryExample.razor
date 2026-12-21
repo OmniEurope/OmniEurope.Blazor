@@ -1,0 +1,49 @@
+@* Three more fields on the same source: a value set in advance and shown through FormatValue, a field that
+   waits for three characters with no debounce, and a disabled field. *@
+<LyraTileGrid Columns="4" MinColumnWidth="16rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="autocomplete-preset">
+            <LabelContent>Initial value shown through FormatValue</LabelContent>
+            <ChildContent>
+                <LyraAutocomplete TValue="string"
+                                  Id="autocomplete-preset"
+                                  ShowToggle="ShowToggle"
+                                  Search="SearchAsync"
+                                  @bind-Value="PresetCity"
+                                  FormatValue="@AutocompleteCities.NameOf" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(PresetCity ?? "null")</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="autocomplete-strict">
+            <LabelContent>Three characters, no debounce</LabelContent>
+            <ChildContent>
+                <LyraAutocomplete TValue="string"
+                                  Id="autocomplete-strict"
+                                  ShowToggle="ShowToggle"
+                                  Search="SearchAsync"
+                                  @bind-Value="StrictCity"
+                                  MinimumLength="3"
+                                  Debounce="TimeSpan.Zero"
+                                  Placeholder="Type three letters" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(StrictCity ?? "null")</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="autocomplete-disabled" Disabled="true">
+            <LabelContent>Disabled field</LabelContent>
+            <ChildContent>
+                <LyraAutocomplete TValue="string"
+                                  Id="autocomplete-disabled"
+                                  ShowToggle="ShowToggle"
+                                  Search="SearchAsync"
+                                  @bind-Value="FrozenCity"
+                                  FormatValue="@AutocompleteCities.NameOf"
+                                  Disabled="true" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@FrozenCity</code></LyraText>
+    </LyraStack>
+</LyraTileGrid>

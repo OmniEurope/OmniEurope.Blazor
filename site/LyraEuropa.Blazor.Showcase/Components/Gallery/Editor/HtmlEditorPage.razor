@@ -1,0 +1,186 @@
+@page "/components/html-editor"
+@using LyraEuropa.Blazor.Showcase.Examples.Editor
+
+<GalleryPageFrame Slug="html-editor">
+    <Settings>
+        <LyraSettingsSection Title="@Text["HtmlEditorSettingsTitle"]" Description="@Text["HtmlEditorSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["HtmlEditorToolbarRows"]">
+                <ChildContent><LyraSwitch @bind-Value="LimitToolbarRows" aria-label="@Text["HtmlEditorToolbarRows"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["HtmlEditorToolbarLabels"]">
+                <ChildContent><LyraSwitch @bind-Value="ToolbarLabels" aria-label="@Text["HtmlEditorToolbarLabels"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["HtmlEditorMode"]" Description="@Text["HtmlEditorModeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.FileHtml" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraHtmlEditorMode" Options="@ModeOptions" @bind-Value="Mode" Label="@Text["HtmlEditorMode"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorToolbar"]" Description="@Text["HtmlEditorToolbarDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sliders" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="HtmlEditorToolbarChoice" Options="@ToolbarOptions" @bind-Value="Toolbar" Label="@Text["HtmlEditorToolbar"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorCommand"]" Description="@Text["HtmlEditorCommandDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Add" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowCommand" aria-label="@Text["HtmlEditorCommand"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorCustomTools"]" Description="@Text["HtmlEditorCustomToolsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowCustomTools" aria-label="@Text["HtmlEditorCustomTools"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorBold"]" Description="@Text["HtmlEditorBoldDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextB" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="EnableBold" aria-label="@Text["HtmlEditorBold"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorItalic"]" Description="@Text["HtmlEditorItalicDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextItalic" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="EnableItalic" aria-label="@Text["HtmlEditorItalic"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorSubscript"]" Description="@Text["HtmlEditorSubscriptDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSubscript" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="EnableSubscript" aria-label="@Text["HtmlEditorSubscript"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorSuperscript"]" Description="@Text["HtmlEditorSuperscriptDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSuperscript" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="EnableSuperscript" aria-label="@Text["HtmlEditorSuperscript"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorIndent"]" Description="@Text["HtmlEditorIndentDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextIndent" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="EnableIndent" aria-label="@Text["HtmlEditorIndent"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorOutdent"]" Description="@Text["HtmlEditorOutdentDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextOutdent" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="EnableOutdent" aria-label="@Text["HtmlEditorOutdent"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorPreview"]" Description="@Text["HtmlEditorPreviewDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Monitor" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowPreview" aria-label="@Text["HtmlEditorPreview"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorDisabled"]" Description="@Text["HtmlEditorDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["HtmlEditorDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["HtmlEditorRows"]" Description="@Text["HtmlEditorRowsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="RowsValue"
+                                Minimum="3"
+                                Maximum="20"
+                                Step="1"
+                                ShowValue="true"
+                                aria-label="@Text["HtmlEditorRows"]" />
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["HtmlEditorCharactersTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["HtmlEditorCharactersDescription"]</LyraText>
+                <HtmlEditorCharactersExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["HtmlEditorPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <HtmlEditorExample @bind-Body="Body"
+                                   @bind-Mode="Mode"
+                                   Toolbar="Toolbar"
+                                   ShowSignatureCommand="ShowCommand"
+                                   ShowCustomTools="ShowCustomTools"
+                                   HiddenActions="HiddenActions"
+                                   LimitToolbarRows="LimitToolbarRows"
+                                   ToolbarLabels="ToolbarLabels"
+                                   ShowPreview="ShowPreview"
+                                   Disabled="Disabled"
+                                   Rows="Rows" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["HtmlEditorRenderedTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["HtmlEditorRenderedDescription"]</LyraText>
+                <div class="gallery-editor-rendered"><HtmlEditorRenderedExample Body="@Body" /></div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["HtmlEditorBoundTitle"]</HeaderContent>
+            <ChildContent><HtmlEditorBoundExample Body="@Body" /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["HtmlEditorGalleryTitle"]</HeaderContent>
+            <ChildContent><HtmlEditorGalleryExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["HtmlEditorHostCommandsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["HtmlEditorHostCommandsDescription"]</LyraText>
+                <HtmlEditorHostCommandsExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["HtmlEditorAnnotatedTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["HtmlEditorAnnotatedDescription"]</LyraText>
+                <HtmlEditorAnnotatedExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["HtmlEditorExtensionTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["HtmlEditorExtensionDescription"]</LyraText>
+                <HtmlEditorExtensionExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["HtmlEditorDialogTitle"]</HeaderContent>
+            <ChildContent><HtmlEditorDialogExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["HtmlEditorMailTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["HtmlEditorMailDescription"]</LyraText>
+                <MailTemplateExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["HtmlEditorIconsTitle"]</HeaderContent>
+            <ChildContent><HtmlEditorIconsExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

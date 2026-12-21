@@ -1,0 +1,61 @@
+@page "/components/icons"
+@using LyraEuropa.Blazor.Showcase.Examples.Foundations
+
+<GalleryPageFrame Slug="icons">
+    <Settings>
+        <LyraSettingsSection Title="@Text["IconsSettingsTitle"]" Description="@Text["IconsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["IconsSize"]" Description="@Text["IconsSizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraControlSize" Options="@SizeOptions" @bind-Value="Size" Label="@Text["IconsSize"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["IconsSelected"]" Description="@Text["IconsSelectedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Star" /></Icon>
+                <ChildContent>
+                    <LyraDropDown TValue="LyraIconName" Options="@IconOptions" @bind-Value="SelectedIcon" Label="@Text["IconsSelected"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["IconsLabel"]" Description="@Text["IconsLabelDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Chat" /></Icon>
+                <ChildContent>
+                    <LyraTextBox @bind-Value="LabelText" Placeholder="@Text["IconsLabelPlaceholder"]" aria-label="@Text["IconsLabel"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["IconsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <IconPreviewExample Name="SelectedIcon" Size="Size" Label="@LabelText" />
+                    <LyraText Element="LyraTextElement.Strong">@Text["IconsSizesTitle"]</LyraText>
+                    <IconSizesExample Name="SelectedIcon" />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["IconsGlyphTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["IconsGlyphDescription"]</LyraText>
+                    <IconGlyphExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["IconsGalleryTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["IconsGalleryDescription"]</LyraText>
+                    <div class="gallery-icons-grid">
+                        <IconGalleryExample Size="Size" Selected="SelectedIcon" SelectedChanged="@(icon => SelectedIcon = icon)" />
+                    </div>
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

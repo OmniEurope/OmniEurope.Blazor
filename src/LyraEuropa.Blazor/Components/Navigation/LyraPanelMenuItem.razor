@@ -1,0 +1,125 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@inject NavigationManager Navigation
+@implements IDisposable
+
+@if (ChildContent is not null)
+{
+    @* A group is a controlled disclosure rather than a <details>: the open state has to follow the
+       active route, and a <details> the browser toggles on its own drifts away from that. *@
+    <div @attributes="AdditionalAttributes"
+         id="@Id"
+         class="@Css("lyra-panel-menu__group", IsOpen ? "lyra-panel-menu__group--open" : "lyra-panel-menu__group--closed")"
+         hidden="@IsFilteredOut">
+        <div class="lyra-panel-menu__summary">
+            @if (!string.IsNullOrWhiteSpace(Href) && !IconsOnly)
+            {
+                @* A group that names a route is navigable as well as expandable, which is what a
+                   section landing page needs. The chevron stays its own control, so reaching the
+                   children never costs a navigation. Down to an icon there is no chevron left, so
+                   the icon unfolds instead of navigating: reaching the children matters more than
+                   reaching a landing page that every child can still lead to. *@
+                <a class="@GroupLinkClass"
+                   href="@SafeHref"
+                   aria-current="@(IsCurrent ? "page" : null)"
+                   @onclick="HandleGroupLinkClickAsync"
+                   @onclick:preventDefault="@GuardsNavigation">
+                    @if (Icon is not null)
+                    {
+                        <span class="lyra-panel-menu__icon" aria-hidden="true">@Icon</span>
+                    }
+                    <span class="lyra-panel-menu__text">@Text</span>
+                    @if (Badge is not null)
+                    {
+                        <span class="lyra-panel-menu__badge">@Badge</span>
+                    }
+                </a>
+            }
+            else
+            {
+                <button type="button"
+                        class="@GroupLinkClass"
+                        aria-expanded="@(IsOpen ? "true" : "false")"
+                        aria-controls="@ChildrenId"
+                        @onclick="HandleGroupClickAsync">
+                    @if (Icon is not null)
+                    {
+                        <span class="lyra-panel-menu__icon" aria-hidden="true">@Icon</span>
+                    }
+                    <span class="lyra-panel-menu__text">@Text</span>
+                    @if (Badge is not null)
+                    {
+                        <span class="lyra-panel-menu__badge">@Badge</span>
+                    }
+                </button>
+            }
+
+            <button type="button"
+                    class="lyra-panel-menu__toggle"
+                    aria-expanded="@(IsOpen ? "true" : "false")"
+                    aria-controls="@ChildrenId"
+                    aria-label="@ToggleLabel"
+                    @onclick="Toggle">
+                <svg class="lyra-panel-menu__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                </svg>
+            </button>
+        </div>
+
+        @* The context flows down even while the group is collapsed: it is what the children use
+           to report they are the current page, and therefore what expands the group. *@
+        <CascadingValue Value="OwnContext" IsFixed="true">
+            <div id="@ChildrenId" class="lyra-panel-menu__children" hidden="@(!IsOpen)">@ChildContent</div>
+        </CascadingValue>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(Href))
+{
+    <a @attributes="AdditionalAttributes"
+       id="@Id"
+       class="@LinkClass"
+       hidden="@IsFilteredOut"
+       href="@SafeHref"
+       aria-current="@(IsCurrent ? "page" : null)"
+       @onclick="HandleNavigateAsync"
+       @onclick:preventDefault="@GuardsNavigation">
+        @if (Icon is not null)
+        {
+            <span class="lyra-panel-menu__icon" aria-hidden="true">@Icon</span>
+        }
+        <span class="lyra-panel-menu__text">@Text</span>
+        @if (Badge is not null)
+        {
+            <span class="lyra-panel-menu__badge">@Badge</span>
+        }
+    </a>
+}
+else if (OnClick.HasDelegate)
+{
+    <button @attributes="AdditionalAttributes" type="button" id="@Id" class="@LinkClass" hidden="@IsFilteredOut" @onclick="OnClick">
+        @if (Icon is not null)
+        {
+            <span class="lyra-panel-menu__icon" aria-hidden="true">@Icon</span>
+        }
+        <span class="lyra-panel-menu__text">@Text</span>
+        @if (Badge is not null)
+        {
+            <span class="lyra-panel-menu__badge">@Badge</span>
+        }
+    </button>
+}
+else
+{
+    <span @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-panel-menu__label")" hidden="@IsFilteredOut">
+        @if (Icon is not null)
+        {
+            <span class="lyra-panel-menu__icon" aria-hidden="true">@Icon</span>
+        }
+        <span class="lyra-panel-menu__text">@Text</span>
+        @if (Badge is not null)
+        {
+            <span class="lyra-panel-menu__badge">@Badge</span>
+        }
+    </span>
+}

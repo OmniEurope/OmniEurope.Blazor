@@ -1,0 +1,382 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraInputBase<string>
+@implements IAsyncDisposable
+
+@* The editor is written once and placed either alone or inside the document frame (the sheet and
+   the status bar), which wraps it without changing it. *@
+@{
+    @* The rows of the context menu: the menu around them is the package's one menu (ContextMenuList). *@
+    RenderFragment contextMenuItems =
+        @<text>
+            @* A passage a proofreader flagged: its explanation, its corrections, then what can be done with it. *@
+            @if (_proofreading?.Issue is { } issue && _proofreading.Proofreader is { } proofreader)
+            {
+                @if (!string.IsNullOrWhiteSpace(issue.Message))
+                {
+                    <LyraMenuItem Disabled="true" data-proofreading="message"><ChildContent>@issue.Message</ChildContent></LyraMenuItem>
+                }
+
+                @if (_proofreading.Loading)
+                {
+                    <LyraMenuItem Disabled="true" data-proofreading="loading"><ChildContent>@Localize("HtmlEditorProofreadingLoading")</ChildContent></LyraMenuItem>
+                }
+                else if (_proofreading.Suggestions.Count == 0)
+                {
+                    <LyraMenuItem Disabled="true" data-proofreading="none"><ChildContent>@Localize("HtmlEditorProofreadingNoSuggestion")</ChildContent></LyraMenuItem>
+                }
+                else
+                {
+                    @foreach (var suggestion in _proofreading.Suggestions)
+                    {
+                        <LyraMenuItem data-proofreading="suggestion" OnClick="() => ApplyCorrectionAsync(suggestion)"><ChildContent><strong>@suggestion</strong></ChildContent></LyraMenuItem>
+                    }
+                }
+
+                <span class="lyra-html-editor__menu-separator" role="separator"></span>
+                <LyraMenuItem data-proofreading="ignore" OnClick="IgnoreIssueAsync"><ChildContent>@Localize("HtmlEditorProofreadingIgnore")</ChildContent></LyraMenuItem>
+                @if (proofreader.CanIgnoreAll)
+                {
+                    <LyraMenuItem data-proofreading="ignore-all" OnClick="() => RecordIssueAsync(false)"><ChildContent>@Localize("HtmlEditorProofreadingIgnoreAll")</ChildContent></LyraMenuItem>
+                }
+
+                @if (proofreader.CanAddToDictionary)
+                {
+                    <LyraMenuItem data-proofreading="add" OnClick="() => RecordIssueAsync(true)"><ChildContent>@Localize("HtmlEditorProofreadingAddToDictionary")</ChildContent></LyraMenuItem>
+                }
+
+                @if (_extensionSet.ContextMenu.Count > 0)
+                {
+                    <span class="lyra-html-editor__menu-separator" role="separator"></span>
+                }
+            }
+
+            @foreach (var command in _extensionSet.ContextMenu)
+            {
+                if (command.Action == LyraHtmlEditorAction.Separator)
+                {
+                    <span class="lyra-html-editor__menu-separator" role="separator"></span>
+                    continue;
+                }
+
+                var menuIcon = IconOf(command);
+                <LyraMenuItem data-command="@command.Name" Disabled="@IsDisabled(command)" OnClick="() => RunFromMenuAsync(command)">
+                    <Icon>
+                        @if (menuIcon is { } menuIconName)
+                        {
+                            <LyraIcon Name="menuIconName" />
+                        }
+                    </Icon>
+                    <ChildContent>@LabelOf(command)</ChildContent>
+                </LyraMenuItem>
+            }
+        </text>;
+
+    RenderFragment editor =
+        @<section class="@EditorClass" aria-label="@VisualAriaLabel" aria-labelledby="@VisualLabelledBy">
+            <div @ref="_toolbar" class="@(ToolbarLabels ? "lyra-html-editor__toolbar lyra-html-editor__toolbar--labels" : "lyra-html-editor__toolbar")" role="toolbar" aria-label="@Localize("HtmlEditorToolbar")" aria-controls="@SurfaceId">
+                @foreach (var (group, groupIndex) in ToolbarGroups.Select((group, index) => (group, index)))
+                {
+                    <span class="lyra-html-editor__group">
+                        @if (groupIndex > 0)
+                        {
+                            <span class="lyra-html-editor__separator" role="separator" aria-orientation="vertical"></span>
+                        }
+                        @foreach (var command in group)
+                        {
+                            @switch (command.Action)
+                            {
+                                case LyraHtmlEditorAction.BlockFormat:
+                                    <select @key="(command, _selectGeneration)" class="lyra-html-editor__select" data-command="@command.Name" aria-label="@LabelOf(command)" aria-description="@command.Description" data-lyra-tip="@TipOf(command)" disabled="@IsDisabled(command)" value="@_selection.Block" @onchange="args => ChooseAsync(command, args)">
+                                        @foreach (var (value, key) in HtmlEditorToolbar.BlockFormats)
+                                        {
+                                            <option value="@value">@Localize(key)</option>
+                                        }
+                                    </select>
+                                    break;
+                                case LyraHtmlEditorAction.FontSize:
+                                    <select @key="(command, _selectGeneration)" class="lyra-html-editor__select" data-command="@command.Name" aria-label="@LabelOf(command)" aria-description="@command.Description" data-lyra-tip="@TipOf(command)" disabled="@IsDisabled(command)" value="@_selection.Size" @onchange="args => ChooseAsync(command, args)">
+                                        @foreach (var (value, key) in HtmlEditorToolbar.FontSizes)
+                                        {
+                                            <option value="@value">@Localize(key)</option>
+                                        }
+                                    </select>
+                                    break;
+                                case LyraHtmlEditorAction.ChangeCase:
+                                    @* An action rather than a state: the list shows its name and comes back to it once a case is chosen. *@
+                                    <select @key="(command, _selectGeneration)" class="lyra-html-editor__select" data-command="@command.Name" aria-label="@LabelOf(command)" aria-description="@command.Description" data-lyra-tip="@TipOf(command)" disabled="@IsDisabled(command)" value="" @onchange="args => ChooseAsync(command, args)">
+                                        <option value="" disabled>@LabelOf(command)</option>
+                                        <option value="upper">@Localize("HtmlEditorCaseUpper")</option>
+                                        <option value="lower">@Localize("HtmlEditorCaseLower")</option>
+                                        <option value="title">@Localize("HtmlEditorCaseTitle")</option>
+                                    </select>
+                                    break;
+                                default:
+                                    var icon = IconOf(command);
+                                    <button type="button"
+                                            class="@(icon is null ? "lyra-html-editor__tool lyra-html-editor__tool--text" : "lyra-html-editor__tool")"
+                                            data-command="@command.Name"
+                                            aria-label="@LabelOf(command)"
+                                            aria-description="@command.Description"
+                                            data-lyra-tip="@TipOf(command)"
+                                            aria-pressed="@PressedOf(command)"
+                                            disabled="@IsDisabled(command)"
+                                            @onmousedown:preventDefault
+                                            @onclick="() => RunAsync(command)">
+                                        @if (icon is { } name)
+                                        {
+                                            <LyraIcon Name="name" />
+                                            @if (ToolbarLabels)
+                                            {
+                                                <span class="lyra-html-editor__tool-label" aria-hidden="true">@LabelOf(command)</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>@LabelOf(command)</span>
+                                        }
+                                    </button>
+                                    break;
+                            }
+                        }
+                    </span>
+                }
+                @* The commands placed in the menu, and those a row limit moved there (ToolbarRows): the
+                   script hides the button of the menu while nothing has to go in it. *@
+                @if (ShowsMoreMenu)
+                {
+                    var menuCommands = MenuCommands;
+                    <span class="lyra-html-editor__more" data-lyra-fixed="@ArrangedCommands.Count(HtmlEditorToolbar.InMenu)">
+                        <LyraOverflowMenu Size="LyraControlSize.Small" Disabled="@(menuCommands.Count == 0)">
+                            @foreach (var command in menuCommands)
+                            {
+                                var menuIcon = IconOf(command);
+                                <LyraMenuItem data-command="@command.Name" data-lyra-tip="@(string.IsNullOrWhiteSpace(command.Description) ? null : command.Description)" Disabled="@IsDisabled(command)" OnClick="() => RunAsync(command)">
+                                    <Icon>
+                                        @if (menuIcon is { } menuIconName)
+                                        {
+                                            <LyraIcon Name="menuIconName" />
+                                        }
+                                    </Icon>
+                                    <ChildContent>@LabelOf(command)</ChildContent>
+                                </LyraMenuItem>
+                            }
+                        </LyraOverflowMenu>
+                    </span>
+                }
+            </div>
+            @if (_panels.LinkOpen)
+            {
+                <div class="lyra-html-editor__link" role="group" aria-label="@Localize("HtmlEditorLink")">
+                    <label class="lyra-html-editor__link-label" for="@LinkInputId">@Localize("HtmlEditorLinkUrl")</label>
+                    @* Apply after the key default action, before restoring the selected text focus. *@
+                    <input @ref="_linkInput"
+                           id="@LinkInputId"
+                           class="lyra-html-editor__link-input"
+                           type="url"
+                           form="@(LinkInputId + "-detached")"
+                           inputmode="url"
+                           autocomplete="off"
+                           value="@_panels.LinkUrl"
+                           aria-invalid="@(_panels.LinkErrorKey is null ? null : "true")"
+                           aria-describedby="@(_panels.LinkErrorKey is null ? null : LinkInputId + "-error")"
+                           @oninput="args => _panels.LinkUrl = args.Value?.ToString() ?? string.Empty"
+                           @onkeyup="PanelActions.HandleLinkKeyAsync" />
+                    <LyraButton Variant="LyraButtonVariant.Primary" Size="LyraControlSize.Small" OnClick="PanelActions.ApplyLinkAsync">
+                        <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+                        <ChildContent><span>@Localize("HtmlEditorLinkApply")</span></ChildContent>
+                    </LyraButton>
+                    <LyraButton Variant="LyraButtonVariant.Danger" Size="LyraControlSize.Small" OnClick="PanelActions.CloseLinkAsync">
+                        <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                        <ChildContent><span>@Localize("HtmlEditorLinkCancel")</span></ChildContent>
+                    </LyraButton>
+                    @if (_panels.LinkErrorKey is { } linkErrorKey)
+                    {
+                        <p id="@(LinkInputId + "-error")" class="lyra-html-editor__link-error" role="alert">@Localize(linkErrorKey)</p>
+                    }
+                </div>
+            }
+            @if (_panels.Current == HtmlEditorPanel.Characters)
+            {
+                <div class="lyra-html-editor__panel" role="group" aria-label="@Localize("HtmlEditorInsertSpecialCharacter")">
+                    <div class="lyra-html-editor__panel-bar">
+                        <div class="lyra-html-editor__categories" role="group" aria-label="@Localize("HtmlEditorInsertSpecialCharacter")">
+                            @foreach (var category in HtmlEditorCharacters.Categories)
+                            {
+                                var current = category == _panels.CharacterCategory && _panels.CharacterSearch.Trim().Length == 0;
+                                <LyraButton Variant="@(current ? LyraButtonVariant.Primary : LyraButtonVariant.Secondary)" Size="LyraControlSize.Small" aria-pressed="@(current ? "true" : "false")"
+                                            OnClick="@(() => _panels.ChooseCategory(category))">
+                                    <span>@Localize("HtmlEditorCharCategory" + category)</span>
+                                </LyraButton>
+                            }
+                        </div>
+                        <input class="lyra-html-editor__link-input lyra-html-editor__char-search" type="search" autocomplete="off"
+                               aria-label="@Localize("HtmlEditorCharSearch")" placeholder="@Localize("HtmlEditorCharSearch")"
+                               value="@_panels.CharacterSearch" @oninput="args => _panels.CharacterSearch = args.Value?.ToString() ?? string.Empty"
+                               @onkeydown="args => _panels.CloseOnEscape(args.Key)" @onkeydown:stopPropagation="true" />
+                        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="_panels.Close">
+                            <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                            <ChildContent><span>@Localize("HtmlEditorClosePanel")</span></ChildContent>
+                        </LyraButton>
+                    </div>
+                    @{ var characters = VisibleCharacters.ToList(); }
+                    @if (characters.Count == 0)
+                    {
+                        <p class="lyra-html-editor__panel-note" role="status">@Localize("HtmlEditorCharNone")</p>
+                    }
+                    else
+                    {
+                        <div class="lyra-html-editor__characters">
+                            @foreach (var codePoint in characters)
+                            {
+                                var character = HtmlEditorCharacters.Text(codePoint);
+                                var name = Localize(HtmlEditorCharacters.NameKey(codePoint));
+                                <button type="button" class="lyra-html-editor__character" data-character="@codePoint.ToString("X4", CultureInfo.InvariantCulture)"
+                                        aria-label="@name" title="@name" @onmousedown:preventDefault
+                                        @onclick="() => RunBuiltInAsync(LyraHtmlEditorAction.InsertSpecialCharacter, character)">@(codePoint == 0x00A0 ? "␣" : character)</button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else if (_panels.Current == HtmlEditorPanel.Table)
+            {
+                <div class="lyra-html-editor__panel" role="group" aria-label="@Localize("HtmlEditorImportTable")">
+                    <div class="lyra-html-editor__panel-bar">
+                        <LyraUpload Display="LyraUploadDisplay.Field" Accept="@PanelActions.TableAccept" MaximumFileSize="@HtmlEditorTableFile.MaxBytes"
+                                    OnFilesSelect="PanelActions.ReadTableFileAsync" Disabled="@_panels.TableBusy" Class="lyra-html-editor__table-file" />
+                        <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="_panels.Close">
+                            <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                            <ChildContent><span>@Localize("HtmlEditorClosePanel")</span></ChildContent>
+                        </LyraButton>
+                    </div>
+                    <p class="lyra-html-editor__panel-note">@Localize("HtmlEditorImportTableHint", PanelActions.TableAccept)</p>
+                    @if (_panels.TableErrorKey is { } tableErrorKey)
+                    {
+                        <p class="lyra-html-editor__link-error" role="alert">@Localize(tableErrorKey)</p>
+                    }
+                    @if (_panels.TableRows is { } rows)
+                    {
+                        <p class="lyra-html-editor__panel-note" role="status">@Localize("HtmlEditorImportTableRows", _panels.TableHeader ? rows.Count - 1 : rows.Count, rows[0].Count)</p>
+                        @if (_panels.TableTruncated)
+                        {
+                            <p class="lyra-html-editor__panel-note" role="status">@Localize("HtmlEditorImportTableTruncated")</p>
+                        }
+                        <div class="lyra-html-editor__table-preview lyra-rich-text" role="region" aria-label="@Localize("HtmlEditorImportTablePreview")">
+                            @* The first rows as a table built from markup, each cell encoded by Razor: no raw HTML from the imported file reaches the page. *@
+                            <table>
+                                @if (_panels.TableHeader)
+                                {
+                                    <thead>
+                                        <tr>
+                                            @foreach (var cell in rows[0])
+                                            {
+                                                <th>@cell</th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                }
+                                <tbody>
+                                    @foreach (var row in rows.Take(6).Skip(_panels.TableHeader ? 1 : 0).Take(HtmlEditorTableFile.MaxRows))
+                                    {
+                                        <tr>
+                                            @foreach (var cell in row)
+                                            {
+                                                <td>@cell</td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="lyra-html-editor__panel-bar">
+                            <LyraCheckBox Class="lyra-html-editor__check" @bind-Value="_panels.TableHeader">@Localize("HtmlEditorImportTableHeader")</LyraCheckBox>
+                            <LyraButton Variant="LyraButtonVariant.Success" Size="LyraControlSize.Small" OnClick="PanelActions.InsertTableAsync">
+                                <Icon><LyraIcon Name="LyraIconName.Table" /></Icon>
+                                <ChildContent><span>@Localize("HtmlEditorImportTableInsert")</span></ChildContent>
+                            </LyraButton>
+                        </div>
+                    }
+                </div>
+            }
+            @if (_mode == LyraHtmlEditorMode.Visual)
+            {
+                @* The browser's spell checker is on unless the host says otherwise (a host with its own proofreader turns it off):
+                   set before the host's attributes so that theirs wins. *@
+                <div spellcheck="true"
+                     @attributes="AdditionalAttributes"
+                     @ref="_surface"
+                     id="@SurfaceId"
+                     class="lyra-html-editor__surface lyra-rich-text"
+                     contenteditable="@(IsLocked || !SurfaceReady ? "false" : "true")"
+                     aria-busy="@(SurfaceReady ? null : "true")"
+                     data-lyra-ready="@(SurfaceReady ? "true" : null)"
+                     tabindex="@(ReadOnly && !Disabled ? "0" : null)"
+                     role="textbox"
+                     aria-multiline="true"
+                     aria-label="@VisualAriaLabel"
+                     aria-labelledby="@VisualLabelledBy"
+                     aria-readonly="@(ReadOnly && !Disabled ? "true" : null)"
+                     aria-disabled="@(Disabled ? "true" : null)"
+                     aria-invalid="@AriaInvalid"
+                     aria-describedby="@AriaDescribedBy"></div>
+                @* The host's characters under the surface: a press keeps the caret there (LyraCharacterPalette). *@
+                @if (ShowsCharacterPalette)
+                {
+                    <LyraCharacterPalette Class="lyra-html-editor__palette" Characters="Characters!" OnSelect="PanelActions.InsertPaletteCharacterAsync" aria-controls="@SurfaceId" />
+                }
+                @if (IsMenuOpen)
+                {
+                    @ContextMenuList(contextMenuItems)
+                }
+            }
+            else
+            {
+                <textarea @attributes="AdditionalAttributes"
+                          id="@SurfaceId"
+                          class="lyra-html-editor__source"
+                          value="@CurrentValue"
+                          rows="@Rows"
+                          disabled="@Disabled"
+                          readonly="@ReadOnly"
+                          spellcheck="false"
+                          aria-label="@LyraAriaLabel.Of(Label, AdditionalAttributes)"
+                          aria-invalid="@AriaInvalid"
+                          aria-describedby="@AriaDescribedBy"
+                          @ref="_source"
+                          @oninput="HandleInputAsync"></textarea>
+                @if (ShowPreview)
+                {
+                    @* nosemgrep - PreviewMarkup is the value through LyraHtmlSanitizer with the editor policy, or the value the editor sanitised itself *@
+                    <div class="lyra-html-editor__preview lyra-rich-text" aria-label="@Localize("HtmlEditorPreview")">@((MarkupString)SourceFace.PreviewOf(CurrentValue, EffectivePolicy, IsKnownClean(CurrentValue)))</div>
+                }
+            }
+        </section>;
+}
+
+@if (Framed)
+{
+    <section class="@FrameClass" aria-label="@VisualAriaLabel" aria-labelledby="@VisualLabelledBy">
+        @editor
+        @if (ShowStatusBar)
+        {
+            <div class="lyra-document-editor__status" role="group" aria-label="@Localize("DocumentEditorStatus")">
+                <span data-statistic="words">@Localize("DocumentEditorWords", WordCount)</span>
+                <span data-statistic="characters">@Localize("DocumentEditorCharacters", CharacterCount)</span>
+                <span class="lyra-document-editor__actions">
+                    <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" data-export="html" OnClick="DownloadHtmlAsync">
+                        <Icon><LyraIcon Name="LyraIconName.FileHtml" /></Icon>
+                        <ChildContent><span>@Localize("DocumentEditorExportHtml")</span></ChildContent>
+                    </LyraButton>
+                    <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" data-export="text" OnClick="DownloadTextAsync">
+                        <Icon><LyraIcon Name="LyraIconName.Download" /></Icon>
+                        <ChildContent><span>@Localize("DocumentEditorExportText")</span></ChildContent>
+                    </LyraButton>
+                </span>
+            </div>
+        }
+    </section>
+}
+else
+{
+    @editor
+}

@@ -1,11 +1,11 @@
 // PLAN-014, lot JavaScript: V8 precise coverage of the package's scripts, taken during a showcase probe.
-// Inactive unless OMNI_JS_COVERAGE_DIR names a folder (eng/Test-ShowcaseHost.ps1 -JsCoverage sets it):
+// Inactive unless LYRA_JS_COVERAGE_DIR names a folder (eng/Test-ShowcaseHost.ps1 -JsCoverage sets it):
 // the probe then runs exactly as before. Coverage is taken before each Page.navigate, since a new document
 // drops the scripts of the previous one, and once more when the probe finishes; every take is written to
 // <dir>/<probe>-<process id>-<time>.json for eng/Test-JsCoverage.mjs to merge: the process id keeps apart
 // the takes of the shards and workers eng/Test-ShowcaseHost.ps1 runs at the same time.
 //
-// Workers: a script a service worker or a dedicated worker runs (omni-new-version-worker.js, imported by the
+// Workers: a script a service worker or a dedicated worker runs (lyra-new-version-worker.js, imported by the
 // application's worker) lives in the worker's own V8 isolate, which the page's Profiler does not see. Given the
 // page target's debugging socket, the coverage opens a second connection of its own to that target and asks it to
 // auto-attach the page's workers (Target.setAutoAttach, flatten), each one held before its first line runs
@@ -18,7 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const PackagePath = '/_content/OmniEurope.Blazor/';
+const PackagePath = '/_content/LyraEuropa.Blazor/';
 const WorkerTypes = new Set(['service_worker', 'worker']);
 
 // The worker side: its own socket on the page target, the attached worker sessions, and their takes.
@@ -107,7 +107,7 @@ function createWorkerCoverage(pageSocketUrl) {
 // `pageSocketUrl`, the page target's debugging socket, adds the coverage of the page's workers; without it, the page
 // alone is measured.
 export function createJsCoverage(sendCdp, probeName, pageSocketUrl = null) {
-  const directory = process.env.OMNI_JS_COVERAGE_DIR;
+  const directory = process.env.LYRA_JS_COVERAGE_DIR;
   const takes = [];
   const workers = directory && pageSocketUrl ? createWorkerCoverage(pageSocketUrl) : null;
   let started = false;

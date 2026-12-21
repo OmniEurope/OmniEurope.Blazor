@@ -1,0 +1,196 @@
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Components.Web;
+using LyraEuropa.Blazor.Components;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// The built-in commands that used to live in applications: change of case, special characters, table
+/// import and block outlines. The surface script is bUnit's module double; the table file is read here.
+/// </summary>
+public sealed class HtmlEditorBuiltInPanelTests : LyraBunitContext
+{
+    [Fact]
+    public async Task ShowBlocks_TogglesTheOutlineClassAndItsPressedState()
+    {
+        SetupSurface();
+        var editor = RenderEditor([LyraHtmlEditorCommands.ShowBlocks]);
+        Assert.Equal("false", editor.Find("[data-command=show-blocks]").GetAttribute("aria-pressed"));
+
+        await editor.Find("[data-command=show-blocks]").ClickAsync(new MouseEventArgs());
+
+        Assert.Contains("lyra-html-editor--show-blocks", editor.Find("section").ClassList);
+        Assert.Equal("true", editor.Find("[data-command=show-blocks]").GetAttribute("aria-pressed"));
+    }
+
+    [Fact]
+    public async Task ChangeCase_IsAListOfThreeCases_ThatRunsOnTheSurface()
+    {
+        var module = SetupSurface();
+        module.Setup<string?>("exec", _ => true).SetResult("<p>ABC</p>");
+        var editor = RenderEditor([LyraHtmlEditorCommands.ChangeCase]);
+
+        var list = editor.Find("select[data-command=change-case]");
+        Assert.Equal(["", "upper", "lower", "title"], list.QuerySelectorAll("option").Select(option => option.GetAttribute("value")));
+
+        await list.ChangeAsync(new ChangeEventArgs { Value = "upper" });
+
+        var exec = Assert.Single(module.Invocations["exec"]);
+        Assert.Equal("changecase", exec.Arguments[1]);
+        Assert.Equal("upper", exec.Arguments[2]);
+    }
+
+    [Fact]
+    public void ChangeCaseAndShowBlocks_AreDisabledInTheSourceFace()
+    {
+        var editor = this.RenderHtmlEditor("<p>A</p>", parameters => parameters
+            .Add(component => component.Mode, LyraHtmlEditorMode.Source)
+            .Add(component => component.Commands, [LyraHtmlEditorCommands.ChangeCase, LyraHtmlEditorCommands.ShowBlocks]));
+
+        Assert.True(editor.Find("[data-command=change-case]").HasAttribute("disabled"));
+        Assert.True(editor.Find("[data-command=show-blocks]").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public async Task SpecialCharacter_OpensThePanel_FiltersByName_AndTypesTheChosenCharacter()
+    {
+        var module = SetupSurface();
+        module.Setup<string?>("exec", _ => true).SetResult("<p>A€</p>");
+        var editor = RenderEditor([LyraHtmlEditorCommands.InsertSpecialCharacter]);
+
+        await editor.Find("[data-command=insert-special-character]").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(24, editor.FindAll(".lyra-html-editor__character").Count);
+        editor.Find(".lyra-html-editor__char-search").Input("euro");
+        var euro = Assert.Single(editor.FindAll(".lyra-html-editor__character"));
+        Assert.Equal("20AC", euro.GetAttribute("data-character"));
+        Assert.Equal("Euro", euro.GetAttribute("aria-label"));
+
+        await euro.ClickAsync(new MouseEventArgs());
+
+        var exec = Assert.Single(module.Invocations["exec"]);
+        Assert.Equal("inserttext", exec.Arguments[1]);
+        Assert.Equal("€", exec.Arguments[2]);
+        Assert.Empty(editor.FindAll(".lyra-html-editor__panel"));
+    }
+
+    [Fact]
+    public async Task SpecialCharacter_Categories_SwitchTheGrid_AndASearchWithoutMatchSaysSo()
+    {
+        SetupSurface();
+        var editor = RenderEditor([LyraHtmlEditorCommands.InsertSpecialCharacter]);
+        await editor.Find("[data-command=insert-special-character]").ClickAsync(new MouseEventArgs());
+
+        await editor.FindAll(".lyra-html-editor__categories button")[4].ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(23, editor.FindAll(".lyra-html-editor__character").Count);
+        Assert.Equal("true", editor.FindAll(".lyra-html-editor__categories button")[4].GetAttribute("aria-pressed"));
+
+        editor.Find(".lyra-html-editor__char-search").Input("zzz");
+
+        Assert.Empty(editor.FindAll(".lyra-html-editor__character"));
+        Assert.NotEmpty(editor.FindAll(".lyra-html-editor__panel-note[role=status]"));
+    }
+
+    [Theory]
+    [InlineData("a,b\n1,2", ',', "a|b/1|2")]
+    [InlineData("\"x, y\",\"he said \"\"hi\"\"\"\r\n3,4", ',', "x, y|he said \"hi\"/3|4")]
+    [InlineData("\"two\nlines\",b\nc", ',', "two\nlines|b/c|")]
+    [InlineData("a\tb\n\n1\t2\n", '\t', "a|b/1|2")]
+    public void ReadDelimited_HandlesQuotesLineBreaksBlankRowsAndPadding(string text, char delimiter, string expected)
+    {
+        var rows = HtmlEditorTableFile.ReadDelimited(text, delimiter, out _);
+
+        Assert.Equal(expected, string.Join('/', rows.Select(row => string.Join('|', row))));
+    }
+
+    [Fact]
+    public void ReadDelimited_KeepsAtMostAHeaderAndAHundredRows_OfFiftyColumns()
+    {
+        var line = string.Join(',', Enumerable.Range(1, 60));
+        var rows = HtmlEditorTableFile.ReadDelimited(string.Join('\n', Enumerable.Repeat(line, 150)), ',', out _);
+
+        Assert.Equal(HtmlEditorTableFile.MaxRows + 1, rows.Count);
+        Assert.All(rows, row => Assert.Equal(HtmlEditorTableFile.MaxColumns, row.Count));
+    }
+
+    [Fact]
+    public void ToHtml_EncodesTheCells_AndPutsTheFirstRowInAHeaderWhenAsked()
+    {
+        IReadOnlyList<IReadOnlyList<string>> rows = [["<b>Nom</b>", "Âge"], ["Ada & co", "36"]];
+
+        Assert.Equal("<table><thead><tr><th>&lt;b&gt;Nom&lt;/b&gt;</th><th>&#194;ge</th></tr></thead><tbody><tr><td>Ada &amp; co</td><td>36</td></tr></tbody></table>",
+            HtmlEditorTableFile.ToHtml(rows, header: true));
+        Assert.StartsWith("<table><tbody><tr><td>&lt;b&gt;", HtmlEditorTableFile.ToHtml(rows, header: false), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ImportTable_ReadsACsv_PreviewsIt_AndInsertsTheTable()
+    {
+        var module = SetupSurface();
+        module.Setup<string?>("exec", _ => true).SetResult("<table></table>");
+        var editor = await this.OpenTableImportAsync();
+
+        Assert.Equal(".csv,.tsv", editor.Find("input[type=file]").GetAttribute("accept"));
+        editor.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("Nom,Âge\nAda,36\nAlan,41", "people.csv"));
+
+        editor.WaitForElement(".lyra-html-editor__table-preview");
+        Assert.Equal(["Nom", "Âge"], editor.FindAll(".lyra-html-editor__table-preview th").Select(cell => cell.TextContent));
+        Assert.Equal(4, editor.FindAll(".lyra-html-editor__table-preview td").Count);
+
+        await editor.Find(".lyra-html-editor__panel .lyra-button--success").ClickAsync(new MouseEventArgs());
+
+        var exec = Assert.Single(module.Invocations["exec"]);
+        Assert.Equal("inserthtml", exec.Arguments[1]);
+        var inserted = (string)exec.Arguments[2]!;
+        Assert.StartsWith("<table><thead><tr><th>Nom</th>", inserted, StringComparison.Ordinal);
+        Assert.Contains("<tbody><tr><td>Ada</td><td>36</td></tr><tr><td>Alan</td><td>41</td></tr></tbody></table>", inserted, StringComparison.Ordinal);
+        Assert.Empty(editor.FindAll(".lyra-html-editor__panel"));
+    }
+
+    [Fact]
+    public async Task ImportTable_UsesAnExtensionReader_ForItsFormats_AndReportsItsFailure()
+    {
+        SetupSurface();
+        var fail = false;
+        var extension = new ReaderExtension(new LyraHtmlEditorTableReader([".xlsx"], (name, _) => fail
+            ? throw new HttpRequestException("down")
+            : Task.FromResult<IReadOnlyList<IReadOnlyList<string>>>([["1", "2"], ["3"]])));
+        var editor = await this.OpenTableImportAsync(extension);
+
+        Assert.Equal(".csv,.tsv,.xlsx", editor.Find("input[type=file]").GetAttribute("accept"));
+        editor.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], "sheet.xlsx"));
+
+        editor.WaitForElement(".lyra-html-editor__table-preview");
+        Assert.Equal(4, editor.FindAll(".lyra-html-editor__table-preview td").Count);
+
+        fail = true;
+        editor.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary([1], "sheet.xlsx"));
+
+        editor.WaitForElement(".lyra-html-editor__panel [role=alert]");
+        Assert.Empty(editor.FindAll(".lyra-html-editor__table-preview"));
+    }
+
+    [Fact]
+    public async Task ImportTable_OfAnUnreadFormat_SaysItIsNotSupported()
+    {
+        SetupSurface();
+        var editor = await this.OpenTableImportAsync();
+
+        editor.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("x", "notes.txt"));
+
+        editor.WaitForElement(".lyra-html-editor__panel [role=alert]");
+    }
+
+    private BunitJSModuleInterop SetupSurface() => JSInterop.SetupHtmlEditorSurface();
+
+    private IRenderedComponent<LyraHtmlEditor> RenderEditor(IReadOnlyList<LyraHtmlEditorCommand> commands) =>
+        this.RenderHtmlEditor("<p>A</p>", parameters => parameters.Add(component => component.Commands, commands));
+
+    private sealed class ReaderExtension(LyraHtmlEditorTableReader reader) : LyraHtmlEditorExtension
+    {
+        public override IReadOnlyList<LyraHtmlEditorTableReader> TableReaders => [reader];
+    }
+}

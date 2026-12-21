@@ -1,0 +1,20 @@
+@* Shape: Pill by default (fully rounded ends); Rounded is the small radius of the theme, Square has no
+   radius. The same badges, tones and borders in the three: words, a counter, an icon and a word, an icon alone. *@
+<LyraStack Gap="LyraSpacing.Small">
+    @foreach (var shape in Shapes)
+    {
+        <LyraRow @key="shape" Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+            <LyraColumn Span="12" MediumSpan="2"><LyraText Element="LyraTextElement.Strong">@BadgeLabels.ShapeOf(shape)</LyraText></LyraColumn>
+            <LyraColumn Span="12" MediumSpan="9">
+                <LyraRow Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+                    <LyraBadge Tone="LyraTone.Accent" Shape="shape">New</LyraBadge>
+                    <LyraBadge Tone="LyraTone.Success" Fill="LyraFill.Tonal" Shape="shape">Published</LyraBadge>
+                    <LyraBadge Tone="LyraTone.Info" Fill="LyraFill.Outline" Shape="shape">In review</LyraBadge>
+                    <LyraBadge Tone="LyraTone.Danger" Shape="shape">9+</LyraBadge>
+                    <LyraBadge Tone="LyraTone.Warning" Fill="LyraFill.Tonal" Shape="shape"><Icon><LyraIcon Name="LyraIconName.Tag" /></Icon><ChildContent>Tag</ChildContent></LyraBadge>
+                    <LyraBadge Tone="LyraTone.Neutral" Fill="LyraFill.Outline" Shape="shape"><Icon><LyraIcon Name="LyraIconName.Tag" Label="Tag" /></Icon></LyraBadge>
+                </LyraRow>
+            </LyraColumn>
+        </LyraRow>
+    }
+</LyraStack>

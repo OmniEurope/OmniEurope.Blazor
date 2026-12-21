@@ -1,0 +1,33 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TValue
+@inherits LyraInputBase<TValue>
+
+@* An Error is drawn inside the fieldset, after the choices, like the error line of LyraFormField:
+   the group is then marked invalid and described by that line. A validation message of the form marks
+   it invalid too. *@
+<fieldset @attributes="AdditionalAttributes" id="@Id" class="@InputCss("lyra-choice-list", IsInvalid ? "lyra-choice-list--invalid" : null)" disabled="@Disabled"
+          role="@(ReadOnly ? "radiogroup" : null)" aria-readonly="@(ReadOnly ? "true" : null)"
+          aria-invalid="@(IsInvalid ? "true" : null)" aria-describedby="@DescribedBy"
+          aria-labelledby="@(string.IsNullOrWhiteSpace(Label) ? FormFieldLabelId : null)">
+    @if (!string.IsNullOrWhiteSpace(Label))
+    {
+        <legend class="lyra-choice-list__legend">@Label</legend>
+    }
+    @* An index loop: a foreach over the interface leaves an enumerator check no list can take. *@
+    @for (var index = 0; index < Options.Count; index++)
+    {
+        var option = Options[index];
+        <label class="@ItemClass(option)">
+            <input type="radio"
+                   class="lyra-radio"
+                   name="@GroupName"
+                   checked="@IsSelected(option.Value)"
+                   disabled="@option.Disabled"
+                   @onclick:preventDefault="ReadOnly"
+                   value="@option.Value?.ToString()"
+                   @onchange="() => SelectOption(option)" />
+            <span>@option.Text</span>
+        </label>
+    }
+    @LyraFieldError.Region(ErrorId, HasError ? Error : null)
+</fieldset>

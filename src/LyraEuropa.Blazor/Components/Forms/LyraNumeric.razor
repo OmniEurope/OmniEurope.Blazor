@@ -1,0 +1,23 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TValue
+@inherits LyraInputBase<TValue>
+@implements IAsyncDisposable
+
+<input name="@FieldName"
+       @attributes="AdditionalAttributes"
+       id="@Id"
+       class="@InputCss("lyra-input", "lyra-numeric")"
+       type="number"
+       value="@DisplayValue"
+       min="@Invariant(Minimum)"
+       max="@Invariant(Maximum)"
+       step="@Invariant(Step)"
+       placeholder="@Placeholder"
+       disabled="@Disabled"
+       readonly="@ReadOnly"
+       aria-invalid="@AriaInvalid"
+       aria-describedby="@AriaDescribedBy"
+       @ref="_field.Element"
+       @oninput="_onInput"
+       @onkeydown="_onKeyDown"
+       @onchange="HandleChange" />

@@ -1,0 +1,13 @@
+@* One tile of a theme or palette picker: the name and the description of the choice, drawn in a scope
+   that wears it, with four badges that read the tokens of that look. The badges are the swatches: no
+   colour is written here, they come from the scope. *@
+<LyraThemeScope Appearance="Appearance" Preset="Preset" Palette="Palette">
+    <LyraSelectableCard Title="@Title" Description="@Description" ShowCheckBox="false" Value="Active" ValueChanged="SelectAsync">
+        <LyraRow Gap="LyraSpacing.XSmall" Wrap="true">
+            <LyraBadge Tone="LyraTone.Accent">Accent</LyraBadge>
+            <LyraBadge Tone="LyraTone.Success">Success</LyraBadge>
+            <LyraBadge Tone="LyraTone.Warning">Warning</LyraBadge>
+            <LyraBadge Tone="LyraTone.Danger">Danger</LyraBadge>
+        </LyraRow>
+    </LyraSelectableCard>
+</LyraThemeScope>

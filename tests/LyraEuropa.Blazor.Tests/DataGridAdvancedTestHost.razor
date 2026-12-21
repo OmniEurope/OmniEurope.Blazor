@@ -1,0 +1,44 @@
+<LyraDataGrid TItem="AdvancedRow"
+              Items="@Rows"
+              KeyOf="row => row.Id"
+              AllowGrouping="true"
+              Groups="@Groups"
+              GroupLabel="FormatGroup"
+              DetailTemplate="DetailTemplate"
+              ExpandedKeys="@ExpandedKeys"
+              ExpandedKeysChanged="OnExpandedKeysChanged"
+              OnRowEdit="OnEditRequested"
+              OnRowUpdate="OnRowUpdated"
+              OnRowEditCancel="OnEditCancelled"
+              OnColumnResize="OnWidthChanged">
+    <Columns>
+        <LyraDataGridColumn TItem="AdvancedRow" Key="name" Title="Nom" Value="row => row.Name" Resizable="true" Width="160px">
+            <EditTemplate Context="row"><input class="advanced-edit" value="@row.Name" /></EditTemplate>
+        </LyraDataGridColumn>
+        <LyraDataGridColumn TItem="AdvancedRow" Key="group" Title="Groupe" Value="row => row.Group" />
+    </Columns>
+</LyraDataGrid>
+
+@code {
+    public IReadOnlyList<AdvancedRow> Rows { get; } =
+    [
+        new(1, "Alice", "A"),
+        new(2, "Aline", "A"),
+        new(3, "Bob", "B")
+    ];
+    public IReadOnlyList<LyraDataGridGroup> Groups { get; } = [new("group")];
+    public IReadOnlyList<object> ExpandedKeys { get; private set; } = [];
+    public int? EditingId { get; private set; }
+    public string? UpdatedName { get; private set; }
+    public LyraDataGridColumnWidthChange? WidthChange { get; private set; }
+
+    private RenderFragment<AdvancedRow> DetailTemplate => row => builder => builder.AddContent(0, $"Détail {row.Name}");
+    private static string FormatGroup(object? key, int count) => $"{key} ({count})";
+    private void OnExpandedKeysChanged(IReadOnlyList<object> keys) => ExpandedKeys = keys;
+    private void OnEditRequested(AdvancedRow row) => EditingId = row.Id;
+    private void OnRowUpdated(AdvancedRow row) { UpdatedName = row.Name; EditingId = null; }
+    private void OnEditCancelled(AdvancedRow _) => EditingId = null;
+    private void OnWidthChanged(LyraDataGridColumnWidthChange change) => WidthChange = change;
+
+    public sealed record AdvancedRow(int Id, string Name, string Group);
+}

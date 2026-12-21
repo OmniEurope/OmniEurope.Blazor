@@ -7,7 +7,7 @@ param(
     [string]$ExpectedVersion
 )
 
-# STD-SDKPIN: Directory.Build.targets pins the Mono browser-wasm runtime pack to OmniImplicitSdkPackVersion,
+# STD-SDKPIN: Directory.Build.targets pins the Mono browser-wasm runtime pack to LyraImplicitSdkPackVersion,
 # over the older runtime an installed wasm-tools workload would bring. This guard reads the runtime version
 # a publish really shipped, from the files themselves: the product version (Major.Minor.Patch.0) the native
 # runtime embeds in dotnet.native.wasm, the runtime pack path a native relink leaves in it, and what
@@ -25,9 +25,9 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 
 if ([string]::IsNullOrWhiteSpace($ExpectedVersion)) {
     [xml]$targets = Get-Content -LiteralPath (Join-Path $repoRoot 'Directory.Build.targets') -Raw
-    $ExpectedVersion = @($targets.Project.PropertyGroup | ForEach-Object { $_.OmniImplicitSdkPackVersion } | Where-Object { $_ })[0]
+    $ExpectedVersion = @($targets.Project.PropertyGroup | ForEach-Object { $_.LyraImplicitSdkPackVersion } | Where-Object { $_ })[0]
     if ([string]::IsNullOrWhiteSpace($ExpectedVersion)) {
-        throw 'Directory.Build.targets declares no OmniImplicitSdkPackVersion.'
+        throw 'Directory.Build.targets declares no LyraImplicitSdkPackVersion.'
     }
 }
 

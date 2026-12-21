@@ -2,7 +2,7 @@
 # PLAN-005 : galerie de la vitrine reprise de la démo d'une application cliente
 
 Ouvert le 2026-10-27. Demande du propriétaire : rapatrier dans la vitrine
-(`site/OmniEurope.Blazor.Showcase`) la démo OE d'une application cliente (71 pages, 15 familles,
+(`site/LyraEuropa.Blazor.Showcase`) la démo OE d'une application cliente (71 pages, 15 familles,
 écrite contre OE 1.5.0), avec pour chaque page trois onglets : aperçu normal, aperçu mobile
 (écran de téléphone 360 × 780) et **Code** (sources réellement fonctionnelles, à la manière d'un
 « View Source »). La démo est ensuite retirée de l'application cliente par un prompt séparé.
@@ -27,12 +27,12 @@ Ouvert le 2026-10-27. Demande du propriétaire : rapatrier dans la vitrine
 
 ## Architecture cible (contrat commun à tous les lots)
 
-- `site/OmniEurope.Blazor.Showcase.Examples` : bibliothèque Razor, seule référence
-  `src/OmniEurope.Blazor`. Un dossier par famille, un exemple = `<Name>Example.razor` +
+- `site/LyraEuropa.Blazor.Showcase.Examples` : bibliothèque Razor, seule référence
+  `src/LyraEuropa.Blazor`. Un dossier par famille, un exemple = `<Name>Example.razor` +
   `.razor.cs` (+ données d'exemple `.cs`). Aucun `IStringLocalizer`, aucun type de la vitrine.
   Chaque fichier source est embarqué sous son chemin relatif : l'onglet Code affiche le fichier
   compilé, jamais une recopie.
-- `site/OmniEurope.Blazor.Showcase/Components/Gallery/<Family>/<Name>Page.razor` : la page, son
+- `site/LyraEuropa.Blazor.Showcase/Components/Gallery/<Family>/<Name>Page.razor` : la page, son
   `@page "/components/<slug>"`, ses réglages, et `GalleryPageFrame` (onglets Preview, Mobile, Code).
 - Catalogue : une famille par fichier, assemblées par `GalleryCatalog`. Chaque page déclare ses
   composants éprouvés et ses fichiers sources.
@@ -98,7 +98,7 @@ worktree) ; aucune vague ne démarre avant que la précédente soit intégrée e
   vitrine) : appels `OPTIONS`/`GET /api/preferences/omni.appearance` en 204 depuis la vitrine, sans
   erreur CORS ; les 18 pages des lots 4, 8 et 9 ouvertes sur leurs trois vues sans erreur ;
   autocomplétion « Par » → « Paris, France ». Défaut trouvé et corrigé : la vitrine n'avait pas
-  d'`OmniComponentsHost`, la garde de modifications retombait sur `window.confirm` ; le dialogue OE
+  d'`LyraComponentsHost`, la garde de modifications retombait sur `window.confirm` ; le dialogue OE
   s'ouvre maintenant et « Quitter sans enregistrer » navigue. Workflows et préférences passent au lot 16
   (même famille que le lot 6).
 - 2026-10-28 : lots 5, 6, 7 et 10 repris des WIP interrompus et fusionnés dans `develop` (`1771a0c8`,

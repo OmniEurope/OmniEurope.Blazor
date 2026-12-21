@@ -1,0 +1,59 @@
+@* Six variants of a field group: plain, with a rich legend, collapsible and open, collapsible and
+   folded, disabled, and nested. The groups sit in a grid whose columns follow the width of the grid itself. *@
+<LyraTileGrid MinColumnWidth="18rem" Columns="6" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraFieldset>
+        <Legend>Plain group</Legend>
+        <ChildContent>
+            <LyraText Element="LyraTextElement.Paragraph">A legend and its content, nothing more.</LyraText>
+        </ChildContent>
+    </LyraFieldset>
+
+    <LyraFieldset>
+        <Legend>
+            <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.XSmall">
+                <LyraIcon Name="LyraIconName.ShieldCheck" Size="LyraControlSize.Small" />
+                <span>Security</span>
+                <LyraBadge Tone="LyraTone.Accent">Recommended</LyraBadge>
+            </LyraStack>
+        </Legend>
+        <ChildContent>
+            <LyraText Element="LyraTextElement.Paragraph">The legend is a fragment: an icon and a badge fit in it.</LyraText>
+        </ChildContent>
+    </LyraFieldset>
+
+    <LyraFieldset Collapsible="true">
+        <Legend>Collapsible, open</Legend>
+        <ChildContent>
+            <LyraText Element="LyraTextElement.Paragraph">A click on the legend folds the group.</LyraText>
+        </ChildContent>
+    </LyraFieldset>
+
+    <LyraFieldset Collapsible="true" Expanded="false">
+        <Legend>Collapsible, collapsed</Legend>
+        <ChildContent>
+            <LyraText Element="LyraTextElement.Paragraph">Folded at first, the reader opens it when needed.</LyraText>
+        </ChildContent>
+    </LyraFieldset>
+
+    <LyraFieldset Disabled="true">
+        <Legend>Disabled group</Legend>
+        <ChildContent>
+            <LyraStack Gap="LyraSpacing.Medium">
+                <LyraTextBox @bind-Value="DisabledSample" aria-label="Name" />
+                <LyraSwitch @bind-Value="Newsletter">Receive the monthly letter</LyraSwitch>
+            </LyraStack>
+        </ChildContent>
+    </LyraFieldset>
+
+    <LyraFieldset>
+        <Legend>Outer group</Legend>
+        <ChildContent>
+            <LyraFieldset>
+                <Legend>Inner group</Legend>
+                <ChildContent>
+                    <LyraText Element="LyraTextElement.Paragraph">A group inside another one.</LyraText>
+                </ChildContent>
+            </LyraFieldset>
+        </ChildContent>
+    </LyraFieldset>
+</LyraTileGrid>

@@ -4,15 +4,15 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { installDom } from './dom-stub.mjs';
 
-// The drag of OmniScheduler (omni-scheduler.js): the root is marked carrying only after the dragstart, on
+// The drag of LyraScheduler (lyra-scheduler.js): the root is marked carrying only after the dragstart, on
 // the next task, so the stylesheet never turns the dragged block transparent to the pointer while Chromium
 // starts its drag, and the mark leaves with the drag.
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
-const carrying = 'data-omni-scheduler-carrying';
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
+const carrying = 'data-lyra-scheduler-carrying';
 
 // The script attached to a scheduler root the test built, its listeners kept in a Map the test fires.
 async function attached(dom, root, block) {
-    const script = await import(pathToFileURL(path.join(wwwroot, 'omni-scheduler.js')).href);
+    const script = await import(pathToFileURL(path.join(wwwroot, 'lyra-scheduler.js')).href);
     const handlers = new Map();
     root.addEventListener = (type, handler) => handlers.set(type, handler);
     root.removeEventListener = type => handlers.delete(type);
@@ -25,8 +25,8 @@ async function attached(dom, root, block) {
 
 async function load() {
     const dom = installDom();
-    const block = dom.el('div', { 'data-omni-scheduler-appointment': 'reports' });
-    return attached(dom, dom.el('div', { class: 'omni-scheduler' }, block), block);
+    const block = dom.el('div', { 'data-lyra-scheduler-appointment': 'reports' });
+    return attached(dom, dom.el('div', { class: 'lyra-scheduler' }, block), block);
 }
 
 test('the root is marked carrying on the task after the dragstart, never during it', async () => {
@@ -87,10 +87,10 @@ test('detach ends a drag in progress and stops listening', async () => {
 // class, and that it writes nothing a horizontal grid would have to interpret.
 async function loadHorizontal() {
     const dom = installDom();
-    const cell = dom.el('td', { class: 'omni-scheduler-grid__cell' });
-    const block = dom.el('div', { 'data-omni-scheduler-appointment': 'reports' });
+    const cell = dom.el('td', { class: 'lyra-scheduler-grid__cell' });
+    const block = dom.el('div', { 'data-lyra-scheduler-appointment': 'reports' });
     cell.append(block);
-    return attached(dom, dom.el('section', { class: 'omni-scheduler omni-scheduler--horizontal' }, cell), block);
+    return attached(dom, dom.el('section', { class: 'lyra-scheduler lyra-scheduler--horizontal' }, cell), block);
 }
 
 test('a horizontal scheduler drags like a vertical one: the appointment id, then the carrying mark, no other write', async () => {
@@ -102,7 +102,7 @@ test('a horizontal scheduler drags like a vertical one: the appointment id, then
     dom.runTimers();
     assert.equal(root.hasAttribute(carrying), true);
     assert.deepEqual([...root.attributes.keys()], [carrying]);
-    assert.equal(root.classList.contains('omni-scheduler--horizontal'), true);
+    assert.equal(root.classList.contains('lyra-scheduler--horizontal'), true);
 
     dom.dispatch('drop', {});
     assert.equal(root.hasAttribute(carrying), false);
@@ -110,7 +110,7 @@ test('a horizontal scheduler drags like a vertical one: the appointment id, then
 
 // The drop line is drawn by .NET at the slot last entered, which stays the drop target until the drag ends. The script
 // marks the root while the drag is outside it, so the stylesheet hides the line there.
-const outside = 'data-omni-scheduler-outside';
+const outside = 'data-lyra-scheduler-outside';
 
 test('a dragleave toward an element outside the root, or toward nothing, marks the root; a dragover removes the mark', async () => {
     for (const destination of [undefined, null, 'outside']) {

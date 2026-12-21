@@ -1,0 +1,8 @@
+@* A label tied to its field (the For of LyraLabel is the Id of the field, Required adds the mark), and
+   the two kinds of link: inside the application, and to another site in a new tab. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraLabel For="labels-and-links-name" Required="true">Customer name</LyraLabel>
+    <LyraTextBox Id="labels-and-links-name" @bind-Value="Name" />
+    <LyraLink Href="#">An internal link</LyraLink>
+    <LyraLink Href="https://learn.microsoft.com/aspnet/core/blazor" NewTab="true">An external link, in a new tab</LyraLink>
+</LyraStack>

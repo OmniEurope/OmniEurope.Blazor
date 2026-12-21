@@ -1,0 +1,40 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* The host's attributes come first; the validated href, the target and the merged rel come after,
+   so that none of them can replace the link's own. Without an Href the link is an action: a native
+   button of the same look (same classes), which only runs OnClick. StopPropagation keeps the click
+   and the key press from reaching an ancestor's own handler (a data grid row). *@
+@if (IsAction)
+{
+    <button @attributes="AdditionalAttributes"
+            id="@Id"
+            type="button"
+            class="@Css("lyra-link")"
+            aria-label="@LyraAriaLabel.Of(Label, AdditionalAttributes)"
+            @onclick="OnClick"
+            @onclick:stopPropagation="StopPropagation"
+            @onkeydown:stopPropagation="StopPropagation">
+        @ChildContent
+    </button>
+}
+else
+{
+    <a @attributes="AdditionalAttributes"
+       id="@Id"
+       class="@Css("lyra-link", ShowsExternalIcon ? "lyra-link--external" : null)"
+       target="@EffectiveTarget"
+       rel="@EffectiveRel"
+       aria-label="@LyraAriaLabel.Of(Label, AdditionalAttributes)"
+       @onclick="OnClick"
+       @onclick:stopPropagation="StopPropagation"
+       @onkeydown:stopPropagation="StopPropagation"
+       href="@SafeHref">
+        @ChildContent
+        @if (ShowsExternalIcon)
+        {
+            <LyraIcon Name="LyraIconName.OpenExternal" Size="LyraControlSize.Small" Class="lyra-link__external" />
+            <span class="lyra-visually-hidden">@Localize("LinkOpensInNewTab")</span>
+        }
+    </a>
+}

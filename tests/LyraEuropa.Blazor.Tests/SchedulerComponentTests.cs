@@ -1,0 +1,488 @@
+using Bunit;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using LyraEuropa.Blazor.Components;
+using System.Globalization;
+
+namespace LyraEuropa.Blazor.Tests;
+
+public sealed class SchedulerComponentTests : LyraBunitContext
+{
+    [Fact]
+    public void Timeline_RendersSemanticDatesWithoutInlineStyles()
+    {
+        var timeline = Render<LyraTimeline>(parameters => parameters
+            .Add(component => component.Label, "Historique")
+            .AddChildContent<LyraTimelineItem>(item => item
+                .Add(component => component.Title, "Création")
+                .Add(component => component.Date, new DateTimeOffset(2026, 8, 10, 9, 0, 0, TimeSpan.Zero))
+                .AddChildContent("Dossier créé")));
+
+        Assert.Equal("2026-08-10T09:00:00.0000000+00:00", timeline.Find("time").GetAttribute("datetime"));
+        Assert.Equal("Historique", timeline.Find("section").GetAttribute("aria-label"));
+        Assert.DoesNotContain("style=", timeline.Markup, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void TimelineItem_OmitsItsHeader_WhenTheContentAlreadyNamesItself()
+    {
+        // An entry that carries its own author and date would otherwise show both twice, and an
+        // empty header is a heading with nothing under it for a screen reader.
+        var timeline = Render<LyraTimeline>(parameters => parameters
+            .AddChildContent<LyraTimelineItem>(item => item
+                .AddChildContent("<p class=\"probe\">Une entrée qui se nomme elle-même</p>")));
+
+        Assert.Empty(timeline.FindAll("header"));
+        Assert.Empty(timeline.FindAll("time"));
+        Assert.Single(timeline.FindAll(".lyra-timeline__content .probe"));
+    }
+
+    [Fact]
+    public void TimelineItem_KeepsItsHeader_ForADateAlone()
+    {
+        var timeline = Render<LyraTimeline>(parameters => parameters
+            .AddChildContent<LyraTimelineItem>(item => item
+                .Add(component => component.DateText, "hier")
+                .AddChildContent("Contenu")));
+
+        Assert.Equal("hier", timeline.Find("time").TextContent);
+    }
+
+    [Fact]
+    public void Scheduler_ChangesPeriodAndViewWithTimezoneAwareAppointments()
+    {
+        var date = new DateTimeOffset(2026, 8, 10, 0, 0, 0, TimeSpan.Zero);
+        var view = LyraCalendarView.Month;
+        var appointments = new[]
+        {
+            new LyraSchedulerAppointment("1", "Réunion", date.AddHours(9), date.AddHours(10))
+        };
+        var scheduler = Render<LyraScheduler>(parameters => parameters
+            .Add(component => component.Date, date)
+            .Add(component => component.DateChanged, value => date = value)
+            .Add(component => component.View, view)
+            .Add(component => component.ViewChanged, value => view = value)
+            .Add(component => component.TimeZone, TimeZoneInfo.Utc)
+            .Add(component => component.Items, appointments));
+
+        Assert.Contains("Réunion", scheduler.Markup, StringComparison.Ordinal);
+        scheduler.FindAll(".lyra-scheduler__header > button")[2].Click();
+        Assert.Equal(new DateTimeOffset(2026, 9, 10, 0, 0, 0, TimeSpan.Zero), date);
+
+        scheduler.FindAll("[role=radio]")[1].Click();
+        Assert.Equal(LyraCalendarView.Week, view);
+        Assert.NotNull(scheduler.Find(".lyra-week-view"));
+    }
+
+    [Fact]
+    public void Scheduler_LoadsTheVisibleRangeWithCancellation()
+    {
+        var load = new RecordingLoad();
+        var date = new DateTimeOffset(2026, 8, 10, 0, 0, 0, TimeSpan.Zero);
+        var scheduler = Render<LyraScheduler>(parameters => parameters
+            .Loading(date, LyraCalendarView.Day, TimeZoneInfo.Utc, load.Load));
+
+        Assert.Equal(TimeSpan.FromDays(1), load.End - load.Start);
+        Assert.False(load.Token.IsCancellationRequested);
+        Assert.NotNull(scheduler.Find(".lyra-day-view"));
+    }
+
+    [Theory]
+    [InlineData("fr-FR", "2026-08-10", "2026-08-17")]
+    [InlineData("en-US", "2026-08-09", "2026-08-16")]
+    public void Scheduler_WeekLoadRangeUsesTheCulturesFirstDay(string cultureName, string expectedStart, string expectedEnd)
+    {
+        var load = new RecordingLoad();
+
+        Render<LyraScheduler>(parameters => parameters
+            .Add(component => component.Culture, CultureInfo.GetCultureInfo(cultureName))
+            .Loading(new DateTimeOffset(2026, 8, 12, 12, 0, 0, TimeSpan.Zero), LyraCalendarView.Week, TimeZoneInfo.Utc, load.Load));
+
+        Assert.Equal(expectedStart, load.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        Assert.Equal(expectedEnd, load.End.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void Scheduler_KeysEmptyLoadsByRangeTimezoneViewAndDelegate()
+    {
+        var first = new RecordingLoad();
+        var second = new RecordingLoad();
+        var initial = new DateTimeOffset(2026, 8, 10, 0, 0, 0, TimeSpan.Zero);
+        var scheduler = Render<LyraScheduler>(parameters => parameters
+            .Loading(initial, LyraCalendarView.Day, TimeZoneInfo.Utc, first.Load));
+
+        scheduler.Render(parameters => parameters
+            .Loading(initial, LyraCalendarView.Day, TimeZoneInfo.Utc, first.Load));
+        Assert.Equal(1, first.Calls);
+
+        scheduler.Render(parameters => parameters
+            .Loading(initial.AddDays(1), LyraCalendarView.Week, TimeZoneInfo.Utc, second.Load));
+        Assert.Equal(1, second.Calls);
+    }
+
+    [Fact]
+    public void Scheduler_UsesTheTargetTimezoneForDaylightSavingBoundaries()
+    {
+        var paris = TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris");
+        var load = new RecordingLoad();
+
+        Render<LyraScheduler>(parameters => parameters
+            .Loading(new DateTimeOffset(2026, 3, 29, 12, 0, 0, TimeSpan.Zero), LyraCalendarView.Day, paris, load.Load));
+
+        Assert.Equal(new DateTimeOffset(2026, 3, 29, 0, 0, 0, TimeSpan.FromHours(1)), load.Start);
+        Assert.Equal(new DateTimeOffset(2026, 3, 30, 0, 0, 0, TimeSpan.FromHours(2)), load.End);
+        Assert.Equal(TimeSpan.FromHours(23), load.End - load.Start);
+    }
+
+    [Fact]
+    public void Scheduler_TodayUsesTheRegisteredTimeProvider()
+    {
+        var expected = new DateTimeOffset(2030, 5, 6, 12, 0, 0, TimeSpan.Zero);
+        Services.AddSingleton<TimeProvider>(new FixedTimeProvider(expected));
+        var selected = DateTimeOffset.MinValue;
+        var scheduler = Render<LyraScheduler>(parameters => parameters
+            .Add(component => component.Date, new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero))
+            .Add(component => component.TimeZone, TimeZoneInfo.Utc)
+            .Add(component => component.DateChanged, value => selected = value));
+
+        scheduler.FindAll(".lyra-scheduler__header > button")[1].Click();
+
+        Assert.Equal(expected, selected);
+    }
+
+    [Fact]
+    public void MonthView_AlignsDaysWithTheCulturesFirstWeekday()
+    {
+        var month = Render<LyraScheduler>(parameters => parameters
+            .Add(component => component.Date, new DateTimeOffset(2026, 8, 1, 0, 0, 0, TimeSpan.Zero))
+            .Add(component => component.View, LyraCalendarView.Month)
+            .Add(component => component.TimeZone, TimeZoneInfo.Utc)
+            .Add(component => component.Culture, CultureInfo.GetCultureInfo("fr-FR")));
+
+        var cells = month.FindAll(".lyra-month-view__day");
+        Assert.Equal(42, cells.Count);
+        Assert.All(cells.Take(5), cell => Assert.Contains("lyra-month-view__day--outside", cell.ClassList));
+        Assert.Equal("2026-08-01", cells[5].GetAttribute("data-date"));
+        Assert.Equal("lun.", month.FindAll(".lyra-month-view__weekday")[0].TextContent);
+    }
+
+    [Fact]
+    public void Scheduler_DateChangedWhileLoading_OrAfterAFailure_LoadsTheNewRange()
+    {
+        var date = new DateTimeOffset(2026, 8, 10, 0, 0, 0, TimeSpan.Zero);
+        var pending = new TaskCompletionSource<IReadOnlyList<LyraSchedulerAppointment>>();
+        var starts = new List<DateTimeOffset>();
+        Func<DateTimeOffset, DateTimeOffset, CancellationToken, Task<IReadOnlyList<LyraSchedulerAppointment>>> load = (start, _, _) =>
+        {
+            starts.Add(start);
+            return starts.Count switch
+            {
+                1 => pending.Task,
+                2 => Task.FromException<IReadOnlyList<LyraSchedulerAppointment>>(new InvalidOperationException("offline")),
+                _ => Task.FromResult<IReadOnlyList<LyraSchedulerAppointment>>([new("next", "Suivant", start.AddHours(9), start.AddHours(10))])
+            };
+        };
+        void RenderOn(IRenderedComponent<LyraScheduler> scheduler, DateTimeOffset day) => scheduler.Render(parameters => parameters
+            .Loading(day, LyraCalendarView.Day, TimeZoneInfo.Utc, load));
+
+        var scheduler = Render<LyraScheduler>(parameters => parameters
+            .Loading(date, LyraCalendarView.Day, TimeZoneInfo.Utc, load));
+
+        RenderOn(scheduler, date.AddDays(1));
+        Assert.Equal([date, date.AddDays(1)], starts);
+        Assert.Equal("alert", scheduler.Find(".lyra-scheduler__state").GetAttribute("role"));
+
+        RenderOn(scheduler, date.AddDays(2));
+        Assert.Equal([date, date.AddDays(1), date.AddDays(2)], starts);
+        Assert.Contains("Suivant", scheduler.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Scheduler_IgnoresAnOlderLoadThatCompletesLast()
+    {
+        var date = new DateTimeOffset(2026, 8, 10, 0, 0, 0, TimeSpan.Zero);
+        var stale = new TaskCompletionSource<IReadOnlyList<LyraSchedulerAppointment>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var latest = new TaskCompletionSource<IReadOnlyList<LyraSchedulerAppointment>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var callCount = 0;
+        CancellationToken staleToken = default;
+        CancellationToken latestToken = default;
+        var scheduler = Render<LyraScheduler>(parameters => parameters
+            .Loading(date, LyraCalendarView.Day, TimeZoneInfo.Utc, (_, _, token) =>
+            {
+                callCount++;
+                if (callCount == 1) return Task.FromResult<IReadOnlyList<LyraSchedulerAppointment>>([]);
+                if (callCount == 2) { staleToken = token; return stale.Task; }
+                latestToken = token;
+                return latest.Task;
+            }));
+
+        var staleReload = scheduler.InvokeAsync(() => scheduler.Instance.ReloadAsync());
+        Assert.Equal(2, callCount);
+        var latestReload = scheduler.InvokeAsync(() => scheduler.Instance.ReloadAsync());
+        Assert.Equal(3, callCount);
+        Assert.True(staleToken.IsCancellationRequested);
+        Assert.False(latestToken.IsCancellationRequested);
+
+        latest.SetResult([new("latest", "Récent", date.AddHours(9), date.AddHours(10))]);
+        await latestReload;
+        stale.SetResult([new("stale", "Obsolète", date.AddHours(11), date.AddHours(12))]);
+        await staleReload;
+        scheduler.Render(parameters => { });
+
+        Assert.Contains("Récent", scheduler.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("Obsolète", scheduler.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Scheduler_PreservesOverlapsAcrossADaylightSavingBoundary()
+    {
+        var paris = TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris");
+        var date = new DateTimeOffset(2026, 3, 29, 0, 0, 0, TimeSpan.Zero);
+        var items = new[]
+        {
+            new LyraSchedulerAppointment("before", "Avant", date.AddMinutes(30), date.AddHours(2)),
+            new LyraSchedulerAppointment("after", "Après", date.AddHours(1.5), date.AddHours(2.5))
+        };
+        var scheduler = Render<LyraScheduler>(parameters => parameters
+            .Add(component => component.Date, date)
+            .Add(component => component.View, LyraCalendarView.Day)
+            .Add(component => component.TimeZone, paris)
+            .Add(component => component.Items, items));
+
+        Assert.Contains("Avant", scheduler.Markup, StringComparison.Ordinal);
+        Assert.Contains("Après", scheduler.Markup, StringComparison.Ordinal);
+        var rendered = scheduler.FindAll(".lyra-scheduler__appointments li");
+        Assert.Equal(2, rendered.Count);
+        Assert.Equal("2026-03-29T01:30:00.0000000+01:00", rendered[0].GetAttribute("data-start"));
+        Assert.Equal("2026-03-29T04:00:00.0000000+02:00", rendered[0].GetAttribute("data-end"));
+        Assert.Equal("90", rendered[0].GetAttribute("data-duration-minutes"));
+        Assert.Equal("2026-03-29T03:30:00.0000000+02:00", rendered[1].GetAttribute("data-start"));
+        Assert.True(items[0].Start < items[1].End && items[1].Start < items[0].End);
+    }
+
+    [Fact]
+    public void Scheduler_PreservesBothOffsetsDuringTheAmbiguousAutumnHour()
+    {
+        var paris = TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris");
+        var scheduler = Render<LyraScheduler>(parameters => parameters
+            .Add(component => component.Date, new DateTimeOffset(2026, 10, 25, 0, 0, 0, TimeSpan.Zero))
+            .Add(component => component.View, LyraCalendarView.Day)
+            .Add(component => component.TimeZone, paris)
+            .Add(component => component.Items, new[]
+            {
+                new LyraSchedulerAppointment("summer", "Été", new DateTimeOffset(2026, 10, 25, 0, 30, 0, TimeSpan.Zero), new DateTimeOffset(2026, 10, 25, 1, 0, 0, TimeSpan.Zero)),
+                new LyraSchedulerAppointment("winter", "Hiver", new DateTimeOffset(2026, 10, 25, 1, 30, 0, TimeSpan.Zero), new DateTimeOffset(2026, 10, 25, 2, 0, 0, TimeSpan.Zero))
+            }));
+
+        var rendered = scheduler.FindAll(".lyra-scheduler__appointments li");
+        Assert.Equal("2026-10-25T02:30:00.0000000+02:00", rendered[0].GetAttribute("data-start"));
+        Assert.Equal("2026-10-25T02:30:00.0000000+01:00", rendered[1].GetAttribute("data-start"));
+        Assert.All(rendered, item => Assert.Equal("30", item.GetAttribute("data-duration-minutes")));
+    }
+
+    private static readonly DateTimeOffset Monday = new(2026, 6, 8, 0, 0, 0, TimeSpan.Zero);
+
+    private IRenderedComponent<LyraScheduler> RenderWeekGrid(
+        IReadOnlyList<LyraSchedulerAppointment> items,
+        Action<ComponentParameterCollectionBuilder<LyraScheduler>>? more = null) =>
+        Render<LyraScheduler>(parameters =>
+        {
+            parameters.MorningWeek(items);
+            more?.Invoke(parameters);
+        });
+
+    [Fact]
+    public void TimeGrid_PlacesEachAppointmentInTheSlotWhereItStarts_AndMarksToday()
+    {
+        Services.AddSingleton<TimeProvider>(new FixedTimeProvider(Monday.AddDays(1).AddHours(10)));
+        var scheduler = RenderWeekGrid(
+        [
+            new("early", "Avant la grille", Monday.AddHours(6), Monday.AddHours(7)),
+            new("mid", "Revue", Monday.AddDays(1).AddHours(9).AddMinutes(30), Monday.AddDays(1).AddHours(10).AddMinutes(30)) { Class = "host-billable" }
+        ]);
+
+        var rows = scheduler.FindAll(".lyra-scheduler-grid__table tbody tr");
+        Assert.Equal(4, rows.Count);
+        Assert.Equal("08:00", rows[0].QuerySelector("time")!.GetAttribute("datetime"));
+        // Columns: the time header, then Monday, Tuesday...; an appointment before the grid sits in the first slot.
+        Assert.Contains("Avant la grille", rows[0].QuerySelectorAll("td")[0].TextContent, StringComparison.Ordinal);
+        var revue = rows[1].QuerySelectorAll("td")[1].QuerySelector(".lyra-scheduler__appointment")!;
+        Assert.Contains("host-billable", revue.ClassList);
+        Assert.Contains("Revue", revue.TextContent, StringComparison.Ordinal);
+
+        var todayHeader = scheduler.FindAll("thead th")[2];
+        Assert.Equal("date", todayHeader.GetAttribute("aria-current"));
+        Assert.Contains("lyra-scheduler-grid__day--today", todayHeader.ClassList);
+        Assert.All(rows, row => Assert.Contains("lyra-scheduler-grid__cell--today", row.QuerySelectorAll("td")[1].ClassList));
+        Assert.DoesNotContain("style=", scheduler.Markup, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ReadOnlyScheduler_HasNoButtonsOnAppointments_AndLoadsNoScript()
+    {
+        var scheduler = RenderWeekGrid([new("a", "Revue", Monday.AddHours(9), Monday.AddHours(10))]);
+
+        var appointment = scheduler.Find(".lyra-scheduler__appointment");
+        Assert.Empty(appointment.QuerySelectorAll("button"));
+        Assert.Null(appointment.GetAttribute("draggable"));
+        Assert.Empty(JSInterop.Invocations);
+    }
+
+    [Fact]
+    public void OnAppointmentClick_ReportsTheAppointmentAsTheHostGaveIt()
+    {
+        var paris = new DateTimeOffset(2026, 6, 8, 11, 0, 0, TimeSpan.FromHours(2));
+        var given = new LyraSchedulerAppointment("a", "Revue", paris, paris.AddHours(1));
+        LyraSchedulerAppointment? clicked = null;
+        var scheduler = RenderWeekGrid([given], parameters => parameters
+            .Add(component => component.OnAppointmentClick, value => clicked = value));
+
+        scheduler.Find(".lyra-scheduler__open").Click();
+
+        Assert.Same(given, clicked);
+    }
+
+    [Fact]
+    public void MoveButton_PicksUpTheAppointment_AndAPlaceButtonMovesItKeepingItsDuration()
+    {
+        var given = new LyraSchedulerAppointment("a", "Revue", Monday.AddHours(9), Monday.AddHours(10).AddMinutes(30));
+        LyraSchedulerAppointmentMove? moved = null;
+        var scheduler = RenderWeekGrid([given], parameters => parameters
+            .Add(component => component.OnAppointmentMove, value => moved = value));
+
+        Assert.Empty(scheduler.FindAll(".lyra-scheduler__place"));
+        scheduler.Find(".lyra-scheduler__move").Click();
+
+        Assert.Equal("true", scheduler.Find(".lyra-scheduler__move").GetAttribute("aria-pressed"));
+        Assert.Contains("Revue", scheduler.Instance.Announcement, StringComparison.Ordinal);
+        // Every slot of the week but the one it already starts at offers to take it.
+        Assert.Equal(4 * 7 - 1, scheduler.FindAll(".lyra-scheduler__place").Count);
+        // The visible words start the accessible name, which adds what and where.
+        var place = scheduler.FindAll(".lyra-scheduler__place")[0];
+        Assert.StartsWith(place.TextContent, place.GetAttribute("aria-label"), StringComparison.Ordinal);
+        Assert.Contains("Revue", place.GetAttribute("aria-label"), StringComparison.Ordinal);
+
+        // Wednesday, third slot (10:00).
+        scheduler.FindAll(".lyra-scheduler-grid__table tbody tr")[2].QuerySelectorAll("td")[2]
+            .QuerySelector(".lyra-scheduler__place")!.Click();
+
+        Assert.NotNull(moved);
+        Assert.Same(given, moved!.Appointment);
+        Assert.Equal(Monday.AddDays(2).AddHours(10), moved.Start);
+        Assert.Equal(Monday.AddDays(2).AddHours(11).AddMinutes(30), moved.End);
+        Assert.Empty(scheduler.FindAll(".lyra-scheduler__place"));
+        // The scheduler leaves its items alone: the host applies the move.
+        Assert.Equal(Monday.AddHours(9), given.Start);
+    }
+
+    [Fact]
+    public void Escape_PutsTheCarriedAppointmentBack()
+    {
+        var moves = 0;
+        var scheduler = RenderWeekGrid([new("a", "Revue", Monday.AddHours(9), Monday.AddHours(10))], parameters => parameters
+            .Add(component => component.OnAppointmentMove, _ => moves++));
+
+        scheduler.Find(".lyra-scheduler__move").Click();
+        scheduler.Find("section.lyra-scheduler").KeyDown(new KeyboardEventArgs { Key = "Escape" });
+
+        Assert.Empty(scheduler.FindAll(".lyra-scheduler__place"));
+        Assert.Empty(scheduler.FindAll(".lyra-scheduler__cancel"));
+        Assert.Equal(0, moves);
+    }
+
+    [Fact]
+    public void DragOntoAMonthDay_KeepsTheTimeOfDay_AndLoadsTheDragScript()
+    {
+        var given = new LyraSchedulerAppointment("a", "Revue", Monday.AddHours(9).AddMinutes(15), Monday.AddHours(10));
+        LyraSchedulerAppointmentMove? moved = null;
+        var scheduler = Render<LyraScheduler>(parameters => parameters
+            .OnMonday(LyraCalendarView.Month)
+            .Add(component => component.Items, new[] { given })
+            .Add(component => component.OnAppointmentMove, value => moved = value));
+
+        var appointment = scheduler.Find("[data-lyra-scheduler-appointment='a']");
+        Assert.Equal("true", appointment.GetAttribute("draggable"));
+        appointment.DragStart();
+        scheduler.Find("[data-date='2026-06-12']").DragEnter();
+        Assert.Contains("lyra-scheduler__drop", scheduler.Find("[data-date='2026-06-12']").ClassList);
+        scheduler.Find("[data-date='2026-06-12']").Drop();
+
+        Assert.Equal(Monday.AddDays(4).AddHours(9).AddMinutes(15), moved!.Start);
+        Assert.Equal(Monday.AddDays(4).AddHours(10), moved.End);
+        Assert.Contains(JSInterop.Invocations, invocation => invocation.Identifier == "import"
+            && invocation.Arguments.Contains(LyraModules.Scheduler));
+    }
+
+    [Fact]
+    public void DropOnTheDayItAlreadyStarts_ReportsNoMove()
+    {
+        var moves = 0;
+        var scheduler = Render<LyraScheduler>(parameters => parameters
+            .Add(component => component.Date, Monday)
+            .Add(component => component.View, LyraCalendarView.Month)
+            .Add(component => component.TimeZone, TimeZoneInfo.Utc)
+            .Add(component => component.Items, new[] { new LyraSchedulerAppointment("a", "Revue", Monday.AddHours(9), Monday.AddHours(10)) })
+            .Add(component => component.OnAppointmentMove, _ => moves++));
+
+        scheduler.Find("[data-lyra-scheduler-appointment='a']").DragStart();
+        scheduler.Find("[data-date='2026-06-08']").Drop();
+
+        Assert.Equal(0, moves);
+    }
+
+    [Fact]
+    public void Scheduler_ShowsItsViewPickerByDefault()
+    {
+        var scheduler = Render<LyraScheduler>();
+
+        Assert.Equal(3, scheduler.FindAll(".lyra-scheduler__header [role=radio]").Count);
+        Assert.Empty(scheduler.FindAll(".lyra-scheduler__header--no-picker"));
+    }
+
+    [Fact]
+    public void Scheduler_WithoutItsViewPicker_KeepsThePeriodButtonsAndTheHostView()
+    {
+        var date = new DateTimeOffset(2026, 6, 8, 0, 0, 0, TimeSpan.Zero);
+        var moved = default(DateTimeOffset?);
+        var scheduler = Render<LyraScheduler>(parameters => parameters
+            .Add(component => component.Date, date)
+            .Add(component => component.DateChanged, value => moved = value)
+            .Add(component => component.View, LyraCalendarView.Day)
+            .Add(component => component.TimeZone, TimeZoneInfo.Utc)
+            .Add(component => component.ShowViewPicker, false));
+
+        Assert.Empty(scheduler.FindAll(".lyra-scheduler__header [role=radiogroup]"));
+        Assert.NotEmpty(scheduler.FindAll(".lyra-scheduler__header--no-picker"));
+        Assert.NotEmpty(scheduler.FindAll(".lyra-day-view"));
+
+        scheduler.FindAll(".lyra-scheduler__header > button")[2].Click();
+        Assert.Equal(date.AddDays(1), moved);
+
+        scheduler.Render(parameters => parameters.Add(component => component.View, LyraCalendarView.Week));
+        Assert.NotEmpty(scheduler.FindAll(".lyra-week-view"));
+    }
+
+    /// <summary>A load answering no appointment, which counts its calls and keeps the range and the token it was last given.</summary>
+    private sealed class RecordingLoad
+    {
+        public RecordingLoad() => Load = (start, end, token) =>
+        {
+            Calls++;
+            Start = start;
+            End = end;
+            Token = token;
+            return Task.FromResult<IReadOnlyList<LyraSchedulerAppointment>>([]);
+        };
+
+        /// <summary>One delegate for the life of the recorder: the scheduler keys its loads by it.</summary>
+        public Func<DateTimeOffset, DateTimeOffset, CancellationToken, Task<IReadOnlyList<LyraSchedulerAppointment>>> Load { get; }
+
+        public int Calls { get; private set; }
+
+        public DateTimeOffset Start { get; private set; }
+
+        public DateTimeOffset End { get; private set; }
+
+        public CancellationToken Token { get; private set; }
+    }
+}

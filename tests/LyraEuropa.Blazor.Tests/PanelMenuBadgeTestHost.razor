@@ -1,0 +1,23 @@
+@namespace LyraEuropa.Blazor.Tests
+@using LyraEuropa.Blazor.Components
+
+@* A badge on each kind of entry: a group with an address, a link, an action and a plain label. *@
+<LyraPanelMenu Display="@Display">
+    <LyraPanelMenuItem Text="Suivi" Href="/tracking" Id="badge-group">
+        <Badge><span class="test-badge">3</span></Badge>
+        <ChildContent>
+            <LyraPanelMenuItem Text="Détail" Href="/tracking/detail" Id="badge-link">
+                <Badge><span class="test-badge">12</span></Badge>
+            </LyraPanelMenuItem>
+        </ChildContent>
+    </LyraPanelMenuItem>
+    <LyraPanelMenuItem Text="Action" OnClick="@(() => { })" Id="badge-action">
+        <Badge><span class="test-badge">1</span></Badge>
+    </LyraPanelMenuItem>
+    <LyraPanelMenuItem Text="Libellé" Id="plain-label" />
+</LyraPanelMenu>
+
+@code {
+    [Parameter]
+    public LyraPanelMenuDisplay Display { get; set; } = LyraPanelMenuDisplay.IconAndText;
+}

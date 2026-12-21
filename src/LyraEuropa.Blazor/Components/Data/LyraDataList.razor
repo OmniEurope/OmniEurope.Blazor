@@ -1,0 +1,46 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TItem
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+<section @ref="_root" @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-data-list")" data-lyra-density="@LyraDensityAttribute.Of(Density)" aria-busy="@(_loading ? "true" : "false")">
+    @if (_loading)
+    {
+        <div class="lyra-data-list__state" role="status">@(LoadingContent ?? DefaultLoading)</div>
+    }
+    else if (_error is not null)
+    {
+        <div class="lyra-data-list__state lyra-data-list__state--error" role="alert">
+            @if (ErrorContent is not null)
+            {
+                @ErrorContent(_error)
+            }
+            else
+            {
+                <span>@Localize("DataListLoadFailed")</span>
+            }
+            <button type="button" class="lyra-button" @onclick="ReloadAsync">@Localize("Retry")</button>
+        </div>
+    }
+    else if (_items.Count == 0)
+    {
+        <div class="lyra-data-list__state">@(EmptyContent ?? DefaultEmpty)</div>
+    }
+    else if (Virtualize)
+    {
+        <div class="lyra-data-list__spacer" data-lyra-spacer="top" aria-hidden="true"></div>
+        @for (var index = _range.StartIndex; index < _range.EndIndex; index++)
+        {
+            var item = _items[index];
+            <div @key="index" class="lyra-data-list__item" data-lyra-row-index="@index">@ItemTemplate(item)</div>
+        }
+        <div class="lyra-data-list__spacer" data-lyra-spacer="bottom" aria-hidden="true"></div>
+    }
+    else
+    {
+        @foreach (var item in _items)
+        {
+            <div class="lyra-data-list__item">@ItemTemplate(item)</div>
+        }
+    }
+</section>

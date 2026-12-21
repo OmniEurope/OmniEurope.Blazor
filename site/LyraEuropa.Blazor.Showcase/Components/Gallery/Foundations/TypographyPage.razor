@@ -1,0 +1,88 @@
+@page "/components/typography"
+@using LyraEuropa.Blazor.Showcase.Examples.Foundations
+
+<GalleryPageFrame Slug="typography">
+    <Settings>
+        <LyraSettingsSection Title="@Text["TypographyHeadingSettingsTitle"]" Description="@Text["TypographyHeadingSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["TypographyHeadingText"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>
+                    <LyraTextBox @bind-Value="HeadingText" aria-label="@Text["TypographyHeadingText"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TypographyLevel"]" Description="@Text["TypographyLevelDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraHeadingLevel" Options="@LevelOptions" @bind-Value="Level" Label="@Text["TypographyLevel"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TypographyHeadingTone"]" Description="@Text["TypographyToneDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraTextTone" Options="@ToneOptions" @bind-Value="HeadingTone" Label="@Text["TypographyHeadingTone"]" />
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+
+        <LyraSettingsSection Title="@Text["TypographyTextSettingsTitle"]" Description="@Text["TypographyTextSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["TypographyElement"]" Description="@Text["TypographyElementDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.BracketsCurly" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraTextElement" Options="@ElementOptions" @bind-Value="Element" Label="@Text["TypographyElement"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TypographyTextTone"]" Description="@Text["TypographyToneDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraTextTone" Options="@ToneOptions" @bind-Value="TextTone" Label="@Text["TypographyTextTone"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TypographyTruncate"]" Description="@Text["TypographyTruncateDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Truncate" aria-label="@Text["TypographyTruncate"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TypographyPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-typography-stage">
+                    <TypographyStageExample HeadingText="@HeadingText" Level="Level" HeadingTone="HeadingTone"
+                                            Element="Element" TextTone="TextTone" Truncate="Truncate" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TypographyLevelsTitle"]</HeaderContent>
+            <ChildContent><HeadingLevelsExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TypographyElementsTitle"]</HeaderContent>
+            <ChildContent><TextElementsExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TypographyTonesTitle"]</HeaderContent>
+            <ChildContent><TextTonesExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TypographyTruncateTitle"]</HeaderContent>
+            <ChildContent><div class="gallery-typography-narrow"><TruncationExample /></div></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TypographyLabelsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["TypographyLabelsDescription"]</LyraText>
+                    <LabelsAndLinksExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

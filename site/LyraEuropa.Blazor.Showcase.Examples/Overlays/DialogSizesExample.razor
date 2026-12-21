@@ -1,0 +1,23 @@
+@* Dialog sizes and a free width. A size caps the width of the dialog (Medium, 40rem, by default) and the
+   screen always bounds it; below 40rem of screen every dialog takes the whole width. Width replaces the
+   size with a free CSS length, which the dialog script writes (the page policy forbids the style
+   attribute). Declarative dialog: no LyraComponentsHost needed. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+        <LyraButton Id="dialog-size-small" Variant="LyraButtonVariant.Secondary" OnClick="@(() => OpenSized(LyraDialogSize.Small))">Small</LyraButton>
+        <LyraButton Id="dialog-size-medium" Variant="LyraButtonVariant.Secondary" OnClick="@(() => OpenSized(LyraDialogSize.Medium))">Medium</LyraButton>
+        <LyraButton Id="dialog-size-large" Variant="LyraButtonVariant.Secondary" OnClick="@(() => OpenSized(LyraDialogSize.Large))">Large</LyraButton>
+        <LyraButton Id="dialog-size-xlarge" Variant="LyraButtonVariant.Secondary" OnClick="@(() => OpenSized(LyraDialogSize.ExtraLarge))">Extra large</LyraButton>
+        <LyraButton Id="dialog-size-full" Variant="LyraButtonVariant.Secondary" OnClick="@(() => OpenSized(LyraDialogSize.FullWidth))">Full width</LyraButton>
+        <LyraButton Id="dialog-size-free" Variant="LyraButtonVariant.Secondary" OnClick="OpenFreeWidth">Free width (30rem)</LyraButton>
+    </LyraStack>
+
+    <LyraDialog Title="Dialog width" Open="Opened" OpenChanged="@(value => Opened = value)" Size="DialogSize" Width="@FreeWidth">
+        <p>@(FreeWidth is null ? $"This dialog is open at size {DialogSize}." : $"This dialog has a free width of {FreeWidth}, always capped by the screen.")</p>
+        @* The free width removed while the dialog is open: it takes its size back without closing. *@
+        @if (FreeWidth is not null)
+        {
+            <LyraButton Id="dialog-size-back" Variant="LyraButtonVariant.Secondary" OnClick="BackToMedium">Medium</LyraButton>
+        }
+    </LyraDialog>
+</LyraStack>

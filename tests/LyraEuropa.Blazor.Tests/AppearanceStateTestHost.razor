@@ -1,0 +1,18 @@
+@* An application that wires nothing of the appearance: an uncontrolled scope, its window, its
+   settings, its menu and its main area, all following LyraAppearanceState. *@
+<LyraThemeScope Id="host-scope" SnapshotKey="@SnapshotKey">
+    <LyraAppMenu OnThemeOpen="@(() => WindowOpen = true)" />
+    <LyraAppearanceWindow Id="host-window" Open="@WindowOpen" OpenChanged="@(open => WindowOpen = open)" />
+    <LyraAppearanceSettings Compact="true" />
+    <LyraMain Id="host-main" ContentWidth="LyraLayoutWidth.Content">
+        <LyraMain Id="host-nested-main" ContentWidth="LyraLayoutWidth.Content">Contenu</LyraMain>
+    </LyraMain>
+</LyraThemeScope>
+
+@code {
+    [Parameter]
+    public bool WindowOpen { get; set; }
+
+    [Parameter]
+    public string? SnapshotKey { get; set; }
+}

@@ -1,0 +1,45 @@
+@* A menu whose entries unfold other entries: Insert (Before, After, Inside) and Change type. The arrow
+   toward the inline end, a click or Enter on such an entry opens its list; the arrow back or Escape
+   closes that list alone; choosing a leaf closes the whole menu. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Justify="LyraJustification.Between">
+        <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center">
+            <LyraIcon Name="LyraIconName.Document" />
+            <LyraText>Paragraph block</LyraText>
+        </LyraStack>
+        <LyraOverflowMenu Id="submenu-menu" Label="More actions on the block" MenuLabel="Actions on the block">
+            <LyraMenuItem Id="submenu-edit" OnClick="@(() => Choose("Edit"))">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>Edit</ChildContent>
+            </LyraMenuItem>
+            <LyraSubMenu Id="submenu-insert" Label="Insert">
+                <Icon><LyraIcon Name="LyraIconName.Add" /></Icon>
+                <ChildContent>
+                    <LyraMenuItem Id="submenu-insert-before" OnClick="@(() => Choose("Insert before"))">Before</LyraMenuItem>
+                    <LyraMenuItem Id="submenu-insert-after" OnClick="@(() => Choose("Insert after"))">After</LyraMenuItem>
+                    <LyraMenuItem Id="submenu-insert-inside" OnClick="@(() => Choose("Insert inside"))">Inside</LyraMenuItem>
+                </ChildContent>
+            </LyraSubMenu>
+            <LyraSubMenu Id="submenu-type" Label="Change type">
+                <Icon><LyraIcon Name="LyraIconName.Copy" /></Icon>
+                <ChildContent>
+                    <LyraMenuItem Id="submenu-type-paragraph" OnClick="@(() => Choose("Type paragraph"))">Paragraph</LyraMenuItem>
+                    <LyraMenuItem Id="submenu-type-heading" OnClick="@(() => Choose("Type heading"))">Heading</LyraMenuItem>
+                    <LyraMenuItem Id="submenu-type-list" OnClick="@(() => Choose("Type list"))">List</LyraMenuItem>
+                    <LyraMenuItem Id="submenu-type-quote" OnClick="@(() => Choose("Type quote"))">Quote</LyraMenuItem>
+                    <LyraMenuItem Id="submenu-type-code" OnClick="@(() => Choose("Type code"))">Code</LyraMenuItem>
+                </ChildContent>
+            </LyraSubMenu>
+            <LyraMenuItem Id="submenu-delete" Tone="LyraTone.Danger" OnClick="@(() => Choose("Delete"))">
+                <Icon><LyraIcon Name="LyraIconName.Delete" /></Icon>
+                <ChildContent>Delete</ChildContent>
+            </LyraMenuItem>
+        </LyraOverflowMenu>
+    </LyraStack>
+
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+        <LyraIcon Name="LyraIconName.Check" />
+        <LyraText>Last action:</LyraText>
+        <LyraBadge Id="submenu-last" Tone="@(LastAction is null ? LyraTone.Neutral : LyraTone.Accent)">@(LastAction ?? "none")</LyraBadge>
+    </LyraStack>
+</LyraStack>

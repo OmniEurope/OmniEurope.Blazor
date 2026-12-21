@@ -1,0 +1,120 @@
+@page "/components/buttons"
+@using LyraEuropa.Blazor.Showcase.Examples.Actions
+
+<GalleryPageFrame Slug="buttons">
+    <Settings>
+        <LyraSettingsSection Title="@Text["ButtonsSettingsTitle"]" Description="@Text["ButtonsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["ButtonsVariant"]" Description="@Text["ButtonsVariantDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraButtonVariant" Options="@VariantOptions" @bind-Value="Variant" Label="@Text["ButtonsVariant"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ButtonsSize"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraControlSize" Options="@SizeOptions" @bind-Value="Size" Label="@Text["ButtonsSize"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ButtonsType"]" Description="@Text["ButtonsTypeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraButtonType" Options="@TypeOptions" @bind-Value="ButtonType" Label="@Text["ButtonsType"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ButtonsContent"]" Description="@Text["ButtonsContentDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Star" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="bool" Options="@ContentOptions" @bind-Value="IconOnly" Label="@Text["ButtonsContent"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ButtonsDisabled"]" Description="@Text["ButtonsDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["ButtonsDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ButtonsBusy"]" Description="@Text["ButtonsBusyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Busy" aria-label="@Text["ButtonsBusy"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ButtonsBusyOnClick"]" Description="@Text["ButtonsBusyOnClickDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="BusyOnClick" aria-label="@Text["ButtonsBusyOnClick"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ButtonsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-actions-stage">
+                    <ButtonsExample Variant="Variant" Size="Size" ButtonType="ButtonType" IconOnly="IconOnly"
+                                    Disabled="Disabled" Busy="Busy" BusyOnClick="BusyOnClick" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ButtonsSizesTitle"]</HeaderContent>
+            <ChildContent><div class="gallery-buttons-matrix"><ButtonSizesExample /></div></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ButtonsInlineTitle"]</HeaderContent>
+            <ChildContent><ButtonInlineExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ButtonsIconSquaresTitle"]</HeaderContent>
+            <ChildContent><div class="gallery-buttons-matrix"><ButtonSizesExample IconOnly="true" /></div></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ButtonsStatesTitle"]</HeaderContent>
+            <ChildContent><div class="gallery-buttons-matrix"><ButtonStatesExample /></div></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ButtonsInteractionTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Tone="LyraTextTone.Muted">@Text["ButtonsInteractionNote"]</LyraText>
+                    <LyraRow Gap="LyraSpacing.Large" Align="LyraAlignment.Start">
+                        <LyraColumn Span="12" MediumSpan="4">
+                            <LyraStack Gap="LyraSpacing.Small">
+                                <LyraText Tone="LyraTextTone.Muted">@Text["ButtonsInteractionRest"]</LyraText>
+                                <ButtonVariantColumnExample />
+                            </LyraStack>
+                        </LyraColumn>
+                        <LyraColumn Span="12" MediumSpan="4">
+                            <LyraStack Gap="LyraSpacing.Small">
+                                <LyraText Tone="LyraTextTone.Muted">@Text["ButtonsInteractionHover"]</LyraText>
+                                <div class="gallery-buttons-hover"><ButtonVariantColumnExample /></div>
+                            </LyraStack>
+                        </LyraColumn>
+                        <LyraColumn Span="12" MediumSpan="4">
+                            <LyraStack Gap="LyraSpacing.Small">
+                                <LyraText Tone="LyraTextTone.Muted">@Text["ButtonsInteractionPress"]</LyraText>
+                                <div class="gallery-buttons-press"><ButtonVariantColumnExample /></div>
+                            </LyraStack>
+                        </LyraColumn>
+                    </LyraRow>
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ButtonsBusyFamilyTitle"]</HeaderContent>
+            <ChildContent><BusyButtonsExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["ButtonsCopyTitle"]</HeaderContent>
+            <ChildContent><CopyButtonsExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

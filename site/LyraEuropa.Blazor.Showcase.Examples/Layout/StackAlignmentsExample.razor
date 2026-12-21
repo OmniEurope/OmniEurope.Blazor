@@ -1,0 +1,15 @@
+@* The four alignments across the axis: the middle block is taller than its neighbours, so the
+   position of the others shows. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @foreach (var align in Alignments)
+    {
+        <LyraStack Gap="LyraSpacing.XSmall">
+            <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@align</LyraText>
+            <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="align">
+                <LayoutBlock Label="1" />
+                <LayoutBlock Label="2" Tall="true" />
+                <LayoutBlock Label="3" />
+            </LyraStack>
+        </LyraStack>
+    }
+</LyraStack>

@@ -1,0 +1,25 @@
+/* LyraDocumentViewer: a document read page by page, on a desk.
+   The zoom, the width and the minimum height of a page are custom properties written by lyra-document-viewer.js
+   (--lyra-document-zoom on the viewport, --lyra-document-page-width and --lyra-document-page-height on a page): no
+   style attribute. The page is paper at its natural size in CSS pixels, scaled by the CSS zoom property, so a
+   picture and an HTML page zoom the same way. Colours are tokens, so the dark theme needs nothing of its own.
+   --lyra-document-viewer-height (40rem) caps the scroll area; --lyra-document-background and
+   --lyra-document-page-background replace the desk and the paper. */
+.lyra-document-viewer { background: var(--lyra-card-background, var(--lyra-color-surface)); border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); display: grid; min-inline-size: 0; overflow: hidden; }
+.lyra-document-viewer__toolbar { align-items: center; background: var(--lyra-color-surface-muted); border-block-end: var(--lyra-border-width) solid var(--lyra-color-border); display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); padding: var(--lyra-space-xs) var(--lyra-space-sm); }
+.lyra-document-viewer__zoom { font-variant-numeric: tabular-nums; min-inline-size: 3.5rem; text-align: center; }
+.lyra-document-viewer__indicator { color: var(--lyra-color-text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; }
+.lyra-document-viewer__viewport { background: var(--lyra-document-background, var(--lyra-color-surface-muted)); max-block-size: var(--lyra-document-viewer-height, 40rem); min-inline-size: 0; outline: none; overflow: auto; padding: var(--lyra-space-md); scrollbar-gutter: stable; }
+.lyra-document-viewer__viewport:focus-visible { box-shadow: var(--lyra-focus-ring-inset); }
+.lyra-document-viewer__empty { color: var(--lyra-color-text-muted); margin: 0; padding: var(--lyra-space-md); text-align: center; }
+.lyra-document-viewer__page { background: var(--lyra-document-page-background, var(--lyra-color-surface)); border: var(--lyra-border-width) solid var(--lyra-color-border); box-sizing: border-box; color: var(--lyra-color-text); display: block; inline-size: var(--lyra-document-page-width, 794px); margin-block: 0 var(--lyra-space-md); margin-inline: auto; zoom: var(--lyra-document-zoom, 1); }
+.lyra-document-viewer__page:last-child { margin-block-end: 0; }
+.lyra-document-viewer__page--html { min-block-size: var(--lyra-document-page-height, 0); }
+.lyra-document-viewer__image { block-size: auto; display: block; inline-size: 100%; }
+.lyra-document-viewer__content { font-family: var(--lyra-font-family); font-size: 11pt; line-height: 1.45; overflow-wrap: anywhere; padding: 72px; }
+.lyra-document-viewer__content table { border-collapse: collapse; inline-size: 100%; }
+.lyra-document-viewer__content :is(th, td) { border: var(--lyra-border-width) solid var(--lyra-color-border); padding: 0.25em 0.5em; text-align: start; vertical-align: top; }
+.lyra-document-viewer__content a { color: var(--lyra-color-accent-strong); }
+.lyra-document-viewer__field { background: var(--lyra-color-accent-subtle); border-radius: var(--lyra-radius-sm); box-shadow: 0 0 0 1px var(--lyra-color-accent); cursor: pointer; }
+.lyra-document-viewer__field:hover { box-shadow: 0 0 0 2px var(--lyra-color-accent); }
+.lyra-document-viewer__field:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }

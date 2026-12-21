@@ -8,20 +8,20 @@
 Strict CSP  ·  Accessible  ·  Themeable  ·  24 languages
 ```
 
-# OmniEurope.Blazor
+# LyraEuropa.Blazor
 
 **Accessible, themeable Blazor components that run under a strict Content Security Policy.**
 
-[![NuGet](https://img.shields.io/nuget/v/OmniEurope.Blazor.svg)](https://www.nuget.org/packages/OmniEurope.Blazor)
-[![License: EUPL-1.2](https://img.shields.io/badge/license-EUPL--1.2-blue.svg)](https://github.com/OmniEurope/OmniEurope.Blazor/blob/main/LICENSE)
+[![NuGet](https://img.shields.io/nuget/v/LyraEuropa.Blazor.svg)](https://www.nuget.org/packages/LyraEuropa.Blazor)
+[![License: EUPL-1.2](https://img.shields.io/badge/license-EUPL--1.2-blue.svg)](https://github.com/LyraEuropa/LyraEuropa.Blazor/blob/main/LICENSE)
 
 More than 150 components, one static stylesheet, no inline style, no `unsafe-eval`, and a theme you drive end to end with CSS variables. Built for teams that lock down their applications and refuse to trade security or accessibility for a nicer widget.
 
 - **Demo site**: coming soon
 - **Documentation**: coming soon
-- **Package**: https://www.nuget.org/packages/OmniEurope.Blazor
+- **Package**: https://www.nuget.org/packages/LyraEuropa.Blazor
 
-## Why OmniEurope.Blazor
+## Why LyraEuropa.Blazor
 
 - **Strict CSP by design.** Components never emit `style` attributes, `<style>` tags, or inline event handlers. `default-src 'self'; script-src 'self'; style-src 'self'` is a tested target, not an aspiration.
 - **Accessibility built in.** Keyboard navigation, focus containment and restoration, ARIA states, targets of at least 24 px (44 px for the small dedicated controls such as pager, tree and close buttons; grid row actions match the status badge height and rely on the WCAG spacing exception), and reduced-motion support are part of every component, not an option you enable.
@@ -34,7 +34,7 @@ More than 150 components, one static stylesheet, no inline style, no `unsafe-eva
 
 | Family | Highlights |
 | --- | --- |
-| Actions | Buttons, split buttons, toggle buttons, overflow menus; one `OmniMenuItem` for every menu of the package |
+| Actions | Buttons, split buttons, toggle buttons, overflow menus; one `LyraMenuItem` for every menu of the package |
 | Layout | Application shell (layout, header, sidebar, body), rows and columns, stacks, cards, accordions, tile grids, fieldsets, settings sections with a danger zone, boot splash, scoped themes |
 | Theming | Appearance settings and a movable appearance window (mode, theme, palette, font, backdrop, text size, density, control size, content width), remembered per user |
 | Preferences | User preferences service with a browser cache, optional sync to your own database and across tabs; appearance and grid layouts use it |
@@ -60,67 +60,67 @@ Requires .NET 10 or .NET 11: the package ships `lib/net10.0` (built against the 
 Install the package:
 
 ```xml
-<PackageReference Include="OmniEurope.Blazor" Version="1.15.6" />
+<PackageReference Include="LyraEuropa.Blazor" Version="1.15.6" />
 ```
 
 Register the services:
 
 ```csharp
-builder.Services.AddOmniEuropeBlazor();
+builder.Services.AddLyraEuropaBlazor();
 ```
 
 Reference the stylesheet in your host page:
 
 ```html
-<link rel="stylesheet" href="_content/OmniEurope.Blazor/omnieurope.blazor.css" />
+<link rel="stylesheet" href="_content/LyraEuropa.Blazor/lyraeuropa.blazor.css" />
 ```
 
 Import the namespace in `_Imports.razor`:
 
 ```razor
-@using OmniEurope.Blazor.Components
+@using LyraEuropa.Blazor.Components
 ```
 
 Use a component:
 
 ```razor
-<OmniButton Variant="OmniButtonVariant.Primary" OnClick="SaveAsync">
+<LyraButton Variant="LyraButtonVariant.Primary" OnClick="SaveAsync">
     Save
-</OmniButton>
+</LyraButton>
 ```
 
 ## Unknown parameters
 
 The components capture the attributes they do not declare and write them on their markup, so a parameter that was removed or misspelled would otherwise become an HTML attribute without a word. Two guards stop it:
 
-- **At build time**, the package ships a Roslyn analyzer. `OE0001` is an error, reported at its line in the `.razor` file, for a PascalCase attribute that an OmniEurope.Blazor component has no parameter for: `OmniBadge has no parameter 'IconName'`. It also reports a lowercase `class` or `id` (write `Class` and `Id`) and any unknown attribute on a component that captures none. Other lowercase HTML attributes (`aria-*`, `data-*`) and `@attributes` splats are never reported.
+- **At build time**, the package ships a Roslyn analyzer. `OE0001` is an error, reported at its line in the `.razor` file, for a PascalCase attribute that an LyraEuropa.Blazor component has no parameter for: `LyraBadge has no parameter 'IconName'`. It also reports a lowercase `class` or `id` (write `Class` and `Id`) and any unknown attribute on a component that captures none. Other lowercase HTML attributes (`aria-*`, `data-*`) and `@attributes` splats are never reported.
 - **At render time**, the component throws `InvalidOperationException` with the same message for such an attribute, including one that only exists at run time (a dictionary given to `@attributes`), and refuses `class` and `id` in any casing.
 
 A `ProjectReference` to the library does not bring the analyzer packed in the NuGet package. A project that references the source adds one line beside that reference:
 
 ```xml
-<ProjectReference Include="path/to/src/OmniEurope.Blazor.Analyzers/OmniEurope.Blazor.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+<ProjectReference Include="path/to/src/LyraEuropa.Blazor.Analyzers/LyraEuropa.Blazor.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 ```
 
-Several checkouts (or worktrees) that build the same OmniEurope.Blazor sources at once do not share its `obj` and `bin`: built from a consumer's `.sln` or `.slnx`, each OE project writes under `obj/consumers/<solution>-<hash>/` and `bin/consumers/<solution>-<hash>/`, keyed by the consumer's solution directory, so there is nothing to set. A build without a solution (`dotnet build App.csproj`) keeps the shared `obj` and `bin`; such a consumer passes `-p:OmniEuropeConsumerId=<name>` to get its own folders.
+Several checkouts (or worktrees) that build the same LyraEuropa.Blazor sources at once do not share its `obj` and `bin`: built from a consumer's `.sln` or `.slnx`, each OE project writes under `obj/consumers/<solution>-<hash>/` and `bin/consumers/<solution>-<hash>/`, keyed by the consumer's solution directory, so there is nothing to set. A build without a solution (`dotnet build App.csproj`) keeps the shared `obj` and `bin`; such a consumer passes `-p:LyraEuropaConsumerId=<name>` to get its own folders.
 
 ## New version banner
 
-`OmniNewVersionBanner` tells a running tab that a newer build is deployed and reloads it on that build. Place it once in the layout, with the version the tab runs and the address that gives the deployed one:
+`LyraNewVersionBanner` tells a running tab that a newer build is deployed and reloads it on that build. Place it once in the layout, with the version the tab runs and the address that gives the deployed one:
 
 ```razor
-<OmniNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" />
+<LyraNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" />
 ```
 
 It reads the address on its first render, then every minute (`CheckInterval`) while the tab is visible, and shows its Reload button as soon as another version is read. Under a service worker, the button asks the running worker to serve that reload from the network, so the page leaves at once on the new build. The application's worker imports the package's worker script and lets it go first:
 
-A script of the application that must know the button's reload is about to happen (for example to note that the next load comes from the network) listens to the public `omni-new-version:reload` event on `window`, never to the banner's CSS classes: `window.addEventListener('omni-new-version:reload', event => { /* event.detail.version: the deployed version */ });`. It is a `CustomEvent` dispatched synchronously, once per button press, before the service worker is asked and before the page reloads; `OnReload` (`EventCallback<string>`) is raised at the same moment for a .NET host. An automatic reload (`AutoReload`) does not dispatch it.
+A script of the application that must know the button's reload is about to happen (for example to note that the next load comes from the network) listens to the public `lyra-new-version:reload` event on `window`, never to the banner's CSS classes: `window.addEventListener('lyra-new-version:reload', event => { /* event.detail.version: the deployed version */ });`. It is a `CustomEvent` dispatched synchronously, once per button press, before the service worker is asked and before the page reloads; `OnReload` (`EventCallback<string>`) is raised at the same moment for a .NET host. An automatic reload (`AutoReload`) does not dispatch it.
 
 ```js
-self.importScripts('_content/OmniEurope.Blazor/omni-new-version-worker.js');
-self.addEventListener('message', event => OmniNewVersion.handleMessage(event));
+self.importScripts('_content/LyraEuropa.Blazor/lyra-new-version-worker.js');
+self.addEventListener('message', event => LyraNewVersion.handleMessage(event));
 self.addEventListener('fetch', event => {
-    const newest = OmniNewVersion.respond(event, request => caches.match(request));
+    const newest = LyraNewVersion.respond(event, request => caches.match(request));
     if (newest) {
         event.respondWith(newest);
         return;
@@ -135,7 +135,7 @@ Without a service worker, nothing more is needed. Details: [docs/feedback-compon
 
 One module brings the tabs left open during a deployment onto the new version, without losing what the users typed, and tells them what changed. An application adopts it in four steps:
 
-1. **Write the release notes** for the users (sentences, not commit messages) in `wwwroot/release-notes.json`, newest first, and serve the file, like the runtime settings, with `Cache-Control: no-store` (`OmniReleaseInfo.CacheControl`):
+1. **Write the release notes** for the users (sentences, not commit messages) in `wwwroot/release-notes.json`, newest first, and serve the file, like the runtime settings, with `Cache-Control: no-store` (`LyraReleaseInfo.CacheControl`):
 
    ```json
    { "entries": [
@@ -143,17 +143,17 @@ One module brings the tabs left open during a deployment onto the new version, w
          "changes": [ "L'export Excel d'un grand tableau prend deux fois moins de temps." ] } ] }
    ```
 
-   A server that prefers an endpoint answers the same format, with the running version and its deployment moment, from `new OmniReleaseInfo(version, deployedAt, entries).ToJson()`.
-2. **Register them**: `builder.Services.AddOmniEuropeReleaseNotes();` (after `AddOmniEuropeBlazor`; `options => options.Url = "..."` for another address).
-3. **Reload on its own**: `<OmniNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" AutoReload="true" />`. A newer deployment then reloads the tab at the first safe moment: no field the user typed into is still unsaved, and the host does not set `HoldReload` (for unsaved work no field shows). Submitting a form does not count as saving (a validation error or a failed save keep the typed value), and neither does a field leaving the DOM (a wizard step not shown, a collapsed section, a dialog closed: its value often waits in the model). A typed field stops counting only when its value, in the page, comes back to the one it had (a save that empties the form), when a navigation to another path finds it out of the page (a change of query or fragment only keeps the page), or when the host tells its save succeeded: `await banner.MarkSavedAsync()` forgets the fields out of the page, and `var mark = await banner.BeginSaveAsync();` before the save then `await banner.MarkSavedAsync(region, mark)` after it forgets the fields of that region (an `ElementReference` around a wizard, a form, a dialog), still shown or not; a field elsewhere in the page, or a key pressed during the save, still counts. `OmniCodeEditor` with the Monaco engine reports its own changes. A tab reloads on its own once per deployed version: a page that comes back still running an older build (a stale cache, a deployment not finished) keeps the banner and its button instead of reloading again. Otherwise the tab waits, at worst until the user presses the button. Out of reach, so covered by `HoldReload`: fields inside an iframe or a closed shadow root; on Blazor Server a `HoldReload` set on the server reaches the page one render later, so an attempt already under way in that short window may still reload. The banner and its button stay meanwhile. On the first load of a new version the banner shows a success alert and a small "Quoi de neuf" window listing the entries the user has not seen, once per version (the browser remembers the version it last ran).
-4. **Show the history**: keep `Version` and `DeployedAt` on `OmniAppMenu`. With the release notes registered, the version becomes a button ("Déployé le ..." stays its tooltip) that opens a dialog listing every entry.
+   A server that prefers an endpoint answers the same format, with the running version and its deployment moment, from `new LyraReleaseInfo(version, deployedAt, entries).ToJson()`.
+2. **Register them**: `builder.Services.AddLyraEuropaReleaseNotes();` (after `AddLyraEuropaBlazor`; `options => options.Url = "..."` for another address).
+3. **Reload on its own**: `<LyraNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" AutoReload="true" />`. A newer deployment then reloads the tab at the first safe moment: no field the user typed into is still unsaved, and the host does not set `HoldReload` (for unsaved work no field shows). Submitting a form does not count as saving (a validation error or a failed save keep the typed value), and neither does a field leaving the DOM (a wizard step not shown, a collapsed section, a dialog closed: its value often waits in the model). A typed field stops counting only when its value, in the page, comes back to the one it had (a save that empties the form), when a navigation to another path finds it out of the page (a change of query or fragment only keeps the page), or when the host tells its save succeeded: `await banner.MarkSavedAsync()` forgets the fields out of the page, and `var mark = await banner.BeginSaveAsync();` before the save then `await banner.MarkSavedAsync(region, mark)` after it forgets the fields of that region (an `ElementReference` around a wizard, a form, a dialog), still shown or not; a field elsewhere in the page, or a key pressed during the save, still counts. `LyraCodeEditor` with the Monaco engine reports its own changes. A tab reloads on its own once per deployed version: a page that comes back still running an older build (a stale cache, a deployment not finished) keeps the banner and its button instead of reloading again. Otherwise the tab waits, at worst until the user presses the button. Out of reach, so covered by `HoldReload`: fields inside an iframe or a closed shadow root; on Blazor Server a `HoldReload` set on the server reaches the page one render later, so an attempt already under way in that short window may still reload. The banner and its button stay meanwhile. On the first load of a new version the banner shows a success alert and a small "Quoi de neuf" window listing the entries the user has not seen, once per version (the browser remembers the version it last ran).
+4. **Show the history**: keep `Version` and `DeployedAt` on `LyraAppMenu`. With the release notes registered, the version becomes a button ("Déployé le ..." stays its tooltip) that opens a dialog listing every entry.
 
 ## Content Security Policy
 
 The library targets, at minimum, a policy that grants neither `'unsafe-inline'` to `style-src` nor `'unsafe-eval'` to `script-src`. WebAssembly and Interactive Auto hosts add `'wasm-unsafe-eval'` to `script-src` for the .NET runtime itself; nothing broader is required by the rest of the library.
 
-One opt-in exception: `OmniCodeEditor` and `OmniDiffViewer` with their default `Monaco` engine load a Monaco editor served by the host, and Monaco writes `style` elements at runtime, so that page needs `style-src 'unsafe-inline'`. Under the strict policy, `Engine="OmniCodeEditorEngine.PlainText"` keeps a plain text area without Monaco, which is also the fallback when Monaco fails to load. See [docs/contracts/csp-contract.md](docs/contracts/csp-contract.md).
+One opt-in exception: `LyraCodeEditor` and `LyraDiffViewer` with their default `Monaco` engine load a Monaco editor served by the host, and Monaco writes `style` elements at runtime, so that page needs `style-src 'unsafe-inline'`. Under the strict policy, `Engine="LyraCodeEditorEngine.PlainText"` keeps a plain text area without Monaco, which is also the fallback when Monaco fails to load. See [docs/contracts/csp-contract.md](docs/contracts/csp-contract.md).
 
 ## License
 
-OmniEurope.Blazor is distributed under the [EUPL-1.2](LICENSE).
+LyraEuropa.Blazor is distributed under the [EUPL-1.2](LICENSE).

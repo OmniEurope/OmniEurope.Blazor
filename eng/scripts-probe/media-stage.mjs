@@ -1,4 +1,4 @@
-// The media stage (OmniMediaStage, PLAN-002 lot 3), driven in a real Chromium under the strict CSP on its showcase
+// The media stage (LyraMediaStage, PLAN-002 lot 3), driven in a real Chromium under the strict CSP on its showcase
 // page, at 1440 and at 375 px: the layout follows the width of the stage (main item and thumbnail column side by side
 // when wide, main item on top and one row of thumbnails scrolling sideways when narrow, 16:9 frames, the main item
 // staying put while the row scrolls), a click on a thumbnail (real mouse, through the pointer-events pass-through of the
@@ -13,15 +13,15 @@ export async function mediaStageSteps(session, results) {
   const step = session.stepRecorder(results);
 
   const stage = '#media-stage-demo';
-  const itemAt = index => `${stage} [data-omni-media-stage-item="${index}"]`;
+  const itemAt = index => `${stage} [data-lyra-media-stage-item="${index}"]`;
   const viewport = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   const geometry = () => evaluate(`(() => {
     const root = document.querySelector(${JSON.stringify(stage)});
     const rect = element => { const box = element.getBoundingClientRect(); return { left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height }; };
-    const all = [...root.querySelectorAll('.omni-media-stage__item')];
-    const strip = root.querySelector('.omni-media-stage__items');
+    const all = [...root.querySelectorAll('.lyra-media-stage__item')];
+    const strip = root.querySelector('.lyra-media-stage__items');
     const styles = getComputedStyle(strip);
-    const main = all.find(item => item.classList.contains('omni-media-stage__item--main'));
+    const main = all.find(item => item.classList.contains('lyra-media-stage__item--main'));
     return JSON.stringify({
       root: { ...rect(root), scrollWidth: root.scrollWidth, clientWidth: root.clientWidth },
       strip: { ...rect(strip), scrollWidth: strip.scrollWidth, clientWidth: strip.clientWidth, scrollHeight: strip.scrollHeight, clientHeight: strip.clientHeight, overflowX: styles.overflowX, overflowY: styles.overflowY, scrollLeft: strip.scrollLeft },
@@ -30,18 +30,18 @@ export async function mediaStageSteps(session, results) {
       count: all.length
     });
   })()`).then(JSON.parse);
-  const mainIndex = () => evaluate(`[...document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__item`)})].findIndex(item => item.classList.contains('omni-media-stage__item--main'))`);
+  const mainIndex = () => evaluate(`[...document.querySelectorAll(${JSON.stringify(`${stage} .lyra-media-stage__item`)})].findIndex(item => item.classList.contains('lyra-media-stage__item--main'))`);
   const close = (actual, expected, tolerance) => Math.abs(actual - expected) <= tolerance;
   // Compared against the stage itself: a click may scroll the page, which moves everything together.
   const placed = geo => ({ left: geo.main.left - geo.root.left, top: geo.main.top - geo.root.top, width: geo.main.width, height: geo.main.height });
   const sameRect = (a, b) => close(a.left, b.left, 1) && close(a.top, b.top, 1) && close(a.width, b.width, 1) && close(a.height, b.height, 1);
   const setCount = async count => {
     await evaluate(`(() => {
-      const input = document.querySelector('input.omni-slider__input[aria-label="Participants"]');
+      const input = document.querySelector('input.lyra-slider__input[aria-label="Participants"]');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(String(count))});
       input.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
-    await waitFor(`${count} participant(s)`, `document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__item`)}).length === ${count}`);
+    await waitFor(`${count} participant(s)`, `document.querySelectorAll(${JSON.stringify(`${stage} .lyra-media-stage__item`)}).length === ${count}`);
     await pause(200);
   };
   const assertFrames = (shape, geo, where) => {
@@ -52,8 +52,8 @@ export async function mediaStageSteps(session, results) {
     check(shape === 'any' || close(ratio, 16 / 9, 0.05) || geo.main.height >= 40 * 16 - 2, `Scène ${where} : l'élément principal de ${ratio.toFixed(2)} n'est ni en 16:9 ni au plafond de hauteur.`);
   };
 
-  await session.visit('/components/media-stage', `${stage} .omni-media-stage__item`);
-  await waitFor('les sept participants', `document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__item`)}).length === 7`);
+  await session.visit('/components/media-stage', `${stage} .lyra-media-stage__item`);
+  await waitFor('les sept participants', `document.querySelectorAll(${JSON.stringify(`${stage} .lyra-media-stage__item`)}).length === 7`);
 
   // ---- Wide: 1440 px ------------------------------------------------------------------------------------
   await viewport(1440, 900);
@@ -77,14 +77,14 @@ export async function mediaStageSteps(session, results) {
 
   const noStyle = await evaluate(`document.querySelectorAll(${JSON.stringify(`${stage} [style], ${stage}[style]`)}).length`);
   check(noStyle === 0, `Scène : ${noStyle} élément(s) portent un attribut style.`);
-  const frames = await evaluate(`(() => { const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__item`)})]; return JSON.stringify(items.map(item => { const style = getComputedStyle(item); const sides = ['Top', 'Right', 'Bottom', 'Left'].map(side => style['border' + side + 'Width']); return { sides, inset: style.boxShadow.includes('inset') }; })); })()`).then(JSON.parse);
+  const frames = await evaluate(`(() => { const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .lyra-media-stage__item`)})]; return JSON.stringify(items.map(item => { const style = getComputedStyle(item); const sides = ['Top', 'Right', 'Bottom', 'Left'].map(side => style['border' + side + 'Width']); return { sides, inset: style.boxShadow.includes('inset') }; })); })()`).then(JSON.parse);
   check(frames.every(frame => frame.sides.every(width => width === frames[0].sides[0]) && !frame.inset), 'Scène : un cadre a un bord d\'un seul côté ou une ombre intérieure (liseré).');
   step('aucun attribut style dans la scène, aucun cadre à un seul côté');
 
   // The elements and a real playing video, tagged so that a recreation shows.
   await evaluate(`(() => {
-    const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__item`)})];
-    items.forEach((item, index) => { item.__probeItem = index; item.querySelector('.omni-media-stage__content').__probeContent = index; item.querySelector('.omni-media-stage__content > *').__probeInner = index; });
+    const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .lyra-media-stage__item`)})];
+    items.forEach((item, index) => { item.__probeItem = index; item.querySelector('.lyra-media-stage__content').__probeContent = index; item.querySelector('.lyra-media-stage__content > *').__probeInner = index; });
     const canvas = document.createElement('canvas');
     canvas.width = 160; canvas.height = 90;
     const context = canvas.getContext('2d');
@@ -95,17 +95,17 @@ export async function mediaStageSteps(session, results) {
     video.srcObject = canvas.captureStream(25);
     window.__probeEvents = { pause: 0, emptied: 0, loadstart: 0 };
     for (const name of Object.keys(window.__probeEvents)) video.addEventListener(name, () => { window.__probeEvents[name]++; });
-    items[3].querySelector('.omni-media-stage__content > *').appendChild(video);
+    items[3].querySelector('.lyra-media-stage__content > *').appendChild(video);
     window.__probeVideo = video;
     return video.play();
   })()`);
   await waitFor('la vidéo de démonstration qui joue', 'window.__probeVideo.currentTime > 0.2 && !window.__probeVideo.paused');
   await evaluate('window.__probeEvents = { pause: 0, emptied: 0, loadstart: 0 }; ["pause", "emptied", "loadstart"].forEach(name => window.__probeVideo.addEventListener(name, () => { window.__probeEvents[name]++; }));');
   const tagged = () => evaluate(`(() => {
-    const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__item`)})];
-    return items.every((item, index) => item.__probeItem === index && item.querySelector('.omni-media-stage__content').__probeContent === index && item.querySelector('.omni-media-stage__content > *').__probeInner === index);
+    const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .lyra-media-stage__item`)})];
+    return items.every((item, index) => item.__probeItem === index && item.querySelector('.lyra-media-stage__content').__probeContent === index && item.querySelector('.lyra-media-stage__content > *').__probeInner === index);
   })()`);
-  const videoState = () => evaluate(`(() => { const video = window.__probeVideo; return JSON.stringify({ time: video.currentTime, paused: video.paused, connected: video.isConnected, ended: video.ended, events: window.__probeEvents, inItem: video.closest('.omni-media-stage__item')?.getAttribute('data-omni-media-stage-item') ?? null, main: video.closest('.omni-media-stage__item')?.classList.contains('omni-media-stage__item--main') ?? null }); })()`).then(JSON.parse);
+  const videoState = () => evaluate(`(() => { const video = window.__probeVideo; return JSON.stringify({ time: video.currentTime, paused: video.paused, connected: video.isConnected, ended: video.ended, events: window.__probeEvents, inItem: video.closest('.lyra-media-stage__item')?.getAttribute('data-lyra-media-stage-item') ?? null, main: video.closest('.lyra-media-stage__item')?.classList.contains('lyra-media-stage__item--main') ?? null }); })()`).then(JSON.parse);
   const checkKept = async (description, expectedItem, expectedMain) => {
     check(await tagged(), `Scène ${description} : un élément ou son contenu a été recréé (marque perdue).`);
     const before = await videoState();
@@ -121,10 +121,10 @@ export async function mediaStageSteps(session, results) {
   // A real mouse click in the middle of a thumbnail (the video of item 3): the content lets it through to the button.
   const mainBefore = placed(geo);
   await hover(itemAt(3));
-  const badgeOpacity = await evaluate(`getComputedStyle(document.querySelector(${JSON.stringify(`${itemAt(3)} .omni-media-stage__badge`)})).opacity`);
+  const badgeOpacity = await evaluate(`getComputedStyle(document.querySelector(${JSON.stringify(`${itemAt(3)} .lyra-media-stage__badge`)})).opacity`);
   check(Number(badgeOpacity) === 1, `Scène : l'icône d'agrandissement d'une vignette survolée a une opacité de ${badgeOpacity}.`);
   await clickOn(itemAt(3));
-  await waitFor('la vignette 3 en principal', `document.querySelector(${JSON.stringify(`${itemAt(3)}.omni-media-stage__item--main`)}) !== null`);
+  await waitFor('la vignette 3 en principal', `document.querySelector(${JSON.stringify(`${itemAt(3)}.lyra-media-stage__item--main`)}) !== null`);
   check(await mainIndex() === 3, 'Scène : le clic sur la vignette 3 ne l\'a pas faite principale.');
   await waitFor('le badge de la page', `document.getElementById('media-stage-main').textContent.trim() === 'Main: Margaret'`);
   geo = await geometry();
@@ -136,12 +136,12 @@ export async function mediaStageSteps(session, results) {
 
   // Back to the strip: the video moves from the main item to a thumbnail without being touched.
   await clickOn(itemAt(0));
-  await waitFor('la vignette 0 en principal', `document.querySelector(${JSON.stringify(`${itemAt(0)}.omni-media-stage__item--main`)}) !== null`);
+  await waitFor('la vignette 0 en principal', `document.querySelector(${JSON.stringify(`${itemAt(0)}.lyra-media-stage__item--main`)}) !== null`);
   await checkKept('après le retour de l\'élément 3 dans la colonne', 3, false);
   step('l\'élément à la vidéo retourne dans la colonne : la vidéo joue toujours, jamais en pause');
 
   // Keyboard: the button of a thumbnail, focused and pressed with Enter.
-  const buttonOf = index => `${itemAt(index)} button.omni-media-stage__select`;
+  const buttonOf = index => `${itemAt(index)} button.lyra-media-stage__select`;
   check(await evaluate(`document.querySelector(${JSON.stringify(buttonOf(5))}).getAttribute('aria-label')`) === 'Show Katherine large', 'Scène : le bouton de la vignette 5 n\'est pas nommé « Show Katherine large ».');
   // A key press first: a script focus after a mouse click is not a keyboard focus, and shows no ring.
   await key('Shift', 'ShiftLeft', 16);
@@ -149,7 +149,7 @@ export async function mediaStageSteps(session, results) {
   await pause(100);
   const ring = await evaluate(`getComputedStyle(document.querySelector(${JSON.stringify(itemAt(5))})).boxShadow`);
   await key('Enter', 'Enter', 13, 0, '\r');
-  await waitFor('la vignette 5 en principal', `document.querySelector(${JSON.stringify(`${itemAt(5)}.omni-media-stage__item--main`)}) !== null`);
+  await waitFor('la vignette 5 en principal', `document.querySelector(${JSON.stringify(`${itemAt(5)}.lyra-media-stage__item--main`)}) !== null`);
   check(await evaluate(`document.activeElement === document.querySelector(${JSON.stringify(itemAt(5))})`), 'Scène : le focus n\'est pas sur l\'élément principal après Entrée sur le bouton de sa vignette.');
   const announced = await evaluate(`document.querySelector(${JSON.stringify(`${stage} [role=status]`)}).textContent.replace(/\\u00a0/g, '').trim()`);
   check(announced === 'Katherine is now shown large', `Scène : annonce « ${announced} ».`);
@@ -158,7 +158,7 @@ export async function mediaStageSteps(session, results) {
   check(ring !== 'none', 'Scène : le bouton focalisé d\'une vignette ne montre aucun anneau de focus.');
 
   await clickOn('#media-stage-reset');
-  await waitFor('le retour au premier', `document.querySelector(${JSON.stringify(`${itemAt(0)}.omni-media-stage__item--main`)}) !== null`);
+  await waitFor('le retour au premier', `document.querySelector(${JSON.stringify(`${itemAt(0)}.lyra-media-stage__item--main`)}) !== null`);
   step('le parent reprend la main : « Back to the first » remet le premier élément principal');
 
   // ---- Narrow: 375 px -------------------------------------------------------------------------------------
@@ -178,14 +178,14 @@ export async function mediaStageSteps(session, results) {
 
   // The row scrolls, the main item stays put; the last thumbnail, scrolled into view by the click, becomes the main item.
   const pinned = placed(geo);
-  await evaluate(`(() => { const strip = document.querySelector(${JSON.stringify(`${stage} .omni-media-stage__items`)}); strip.scrollLeft = strip.scrollWidth; })()`);
+  await evaluate(`(() => { const strip = document.querySelector(${JSON.stringify(`${stage} .lyra-media-stage__items`)}); strip.scrollLeft = strip.scrollWidth; })()`);
   await pause(300);
   const scrolled = await geometry();
   check(scrolled.strip.scrollLeft > 50, `Scène étroite : la rangée n'a pas défilé (${scrolled.strip.scrollLeft}).`);
   check(sameRect(placed(scrolled), pinned), `Scène étroite : l'élément principal a bougé avec la rangée (${JSON.stringify(pinned)} puis ${JSON.stringify(placed(scrolled))}).`);
   step(`la rangée défile de ${Math.round(scrolled.strip.scrollLeft)} px, l'élément principal ne bouge pas`);
   await clickOn(itemAt(6));
-  await waitFor('la vignette 6 en principal', `document.querySelector(${JSON.stringify(`${itemAt(6)}.omni-media-stage__item--main`)}) !== null`);
+  await waitFor('la vignette 6 en principal', `document.querySelector(${JSON.stringify(`${itemAt(6)}.lyra-media-stage__item--main`)}) !== null`);
   geo = await geometry();
   check(sameRect(placed(geo), pinned), 'Scène étroite : l\'élément principal a changé de place après le clic.');
   check(await tagged(), 'Scène étroite : un élément a été recréé par le clic.');
@@ -196,7 +196,7 @@ export async function mediaStageSteps(session, results) {
   await setCount(1);
   geo = await geometry();
   check(geo.count === 1 && geo.thumbs.length === 0 && geo.main.index === 0, 'Scène à un élément : il n\'est pas le seul principal.');
-  check(await evaluate(`document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__select`)}).length`) === 0, 'Scène à un élément : un bouton de vignette est resté.');
+  check(await evaluate(`document.querySelectorAll(${JSON.stringify(`${stage} .lyra-media-stage__select`)}).length`) === 0, 'Scène à un élément : un bouton de vignette est resté.');
   check(close(geo.root.height, geo.main.height, 2), `Scène à un élément : une bande vide reste sous le principal (${geo.root.height} px pour ${geo.main.height}).`);
   // The bound main (item 6) is no longer shown: the page's badge names the participant the stage really puts
   // large, the first one, not the hidden one.
@@ -231,32 +231,32 @@ export async function mediaStageSteps(session, results) {
     await clickOn('[data-probe-pick]');
     await pause(250);
   };
-  const isGrid = () => evaluate(`document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--grid')`);
+  const isGrid = () => evaluate(`document.querySelector(${JSON.stringify(stage)}).classList.contains('lyra-media-stage--grid')`);
   // The video goes back into item 3 (the one-item stage removed it with its item), and every item is tagged again.
   await evaluate(`(() => {
-    const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__item`)})];
-    items.forEach((item, index) => { item.__probeItem = index; item.querySelector('.omni-media-stage__content').__probeContent = index; item.querySelector('.omni-media-stage__content > *').__probeInner = index; });
-    items[3].querySelector('.omni-media-stage__content > *').appendChild(window.__probeVideo);
+    const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .lyra-media-stage__item`)})];
+    items.forEach((item, index) => { item.__probeItem = index; item.querySelector('.lyra-media-stage__content').__probeContent = index; item.querySelector('.lyra-media-stage__content > *').__probeInner = index; });
+    items[3].querySelector('.lyra-media-stage__content > *').appendChild(window.__probeVideo);
     return window.__probeVideo.play();
   })()`);
   await waitFor('la vidéo rejouée dans l\'élément 3', '!window.__probeVideo.paused && window.__probeVideo.isConnected');
   await pause(300);
   await evaluate('window.__probeEvents.pause = 0; window.__probeEvents.emptied = 0; window.__probeEvents.loadstart = 0;');
   await clickOn(itemAt(3));
-  await waitFor('la vignette 3 en principal avant la grille', `document.querySelector(${JSON.stringify(`${itemAt(3)}.omni-media-stage__item--main`)}) !== null`);
+  await waitFor('la vignette 3 en principal avant la grille', `document.querySelector(${JSON.stringify(`${itemAt(3)}.lyra-media-stage__item--main`)}) !== null`);
   await checkKept('avant la grille', 3, true);
 
   const gridGeometry = () => evaluate(`(() => {
     const root = document.querySelector(${JSON.stringify(stage)});
-    const strip = root.querySelector('.omni-media-stage__items');
+    const strip = root.querySelector('.lyra-media-stage__items');
     const box = element => { const rect = element.getBoundingClientRect(); return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height }; };
     const styles = getComputedStyle(strip);
     return JSON.stringify({
       root: { ...box(root), scrollWidth: root.scrollWidth, clientWidth: root.clientWidth, scrollHeight: root.scrollHeight, clientHeight: root.clientHeight },
       strip: { scrollWidth: strip.scrollWidth, clientWidth: strip.clientWidth, scrollHeight: strip.scrollHeight, clientHeight: strip.clientHeight, overflowX: styles.overflowX, overflowY: styles.overflowY },
-      tiles: [...root.querySelectorAll('.omni-media-stage__item')].map(box),
-      mains: root.querySelectorAll('.omni-media-stage__item--main').length,
-      buttons: root.querySelectorAll('.omni-media-stage__select').length
+      tiles: [...root.querySelectorAll('.lyra-media-stage__item')].map(box),
+      mains: root.querySelectorAll('.lyra-media-stage__item--main').length,
+      buttons: root.querySelectorAll('.lyra-media-stage__select').length
     });
   })()`).then(JSON.parse);
   const assertGrid = (geo, count, columns, where) => {
@@ -278,7 +278,7 @@ export async function mediaStageSteps(session, results) {
   };
 
   await pick('Layout', 'Grid');
-  await waitFor('la disposition en grille', `document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--grid')`);
+  await waitFor('la disposition en grille', `document.querySelector(${JSON.stringify(stage)}).classList.contains('lyra-media-stage--grid')`);
   await checkKept('en grille', 3, false);
   step('bascule Spotlight -> Grid par le réglage de la page : mêmes éléments (marques conservées), la vidéo de l\'élément 3 joue sans pause ni rechargement');
 
@@ -300,7 +300,7 @@ export async function mediaStageSteps(session, results) {
   await setCount(6);
   for (const columns of [2, 6]) {
     await pick('Grid columns', String(columns));
-    await waitFor(`${columns} colonnes`, `document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--columns-${columns}')`);
+    await waitFor(`${columns} colonnes`, `document.querySelector(${JSON.stringify(stage)}).classList.contains('lyra-media-stage--columns-${columns}')`);
     step(`grille de ${columns} colonnes choisies : ${assertGrid(await gridGeometry(), 6, columns, `${columns} colonnes`)}`);
   }
   await pick('Grid columns', 'Automatic');
@@ -308,32 +308,32 @@ export async function mediaStageSteps(session, results) {
   // Back to the spotlight: the main item chosen before the grid is the main one again, the video still plays.
   await setCount(7);
   await evaluate(`(() => {
-    const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .omni-media-stage__item`)})];
-    items.forEach((item, index) => { item.__probeItem = index; item.querySelector('.omni-media-stage__content').__probeContent = index; item.querySelector('.omni-media-stage__content > *').__probeInner = index; });
-    if (!window.__probeVideo.isConnected) items[3].querySelector('.omni-media-stage__content > *').appendChild(window.__probeVideo);
+    const items = [...document.querySelectorAll(${JSON.stringify(`${stage} .lyra-media-stage__item`)})];
+    items.forEach((item, index) => { item.__probeItem = index; item.querySelector('.lyra-media-stage__content').__probeContent = index; item.querySelector('.lyra-media-stage__content > *').__probeInner = index; });
+    if (!window.__probeVideo.isConnected) items[3].querySelector('.lyra-media-stage__content > *').appendChild(window.__probeVideo);
     return window.__probeVideo.play();
   })()`);
   await pause(300);
   await evaluate('window.__probeEvents.pause = 0; window.__probeEvents.emptied = 0; window.__probeEvents.loadstart = 0;');
   await checkKept('en grille à sept', 3, false);
   await pick('Layout', 'Spotlight');
-  await waitFor('le retour au projecteur', `!document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--grid')`);
+  await waitFor('le retour au projecteur', `!document.querySelector(${JSON.stringify(stage)}).classList.contains('lyra-media-stage--grid')`);
   check(!(await isGrid()) && await mainIndex() === 3, `Scène : après la grille, l'élément principal est le n° ${await mainIndex()}, le n° 3 choisi avant attendu.`);
   await checkKept('après le retour au projecteur', 3, true);
   await pick('Layout', 'Grid');
-  await waitFor('la grille de nouveau', `document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--grid')`);
+  await waitFor('la grille de nouveau', `document.querySelector(${JSON.stringify(stage)}).classList.contains('lyra-media-stage--grid')`);
   await pick('Layout', 'Spotlight');
-  await waitFor('le projecteur de nouveau', `!document.querySelector(${JSON.stringify(stage)}).classList.contains('omni-media-stage--grid')`);
+  await waitFor('le projecteur de nouveau', `!document.querySelector(${JSON.stringify(stage)}).classList.contains('lyra-media-stage--grid')`);
   await checkKept('après un second aller-retour', 3, true);
   check(await evaluate(`document.querySelectorAll(${JSON.stringify(`${stage} [style], ${stage}[style]`)}).length`) === 0, 'Scène : un attribut style est apparu avec la grille.');
   step('retour Grid -> Spotlight (deux allers-retours) : l\'élément 3 choisi avant la grille redevient principal, mêmes éléments, vidéo jamais interrompue, aucun attribut style');
   await clickOn('#media-stage-reset');
-  await waitFor('le retour au premier après la grille', `document.querySelector(${JSON.stringify(`${itemAt(0)}.omni-media-stage__item--main`)}) !== null`);
+  await waitFor('le retour au premier après la grille', `document.querySelector(${JSON.stringify(`${itemAt(0)}.lyra-media-stage__item--main`)}) !== null`);
 
   await evaluate('clearInterval(window.__probeTimer)');
   await viewport(1280, 900);
   await pause(200);
-  const csp = await evaluate('window.__omniCsp');
+  const csp = await evaluate('window.__lyraCsp');
   check(csp.length === 0, `Violations CSP après la scène média : ${csp.join(' | ')}`);
   step('scène média : aucune violation CSP');
 }

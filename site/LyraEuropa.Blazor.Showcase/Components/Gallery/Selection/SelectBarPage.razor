@@ -1,0 +1,53 @@
+@page "/components/select-bar"
+@using LyraEuropa.Blazor.Showcase.Examples.Selection
+
+<GalleryPageFrame Slug="select-bar">
+    <Settings>
+        <LyraSettingsSection Title="@Text["SelectBarSettingsTitle"]" Description="@Text["SelectBarSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["SelectBarOptionCount"]" Description="@Text["SelectBarOptionCountDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="int"
+                                   Options="CountOptions"
+                                   @bind-Value="OptionCount"
+                                   Label="@Text["SelectBarOptionCount"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SelectBarDisableOption"]" Description="@Text["SelectBarDisableOptionDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableOption" aria-label="@Text["SelectBarDisableOption"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SelectBarDisabled"]" Description="@Text["SelectBarDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="BarDisabled" aria-label="@Text["SelectBarDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SelectBarPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <SelectBarExample OptionCount="OptionCount" DisableOption="DisableOption" Disabled="BarDisabled" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SelectBarItemsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Small">
+                    <LyraText Tone="LyraTextTone.Muted">@Text["SelectBarItemsHint"]</LyraText>
+                    <SelectBarIconsExample DisableOption="DisableOption" Disabled="BarDisabled" />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SelectBarGalleryTitle"]</HeaderContent>
+            <ChildContent><SelectBarGalleryExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

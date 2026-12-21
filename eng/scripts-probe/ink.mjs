@@ -1,4 +1,4 @@
-// The drawing pad (OmniInkCanvas, PLAN-010 lot 1), driven in a real Chromium on its showcase page with real input:
+// The drawing pad (LyraInkCanvas, PLAN-010 lot 1), driven in a real Chromium on its showcase page with real input:
 // a mouse stroke, a pen stroke with its pressure, a touch stroke (the page does not scroll), Ctrl+Z and Delete from
 // the keyboard, the sample strokes redrawn after a resize and after a change of theme (a stroke in the theme colour
 // is dark in the light theme and light in the dark one), a read-only and a disabled pad that draw nothing, the
@@ -12,7 +12,7 @@ export async function inkSteps(session, results) {
   const { evaluate, waitFor, check, clickOn, key, pause, mouse, send } = session;
   const step = session.stepRecorder(results);
 
-  const surface = '#ink-demo canvas.omni-ink-canvas__surface';
+  const surface = '#ink-demo canvas.lyra-ink-canvas__surface';
   const box = () => evaluate(`(() => { const b = document.querySelector(${JSON.stringify(surface)}).getBoundingClientRect(); return JSON.stringify({ left: b.left, top: b.top, width: b.width, height: b.height }); })()`).then(JSON.parse);
   const at = (frame, x, y) => ({ x: frame.left + frame.width * x, y: frame.top + frame.height * y });
   // The opaque pixels of the canvas: how many, and the mean of their red channel (0 is black, 255 is white).
@@ -58,7 +58,7 @@ export async function inkSteps(session, results) {
   step('trait au stylet avec sa pression : deux traits comptés');
 
   // 3. A touch stroke: a third stroke, and the page does not scroll with it.
-  const scrolled = await evaluate('document.querySelector(\'.omni-main-scroll\')?.scrollTop ?? window.scrollY');
+  const scrolled = await evaluate('document.querySelector(\'.lyra-main-scroll\')?.scrollTop ?? window.scrollY');
   const finger = (x, y) => ({ x: Math.round(frame.left + frame.width * x), y: Math.round(frame.top + frame.height * y), id: 1 });
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger(0.8, 0.2)] });
   for (let index = 1; index <= 6; index++) {
@@ -67,7 +67,7 @@ export async function inkSteps(session, results) {
 
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await waitForStrokes('un trait au doigt', 3);
-  check((await evaluate('document.querySelector(\'.omni-main-scroll\')?.scrollTop ?? window.scrollY')) === scrolled, 'La page défile pendant un trait au doigt.');
+  check((await evaluate('document.querySelector(\'.lyra-main-scroll\')?.scrollTop ?? window.scrollY')) === scrolled, 'La page défile pendant un trait au doigt.');
   step('trait au doigt : trois traits comptés, la page ne défile pas');
 
   // 4. The keyboard: Ctrl+Z undoes the last stroke, Delete clears, each announced.
@@ -86,9 +86,9 @@ export async function inkSteps(session, results) {
   await waitFor('le modèle dessiné', `${opaqueCount} > 200`);
   const sample = await pixels();
   check(sample.count > 200, `Modèle absent du canevas : ${JSON.stringify(sample)}.`);
-  await clickOn('#ink-demo .omni-ink-canvas__toolbar button[title="Undo last stroke"]');
+  await clickOn('#ink-demo .lyra-ink-canvas__toolbar button[title="Undo last stroke"]');
   await waitForStrokes('Annuler de la barre', 2);
-  await clickOn('#ink-demo .omni-ink-canvas__toolbar button[title="Clear drawing"]');
+  await clickOn('#ink-demo .lyra-ink-canvas__toolbar button[title="Clear drawing"]');
   await waitForStrokes('Effacer de la barre', 0);
   check((await pixels()).count === 0, 'Le canevas garde des pixels après Effacer.');
   step('Annuler et Effacer de la barre, modèle donné par la valeur dessiné');
@@ -115,7 +115,7 @@ export async function inkSteps(session, results) {
   await waitFor('le canevas revenu à la taille de sa boîte', `(() => { const canvas = document.querySelector(${JSON.stringify(surface)}); return canvas.width === Math.round(canvas.clientWidth * devicePixelRatio); })()`);
   await pickMode(2);
   try {
-    await waitFor('le mode sombre', "document.documentElement.getAttribute('data-omni-theme') === 'dark'");
+    await waitFor('le mode sombre', "document.documentElement.getAttribute('data-lyra-theme') === 'dark'");
     await waitFor('le trait clair en mode sombre', `(() => { const canvas = document.querySelector(${JSON.stringify(surface)}); const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data; let count = 0; let red = 0; for (let index = 3; index < data.length; index += 4) if (data[index] > 0) { count++; red += data[index - 3]; } return count > 100 && red / count > 150; })()`);
     step(`trait de la couleur du thème : sombre en clair (rouge moyen ${light.red.toFixed(0)}), clair en sombre, redessiné au redimensionnement`);
   } finally {
@@ -125,12 +125,12 @@ export async function inkSteps(session, results) {
   // 7. A read-only pad draws nothing and disables its toolbar; a disabled one leaves the tab order.
   await waitForStrokes('la vague seule', 1);
   await clickOn('[role=switch][aria-label="Read only"]');
-  await waitFor('la zone en lecture seule', `document.querySelector(${JSON.stringify(surface)}).dataset.omniInkLocked === 'true'`);
+  await waitFor('la zone en lecture seule', `document.querySelector(${JSON.stringify(surface)}).dataset.lyraInkLocked === 'true'`);
   frame = await box();
   await drag([at(frame, 0.2, 0.9), at(frame, 0.6, 0.9)]);
   await pause(300);
   check((await strokes()) === 1, 'Un trait est ajouté sur une zone en lecture seule.');
-  check(await evaluate("[...document.querySelectorAll('#ink-demo .omni-ink-canvas__toolbar button')].every(button => button.disabled)"), 'La barre (crayon, gomme, annuler, effacer) reste active en lecture seule.');
+  check(await evaluate("[...document.querySelectorAll('#ink-demo .lyra-ink-canvas__toolbar button')].every(button => button.disabled)"), 'La barre (crayon, gomme, annuler, effacer) reste active en lecture seule.');
   await clickOn('[role=switch][aria-label="Read only"]');
   await clickOn('[role=switch][aria-label="Disabled"]');
   await waitFor('la zone désactivée', `!document.querySelector(${JSON.stringify(surface)}).hasAttribute('tabindex')`);
@@ -170,7 +170,7 @@ export async function inkSteps(session, results) {
   // 10. The eraser. The page counts what the canvas reports: strokes added (drawn here) and removed (eraser, undo, clear).
   const counter = id => evaluate(`Number.parseInt(document.getElementById(${JSON.stringify(id)}).textContent, 10)`);
   const opaqueIn = (from, to) => evaluate(`(() => { const canvas = document.querySelector(${JSON.stringify(surface)}); const data = canvas.getContext('2d').getImageData(0, Math.floor(canvas.height * ${from}), canvas.width, Math.floor(canvas.height * (${to} - ${from}))).data; let count = 0; for (let index = 3; index < data.length; index += 4) if (data[index] > 0) count++; return count; })()`);
-  const toolbar = '#ink-demo .omni-ink-canvas__toolbar';
+  const toolbar = '#ink-demo .lyra-ink-canvas__toolbar';
   await focusSurface();
   await key('Delete', 'Delete', 46);
   await waitForStrokes('le dessin vidé', 0);
@@ -213,16 +213,16 @@ export async function inkSteps(session, results) {
   await waitForStrokes('un trait au crayon après la gomme', 4);
   check((await counter('ink-added')) === added + 3, 'Le crayon ne dessine plus après la gomme.');
   await clickOn('[role=switch][aria-label="Eraser"]');
-  await waitFor('la gomme choisie par la page', `document.querySelector(${JSON.stringify(surface)}).dataset.omniInkTool === 'eraser'`);
+  await waitFor('la gomme choisie par la page', `document.querySelector(${JSON.stringify(surface)}).dataset.lyraInkTool === 'eraser'`);
   await clickOn('[role=switch][aria-label="Read only"]');
-  await waitFor('la zone en lecture seule', `document.querySelector(${JSON.stringify(surface)}).dataset.omniInkLocked === 'true'`);
+  await waitFor('la zone en lecture seule', `document.querySelector(${JSON.stringify(surface)}).dataset.lyraInkLocked === 'true'`);
   await drag([at(frame, 0.05, 0.95), at(frame, 0.95, 0.95)]);
   await pause(300);
   check((await strokes()) === 4 && (await counter('ink-removed')) === removed + 2, 'La gomme efface sur une zone en lecture seule.');
   await clickOn('[role=switch][aria-label="Read only"]');
-  await waitFor('la zone modifiable', `document.querySelector(${JSON.stringify(surface)}).dataset.omniInkLocked !== 'true'`);
+  await waitFor('la zone modifiable', `document.querySelector(${JSON.stringify(surface)}).dataset.lyraInkLocked !== 'true'`);
   await clickOn('[role=switch][aria-label="Eraser"]');
-  await waitFor('le crayon rendu par la page', `document.querySelector(${JSON.stringify(surface)}).dataset.omniInkTool === 'pen'`);
+  await waitFor('le crayon rendu par la page', `document.querySelector(${JSON.stringify(surface)}).dataset.lyraInkTool === 'pen'`);
   await focusSurface();
   await ctrlZ();
   await waitForStrokes('Ctrl+Z après le crayon', 3);
@@ -230,12 +230,12 @@ export async function inkSteps(session, results) {
   step('valeur de l\'hôte sans événement, crayon rendu après la gomme, gomme sans effet en lecture seule, Ctrl+Z compté');
 
   // 12. The frame can be made transparent by a parent: the surface itself never paints a background.
-  const backgrounds = () => evaluate(`JSON.stringify({ surface: getComputedStyle(document.querySelector(${JSON.stringify(surface)})).backgroundColor, frame: getComputedStyle(document.querySelector('#ink-demo .omni-ink-canvas__frame')).backgroundColor })`).then(JSON.parse);
+  const backgrounds = () => evaluate(`JSON.stringify({ surface: getComputedStyle(document.querySelector(${JSON.stringify(surface)})).backgroundColor, frame: getComputedStyle(document.querySelector('#ink-demo .lyra-ink-canvas__frame')).backgroundColor })`).then(JSON.parse);
   const before = await backgrounds();
   check(before.surface === 'rgba(0, 0, 0, 0)' && before.frame !== 'rgba(0, 0, 0, 0)', `Fonds avant : ${JSON.stringify(before)} (la surface doit être transparente, le cadre opaque).`);
-  await evaluate("document.getElementById('ink-demo').style.setProperty('--omni-ink-background', 'transparent')");
+  await evaluate("document.getElementById('ink-demo').style.setProperty('--lyra-ink-background', 'transparent')");
   const after = await backgrounds();
-  await evaluate("document.getElementById('ink-demo').style.removeProperty('--omni-ink-background')");
+  await evaluate("document.getElementById('ink-demo').style.removeProperty('--lyra-ink-background')");
   check(after.surface === 'rgba(0, 0, 0, 0)' && after.frame === 'rgba(0, 0, 0, 0)', `Fonds après la surcharge du parent : ${JSON.stringify(after)}.`);
-  step('fond : la surface est transparente, le cadre le devient par --omni-ink-background posée par un parent');
+  step('fond : la surface est transparente, le cadre le devient par --lyra-ink-background posée par un parent');
 }

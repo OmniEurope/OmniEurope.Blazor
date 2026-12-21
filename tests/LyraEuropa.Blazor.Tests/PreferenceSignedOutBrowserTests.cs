@@ -1,0 +1,201 @@
+using System.Collections.Concurrent;
+using Microsoft.Extensions.Logging.Abstractions;
+using LyraEuropa.Blazor.Components;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// A request of a client application (owner decision of 2026-11-06): with
+/// <see cref="LyraSignedOutPreferences.Browser"/>, a signed-out visitor's preferences live in the browser alone,
+/// are merged into the account at sign-in (the account's value wins), and the account's values stay in the
+/// browser after sign-out. The browser is <c>lyra-preferences.js</c> played over a dictionary and the store an
+/// in-memory fake per account (the real HTTP and PostgreSQL path is covered by the showcase back tests).
+/// <see cref="LyraSignedOutPreferences.Defaults"/> keeps its behavior.
+/// </summary>
+public sealed class PreferenceSignedOutBrowserTests
+{
+    private static readonly DateTimeOffset Start = new(2026, 11, 6, 8, 0, 0, TimeSpan.Zero);
+
+    private readonly PreferenceBrowser _browser = new();
+    private readonly PreferenceClock _time = new(Start);
+    private readonly AccountStore _store = new();
+
+    private static CancellationToken Token => Xunit.TestContext.Current.CancellationToken;
+
+    private LyraPreferences Open(LyraSignedOutPreferences mode, List<LyraPreferenceChangedEventArgs>? changes = null)
+    {
+        var preferences = new LyraPreferences(_browser, _store,
+            new LyraPreferencesOptions { SignedOut = mode, SyncInterval = Timeout.InfiniteTimeSpan }, NullLogger<LyraPreferences>.Instance, _time);
+        if (changes is not null)
+        {
+            preferences.RecordChangesInto(changes);
+        }
+
+        return preferences;
+    }
+
+    [Fact]
+    public async Task SignedOut_AWriteSurvivesAReload_AndTheStoreIsNeverCalled()
+    {
+        _store.User = null;
+        await using (var first = Open(LyraSignedOutPreferences.Browser))
+        {
+            await first.SetAsync("theme", "aplat", Token);
+            Assert.Equal("aplat", await first.GetAsync<string>("theme", Token));
+        }
+
+        await using var reloaded = Open(LyraSignedOutPreferences.Browser);
+        Assert.Equal("aplat", await reloaded.GetAsync<string>("theme", Token));
+        await reloaded.SyncAsync(Token);
+        await reloaded.WhenIdleAsync();
+
+        Assert.Equal(0, _store.Calls);
+        Assert.Contains(_browser.Storage.Keys, key => key.StartsWith("omni:pref:visitor:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task SigningIn_WithAnEmptyAccount_SavesTheVisitorsValueToTheStore()
+    {
+        _store.User = null;
+        await using var preferences = Open(LyraSignedOutPreferences.Browser);
+        await preferences.SetAsync("theme", "aplat", Token);
+        Assert.Equal(0, _store.Calls);
+
+        _store.User = "anne";
+        await preferences.ResetUserAsync(Token);
+
+        var saved = Assert.Single(_store.Of("anne").Saved);
+        Assert.Equal(("theme", "\"aplat\""), (saved.Key, saved.Value));
+        Assert.Equal("aplat", await preferences.GetAsync<string>("theme", Token));
+    }
+
+    [Fact]
+    public async Task SigningInByAPageLoad_SavesTheVisitorsValueBeforeTheFirstRead()
+    {
+        _store.User = null;
+        await using (var visitor = Open(LyraSignedOutPreferences.Browser))
+        {
+            await visitor.SetAsync("theme", "aplat", Token);
+        }
+
+        _store.User = "anne";
+        await using var signedIn = Open(LyraSignedOutPreferences.Browser);
+
+        Assert.Equal("aplat", await signedIn.GetAsync<string>("theme", Token));
+        Assert.Equal("\"aplat\"", _store.Of("anne")["theme"]?.Value);
+    }
+
+    [Fact]
+    public async Task SigningIn_WithAFilledAccount_TheAccountsValueReplacesTheVisitorsAndIsRaised()
+    {
+        _store.Of("anne").Put("theme", "\"givre\"", Start.AddDays(-1));
+        _store.User = null;
+        var changes = new List<LyraPreferenceChangedEventArgs>();
+        await using var preferences = Open(LyraSignedOutPreferences.Browser, changes);
+        await preferences.SetAsync("theme", "aplat", Token);
+        Assert.Equal("aplat", await preferences.GetAsync<string>("theme", Token));
+        changes.Clear();
+
+        _store.User = "anne";
+        await preferences.ResetUserAsync(Token);
+
+        var raised = Assert.Single(changes, change => change.Origin == LyraPreferenceChangeOrigin.UserChanged);
+        Assert.Equal(("theme", "\"givre\""), (raised.Key, raised.Value));
+        Assert.Equal("givre", await preferences.GetAsync<string>("theme", Token));
+        Assert.Empty(_store.Of("anne").Saved);
+        // The account's value also replaced the visitor's in this browser.
+        Assert.Contains("givre", _browser.Storage["omni:pref:visitor:theme"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SigningOut_TheAccountsValueStaysReadableLocally_AndLaterChangesStayLocal()
+    {
+        _store.Of("anne").Put("theme", "\"givre\"", Start.AddDays(-1));
+        _store.User = "anne";
+        var changes = new List<LyraPreferenceChangedEventArgs>();
+        await using (var preferences = Open(LyraSignedOutPreferences.Browser, changes))
+        {
+            Assert.Equal("givre", await preferences.GetAsync<string>("theme", Token));
+            await preferences.WhenIdleAsync();
+            var calls = _store.Calls;
+            changes.Clear();
+
+            _store.User = null;
+            await preferences.ResetUserAsync(Token);
+
+            Assert.Equal("\"givre\"", Assert.Single(changes, change => change.Origin == LyraPreferenceChangeOrigin.UserChanged).Value);
+            Assert.Equal("givre", await preferences.GetAsync<string>("theme", Token));
+            await preferences.SetAsync("theme", "aplat", Token);
+            Assert.Equal(calls, _store.Calls);
+            Assert.Equal("\"givre\"", _store.Of("anne")["theme"]?.Value);
+        }
+
+        // A reload of the signed-out page reads the same.
+        await using var reloaded = Open(LyraSignedOutPreferences.Browser);
+        Assert.Equal("aplat", await reloaded.GetAsync<string>("theme", Token));
+    }
+
+    [Fact]
+    public async Task AValueCopiedFromOneAccount_IsNeverSavedToAnotherAccountSigningInLater()
+    {
+        _store.Of("anne").Put("theme", "\"givre\"", Start.AddDays(-1));
+        _store.User = "anne";
+        await using var preferences = Open(LyraSignedOutPreferences.Browser);
+        Assert.Equal("givre", await preferences.GetAsync<string>("theme", Token));
+        _store.User = null;
+        await preferences.ResetUserAsync(Token);
+        Assert.Equal("givre", await preferences.GetAsync<string>("theme", Token));
+
+        _store.User = "bruno";
+        await preferences.ResetUserAsync(Token);
+
+        Assert.Empty(_store.Of("bruno").Saved);
+        Assert.Null(await preferences.GetAsync<string>("theme", Token));
+    }
+
+    [Fact]
+    public async Task ADefaultsStore_KeepsNothingForTheVisitor_AndSavesNothingAtSignIn()
+    {
+        _store.User = null;
+        await using var preferences = Open(LyraSignedOutPreferences.Defaults);
+        await preferences.SetAsync("theme", "aplat", Token);
+        Assert.Equal("aplat", await preferences.GetAsync<string>("theme", Token));
+        Assert.Empty(_browser.Storage);
+        Assert.Equal(0, _store.Calls);
+
+        _store.User = "anne";
+        await preferences.ResetUserAsync(Token);
+
+        Assert.Null(await preferences.GetAsync<string>("theme", Token));
+        Assert.Empty(_store.Of("anne").Saved);
+        await using var reloaded = Open(LyraSignedOutPreferences.Defaults);
+        _store.User = null;
+        Assert.Null(await reloaded.GetAsync<string>("theme", Token));
+    }
+
+    [Fact]
+    public void AnUndefinedMode_IsRefused() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => Open((LyraSignedOutPreferences)42));
+
+    [Fact]
+    public async Task AUserScopeThatIsTheVisitorsOwn_IsRefused_InBrowserMode()
+    {
+        _store.Of("visitor").Put("theme", "\"x\"", Start);
+        _store.User = "visitor";
+        await using var preferences = Open(LyraSignedOutPreferences.Browser);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => preferences.GetAsync<string>("theme", Token));
+    }
+
+    /// <summary>A store per account that counts the calls made to it.</summary>
+    private sealed class AccountStore() : AccountPreferenceStore("anne")
+    {
+        public int Calls;
+
+        protected override MemoryPreferenceStore Current()
+        {
+            Interlocked.Increment(ref Calls);
+            return base.Current();
+        }
+    }
+}

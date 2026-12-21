@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { installDom, packageScriptUrl } from './dom-stub.mjs';
 
-// The tile grid script (applyTileGrid of omniInterop.js): the minimum column width of a grid that sets its
+// The tile grid script (applyTileGrid of lyraInterop.js): the minimum column width of a grid that sets its
 // own is written through the CSSOM, and a grid holding a double tile is marked while it has two real tracks
 // or more. The tracks come from the resolved grid-template-columns, which these tests set by hand: what the
 // browser makes of them is the business of the showcase.
 const dom = installDom();
-const { applyTileGrid } = await import(packageScriptUrl('omniInterop.js'));
+const { applyTileGrid } = await import(packageScriptUrl('lyraInterop.js'));
 
-const MULTI = 'omni-tile-grid--multi-column';
+const MULTI = 'lyra-tile-grid--multi-column';
 const observers = [];
 
 class FakeResizeObserver {
@@ -39,7 +39,7 @@ test('the minimum is written as a custom property, trimmed, and never as a style
 
     applyTileGrid(grid, ' 18rem ', false);
 
-    assert.equal(grid.style.getPropertyValue('--omni-tile-min'), '18rem');
+    assert.equal(grid.style.getPropertyValue('--lyra-tile-min'), '18rem');
     assert.equal(grid.hasAttribute('style'), false);
 });
 
@@ -48,7 +48,7 @@ test('a grid that only has a minimum width is not watched and never marked', () 
 
     applyTileGrid(grid, '14rem', false);
 
-    assert.equal(grid.style.getPropertyValue('--omni-tile-min'), '14rem');
+    assert.equal(grid.style.getPropertyValue('--lyra-tile-min'), '14rem');
     assert.equal(grid.classList.contains(MULTI), false);
     assert.equal(observers.length, 0);
 });
@@ -68,7 +68,7 @@ test('a grid watched without a minimum keeps the stylesheet minimum, and is not 
 
     applyTileGrid(grid, undefined, true);
 
-    assert.equal(grid.style.getPropertyValue('--omni-tile-min'), '');
+    assert.equal(grid.style.getPropertyValue('--lyra-tile-min'), '');
     assert.equal(grid.hasAttribute('style'), false);
     assert.equal(grid.classList.contains(MULTI), true);
 });
@@ -101,7 +101,7 @@ test('the grid is watched once, and a resize measures it again', () => {
 
     assert.equal(observers.length, 1);
     assert.deepEqual(observers[0].targets, [grid]);
-    assert.equal(grid.style.getPropertyValue('--omni-tile-min'), '20rem');
+    assert.equal(grid.style.getPropertyValue('--lyra-tile-min'), '20rem');
     assert.equal(grid.classList.contains(MULTI), false);
 
     state.tracks = '288px 288px';
@@ -130,7 +130,7 @@ test('no watching removes the mark and stops the observer, and keeps the minimum
 
     applyTileGrid(grid, '18rem', false);
 
-    assert.equal(grid.style.getPropertyValue('--omni-tile-min'), '18rem');
+    assert.equal(grid.style.getPropertyValue('--lyra-tile-min'), '18rem');
     assert.equal(grid.classList.contains(MULTI), false);
     assert.equal(observers[0].disconnected, true);
 
@@ -147,12 +147,12 @@ test('no value and no watching removes the property, the mark and the observer',
 
     applyTileGrid(grid, null, false);
 
-    assert.equal(grid.style.getPropertyValue('--omni-tile-min'), '');
+    assert.equal(grid.style.getPropertyValue('--lyra-tile-min'), '');
     assert.equal(grid.classList.contains(MULTI), false);
     assert.equal(observers[0].disconnected, true);
 
     applyTileGrid(grid, '   ', false);
-    assert.equal(grid.style.getPropertyValue('--omni-tile-min'), '');
+    assert.equal(grid.style.getPropertyValue('--lyra-tile-min'), '');
 });
 
 test('releasing a grid never set up changes nothing and does not fail', () => {
@@ -188,7 +188,7 @@ test('a browser without ResizeObserver still gets the property and a first measu
 
     applyTileGrid(grid, '18rem', true);
 
-    assert.equal(grid.style.getPropertyValue('--omni-tile-min'), '18rem');
+    assert.equal(grid.style.getPropertyValue('--lyra-tile-min'), '18rem');
     assert.equal(grid.classList.contains(MULTI), true);
     assert.equal(observers.length, 0);
 });

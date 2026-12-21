@@ -1,0 +1,26 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TValue
+@inherits LyraComponentBase
+@implements IDisposable
+
+@* The badge of a status value, drawn from the host's map. A stale value keeps its colour, outlined,
+   and says it is stale in words beside it: a dimmed badge alone would not tell why. *@
+<span @attributes="AdditionalAttributes"
+      id="@Id"
+      class="@Css("lyra-status-badge", IsStale ? "lyra-status-badge--stale" : null)"
+      title="@DescriptionText">
+    <LyraBadge Tone="@Status.Tone" Fill="@(IsStale ? LyraFill.Outline : Status.Fill)" Width="Width">
+        @if (ShowIcon && Status.Icon is { } icon)
+        {
+            <LyraIcon Name="icon" Class="lyra-status-badge__icon" />
+        }
+        <span class="lyra-status-badge__text">@LabelText</span>
+    </LyraBadge>
+    @if (IsStale)
+    {
+        <span class="lyra-status-badge__stale" title="@TimestampText">
+            <LyraIcon Name="LyraIconName.Hourglass" Size="LyraControlSize.Small" />
+            <span>@EffectiveStaleText</span>
+        </span>
+    }
+</span>

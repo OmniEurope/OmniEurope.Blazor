@@ -1,0 +1,76 @@
+@page "/components/split-buttons"
+@using LyraEuropa.Blazor.Showcase.Examples.Actions
+
+<GalleryPageFrame Slug="split-buttons">
+    <Settings>
+        <LyraSettingsSection Title="@Text["SplitButtonsSettingsTitle"]" Description="@Text["SplitButtonsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["SplitButtonsVariant"]" Description="@Text["SplitButtonsVariantDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraButtonVariant" Options="@VariantOptions" @bind-Value="Variant" Label="@Text["SplitButtonsVariant"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SplitButtonsSize"]" Description="@Text["SplitButtonsSizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraControlSize" Options="@SizeOptions" @bind-Value="Size" Label="@Text["SplitButtonsSize"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SplitButtonsDisabled"]" Description="@Text["SplitButtonsDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["SplitButtonsDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SplitButtonsBusy"]" Description="@Text["SplitButtonsBusyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Busy" aria-label="@Text["SplitButtonsBusy"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SplitButtonsBusyOnClick"]" Description="@Text["SplitButtonsBusyOnClickDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="BusyOnClick" aria-label="@Text["SplitButtonsBusyOnClick"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SplitButtonsItemDisabled"]" Description="@Text["SplitButtonsItemDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Delete" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DeleteDisabled" aria-label="@Text["SplitButtonsItemDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SplitButtonsMainText"]" Description="@Text["SplitButtonsMainTextDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="string" Options="@MainOptions" @bind-Value="MainText" Label="@Text["SplitButtonsMainText"]" />
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SplitButtonsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-actions-stage">
+                    <SplitButtonExample Variant="Variant" Size="Size" Disabled="Disabled" Busy="Busy"
+                                        BusyOnClick="BusyOnClick" DeleteDisabled="DeleteDisabled" MainText="@MainText" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SplitButtonsGalleryTitle"]</HeaderContent>
+            <ChildContent><SplitButtonStatesExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SplitButtonsVariantsTitle"]</HeaderContent>
+            <ChildContent><SplitButtonVariantsExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

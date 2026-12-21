@@ -15,7 +15,7 @@ par un test, et dans le navigateur quand il passe par un script.
 
 ### Lot 1 - Infobulles de titre
 
-Quand `OmniTitleTooltips` retire le `title` d'un élément survolé ou focalisé, un élément que ce titre
+Quand `LyraTitleTooltips` retire le `title` d'un élément survolé ou focalisé, un élément que ce titre
 nommait seul (bouton à icône seule sans `Label`) garde un nom : le titre devient son `aria-label` le
 temps du survol, retiré ensuite.
 
@@ -39,7 +39,7 @@ les marges, en-tête de page découvert).
 
 ### Lot 4 - Lien d'évitement
 
-`OmniSkipLink` : caché jusqu'au focus, il donne le focus à la cible (`OmniMain` par défaut) par script au
+`LyraSkipLink` : caché jusqu'au focus, il donne le focus à la cible (`LyraMain` par défaut) par script au
 lieu de suivre son `href`, qui sous `<base href="/">` mène à une autre adresse. Texte dans les 24 langues,
 démonstration dans la vitrine.
 

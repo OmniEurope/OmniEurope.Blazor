@@ -1,27 +1,27 @@
 {
   "staleNames": [
     {
-      "token": "OmniNewVersion",
+      "token": "LyraNewVersion",
       "files": ["feedback-components.md"],
-      "reason": "OmniNewVersion is the JavaScript global of omni-new-version-worker.js (handleMessage, respond) that the host's service worker calls, not a .NET type, so the public surface does not list it."
+      "reason": "LyraNewVersion is the JavaScript global of lyra-new-version-worker.js (handleMessage, respond) that the host's service worker calls, not a .NET type, so the public surface does not list it."
     },
     {
-      "token": "OmniBoot",
+      "token": "LyraBoot",
       "files": ["foundation-components.md"],
-      "reason": "window.OmniBoot is the JavaScript global the host script publishes (culture, handOverTheme, releaseTheme), not a .NET type, so the public surface does not list it."
+      "reason": "window.LyraBoot is the JavaScript global the host script publishes (culture, handOverTheme, releaseTheme), not a .NET type, so the public surface does not list it."
     },
     {
-      "token": "IOmniDataGridStateStore",
+      "token": "ILyraDataGridStateStore",
       "files": ["data-components.md", "preferences.md"],
       "reason": "1.8 migration notes: the interface was removed on purpose, and the notes name it so a reader upgrading from an earlier version finds what replaced it."
     },
     {
-      "token": "OmniLocalStorageDataGridStateStore",
+      "token": "LyraLocalStorageDataGridStateStore",
       "files": ["data-components.md", "preferences.md"],
       "reason": "1.8 migration notes: the default store was removed on purpose, and the notes name it so a reader upgrading from an earlier version finds what replaced it."
     },
     {
-      "token": "OmniDataGrid.StateStore",
+      "token": "LyraDataGrid.StateStore",
       "files": ["preferences.md"],
       "reason": "1.8 migration notes: the StateStore parameter was removed on purpose, and the notes tell the reader to delete it from their markup."
     }

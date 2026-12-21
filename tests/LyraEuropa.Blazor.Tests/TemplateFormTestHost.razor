@@ -1,0 +1,14 @@
+<LyraTemplateForm TModel="TemplateFormModel" Model="@Model">
+    <LyraTextBox Id="template-name" @bind-Value="Model.Name" />
+    <LyraRequiredValidator TValue="string" For="@(() => Model.Name)" />
+    <button type="submit">Valider</button>
+</LyraTemplateForm>
+
+@code {
+    public TemplateFormModel Model { get; } = new();
+
+    public sealed class TemplateFormModel
+    {
+        public string Name { get; set; } = string.Empty;
+    }
+}

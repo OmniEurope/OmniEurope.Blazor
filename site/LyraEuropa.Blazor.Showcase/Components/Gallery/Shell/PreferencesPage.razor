@@ -1,0 +1,14 @@
+@page "/components/preferences"
+@using LyraEuropa.Blazor.Showcase.Examples.Shell
+
+<GalleryPageFrame Slug="preferences">
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PreferencesStored"]</HeaderContent>
+            <ChildContent>
+                <PreferencesExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["PreferencesHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

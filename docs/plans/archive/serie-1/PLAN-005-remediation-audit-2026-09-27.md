@@ -32,7 +32,7 @@ HOST-001 à HOST-009, DOC-001 à DOC-006, ROOT-001.
 RCL-H009, RCL-H010, RCL-H011, RCL-H012, RCL-016, RCL-002, RCL-H002, RCL-H003, RCL-H004, RCL-H005,
 RCL-H008.
 
-- [x] `OmniDataGrid` : préparation bornée dans le temps (images), restauration d'état hors prérendu et
+- [x] `LyraDataGrid` : préparation bornée dans le temps (images), restauration d'état hors prérendu et
       tolérante aux collections absentes, sélection contrôlée par `Value` multi-pages.
 - [x] Rafraîchissements concurrents, maillon nul d'un type valeur, changement de `Load` pendant un
       chargement ou après une erreur (grille, liste, planning).
@@ -49,8 +49,8 @@ RCL-001, RCL-003, RCL-007, RCL-010, RCL-015, RCL-B002, RCL-B003, RCL-B004, RCL-B
 RCL-B007, SEL-H002, SEL-H003, SEL-H004.
 
 - [x] Tableur : profondeur de formule et chaîne de dépendances bornées, erreur de cellule au-delà.
-- [x] URI : `DetailsHref` de notification et `href` passé par `AdditionalAttributes` d'`OmniLink`
-      validés ; garde CSP d'attributs rétablie dans `OmniTabsItem` et `OmniTreeItem`.
+- [x] URI : `DetailsHref` de notification et `href` passé par `AdditionalAttributes` d'`LyraLink`
+      validés ; garde CSP d'attributs rétablie dans `LyraTabsItem` et `LyraTreeItem`.
 - [x] Cycle de vie : fuites après `Dispose` (sélecteurs de date, divulgation, presse-papiers),
       désabonnement du formulaire, assistant sans fin obsolète, cascade du service d'overlays.
 - [x] Accessibilité et saisie : piège de focus, Couper sans perte, identifiants ARIA uniques,
@@ -60,7 +60,7 @@ RCL-B007, SEL-H002, SEL-H003, SEL-H004.
 - Relevé : chaque constat C# a un test en échec avant correctif ; 1953 tests réussis, API publique
   inchangée. Le piège de focus et Couper ne sont vérifiés que statiquement (assertions de source). Trois
   ruptures sont listées dans `CHANGELOG.md` : `DetailsHref` non sûr refusé, attributs `style` et `on*`
-  refusés sur `OmniTabsItem` et `OmniTreeItem`, identifiants de repli désormais propres à chaque instance.
+  refusés sur `LyraTabsItem` et `LyraTreeItem`, identifiants de repli désormais propres à chaque instance.
 
 ## Lot 4 - outillage, CI et analyseurs [fait]
 

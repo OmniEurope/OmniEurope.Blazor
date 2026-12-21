@@ -1,0 +1,20 @@
+@* A common width: words of different lengths line up on the same width in a column or a list when they
+   carry the same step (Width). It is a floor: a longer text widens its badge, nothing is cut. Without
+   Width, the width of the content. *@
+<LyraRow Gap="LyraSpacing.Large" Align="LyraAlignment.Start" Wrap="true">
+    <LyraStack Gap="LyraSpacing.Small" Align="LyraAlignment.Start">
+        <LyraBadge Tone="LyraTone.Success" Fill="LyraFill.Tonal" Width="LyraBadgeWidth.Small">SPF</LyraBadge>
+        <LyraBadge Tone="LyraTone.Success" Fill="LyraFill.Tonal" Width="LyraBadgeWidth.Small">DKIM</LyraBadge>
+        <LyraBadge Tone="LyraTone.Warning" Fill="LyraFill.Tonal" Width="LyraBadgeWidth.Small">DMARC</LyraBadge>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small" Align="LyraAlignment.Start">
+        <LyraBadge Tone="LyraTone.Danger" Width="LyraBadgeWidth.Medium">Failed</LyraBadge>
+        <LyraBadge Tone="LyraTone.Warning" Width="LyraBadgeWidth.Medium">Pending</LyraBadge>
+        <LyraBadge Tone="LyraTone.Accent" Width="LyraBadgeWidth.Medium">New</LyraBadge>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small" Align="LyraAlignment.Start">
+        <LyraBadge Tone="LyraTone.Info" Fill="LyraFill.Outline" Width="LyraBadgeWidth.Large">In review</LyraBadge>
+        <LyraBadge Tone="LyraTone.Success" Fill="LyraFill.Outline" Width="LyraBadgeWidth.Large">Published</LyraBadge>
+        <LyraBadge Tone="LyraTone.Danger" Fill="LyraFill.Outline" Width="LyraBadgeWidth.Large">Rejected</LyraBadge>
+    </LyraStack>
+</LyraRow>

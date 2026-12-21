@@ -1,0 +1,42 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IDisposable
+
+@* A tile that leads to a part of the site: the icon on a square tinted with its tone, the title and
+   an optional description, the whole tile one real link (a middle click opens it in a tab, the
+   browser shows where it goes). Hovered, its border, background and shadow take its tone; it never moves. Disabled, the
+   tile has no href: it is not a link any more, cannot take focus, is announced as an unavailable link
+   (aria-disabled) and is drawn attenuated, at the same size. With IsFavorite set, the link and the star
+   toggle are siblings in a host box: a button nested in a link is invalid, and a click on the star must
+   never follow the link. *@
+@{
+    RenderFragment tile = @<a @attributes="AdditionalAttributes" id="@Id" href="@LinkTarget" role="@(Disabled ? "link" : null)" aria-disabled="@(Disabled ? "true" : null)" class="@Css("lyra-nav-tile", ToneClass, Tinted ? "lyra-nav-tile--tinted" : null, Disabled ? "lyra-nav-tile--disabled" : null, DoubleWidth && IsFavorite is null ? "lyra-tile--double" : null, FitTitle ? (TileGrid is null ? $"lyra-nav-tile--fit lyra-nav-tile--fit-{FitBucket}" : "lyra-nav-tile--fit lyra-nav-tile--fit-grid") : null, AlignClass("icon", IconAlign), AlignClass("title", TitleAlign))">
+        @if (Icon is not null)
+        {
+            <span class="lyra-nav-tile__icon" aria-hidden="true">@Icon</span>
+        }
+        <span class="lyra-nav-tile__title">@Title</span>
+        @if (!string.IsNullOrWhiteSpace(Description))
+        {
+            <span class="lyra-nav-tile__description">@Description</span>
+        }
+    </a>;
+}
+@if (IsFavorite is null)
+{
+    @tile
+}
+else
+{
+    <div class="@CssClassBuilder.Combine(["lyra-nav-tile-host", DoubleWidth ? "lyra-tile--double" : null])">
+        @tile
+        <button type="button"
+                class="@CssClassBuilder.Combine(["lyra-nav-tile__favorite", IsFavorite.Value ? "lyra-nav-tile__favorite--on" : null])"
+                aria-pressed="@(IsFavorite.Value ? "true" : "false")"
+                aria-label="@FavoriteName"
+                title="@FavoriteName"
+                @onclick="ToggleFavoriteAsync">
+            <LyraIcon Name="@(IsFavorite.Value ? LyraIconName.StarFilled : LyraIconName.Star)" />
+        </button>
+    </div>
+}

@@ -1,0 +1,22 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<li @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-timeline__item")">
+    <span class="lyra-timeline__marker" aria-hidden="true"></span>
+    <article class="lyra-timeline__content">
+        @* Omitted entirely when the item carries neither a title nor a date: an entry that already
+           names and dates itself inside its own content would otherwise show both twice, and an
+           empty header is a heading with nothing under it for a screen reader. *@
+        @if (HasHeader)
+        {
+            <header>
+                <time datetime="@DateTimeValue">@DateLabel</time>
+                @if (HasTitle)
+                {
+                    <LyraHeading Level="Level" Class="lyra-timeline__title">@Title</LyraHeading>
+                }
+            </header>
+        }
+        @ChildContent
+    </article>
+</li>

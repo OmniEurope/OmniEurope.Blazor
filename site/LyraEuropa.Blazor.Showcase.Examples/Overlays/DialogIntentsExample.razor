@@ -1,0 +1,30 @@
+@* The intention of a dialog: header and footer take its tint and the title is preceded by a badge with
+   its icon; the body stays on the surface of the dialog. InitialFocus Panel gives the focus to the
+   panel itself, with no ring: nothing looks selected until a click or Tab, which leads to the first
+   focusable element. Declarative dialog: no LyraComponentsHost needed. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+        <LyraButton Id="dialog-intent-accent" Variant="LyraButtonVariant.Secondary" OnClick="@(() => OpenIntent(LyraTone.Accent))">Form (accent)</LyraButton>
+        <LyraButton Id="dialog-intent-info" Variant="LyraButtonVariant.Secondary" OnClick="@(() => OpenIntent(LyraTone.Info))">Information</LyraButton>
+        <LyraButton Id="dialog-intent-success" Variant="LyraButtonVariant.Secondary" OnClick="@(() => OpenIntent(LyraTone.Success))">Success</LyraButton>
+        <LyraButton Id="dialog-intent-warning" Variant="LyraButtonVariant.Secondary" OnClick="@(() => OpenIntent(LyraTone.Warning))">Confirmation (warning)</LyraButton>
+        <LyraButton Id="dialog-intent-danger" Variant="LyraButtonVariant.Secondary" OnClick="@(() => OpenIntent(LyraTone.Danger))">Deletion (danger)</LyraButton>
+    </LyraStack>
+
+    <LyraDialog Title="Run settings" Open="Opened" OpenChanged="@(value => Opened = value)" Intent="Intent"
+                InitialFocus="LyraDialogInitialFocus.Panel">
+        <ChildContent>
+            <p>This dialog carries the @Intent intent.</p>
+        </ChildContent>
+        <FooterContent>
+            <LyraButton OnClick="@(() => Opened = false)">
+                <LyraIcon Name="LyraIconName.Check" />
+                <span>Confirm</span>
+            </LyraButton>
+            <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="@(() => Opened = false)">
+                <LyraIcon Name="LyraIconName.Close" />
+                <span>Cancel</span>
+            </LyraButton>
+        </FooterContent>
+    </LyraDialog>
+</LyraStack>

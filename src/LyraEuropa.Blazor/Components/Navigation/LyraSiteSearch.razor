@@ -1,0 +1,25 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* A search field for the pages of an application, built on LyraAutocomplete (the editable combobox: the
+   focus stays in the field, the arrows move through the matches, Enter picks one, Escape closes the
+   list). Picking navigates and empties the field. The matches are found here, in the list the host gave;
+   the "no match" line is drawn under the field while it has the focus, as the list is. *@
+<div class="@Css("lyra-site-search")" role="search" @onkeydown="HandleKeyDown" @oninput="HandleInput">
+    <span class="lyra-site-search__icon" aria-hidden="true"><LyraIcon Name="LyraIconName.Search" /></span>
+    <LyraAutocomplete TValue="LyraSiteSearchDestination"
+                      @attributes="AdditionalAttributes"
+                      Id="@Id"
+                      Value="_picked"
+                      ValueChanged="PickAsync"
+                      ValueExpression="() => _picked"
+                      Search="SearchAsync"
+                      Debounce="TimeSpan.Zero"
+                      Label="@LocalizeOr(Label, "SiteSearchLabel")"
+                      Placeholder="@LocalizeOr(Placeholder, "SiteSearchPlaceholder")"
+                      OptionIconTemplate="@(HasIcons ? OptionIcon : null)" />
+    @if (_noMatch)
+    {
+        <div class="lyra-site-search__empty">@LocalizeOr(NoMatchText, "SiteSearchNoMatch")</div>
+    }
+</div>

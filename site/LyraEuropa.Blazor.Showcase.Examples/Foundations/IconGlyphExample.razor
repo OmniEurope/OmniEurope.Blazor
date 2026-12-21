@@ -1,0 +1,22 @@
+@* Glyph replaces Name: the package embeds its own catalogue only, and any other Phosphor outline goes
+   through LyraIconGlyph.Phosphor. This compass is not part of the package. The second row shows the file
+   icons in the colour of their format (FormatColor): only the outline changes, the button holding
+   one keeps its variant. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Large" Align="LyraAlignment.End" Wrap="true">
+        @foreach (var size in Sizes)
+        {
+            <LyraStack @key="size" Gap="LyraSpacing.XSmall" Align="LyraAlignment.Center">
+                <LyraIcon Glyph="Compass" Size="size" Label="Compass" />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@size</LyraText>
+            </LyraStack>
+        }
+    </LyraRow>
+    <LyraRow Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+        <LyraIcon Name="LyraIconName.FilePdf" FormatColor="true" Label="PDF file" />
+        <LyraIcon Name="LyraIconName.FileDoc" FormatColor="true" Label="Word file" />
+        <LyraIcon Name="LyraIconName.FileXls" FormatColor="true" Label="Excel file" />
+        <LyraIcon Name="LyraIconName.FileCsv" FormatColor="true" Label="CSV file" />
+        <LyraIcon Name="LyraIconName.FileMd" FormatColor="true" Label="Markdown file" />
+    </LyraRow>
+</LyraStack>

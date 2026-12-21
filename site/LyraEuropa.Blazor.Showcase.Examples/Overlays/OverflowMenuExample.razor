@@ -1,0 +1,59 @@
+@* The three-dot menu of a row, a card or a header: a frameless trigger that opens a vertical list of
+   actions, each with its icon. The menu stays inside the window, opens above when there is no room
+   below, and gives the focus back to the trigger. Without an LyraComponentsHost it is drawn next to
+   the trigger, so this example works with or without one. The Open state is kept here: one menu at a
+   time. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Gap="LyraSpacing.Small">
+        @for (var index = 0; index < SingleOpenMenu.Files.Count; index++)
+        {
+            var file = SingleOpenMenu.Files[index];
+            @* A copy per row: the child content renders after the loop, when index is already past the end. *@
+            var menuId = $"overflow-menu-{index}";
+            <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Justify="LyraJustification.Between">
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center">
+                    <LyraIcon Name="LyraIconName.Document" />
+                    <LyraText>@file</LyraText>
+                </LyraStack>
+                <LyraOverflowMenu Id="@menuId"
+                                  Label="@($"More actions on {file}")"
+                                  MenuLabel="@($"Actions on {file}")"
+                                  Size="Size"
+                                  Disabled="Disabled"
+                                  Open="@(Menus.OpenFile == file)"
+                                  OpenChanged="@(value => Menus.OnChanged(file, value))">
+                    <LyraMenuItem OnClick="@(() => Choose(file, "Open"))">
+                        <Icon><LyraIcon Name="LyraIconName.OpenExternal" /></Icon>
+                        <ChildContent>Open</ChildContent>
+                    </LyraMenuItem>
+                    <LyraMenuItem OnClick="@(() => Choose(file, "Duplicate"))">
+                        <Icon><LyraIcon Name="LyraIconName.Copy" /></Icon>
+                        <ChildContent>Duplicate</ChildContent>
+                    </LyraMenuItem>
+                    <LyraMenuItem Disabled="DisableRename" OnClick="@(() => Choose(file, "Rename"))">
+                        <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                        <ChildContent>Rename</ChildContent>
+                    </LyraMenuItem>
+                    @if (ShowDelete)
+                    {
+                        <LyraMenuItem Tone="LyraTone.Danger" OnClick="@(() => Choose(file, "Delete"))">
+                            <Icon><LyraIcon Name="LyraIconName.Delete" /></Icon>
+                            <ChildContent>Delete</ChildContent>
+                        </LyraMenuItem>
+                    }
+                </LyraOverflowMenu>
+            </LyraStack>
+        }
+    </LyraStack>
+
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+        <LyraIcon Name="LyraIconName.Check" />
+        <LyraText>Last action:</LyraText>
+        <LyraBadge Tone="@(LastAction is null ? LyraTone.Neutral : LyraTone.Accent)">@(LastAction ?? "none")</LyraBadge>
+    </LyraStack>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+        <LyraIcon Name="LyraIconName.Menu" />
+        <LyraText>Menu:</LyraText>
+        <LyraBadge Tone="@(Menus.OpenFile is null ? LyraTone.Neutral : LyraTone.Accent)">@(Menus.OpenFile ?? "closed")</LyraBadge>
+    </LyraStack>
+</LyraStack>

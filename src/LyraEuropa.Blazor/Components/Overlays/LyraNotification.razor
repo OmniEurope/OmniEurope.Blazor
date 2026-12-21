@@ -1,0 +1,47 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* Severity mark, text and close button on one grid. The countdown is the card's own tint, drained from the
+   right by the stylesheet over the notification's life: decoration, not information, since the
+   notification already says what it says. Its length comes from a class, not an inline style, so a
+   strict content policy still lets it run. *@
+<article @attributes="AdditionalAttributes"
+         id="@Id"
+         class="@Css("lyra-notification", SeverityClass, TintClass, IsLong ? "lyra-notification--long" : null)"
+         role="@Role"
+         aria-live="@LiveMode"
+         @onmouseenter="() => SetHeldAsync(pointer: true)"
+         @onmouseleave="() => SetHeldAsync(pointer: false)"
+         @onfocusin="() => SetHeldAsync(focus: true)"
+         @onfocusout="() => SetHeldAsync(focus: false)">
+    <span class="lyra-notification__mark" aria-hidden="true"><svg class="lyra-notification__glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="@GlyphPath" /></svg></span>
+    <div class="lyra-notification__body">
+        @if (!string.IsNullOrWhiteSpace(Title))
+        {
+            <strong class="lyra-notification__title">@Title</strong>
+        }
+        <div id="@MessageId" class="lyra-notification__message" data-collapsed="@(Folded ? "true" : null)">@Message</div>
+        @if (IsLong)
+        {
+            <button type="button"
+                    class="lyra-notification__more"
+                    aria-expanded="@(_expanded ? "true" : "false")"
+                    aria-controls="@MessageId"
+                    @onclick="ToggleExpanded">@Localize(_expanded ? "NotificationCollapse" : "NotificationExpand")</button>
+        }
+        @if (!string.IsNullOrWhiteSpace(ActionText) && OnActionClick.HasDelegate)
+        {
+            <button type="button" class="lyra-notification__action" @onclick="OnActionClick">@ActionText</button>
+        }
+        @if (ShowDetails)
+        {
+            <a class="lyra-notification__details" href="@SafeDetailsHref">@Localize("NotificationOpenDetails")</a>
+        }
+    </div>
+    @if (Dismissible)
+    {
+        <button type="button" class="lyra-notification__dismiss" aria-label="@EffectiveCloseLabel" title="@EffectiveCloseLabel" @onclick="OnDismiss">
+            <LyraIcon Name="LyraIconName.Close" Size="LyraControlSize.Small" />
+        </button>
+    }
+</article>

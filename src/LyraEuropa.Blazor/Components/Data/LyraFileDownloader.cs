@@ -1,0 +1,89 @@
+using Microsoft.JSInterop;
+
+namespace LyraEuropa.Blazor.Components;
+
+/// <summary>
+/// Hands a file the host holds in memory, or reads from a stream, to the browser as a download: a Blob
+/// behind an object URL that a hidden link follows, then revokes. Nothing goes over the network and the
+/// strict CSP needs no allowance. Registered per scope by <c>AddLyraEuropaBlazor</c>; inject it in a
+/// component. <see cref="LyraTableExportDownloader"/> uses it to hand over the tables it writes.
+/// </summary>
+public sealed class LyraFileDownloader : IAsyncDisposable
+{
+    private readonly IJSRuntime _javaScript;
+    private IJSObjectReference? _module;
+
+    /// <summary>Creates the downloader; <c>AddLyraEuropaBlazor</c> registers one per scope.</summary>
+    /// <param name="javaScript">The runtime that triggers the download.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="javaScript"/> is null.</exception>
+    public LyraFileDownloader(IJSRuntime javaScript)
+    {
+        ArgumentNullException.ThrowIfNull(javaScript);
+        _javaScript = javaScript;
+    }
+
+    /// <summary>Downloads <paramref name="content"/> as <paramref name="fileName"/>.</summary>
+    /// <param name="content">The bytes of the file; they travel to the browser in one piece, so a large file goes through the <see cref="Stream"/> overload.</param>
+    /// <param name="fileName">The name the browser proposes, extension included.</param>
+    /// <param name="contentType">The media type of the file.</param>
+    /// <param name="cancellationToken">Cancels the hand-over.</param>
+    /// <returns>A task that completes when the browser has been handed the file.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="content"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="fileName"/> or <paramref name="contentType"/> is empty.</exception>
+    public async ValueTask DownloadAsync(
+        byte[] content, string fileName, string contentType = "application/octet-stream", CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(contentType);
+        var module = await ModuleAsync(cancellationToken);
+        await module.InvokeVoidAsync("download", cancellationToken, fileName.Trim(), contentType.Trim(), content);
+    }
+
+    /// <summary>
+    /// Downloads what <paramref name="content"/> holds as <paramref name="fileName"/>, streamed to the
+    /// browser rather than copied into one message, for a large file. The stream is read from where it is
+    /// and left open: the caller disposes it.
+    /// </summary>
+    /// <param name="content">The readable stream of the file.</param>
+    /// <param name="fileName">The name the browser proposes, extension included.</param>
+    /// <param name="contentType">The media type of the file.</param>
+    /// <param name="cancellationToken">Cancels the hand-over.</param>
+    /// <returns>A task that completes when the browser has been handed the file.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="content"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="content"/> is not readable, or <paramref name="fileName"/> or <paramref name="contentType"/> is empty.</exception>
+    public async ValueTask DownloadAsync(
+        Stream content, string fileName, string contentType = "application/octet-stream", CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(contentType);
+        if (!content.CanRead)
+        {
+            throw new ArgumentException("The stream cannot be read.", nameof(content));
+        }
+
+        var module = await ModuleAsync(cancellationToken);
+        using var reference = new DotNetStreamReference(content, leaveOpen: true);
+        await module.InvokeVoidAsync("downloadStream", cancellationToken, fileName.Trim(), contentType.Trim(), reference);
+    }
+
+    /// <summary>Releases the download script module.</summary>
+    /// <returns>A task that completes when the module is released.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is not null)
+        {
+            // A lost circuit ends the call here: the circuit is already gone, and the module with it.
+            _ = await ScriptCall.ReleaseAsync(async () =>
+            {
+                await _module.DisposeAsync();
+            });
+
+            _module = null;
+        }
+    }
+
+    private async ValueTask<IJSObjectReference> ModuleAsync(CancellationToken cancellationToken)
+        => _module ??= await LyraScriptModule.ImportAsync(_javaScript, LyraModules.DocumentEditor, cancellationToken);
+}

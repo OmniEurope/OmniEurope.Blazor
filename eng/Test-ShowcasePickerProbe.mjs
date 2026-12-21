@@ -100,7 +100,7 @@ const evaluate = createEvaluate((method, params) => send(method, params));
 const waitFor = async (description, expression, timeout = 10_000) => {
   const test = candidate => (typeof candidate === 'function' ? candidate() : evaluate(`Boolean(${candidate})`));
   if (await pollUntil(test, expression, timeout, 50)) return;
-  const state = await evaluate(`JSON.stringify({ active: document.activeElement?.outerHTML?.slice(0, 160), panels: document.querySelectorAll('.omni-calendar').length })`).catch(() => '');
+  const state = await evaluate(`JSON.stringify({ active: document.activeElement?.outerHTML?.slice(0, 160), panels: document.querySelectorAll('.lyra-calendar').length })`).catch(() => '');
   throw new Error(`Attente dépassée : ${description}. État : ${state}`);
 };
 
@@ -130,15 +130,15 @@ const click = async selector => {
 const active = 'document.activeElement';
 const activeDate = `${active}?.getAttribute('data-date')`;
 const value = id => `document.getElementById('${id}').value`;
-const datePanel = '.omni-date--date .omni-calendar';
-const timePanel = '.omni-date--time .omni-calendar';
-const momentPanel = '.omni-date--datetime .omni-calendar';
+const datePanel = '.lyra-date--date .lyra-calendar';
+const timePanel = '.lyra-date--time .lyra-calendar';
+const momentPanel = '.lyra-date--datetime .lyra-calendar';
 // A panel is there for the user once the script has placed it under its field: before that it waits
 // out of sight, and a press aimed at it would land beside it.
-const shown = panel => `document.querySelector('${panel}')?.style.getPropertyValue('--omni-picker-x').endsWith('px') === true`;
-const dateToggle = '#dates-form-date ~ .omni-date__toggle';
-const timeToggle = '#dates-form-start ~ .omni-date__toggle';
-const momentToggle = '#dates-form-appointment ~ .omni-date__toggle';
+const shown = panel => `document.querySelector('${panel}')?.style.getPropertyValue('--lyra-picker-x').endsWith('px') === true`;
+const dateToggle = '#dates-form-date ~ .lyra-date__toggle';
+const timeToggle = '#dates-form-start ~ .lyra-date__toggle';
+const momentToggle = '#dates-form-appointment ~ .lyra-date__toggle';
 const results = [];
 
 const coverage = createJsCoverage(sendCdp, 'Pickers', target.webSocketDebuggerUrl);
@@ -152,16 +152,16 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, dev
 // The showcase opens in English; the probe checks the French calendar (mars 2026, lun to dim), so it
 // chooses French the way a visitor does, before the first load.
 await send('Page.addScriptToEvaluateOnNewDocument', {
-  source: "localStorage.setItem('omnieurope.showcase.culture', 'fr'); window.__omniCsp = []; document.addEventListener('securitypolicyviolation', event => window.__omniCsp.push(`${event.violatedDirective} ${event.blockedURI}`));"
+  source: "localStorage.setItem('lyraeuropa.showcase.culture', 'fr'); window.__lyraCsp = []; document.addEventListener('securitypolicyviolation', event => window.__lyraCsp.push(`${event.violatedDirective} ${event.blockedURI}`));"
 });
 await send('Page.navigate', { url: siteUrl });
 // #showcase-theme is rendered by the application itself; #app is already in the static page, and a
 // navigation asked before the router listens changes the address and leaves the home page shown.
 await waitFor('le runtime Blazor', "typeof Blazor !== 'undefined' && typeof Blazor.navigateTo === 'function' && document.getElementById('showcase-theme') !== null", 20_000);
 // The boot splash covers the whole window until the application hides it, a moment after it rendered: a
-// press made before that lands on the splash (measured: pointerdown on #omni-boot-splash), and the panel
+// press made before that lands on the splash (measured: pointerdown on #lyra-boot-splash), and the panel
 // it aimed at never opens.
-await waitFor("l'écran de démarrage retiré", "document.getElementById('omni-boot-splash') === null", 20_000);
+await waitFor("l'écran de démarrage retiré", "document.getElementById('lyra-boot-splash') === null", 20_000);
 await pause(1500);
 await evaluate("Blazor.navigateTo('/components/dates')");
 await waitFor('les sélecteurs de la vitrine', `document.getElementById('dates-form-date') && document.getElementById('dates-form-start') && document.getElementById('dates-form-appointment')`, 15_000);
@@ -173,7 +173,7 @@ for (const id of ['dates-date', 'dates-datetime']) {
     const panel = id === 'dates-date' ? '#dates-date-calendar' : '#dates-datetime-panel';
     const toggle = `#${id} + button`;
     const setting = `[role=switch][aria-label=${JSON.stringify(label)}]`;
-    const bound = `document.getElementById('${id}').closest('.omni-stack').querySelector('code').textContent`;
+    const bound = `document.getElementById('${id}').closest('.lyra-stack').querySelector('code').textContent`;
     const before = await evaluate(`({ value: ${value(id)}, bound: ${bound} })`);
     await click(toggle);
     await waitFor('le panneau avant verrouillage', shown(panel));
@@ -200,7 +200,7 @@ await waitFor('le focus sur le jour choisi', `${activeDate} === '2026-03-02'`);
 const opened = await evaluate(`(() => {
   const panel = document.querySelector('${datePanel}');
   return {
-    title: panel.querySelector('.omni-calendar__title').textContent,
+    title: panel.querySelector('.lyra-calendar__title').textContent,
     headers: [...panel.querySelectorAll('[role=columnheader]')].map(cell => cell.textContent).join(' '),
     expanded: document.querySelector('${dateToggle}').getAttribute('aria-expanded'),
     layer: getComputedStyle(panel).position + ' ' + getComputedStyle(panel).zIndex
@@ -216,7 +216,7 @@ for (const [name, expected] of [['ArrowRight', '2026-03-03'], ['ArrowDown', '202
 }
 const scrollAfter = await evaluate('document.scrollingElement.scrollTop');
 check(scrollAfter === scrollBefore, `Les touches du calendrier ont fait défiler la page : ${scrollBefore} puis ${scrollAfter}.`);
-check(await evaluate(`document.querySelector('${datePanel} .omni-calendar__title').textContent === 'mars 2026'`), 'Le titre n\'a pas suivi la page précédente.');
+check(await evaluate(`document.querySelector('${datePanel} .lyra-calendar__title').textContent === 'mars 2026'`), 'Le titre n\'a pas suivi la page précédente.');
 await key('Enter');
 await waitFor('la date choisie à Entrée', `${value('dates-form-date')} === '05/03/2026'`);
 await waitFor('la fermeture après le choix', `document.querySelector('${datePanel}') === null`);
@@ -246,13 +246,13 @@ results.push('appui dehors, choix à la souris');
 // ---- Time: the columns ----
 await click(timeToggle);
 await waitFor('le panneau d\'heure', `document.querySelector('${timePanel}') !== null`);
-await waitFor('le focus sur l\'heure choisie', `${active}?.textContent === '14' && ${active}.closest('[data-omni-part=hour]') !== null`);
-const hourList = await evaluate(`(() => { const list = document.querySelector('${timePanel} [data-omni-part=hour]'); const item = list.querySelector('[aria-selected=true]'); const a = list.getBoundingClientRect(), b = item.getBoundingClientRect(); return { top: b.top - a.top, bottom: a.bottom - b.bottom, scrolled: list.scrollTop }; })()`);
+await waitFor('le focus sur l\'heure choisie', `${active}?.textContent === '14' && ${active}.closest('[data-lyra-part=hour]') !== null`);
+const hourList = await evaluate(`(() => { const list = document.querySelector('${timePanel} [data-lyra-part=hour]'); const item = list.querySelector('[aria-selected=true]'); const a = list.getBoundingClientRect(), b = item.getBoundingClientRect(); return { top: b.top - a.top, bottom: a.bottom - b.bottom, scrolled: list.scrollTop }; })()`);
 check(hourList.scrolled > 0 && hourList.top > 0 && hourList.bottom > 0, `L'heure choisie n'est pas centrée dans sa colonne : ${JSON.stringify(hourList)}.`);
 await key('ArrowDown');
 await waitFor('l\'heure suivante', `${value('dates-form-start')} === '15:30' && ${active}?.textContent === '15'`);
 await key('Tab');
-await waitFor('le focus dans les minutes', `${active}?.closest('[data-omni-part=minute]') !== null && ${active}.textContent === '30'`);
+await waitFor('le focus dans les minutes', `${active}?.closest('[data-lyra-part=minute]') !== null && ${active}.textContent === '30'`);
 await key('ArrowDown');
 await waitFor('la minute suivante', `${value('dates-form-start')} === '15:35'`);
 await key('End');
@@ -262,10 +262,10 @@ await waitFor('la dernière minute', `${value('dates-form-start')} === '15:55'`)
 await click(dateToggle);
 await waitFor('un seul panneau ouvert', `document.querySelector('${datePanel}') !== null && document.querySelector('${timePanel}') === null`);
 await key('Escape');
-await waitFor('la fermeture du calendrier', `document.querySelectorAll('.omni-calendar').length === 0`);
+await waitFor('la fermeture du calendrier', `document.querySelectorAll('.lyra-calendar').length === 0`);
 await click(timeToggle);
 await waitFor('le panneau d\'heure rouvert', shown(timePanel));
-await click(`${timePanel} .omni-calendar__foot .omni-button--primary`);
+await click(`${timePanel} .lyra-calendar__foot .lyra-button--primary`);
 await waitFor('la fermeture par Valider', `document.querySelector('${timePanel}') === null`);
 await waitFor('le focus rendu au bouton de l\'heure', `${active} === document.querySelector('${timeToggle}')`);
 check(await evaluate(`document.getElementById('dates-form-picked').textContent.includes('time: 15:55')`), 'Le modèle n\'a pas reçu l\'heure choisie.');
@@ -274,24 +274,24 @@ results.push('heure au clavier (flèches, Tab, Fin), un seul panneau, Valider');
 // ---- Date and time ----
 await click(momentToggle);
 await waitFor('le panneau date et heure', `document.querySelector('${momentPanel} [role=grid]') !== null && document.querySelectorAll('${momentPanel} [role=listbox]').length === 2 && ${shown(momentPanel)}`);
-const sideBySide = await evaluate(`(() => { const grid = document.querySelector('${momentPanel} .omni-picker__cal').getBoundingClientRect(); const time = document.querySelector('${momentPanel} .omni-time').getBoundingClientRect(); return time.left >= grid.right && Math.abs(time.top - grid.top) < 4; })()`);
+const sideBySide = await evaluate(`(() => { const grid = document.querySelector('${momentPanel} .lyra-picker__cal').getBoundingClientRect(); const time = document.querySelector('${momentPanel} .lyra-time').getBoundingClientRect(); return time.left >= grid.right && Math.abs(time.top - grid.top) < 4; })()`);
 check(sideBySide, 'Le calendrier et les colonnes ne sont pas côte à côte.');
 await click(`${momentPanel} [data-date='2026-03-20']`);
 await waitFor('le jour choisi, heure gardée', `${value('dates-form-appointment')} === '20/03/2026 14:30'`);
-await click(`${momentPanel} [data-omni-part=hour] [role=option]:nth-child(10)`);
+await click(`${momentPanel} [data-lyra-part=hour] [role=option]:nth-child(10)`);
 await waitFor('l\'heure choisie, jour gardé', `${value('dates-form-appointment')} === '20/03/2026 09:30'`);
-await click(`${momentPanel} .omni-calendar__foot .omni-button--primary`);
+await click(`${momentPanel} .lyra-calendar__foot .lyra-button--primary`);
 await waitFor('la fermeture du panneau date et heure', `document.querySelector('${momentPanel}') === null`);
 results.push('date et heure côte à côte, souris, Valider');
 
 // ---- Density: the day cells, the time items and the field follow it ----
 const measure = async density => {
-  await evaluate(`document.getElementById('showcase-theme').setAttribute('data-omni-density', '${density}')`);
+  await evaluate(`document.getElementById('showcase-theme').setAttribute('data-lyra-density', '${density}')`);
   await click(momentToggle);
   await waitFor(`le panneau en densité ${density}`, `document.querySelector('${momentPanel}') !== null`);
   const sizes = await evaluate(`(() => ({
-    day: document.querySelector('${momentPanel} .omni-calendar__day').getBoundingClientRect().height,
-    item: document.querySelector('${momentPanel} .omni-time__item').getBoundingClientRect().height,
+    day: document.querySelector('${momentPanel} .lyra-calendar__day').getBoundingClientRect().height,
+    item: document.querySelector('${momentPanel} .lyra-time__item').getBoundingClientRect().height,
     field: document.getElementById('dates-form-appointment').getBoundingClientRect().height,
     pad: getComputedStyle(document.querySelector('${momentPanel}')).paddingTop
   }))()`);
@@ -302,7 +302,7 @@ const measure = async density => {
 const compact = await measure('compact');
 const comfortable = await measure('comfortable');
 const spacious = await measure('spacious');
-await evaluate("document.getElementById('showcase-theme').setAttribute('data-omni-density', 'comfortable')");
+await evaluate("document.getElementById('showcase-theme').setAttribute('data-lyra-density', 'comfortable')");
 for (const part of ['day', 'item', 'field']) {
   check(compact[part] < comfortable[part] && comfortable[part] < spacious[part], `${part} ne suit pas la densité : ${compact[part]}, ${comfortable[part]}, ${spacious[part]}.`);
 }
@@ -317,24 +317,24 @@ const paint = async () => {
     const panel = document.querySelector('${datePanel}');
     const chosen = panel.querySelector('[aria-selected=true]');
     const today = panel.querySelector('[aria-current=date]');
-    return { panel: getComputedStyle(panel).backgroundColor, text: getComputedStyle(panel).color, chosen: chosen ? getComputedStyle(chosen).backgroundColor : null, mode: document.documentElement.getAttribute('data-omni-theme'), today: today !== null };
+    return { panel: getComputedStyle(panel).backgroundColor, text: getComputedStyle(panel).color, chosen: chosen ? getComputedStyle(chosen).backgroundColor : null, mode: document.documentElement.getAttribute('data-lyra-theme'), today: today !== null };
   })()`);
   await key('Escape');
   await waitFor('la fermeture', `document.querySelector('${datePanel}') === null`);
   return colours;
 };
-// The mode is picked in the application menu at the end of the header (OmniAppMenu): its trigger opens the menu,
+// The mode is picked in the application menu at the end of the header (LyraAppMenu): its trigger opens the menu,
 // the mode row holds three radio buttons (light, dark, system), then Escape closes the menu again.
 const pickMode = async position => {
-  await click('.omni-header .omni-app-menu__trigger');
-  await waitFor("le menu d'application", "document.querySelector('.omni-app-menu__mode') !== null");
-  await click(`.omni-app-menu__mode .omni-appearance-window__mode:nth-child(${position})`);
+  await click('.lyra-header .lyra-app-menu__trigger');
+  await waitFor("le menu d'application", "document.querySelector('.lyra-app-menu__mode') !== null");
+  await click(`.lyra-app-menu__mode .lyra-appearance-window__mode:nth-child(${position})`);
   await key('Escape');
-  await waitFor("le menu d'application refermé", "document.querySelector('.omni-app-menu__mode') === null");
+  await waitFor("le menu d'application refermé", "document.querySelector('.lyra-app-menu__mode') === null");
 };
 const light = await paint();
 await pickMode(2);
-await waitFor('le mode sombre', "document.documentElement.getAttribute('data-omni-theme') === 'dark'");
+await waitFor('le mode sombre', "document.documentElement.getAttribute('data-lyra-theme') === 'dark'");
 await pause(300);
 const dark = await paint();
 check(light.panel !== dark.panel && light.text !== dark.text, `Le panneau ne change pas avec le mode : ${JSON.stringify(light)} / ${JSON.stringify(dark)}.`);
@@ -344,12 +344,12 @@ results.push(`clair ${light.panel} et sombre ${dark.panel}`);
 
 // ---- In a dialog: the calendar opens over it, fixed to the window, and adds it no scrollbar; once the
 // dialog is dragged by its header, the calendar still opens under its field ----
-const dialogToggle = '#dates-dialog-date ~ .omni-date__toggle';
-const dialogPanel = '#dates-dialog .omni-calendar';
+const dialogToggle = '#dates-dialog-date ~ .lyra-date__toggle';
+const dialogPanel = '#dates-dialog .lyra-calendar';
 const dialogState = () => evaluate(`(() => {
   const dialog = document.getElementById('dates-dialog');
   const panel = document.querySelector('${dialogPanel}');
-  const field = document.getElementById('dates-dialog-date').closest('.omni-date__field').getBoundingClientRect();
+  const field = document.getElementById('dates-dialog-date').closest('.lyra-date__field').getBoundingClientRect();
   const box = dialog.getBoundingClientRect();
   const drawn = panel.getBoundingClientRect();
   const hit = document.elementFromPoint(drawn.left + drawn.width / 2, drawn.bottom - 12);
@@ -379,7 +379,7 @@ const hasListener = async (selector, type) => {
   const { listeners } = await send('DOMDebugger.getEventListeners', { objectId: result.objectId });
   return listeners.some(listener => listener.type === type);
 };
-await waitFor('le glisser du dialogue branché sur son en-tête', () => hasListener('#dates-dialog [data-omni-dialog-drag-handle]', 'pointerdown'));
+await waitFor('le glisser du dialogue branché sur son en-tête', () => hasListener('#dates-dialog [data-lyra-dialog-drag-handle]', 'pointerdown'));
 await click(dialogToggle);
 await waitFor('le calendrier du dialogue', shown(dialogPanel));
 const inDialog = await dialogState();
@@ -387,7 +387,7 @@ check(opensOver(inDialog), `Le calendrier ne s'ouvre pas par-dessus le dialogue 
 await key('Escape');
 await waitFor('la fermeture du calendrier, le dialogue restant ouvert', `document.querySelector('${dialogPanel}') === null && document.getElementById('dates-dialog') !== null`);
 
-const grip = await evaluate(`(() => { const box = document.querySelector('#dates-dialog .omni-dialog__title').getBoundingClientRect(); return { x: box.left + 24, y: box.top + box.height / 2 }; })()`);
+const grip = await evaluate(`(() => { const box = document.querySelector('#dates-dialog .lyra-dialog__title').getBoundingClientRect(); return { x: box.left + 24, y: box.top + box.height / 2 }; })()`);
 await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: grip.x, y: grip.y });
 await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: grip.x, y: grip.y, button: 'left', clickCount: 1 });
 for (let step = 1; step <= 5; step++) {
@@ -402,15 +402,15 @@ check(dragged.offsets[0] === '-150px' && dragged.offsets[1] === '-120px', `Le di
 check(opensOver(dragged), `Dialogue déplacé, le calendrier n'est plus à sa place : ${JSON.stringify(dragged)}.`);
 await key('Escape');
 await waitFor('la fermeture du calendrier du dialogue déplacé', `document.querySelector('${dialogPanel}') === null`);
-await click('#dates-dialog .omni-dialog__close');
+await click('#dates-dialog .lyra-dialog__close');
 await waitFor('la fermeture du dialogue', "document.getElementById('dates-dialog') === null");
 results.push('dans un dialogue : calendrier par-dessus, sans barre de défilement, encore sous son champ après un glisser');
 
 await pause(300);
-const csp = await evaluate('window.__omniCsp');
-const inlineStyles = await evaluate(`document.querySelectorAll('.omni-date [style], .omni-date[style]').length`);
+const csp = await evaluate('window.__lyraCsp');
+const inlineStyles = await evaluate(`document.querySelectorAll('.lyra-date [style], .lyra-date[style]').length`);
 // The next probe of a shared browser opens the showcase in its own default language.
-await evaluate("localStorage.removeItem('omnieurope.showcase.culture')");
+await evaluate("localStorage.removeItem('lyraeuropa.showcase.culture')");
 await coverage.finish();
 closing = true;
 socket.close();

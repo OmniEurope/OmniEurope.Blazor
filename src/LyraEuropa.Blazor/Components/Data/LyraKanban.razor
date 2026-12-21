@@ -1,0 +1,63 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@typeparam TItem
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+<div @ref="_root"
+     @attributes="AdditionalAttributes"
+     id="@BaseId"
+     class="@Css("lyra-kanban", CanMove ? null : "lyra-kanban--readonly")"
+     role="region"
+     aria-label="@EffectiveLabel"
+     data-lyra-kanban-grabbed="@(IsGrabbing ? "true" : null)">
+    <p id="@HelpId" class="lyra-visually-hidden">@Localize("KanbanInstructions")</p>
+    <div class="lyra-kanban__columns">
+        @foreach (var column in Columns)
+        {
+            var entries = Entries(column.Key);
+            <section class="@ColumnCss(column)" data-lyra-kanban-column="@column.Key" aria-labelledby="@HeaderId(column)">
+                <div id="@HeaderId(column)" class="lyra-kanban__header">
+                    @if (ColumnHeaderTemplate is not null)
+                    {
+                        @ColumnHeaderTemplate(column)
+                    }
+                    else
+                    {
+                        <span class="lyra-kanban__title">@column.Title</span>
+                        @* The badge is seen, the sentence is heard: a generic span may not carry an aria-label. *@
+                        <span class="lyra-kanban__count" aria-hidden="true">@entries.Count</span>
+                        <span class="lyra-visually-hidden">@Localize("KanbanCardCount", entries.Count)</span>
+                    }
+                </div>
+                <ul class="lyra-kanban__cards"
+                    aria-labelledby="@HeaderId(column)"
+                    @ondragenter="() => DragEnterColumn(column.Key)"
+                    @ondragover:preventDefault="true"
+                    @ondrop="() => DropDraggedAsync()"
+                    @ondrop:preventDefault="true">
+                    @foreach (var entry in entries)
+                    {
+                        <li @key="ItemKey(entry.Item)"
+                            class="@CardCss(entry.Index)"
+                            tabindex="0"
+                            draggable="@(CanMove ? "true" : "false")"
+                            aria-describedby="@(CanMove ? HelpId : null)"
+                            data-lyra-kanban-card="@entry.Index.ToString(CultureInfo.InvariantCulture)"
+                            @ondragstart="() => StartDrag(entry.Index)"
+                            @ondragend="EndDrag"
+                            @ondragenter="() => DragEnterCard(column.Key, entry.Index)"
+                            @ondragenter:stopPropagation="true">
+                            @CardTemplate!(entry.Item)
+                        </li>
+                    }
+                    @if (entries.Count == 0)
+                    {
+                        <li class="lyra-kanban__empty">@EffectiveEmptyColumnText</li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+    <div class="lyra-visually-hidden" role="status" aria-live="polite" aria-atomic="true">@_announcement</div>
+</div>

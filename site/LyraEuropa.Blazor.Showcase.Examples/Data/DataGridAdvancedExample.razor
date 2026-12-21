@@ -1,0 +1,133 @@
+@* The grid at full stretch: selection, grouping, editing, frozen columns and the two filter controls the
+   column header can host. The row of selectors above it drives the display settings live, so every value the
+   parameters accept can be seen rather than merely described. Its columns can be dragged by their header,
+   hidden or moved from the chooser of the header bar (the reference stays: Hideable false) and reset there;
+   StateKey keeps that layout, the sorts and the filters across a reload. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Medium" Wrap="true" Align="LyraAlignment.End">
+        <LyraFormField For="grid-lines">
+            <LabelContent>Lines</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="LyraDataGridLines" Id="grid-lines" Options="DataGridLineOptions.All" @bind-Value="_lines" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="grid-density">
+            <LabelContent>Density</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="LyraDensity" Id="grid-density" Options="_densityOptions" @bind-Value="_density" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="grid-pager">
+            <LabelContent>Pager</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="LyraDataGridPlacement" Id="grid-pager" Options="_pagerOptions" @bind-Value="_pager" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="grid-selection">
+            <LabelContent>Selection</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="LyraDataGridSelectionMode" Id="grid-selection" Options="_selectionOptions" @bind-Value="_mode" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="grid-filter">
+            <LabelContent>Filters</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="LyraDataGridFilterMode" Id="grid-filter" Options="_filterOptions" @bind-Value="_filters" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="grid-edit">
+            <LabelContent>Edit</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="LyraDataGridRowMode" Id="grid-edit" Options="_editOptions" @bind-Value="_edit" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="grid-expand">
+            <LabelContent>Expand</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="LyraDataGridRowMode" Id="grid-expand" Options="_expandOptions" @bind-Value="_expand" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="grid-footer">
+            <LabelContent>Footer</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="LyraDataGridPlacement" Id="grid-footer" Options="_footerOptions" @bind-Value="_footer" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="grid-aggregate">
+            <LabelContent>Aggregate</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="LyraDataGridAggregate" Id="grid-aggregate" Options="_aggregateOptions" @bind-Value="_aggregate" />
+            </ChildContent>
+        </LyraFormField>
+    </LyraRow>
+
+    <LyraDataGrid TItem="CaseRow"
+                  Id="demo-grid-advanced"
+                  Items="CaseData.Rows"
+                  Caption="Cases with every grid feature"
+                  HeaderWrap="LyraDataGridHeaderWrap.Wrap"
+                  AllowSorting="true"
+                  Filterable="true"
+                  AllowGrouping="true"
+                  AllowColumnResize="true"
+                  AllowColumnReorder="true"
+                  AllowColumnHide="true"
+                  ShowResetLayout="true"
+                  StateKey="showcase-grid-advanced"
+                  AllowRowSelectOnRowClick="true"
+                  ScrollMode="LyraDataGridScrollMode.Paged"
+                  AllGroupsExpanded="true"
+                  AlwaysShowPager="true"
+                  PageSize="4"
+                  SelectionMode="_mode"
+                  EditMode="_edit"
+                  ExpandMode="_expand"
+                  FooterPlacement="_footer"
+                  FilterMode="_filters"
+                  PagerPlacement="_pager"
+                  Density="_density"
+                  @bind-Groups="_grouping"
+                  Value="_selection"
+                  ValueChanged="@(value => _selection = value)"
+                  OnCellDoubleClick="ReadCell"
+                  HighlightColumnOnHover="true"
+                  GridLines="_lines">
+        <Columns>
+            <LyraDataGridColumn TItem="CaseRow" Property="Reference" Title="Reference" Frozen="true" Hideable="false" HighlightOnHover="false" FilterOperators="ReferenceOperators" />
+            <LyraDataGridColumn TItem="CaseRow" Property="Applicant" Title="Applicant"
+                                FilterType="LyraDataGridColumnFilterType.Combo" FilterSearchable="true">
+                <GroupFooterTemplate>Group @context.Key: @context.Items.Count rows</GroupFooterTemplate>
+                <FilterTemplate>
+                    @* The same control the column would raise on its own, placed by hand to show that a
+                       host can take the filter over without losing what the grid provides. *@
+                    <LyraDataGridFilterCombo Value="@context.Value"
+                                             ValueChanged="@(value => context.ValueChanged(value))"
+                                             Suggestions="@context.Suggestions"
+                                             Placeholder="@context.Placeholder"
+                                             MaxSuggestions="6" />
+                </FilterTemplate>
+            </LyraDataGridColumn>
+            <LyraDataGridColumn TItem="CaseRow" Property="Country" Title="Country" Groupable="true"
+                                FilterType="LyraDataGridColumnFilterType.MultiSelect"
+                                FilterValues="CaseData.Countries">
+                <FilterTemplate>
+                    <LyraDataGridFilterMultiSelect Value="@context.Value"
+                                                   ValueChanged="@(value => context.ValueChanged(value))"
+                                                   Suggestions="@context.Suggestions"
+                                                   Placeholder="@context.Placeholder"
+                                                   Filterable="true"
+                                                   MaxSuggestions="8"
+                                                   Display="@(context.InPopover ? LyraMultiSelectDisplay.List : LyraMultiSelectDisplay.Compact)" />
+                </FilterTemplate>
+            </LyraDataGridColumn>
+            @* A date column filters from one text input (a day, a month or a year, in the order of the culture); its header
+               menu also holds the From and To range, either bound optional, on the same filter. *@
+            <LyraDataGridColumn TItem="CaseRow" Property="Filed" Title="Filed" FormatString="{0:g}" FilterType="LyraDataGridColumnFilterType.Date" />
+            <LyraDataGridColumn TItem="CaseRow" Property="Amount" Title="Amount" FormatString="{0:C0}" FilterType="LyraDataGridColumnFilterType.Number"
+                                TextAlign="LyraAlignment.End" Aggregate="_aggregate" AggregateFormat="@AggregateFormat" GroupAggregateFormat="@GroupAggregateFormat" />
+        </Columns>
+    </LyraDataGrid>
+
+    <p>Retained: @(_selection.Count == 0 ? "none" : string.Join(", ", _selection.Select(row => row.Reference)))</p>
+    <p role="status">@(_cellRead ?? "Double-click a cell to read it back.")</p>
+</LyraStack>

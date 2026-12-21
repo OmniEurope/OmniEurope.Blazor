@@ -8,8 +8,8 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// The file URL of a package script (a path under src/OmniEurope.Blazor/wwwroot), for a test to import it.
-export const packageScriptUrl = file => pathToFileURL(path.join(path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot'), file)).href;
+// The file URL of a package script (a path under src/LyraEuropa.Blazor/wwwroot), for a test to import it.
+export const packageScriptUrl = file => pathToFileURL(path.join(path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot'), file)).href;
 
 const splitTop = (text, separator) => {
     const parts = [];

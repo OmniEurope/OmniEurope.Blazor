@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 # PLAN-002 - Grille complète et virtualisation
 
-> Objectif : `OmniDataGrid` couvre l'intégralité de la surface de grille et de colonne observée
+> Objectif : `LyraDataGrid` couvre l'intégralité de la surface de grille et de colonne observée
 > dans les applications consommatrices, avec virtualisation à défilement continu et
 > **hauteur de tableau paramétrable**.
 > Source de vérité du besoin : les paramètres réellement utilisés par ces applications.
@@ -10,7 +10,7 @@
 
 - CSP stricte : aucun attribut `style`, aucune balise `<style>`, aucun gestionnaire HTML inline.
   Les longueurs dynamiques (hauteur du tableau, largeurs de colonnes, décalages de colonnes gelées)
-  passent par des propriétés personnalisées CSS posées depuis `omni-grid.js`.
+  passent par des propriétés personnalisées CSS posées depuis `lyra-grid.js`.
 - Indépendance : aucun code, CSS, script ni test provenant d'une autre bibliothèque. Seuls les
   **noms de paramètres observés** guident le besoin.
 - `Style` (18 occurrences) est **volontairement non implémenté** : il violerait le contrat CSP.
@@ -20,7 +20,7 @@
 
 - [x] `GridVirtualWindow` : index d'offsets Fenwick, estimation puis mesure réelle des lignes.
 - [x] `GridVirtualDataSource` : cache épars par blocs, éviction bornée, annulation, total distant.
-- [x] `omni-grid.js` : `attach`/`detach`/`sync`/`applyLayout`/`scrollToOffset`, rAF, `ResizeObserver`.
+- [x] `lyra-grid.js` : `attach`/`detach`/`sync`/`applyLayout`/`scrollToOffset`, rAF, `ResizeObserver`.
 - [x] `AllowVirtualization`, `VirtualizationOverscanCount`, `EstimatedRowHeight`, `RowHeight`,
       `VirtualBlockSize`, `ScrollToIndexAsync`.
 - [x] `Height` : hauteur de tableau en longueur CSS libre (`600px`, `50vh`, `100%`), plus mode

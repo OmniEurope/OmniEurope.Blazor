@@ -1,0 +1,10 @@
+@* Inline sets a button inside a sentence: the words below are real buttons in the font and colour of the text, marked
+   by a dotted underline. The line keeps its height and the words still reach the keyboard. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraText>
+        The <LyraButton Id="button-inline-word" Inline="true" OnClick="@(() => Pick("harbour"))">harbour</LyraButton> was quiet
+        when the <LyraButton Inline="true" OnClick="@(() => Pick("first boats"))">first boats</LyraButton> left at dawn, and only
+        a <LyraButton Inline="true" Disabled="true">locked word</LyraButton> stayed out of reach.
+    </LyraText>
+    <LyraText Tone="LyraTextTone.Muted">Last word opened: <strong>@Word</strong></LyraText>
+</LyraStack>

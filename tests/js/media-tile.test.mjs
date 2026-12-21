@@ -4,13 +4,13 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { installMutationObserver } from './dom-stub.mjs';
 
-// The video tile script (omni-media-tile.js): the rectangle the video picture occupies in its box (contain and cover,
+// The video tile script (lyra-media-tile.js): the rectangle the video picture occupies in its box (contain and cover,
 // landscape and portrait videos in landscape and portrait boxes), the export size cap, and the module on a stand-in tile
 // (the stream set and cleared, the rectangle written as custom properties on the overlay and removed without a picture,
 // the full-screen state told to .NET, the export refused without a frame). What a real video decodes, where the browser puts
 // the picture and the pixels of an export stay with the showcase probe (eng/scripts-probe/media-tile.mjs).
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
-const mediaTile = await import(pathToFileURL(path.join(wwwroot, 'omni-media-tile.js')).href);
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
+const mediaTile = await import(pathToFileURL(path.join(wwwroot, 'lyra-media-tile.js')).href);
 const { pictureRect, exportSize } = mediaTile;
 
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
@@ -117,8 +117,8 @@ const makeTile = ({ boxWidth = 1600, boxHeight = 900, videoWidth = 640, videoHei
     };
     const overlay = new FakeOverlay();
     const root = {
-        dataset: { omniMediaFit: fit },
-        querySelector: selector => (selector === 'video' ? video : selector === '[data-omni-media-picture]' ? overlay : null),
+        dataset: { lyraMediaFit: fit },
+        querySelector: selector => (selector === 'video' ? video : selector === '[data-lyra-media-picture]' ? overlay : null),
         withoutOverlay() { this.querySelector = selector => (selector === 'video' ? video : null); }
     };
     return { root, video, overlay, listeners };
@@ -152,10 +152,10 @@ test('setStream sets the stream as srcObject, plays it and places the overlay on
 
     assert.equal(video.srcObject, stream);
     assert.equal(video.played, 1);
-    assert.equal(overlay.properties.get('--omni-media-picture-left'), '200px');
-    assert.equal(overlay.properties.get('--omni-media-picture-top'), '0px');
-    assert.equal(overlay.properties.get('--omni-media-picture-width'), '1200px');
-    assert.equal(overlay.properties.get('--omni-media-picture-height'), '900px');
+    assert.equal(overlay.properties.get('--lyra-media-picture-left'), '200px');
+    assert.equal(overlay.properties.get('--lyra-media-picture-top'), '0px');
+    assert.equal(overlay.properties.get('--lyra-media-picture-width'), '1200px');
+    assert.equal(overlay.properties.get('--lyra-media-picture-height'), '900px');
 });
 
 test('cover writes the whole picture, overflowing the box', () => {
@@ -165,8 +165,8 @@ test('cover writes the whole picture, overflowing the box', () => {
 
     mediaTile.setStream(root, {});
 
-    assert.equal(overlay.properties.get('--omni-media-picture-top'), '-150px');
-    assert.equal(overlay.properties.get('--omni-media-picture-height'), '1200px');
+    assert.equal(overlay.properties.get('--lyra-media-picture-top'), '-150px');
+    assert.equal(overlay.properties.get('--lyra-media-picture-height'), '1200px');
 });
 
 test('clearing the stream removes the rectangle: the overlay has no size without a picture', () => {
@@ -192,7 +192,7 @@ test('a video without a size yet has no rectangle, and the metadata event places
     video.videoHeight = 480;
     listeners.loadedmetadata();
 
-    assert.equal(overlay.properties.get('--omni-media-picture-width'), '1200px');
+    assert.equal(overlay.properties.get('--lyra-media-picture-width'), '1200px');
 });
 
 test('a change of the video size (resize event) and of the box (observer) places the overlay again', () => {
@@ -200,17 +200,17 @@ test('a change of the video size (resize event) and of the box (observer) places
     const { root, video, overlay, listeners } = makeTile({ boxWidth: 800, boxHeight: 450 });
     mediaTile.attach(root, dotnetOf([]));
     mediaTile.setStream(root, {});
-    assert.equal(overlay.properties.get('--omni-media-picture-width'), '600px');
+    assert.equal(overlay.properties.get('--lyra-media-picture-width'), '600px');
 
     video.videoWidth = 1280;
     video.videoHeight = 720;
     listeners.resize();
-    assert.equal(overlay.properties.get('--omni-media-picture-width'), '800px');
+    assert.equal(overlay.properties.get('--lyra-media-picture-width'), '800px');
 
     video.getBoundingClientRect = () => ({ width: 400, height: 400 });
     page.callback();
-    assert.equal(overlay.properties.get('--omni-media-picture-width'), '400px');
-    assert.equal(overlay.properties.get('--omni-media-picture-height'), '225px');
+    assert.equal(overlay.properties.get('--lyra-media-picture-width'), '400px');
+    assert.equal(overlay.properties.get('--lyra-media-picture-height'), '225px');
     assert.deepEqual(page.observed, [video]);
 });
 
@@ -219,10 +219,10 @@ test('refresh places the overlay again after the fit changed, and does nothing w
     const tile = makeTile();
     mediaTile.attach(tile.root, dotnetOf([]));
     mediaTile.setStream(tile.root, {});
-    tile.root.dataset.omniMediaFit = 'cover';
+    tile.root.dataset.lyraMediaFit = 'cover';
 
     mediaTile.refresh(tile.root);
-    assert.equal(tile.overlay.properties.get('--omni-media-picture-height'), '1200px');
+    assert.equal(tile.overlay.properties.get('--lyra-media-picture-height'), '1200px');
 
     tile.root.withoutOverlay();
     assert.doesNotThrow(() => mediaTile.refresh(tile.root));
@@ -451,7 +451,7 @@ test('popOut opens a sized popup showing the same stream, muted, titled, in the 
 
     const [[url, name, features]] = page.opened;
     assert.equal(url, '');
-    assert.match(name, /^omni-media-tile-\d+-/);
+    assert.match(name, /^lyra-media-tile-\d+-/);
     assert.equal(features, 'popup,width=960,height=720');
     assert.equal(popup.video.srcObject, stream);
     assert.equal(popup.video.muted, true);

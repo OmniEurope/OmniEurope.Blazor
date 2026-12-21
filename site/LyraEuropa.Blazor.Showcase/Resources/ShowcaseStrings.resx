@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ModeLight" xml:space="preserve"><value>Light theme</value></data>
+  <data name="ModeDark" xml:space="preserve"><value>Dark theme</value></data>
+  <data name="ToggleMenu" xml:space="preserve"><value>Show or hide the navigation</value></data>
+  <data name="CloseMenu" xml:space="preserve"><value>Close the navigation</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading</value></data>
+  <data name="LayoutVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="SidebarLabel" xml:space="preserve"><value>Main navigation</value></data>
+  <data name="MenuLabel" xml:space="preserve"><value>Site sections</value></data>
+  <data name="NavShowcase" xml:space="preserve"><value>Overview</value></data>
+  <data name="NavDocumentation" xml:space="preserve"><value>Documentation</value></data>
+  <data name="NavComponents" xml:space="preserve"><value>Components</value></data>
+  <data name="NavCustomize" xml:space="preserve"><value>Customisation</value></data>
+  <data name="SearchGroupSite" xml:space="preserve"><value>Site</value></data>
+  <data name="ErrorTitle" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="ErrorMessage" xml:space="preserve"><value>The page could not be rendered.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="NotFoundPageTitle" xml:space="preserve"><value>Page not found</value></data>
+  <data name="NotFoundTitle" xml:space="preserve"><value>Page not found</value></data>
+  <data name="NotFoundDescription" xml:space="preserve"><value>No page of this site matches that address.</value></data>
+  <data name="BackHome" xml:space="preserve"><value>Back to the home page</value></data>
+  <data name="HomePageTitle" xml:space="preserve"><value>LyraEuropa.Blazor</value></data>
+  <data name="HomeKicker" xml:space="preserve"><value>Blazor</value></data>
+  <data name="HomeTitle" xml:space="preserve"><value>Accessible Blazor components under a strict security policy</value></data>
+  <data name="HomeLead" xml:space="preserve"><value>A component library built for applications that forbid inline style, require accessibility, and want a theme they can drive end to end.</value></data>
+  <data name="HomeSeeComponents" xml:space="preserve"><value>See the components</value></data>
+  <data name="HomeSeeCustomize" xml:space="preserve"><value>Customise the theme</value></data>
+  <data name="HomePillarsTitle" xml:space="preserve"><value>What sets the library apart</value></data>
+  <data name="PillarCspTitle" xml:space="preserve"><value>Strict security policy</value></data>
+  <data name="PillarCspBody" xml:space="preserve"><value>No inline style attribute, no injected style element, no dynamic script evaluation. The library runs under a policy that refuses all of it.</value></data>
+  <data name="PillarThemeTitle" xml:space="preserve"><value>Fully tokenised theme</value></data>
+  <data name="PillarThemeBody" xml:space="preserve"><value>Colours, type, spacing, radii, shadows and the chart palette all go through CSS variables, with no value frozen inside a rule.</value></data>
+  <data name="PillarA11yTitle" xml:space="preserve"><value>Accessibility backed by tests</value></data>
+  <data name="PillarA11yBody" xml:space="preserve"><value>Roles, states and labels are checked by the test suite, not merely promised by the documentation.</value></data>
+  <data name="PillarWeightTitle" xml:space="preserve"><value>Weight kept in check</value></data>
+  <data name="PillarWeightBody" xml:space="preserve"><value>Continuous integration checks that the shipped stylesheet is the minified copy, and measures the assembly and the NuGet package against a size budget.</value></data>
+  <data name="DocsPageTitle" xml:space="preserve"><value>Documentation</value></data>
+  <data name="DocsTitle" xml:space="preserve"><value>Documentation</value></data>
+  <data name="DocsLead" xml:space="preserve"><value>From installing the package to your first custom theme, in five steps.</value></data>
+  <data name="DocsInstallTitle" xml:space="preserve"><value>Install the package</value></data>
+  <data name="DocsInstallBody" xml:space="preserve"><value>The library is referenced like any other NuGet package.</value></data>
+  <data name="DocsRegisterTitle" xml:space="preserve"><value>Register the services</value></data>
+  <data name="DocsRegisterBody" xml:space="preserve"><value>A single call registers everything the components need.</value></data>
+  <data name="DocsCssTitle" xml:space="preserve"><value>Reference the stylesheet</value></data>
+  <data name="DocsCssBody" xml:space="preserve"><value>The stylesheet ships as a static asset of the package.</value></data>
+  <data name="DocsCspTitle" xml:space="preserve"><value>Security policy</value></data>
+  <data name="DocsCspBody" xml:space="preserve"><value>The library asks for nothing beyond these directives: no inline style, no dynamic script evaluation.</value></data>
+  <data name="DocsThemeTitle" xml:space="preserve"><value>Customise the theme</value></data>
+  <data name="DocsThemeBody" xml:space="preserve"><value>Redefining one variable repaints every component that reads it.</value></data>
+  <data name="DocsThemePointer" xml:space="preserve"><value>To compose a full theme without writing CSS:</value></data>
+  <data name="GalleryPageTitle" xml:space="preserve"><value>Components</value></data>
+  <data name="GalleryTitle" xml:space="preserve"><value>Components</value></data>
+  <data name="GalleryLead" xml:space="preserve"><value>Each family comes with what it can do, a live demo, and the code that produces it.</value></data>
+  <data name="GalleryNavLabel" xml:space="preserve"><value>Component families</value></data>
+  <data name="GalleryFilterPlaceholder" xml:space="preserve"><value>Filter the components</value></data>
+  <data name="GalleryNoMatch" xml:space="preserve"><value>No component matches.</value></data>
+  <data name="GallerySourceMissingTitle" xml:space="preserve"><value>Source unavailable</value></data>
+  <data name="CustomizePageTitle" xml:space="preserve"><value>Customisation</value></data>
+  <data name="CustomizeTitle" xml:space="preserve"><value>Customisation</value></data>
+  <data name="CustomizeLead" xml:space="preserve"><value>Pick a theme, which gives the shape, then a palette, which gives the colours: any palette paints any theme, and the whole site repaints as you go. The preview reuses the compositions of the reference mockup.</value></data>
+  <data name="CustomizeTokensTitle" xml:space="preserve"><value>Variables</value></data>
+  <data name="CustomizeTokensLead" xml:space="preserve"><value>This list is read from the shipped stylesheet, so it cannot drift away from what the library actually exposes. An edited variable is laid over the combination, in both modes; picking another theme or palette clears it.</value></data>
+  <data name="CustomizeReset" xml:space="preserve"><value>Clear the edits</value></data>
+  <data name="TokenGroupColor" xml:space="preserve"><value>Colours</value></data>
+  <data name="TokenGroupTypography" xml:space="preserve"><value>Typography</value></data>
+  <data name="TokenGroupSpacing" xml:space="preserve"><value>Spacing and density</value></data>
+  <data name="TokenGroupShape" xml:space="preserve"><value>Shape, borders and press</value></data>
+  <data name="TokenGroupElevation" xml:space="preserve"><value>Shadows, layer and overlays</value></data>
+  <data name="TokenGroupChart" xml:space="preserve"><value>Charts</value></data>
+  <data name="TokenGroupGrid" xml:space="preserve"><value>Data grid in dark mode</value></data>
+  <data name="TokenGroupDiagram" xml:space="preserve"><value>Mind map</value></data>
+  <data name="CustomizeExportTitle" xml:space="preserve"><value>Export</value></data>
+  <data name="CustomizeExportLead" xml:space="preserve"><value>The CSS below carries the whole combination, edited variables included, in light, in dark and for the system mode. It targets the theme scope (LyraThemeScope, data-lyra-theme), where the stylesheet redeclares its variables; load it after the library stylesheet.</value></data>
+  <data name="CustomizeCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="CustomizeDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="CustomizeCopied" xml:space="preserve"><value>The CSS was copied to the clipboard.</value></data>
+  <data name="CustomizeCopyFailed" xml:space="preserve"><value>Copying failed. Select the code below and copy it by hand.</value></data>
+  <data name="CustomizeDownloaded" xml:space="preserve"><value>The file lyraeuropa-theme.css was downloaded.</value></data>
+  <data name="CustomizeDownloadFailed" xml:space="preserve"><value>The download failed. Copy the code below instead.</value></data>
+  <data name="WorkshopBarTitle" xml:space="preserve"><value>Preview settings</value></data>
+  <data name="WorkshopTheme" xml:space="preserve"><value>Theme (shape)</value></data>
+  <data name="WorkshopPalette" xml:space="preserve"><value>Palette (colours)</value></data>
+  <data name="WorkshopThemePalette" xml:space="preserve"><value>Theme's palette</value></data>
+  <data name="WorkshopDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="WorkshopMode" xml:space="preserve"><value>Mode</value></data>
+  <data name="WorkshopModeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="WorkshopModeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="WorkshopModeSystem" xml:space="preserve"><value>System</value></data>
+  <data name="WorkshopDensity" xml:space="preserve"><value>Global density</value></data>
+  <data name="WorkshopDensityCompact" xml:space="preserve"><value>Compact</value></data>
+  <data name="WorkshopDensityComfortable" xml:space="preserve"><value>Comfortable</value></data>
+  <data name="WorkshopDensitySpacious" xml:space="preserve"><value>Spacious</value></data>
+  <data name="WorkshopDensityInherited" xml:space="preserve"><value>Inherited</value></data>
+  <data name="WorkshopSectionDensity" xml:space="preserve"><value>Density</value></data>
+  <data name="WorkshopBackdrop" xml:space="preserve"><value>Background</value></data>
+  <data name="WorkshopBackdropNone" xml:space="preserve"><value>None</value></data>
+  <data name="WorkshopMotion" xml:space="preserve"><value>Animated background</value></data>
+  <data name="WorkshopHover" xml:space="preserve"><value>Hover</value></data>
+  <data name="WorkshopHoverForce" xml:space="preserve"><value>Force</value></data>
+  <data name="WorkshopHoverForced" xml:space="preserve"><value>Forced</value></data>
+  <data name="WorkshopStageTitle" xml:space="preserve"><value>Preview</value></data>
+  <data name="WorkshopStageLead" xml:space="preserve"><value>Theme {0}: {1} Palette {2}: {3}</value></data>
+  <data name="WorkshopContrastWaiver" xml:space="preserve"><value>Contrast not guaranteed: {0}</value></data>
+  <data name="WorkshopContrastTitle" xml:space="preserve"><value>Computed contrasts</value></data>
+  <data name="WorkshopContrastLead" xml:space="preserve"><value>Ratio measured on the tokens of the mode shown, then the threshold to reach.</value></data>
+  <data name="WorkshopContrastSystem" xml:space="preserve"><value>System mode: the ratios are measured on the light half, since the half the browser picks is only known in the page.</value></data>
+  <data name="WorkshopContrastVerdict" xml:space="preserve"><value>{0} pairs out of {1} reach their threshold.</value></data>
+  <data name="WorkshopSwatchesTitle" xml:space="preserve"><value>Colour tokens</value></data>
+  <data name="ContrastPair01" xml:space="preserve"><value>text / surface</value></data>
+  <data name="ContrastPair02" xml:space="preserve"><value>text / muted surface</value></data>
+  <data name="ContrastPair03" xml:space="preserve"><value>text / hovered surface</value></data>
+  <data name="ContrastPair04" xml:space="preserve"><value>muted text / surface</value></data>
+  <data name="ContrastPair05" xml:space="preserve"><value>muted text / muted surface</value></data>
+  <data name="ContrastPair06" xml:space="preserve"><value>muted text / hovered surface</value></data>
+  <data name="ContrastPair07" xml:space="preserve"><value>strong accent / surface</value></data>
+  <data name="ContrastPair08" xml:space="preserve"><value>strong accent / subtle accent</value></data>
+  <data name="ContrastPair09" xml:space="preserve"><value>strong accent / hovered surface</value></data>
+  <data name="ContrastPair10" xml:space="preserve"><value>on accent / accent</value></data>
+  <data name="ContrastPair11" xml:space="preserve"><value>on success / success</value></data>
+  <data name="ContrastPair12" xml:space="preserve"><value>on warning / warning</value></data>
+  <data name="ContrastPair13" xml:space="preserve"><value>on danger / danger</value></data>
+  <data name="ContrastPair14" xml:space="preserve"><value>on inverse / inverse</value></data>
+  <data name="ContrastPair15" xml:space="preserve"><value>success / surface</value></data>
+  <data name="ContrastPair16" xml:space="preserve"><value>success / subtle success</value></data>
+  <data name="ContrastPair17" xml:space="preserve"><value>warning / surface</value></data>
+  <data name="ContrastPair18" xml:space="preserve"><value>danger / surface</value></data>
+  <data name="ContrastPair19" xml:space="preserve"><value>danger / subtle danger</value></data>
+  <data name="ContrastPair20" xml:space="preserve"><value>text on accent fill</value></data>
+  <data name="ContrastPair21" xml:space="preserve"><value>text on success fill</value></data>
+  <data name="ContrastPair22" xml:space="preserve"><value>text on info fill</value></data>
+  <data name="ContrastPair23" xml:space="preserve"><value>ink on bright info (alert)</value></data>
+  <data name="ContrastPair24" xml:space="preserve"><value>ink on bright success (alert)</value></data>
+  <data name="ContrastPair25" xml:space="preserve"><value>ink on hovered bright info</value></data>
+  <data name="ContrastPair26" xml:space="preserve"><value>ink on pressed bright info</value></data>
+  <data name="ContrastPair27" xml:space="preserve"><value>ink on hovered bright success</value></data>
+  <data name="ContrastPair28" xml:space="preserve"><value>ink on pressed bright success</value></data>
+  <data name="ContrastPair29" xml:space="preserve"><value>ink on deep warning (button)</value></data>
+  <data name="ContrastPair30" xml:space="preserve"><value>ink on hovered deep warning</value></data>
+  <data name="ContrastPair31" xml:space="preserve"><value>ink on pressed deep warning</value></data>
+  <data name="ContrastPair32" xml:space="preserve"><value>ink on deep danger (button)</value></data>
+  <data name="ContrastPair33" xml:space="preserve"><value>ink on hovered deep danger</value></data>
+  <data name="ContrastPair34" xml:space="preserve"><value>ink on pressed deep danger</value></data>
+  <data name="ContrastPair35" xml:space="preserve"><value>text on accent fill, hover</value></data>
+  <data name="ContrastPair36" xml:space="preserve"><value>text on accent fill, press</value></data>
+  <data name="ContrastPair37" xml:space="preserve"><value>secondary at rest</value></data>
+  <data name="ContrastPair38" xml:space="preserve"><value>secondary on hover</value></data>
+  <data name="ContrastPair39" xml:space="preserve"><value>secondary on press</value></data>
+  <data name="ContrastPair40" xml:space="preserve"><value>ghost on press</value></data>
+  <data name="ContrastPair41" xml:space="preserve"><value>accent fill / surface</value></data>
+  <data name="ContrastPair42" xml:space="preserve"><value>success fill / surface</value></data>
+  <data name="ContrastPair43" xml:space="preserve"><value>info fill / surface</value></data>
+  <data name="ContrastPair44" xml:space="preserve"><value>warning fill / surface</value></data>
+  <data name="ContrastPair45" xml:space="preserve"><value>danger fill / surface</value></data>
+  <data name="ContrastPair46" xml:space="preserve"><value>accent / surface</value></data>
+  <data name="ContrastPair47" xml:space="preserve"><value>border / surface (OE floor 1.7)</value></data>
+  <data name="LoadingContent" xml:space="preserve"><value>Loading the content</value></data>
+  <!-- Demo texts: batch C -->
+  <!-- Demo texts: batch A -->
+  <!-- Demo texts: batch B -->
+  <data name="GalleryFamilyShell" xml:space="preserve"><value>Shell</value></data>
+  <data name="GalleryFamilyNavigation" xml:space="preserve"><value>Navigation</value></data>
+  <data name="GalleryFamilyFoundations" xml:space="preserve"><value>Foundations</value></data>
+  <data name="GalleryFamilyLayout" xml:space="preserve"><value>Layout</value></data>
+  <data name="GalleryFamilyActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="GalleryFamilyFeedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="GalleryFamilyOverlays" xml:space="preserve"><value>Overlays</value></data>
+  <data name="GalleryFamilyForms" xml:space="preserve"><value>Forms</value></data>
+  <data name="GalleryFamilySelection" xml:space="preserve"><value>Selection</value></data>
+  <data name="GalleryFamilyData" xml:space="preserve"><value>Data</value></data>
+  <data name="GalleryFamilyCharts" xml:space="preserve"><value>Charts</value></data>
+  <data name="GalleryFamilyScheduling" xml:space="preserve"><value>Scheduling</value></data>
+  <data name="GalleryFamilyEditor" xml:space="preserve"><value>Editors</value></data>
+  <data name="GalleryFamilyDiagram" xml:space="preserve"><value>Diagrams</value></data>
+  <data name="GalleryFamilyMedia" xml:space="preserve"><value>Media</value></data>
+  <data name="GalleryFamilyMaps" xml:space="preserve"><value>Maps</value></data>
+  <data name="GalleryOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="GalleryThemePicker" xml:space="preserve"><value>Theme</value></data>
+  <data name="GalleryPalettePicker" xml:space="preserve"><value>Palette</value></data>
+  <data name="GalleryDefaultSuffix" xml:space="preserve"><value>default</value></data>
+  <data name="GalleryOpenCustomizer" xml:space="preserve"><value>Open the theme customizer</value></data>
+  <data name="GalleryViews" xml:space="preserve"><value>Page views</value></data>
+  <data name="GalleryViewPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="GalleryViewMobile" xml:space="preserve"><value>Mobile</value></data>
+  <data name="GalleryViewCode" xml:space="preserve"><value>Code</value></data>
+  <data name="GalleryCodeNote" xml:space="preserve"><value>These are the very files the preview compiles and runs, read back from the examples assembly. Each one only uses the library, so it works unchanged in a project set up as below.</value></data>
+  <data name="GalleryCodeFiles" xml:space="preserve"><value>Source files</value></data>
+  <data name="GalleryExampleMissing" xml:space="preserve"><value>The file {0} was not found among the resources of the examples assembly.</value></data>
+  <data name="GalleryNoSources" xml:space="preserve"><value>This page lists no source file.</value></data>
+  <data name="GallerySetupTitle" xml:space="preserve"><value>Setup</value></data>
+  <data name="GallerySetupLead" xml:space="preserve"><value>What a fresh Blazor project needs to run these examples.</value></data>
+  <data name="GallerySetupPackage" xml:space="preserve"><value>Project file (.csproj)</value></data>
+  <data name="GallerySetupImports" xml:space="preserve"><value>_Imports.razor</value></data>
+  <data name="GallerySetupProgram" xml:space="preserve"><value>Program.cs</value></data>
+  <data name="GallerySetupStylesheet" xml:space="preserve"><value>Host page (index.html or App.razor), in the head</value></data>
+</root>

@@ -1,0 +1,18 @@
+@* A portrait image in a landscape box, then a landscape image in a portrait box: that is where the three
+   fits part. Natural stretches the image to the box, Contain keeps it whole with empty bands, Cover fills
+   the box and crops. *@
+<LyraRow Gap="LyraSpacing.Large" Wrap="true" Align="LyraAlignment.Start">
+    @foreach (var fit in Fits)
+    {
+        <LyraStack @key="fit" Gap="LyraSpacing.Small">
+            <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Start">
+                <LyraImage Source="@SampleImages.SourceOf(SampleImage.Portrait)" Alt="@SampleImages.AltOf(SampleImage.Portrait)"
+                           Width="@SampleImages.WidthOf(ImageBox.Landscape)" Height="@SampleImages.HeightOf(ImageBox.Landscape)" Fit="fit" />
+                <LyraImage Source="@SampleImages.SourceOf(SampleImage.Landscape)" Alt="@SampleImages.AltOf(SampleImage.Landscape)"
+                           Width="@SampleImages.WidthOf(ImageBox.Portrait)" Height="@SampleImages.HeightOf(ImageBox.Portrait)" Fit="fit" />
+            </LyraRow>
+            <LyraText Element="LyraTextElement.Strong">@fit</LyraText>
+            <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@HintOf(fit)</LyraText>
+        </LyraStack>
+    }
+</LyraRow>

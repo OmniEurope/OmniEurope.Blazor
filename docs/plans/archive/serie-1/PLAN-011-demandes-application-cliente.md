@@ -17,15 +17,15 @@ un commit sur develop suffit, la réponse donne les empreintes.
 Lignes de recette dans le worktree d'une application cliente `(chemin local)`,
 fichier `docs/guides/recette-ui-a-faire.md`.
 
-- R-036 : OE n'a qu'`OmniStatTile` (chiffre, bouton `OnClick`, pas de `Href`). Modèle d'une application cliente `(fichier d'une application cliente)` et `wwwroot/css/admin.css:1-33`.
-- R-037 : `05-layout.css:105` n'annule que la marge intérieure d'`OmniHeader` (-0.75rem) ; un enveloppeur de projet avec sa propre marge (une application cliente `layout.css:52-58`, une application cliente `app.css:6099-6115`, leur R-001) décale le burger de l'axe des icônes du rail.
-- R-041 : `ShowHeaderFilterMenu` vaut `false` par défaut (`OmniDataGrid.razor.cs:347`) ; la rangée de filtres en ligne est affichée par défaut.
+- R-036 : OE n'a qu'`LyraStatTile` (chiffre, bouton `OnClick`, pas de `Href`). Modèle d'une application cliente `(fichier d'une application cliente)` et `wwwroot/css/admin.css:1-33`.
+- R-037 : `05-layout.css:105` n'annule que la marge intérieure d'`LyraHeader` (-0.75rem) ; un enveloppeur de projet avec sa propre marge (une application cliente `layout.css:52-58`, une application cliente `app.css:6099-6115`, leur R-001) décale le burger de l'axe des icônes du rail.
+- R-041 : `ShowHeaderFilterMenu` vaut `false` par défaut (`LyraDataGrid.razor.cs:347`) ; la rangée de filtres en ligne est affichée par défaut.
 - R-042 : `HtmlEditorToolbar.cs:30-53` regroupe et passe à la ligne ; l'extension AKN d'une application cliente montre 50 boutons sur 4 lignes.
-- R-043 : boutons de la barre d'outils en `title` natif et `aria-label` (`OmniHtmlEditor.razor:65,77-78`).
-- R-051 : `OmniIconName` a `FilePdf`, `FileMd`, `FileCsv`, `FileXls`, pas de document Word.
-- R-052 : ni `OmniDropDown` ni `OmniInputBase` n'ont de `Size` ; un select fait 2.25rem (`06-forms.css:43`), un bouton `Small` 1.75rem (`04-actions-content.css:53-55`).
-- R-060 : `OmniSettingsSection` et `OmniSettingsTile` existent, pas l'appariement en deux colonnes (une application cliente le fait en CSS local, `.settings-pair`, `app.css` vers 6476-6492, leur R-448).
-- R-061 : `_dirty` d'`OmniTemplateForm` ne redescend jamais (`OmniTemplateForm.razor.cs:103-110`) ; `OmniTabsItem` garde monté un panneau visité (`OmniTabsItem.razor.cs:68`), donc la garde d'un formulaire caché bloque encore la navigation.
+- R-043 : boutons de la barre d'outils en `title` natif et `aria-label` (`LyraHtmlEditor.razor:65,77-78`).
+- R-051 : `LyraIconName` a `FilePdf`, `FileMd`, `FileCsv`, `FileXls`, pas de document Word.
+- R-052 : ni `LyraDropDown` ni `LyraInputBase` n'ont de `Size` ; un select fait 2.25rem (`06-forms.css:43`), un bouton `Small` 1.75rem (`04-actions-content.css:53-55`).
+- R-060 : `LyraSettingsSection` et `LyraSettingsTile` existent, pas l'appariement en deux colonnes (une application cliente le fait en CSS local, `.settings-pair`, `app.css` vers 6476-6492, leur R-448).
+- R-061 : `_dirty` d'`LyraTemplateForm` ne redescend jamais (`LyraTemplateForm.razor.cs:103-110`) ; `LyraTabsItem` garde monté un panneau visité (`LyraTabsItem.razor.cs:68`), donc la garde d'un formulaire caché bloque encore la navigation.
 
 ## Décisions (validées le 2026-10-02 dans la session d'une application cliente)
 
@@ -37,21 +37,21 @@ fichier `docs/guides/recette-ui-a-faire.md`.
 ## Lots
 
 ### Lot 1 - Correctifs et options
-- [x] R-061 : `OmniTemplateForm` modifié = valeurs courantes différentes de l'instantané initial, instantané repris après enregistrement ; garde d'un panneau d'onglet non affiché ignorée, ou documentée.
+- [x] R-061 : `LyraTemplateForm` modifié = valeurs courantes différentes de l'instantané initial, instantané repris après enregistrement ; garde d'un panneau d'onglet non affiché ignorée, ou documentée.
 - [x] R-041 : `ShowHeaderFilterMenu` à `true` par défaut, rangée de filtres en ligne sur demande ; CHANGELOG (comportement), vitrine.
 - [x] R-051 : icône `FileDoc` (document Word) et teinte de format optionnelle sur l'icône d'un fichier.
-- [x] R-052 : `Size` (`OmniControlSize`) sur `OmniDropDown` et les autres champs d'une ligne, hauteur alignée sur celle des boutons.
+- [x] R-052 : `Size` (`LyraControlSize`) sur `LyraDropDown` et les autres champs d'une ligne, hauteur alignée sur celle des boutons.
 Controle : un test par point ; R-052 mesuré en navigateur (select `Small` et bouton `Small` de même hauteur).
 
 ### Lot 2 - Éditeur HTML
-- [x] R-042 : menu « ⋮ » (`OmniOverflowMenu`) en bout de barre pour les commandes secondaires ou qui ne tiennent pas, nombre de lignes borné, libellés visibles en option sur grand écran ; une commande dit si elle est principale.
-- [x] R-043 : infobulle OE sur chaque contrôle de la barre ; description optionnelle par commande (`OmniHtmlEditorCommand`) montrée dans l'infobulle.
+- [x] R-042 : menu « ⋮ » (`LyraOverflowMenu`) en bout de barre pour les commandes secondaires ou qui ne tiennent pas, nombre de lignes borné, libellés visibles en option sur grand écran ; une commande dit si elle est principale.
+- [x] R-043 : infobulle OE sur chaque contrôle de la barre ; description optionnelle par commande (`LyraHtmlEditorCommand`) montrée dans l'infobulle.
 Controle : extension de 50 commandes en vitrine tenue en deux lignes au plus à 1280 px, débordement atteignable au clavier ; infobulle visible en navigateur.
 
 ### Lot 3 - Mise en page
 - [x] R-036 : tuile de navigation (icône sur carré teinté, titre, description optionnelle, `Href`, ton) et sa démonstration.
 - [x] R-060 : appariement des tuiles de réglages (option de section ou composant de paire), deux colonnes empilées sous environ 24rem, sans plafond.
-- [x] R-037 : `OmniHeader` porte la marque et le burger, alignés sur l'axe des icônes du rail quel que soit l'enveloppeur ; doc : ne pas les envelopper.
+- [x] R-037 : `LyraHeader` porte la marque et le burger, alignés sur l'axe des icônes du rail quel que soit l'enveloppeur ; doc : ne pas les envelopper.
 Controle : burger sur l'axe du rail en navigateur avec un enveloppeur à marge intérieure ; tuiles et paires mesurées à 1280 et 375 px.
 
 ## Ordre et dépendances

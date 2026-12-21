@@ -1,0 +1,11 @@
+@* The density of a single component: in a comfortable page, each of these carries its own. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraAlert Severity="LyraSeverity.Info" Density="LyraDensity.Spacious">A spacious alert in a comfortable page.</LyraAlert>
+    <LyraTabs Label="Compact tabs" Density="LyraDensity.Compact" @bind-Value="Tab">
+        <LyraTabsItem Key="general" Title="General">General settings.</LyraTabsItem>
+        <LyraTabsItem Key="security" Title="Security">Access and tokens.</LyraTabsItem>
+    </LyraTabs>
+    <LyraSettingsTile Title="Spacious tile" Description="Its own density." Density="LyraDensity.Spacious">
+        <ChildContent><LyraSwitch @bind-Value="WeeklyDigest" aria-label="Spacious tile" /></ChildContent>
+    </LyraSettingsTile>
+</LyraStack>

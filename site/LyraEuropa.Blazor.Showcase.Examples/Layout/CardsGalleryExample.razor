@@ -1,0 +1,97 @@
+@* Six arrangements of a card: the body alone, with a header, with a footer, with both and actions, with
+   an image, and nested. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Medium">
+        <LyraColumn Span="12" MediumSpan="6" LargeSpan="4">
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Body only</LyraText>
+                <LyraCard>
+                    <LyraText Element="LyraTextElement.Paragraph">A card may have nothing but its body.</LyraText>
+                </LyraCard>
+            </LyraStack>
+        </LyraColumn>
+
+        <LyraColumn Span="12" MediumSpan="6" LargeSpan="4">
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Header and body</LyraText>
+                <LyraCard>
+                    <HeaderContent><LyraHeading Level="LyraHeadingLevel.H4">@CardSample.Title</LyraHeading></HeaderContent>
+                    <ChildContent>
+                        <LyraText Element="LyraTextElement.Paragraph">@CardSample.Text</LyraText>
+                    </ChildContent>
+                </LyraCard>
+            </LyraStack>
+        </LyraColumn>
+
+        <LyraColumn Span="12" MediumSpan="6" LargeSpan="4">
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Body and footer</LyraText>
+                <LyraCard>
+                    <ChildContent>
+                        <LyraText Element="LyraTextElement.Paragraph">@CardSample.Text</LyraText>
+                    </ChildContent>
+                    <FooterContent>
+                        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@CardSample.FooterText</LyraText>
+                    </FooterContent>
+                </LyraCard>
+            </LyraStack>
+        </LyraColumn>
+
+        <LyraColumn Span="12" MediumSpan="6" LargeSpan="4">
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Header, body and footer with actions</LyraText>
+                <LyraCard>
+                    <HeaderContent>
+                        <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Justify="LyraJustification.Between">
+                            <LyraHeading Level="LyraHeadingLevel.H4">@CardSample.Title</LyraHeading>
+                            <LyraBadge Tone="LyraTone.Warning">@CardSample.Badge</LyraBadge>
+                        </LyraStack>
+                    </HeaderContent>
+                    <ChildContent>
+                        <LyraText Element="LyraTextElement.Paragraph">@CardSample.Text</LyraText>
+                    </ChildContent>
+                    <FooterContent>
+                        <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Justify="LyraJustification.End" Wrap="true">
+                            <LyraButton Variant="LyraButtonVariant.Primary" Size="LyraControlSize.Small" OnClick="@(() => Last = "Save")">
+                                <LyraIcon Name="LyraIconName.Save" />
+                                <span>Save</span>
+                            </LyraButton>
+                            <LyraButton Variant="LyraButtonVariant.Danger" Size="LyraControlSize.Small" OnClick="@(() => Last = "Delete")">
+                                <LyraIcon Name="LyraIconName.Delete" />
+                                <span>Delete</span>
+                            </LyraButton>
+                        </LyraStack>
+                    </FooterContent>
+                </LyraCard>
+            </LyraStack>
+        </LyraColumn>
+
+        <LyraColumn Span="12" MediumSpan="6" LargeSpan="4">
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">With an image</LyraText>
+                <LyraCard>
+                    <HeaderContent><LyraHeading Level="LyraHeadingLevel.H4">Card of the week</LyraHeading></HeaderContent>
+                    <ChildContent>
+                        <LyraImage Source="@CardSample.LandscapeImage" Alt="Mountains by a lake at sunset" Width="240" Height="160" />
+                        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">An LyraImage in the body, under the header.</LyraText>
+                    </ChildContent>
+                </LyraCard>
+            </LyraStack>
+        </LyraColumn>
+
+        <LyraColumn Span="12" MediumSpan="6" LargeSpan="4">
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Nested</LyraText>
+                <LyraCard>
+                    <HeaderContent><LyraHeading Level="LyraHeadingLevel.H4">Outer card</LyraHeading></HeaderContent>
+                    <ChildContent>
+                        <LyraCard>
+                            <LyraText Element="LyraTextElement.Paragraph">A card inside the body of another one.</LyraText>
+                        </LyraCard>
+                    </ChildContent>
+                </LyraCard>
+            </LyraStack>
+        </LyraColumn>
+    </LyraRow>
+    <LyraText Tone="LyraTextTone.Muted">Last action: <strong>@(Last ?? "none")</strong></LyraText>
+</LyraStack>

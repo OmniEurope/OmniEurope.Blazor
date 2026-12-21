@@ -1,0 +1,241 @@
+using Bunit;
+using LyraEuropa.Blazor.Components;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// LyraSelectableCardGroup at its edges: keys that move nothing, a group whose cards are all disabled, the
+/// arrows from a disabled card, a card standing for null, and cards that leave the group.
+/// </summary>
+public sealed class SelectableCardGroupTests : LyraBunitContext
+{
+    private static readonly IReadOnlyList<LyraOption<string>> Systems =
+    [
+        new("linux", "Linux"),
+        new("mac", "macOS", Disabled: true),
+        new("windows", "Windows"),
+    ];
+
+    private IRenderedComponent<LyraSelectableCardGroup<string, string?>> RenderRadio(List<string?> changes, string? value = "windows", bool disabled = false) =>
+        Render<LyraSelectableCardGroup<string, string?>>(parameters => parameters
+            .Add(component => component.Options, Systems)
+            .Add(component => component.Disabled, disabled)
+            .Add(component => component.Value, value)
+            .Add(component => component.ValueChanged, next => changes.Add(next))
+            .Add(component => component.ValueExpression, () => _bound));
+
+    private readonly string? _bound = null;
+
+    /// <summary>The systems as a group of check box cards bound to <paramref name="value"/>, with what the test adds.</summary>
+    private IRenderedComponent<LyraSelectableCardGroup<string, IReadOnlyList<string>>> RenderCheckBoxes(
+        IReadOnlyList<string> value, Action<ComponentParameterCollectionBuilder<LyraSelectableCardGroup<string, IReadOnlyList<string>>>>? configure = null) =>
+        this.RenderBound<LyraSelectableCardGroup<string, IReadOnlyList<string>>, IReadOnlyList<string>>(value, parameters =>
+        {
+            parameters
+                .Add(component => component.Options, Systems)
+                .Add(component => component.Multiple, true);
+            configure?.Invoke(parameters);
+        });
+
+    private static IReadOnlyList<AngleSharp.Dom.IElement> Cards<T>(IRenderedComponent<T> group) where T : Microsoft.AspNetCore.Components.IComponent =>
+        group.FindAll("button.lyra-selectable-card");
+
+    [Fact]
+    public void OtherKeys_MoveNothing()
+    {
+        var changes = new List<string?>();
+        var group = RenderRadio(changes);
+
+        Cards(group)[2].KeyDown("Tab");
+        Cards(group)[2].KeyDown("a");
+
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public void GroupWithEveryCardDisabled_MovesNothing_AndPicksNothing()
+    {
+        var changes = new List<string?>();
+        var group = RenderRadio(changes, disabled: true);
+
+        Cards(group)[0].KeyDown("ArrowDown");
+        Cards(group)[0].Click();
+
+        Assert.Empty(changes);
+        // The first card stays the tab stop, so the group can still be reached and read out.
+        Assert.Equal("0", Cards(group)[0].GetAttribute("tabindex"));
+    }
+
+    [Theory]
+    [InlineData("ArrowRight", "linux")]
+    [InlineData("ArrowLeft", "windows")]
+    public void ArrowFromADisabledCard_StartsFromTheEnds(string key, string expected)
+    {
+        var changes = new List<string?>();
+        var group = RenderRadio(changes, value: null);
+
+        Cards(group)[1].KeyDown(key);
+
+        Assert.Equal([expected], changes);
+    }
+
+    [Fact]
+    public void CardStandingForNull_IsChosenByANullValue_AndPicksNull()
+    {
+        var changes = new List<string?>();
+        var group = Render<LyraSelectableCardGroup<string?, string?>>(parameters => parameters
+            .Add(component => component.Value, null)
+            .Add(component => component.ValueChanged, next => changes.Add(next))
+            .Add(component => component.ValueExpression, () => _bound)
+            .AddChildContent<LyraSelectableCard>(card => card.Add(c => c.Title, "Aucun").Add(c => c.Choice, null))
+            .AddChildContent<LyraSelectableCard>(card => card.Add(c => c.Title, "Un").Add(c => c.Choice, "un")));
+
+        Assert.Equal(["true", "false"], Cards(group).Select(card => card.GetAttribute("aria-checked")));
+
+        Cards(group)[1].Click();
+        Cards(group)[0].Click();
+        Assert.Equal(["un", null], changes);
+    }
+
+    [Fact]
+    public void MultipleGroupWithoutAValue_ChoosesNothing()
+    {
+        IReadOnlyList<string>? value = null;
+        var group = Render<LyraSelectableCardGroup<string, IReadOnlyList<string>?>>(parameters => parameters
+            .Add(component => component.Options, Systems)
+            .Add(component => component.Multiple, true)
+            .Add(component => component.Value, value)
+            .Add(component => component.ValueChanged, next => value = next)
+            .Add(component => component.ValueExpression, () => value));
+
+        Assert.All(Cards(group), card => Assert.Equal("false", card.GetAttribute("aria-checked")));
+        Cards(group)[2].Click();
+        Assert.Equal(["windows"], value);
+    }
+
+    [Fact]
+    public void CardsRemovedFromTheGroup_LeaveIt()
+    {
+        var changes = new List<string?>();
+        var group = RenderRadio(changes, value: "linux");
+
+        group.Render(parameters => parameters.Add(component => component.Options, [Systems[2]]));
+        Cards(group)[0].KeyDown("ArrowDown");
+
+        // Only Windows is left: the arrow cannot reach a card that went.
+        Assert.Equal(["windows"], changes);
+    }
+
+    [Fact]
+    public void TextParsing_IsRefused()
+    {
+        var group = Render<ParsingGroup>(parameters => parameters
+            .Add(component => component.Options, Systems)
+            .Add(component => component.ValueExpression, () => _bound));
+
+        Assert.False(group.Instance.Parse("linux", out var result, out var message));
+        Assert.Null(result);
+        Assert.False(string.IsNullOrEmpty(message));
+    }
+
+    /// <summary>Opens the text parsing of the group, which none of its cards goes through.</summary>
+    public sealed class ParsingGroup : LyraSelectableCardGroup<string, string?>
+    {
+        public bool Parse(string? text, out string? result, out string message) => TryParseValueFromString(text, out result, out message);
+    }
+
+    [Fact]
+    public void CardWhoseChoiceTurnedToAnotherType_IsNeitherChosenNorPicked()
+    {
+        var changes = new List<string?>();
+        object choice = "a";
+        var group = Render<LyraSelectableCardGroup<string, string?>>(parameters => parameters
+            .Add(component => component.Value, "a")
+            .Add(component => component.ValueChanged, next => changes.Add(next))
+            .Add(component => component.ValueExpression, () => _bound)
+            .AddChildContent<LyraSelectableCard>(card => card.Add(c => c.Title, "A").Add(c => c.Choice, choice)));
+        var card = group.FindComponent<LyraSelectableCard>();
+
+        card.Render(parameters => parameters.Add(c => c.Choice, 1));
+        Assert.Equal("false", Cards(group)[0].GetAttribute("aria-checked"));
+        Cards(group)[0].Click();
+
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public void NullChoice_InAGroupOfValues_IsRefusedWithItsName()
+    {
+        int? value = null;
+        var error = Assert.Throws<InvalidOperationException>(() => this.RenderBound<LyraSelectableCardGroup<int, int?>, int?>(value, parameters => parameters
+            .AddChildContent<LyraSelectableCard>(card => card.Add(c => c.Title, "Aucun").Add(c => c.Choice, null))));
+        Assert.Contains("a null", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void NullValue_OfAGroupOfValues_ChoosesNothing()
+    {
+        int? value = null;
+        var group = this.RenderBound<LyraSelectableCardGroup<int, int?>, int?>(value, parameters => parameters
+            .Add(component => component.Options, [new LyraOption<int>(1, "Un"), new LyraOption<int>(2, "Deux")]));
+
+        Assert.All(Cards(group), card => Assert.Equal("false", card.GetAttribute("aria-checked")));
+    }
+
+    [Fact]
+    public void CollectionBoundWithoutMultiple_IsRefused()
+    {
+        IReadOnlyList<string> value = [];
+        var error = Assert.Throws<InvalidOperationException>(() => this.RenderBound<LyraSelectableCardGroup<string, IReadOnlyList<string>>, IReadOnlyList<string>>(value, parameters => parameters
+            .Add(component => component.Options, Systems)));
+        Assert.Contains("Multiple", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ArrowsOnACheckBoxCardOrACardAlone_MoveNothing_AndAnIconIsDrawnBesideTheTitle()
+    {
+        IReadOnlyList<string> value = [];
+        var multiple = RenderCheckBoxes(value, parameters => parameters.Add(component => component.ValueChanged, next => value = next));
+        Cards(multiple)[0].KeyDown("ArrowDown");
+        Assert.Empty(value);
+
+        var picked = new List<bool>();
+        var alone = Render<LyraSelectableCard>(parameters => parameters
+            .Add(c => c.Title, "Seule")
+            .Add(c => c.ValueChanged, next => picked.Add(next))
+            .Add(c => c.Icon, builder => builder.AddContent(0, "★")));
+        alone.Find("button").KeyDown("ArrowDown");
+        alone.Render(parameters => parameters.Add(c => c.Title, "Seule encore"));
+        Assert.Empty(picked);
+        Assert.Equal("★", alone.Find(".lyra-selectable-card__icon").TextContent);
+    }
+
+    [Fact]
+    public void ARadioGroup_AsksTheFocusModuleToMirrorItsSidewaysArrows_AndLoadsItOnceAtTheFirstFocus()
+    {
+        var module = JSInterop.SetupModule("./_content/LyraEuropa.Blazor/lyra-focus.js");
+        module.SetupVoid("enablePageKeys");
+        var group = RenderRadio([]);
+
+        // The marker is read by focus/keys.js: in a right-to-left page it swaps ArrowLeft and ArrowRight
+        // before they reach the handler of the card, which counts in reading order.
+        Assert.True(group.Find("[role='radiogroup']").HasAttribute("data-lyra-mirror-arrows"));
+        Assert.Empty(module.Invocations["enablePageKeys"]);
+
+        Cards(group)[0].FocusIn();
+        Cards(group)[2].FocusIn();
+
+        Assert.Single(module.Invocations["enablePageKeys"]);
+    }
+
+    [Fact]
+    public void AGroupOfCheckBoxes_HasNoSidewaysArrowsToMirror_AndLoadsNoScript()
+    {
+        IReadOnlyList<string> value = [];
+        var multiple = RenderCheckBoxes(value);
+
+        Assert.False(multiple.Find("[role='group']").HasAttribute("data-lyra-mirror-arrows"));
+        Cards(multiple)[0].FocusIn();
+        Assert.Empty(JSInterop.Invocations);
+    }
+}

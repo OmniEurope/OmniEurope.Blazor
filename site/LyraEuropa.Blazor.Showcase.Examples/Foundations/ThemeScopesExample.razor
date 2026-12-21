@@ -1,0 +1,29 @@
+@* The same sample in three scopes side by side: one per appearance, or one per density. Each scope is
+   independent, so the three differ only by the one setting that is varied. The sample sits directly in
+   the scope, with no opaque card over its colour field. *@
+<LyraTileGrid Columns="3" MinColumnWidth="18rem" EqualHeights="false">
+    @if (ByDensity)
+    {
+        @foreach (var density in Densities)
+        {
+            <LyraStack @key="density" Gap="LyraSpacing.XSmall">
+                <LyraText Element="LyraTextElement.Strong">@density</LyraText>
+                <LyraThemeScope Appearance="Appearance" Density="density" Preset="Preset" Palette="Palette">
+                    <ThemeSample />
+                </LyraThemeScope>
+            </LyraStack>
+        }
+    }
+    else
+    {
+        @foreach (var appearance in Appearances)
+        {
+            <LyraStack @key="appearance" Gap="LyraSpacing.XSmall">
+                <LyraText Element="LyraTextElement.Strong">@appearance</LyraText>
+                <LyraThemeScope Appearance="appearance" Density="LyraDensity.Comfortable" Preset="Preset" Palette="Palette">
+                    <ThemeSample />
+                </LyraThemeScope>
+            </LyraStack>
+        }
+    }
+</LyraTileGrid>

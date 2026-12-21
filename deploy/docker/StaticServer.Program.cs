@@ -1,4 +1,4 @@
-// Static host of the published OmniEurope.Blazor showcase (Blazor WebAssembly), .NET 11.
+// Static host of the published LyraEuropa.Blazor showcase (Blazor WebAssembly), .NET 11.
 //
 // It is compiled by deploy/docker/Dockerfile.front into a throw-away `dotnet new web` project, never as part of
 // the repository's solution. What it does that a plain static file server does not:

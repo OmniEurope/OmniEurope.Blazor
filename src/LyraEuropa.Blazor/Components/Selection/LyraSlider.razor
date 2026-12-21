@@ -1,0 +1,33 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraInputBase<double>
+
+@* Bound as a value that follows every input: Blazor knows the input handler updates the value attribute, so
+   after an input it takes the value the browser shows as the rendered one, and when HandleInput clamps it to
+   SelectableMinimum (even to the value it already holds) the render that follows draws the thumb back on it. *@
+<div class="@InputCss("lyra-slider", Orientation == LyraOrientation.Vertical ? "lyra-slider--vertical" : null)">
+    <input @attributes="AdditionalAttributes"
+           id="@Id"
+           class="lyra-slider__input"
+           type="range"
+           min="@Format(Minimum)"
+           max="@Format(Maximum)"
+           step="@Format(Step)"
+           disabled="@Disabled"
+           aria-readonly="@(ReadOnly ? "true" : null)"
+           @onmousedown:preventDefault="ReadOnly"
+           aria-orientation="@OrientationText"
+           aria-valuemin="@Format(LowestSelectable)"
+           aria-valuemax="@Format(Maximum)"
+           aria-valuenow="@DisplayValueAsString"
+           aria-valuetext="@ValueText"
+           aria-invalid="@AriaInvalid"
+           aria-describedby="@AriaDescribedBy"
+           @bind:get="DisplayValueAsString"
+           @bind:set="HandleInput"
+           @bind:event="oninput"
+           @onchange="ChangeCallback" />
+    @if (ShowValue)
+    {
+        <output for="@Id" class="lyra-slider__value">@ValueText</output>
+    }
+</div>

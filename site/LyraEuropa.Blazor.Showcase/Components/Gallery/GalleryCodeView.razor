@@ -1,0 +1,45 @@
+@* The Code tab: one sub-tab per source of the page, each the very file the examples project compiles,
+   then what a fresh project needs to run them. A missing file says so, never shows an empty block. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraText Tone="LyraTextTone.Muted">@Text["GalleryCodeNote"]</LyraText>
+    @if (SourceFiles.Count > 0)
+    {
+        <LyraTabs Label="@Text["GalleryCodeFiles"]" Value="@Selected" ValueChanged="@Select">
+            @foreach (var path in SourceFiles)
+            {
+                var source = ExampleSource.Read(path);
+                <LyraTabsItem Key="@path" Title="@ExampleSource.FileNameOf(path)">
+                    @if (source is null)
+                    {
+                        <LyraAlert Severity="LyraSeverity.Warning" Title="@Text["GallerySourceMissingTitle"]">
+                            @Text["GalleryExampleMissing", path]
+                        </LyraAlert>
+                    }
+                    else
+                    {
+                        <LyraCodeViewer Code="@source" Title="@path" Language="@ExampleSource.LanguageOf(path)" />
+                    }
+                </LyraTabsItem>
+            }
+        </LyraTabs>
+    }
+    else
+    {
+        <LyraAlert Severity="LyraSeverity.Warning" Title="@Text["GallerySourceMissingTitle"]">
+            @Text["GalleryNoSources"]
+        </LyraAlert>
+    }
+
+    <LyraCard>
+        <HeaderContent>@Text["GallerySetupTitle"]</HeaderContent>
+        <ChildContent>
+            <LyraStack Gap="LyraSpacing.Medium">
+                <LyraText>@Text["GallerySetupLead"]</LyraText>
+                <LyraCodeBlock Title="@Text["GallerySetupPackage"]" Language="xml" Code="@PackageReference" />
+                <LyraCodeBlock Title="@Text["GallerySetupImports"]" Language="razor" Code="@Imports" />
+                <LyraCodeBlock Title="@Text["GallerySetupProgram"]" Language="csharp" Code="@Registration" />
+                <LyraCodeBlock Title="@Text["GallerySetupStylesheet"]" Language="html" Code="@Stylesheet" />
+            </LyraStack>
+        </ChildContent>
+    </LyraCard>
+</LyraStack>

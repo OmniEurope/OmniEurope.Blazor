@@ -1,0 +1,71 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* The automatic reload next to a form and a wizard. The page runs version 2.0.0 and showcase-version.json says 2.0.0,
+   so nothing happens here until a deployment changes that answer; then the page reloads on its own at the first safe
+   moment. A name typed into the form holds the reload while it is in the field, even after a submission that the
+   validation refuses; a booking added empties the form, and the reload follows. A room typed in the first step of the
+   wizard holds it too once Next has taken that step out of the page (its value waits in the model for Finish); Finish
+   stores the request and tells the banner that the wizard's region is saved (BeginSaveAsync, then MarkSavedAsync with
+   the region), and the reload follows, unless a name typed in the form is still there, or a note typed while the
+   request is sent (the example waits 1.5 s, as a server would): that save does not cover them. A drawing in progress
+   holds the reload too (HoldReload). The second button opens the same page at another address: that navigation forgets
+   the typed fields no longer in the page, and the reload follows. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraText Tone="LyraTextTone.Muted">This page runs version 2.0.0, the one deployed. When a newer one is, it reloads on its own, but never while a name or a room typed below is not added yet.</LyraText>
+    <LyraNewVersionBanner @ref="Banner"
+                          Id="auto-reload-demo"
+                          CurrentVersion="2.0.0"
+                          VersionUrl="showcase-version.json"
+                          AutoReload="true"
+                          HoldReload="Drawing" />
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small">
+        <LyraButton Id="auto-reload-hold" Variant="LyraButtonVariant.Secondary" OnClick="ToggleDrawing">
+            <Icon><LyraIcon Name="@(Drawing ? LyraIconName.Check : LyraIconName.Edit)" /></Icon>
+            <ChildContent>@(Drawing ? "Save the drawing" : "Start a drawing")</ChildContent>
+        </LyraButton>
+        <LyraButton Id="auto-reload-elsewhere" Variant="LyraButtonVariant.Secondary" OnClick="OpenElsewhere">
+            <Icon><LyraIcon Name="LyraIconName.ArrowRight" /></Icon>
+            <ChildContent>Open this page at another address</ChildContent>
+        </LyraButton>
+    </LyraStack>
+    <LyraText Id="auto-reload-drawing" aria-live="polite">@(Drawing ? "A drawing is in progress: nothing reloads until it is saved." : null)</LyraText>
+    <EditForm EditContext="Context" OnSubmit="Submit">
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraFormField For="auto-reload-name" Required="true" Error="@Error">
+                <LabelContent>Guest name</LabelContent>
+                <ChildContent>
+                    <LyraTextBox Id="auto-reload-name" @bind-Value="Model.Name" />
+                </ChildContent>
+            </LyraFormField>
+            <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small">
+                <LyraButton Id="auto-reload-add" ButtonType="LyraButtonType.Submit" Variant="LyraButtonVariant.Primary">
+                    <Icon><LyraIcon Name="LyraIconName.Add" /></Icon>
+                    <ChildContent>Add the booking</ChildContent>
+                </LyraButton>
+            </LyraStack>
+        </LyraStack>
+    </EditForm>
+    <LyraText Id="auto-reload-state" aria-live="polite">@Status</LyraText>
+    <div id="auto-reload-wizard-region" @ref="WizardRegion">
+        <LyraWizard Id="auto-reload-wizard" @bind-Value="WizardStep" FinishText="Send the request" OnFinish="FinishAsync">
+            <LyraWizardStep Title="Room" CanContinue="@(!string.IsNullOrWhiteSpace(Room))">
+                <LyraFormField For="auto-reload-room" Required="true">
+                    <LabelContent>Room</LabelContent>
+                    <ChildContent>
+                        <LyraTextBox Id="auto-reload-room" @bind-Value="Room" />
+                    </ChildContent>
+                </LyraFormField>
+            </LyraWizardStep>
+            <LyraWizardStep Title="Confirm">
+                <LyraText Id="auto-reload-room-summary">Room: @Room</LyraText>
+                <LyraFormField For="auto-reload-note">
+                    <LabelContent>Note for the front desk</LabelContent>
+                    <ChildContent>
+                        <LyraTextBox Id="auto-reload-note" @bind-Value="Note" />
+                    </ChildContent>
+                </LyraFormField>
+            </LyraWizardStep>
+        </LyraWizard>
+    </div>
+    <LyraText Id="auto-reload-wizard-state" aria-live="polite">@WizardStatus</LyraText>
+</LyraStack>

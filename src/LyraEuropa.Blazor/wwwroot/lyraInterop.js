@@ -1,0 +1,288 @@
+// LyraSkipLink: moves the focus to its target, the element of that id or else the first main landmark,
+// which takes tabindex -1 when it could not take the focus. Returns false when there is no target.
+export function focusSkipTarget(id) {
+    const target = (id && document.getElementById(id)) || document.querySelector('main');
+    if (!target) {
+        return false;
+    }
+
+    if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
+        target.setAttribute('tabindex', '-1');
+    }
+    target.focus();
+    return document.activeElement === target;
+}
+
+export function focusFirstInvalid(root) {
+    const invalid = root?.querySelector?.('[aria-invalid="true"], .invalid');
+    if (invalid instanceof HTMLElement) {
+        invalid.focus({ preventScroll: true });
+        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+        invalid.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+}
+
+export function wrapTextSelection(element, prefix, suffix) {
+    if (!(element instanceof HTMLTextAreaElement)) {
+        throw new TypeError('A textarea is required.');
+    }
+
+    const start = element.selectionStart ?? 0;
+    const end = element.selectionEnd ?? start;
+    const selected = element.value.slice(start, end);
+    return {
+        value: `${element.value.slice(0, start)}${prefix}${selected}${suffix}${element.value.slice(end)}`,
+        selectionStart: start + prefix.length,
+        selectionEnd: start + prefix.length + selected.length
+    };
+}
+
+// The text area of the source face of LyraHtmlEditor. A paste or an automated write of several lines raises one
+// input event per line, each carrying the text so far, and every event crossing to .NET serialises the whole text
+// (minutes for a few hundred kilobytes, the page frozen meanwhile). The page script no longer sees the input events
+// of the text area one by one: one input event, with the final text, is raised once quietMs went by without another.
+// takeHeldInput hands that text over at once when .NET needs it before then (a command, a switch of face).
+const heldInputs = new WeakMap();
+
+export function holdInputBursts(element, quietMs) {
+    if (!(element instanceof HTMLTextAreaElement) || heldInputs.has(element)) {
+        return;
+    }
+
+    const state = { held: false, releasing: false, timer: 0 };
+    // The held text reaches the page at once, in the order of the events, before whatever the reader does next is
+    // handled: a press anywhere (a host Save button, which some browsers do not even focus), leaving the text area, or
+    // a shortcut. Its input event is dispatched synchronously, so the page handles it before that press or key.
+    const release = () => {
+        if (!state.held) {
+            return;
+        }
+
+        clearTimeout(state.timer);
+        state.held = false;
+        document.removeEventListener('pointerdown', release, true);
+        state.releasing = true;
+        element.dispatchEvent(new Event('input', { bubbles: true }));
+        state.releasing = false;
+    };
+    state.release = release;
+    heldInputs.set(element, state);
+    element.addEventListener('input', event => {
+        if (state.releasing) {
+            return;
+        }
+
+        event.stopPropagation();
+        if (!state.held) {
+            state.held = true;
+            document.addEventListener('pointerdown', release, true);
+        }
+
+        clearTimeout(state.timer);
+        state.timer = setTimeout(release, quietMs);
+    }, true);
+    element.addEventListener('blur', release, true);
+    element.addEventListener('keydown', event => {
+        if (event.ctrlKey || event.metaKey || event.altKey) {
+            release();
+        }
+    }, true);
+}
+
+// The text a burst of input left held, or null when there is none; the page never sees the event of that text.
+export function takeHeldInput(element) {
+    const state = heldInputs.get(element);
+    if (!state?.held) {
+        return null;
+    }
+
+    clearTimeout(state.timer);
+    state.held = false;
+    document.removeEventListener('pointerdown', state.release, true);
+    return element.value;
+}
+
+export function restoreTextSelection(element, start, end) {
+    if (!(element instanceof HTMLTextAreaElement)) {
+        throw new TypeError('A textarea is required.');
+    }
+
+    element.focus({ preventScroll: true });
+    element.setSelectionRange(start, end);
+}
+
+export function setDocumentMetadata(language, title) {
+    document.documentElement.lang = language;
+    document.title = title;
+}
+
+// The back action of a page header or a not-found state that names no destination: one step back in
+// the history, exactly what the browser's own back button does.
+export function historyBack() {
+    window.history.back();
+}
+
+// Puts a text on the clipboard. The asynchronous clipboard API needs a secure context and the
+// clipboard-write permission; when it is missing or refuses, a hidden text area and the copy command
+// take over, the way a user would select and copy. True only when one of the two succeeded.
+export async function copyText(text) {
+    const value = typeof text === 'string' ? text : '';
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(value);
+            return true;
+        } catch (error) {
+            // Refused (no focus, no permission): fall back to the selection below.
+            console.debug('[LyraEuropa] clipboard write refused, copying through the selection:', error);
+        }
+    }
+
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.setAttribute('readonly', '');
+    area.className = 'lyra-visually-hidden';
+    const previous = document.activeElement;
+    document.body.appendChild(area);
+    try {
+        area.select();
+        return document.execCommand('copy');
+    } catch {
+        return false;
+    } finally {
+        area.remove();
+        if (previous instanceof HTMLElement) {
+            previous.focus({ preventScroll: true });
+        }
+    }
+}
+
+// The boot splash of the page (see lyra-boot.js), faded out then removed once the application has
+// rendered. It lives outside the element Blazor renders into, so removing it never disturbs Blazor.
+// Returns whether there was a splash to remove.
+export function hideBootSplash(id) {
+    const splash = document.getElementById(id);
+    if (!splash || splash.classList.contains('lyra-boot-splash--leaving')) {
+        return false;
+    }
+
+    // The boot copy lyra-boot.js laid from the package's preference cache leaves with the splash.
+    globalThis.LyraBoot?.settleTheme?.();
+    const remove = () => splash.remove();
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    if (reducedMotion) {
+        remove();
+        return true;
+    }
+
+    splash.classList.add('lyra-boot-splash--leaving');
+    splash.addEventListener('transitionend', remove, { once: true });
+    // A transition that never ends (a hidden tab, a stylesheet without it) must not keep the splash.
+    window.setTimeout(remove, 600);
+    return true;
+}
+
+// LyraMain.AutoHideScrollbar: marks the scroll container while it moves, and for a short while after, so the
+// stylesheet shows its scrollbar only then.
+const scrollWatchers = new WeakMap();
+
+export function watchScrolling(element, className) {
+    if (!element || scrollWatchers.has(element)) {
+        return;
+    }
+
+    let timer = 0;
+    const onScroll = () => {
+        element.classList.add(className);
+        clearTimeout(timer);
+        timer = setTimeout(() => element.classList.remove(className), 900);
+    };
+    element.addEventListener('scroll', onScroll, { passive: true });
+    scrollWatchers.set(element, () => {
+        clearTimeout(timer);
+        element.removeEventListener('scroll', onScroll);
+        element.classList.remove(className);
+    });
+}
+
+export function unwatchScrolling(element) {
+    const stop = element && scrollWatchers.get(element);
+    if (stop) {
+        stop();
+        scrollWatchers.delete(element);
+    }
+}
+
+// LyraWizard.BodyHeight: the height of the body of the steps, written as the custom property the
+// stylesheet reads (.lyra-wizard__body), through the CSSOM rather than a style attribute, which a
+// strict CSP refuses. No value gives the stylesheet height back.
+export function applyWizardBodyHeight(body, height) {
+    if (!(body instanceof HTMLElement)) {
+        return;
+    }
+
+    if (typeof height === 'string' && height.trim().length > 0) {
+        body.style.setProperty('--lyra-wizard-body-height', height.trim());
+    } else {
+        body.style.removeProperty('--lyra-wizard-body-height');
+    }
+}
+
+// LyraChart.MaxHeight: the ceiling of the drawing, written as the custom property the stylesheet reads
+// (.lyra-chart__svg), through the CSSOM rather than a style attribute, which a strict CSP refuses. No
+// value gives the stylesheet ceiling back.
+export function applyChartMaxHeight(figure, maxHeight) {
+    if (!(figure instanceof HTMLElement)) {
+        return;
+    }
+
+    if (typeof maxHeight === 'string' && maxHeight.trim().length > 0) {
+        figure.style.setProperty('--lyra-chart-max-height', maxHeight.trim());
+    } else {
+        figure.style.removeProperty('--lyra-chart-max-height');
+    }
+}
+
+// LyraTileGrid (MinColumnWidth and UniformSize): the two things the stylesheet cannot do for a grid of tiles.
+// - MinColumnWidth: the narrowest column of this grid, written as the custom property the stylesheet reads
+//   (--lyra-tile-min, which a UniformSize grid otherwise takes from the token --lyra-tile-min-width), through
+//   the CSSOM rather than a style attribute, which a strict CSP refuses. No value removes it.
+// - watchColumns: a double tile may span two columns only while the grid has two, else the span would open an
+//   implicit one, so a grid whose columns follow its own width and that holds a double tile is watched and
+//   marked lyra-tile-grid--multi-column while it has two tracks or more; the stylesheet lets the double tile
+//   span only then. False stops the watch and removes the mark.
+// Calling again with the same values measures again, which a new class attribute (it drops the mark) or a new
+// number of columns needs: neither resizes the grid.
+const tileGridWatchers = new WeakMap();
+
+// The implicit tracks of a tile grid are 0 wide, so the tracks that are not are the explicit ones.
+function markColumns(grid) {
+    const widths = getComputedStyle(grid).gridTemplateColumns.split(/\s+/).map(parseFloat);
+    grid.classList.toggle('lyra-tile-grid--multi-column', widths.filter(width => width > 0).length > 1);
+}
+
+export function applyTileGrid(grid, minWidth, watchColumns) {
+    if (!(grid instanceof HTMLElement)) {
+        return;
+    }
+
+    if (typeof minWidth === 'string' && minWidth.trim().length > 0) {
+        grid.style.setProperty('--lyra-tile-min', minWidth.trim());
+    } else {
+        grid.style.removeProperty('--lyra-tile-min');
+    }
+
+    if (watchColumns !== true) {
+        tileGridWatchers.get(grid)?.disconnect();
+        tileGridWatchers.delete(grid);
+        grid.classList.remove('lyra-tile-grid--multi-column');
+        return;
+    }
+
+    if (!tileGridWatchers.has(grid) && typeof ResizeObserver === 'function') {
+        const observer = new ResizeObserver(() => markColumns(grid));
+        observer.observe(grid);
+        tileGridWatchers.set(grid, observer);
+    }
+
+    markColumns(grid);
+}

@@ -6,7 +6,7 @@
 //
 // Usage: node Test-ShowcaseScriptsProbe.mjs --endpoint http://127.0.0.1:<cdp port> --url http://127.0.0.1:<site port>/
 // The browser (started with --remote-debugging-port) and the static server are the caller's.
-// OMNI_SCRIPTS_ONLY=boards,editor runs only those parts, to work on one of them; the probe then says
+// LYRA_SCRIPTS_ONLY=boards,editor runs only those parts, to work on one of them; the probe then says
 // so, and a coverage pass run that way executes less, which the gate reports.
 
 import { openShowcaseSession, probeOptions } from './ShowcaseCdp.mjs';
@@ -42,11 +42,11 @@ import { touchTooltipSteps } from './scripts-probe/touch-tooltips.mjs';
 import { autoReloadSteps } from './scripts-probe/new-version-auto.mjs';
 
 const parts = { overlays: overlaySteps, editor: editorSteps, boards: boardSteps, charts: chartSteps, keys: keySteps, requests: requestSteps, leaks: leakSteps, preferences: preferenceSteps, boot: bootSteps, columns: columnSteps, caret: caretSteps, combo: comboSteps, chevrons: chevronSteps, focus: focusSteps, veil: veilSteps, ink: inkSteps, structured: structuredDocumentSteps, viewer: documentViewerSteps, treevirtual: treeVirtualSteps, mediastage: mediaStageSteps, mediatile: mediaTileSteps, map: mapSteps, sortable: sortableSteps, stathelp: statTileHelpSteps, selectfocus: selectOnFocusSteps, appversion: appMenuVersionSteps, backtotop: backToTopSteps, download: fileDownloadSteps, touchtip: touchTooltipSteps, autoreload: autoReloadSteps };
-const only = process.env.OMNI_SCRIPTS_ONLY?.split(',').map(name => name.trim()).filter(Boolean);
+const only = process.env.LYRA_SCRIPTS_ONLY?.split(',').map(name => name.trim()).filter(Boolean);
 // A name that is no part, or a choice that keeps none, would validate a run that drove nothing.
 const unknown = only?.filter(name => !Object.hasOwn(parts, name)) ?? [];
 if (unknown.length > 0 || (only && only.length === 0)) {
-  console.error(`OMNI_SCRIPTS_ONLY refusé : ${unknown.length > 0 ? `partie inconnue ${unknown.join(', ')}` : 'aucune partie choisie'} ; parties : ${Object.keys(parts).join(', ')}.`);
+  console.error(`LYRA_SCRIPTS_ONLY refusé : ${unknown.length > 0 ? `partie inconnue ${unknown.join(', ')}` : 'aucune partie choisie'} ; parties : ${Object.keys(parts).join(', ')}.`);
   process.exit(1);
 }
 const chosen = only ? Object.entries(parts).filter(([name]) => only.includes(name)) : Object.entries(parts);

@@ -1,0 +1,48 @@
+@* Every severity in every fill. Solid paints the background, drawn like a button; outline keeps the
+   surface of the page with a rule of the severity; tonal puts a light tint behind the text of the page.
+   The disc carries the glyph of the severity, or the icon the host puts in the Icon slot. The last
+   block shows the alert with nothing but its message. Each alert closes with its cross, and a button
+   brings the closed ones back. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @foreach (var fill in Fills)
+    {
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraText Tone="LyraTextTone.Muted">@fill</LyraText>
+            <LyraRow Gap="LyraSpacing.Medium">
+                @foreach (var sample in AlertSample.All)
+                {
+                    @if (!IsClosed(fill, sample.Severity))
+                    {
+                        <LyraColumn Span="12" MediumSpan="6">
+                            <LyraAlert Severity="sample.Severity" Fill="fill" Title="@sample.Title" Dismissible="Dismissible"
+                                       OnDismiss="@(() => Close(fill, sample.Severity))">
+                                <Icon><LyraIcon Name="@sample.Icon" /></Icon>
+                                <ChildContent>@sample.Message</ChildContent>
+                            </LyraAlert>
+                        </LyraColumn>
+                    }
+                }
+            </LyraRow>
+        </LyraStack>
+    }
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraText Tone="LyraTextTone.Muted">Message only</LyraText>
+        <LyraRow Gap="LyraSpacing.Medium">
+            @foreach (var sample in AlertSample.All)
+            {
+                <LyraColumn Span="12" MediumSpan="6">
+                    <LyraAlert Severity="sample.Severity">@sample.Message</LyraAlert>
+                </LyraColumn>
+            }
+        </LyraRow>
+    </LyraStack>
+    @if (_closed.Count > 0)
+    {
+        <LyraStack Orientation="LyraOrientation.Horizontal">
+            <LyraButton Size="LyraControlSize.Small" OnClick="Restore">
+                <LyraIcon Name="LyraIconName.Restore" />
+                <span>Show the closed alerts again</span>
+            </LyraButton>
+        </LyraStack>
+    }
+</LyraStack>

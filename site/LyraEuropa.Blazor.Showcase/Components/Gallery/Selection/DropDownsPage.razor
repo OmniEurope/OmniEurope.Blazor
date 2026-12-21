@@ -1,0 +1,72 @@
+@page "/components/drop-downs"
+@using LyraEuropa.Blazor.Showcase.Examples.Selection
+
+<GalleryPageFrame Slug="drop-downs">
+    <Settings>
+        <LyraSettingsSection Title="@Text["DropDownsSettingsTitle"]" Description="@Text["DropDownsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["DropDownsAllowEmpty"]" Description="@Text["DropDownsAllowEmptyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Remove" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="AllowEmpty" aria-label="@Text["DropDownsAllowEmpty"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DropDownsPlaceholder"]" Description="@Text["DropDownsPlaceholderDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <Details>
+                    <LyraTextBox Class="gallery-selection-setting-input" @bind-Value="EmptyText"
+                                 Placeholder="@Text["DropDownsPlaceholderHint"]"
+                                 Disabled="@(!AllowEmpty)"
+                                 aria-label="@Text["DropDownsPlaceholder"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DropDownsGrouped"]" Description="@Text["DropDownsGroupedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Grouped" aria-label="@Text["DropDownsGrouped"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DropDownsDisableOption"]" Description="@Text["DropDownsDisableOptionDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableOption" aria-label="@Text["DropDownsDisableOption"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DropDownsFilterable"]" Description="@Text["DropDownsFilterableDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Search" /></Icon>
+                <ChildContent>
+                    <LyraSwitch Id="drop-downs-filterable" @bind-Value="Filterable" aria-label="@Text["DropDownsFilterable"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DropDownsDisabled"]" Description="@Text["DropDownsDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ListDisabled" aria-label="@Text["DropDownsDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DropDownsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-selection-field">
+                    <DropDownExample AllowEmpty="AllowEmpty"
+                                     EmptyText="@EmptyText"
+                                     Grouped="Grouped"
+                                     DisableOption="DisableOption"
+                                     Filterable="Filterable"
+                                     Disabled="ListDisabled" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DropDownsGalleryTitle"]</HeaderContent>
+            <ChildContent><DropDownGalleryExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

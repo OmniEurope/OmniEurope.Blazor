@@ -1,0 +1,30 @@
+@* A call scene: one main participant and up to six thumbnails. Every participant is drawn by ItemTemplate (here a
+   coloured placeholder, a video tile would sit there), KeyOf gives each a stable identity so that switching the main
+   one moves the elements instead of recreating them, and ItemLabel names the thumbnail buttons. MainItem is bound,
+   so the page can read and set who is on the big screen. Layout="LyraMediaStageLayout.Grid" puts every participant at
+   the same size side by side (Columns, or an automatic choice from their number); the main one is kept for the
+   return to the spotlight, and no element is recreated by the switch. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraMediaStage TItem="Participant"
+                    Id="media-stage-demo"
+                    Items="Shown"
+                    KeyOf="participant => participant.Id"
+                    ItemLabel="participant => participant.Name"
+                    @bind-MainItem="Main"
+                    Layout="Layout"
+                    Columns="Columns"
+                    Label="Call">
+        <ItemTemplate Context="participant">
+            <div class="@($"gallery-media-placeholder gallery-media-placeholder--{participant.Tone}")">
+                <span class="gallery-media-placeholder__initials" aria-hidden="true">@participant.Name[..1]</span>
+                <span class="gallery-media-placeholder__name">@participant.Name</span>
+            </div>
+        </ItemTemplate>
+    </LyraMediaStage>
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraBadge Id="media-stage-main" Tone="LyraTone.Info">Main: @(OnStage?.Name ?? "none")</LyraBadge>
+        <LyraButton Id="media-stage-reset" Variant="LyraButtonVariant.Secondary" OnClick="ResetMain">
+            <span>Back to the first</span>
+        </LyraButton>
+    </LyraRow>
+</LyraStack>

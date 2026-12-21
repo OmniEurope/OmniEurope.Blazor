@@ -1,0 +1,130 @@
+@page "/components/stat-tiles"
+@using LyraEuropa.Blazor.Showcase.Examples.Layout
+
+<GalleryPageFrame Slug="stat-tiles">
+    <Settings>
+        <LyraSettingsSection Title="@Text["StatTilesSettingsTitle"]" Description="@Text["StatTilesSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["StatTilesValue"]" Description="@Text["StatTilesValueDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <ChildContent>
+                    <LyraTextBox @bind-Value="TileValue" aria-label="@Text["StatTilesValue"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StatTilesTitleSetting"]" Description="@Text["StatTilesTitleSettingDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraTextBox @bind-Value="TileTitle" aria-label="@Text["StatTilesTitleSetting"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StatTilesDetail"]" Description="@Text["StatTilesDetailDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDetail" aria-label="@Text["StatTilesDetail"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StatTilesIcon"]" Description="@Text["StatTilesIconDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Star" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowIcon" aria-label="@Text["StatTilesIcon"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["StatTilesClickable"]" Description="@Text["StatTilesClickableDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Play" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Clickable" aria-label="@Text["StatTilesClickable"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StatTilesPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <StatTilesExample Value="@TileValue" Title="@TileTitle" ShowDetail="ShowDetail" ShowIcon="ShowIcon" Clickable="Clickable" />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StatTilesGalleryTitle"]</HeaderContent>
+            <ChildContent>
+                <StatTilesGalleryExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StatTilesColumnsTitle"]</HeaderContent>
+            <ChildContent>
+                <StatTilesColumnsExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StatTilesColumnsDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StatTilesWrapTitle"]</HeaderContent>
+            <ChildContent>
+                <StatTilesWrapExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StatTilesWrapDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StatTilesFitTitle"]</HeaderContent>
+            <ChildContent>
+                <StatTilesFitExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StatTilesFitDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StatTilesSizesTitle"]</HeaderContent>
+            <ChildContent>
+                <StatTilesSizesExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StatTilesSizesDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StatTilesFactsTitle"]</HeaderContent>
+            <ChildContent>
+                <FactTilesExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StatTilesFactsDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StatTilesFactsNarrowTitle"]</HeaderContent>
+            <ChildContent>
+                <FactTilesNarrowExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StatTilesFactsNarrowDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StatTilesGridTitle"]</HeaderContent>
+            <ChildContent>
+                <TileGridExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StatTilesGridDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StatTilesNaturalTitle"]</HeaderContent>
+            <ChildContent>
+                <TileGridNaturalExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StatTilesNaturalDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["StatTilesUniformTitle"]</HeaderContent>
+            <ChildContent>
+                <TileGridUniformExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["StatTilesUniformDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

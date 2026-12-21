@@ -28,28 +28,28 @@ Tous livrés sur `develop` ; revérifiés contre `src/` le 2026-09-27.
 
 - Lot 2 : fait. `WasmSmoke` rend une grille et une liste virtualisées, un dialogue et une
   notification, exigés par `eng/Test-WasmHost.ps1` (`--assert-present`) sur l'artefact publié en
-  Release sous CSP stricte. `OmniDataList` virtualisée ne pose plus d'attribut `style` (espaceurs
-  dimensionnés par `omni-grid.js`). Dérives de doc (popup de filtre, onglets) corrigées. Preuve :
+  Release sous CSP stricte. `LyraDataList` virtualisée ne pose plus d'attribut `style` (espaceurs
+  dimensionnés par `lyra-grid.js`). Dérives de doc (popup de filtre, onglets) corrigées. Preuve :
   `7516925`.
-- Lot 3 : fait. `OmniIconName` passé de 86 à 162 glyphes Phosphor (`71929dc`), et couche
-  `omni-u-*` en classes nouvelles (`bf59aa0`).
-- Lot 4 : fait. `OmniDataAnnotationsValidator` (messages localisés) et `OmniAlert.Dismissible`,
+- Lot 3 : fait. `LyraIconName` passé de 86 à 162 glyphes Phosphor (`71929dc`), et couche
+  `lyra-u-*` en classes nouvelles (`bf59aa0`).
+- Lot 4 : fait. `LyraDataAnnotationsValidator` (messages localisés) et `LyraAlert.Dismissible`,
   faux par défaut (`5d40c25`).
-- Lot 5 : fait. `OmniPopover` (`a3ead9e`).
-- Lot 6 : fait. `OmniDataGrid.EmptyTemplate`, et la virtualisation avec lignes de groupe et de
+- Lot 5 : fait. `LyraPopover` (`a3ead9e`).
+- Lot 6 : fait. `LyraDataGrid.EmptyTemplate`, et la virtualisation avec lignes de groupe et de
   détail en mode `Items` : `4d24139`, fusionné dans `develop` (`886b057`).
-- Lot 7 : fait. `OmniPageHeader` et `OmniBreadcrumbService`, `OmniDetailShell`, `OmniLoginShell`,
-  `OmniConnectionOverlay`, `OmniEmptyState`, `OmniWizard`, `OmniDescriptionList`,
-  `OmniRelativeTime`, dans la famille `Pages` (`0ef620d`).
-- Lot 8 : fait. `OmniResourceList`, `OmniEntityPicker`, `OmniDynamicForm`, `OmniStatusBadge` et sa
-  table `OmniStatusMap`, `OmniLogViewer`, `OmniCodeBlock`, `OmniCodeViewer`, `OmniUnifiedDiff`
+- Lot 7 : fait. `LyraPageHeader` et `LyraBreadcrumbService`, `LyraDetailShell`, `LyraLoginShell`,
+  `LyraConnectionOverlay`, `LyraEmptyState`, `LyraWizard`, `LyraDescriptionList`,
+  `LyraRelativeTime`, dans la famille `Pages` (`0ef620d`).
+- Lot 8 : fait. `LyraResourceList`, `LyraEntityPicker`, `LyraDynamicForm`, `LyraStatusBadge` et sa
+  table `LyraStatusMap`, `LyraLogViewer`, `LyraCodeBlock`, `LyraCodeViewer`, `LyraUnifiedDiff`
   (`02da73f`, terminé par `ec5405f`).
 - Lot 9 : fait (`ec5405f`, `07e658a`) :
-  - `OmniStatusStrip`, `OmniKanban`, `omni-boot.js` et l'écran de démarrage ;
-  - l'extension d'`OmniMindMap` en graphe, avec la disposition en couches C# `OmniGraphLayout`,
+  - `LyraStatusStrip`, `LyraKanban`, `lyra-boot.js` et l'écran de démarrage ;
+  - l'extension d'`LyraMindMap` en graphe, avec la disposition en couches C# `LyraGraphLayout`,
     sans dagre ;
-  - `OmniGitGraph`, `OmniGantt` ;
-  - `OmniCodeEditor` et `OmniDiffViewer`. Écart assumé avec la demande : Monaco n'est pas chargé
+  - `LyraGitGraph`, `LyraGantt` ;
+  - `LyraCodeEditor` et `LyraDiffViewer`. Écart assumé avec la demande : Monaco n'est pas chargé
     en iframe mais servi par l'hôte depuis sa propre origine, avec le moteur `PlainText` sous CSP
     stricte (voir `docs/csp-contract.md`).
 

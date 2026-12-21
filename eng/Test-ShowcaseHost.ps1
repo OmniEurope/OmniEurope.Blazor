@@ -31,7 +31,7 @@ param(
     [int]$Parallel = 0
 )
 
-# Serves the published showcase (dotnet publish site/OmniEurope.Blazor.Showcase -o artifacts/showcase-smoke)
+# Serves the published showcase (dotnet publish site/LyraEuropa.Blazor.Showcase -o artifacts/showcase-smoke)
 # with its own `_headers`, strict CSP included, opens a headless Chromium with CDP and runs the
 # showcase probes. Every probe runs even when another one fails; the script fails if any does. It owns
 # and stops only the server and the browsers it started.
@@ -94,7 +94,7 @@ try {
     $weights = @{ Contrast = 1500; Languages = 340; Scripts = 100; Density = 60; Modules = 16; Pickers = 15; AutoFit = 8; GridBar = 4; Header = 4; MindMap = 8 }
     $shardCounts = @{}
     if ($Parallel -gt 1) {
-        $shardDirectory = Join-Path ([IO.Path]::GetTempPath()) ('omni-probe-shards-' + [guid]::NewGuid().ToString('N'))
+        $shardDirectory = Join-Path ([IO.Path]::GetTempPath()) ('lyra-probe-shards-' + [guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $shardDirectory | Out-Null
         if ($Probe -contains 'Contrast') { $shardCounts.Contrast = 2 * $Parallel + 1 }
         # Languages walks 2 languages x 2 widths: at most one shard per pair, never an empty shard.
@@ -125,9 +125,9 @@ try {
 
     $coverageDirectory = $null
     if ($JsCoverage) {
-        $coverageDirectory = if ($JsCoverageDirectory) { $JsCoverageDirectory } else { Join-Path ([IO.Path]::GetTempPath()) ('omni-js-coverage-' + [guid]::NewGuid().ToString('N')) }
+        $coverageDirectory = if ($JsCoverageDirectory) { $JsCoverageDirectory } else { Join-Path ([IO.Path]::GetTempPath()) ('lyra-js-coverage-' + [guid]::NewGuid().ToString('N')) }
         New-Item -ItemType Directory -Path $coverageDirectory -Force | Out-Null
-        $env:OMNI_JS_COVERAGE_DIR = $coverageDirectory
+        $env:LYRA_JS_COVERAGE_DIR = $coverageDirectory
     }
 
     $failed = [Collections.Generic.List[string]]::new()
@@ -232,7 +232,7 @@ finally {
     }
     if ($shardDirectory) { Remove-Item -LiteralPath $shardDirectory -Recurse -Force -ErrorAction SilentlyContinue }
     if ($coverageDirectory) {
-        Remove-Item Env:OMNI_JS_COVERAGE_DIR -ErrorAction SilentlyContinue
+        Remove-Item Env:LYRA_JS_COVERAGE_DIR -ErrorAction SilentlyContinue
         if (-not $JsCoverageDirectory) { Remove-Item -LiteralPath $coverageDirectory -Recurse -Force -ErrorAction SilentlyContinue }
     }
     Remove-Item -LiteralPath $stdout.FullName, $stderr.FullName -Force -ErrorAction SilentlyContinue

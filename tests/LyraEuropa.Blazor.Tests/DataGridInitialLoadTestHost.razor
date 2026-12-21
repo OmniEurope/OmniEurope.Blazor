@@ -1,0 +1,34 @@
+<LyraDataGrid TItem="Row"
+              Load="@Load"
+              KeyOf="@(row => row.Id)"
+              ScrollMode="@ScrollMode"
+              StateKey="@StateKey"
+              EstimatedRowHeight="40"
+              FilterPlacement="LyraDataGridFilterPlacement.HeaderMenu">
+    <Columns>
+        <LyraDataGridColumn TItem="Row" Property="Id" Title="N°" />
+        <LyraDataGridColumn TItem="Row" Property="Name" Title="Nom" SortOrder="LyraDataGridSortOrder.Descending" />
+        @if (ShowStatus)
+        {
+            <LyraDataGridColumn TItem="Row"
+                                Property="Status"
+                                Title="Statut"
+                                Filterable="true"
+                                FilterType="LyraDataGridColumnFilterType.Select"
+                                FilterValues="@(new[] { "Open", "Closed" })"
+                                DefaultFilterValue="Open" />
+        }
+    </Columns>
+</LyraDataGrid>
+
+@code {
+    [Parameter] public LyraDataGridScrollMode ScrollMode { get; set; } = LyraDataGridScrollMode.Paged;
+
+    [Parameter] public bool ShowStatus { get; set; } = true;
+
+    [Parameter] public string? StateKey { get; set; }
+
+    [Parameter] public Func<LyraDataGridLoadRequest, Task<LyraDataGridResult<Row>>>? Load { get; set; }
+
+    public sealed record Row(int Id, string Name, string Status);
+}

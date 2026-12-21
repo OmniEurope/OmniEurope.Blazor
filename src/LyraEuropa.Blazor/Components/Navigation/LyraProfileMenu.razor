@@ -1,0 +1,38 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements ILyraMenu
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+@* Without a SummaryContent the trigger is the avatar: a disc with the Initials, or the user glyph, named by
+   Label. The menu is drawn in the overlay portal (or here without a host), end-aligned under the
+   trigger; a HeaderContent puts the identity above the items, outside role="menu", which may only hold
+   menu items. *@
+<div @attributes="AdditionalAttributes"
+     @ref="_root"
+     class="@Css("lyra-profile-menu", SummaryContent is null ? "lyra-profile-menu--avatar" : null)"
+     data-lyra-density="@LyraDensityAttribute.Of(Density)">
+    <button type="button"
+            id="@Id"
+            class="lyra-profile-menu__trigger"
+            aria-label="@EffectiveLabel"
+            aria-haspopup="menu"
+            aria-expanded="@(IsOpen ? "true" : "false")"
+            aria-controls="@(IsOpen ? MenuId : null)"
+            disabled="@Disabled"
+            @onclick="ToggleAsync"
+            @onkeydown="HandleTriggerKeyDownAsync">
+        @if (SummaryContent is not null)
+        {
+            @SummaryContent
+        }
+        else
+        {
+            <span class="lyra-disc lyra-profile-menu__avatar" aria-hidden="true">@AvatarContent</span>
+        }
+    </button>
+    @if (IsOpen && Coordinator is null)
+    {
+        @Popup
+    }
+</div>

@@ -1,4 +1,4 @@
-// The submenus of the menus (OmniSubMenu), driven on the overflow menu page and the context menu page
+// The submenus of the menus (LyraSubMenu), driven on the overflow menu page and the context menu page
 // with real mouse and keyboard events at 1280 and 375 px: the keyboard opens a submenu, moves inside it
 // and closes it with the focus back on its entry; a real click on the entry leaves the menu open; a real
 // click on a leaf closes the whole menu, gives the focus back to the trigger and runs the action; the
@@ -107,7 +107,7 @@ export async function subMenuSteps(session, step) {
   }
 
   // A wheel turn over the list that holds the entry of an open submenu scrolls that list and closes the
-  // submenu (focus/menus.js watchScroll, OmniSubMenu.Scrolled): the window is made low enough for the
+  // submenu (focus/menus.js watchScroll, LyraSubMenu.Scrolled): the window is made low enough for the
   // overflow menu to scroll.
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 120, deviceScaleFactor: 1, mobile: false });
   await session.visit('/components/overflow-menu', '#submenu-menu');
@@ -115,7 +115,7 @@ export async function subMenuSteps(session, step) {
   await clickOn('#submenu-menu');
   await waitFor('le menu ouvert dans une fenêtre basse', visible('submenu-menu-menu'));
   // The element that scrolls: the menu list itself, or the panel around it when a header sits above the list.
-  const surfaceOf = "((menu => [menu.closest('[data-omni-menu-surface]'), menu].find(element => element && element.scrollHeight > element.clientHeight + 1) ?? menu)(document.getElementById('submenu-menu-menu')))";
+  const surfaceOf = "((menu => [menu.closest('[data-lyra-menu-surface]'), menu].find(element => element && element.scrollHeight > element.clientHeight + 1) ?? menu)(document.getElementById('submenu-menu-menu')))";
   const overflow = await evaluate(`(() => { const surface = ${surfaceOf}; return { scroll: surface.scrollHeight, client: surface.clientHeight }; })()`);
   check(overflow.scroll > overflow.client + 1, `Le menu ne défile pas dans une fenêtre de 120 px (${overflow.scroll} pour ${overflow.client}) : la molette ne prouverait rien.`);
   await evaluate("document.getElementById('submenu-insert').focus()");

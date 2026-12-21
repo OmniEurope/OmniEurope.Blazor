@@ -1,6 +1,6 @@
 // The boot splash, menus, dialogs, popovers, tooltips, disclosures, tabs (their wheel scope included),
 // scroll strips, the shell's theme snapshot and self-hiding scrollbar, the page header's history back,
-// the appearance window and the form helpers of omniInterop.js, each driven on its showcase page as a
+// the appearance window and the form helpers of lyraInterop.js, each driven on its showcase page as a
 // reader would, with the state the page shows after it asserted.
 
 import { subMenuSteps } from './submenus.mjs';
@@ -12,13 +12,13 @@ export async function overlaySteps(session, results) {
 
   // 0. The boot splash the served page carries is faded out and removed once the application rendered.
   const servedPage = await evaluate("fetch('/', { cache: 'no-store' }).then(response => response.text())");
-  check(servedPage.includes('id="omni-boot-splash"'), 'La page servie n\'a pas d\'écran de démarrage : son retrait ne prouverait rien.');
-  await waitFor('l\'écran de démarrage retiré', "document.getElementById('omni-boot-splash') === null");
+  check(servedPage.includes('id="lyra-boot-splash"'), 'La page servie n\'a pas d\'écran de démarrage : son retrait ne prouverait rien.');
+  await waitFor('l\'écran de démarrage retiré', "document.getElementById('lyra-boot-splash') === null");
   step('écran de démarrage de la page retiré après le premier rendu');
 
   // 1. Menus: the overflow menu by the keyboard, the context menu closed by a press outside. The open
-  // overflow menu is the one its trigger names in aria-controls: under the shell's OmniComponentsHost it
-  // is drawn in the host layer, not inside the .omni-overflow-menu wrapper.
+  // overflow menu is the one its trigger names in aria-controls: under the shell's LyraComponentsHost it
+  // is drawn in the host layer, not inside the .lyra-overflow-menu wrapper.
   await session.visit('/components/overflow-menu', '#overflow-menu-0');
   await clickOn('#overflow-menu-0');
   await waitFor('le menu ouvert', `[document.getElementById(document.getElementById('overflow-menu-0')?.getAttribute('aria-controls') ?? '')].filter(Boolean).some(menu => menu.getClientRects().length > 0)`);
@@ -34,7 +34,7 @@ export async function overlaySteps(session, results) {
   await key('ArrowDown', 'ArrowDown', 40);
   await waitFor('le focus sur l\'entrée suivante', `document.activeElement?.getAttribute('role') === 'menuitem' && document.activeElement.textContent.trim() !== ${JSON.stringify(first)}`);
   await key('Escape', 'Escape', 27);
-  await waitFor('le menu fermé, le focus rendu', "document.activeElement?.classList.contains('omni-overflow-menu__trigger')");
+  await waitFor('le menu fermé, le focus rendu', "document.activeElement?.classList.contains('lyra-overflow-menu__trigger')");
   await clickOn('#overflow-menu-0');
   await waitFor('le menu rouvert', "document.activeElement?.getAttribute('role') === 'menuitem'");
   await key('Tab', 'Tab', 9);
@@ -54,55 +54,55 @@ export async function overlaySteps(session, results) {
   // 2. Modal dialogs: Tab kept inside, a press on the veil of a sticky dialog that keeps it open, a
   // focus sentinel that sends the focus back in, and a free width written through the CSSOM.
   await session.visit('/components/dialogs', '#dialog-sticky');
-  const infoTrigger = "[...document.querySelectorAll('button:not([role])')].find(button => button.textContent.trim() === 'Information' && !button.closest('.omni-dialog'))";
+  const infoTrigger = "[...document.querySelectorAll('button:not([role])')].find(button => button.textContent.trim() === 'Information' && !button.closest('.lyra-dialog'))";
   const dismiss = '[role=switch][aria-label="Dismissible"], [role=switch][aria-label="Fermable"]';
   for (const dismissible of [true, false]) {
     if (!dismissible) await clickOn(dismiss);
     const triggerId = await evaluate(`(() => { const button = ${infoTrigger}; button.id ||= 'probe-information-trigger'; return button.id; })()`);
     await clickOn(`#${triggerId}`);
-    await waitFor('le dialogue Information ouvert', "document.querySelector('section.omni-dialog') !== null");
+    await waitFor('le dialogue Information ouvert', "document.querySelector('section.lyra-dialog') !== null");
     if (!dismissible) {
       await key('Escape', 'Escape', 27);
       await mouse('mousePressed', { x: 4, y: 4 });
       await mouse('mouseReleased', { x: 4, y: 4 });
       await pause(100);
-      check(await evaluate("document.querySelector('section.omni-dialog[role=alertdialog]') !== null"), 'Le dialogue non révocable a accepté une fermeture implicite.');
+      check(await evaluate("document.querySelector('section.lyra-dialog[role=alertdialog]') !== null"), 'Le dialogue non révocable a accepté une fermeture implicite.');
     }
-    await clickOn('section.omni-dialog footer button');
-    await waitFor('Information fermé avec focus rendu', `document.querySelector('section.omni-dialog') === null && document.activeElement?.id === '${triggerId}'`);
+    await clickOn('section.lyra-dialog footer button');
+    await waitFor('Information fermé avec focus rendu', `document.querySelector('section.lyra-dialog') === null && document.activeElement?.id === '${triggerId}'`);
   }
   await clickOn(dismiss);
   step('Information : fermeture explicite et focus rendu dans les deux réglages, Échap et fond refusés sans révocation');
   await clickOn('#dialog-sticky');
-  await waitFor('la boîte collante ouverte', "document.querySelector('.omni-overlay section.omni-dialog') !== null");
+  await waitFor('la boîte collante ouverte', "document.querySelector('.lyra-overlay section.lyra-dialog') !== null");
   await pause(200);
   for (let index = 0; index < 4; index++) await key('Tab', 'Tab', 9);
-  check(await evaluate("document.querySelector('.omni-overlay section.omni-dialog').contains(document.activeElement)"), 'Tab est sorti de la boîte modale.');
-  const veil = await evaluate(`(() => { const dialog = document.querySelector('.omni-overlay section.omni-dialog').getBoundingClientRect(); return { x: Math.max(4, Math.round(dialog.left / 2)), y: Math.round(dialog.top + dialog.height / 2) }; })()`);
+  check(await evaluate("document.querySelector('.lyra-overlay section.lyra-dialog').contains(document.activeElement)"), 'Tab est sorti de la boîte modale.');
+  const veil = await evaluate(`(() => { const dialog = document.querySelector('.lyra-overlay section.lyra-dialog').getBoundingClientRect(); return { x: Math.max(4, Math.round(dialog.left / 2)), y: Math.round(dialog.top + dialog.height / 2) }; })()`);
   await mouse('mouseMoved', veil, { button: 'none' });
   await mouse('mousePressed', veil);
   await mouse('mouseReleased', veil);
   await pause(300);
-  check(await evaluate("document.querySelector('.omni-overlay section.omni-dialog') !== null"), 'Un appui sur le voile a fermé la boîte collante.');
-  await evaluate("document.querySelector('.omni-overlay [data-focus-sentinel]').focus()");
-  await waitFor('la sentinelle qui renvoie le focus', "document.activeElement && !document.activeElement.hasAttribute('data-focus-sentinel') && document.querySelector('.omni-overlay section.omni-dialog').contains(document.activeElement)");
+  check(await evaluate("document.querySelector('.lyra-overlay section.lyra-dialog') !== null"), 'Un appui sur le voile a fermé la boîte collante.');
+  await evaluate("document.querySelector('.lyra-overlay [data-focus-sentinel]').focus()");
+  await waitFor('la sentinelle qui renvoie le focus', "document.activeElement && !document.activeElement.hasAttribute('data-focus-sentinel') && document.querySelector('.lyra-overlay section.lyra-dialog').contains(document.activeElement)");
   await key('Escape', 'Escape', 27);
   await pause(300);
-  if (await evaluate("document.querySelector('.omni-overlay section.omni-dialog') !== null")) await clickOn('.omni-overlay .omni-dialog__close');
-  await waitFor('la boîte collante fermée', "document.querySelector('.omni-overlay section.omni-dialog') === null");
+  if (await evaluate("document.querySelector('.lyra-overlay section.lyra-dialog') !== null")) await clickOn('.lyra-overlay .lyra-dialog__close');
+  await waitFor('la boîte collante fermée', "document.querySelector('.lyra-overlay section.lyra-dialog') === null");
   step('boîte modale : Tab gardé, voile sans effet, sentinelle, fermeture');
 
   await clickOn('#dialog-size-free');
-  await waitFor('la largeur libre posée', "document.querySelector('section.omni-dialog[data-omni-dialog-width-ready]')?.style.getPropertyValue('--omni-dialog-width') === '30rem'");
-  check(await evaluate("!/(^|;)\\s*(?!--)[a-z-]+\\s*:/i.test(document.querySelector('section.omni-dialog').getAttribute('style') ?? '')"), 'La largeur libre a écrit une propriété ordinaire.');
+  await waitFor('la largeur libre posée', "document.querySelector('section.lyra-dialog[data-lyra-dialog-width-ready]')?.style.getPropertyValue('--lyra-dialog-width') === '30rem'");
+  check(await evaluate("!/(^|;)\\s*(?!--)[a-z-]+\\s*:/i.test(document.querySelector('section.lyra-dialog').getAttribute('style') ?? '')"), 'La largeur libre a écrit une propriété ordinaire.');
   // The free width removed while the dialog is open: the custom property and its ready mark leave, the
   // dialog stays open and takes the medium size, wider than 30rem.
-  const freeWidth = await evaluate("document.querySelector('section.omni-dialog').getBoundingClientRect().width");
+  const freeWidth = await evaluate("document.querySelector('section.lyra-dialog').getBoundingClientRect().width");
   await clickOn('#dialog-size-back');
-  await waitFor('la largeur libre retirée, le dialogue ouvert', "(() => { const dialog = document.querySelector('section.omni-dialog'); return dialog !== null && document.getElementById('dialog-size-back') === null && dialog.style.getPropertyValue('--omni-dialog-width') === '' && !dialog.hasAttribute('data-omni-dialog-width-ready'); })()");
-  await waitFor('la taille moyenne reprise', `document.querySelector('section.omni-dialog').getBoundingClientRect().width > ${freeWidth} + 100`);
-  await clickOn('.omni-overlay .omni-dialog__close');
-  await waitFor('la boîte à largeur libre fermée', "document.querySelector('section.omni-dialog') === null");
+  await waitFor('la largeur libre retirée, le dialogue ouvert', "(() => { const dialog = document.querySelector('section.lyra-dialog'); return dialog !== null && document.getElementById('dialog-size-back') === null && dialog.style.getPropertyValue('--lyra-dialog-width') === '' && !dialog.hasAttribute('data-lyra-dialog-width-ready'); })()");
+  await waitFor('la taille moyenne reprise', `document.querySelector('section.lyra-dialog').getBoundingClientRect().width > ${freeWidth} + 100`);
+  await clickOn('.lyra-overlay .lyra-dialog__close');
+  await waitFor('la boîte à largeur libre fermée', "document.querySelector('section.lyra-dialog') === null");
   step('largeur libre de la boîte, retirée pendant l\'ouverture');
 
   // 2b. One notification stack, one card width: a short and a long message sent to the same stack are
@@ -110,55 +110,55 @@ export async function overlaySteps(session, results) {
   await session.visit('/components/notifications', '#demo-notify-short');
   await clickOn('#demo-notify-short');
   await clickOn('#demo-notify-long');
-  await waitFor('les deux notifications de la pile', "document.querySelectorAll('.omni-notification-region .omni-notification').length === 2");
+  await waitFor('les deux notifications de la pile', "document.querySelectorAll('.lyra-notification-region .lyra-notification').length === 2");
   // The stack of the showcase keeps the default corner: the bottom one on the side text ends on.
-  const corner = await evaluate(`(() => { const box = [...document.querySelectorAll('.omni-notification-region .omni-notification')].map(card => card.getBoundingClientRect()); return JSON.stringify({ right: innerWidth - Math.max(...box.map(item => item.right)), bottom: innerHeight - Math.max(...box.map(item => item.bottom)) }); })()`).then(JSON.parse);
+  const corner = await evaluate(`(() => { const box = [...document.querySelectorAll('.lyra-notification-region .lyra-notification')].map(card => card.getBoundingClientRect()); return JSON.stringify({ right: innerWidth - Math.max(...box.map(item => item.right)), bottom: innerHeight - Math.max(...box.map(item => item.bottom)) }); })()`).then(JSON.parse);
   check(corner.right >= 0 && corner.right < 48 && corner.bottom >= 0 && corner.bottom < 48, `La pile n'est pas dans le coin bas, fin de ligne : ${JSON.stringify(corner)}.`);
-  const stackWidths = await evaluate(`[...document.querySelectorAll('.omni-notification-region .omni-notification')].map(card => ({ long: card.classList.contains('omni-notification--long'), width: Math.round(card.getBoundingClientRect().width * 100) / 100 }))`);
+  const stackWidths = await evaluate(`[...document.querySelectorAll('.lyra-notification-region .lyra-notification')].map(card => ({ long: card.classList.contains('lyra-notification--long'), width: Math.round(card.getBoundingClientRect().width * 100) / 100 }))`);
   check(stackWidths.some(card => card.long) && stackWidths.some(card => !card.long), `La pile ne montre pas une carte courte et une longue : ${JSON.stringify(stackWidths)}.`);
   check(Math.abs(stackWidths[0].width - stackWidths[1].width) <= 0.5, `Les cartes d'une même pile n'ont pas la même largeur : ${JSON.stringify(stackWidths)}.`);
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   await pause(200);
-  const narrowWidths = await evaluate(`[...document.querySelectorAll('.omni-notification-region .omni-notification')].map(card => Math.round(card.getBoundingClientRect().width * 100) / 100)`);
+  const narrowWidths = await evaluate(`[...document.querySelectorAll('.lyra-notification-region .lyra-notification')].map(card => Math.round(card.getBoundingClientRect().width * 100) / 100)`);
   check(narrowWidths.length === 2 && Math.abs(narrowWidths[0] - narrowWidths[1]) <= 0.5, `Les cartes d'une même pile n'ont pas la même largeur à 390 px : ${JSON.stringify(narrowWidths)}.`);
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   for (let remaining = 2; remaining > 0; remaining--) {
-    await clickOn('.omni-notification-region .omni-notification__dismiss');
-    await waitFor('une notification fermée', `document.querySelectorAll('.omni-notification-region .omni-notification').length === ${remaining - 1}`);
+    await clickOn('.lyra-notification-region .lyra-notification__dismiss');
+    await waitFor('une notification fermée', `document.querySelectorAll('.lyra-notification-region .lyra-notification').length === ${remaining - 1}`);
   }
   step('notifications courte et longue d\'une même pile : même largeur à 1280 et 390 px');
 
   // 3. Popovers: placed inside the window when opened, released when closed.
-  await session.visit('/components/popover', 'main .omni-popover > button[aria-haspopup="dialog"]');
-  await clickOn('main .omni-popover > button[aria-haspopup="dialog"]');
-  await waitFor('la bulle ouverte', "document.querySelector('main .omni-popover > button[aria-haspopup=\"dialog\"]').getAttribute('aria-expanded') === 'true'");
-  const placed = await evaluate(`(() => { const panel = [...document.querySelectorAll('.omni-popover [role="dialog"], .omni-popover__panel')].find(element => element.getClientRects().length > 0); const box = panel.getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: innerWidth, height: innerHeight }; })()`);
+  await session.visit('/components/popover', 'main .lyra-popover > button[aria-haspopup="dialog"]');
+  await clickOn('main .lyra-popover > button[aria-haspopup="dialog"]');
+  await waitFor('la bulle ouverte', "document.querySelector('main .lyra-popover > button[aria-haspopup=\"dialog\"]').getAttribute('aria-expanded') === 'true'");
+  const placed = await evaluate(`(() => { const panel = [...document.querySelectorAll('.lyra-popover [role="dialog"], .lyra-popover__panel')].find(element => element.getClientRects().length > 0); const box = panel.getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: innerWidth, height: innerHeight }; })()`);
   check(placed.left >= 0 && placed.right <= placed.width && placed.top >= 0 && placed.bottom <= placed.height, `Bulle hors de la fenêtre : ${JSON.stringify(placed)}.`);
-  await waitFor('le focus dans la bulle', "document.activeElement?.closest('.omni-popover__panel') !== null");
+  await waitFor('le focus dans la bulle', "document.activeElement?.closest('.lyra-popover__panel') !== null");
   await key('Escape', 'Escape', 27);
-  await waitFor('la bulle fermée', "document.querySelector('main .omni-popover > button[aria-haspopup=\"dialog\"]').getAttribute('aria-expanded') === 'false'");
-  await clickOn('main .omni-popover > button[aria-haspopup="dialog"]');
-  await waitFor('la bulle rouverte', "document.querySelector('main .omni-popover > button[aria-haspopup=\"dialog\"]').getAttribute('aria-expanded') === 'true'");
+  await waitFor('la bulle fermée', "document.querySelector('main .lyra-popover > button[aria-haspopup=\"dialog\"]').getAttribute('aria-expanded') === 'false'");
+  await clickOn('main .lyra-popover > button[aria-haspopup="dialog"]');
+  await waitFor('la bulle rouverte', "document.querySelector('main .lyra-popover > button[aria-haspopup=\"dialog\"]').getAttribute('aria-expanded') === 'true'");
   await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 850, deviceScaleFactor: 1, mobile: false });
   await pause(200);
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   await clickOn('main h1, h1');
-  await waitFor('la bulle fermée par un appui dehors', "document.querySelector('main .omni-popover > button[aria-haspopup=\"dialog\"]').getAttribute('aria-expanded') === 'false'");
+  await waitFor('la bulle fermée par un appui dehors', "document.querySelector('main .lyra-popover > button[aria-haspopup=\"dialog\"]').getAttribute('aria-expanded') === 'false'");
   step('bulle placée dans la fenêtre, fermée par Échap puis par un appui dehors');
 
   // 4. Tooltips: placed under the pointer, kept inside the window when « Show more » grows them.
-  await session.visit('/components/tooltips', '.omni-tooltip--expandable');
-  await hover('.omni-tooltip[data-omni-tooltip-track="pointer"] .omni-tooltip__trigger');
-  await waitFor('la bulle d\'aide placée sous le pointeur', "document.querySelector('.omni-tooltip[data-omni-tooltip-placed]')?.style.getPropertyValue('--omni-tooltip-x').endsWith('px') === true");
-  await hover('.omni-tooltip--expandable .omni-tooltip__trigger');
+  await session.visit('/components/tooltips', '.lyra-tooltip--expandable');
+  await hover('.lyra-tooltip[data-lyra-tooltip-track="pointer"] .lyra-tooltip__trigger');
+  await waitFor('la bulle d\'aide placée sous le pointeur', "document.querySelector('.lyra-tooltip[data-lyra-tooltip-placed]')?.style.getPropertyValue('--lyra-tooltip-x').endsWith('px') === true");
+  await hover('.lyra-tooltip--expandable .lyra-tooltip__trigger');
   await pause(300);
-  await clickOn('.omni-tooltip--expandable .omni-tooltip__more');
-  await waitFor('l\'aide dépliée', "document.querySelector('.omni-tooltip--expandable .omni-tooltip__more')?.getAttribute('aria-expanded') === 'true'");
-  const tip = await evaluate(`(() => { const box = document.querySelector('.omni-tooltip--expandable .omni-tooltip__content').getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: innerWidth, height: innerHeight }; })()`);
+  await clickOn('.lyra-tooltip--expandable .lyra-tooltip__more');
+  await waitFor('l\'aide dépliée', "document.querySelector('.lyra-tooltip--expandable .lyra-tooltip__more')?.getAttribute('aria-expanded') === 'true'");
+  const tip = await evaluate(`(() => { const box = document.querySelector('.lyra-tooltip--expandable .lyra-tooltip__content').getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: innerWidth, height: innerHeight }; })()`);
   check(tip.left >= 0 && tip.right <= tip.width + 1 && tip.top >= 0 && tip.bottom <= tip.height + 1, `Aide dépliée hors de la fenêtre : ${JSON.stringify(tip)}.`);
   await mouse('mouseMoved', { x: 5, y: 5 }, { button: 'none' });
-  await hover('button[title], [data-omni-title]');
-  await waitFor('l\'aide de l\'attribut title', "document.querySelector('.omni-title-tooltip.omni-title-tooltip--visible')?.textContent.trim().length > 0");
+  await hover('button[title], [data-lyra-title]');
+  await waitFor('l\'aide de l\'attribut title', "document.querySelector('.lyra-title-tooltip.lyra-title-tooltip--visible')?.textContent.trim().length > 0");
   await mouse('mouseMoved', { x: 5, y: 5 }, { button: 'none' });
 
   // A wide tooltip whose trigger sits 20 px from an edge stays inside the window, its arrow on the trigger, at
@@ -173,17 +173,17 @@ export async function overlaySteps(session, results) {
         host.style.left = ${JSON.stringify(edge === 'left' ? '20px' : 'auto')}; host.style.right = ${JSON.stringify(edge === 'right' ? '20px' : 'auto')};
       })()`);
       await pause(100);
-      await hover('#tooltip-expandable .omni-tooltip__trigger');
-      await waitFor(`l'aide large ouverte à ${edge === 'left' ? 'gauche' : 'droite'} en ${width} px`, "getComputedStyle(document.querySelector('#tooltip-expandable .omni-tooltip__content')).visibility === 'visible'");
+      await hover('#tooltip-expandable .lyra-tooltip__trigger');
+      await waitFor(`l'aide large ouverte à ${edge === 'left' ? 'gauche' : 'droite'} en ${width} px`, "getComputedStyle(document.querySelector('#tooltip-expandable .lyra-tooltip__content')).visibility === 'visible'");
       for (const moment of ['ouverte', 'après un défilement']) {
         if (moment !== 'ouverte') {
           await evaluate("document.body.dispatchEvent(new Event('scroll'))");
           await pause(100);
         }
         const box = await evaluate(`(() => {
-          const content = document.querySelector('#tooltip-expandable .omni-tooltip__content');
+          const content = document.querySelector('#tooltip-expandable .lyra-tooltip__content');
           const box = content.getBoundingClientRect();
-          const trigger = document.querySelector('#tooltip-expandable .omni-tooltip__trigger').getBoundingClientRect();
+          const trigger = document.querySelector('#tooltip-expandable .lyra-tooltip__trigger').getBoundingClientRect();
           return { left: box.left, right: box.right, width: innerWidth, arrow: box.left + parseFloat(getComputedStyle(content, '::after').left), centre: trigger.left + trigger.width / 2 };
         })()`);
         check(box.left >= 0 && box.right <= box.width && Math.abs(box.arrow - box.centre) <= 2,
@@ -223,7 +223,7 @@ export async function overlaySteps(session, results) {
 
   // The shell demo's sidebar watches its overflow; leaving the page releases it. Its first theme scope
   // keeps the snapshot of its look (SnapshotKey), rewritten when the appearance changes.
-  const snapshotKey = 'omnieurope.example.shell-theme';
+  const snapshotKey = 'lyraeuropa.example.shell-theme';
   await evaluate(`localStorage.removeItem(${JSON.stringify(snapshotKey)})`);
   await session.visit('/components/page-shell', '#shell-sidebar');
   const snapshot = `JSON.parse(localStorage.getItem(${JSON.stringify(snapshotKey)}) ?? 'null')`;
@@ -239,13 +239,13 @@ export async function overlaySteps(session, results) {
   // The miniature sits on a wide canvas that scrolls sideways: bring the column into the frame before the wheel turns.
   await evaluate(`document.querySelector(${JSON.stringify(`${scrollMain} p`)}).scrollIntoView({ block: 'nearest', inline: 'center' })`);
   await mouse('mouseWheel', await session.pointOf(`${scrollMain} p`), { button: 'none', deltaX: 0, deltaY: 60 });
-  await waitFor('la barre montrée pendant le défilement', `document.querySelector(${JSON.stringify(scrollMain)}).scrollTop > 0 && document.querySelector(${JSON.stringify(scrollMain)}).classList.contains('omni-main--scrolling')`);
-  await waitFor('la barre cachée après le défilement', `!document.querySelector(${JSON.stringify(scrollMain)}).classList.contains('omni-main--scrolling')`, 5_000);
+  await waitFor('la barre montrée pendant le défilement', `document.querySelector(${JSON.stringify(scrollMain)}).scrollTop > 0 && document.querySelector(${JSON.stringify(scrollMain)}).classList.contains('lyra-main--scrolling')`);
+  await waitFor('la barre cachée après le défilement', `!document.querySelector(${JSON.stringify(scrollMain)}).classList.contains('lyra-main--scrolling')`, 5_000);
   step('barre de défilement montrée le temps du défilement');
 
   // Tabs whose selected panel scrolls on its own: a wheel turn over the tab strip, outside the
   // panel but inside the named frame, scrolls the panel.
-  const tabsPanel = "[...document.querySelectorAll('#page-shell-tabs-scope .omni-tabs__panel')].find(panel => !panel.hidden)";
+  const tabsPanel = "[...document.querySelectorAll('#page-shell-tabs-scope .lyra-tabs__panel')].find(panel => !panel.hidden)";
   check(await evaluate(`${tabsPanel}.scrollHeight > ${tabsPanel}.clientHeight + 10`), 'Le panneau des onglets ne déborde pas : la molette ne prouverait rien.');
   await mouse('mouseWheel', await session.pointOf('#page-shell-tabs-scope [role="tab"]'), { button: 'none', deltaX: 0, deltaY: 80 });
   await waitFor('le panneau défilé par la molette sur la barre d\'onglets', `${tabsPanel}.scrollTop > 20`);
@@ -259,18 +259,18 @@ export async function overlaySteps(session, results) {
   step('groupe repliable lié');
 
   // The scroll strip lives in the overflow specimens of the stacks page.
-  await session.visit('/components/stacks', '.omni-stack-scroll');
+  await session.visit('/components/stacks', '.lyra-stack-scroll');
 
   await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
   await pause(500);
-  const strip = '.omni-stack--scroll, [class*="omni-stack-scroll"]';
-  const end = await evaluate(`(() => { const button = [...document.querySelectorAll('.omni-stack-scroll__button--end')].find(candidate => candidate.getClientRects().length > 0 && !candidate.disabled); if (!button) return null; button.id ||= 'probe-scroll-end'; return button.id; })()`);
+  const strip = '.lyra-stack--scroll, [class*="lyra-stack-scroll"]';
+  const end = await evaluate(`(() => { const button = [...document.querySelectorAll('.lyra-stack-scroll__button--end')].find(candidate => candidate.getClientRects().length > 0 && !candidate.disabled); if (!button) return null; button.id ||= 'probe-scroll-end'; return button.id; })()`);
   check(end !== null, `Aucun chevron de défilement visible à 375 px (${strip}).`);
   const scroller = await evaluate(`(() => { const button = document.getElementById(${JSON.stringify(end)}); const host = button.parentElement; const viewport = [...host.querySelectorAll('*')].find(element => element.scrollWidth > element.clientWidth + 1); viewport.id ||= 'probe-scroll-viewport'; return viewport.id; })()`);
   const before = await evaluate(`document.getElementById(${JSON.stringify(scroller)}).scrollLeft`);
   await clickOn(`#${end}`);
   await waitFor('la bande défilée vers la fin', `Math.abs(document.getElementById(${JSON.stringify(scroller)}).scrollLeft) > ${Math.abs(before) + 10}`);
-  const start = await evaluate(`(() => { const button = document.getElementById(${JSON.stringify(end)}).parentElement.querySelector('.omni-stack-scroll__button--start'); button.id ||= 'probe-scroll-start'; return button.id; })()`);
+  const start = await evaluate(`(() => { const button = document.getElementById(${JSON.stringify(end)}).parentElement.querySelector('.lyra-stack-scroll__button--start'); button.id ||= 'probe-scroll-start'; return button.id; })()`);
   await waitFor('le chevron de début actif', `!document.getElementById(${JSON.stringify(start)}).disabled && document.getElementById(${JSON.stringify(start)}).getClientRects().length > 0`);
   const middle = await evaluate(`document.getElementById(${JSON.stringify(scroller)}).scrollLeft`);
   await clickOn(`#${start}`);
@@ -279,14 +279,14 @@ export async function overlaySteps(session, results) {
 
   // 8. The page header's title strip on a phone: the demo title is short, so the probe lengthens it the
   // way a late value would; the chevron then scrolls it and the module watches that scroll.
-  await session.visit('/components/details', '#details-shell .omni-page-header__title');
-  const title = '#details-shell .omni-page-header__title';
+  await session.visit('/components/details', '#details-shell .lyra-page-header__title');
+  const title = '#details-shell .lyra-page-header__title';
   const shortTitle = await evaluate(`document.querySelector(${JSON.stringify(title)}).textContent`);
   await evaluate(`document.querySelector(${JSON.stringify(title)}).textContent = 'srv-paris-01-production-europe-ouest-grappe-principale-noeud-de-calcul-numero-quarante-deux'`);
-  await waitFor('le chevron de fin du titre', `document.querySelector('#details-shell .omni-page-header__scroll--end')?.getClientRects().length > 0`);
-  await clickOn('#details-shell .omni-page-header__scroll--end');
+  await waitFor('le chevron de fin du titre', `document.querySelector('#details-shell .lyra-page-header__scroll--end')?.getClientRects().length > 0`);
+  await clickOn('#details-shell .lyra-page-header__scroll--end');
   await waitFor('le titre défilé', `Math.abs(document.querySelector(${JSON.stringify(title)}).scrollLeft) > 10`);
-  await waitFor('le chevron de début du titre', `document.querySelector('#details-shell .omni-page-header__scroll--start')?.getClientRects().length > 0`);
+  await waitFor('le chevron de début du titre', `document.querySelector('#details-shell .lyra-page-header__scroll--start')?.getClientRects().length > 0`);
   await evaluate(`document.querySelector(${JSON.stringify(title)}).textContent = ${JSON.stringify(shortTitle)}`);
   step('titre d\'en-tête long défilé par son chevron à 375 px');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -294,9 +294,9 @@ export async function overlaySteps(session, results) {
 
   // The header's back button names no destination: it steps back in the history, to the page the
   // reader came from.
-  await session.visit('/components/badges', '.omni-badge');
-  await session.visit('/components/details', '#details-shell .omni-page-header__back');
-  await clickOn('#details-shell .omni-page-header__back');
+  await session.visit('/components/badges', '.lyra-badge');
+  await session.visit('/components/details', '#details-shell .lyra-page-header__back');
+  await clickOn('#details-shell .lyra-page-header__back');
   await waitFor('le retour à la page précédente', "location.pathname === '/components/badges'");
   step('retour sans destination : un pas en arrière dans l\'historique');
 
@@ -308,19 +308,19 @@ export async function overlaySteps(session, results) {
   const pinnedBox = `(() => {
     const header = document.getElementById('details-pinned');
     const rect = element => { const box = element.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, width: box.width, height: box.height }; };
-    const row = header.querySelector('.omni-page-header__row');
+    const row = header.querySelector('.lyra-page-header__row');
     // On a phone the title row lends its items to the frame (display: contents, R-26) and has no box of its
     // own: the end it aligns to is then the inner end of the frame.
-    const frame = header.querySelector('.omni-page-header__frame');
+    const frame = header.querySelector('.lyra-page-header__frame');
     const frameStyle = getComputedStyle(frame);
     const frameEnd = frame.getBoundingClientRect().right - parseFloat(frameStyle.borderRightWidth) - parseFloat(frameStyle.paddingRight);
     const rowBox = row.getClientRects().length > 0 ? rect(row) : { ...rect(row), right: frameEnd };
-    const back = header.querySelector('.omni-page-header__back');
-    const title = header.querySelector('.omni-page-header__title');
+    const back = header.querySelector('.lyra-page-header__back');
+    const title = header.querySelector('.lyra-page-header__title');
     const pinned = document.getElementById('details-pinned-relaunch');
-    const trigger = header.querySelector('.omni-page-header__menu .omni-overflow-menu__trigger');
-    const toggle = header.querySelector('.omni-page-header__toggle');
-    const trail = header.querySelector('.omni-page-header__trail');
+    const trigger = header.querySelector('.lyra-page-header__menu .lyra-overflow-menu__trigger');
+    const toggle = header.querySelector('.lyra-page-header__toggle');
+    const trail = header.querySelector('.lyra-page-header__trail');
     return { viewport: innerWidth, row: rowBox, back: rect(back), title: rect(title), trail: rect(trail), trailText: trail.innerText.trim(), pinned: rect(pinned), pinnedShown: pinned.getClientRects().length > 0, trigger: rect(trigger), toggleShown: toggle.getClientRects().length > 0, expanded: toggle.getAttribute('aria-expanded') };
   })()`;
   for (const width of [375, 320]) {
@@ -330,8 +330,8 @@ export async function overlaySteps(session, results) {
     await pause(400);
     for (const state of ['closed', 'open']) {
       if (state === 'open') {
-        await clickOn('#details-pinned .omni-page-header__toggle');
-        await waitFor('« Voir plus » ouvert', "document.querySelector('#details-pinned .omni-page-header__toggle')?.getAttribute('aria-expanded') === 'true'");
+        await clickOn('#details-pinned .lyra-page-header__toggle');
+        await waitFor('« Voir plus » ouvert', "document.querySelector('#details-pinned .lyra-page-header__toggle')?.getAttribute('aria-expanded') === 'true'");
         await pause(300);
       }
 
@@ -347,7 +347,7 @@ export async function overlaySteps(session, results) {
       check(box.trigger.left >= box.title.right - 1 && Math.abs(box.trigger.right - box.row.right) <= 1, `Le menu ⋮ n'est pas à l'extrémité de la ligne du titre ${where} : ${JSON.stringify({ trigger: box.trigger, title: box.title, row: box.row })}.`);
     }
 
-    await clickOn('#details-pinned .omni-page-header__toggle');
+    await clickOn('#details-pinned .lyra-page-header__toggle');
   }
 
   step('actions épinglées de l\'en-tête visibles sans clic sous la ligne 2 et menu ⋮ au bout de la ligne du titre à 375 et 320 px, « Voir plus » fermé et ouvert');
@@ -357,24 +357,24 @@ export async function overlaySteps(session, results) {
   // 9. The appearance window: the control size and the Black hole theme, whose canvas the scope draws.
   await session.visit('/components/theme', '#demo-appearance-window');
   await clickOn('#demo-appearance-window');
-  await waitFor('la fenêtre d\'apparence', "document.querySelectorAll('.omni-appearance-window .omni-appearance-window__scale').length === 2");
+  await waitFor('la fenêtre d\'apparence', "document.querySelectorAll('.lyra-appearance-window .lyra-appearance-window__scale').length === 2");
   // The size of the controls is the second scale row: enlarge with its button until its slider reads level 7.
-  await evaluate(`(async () => { const group = () => document.querySelectorAll('.omni-appearance-window .omni-appearance-window__scale')[1]; for (let guard = 0; guard < 12 && document.documentElement.dataset.oeControlSize !== '7'; guard++) { const level = Math.round(parseFloat(group().querySelector('input[type="range"]').value)); group().querySelectorAll('button')[level < 7 ? 1 : 0].click(); await new Promise(resolve => setTimeout(resolve, 150)); } })()`);
+  await evaluate(`(async () => { const group = () => document.querySelectorAll('.lyra-appearance-window .lyra-appearance-window__scale')[1]; for (let guard = 0; guard < 12 && document.documentElement.dataset.oeControlSize !== '7'; guard++) { const level = Math.round(parseFloat(group().querySelector('input[type="range"]').value)); group().querySelectorAll('button')[level < 7 ? 1 : 0].click(); await new Promise(resolve => setTimeout(resolve, 150)); } })()`);
   await waitFor('la taille des contrôles posée', "document.documentElement.dataset.oeControlSize === '7'").catch(async error => {
     // What the window held when the size did not land: which scale rows, their percentages and names, and the size set.
-    const state = await evaluate(`JSON.stringify({ size: document.documentElement.dataset.oeControlSize ?? null, rows: [...document.querySelectorAll('.omni-appearance-window .omni-appearance-window__scale')].map(group => ({ label: document.getElementById(group.closest('[aria-labelledby]').getAttribute('aria-labelledby'))?.textContent.trim(), percent: group.querySelector('.omni-slider__value')?.textContent.trim(), connected: group.isConnected })) })`);
+    const state = await evaluate(`JSON.stringify({ size: document.documentElement.dataset.oeControlSize ?? null, rows: [...document.querySelectorAll('.lyra-appearance-window .lyra-appearance-window__scale')].map(group => ({ label: document.getElementById(group.closest('[aria-labelledby]').getAttribute('aria-labelledby'))?.textContent.trim(), percent: group.querySelector('.lyra-slider__value')?.textContent.trim(), connected: group.isConnected })) })`);
     throw new Error(`${error.message} État : ${state}`);
   });
-  // The probe browser draws WebGL in software, which omni-black-hole.js refuses
+  // The probe browser draws WebGL in software, which lyra-black-hole.js refuses
   // (failIfMajorPerformanceCaveat) for the CSS field: the request loses that flag here so the drawing
   // path runs, and its slow frames bring the guard that holds the field still.
-  await evaluate(`(() => { const original = HTMLCanvasElement.prototype.getContext; window.__omniGetContext = original; HTMLCanvasElement.prototype.getContext = function (type, options) { return original.call(this, type, type === 'webgl' && options ? { ...options, failIfMajorPerformanceCaveat: false } : options); }; })()`);
-  await evaluate(`(() => { const select = document.querySelector('.omni-appearance-window select'); select.value = [...select.options].at(-1).value; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await evaluate(`(() => { const original = HTMLCanvasElement.prototype.getContext; window.__lyraGetContext = original; HTMLCanvasElement.prototype.getContext = function (type, options) { return original.call(this, type, type === 'webgl' && options ? { ...options, failIfMajorPerformanceCaveat: false } : options); }; })()`);
+  await evaluate(`(() => { const select = document.querySelector('.lyra-appearance-window select'); select.value = [...select.options].at(-1).value; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   // The canvas is drawn before the scope starts the script on it: the request keeps its relaxed flag
   // until the first frame sizes the canvas to the window, else start() can still meet the plain one.
   // The page also previews themes in its own scopes: the scope that follows the appearance is #theme-following.
-  await waitFor('le fond de Trou noir', "(() => { const canvas = document.querySelector('#theme-following .omni-theme-scope__canvas'); return canvas !== null && canvas.width === Math.round(innerWidth * Math.min(Math.max(devicePixelRatio || 1, 1), 2)); })()", 10_000);
-  await evaluate('HTMLCanvasElement.prototype.getContext = window.__omniGetContext');
+  await waitFor('le fond de Trou noir', "(() => { const canvas = document.querySelector('#theme-following .lyra-theme-scope__canvas'); return canvas !== null && canvas.width === Math.round(innerWidth * Math.min(Math.max(devicePixelRatio || 1, 1), 2)); })()", 10_000);
+  await evaluate('HTMLCanvasElement.prototype.getContext = window.__lyraGetContext');
   // The field follows the system's wish for less motion as it changes.
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await pause(200);
@@ -384,10 +384,10 @@ export async function overlaySteps(session, results) {
   await pause(200);
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   await evaluate("document.dispatchEvent(new Event('visibilitychange'))");
-  await evaluate(`(() => { const select = [...document.querySelectorAll('.omni-appearance-window select')][1]; select.value = [...select.options][1].value; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await evaluate(`(() => { const select = [...document.querySelectorAll('.lyra-appearance-window select')][1]; select.value = [...select.options][1].value; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await pause(300);
-  await evaluate(`(() => { const select = document.querySelector('.omni-appearance-window select'); select.value = [...select.options][0].value; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-  await waitFor('le fond de Trou noir retiré', "document.querySelector('#theme-following .omni-theme-scope__canvas') === null", 10_000);
+  await evaluate(`(() => { const select = document.querySelector('.lyra-appearance-window select'); select.value = [...select.options][0].value; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await waitFor('le fond de Trou noir retiré', "document.querySelector('#theme-following .lyra-theme-scope__canvas') === null", 10_000);
 
   // The window never overflows, whatever the theme (the Retro theme widens its buttons: uppercase,
   // weight 800, offset shadows). Every theme of the list, in light and dark, at text size 1, 5 and 10, in
@@ -397,14 +397,14 @@ export async function overlaySteps(session, results) {
   // `index` alone, so no single CDP command holds the page for the whole list.
   const sweepWindow = async index => {
     const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 40))));
-    const windowOf = () => document.querySelector('.omni-appearance-window');
+    const windowOf = () => document.querySelector('.lyra-appearance-window');
     const themeSelect = () => windowOf().querySelector('select');
-    const modeButtons = () => [...windowOf().querySelectorAll('.omni-appearance-window__modes button[role="radio"]')];
-    const densityItems = () => [...windowOf().querySelector('[role="radiogroup"]:not(.omni-appearance-window__modes)').querySelectorAll('.omni-select-bar__item')];
+    const modeButtons = () => [...windowOf().querySelectorAll('.lyra-appearance-window__modes button[role="radio"]')];
+    const densityItems = () => [...windowOf().querySelector('[role="radiogroup"]:not(.lyra-appearance-window__modes)').querySelectorAll('.lyra-select-bar__item')];
     // The text size is the first scale row (reduce button, slider, enlarge button, then default): step with its buttons until the slider reads the level asked.
     const setTextSize = async level => {
       for (let guard = 0; guard < 12; guard++) {
-        const group = windowOf().querySelectorAll('.omni-appearance-window__scale')[0];
+        const group = windowOf().querySelectorAll('.lyra-appearance-window__scale')[0];
         const shown = Math.round(parseFloat(group.querySelector('input[type="range"]').value));
         if (shown === level) return;
         group.querySelectorAll('button')[shown < level ? 1 : 0].click();
@@ -423,7 +423,7 @@ export async function overlaySteps(session, results) {
         const named = culprit ? `${culprit.tagName.toLowerCase()}.${String(culprit.className.baseVal ?? culprit.className).trim().split(/\s+/).slice(0, 2).join('.')}` : 'aucun élément';
         problems.push(`fenêtre ${dialog.scrollWidth}>${dialog.clientWidth} (${named})`);
       }
-      const footer = dialog.querySelector('.omni-appearance-window__footer');
+      const footer = dialog.querySelector('.lyra-appearance-window__footer');
       if (footer && footer.scrollWidth > footer.clientWidth) problems.push(`pied ${footer.scrollWidth}>${footer.clientWidth}`);
       // A button is cut when its content does not fit it: an element of it reaching past its box, or a
       // label wider than its line. The button's own scrollWidth is not read: the close button widens its
@@ -432,7 +432,7 @@ export async function overlaySteps(session, results) {
         if (button.getClientRects().length === 0) continue;
         const box = button.getBoundingClientRect();
         const outside = [...button.querySelectorAll('*')].find(element => { const own = element.getBoundingClientRect(); return own.width > 0 && (own.left < box.left - 1 || own.right > box.right + 1); });
-        const label = [...button.querySelectorAll('.omni-button__content')].find(element => element.scrollWidth > element.clientWidth + 1);
+        const label = [...button.querySelectorAll('.lyra-button__content')].find(element => element.scrollWidth > element.clientWidth + 1);
         if (outside || label) problems.push(`bouton « ${nameOf(button)} » ${outside ? 'déborde' : `libellé ${label.scrollWidth}>${label.clientWidth}`}`);
       }
 
@@ -494,7 +494,7 @@ export async function overlaySteps(session, results) {
   for (const width of [1280, 375]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: width < 600 ? 812 : 900, deviceScaleFactor: 1, mobile: width < 600 });
     await pause(300);
-    const themeCount = await evaluate("document.querySelector('.omni-appearance-window select').options.length");
+    const themeCount = await evaluate("document.querySelector('.lyra-appearance-window select').options.length");
     const swept = { themes: themeCount, combinations: 0, failures: [] };
     for (let index = 0; index < themeCount; index++) {
       const part = await evaluate(`(${sweepWindow})(${index})`);
@@ -511,16 +511,16 @@ export async function overlaySteps(session, results) {
   step('fenêtre d\'apparence sans débordement : chaque thème, clair et sombre, texte 1, 5 et 10, densité compacte et aérée, à 1280 et 375 px');
 
   // The window is moved by its header.
-  const header =await session.pointOf('section.omni-dialog [data-omni-dialog-drag-handle]');
+  const header =await session.pointOf('section.lyra-dialog [data-lyra-dialog-drag-handle]');
   const grip = { x: header.x - 60, y: header.y };
-  const left = await evaluate("document.querySelector('section.omni-dialog').getBoundingClientRect().left");
+  const left = await evaluate("document.querySelector('section.lyra-dialog').getBoundingClientRect().left");
   await mouse('mouseMoved', grip, { button: 'none' });
   await mouse('mousePressed', grip);
   for (let index = 1; index <= 5; index++) await mouse('mouseMoved', { x: grip.x - index * 20, y: grip.y + index * 10 }, { buttons: 1 });
   await mouse('mouseReleased', { x: grip.x - 100, y: grip.y + 50 });
-  await waitFor('la fenêtre déplacée', `Math.abs(document.querySelector('section.omni-dialog').getBoundingClientRect().left - ${left}) > 40`);
-  await clickOn('.omni-appearance-window .omni-dialog__close');
-  await waitFor('la fenêtre fermée', "document.querySelector('.omni-appearance-window') === null || document.querySelector('.omni-appearance-window').getClientRects().length === 0");
+  await waitFor('la fenêtre déplacée', `Math.abs(document.querySelector('section.lyra-dialog').getBoundingClientRect().left - ${left}) > 40`);
+  await clickOn('.lyra-appearance-window .lyra-dialog__close');
+  await waitFor('la fenêtre fermée', "document.querySelector('.lyra-appearance-window') === null || document.querySelector('.lyra-appearance-window').getClientRects().length === 0");
   step('fenêtre d\'apparence : taille des contrôles, Trou noir et retour, déplacée, fermée');
 
   // 10. Form helpers: the first invalid field focused on submit, a text copied by its button.
@@ -533,8 +533,8 @@ export async function overlaySteps(session, results) {
   const origin = new URL(await evaluate('location.href')).origin;
   await send('Browser.grantPermissions', { origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-  await session.visit('/components/code-reading', '.omni-code-block__copy');
-  await clickOn('.omni-code-block__copy');
+  await session.visit('/components/code-reading', '.lyra-code-block__copy');
+  await clickOn('.lyra-code-block__copy');
   await waitFor('le texte copié', "navigator.clipboard.readText().then(text => text.includes('dotnet test'))");
   await send('Emulation.setFocusEmulationEnabled', { enabled: false });
   step('bloc de code copié dans le presse-papiers');
@@ -544,14 +544,14 @@ export async function overlaySteps(session, results) {
   await session.visit('/components/dialogs', '#dialog-sticky');
   await evaluate("[...document.querySelectorAll('button')].find(button => button.textContent.trim() === 'Edit the file').click()");
   await waitFor('le formulaire ouvert', "document.querySelector('#dialogs-example-owner') !== null");
-  const dialogBody = "document.querySelector('.omni-dialog__content')";
+  const dialogBody = "document.querySelector('.lyra-dialog__content')";
   const room = await evaluate(`${dialogBody}.scrollHeight`);
   await evaluate("document.querySelector('#dialogs-example-owner').scrollIntoView({ block: 'end' })");
   await clickOn('#dialogs-example-owner');
-  await waitFor('la liste ouverte', "document.querySelector('.omni-autocomplete__results--floating [role=option]') !== null");
+  await waitFor('la liste ouverte', "document.querySelector('.lyra-autocomplete__results--floating [role=option]') !== null");
   await pause(100);
   const list = await evaluate(`(() => {
-    const list = document.querySelector('.omni-autocomplete__results--floating');
+    const list = document.querySelector('.lyra-autocomplete__results--floating');
     const box = list.getBoundingClientRect();
     const input = document.querySelector('#dialogs-example-owner').getBoundingClientRect();
     const bottom = document.elementFromPoint(box.left + box.width / 2, box.bottom - 4);
@@ -559,7 +559,7 @@ export async function overlaySteps(session, results) {
       position: getComputedStyle(list).position,
       widths: [box.width, input.width],
       apart: box.top >= input.bottom - 1 || box.bottom <= input.top + 1,
-      onTop: bottom?.closest('.omni-autocomplete__results') === list,
+      onTop: bottom?.closest('.lyra-autocomplete__results') === list,
       inWindow: box.bottom <= innerHeight && box.top >= 0,
       scroll: ${dialogBody}.scrollHeight
     });
@@ -573,12 +573,12 @@ export async function overlaySteps(session, results) {
   await evaluate(`(() => {
     const table = document.createElement('table');
     table.id = 'probe-cut-cells';
-    table.className = 'omni-data-grid';
+    table.className = 'lyra-data-grid';
     table.innerHTML = '<tbody><tr><td><button type="button">Une action au nom bien trop long pour la cellule</button></td><td>Un texte bien trop long pour tenir dans sa cellule</td></tr></tbody>';
     document.querySelector('main').prepend(table);
     for (const cell of table.querySelectorAll('td')) cell.style.cssText = 'max-width: 60px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;';
   })()`);
-  const anyTip = "document.querySelector('.omni-title-tooltip--visible') !== null";
+  const anyTip = "document.querySelector('.lyra-title-tooltip--visible') !== null";
   await hover('#probe-cut-cells td:nth-child(1)');
   await pause(900);
   check(!(await evaluate(anyTip)), 'une cellule de commandes montre une bulle de texte coupé');

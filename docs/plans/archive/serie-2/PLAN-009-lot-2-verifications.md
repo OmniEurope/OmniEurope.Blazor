@@ -17,7 +17,7 @@ Les sept tests unitaires de préférences ajoutés sont d’abord exécutés ava
 ## Changements minimaux
 
 - `html-editor/tables.js` : déplacer une cellule ancrée dans la ligne supprimée seulement si une ligne suivante existe. Les calculs de grille, les autres commandes et le traitement des fusions valides restent conservés.
-- `omni-preferences.js` : `get` consulte d’abord la copie mémoire d’une écriture persistante échouée ; `entries` n’écrase pas cette copie par l’ancienne valeur du stockage. Le nettoyage mémoire après une écriture persistante réussie reste présent.
+- `lyra-preferences.js` : `get` consulte d’abord la copie mémoire d’une écriture persistante échouée ; `entries` n’écrase pas cette copie par l’ancienne valeur du stockage. Le nettoyage mémoire après une écriture persistante réussie reste présent.
 - Régression de tableau ajoutée à la sonde existante de l’éditeur : collage, suppression, ligne voisine et suite du document contrôlées. Sept régressions de préférences couvrent la priorité mémoire, le préfixe, les écritures successives, la réconciliation, les suppressions, la tombstone et le refus de lecture. Aucune API, dépendance, baseline ou exception modifiée ; les assertions existantes de ces parcours sont conservées. La correction d’assertion du test adjacent est décrite séparément.
 
 ## Preuves après modification
@@ -53,6 +53,6 @@ Preuve après correction : dix exécutions consécutives réussies, un test rée
 
 ## Limites et conservation
 
-Le module JavaScript n’exporte ni remove ni clear. La suppression applicative passe par `OmniPreferences.RemoveAsync`, qui écrit une tombstone datée ; aucune nouvelle API de suppression n’est inventée. Les tests du retrait et du vidage ci-dessus utilisent les opérations natives du stockage après réconciliation. Le test de quota prouve le module extrait, le stockage natif et le contenu de la tombstone ; il ne prouve pas à lui seul un trajet C#/HTTP/PostgreSQL sous quota.
+Le module JavaScript n’exporte ni remove ni clear. La suppression applicative passe par `LyraPreferences.RemoveAsync`, qui écrit une tombstone datée ; aucune nouvelle API de suppression n’est inventée. Les tests du retrait et du vidage ci-dessus utilisent les opérations natives du stockage après réconciliation. Le test de quota prouve le module extrait, le stockage natif et le contenu de la tombstone ; il ne prouve pas à lui seul un trajet C#/HTTP/PostgreSQL sous quota.
 
 Les journaux, métadonnées du paquet, captures, consoles et fixtures sont conservés dans le dossier local de preuves du lot 2, daté du 2026-10-30. L’instance de fixture d’abord lancée dans le bac à sable était inaccessible au navigateur ; la preuve réelle utilise une origine locale joignable. Les clés de test sont nettoyées. Aucun seuil, garde ou délai assoupli. Les autres lots, dont la couverture A360-007, restent ouverts.

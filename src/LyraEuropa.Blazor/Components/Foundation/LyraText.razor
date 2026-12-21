@@ -1,0 +1,27 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@switch (Element)
+{
+    case LyraTextElement.Paragraph:
+        <p @attributes="AdditionalAttributes" id="@Id" class="@TextClass">@ChildContent</p>
+        break;
+    case LyraTextElement.Strong:
+        <strong @attributes="AdditionalAttributes" id="@Id" class="@TextClass">@ChildContent</strong>
+        break;
+    case LyraTextElement.Emphasis:
+        <em @attributes="AdditionalAttributes" id="@Id" class="@TextClass">@ChildContent</em>
+        break;
+    case LyraTextElement.Small:
+        <small @attributes="AdditionalAttributes" id="@Id" class="@TextClass">@ChildContent</small>
+        break;
+    case LyraTextElement.Title:
+        <strong @attributes="AdditionalAttributes" id="@Id" class="@TextClass">@ChildContent</strong>
+        break;
+    case LyraTextElement.Caption:
+        <small @attributes="AdditionalAttributes" id="@Id" class="@TextClass">@ChildContent</small>
+        break;
+    default:
+        <span @attributes="AdditionalAttributes" id="@Id" class="@TextClass">@ChildContent</span>
+        break;
+}

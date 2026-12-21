@@ -1,0 +1,36 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<button @attributes="AdditionalAttributes"
+        id="@Id"
+        class="@Css("lyra-sidebar-toggle")"
+        type="button"
+        aria-controls="@Controls"
+        aria-expanded="@(Open ? "true" : "false")"
+        aria-label="@EffectiveLabel"
+        @onclick="ToggleAsync">
+    @if (ChildContent is not null)
+    {
+        @ChildContent
+    }
+    else if (!Open)
+    {
+        <LyraIcon Name="LyraIconName.Menu" />
+    }
+    else if (OpenIcon is not null)
+    {
+        @OpenIcon
+    }
+    else if (Reveal == LyraSidebarReveal.Overlay)
+    {
+        @* An overlaid menu covers the page at every width and shows how to dismiss it. *@
+        <LyraIcon Name="LyraIconName.Close" />
+    }
+    else
+    {
+        @* Both glyphs, one shown per width: the menu while the sidebar sits beside the content, the cross
+           on a phone where it covers the page (a pushing sidebar floats there too). *@
+        <LyraIcon Name="LyraIconName.Menu" Class="lyra-sidebar-toggle__wide" />
+        <LyraIcon Name="LyraIconName.Close" Class="lyra-sidebar-toggle__narrow" />
+    }
+</button>

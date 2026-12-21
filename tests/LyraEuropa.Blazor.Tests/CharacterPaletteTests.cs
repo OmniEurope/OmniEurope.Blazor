@@ -1,0 +1,192 @@
+using System.Globalization;
+using Bunit;
+using Microsoft.AspNetCore.Components.Web;
+using LyraEuropa.Blazor.Components;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// <see cref="LyraCharacterPalette"/> on its own, then under <see cref="LyraHtmlEditor"/> through its
+/// <c>Characters</c> parameter. The surface script is bUnit's module double.
+/// </summary>
+public sealed class CharacterPaletteTests : LyraBunitContext
+{
+
+    /// <summary>The combining acute accent (U+0301): after a letter, one grapheme of two characters.</summary>
+    private const char Acute = (char)0x0301;
+
+    /// <summary>The value the editors of this class start from.</summary>
+    private const string StartingValue = "<p>A</p>";
+
+    private static readonly IReadOnlyList<string> French = ["é", "è", "ç", "œ", "«", "»"];
+
+    [Fact]
+    public void Palette_DrawsEachCharacter_AsALabelledButtonOfAToolbar()
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+            var palette = Render<LyraCharacterPalette>(parameters => parameters
+                .Add(component => component.Characters, ["é", "«", "ß", "œ"]));
+
+            var bar = palette.Find(".lyra-character-palette");
+            Assert.Equal("toolbar", bar.GetAttribute("role"));
+            Assert.Equal("Caractères spéciaux", bar.GetAttribute("aria-label"));
+            var buttons = palette.FindAll(".lyra-character-palette__character");
+            Assert.Equal(["é", "«", "ß", "œ"], buttons.Select(button => button.TextContent));
+            Assert.Equal(["Insérer é", "Insérer «", "Insérer ß", "Insérer œ"], buttons.Select(button => button.GetAttribute("aria-label")));
+            Assert.All(buttons, button => Assert.Equal("button", button.GetAttribute("type")));
+            Assert.Equal("Majuscules", palette.Find(".lyra-character-palette__case").GetAttribute("aria-label"));
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
+    [Fact]
+    public void Palette_TakesTheHostsLabels_AndLeavesEmptyItemsOut()
+    {
+        var palette = Render<LyraCharacterPalette>(parameters => parameters
+            .Add(component => component.Characters, ["ä", "", "ö"])
+            .Add(component => component.Label, "Deutsch")
+            .Add(component => component.UppercaseLabel, "Groß")
+            .Add(component => component.Class, "host"));
+
+        Assert.Equal("Deutsch", palette.Find(".lyra-character-palette").GetAttribute("aria-label"));
+        Assert.Contains("host", palette.Find(".lyra-character-palette").ClassList);
+        Assert.Equal("Groß", palette.Find(".lyra-character-palette__case").GetAttribute("aria-label"));
+        Assert.Equal(["ä", "ö"], palette.FindAll(".lyra-character-palette__character").Select(button => button.TextContent));
+    }
+
+    [Fact]
+    public async Task OnSelect_GetsTheFormShown_LowerThenUpperOnceTheToggleIsPressed()
+    {
+        var chosen = new List<string>();
+        var palette = Render<LyraCharacterPalette>(parameters => parameters
+            .Add(component => component.Characters, French)
+            .Add(component => component.OnSelect, (string character) => chosen.Add(character)));
+        var toggle = palette.Find(".lyra-character-palette__case");
+        Assert.Equal("false", toggle.GetAttribute("aria-pressed"));
+
+        await Character(palette, 0).ClickAsync(new MouseEventArgs());
+        await toggle.ClickAsync(new MouseEventArgs());
+
+        Assert.Equal("true", palette.Find(".lyra-character-palette__case").GetAttribute("aria-pressed"));
+        Assert.True(palette.Instance.IsUppercase);
+        Assert.Equal(["É", "È", "Ç", "Œ", "«", "»"], palette.FindAll(".lyra-character-palette__character").Select(button => button.TextContent));
+
+        await Character(palette, 3).ClickAsync(new MouseEventArgs());
+        // A character without an uppercase form is handed out as it is.
+        await Character(palette, 4).ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(["é", "Œ", "«"], chosen);
+    }
+
+    [Fact]
+    public async Task ShiftClick_GetsTheUppercaseForm_WithoutPressingTheToggle()
+    {
+        var chosen = new List<string>();
+        var palette = Render<LyraCharacterPalette>(parameters => parameters
+            .Add(component => component.Characters, ["ç", "ß", "e" + Acute])
+            .Add(component => component.OnSelect, (string character) => chosen.Add(character)));
+
+        await Character(palette, 0).ClickAsync(new MouseEventArgs { ShiftKey = true });
+        await Character(palette, 1).ClickAsync(new MouseEventArgs { ShiftKey = true });
+        await Character(palette, 2).ClickAsync(new MouseEventArgs { ShiftKey = true });
+        await Character(palette, 0).ClickAsync(new MouseEventArgs());
+
+        // ß has no single uppercase letter by the invariant culture; a grapheme keeps its combining mark.
+        Assert.Equal(["Ç", "ß", "E" + Acute, "ç"], chosen);
+        Assert.Equal("false", palette.Find(".lyra-character-palette__case").GetAttribute("aria-pressed"));
+    }
+
+    [Fact]
+    public void Toggle_IsLeftOut_WhenNoCharacterHasAnUppercaseForm_OrWhenTheHostHidesIt()
+    {
+        var punctuation = Render<LyraCharacterPalette>(parameters => parameters
+            .Add(component => component.Characters, ["«", "»", "–", "ß"]));
+        var hidden = Render<LyraCharacterPalette>(parameters => parameters
+            .Add(component => component.Characters, French)
+            .Add(component => component.ShowUppercaseToggle, false));
+
+        Assert.Empty(punctuation.FindAll(".lyra-character-palette__case"));
+        Assert.Empty(punctuation.FindAll("[role=separator]"));
+        Assert.Equal(4, punctuation.FindAll(".lyra-character-palette__character").Count);
+        Assert.Empty(hidden.FindAll(".lyra-character-palette__case"));
+    }
+
+    [Fact]
+    public void EveryButton_PreventsTheDefaultOfMouseDown_SoAnEditorKeepsItsCaret()
+    {
+        var palette = Render<LyraCharacterPalette>(parameters => parameters
+            .Add(component => component.Characters, French));
+
+        var buttons = palette.FindAll("button");
+        Assert.Equal(French.Count + 1, buttons.Count);
+        Assert.All(buttons, button => Assert.True(button.HasAttribute("blazor:onmousedown:preventDefault")));
+    }
+
+    [Fact]
+    public void Editor_DrawsNoPalette_UnlessCharactersAreGivenAndTheEditorIsEditable()
+    {
+        SetupSurface();
+
+        Assert.Empty(RenderEditor(null).FindAll(".lyra-character-palette"));
+        Assert.Empty(RenderEditor([]).FindAll(".lyra-character-palette"));
+        Assert.Empty(RenderEditor(French, readOnly: true).FindAll(".lyra-character-palette"));
+        Assert.Empty(RenderEditor(French, disabled: true).FindAll(".lyra-character-palette"));
+        Assert.Empty(RenderEditor(French, mode: LyraHtmlEditorMode.Source).FindAll(".lyra-character-palette"));
+
+        var editor = RenderEditor(French);
+        var palette = editor.Find(".lyra-html-editor .lyra-character-palette");
+        Assert.Contains("lyra-html-editor__palette", palette.ClassList);
+        Assert.Equal(editor.Find(".lyra-html-editor__surface").GetAttribute("id"), palette.GetAttribute("aria-controls"));
+        // Under the surface: the palette follows it in the document.
+        Assert.Contains("lyra-html-editor__surface", palette.PreviousElementSibling!.ClassList);
+        Assert.Equal(French.Count, editor.FindAll(".lyra-character-palette__character").Count);
+    }
+
+    [Fact]
+    public async Task Editor_TypesTheChosenCharacterAtTheCaret_ThroughTheSurfaceTextInsertion_AsOneUndoStep()
+    {
+        var module = SetupSurface();
+        module.Setup<string?>("exec", _ => true).SetResult("<p>AÉ</p>");
+        var changes = new List<string>();
+        var value = StartingValue;
+        var editor = this.RenderTrackedHtmlEditor(value, () => value, changes, parameters => parameters
+            .Add(component => component.Commands, [LyraHtmlEditorCommands.Undo])
+            .Add(component => component.Characters, French));
+        Assert.True(editor.Find("[data-command=undo]").HasAttribute("disabled"));
+
+        await editor.Find(".lyra-character-palette__case").ClickAsync(new MouseEventArgs());
+        await editor.FindAll(".lyra-character-palette__character")[0].ClickAsync(new MouseEventArgs());
+
+        var exec = Assert.Single(module.Invocations["exec"]);
+        Assert.Equal("inserttext", exec.Arguments[1]);
+        Assert.Equal("É", exec.Arguments[2]);
+        Assert.Equal(["<p>AÉ</p>"], changes);
+        Assert.False(editor.Find("[data-command=undo]").HasAttribute("disabled"));
+    }
+
+    /// <summary>A character button found again: a click renders the palette anew.</summary>
+    private static AngleSharp.Dom.IElement Character(IRenderedComponent<LyraCharacterPalette> palette, int index) =>
+        palette.FindAll(".lyra-character-palette__character")[index];
+
+    private BunitJSModuleInterop SetupSurface() => JSInterop.SetupHtmlEditorSurface();
+
+    private IRenderedComponent<LyraHtmlEditor> RenderEditor(
+        IReadOnlyList<string>? characters,
+        bool readOnly = false,
+        bool disabled = false,
+        LyraHtmlEditorMode mode = LyraHtmlEditorMode.Visual)
+    {
+        var value = StartingValue;
+        return this.RenderTrackedHtmlEditor(value, () => value, extra: parameters => parameters
+            .Add(component => component.ReadOnly, readOnly)
+            .Add(component => component.Disabled, disabled)
+            .Add(component => component.Mode, mode)
+            .Add(component => component.Characters, characters));
+    }
+}

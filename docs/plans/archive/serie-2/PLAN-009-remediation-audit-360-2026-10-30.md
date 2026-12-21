@@ -9,7 +9,7 @@ Résoudre les quinze constats de l’audit du 30 octobre par changements minimau
 
 L’audit initial porte sur `develop` à `76daf06203bc285a4431823360b113633abd3a18` : 2 408 fichiers examinés, quinze constats (huit moyens, sept faibles). Ses identifiants ci-dessous sont ceux du **2026-10-30**, distincts des identifiants du PLAN-007 du 29 octobre. Rapport et preuves originaux conservés dans le dossier local de preuves de la session du 2026-10-30. Les sources et gardes du dépôt restent l’autorité.
 
-La branche du voile `work/veil-k3m9`, commit `80ddc8c8c98048949eabe4bd14e6c9bf6d321f7d`, ajoute `OmniPageVeil.Opacity` avec défaut 85 %. Son [audit distinct](../../../audits/audit-branche-voile-2026-10-30.md) est intégré au présent plan. Elle ne clôt aucun des quinze constats. Ses deux écarts documentaires sont suivis séparément, sans renuméroter l’audit initial.
+La branche du voile `work/veil-k3m9`, commit `80ddc8c8c98048949eabe4bd14e6c9bf6d321f7d`, ajoute `LyraPageVeil.Opacity` avec défaut 85 %. Son [audit distinct](../../../audits/audit-branche-voile-2026-10-30.md) est intégré au présent plan. Elle ne clôt aucun des quinze constats. Ses deux écarts documentaires sont suivis séparément, sans renuméroter l’audit initial.
 
 ## Priorités et traçabilité
 
@@ -47,7 +47,7 @@ Lot 1 livré : Languages passe avec Parallel 4, 2 et 1 (316 mesures à chaque pa
 ### Lot 2 : protéger la page et les préférences, P1
 
 - [x] **A360-001** : dans `wwwroot/html-editor/tables.js`, reproduire le collage d’une cellule B avec `rowspan="2"` en dernière ligne, puis Delete row. Traiter l’absence de ligne suivante dans le chemin existant. Rejouer une suppression ordinaire, des cellules fusionnées valides et la conservation des cellules voisines.
-- [x] **A360-002** : dans `wwwroot/omni-preferences.js`, reproduire un vrai quota localStorage sur une origine de test isolée : ancienne valeur persistée, écriture nouvelle non persistable, lecture par `get` et `entries`. Faire primer le repli mémoire approprié et contrôler sa réconciliation après une nouvelle écriture persistante réussie, ainsi que remove et clear.
+- [x] **A360-002** : dans `wwwroot/lyra-preferences.js`, reproduire un vrai quota localStorage sur une origine de test isolée : ancienne valeur persistée, écriture nouvelle non persistable, lecture par `get` et `entries`. Faire primer le repli mémoire approprié et contrôler sa réconciliation après une nouvelle écriture persistante réussie, ainsi que remove et clear.
 
 Contrôle : dans un vrai navigateur, l’éditeur reste utilisable, la cellule supprimée disparaît et les cellules attendues restent présentes, sans JSException. Pour les préférences, les deux lectures rendent la nouvelle valeur après échec persistant ; après libération du quota et écriture réussie, elles rendent la nouvelle valeur persistée. Extraire le module du nupkg frais et comparer son SHA avant la preuve. Nettoyer uniquement les clés de test. Cette preuve JS ne vaut pas preuve C#/HTTP/PostgreSQL : ajouter le parcours consommateur réel si le contrat de cette couche est concerné par le correctif.
 
@@ -57,7 +57,7 @@ Lot 2 livré : les deux défauts sont reproduits avant modification puis vérifi
 
 - [x] **A360-003, P1** : reproduire l’ouverture du calendrier puis l’activation de ReadOnly au clavier, sans clic extérieur, et le choix d’un jour. Fermer le panneau ou refuser la mutation dans le chemin existant. Vérifier Disabled et les chemins analogues TimePicker/DateTimePicker avant de décider quels fichiers doivent changer ; les trois défauts sont désormais reproduits puis vérifiés en exécution.
 - [x] **A360-006, P1** : corriger seulement la composition de `DialogsExample.razor` pour donner une action explicite de fermeture quand Dismissible est faux. Conserver le contrat de la primitive : Échap et fond ne doivent pas devenir des fermetures implicites dans ce cas.
-- [x] **A360-005, P2** : dans `OmniMailTemplateEditor`, insérer la variable textuelle dans la face source active avec le chemin et la sélection existants. Rejouer aussi sujet, face visuelle, remplacement de sélection et variable de type Block.
+- [x] **A360-005, P2** : dans `LyraMailTemplateEditor`, insérer la variable textuelle dans la face source active avec le chemin et la sélection existants. Rejouer aussi sujet, face visuelle, remplacement de sélection et variable de type Block.
 
 Contrôle : navigateur réel, valeur et événement lié inchangés après verrouillage ; réactivation permettant une sélection normale. Le dialogue Information s’ouvre puis se ferme par son action et restitue le focus, avec les deux réglages Dismissible. En source mail, le token apparaît exactement au caret, une seule fois, puis reste présent après aller-retour visuel/source ; les autres modes conservent leur comportement. Ajouter les tests ciblés de ces contrats sans modifier l’API.
 
@@ -67,7 +67,7 @@ Lot 3 livré : six parcours navigateur avec compteurs vérifient les trois séle
 
 - [x] **A360-004** : la trace confirme le choix erroné de la zone principale avant le défileur local contraint, avec une disponibilité négative. Le correctif distingue le cadre contraint de l’enveloppe automatique ; cadre imbriqué, redimensionnement, contenu de dialogue, apparition différée et cadre simple vérifiés. La fixture de contenu de dialogue éprouve le module et les styles réels, sans prétendre exercer un dialogue Blazor complet.
 - [x] **A360-009** : les chevrons latéraux suivent les jetons de densité existants dans `05-layout.css`, sans nouvelle exception STD-BTN. Hystérésis, butées et absence de déplacement du contenu vérifiées.
-- [x] **A360-010** : la règle CSS incomplète de `site/OmniEurope.Blazor.Showcase/wwwroot/app.css` est fermée avant celles des éditeurs. Bordures, padding et hauteur utile de 24 rem mesurés dans les deux modes et largeurs. Aucun autre ajustement esthétique.
+- [x] **A360-010** : la règle CSS incomplète de `site/LyraEuropa.Blazor.Showcase/wwwroot/app.css` est fermée avant celles des éditeurs. Bordures, padding et hauteur utile de 24 rem mesurés dans les deux modes et largeurs. Aucun autre ajustement esthétique.
 
 Contrôle : à 1280 × 900, mesurer le cadre et la grille remplie, sans l’écart vide initial de 338 px, puis redimensionner et vérifier la mise à jour. Rejouer Scripts pour la grille et les chevrons, et Density ; les trois invariants de remplissage et les 42 mesures de chevrons initialement en échec doivent être satisfaits, sans nouvelle exception. Vérifier les deux pages d’éditeur : bordure et padding réellement appliqués, cadre du comparateur à 24 rem (384 px avec racine à 16 px). Captures et styles calculés, clair/sombre et largeur mobile, console et CSP contrôlées. Vérifier aussi le voile à 85 % et 100 % car il partage la feuille de disposition.
 
@@ -75,7 +75,7 @@ Lot 4 livré : les trois constats initiaux sont reproduits puis vérifiés ; Den
 
 ### Lot 5 : rétablir la porte de couverture, P1 bloquant la livraison
 
-- [x] **A360-007** : recalculer la couverture après les lots précédents, puis couvrir les scénarios publics encore manquants des six fichiers : `OmniValidationSummary.razor`, son code-behind, `OmniMain.razor.cs`, `OmniPanelMenuFilter.cs`, `OmniPanelMenuItem.razor.cs` et `OmniSiteSearch.razor.cs`. Inclure le renommage d’une entrée déjà filtrée et la notification de ses ancêtres.
+- [x] **A360-007** : recalculer la couverture après les lots précédents, puis couvrir les scénarios publics encore manquants des six fichiers : `LyraValidationSummary.razor`, son code-behind, `LyraMain.razor.cs`, `LyraPanelMenuFilter.cs`, `LyraPanelMenuItem.razor.cs` et `LyraSiteSearch.razor.cs`. Inclure le renommage d’une entrée déjà filtrée et la notification de ses ancêtres.
 
 Contrôle : un unique rapport Cobertura frais et le TRX correspondant, tests réellement exécutés, puis `eng/Test-Coverage.ps1` et `eng/Test-Crap.ps1` acceptés. La base auditée avait une ligne et vingt branches manquantes ; remesurer les positions après fusion. Ne pas tester des détails sans comportement observable uniquement pour atteindre un chiffre. Garder baseline, exceptions, seuils et assertions ; si un chemin est prouvé inaccessible, demander une décision explicite plutôt que le masquer. Des tests verts seuls ne clôturent pas les autres défauts.
 

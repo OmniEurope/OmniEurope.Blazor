@@ -1,4 +1,4 @@
-// Measures, in the published showcase and in a real Chromium through CDP, that the app bar (OmniHeader)
+// Measures, in the published showcase and in a real Chromium through CDP, that the app bar (LyraHeader)
 // keeps one line on a narrow window (consumer report of 2026-12-17: at 420 px the bar wrapped to two
 // lines, 83 px high, and pushed the user menu to a second line). The header of the application shell
 // example of /components/page-shell is copied, with its real markup and the library's own style sheet,
@@ -18,7 +18,7 @@ const { endpoint, siteUrl } = probeOptions('Test-ShowcaseHeaderProbe.mjs');
 const { evaluate, waitFor, start, visit, finish, send } = await openShowcaseSession(endpoint, 'Header');
 const results = [];
 
-const shell = 'header.omni-header--brand-collapsible:has(.omni-window-controls)';
+const shell = 'header.lyra-header--brand-collapsible:has(.lyra-window-controls)';
 await start(siteUrl);
 await visit('/components/page-shell', shell);
 
@@ -35,11 +35,11 @@ await evaluate(`(() => {
   host.style.zIndex = '9999';
   const bar = source.cloneNode(true);
   for (const child of [...bar.children]) {
-    if (child.tagName === 'FORM' || child.classList.contains('omni-badge')) child.remove();
+    if (child.tagName === 'FORM' || child.classList.contains('lyra-badge')) child.remove();
   }
-  const buttons = [...bar.querySelectorAll(':scope > .omni-button')];
+  const buttons = [...bar.querySelectorAll(':scope > .lyra-button')];
   buttons.slice(1).forEach(button => button.remove());
-  bar.querySelector('.omni-header__brand-name').textContent = 'Contoso Studio Edition';
+  bar.querySelector('.lyra-header__brand-name').textContent = 'Contoso Studio Edition';
   host.append(bar);
   document.body.append(host);
 })()`);
@@ -47,9 +47,9 @@ await evaluate(`(() => {
 const measure = () => evaluate(`(() => {
   const bar = document.querySelector('#header-probe > header');
   const rect = element => element.getBoundingClientRect();
-  const name = bar.querySelector('.omni-header__brand-name');
-  const controls = bar.querySelector('.omni-window-controls');
-  const menu = bar.querySelector('.omni-app-menu__trigger');
+  const name = bar.querySelector('.lyra-header__brand-name');
+  const controls = bar.querySelector('.lyra-window-controls');
+  const menu = bar.querySelector('.lyra-app-menu__trigger');
   return {
     width: innerWidth, height: rect(bar).height, scrollWidth: bar.scrollWidth, clientWidth: bar.clientWidth,
     nameText: name.textContent, nameBox: rect(name).width, namePosition: getComputedStyle(name).position,
@@ -89,7 +89,7 @@ results.push(`à 1280 px ${Math.round(wide.height)} px de haut, à 420 px ${Math
 await evaluate(`(() => {
   const bar = document.querySelector('#header-probe > header');
   bar.style.flexWrap = 'wrap';
-  const name = bar.querySelector('.omni-header__brand-name');
+  const name = bar.querySelector('.lyra-header__brand-name');
   for (const property of ['position', 'clip', 'clip-path', 'block-size', 'inline-size', 'margin']) name.style.setProperty(property, property === 'position' ? 'static' : property === 'clip' || property === 'clip-path' ? 'none' : property === 'margin' ? '0' : 'auto', 'important');
 })()`);
 const wrapped = await settled();

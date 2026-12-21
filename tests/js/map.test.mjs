@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { dotnetRecorder, installDom, packageScriptUrl } from './dom-stub.mjs';
 
-// The map script (omni-map.js): the Web Mercator arithmetic (a point to its world pixel and back at every zoom, the tiles a
+// The map script (lyra-map.js): the Web Mercator arithmetic (a point to its world pixel and back at every zoom, the tiles a
 // view needs with their ring, the column of a tile across the date line, the framing of a set of points, a zoom that keeps
 // the point under the pointer, a pan), then the module on a stand-in map element (tiles created, placed, kept to the view
 // and its ring, hidden when they fail; lines and markers placed; drag, click, wheel, double click, keys, zoom buttons and
 // focus told to .NET). Where the browser really draws the tiles and what real input does stay with the showcase probe
 // (eng/scripts-probe/map.mjs).
-const map = await import(packageScriptUrl('omni-map.js'));
+const map = await import(packageScriptUrl('lyra-map.js'));
 const { project, unproject, worldSize, clampLatitude, normalizeLongitude, tileRange, tileColumn, tileUrl, fitView, zoomAround, panBy, originOf, pathOf, nearestOnLine, midpointOf } = map;
 
 const close = (actual, expected, tolerance = 1e-6) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not ${expected} (within ${tolerance})`);
@@ -195,33 +195,33 @@ test('the middle of a two point line is the middle of its segment, a line of one
 // ----- The module on a stand-in map --------------------------------------------------------------------------------
 
 function makeMap(page, { width = 800, height = 400, lines = 1, markers = 2, lineAttributes = [], markerAttributes = [], layers = 0, texts = [] } = {}) {
-    const tiles = page.el('div', { class: 'omni-map__tiles' });
-    const overlays = Array.from({ length: layers }, () => page.el('div', { class: 'omni-map__layer', 'data-omni-map-layer': '' }));
+    const tiles = page.el('div', { class: 'lyra-map__tiles' });
+    const overlays = Array.from({ length: layers }, () => page.el('div', { class: 'lyra-map__layer', 'data-lyra-map-layer': '' }));
     const svg = page.el('svg');
     for (let index = 0; index < lines; index++) {
         const attributes = lineAttributes[index] ?? {};
-        const paths = [page.el('path', { class: 'omni-map__casing' }), page.el('path', { class: 'omni-map__stroke' })];
+        const paths = [page.el('path', { class: 'lyra-map__casing' }), page.el('path', { class: 'lyra-map__stroke' })];
         if (Object.keys(attributes).length > 0) {
-            paths.push(page.el('path', { class: 'omni-map__hit' }));
+            paths.push(page.el('path', { class: 'lyra-map__hit' }));
         }
 
-        svg.append(page.el('g', { 'data-omni-map-line': '', ...attributes }, ...paths));
+        svg.append(page.el('g', { 'data-lyra-map-line': '', ...attributes }, ...paths));
     }
 
-    const pull = page.el('path', { class: 'omni-map__pull', 'data-omni-map-pull': '' });
+    const pull = page.el('path', { class: 'lyra-map__pull', 'data-lyra-map-pull': '' });
     svg.append(pull);
-    const plates = page.el('div', { class: 'omni-map__labels' });
+    const plates = page.el('div', { class: 'lyra-map__labels' });
     for (const line of texts) {
-        plates.append(page.el('span', { class: 'omni-map__line-text', 'data-omni-map-line-text': String(line) }));
+        plates.append(page.el('span', { class: 'lyra-map__line-text', 'data-lyra-map-line-text': String(line) }));
     }
 
     const layer = page.el('div');
     for (let index = 0; index < markers; index++) {
-        layer.append(page.el('button', { 'data-omni-map-marker': '', ...(markerAttributes[index] ?? {}) }));
+        layer.append(page.el('button', { 'data-lyra-map-marker': '', ...(markerAttributes[index] ?? {}) }));
     }
 
-    const controls = page.el('div', { class: 'omni-map__controls' }, page.el('button', { class: 'omni-map__zoom' }));
-    const root = page.el('div', { class: 'omni-map' }, tiles, ...overlays, svg, plates, layer, controls);
+    const controls = page.el('div', { class: 'lyra-map__controls' }, page.el('button', { class: 'lyra-map__zoom' }));
+    const root = page.el('div', { class: 'lyra-map' }, tiles, ...overlays, svg, plates, layer, controls);
     const listeners = new Map();
     root.addEventListener = (type, handler, options) => listeners.set(type, { handler, options });
     root.removeEventListener = type => listeners.delete(type);
@@ -272,8 +272,8 @@ const drawnAt = (latitude, longitude, view, width = 800, height = 400) => {
 
 // The place a marker was given, read back from its two custom properties.
 const placeOf = element => ({
-    x: Number.parseFloat(element.style.getPropertyValue('--omni-map-x')),
-    y: Number.parseFloat(element.style.getPropertyValue('--omni-map-y'))
+    x: Number.parseFloat(element.style.getPropertyValue('--lyra-map-x')),
+    y: Number.parseFloat(element.style.getPropertyValue('--lyra-map-y'))
 });
 
 // A map attached to a .NET recorder and drawn on Brussels, as most tests start.
@@ -297,8 +297,8 @@ test('update places the tiles of the view and its ring, each at its pixel, with 
     assert.equal(first.alt, '');
     assert.equal(first.referrerPolicy, 'strict-origin-when-cross-origin');
     assert.equal(first.src, `https://tile.example/13/${range.minX}/${range.minY}.png`);
-    assert.equal(first.style.getPropertyValue('--omni-map-tile-x'), `${range.minX * 256 - Math.round(origin.x)}px`);
-    assert.equal(first.style.getPropertyValue('--omni-map-tile-y'), `${range.minY * 256 - Math.round(origin.y)}px`);
+    assert.equal(first.style.getPropertyValue('--lyra-map-tile-x'), `${range.minX * 256 - Math.round(origin.x)}px`);
+    assert.equal(first.style.getPropertyValue('--lyra-map-tile-y'), `${range.minY * 256 - Math.round(origin.y)}px`);
     // .NET gave this view: nothing to tell back.
     assert.deepEqual(dotnet.calls, []);
 });
@@ -317,7 +317,7 @@ test('update writes the path of each line on its casing and its stroke, and plac
     const centre = drawnAt(BRUSSELS.latitude, BRUSSELS.longitude, view);
     assert.ok(Math.abs(centre.x - 400) <= 0.5 && Math.abs(centre.y - 200) <= 0.5);
     assert.deepEqual(placeOf(start), centre);
-    assert.ok(start.hasAttribute('data-omni-map-placed'));
+    assert.ok(start.hasAttribute('data-lyra-map-placed'));
     assert.deepEqual(placeOf(end), drawnAt(50.8355, 4.3330, view));
 });
 
@@ -329,14 +329,14 @@ test('update places the permanent text of a line, found by its line index, at th
     const origin = originOf(view, 800, 400);
     const rounded = { x: Math.round(origin.x), y: Math.round(origin.y) };
     const expected = midpointOf(second, 13, rounded);
-    const [plate] = stand.svg.parentElement.querySelectorAll('[data-omni-map-line-text]');
+    const [plate] = stand.svg.parentElement.querySelectorAll('[data-lyra-map-line-text]');
     assert.deepEqual(placeOf(plate), { x: Math.round(expected.x * 100) / 100, y: Math.round(expected.y * 100) / 100 });
-    assert.ok(plate.hasAttribute('data-omni-map-placed'));
+    assert.ok(plate.hasAttribute('data-lyra-map-placed'));
     // The plate of a line the script does not know stays unplaced rather than landing at the corner.
     const lone = makeMap(installPage().page, { lines: 1, texts: [5] });
     map.attach(lone.root, dotnetRecorder());
     map.update(lone.root, TEMPLATE, 2, 19, [LINE], [], [BRUSSELS.latitude, BRUSSELS.longitude, 13], false);
-    assert.equal(lone.root.querySelectorAll('[data-omni-map-line-text]')[0].hasAttribute('data-omni-map-placed'), false);
+    assert.equal(lone.root.querySelectorAll('[data-lyra-map-line-text]')[0].hasAttribute('data-lyra-map-placed'), false);
 });
 
 test('a tile that fails stays hidden, one that loads is shown', () => {
@@ -358,9 +358,9 @@ test('a tile that fails stays hidden, one that loads is shown', () => {
     created[0].fire('error');
     created[1].fire('load');
 
-    assert.ok(created[0].classList.contains('omni-map__tile--failed'));
-    assert.ok(!created[0].classList.contains('omni-map__tile--loaded'));
-    assert.ok(created[1].classList.contains('omni-map__tile--loaded'));
+    assert.ok(created[0].classList.contains('lyra-map__tile--failed'));
+    assert.ok(!created[0].classList.contains('lyra-map__tile--loaded'));
+    assert.ok(created[1].classList.contains('lyra-map__tile--loaded'));
     document.createElement = createElement;
 });
 
@@ -413,14 +413,14 @@ test('a drag pans the view with the pointer and tells .NET once it is released, 
     const still = placeOf(stand.layer.children[0]);
     assert.deepEqual(still, drawnAt(BRUSSELS.latitude, BRUSSELS.longitude, { ...BRUSSELS, zoom: 13 }), 'moved under the threshold');
     stand.fire('pointermove', { pointerId: 7, clientX: 250, clientY: 260 });
-    assert.ok(stand.root.classList.contains('omni-map--dragging'));
+    assert.ok(stand.root.classList.contains('lyra-map--dragging'));
     // The marker follows the pointer, 50 left and 60 down, to the whole pixel the origin is drawn on.
     const dragged = placeOf(stand.layer.children[0]);
     assert.ok(Math.abs(dragged.x - still.x + 50) <= 1 && Math.abs(dragged.y - still.y - 60) <= 1, `the marker did not follow: ${JSON.stringify({ still, dragged })}`);
     assert.deepEqual(dotnet.calls, [], 'told before the release');
     stand.fire('pointerup', { pointerId: 7, clientX: 250, clientY: 260 });
 
-    assert.ok(!stand.root.classList.contains('omni-map--dragging'));
+    assert.ok(!stand.root.classList.contains('lyra-map--dragging'));
     assert.deepEqual(stand.root.captured, [7]);
     assert.equal(dotnet.calls.length, 1);
     const [, latitude, longitude, zoom] = dotnet.calls[0];
@@ -597,9 +597,9 @@ test('each layer gets the tiles of the view from its own template, at its opacit
     const base = stand.tiles.children[0].src.replace('https://tile.example/', '');
     assert.equal(traffic.children[0].src, `/tiles/traffic/${base}`);
     assert.equal(radar.children[0].src, `https://radar.example/${base}`);
-    assert.equal(radar.children[0].style.getPropertyValue('--omni-map-tile-x'), stand.tiles.children[0].style.getPropertyValue('--omni-map-tile-x'));
-    assert.equal(traffic.style.getPropertyValue('--omni-map-layer-opacity'), '0.8');
-    assert.equal(radar.style.getPropertyValue('--omni-map-layer-opacity'), '0.5');
+    assert.equal(radar.children[0].style.getPropertyValue('--lyra-map-tile-x'), stand.tiles.children[0].style.getPropertyValue('--lyra-map-tile-x'));
+    assert.equal(traffic.style.getPropertyValue('--lyra-map-layer-opacity'), '0.8');
+    assert.equal(radar.style.getPropertyValue('--lyra-map-layer-opacity'), '0.5');
 });
 
 test('a layer kept on its element with its template keeps its tiles; a changed one starts again; a gone one is emptied', () => {
@@ -612,7 +612,7 @@ test('a layer kept on its element with its template keeps its tiles; a changed o
 
     map.update(stand.root, TEMPLATE, 2, 19, null, null, null, false, [TRAFFIC, 'https://other.example/{z}/{x}/{y}.png'], [0.3, 1]);
     assert.equal(traffic.children[0], kept);
-    assert.equal(traffic.style.getPropertyValue('--omni-map-layer-opacity'), '0.3');
+    assert.equal(traffic.style.getPropertyValue('--lyra-map-layer-opacity'), '0.3');
     assert.match(radar.children[0].src, /^https:\/\/other\.example\//);
     assert.equal(radar.children.length, stand.tiles.children.length, 'the old radar tiles are gone');
 
@@ -632,7 +632,7 @@ test('a layer moves with the view, and an update without layers leaves them as t
     map.zoomBy(stand.root, 1);
 
     assert.match(stand.overlays[0].children[0].src, /\/14\//);
-    assert.equal(stand.overlays[0].style.getPropertyValue('--omni-map-layer-opacity'), '0.6');
+    assert.equal(stand.overlays[0].style.getPropertyValue('--lyra-map-layer-opacity'), '0.6');
 });
 
 test('the nearest place of a line is on the stretch closest to the pointer, clamped to its ends', () => {
@@ -654,7 +654,7 @@ test('the nearest place of a line is on the stretch closest to the pointer, clam
 
 /** A map whose first marker can be dragged, with that marker and where it is drawn. */
 function draggableMarker() {
-    const { stand, dotnet } = drawnMap({ markers: MARKERS, shape: { markerAttributes: [{ 'data-omni-map-draggable': '' }] } });
+    const { stand, dotnet } = drawnMap({ markers: MARKERS, shape: { markerAttributes: [{ 'data-lyra-map-draggable': '' }] } });
     const marker = stand.layer.children[0];
     return { stand, dotnet, marker, start: placeOf(marker) };
 }
@@ -666,11 +666,11 @@ test('a draggable marker follows the pointer while the map stays still, and its 
     stand.fire('pointermove', { pointerId: 3, clientX: 470, clientY: 190 });
     close(placeOf(marker).x, start.x + 60, 0.01);
     close(placeOf(marker).y, start.y - 30, 0.01);
-    assert.ok(marker.classList.contains('omni-map__marker--moving'));
-    assert.ok(!stand.root.classList.contains('omni-map--dragging'), 'the map was dragged');
+    assert.ok(marker.classList.contains('lyra-map__marker--moving'));
+    assert.ok(!stand.root.classList.contains('lyra-map--dragging'), 'the map was dragged');
     stand.fire('pointerup', { pointerId: 3, clientX: 470, clientY: 190 });
 
-    assert.ok(!marker.classList.contains('omni-map__marker--moving'));
+    assert.ok(!marker.classList.contains('lyra-map__marker--moving'));
     assert.deepEqual(dotnet.calls.map(call => call[0]), ['OnMarkerMoved'], 'the view moved or the map was clicked');
     const [, index, latitude, longitude] = dotnet.calls[0];
     assert.equal(index, 0);
@@ -707,7 +707,7 @@ test('a draggable marker pressed without moving is a plain press; a cancelled dr
 });
 
 test('the arrows move a focused draggable marker by 10 pixels, 50 with Shift, and tell .NET each move', () => {
-    const { stand, dotnet } = drawnMap({ markers: MARKERS, shape: { markerAttributes: [{ 'data-omni-map-draggable': '' }] } });
+    const { stand, dotnet } = drawnMap({ markers: MARKERS, shape: { markerAttributes: [{ 'data-lyra-map-draggable': '' }] } });
     const [movable, fixed] = stand.layer.children;
     const start = placeOf(movable);
 
@@ -728,7 +728,7 @@ test('the arrows move a focused draggable marker by 10 pixels, 50 with Shift, an
 });
 
 test('a press on a clickable line is a line click, not a map click; a drag from it still pans the map', () => {
-    const { stand, dotnet } = drawnMap({ lines: [LINE], shape: { lineAttributes: [{ 'data-omni-map-line-click': '' }] } });
+    const { stand, dotnet } = drawnMap({ lines: [LINE], shape: { lineAttributes: [{ 'data-lyra-map-line-click': '' }] } });
     const hit = stand.svg.children[0].children[2];
 
     stand.fire('pointerdown', { target: hit, pointerId: 6, pointerType: 'mouse', button: 0, clientX: 410, clientY: 220 });
@@ -742,7 +742,7 @@ test('a press on a clickable line is a line click, not a map click; a drag from 
 });
 
 test('a draggable line is pulled from the stretch under the pointer, the map still, and its release is told', () => {
-    const { stand, dotnet } = drawnMap({ lines: [ROUTE], shape: { lineAttributes: [{ 'data-omni-map-line-drag': '' }] } });
+    const { stand, dotnet } = drawnMap({ lines: [ROUTE], shape: { lineAttributes: [{ 'data-lyra-map-line-drag': '' }] } });
     const view = { ...BRUSSELS, zoom: 13 };
     const origin = originOf(view, 800, 400);
     const drawn = { x: Math.round(origin.x), y: Math.round(origin.y) };
@@ -753,11 +753,11 @@ test('a draggable line is pulled from the stretch under the pointer, the map sti
 
     stand.fire('pointerdown', { target: hit, pointerId: 8, pointerType: 'mouse', button: 0, clientX: 10 + press.x, clientY: 20 + press.y });
     stand.fire('pointermove', { pointerId: 8, clientX: 10 + press.x + 70, clientY: 20 + press.y + 40 });
-    assert.ok(stand.root.classList.contains('omni-map--pulling'));
+    assert.ok(stand.root.classList.contains('lyra-map--pulling'));
     assert.match(stand.pull.getAttribute('d'), /^M\S+ \S+ L\S+ \S+ L\S+ \S+$/);
     stand.fire('pointerup', { pointerId: 8, clientX: 10 + press.x + 70, clientY: 20 + press.y + 40 });
 
-    assert.ok(!stand.root.classList.contains('omni-map--pulling'));
+    assert.ok(!stand.root.classList.contains('lyra-map--pulling'));
     assert.equal(stand.pull.getAttribute('d'), '');
     assert.equal(dotnet.calls.length, 1, 'the view moved or something else was told');
     const [method, index, segment, fromLatitude, fromLongitude, toLatitude, toLongitude] = dotnet.calls[0];
@@ -772,7 +772,7 @@ test('a draggable line is pulled from the stretch under the pointer, the map sti
 test('a draggable line pressed without a drag is a line click when clickable, else a map click; a cancelled pull tells nothing', () => {
     const { stand, dotnet } = drawnMap({
         lines: [ROUTE, LINE],
-        shape: { lines: 2, lineAttributes: [{ 'data-omni-map-line-drag': '', 'data-omni-map-line-click': '' }, { 'data-omni-map-line-drag': '' }] }
+        shape: { lines: 2, lineAttributes: [{ 'data-lyra-map-line-drag': '', 'data-lyra-map-line-click': '' }, { 'data-lyra-map-line-drag': '' }] }
     });
     const [first, second] = stand.svg.children;
 

@@ -1,0 +1,131 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* A map drawn by the package itself (no map library): lyra-map.js fills .lyra-map__tiles with the <img> tiles in view
+   and their neighbours, writes the "d" of every line path in pixels of the view, and places every marker button through
+   two custom properties (--lyra-map-x, --lyra-map-y), as does the permanent label of a line at its middle, all through the DOM and the CSSOM, never a style attribute. The
+   lines and the markers are rendered here, so their texts, keys, tones and clicks stay .NET's; the script only knows
+   where they go. The root is the focusable region the keyboard pans and zooms. *@
+<div @ref="_root"
+     @attributes="AdditionalAttributes"
+     id="@Id"
+     role="region"
+     tabindex="0"
+     aria-label="@LocalizeOr(Label, "MapLabel")"
+     aria-describedby="@DescribedBy"
+     class="@Css("lyra-map")">
+    <div class="lyra-map__tiles" aria-hidden="true"></div>
+    @for (var index = 0; index < TileLayers.Count; index++)
+    {
+        var layer = TileLayers[index];
+        if (layer.Visible)
+        {
+            <div @key="layer.Key ?? index" class="lyra-map__layer" aria-hidden="true" data-lyra-map-layer></div>
+        }
+    }
+    <svg class="lyra-map__lines" aria-hidden="true" focusable="false">
+        @for (var index = 0; index < Lines.Count; index++)
+        {
+            var line = Lines[index];
+            <g @key="line.Key ?? index"
+               class="@LineClass(line)"
+               data-lyra-map-line
+               data-lyra-map-line-click="@LinesClickable"
+               data-lyra-map-line-drag="@CanPull(line)"
+               data-lyra-tip="@(string.IsNullOrWhiteSpace(line.Tooltip) ? null : line.Tooltip)">
+                <path class="lyra-map__casing" stroke-width="@Pixels(line.Width + CasingWidth)" />
+                <path class="lyra-map__stroke" stroke="@ColorOf(line)" stroke-width="@Pixels(line.Width)" />
+                @if (TakesPointer(line))
+                {
+                    <path class="lyra-map__hit" stroke-width="@Pixels(Math.Max(line.Width + CasingWidth, HitWidth))" />
+                }
+            </g>
+        }
+        <path class="lyra-map__pull" data-lyra-map-pull />
+    </svg>
+    @if (HasPermanentTexts)
+    {
+        <div class="lyra-map__labels">
+            @for (var index = 0; index < Lines.Count; index++)
+            {
+                var line = Lines[index];
+                if (!string.IsNullOrWhiteSpace(line.Text))
+                {
+                    <span @key="line.Key ?? index"
+                          class="lyra-map__line-text"
+                          data-lyra-map-line-text="@index">@line.Text</span>
+                }
+            }
+        </div>
+    }
+    <div class="lyra-map__markers">
+        @for (var index = 0; index < Markers.Count; index++)
+        {
+            var marker = Markers[index];
+            <button @key="marker.Key ?? index"
+                    type="button"
+                    class="@MarkerClass(marker)"
+                    aria-label="@marker.Label"
+                    aria-describedby="@(marker.Draggable ? MoveHelpId : null)"
+                    data-lyra-tip="@marker.Label"
+                    data-lyra-map-marker
+                    data-lyra-map-draggable="@marker.Draggable"
+                    @onclick="() => OnMarkerClick.InvokeAsync(marker)">
+                <LyraIcon Name="@IconOf(marker)" />
+            </button>
+        }
+    </div>
+    <div class="lyra-map__controls">
+        <LyraButton Class="lyra-map__zoom"
+                    Variant="LyraButtonVariant.Secondary"
+                    Label="@Localize("MapZoomIn")"
+                    title="@Localize("MapZoomIn")"
+                    Disabled="@(_zoom >= EffectiveMaxZoom)"
+                    OnClick="ZoomInAsync">
+            <Icon><LyraIcon Name="LyraIconName.Add" /></Icon>
+        </LyraButton>
+        <LyraButton Class="lyra-map__zoom"
+                    Variant="LyraButtonVariant.Secondary"
+                    Label="@Localize("MapZoomOut")"
+                    title="@Localize("MapZoomOut")"
+                    Disabled="@(_zoom <= EffectiveMinZoom)"
+                    OnClick="ZoomOutAsync">
+            <Icon><LyraIcon Name="LyraIconName.Remove" /></Icon>
+        </LyraButton>
+    </div>
+    <div class="lyra-map__attribution">
+        @if (string.IsNullOrWhiteSpace(Attribution))
+        {
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">@Localize("MapAttributionOsm")</a>
+        }
+        else
+        {
+            @Attribution
+        }
+        @foreach (var layer in VisibleLayers)
+        {
+            if (!string.IsNullOrWhiteSpace(layer.Attribution))
+            {
+                <span class="lyra-map__layer-attribution">@layer.Attribution</span>
+            }
+        }
+    </div>
+    <p id="@HelpId" class="lyra-visually-hidden">@Localize("MapKeyboardHelp")</p>
+    @if (Markers.Any(marker => marker.Draggable))
+    {
+        <p id="@MoveHelpId" class="lyra-visually-hidden">@Localize("MapMarkerMoveHelp")</p>
+    }
+    @if (HasLineTexts)
+    {
+        <ul id="@LinesId" class="lyra-visually-hidden">
+            @foreach (var line in Lines)
+            {
+                if (!string.IsNullOrWhiteSpace(line.Tooltip))
+                {
+                    <li>@line.Tooltip</li>
+                }
+            }
+        </ul>
+    }
+</div>

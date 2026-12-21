@@ -1,0 +1,9 @@
+<LyraDataGrid TItem="DynamicDataGridRow" Load="LoadAsync">
+    <Columns>
+        @if (ShowNameColumn)
+        {
+            <LyraDataGridColumn TItem="DynamicDataGridRow" Key="name" Title="Nom" Value="row => row.Name" Filterable="true" Sortable="true" />
+        }
+        <LyraDataGridColumn TItem="DynamicDataGridRow" Key="age" Title="Âge" Value="row => row.Age" />
+    </Columns>
+</LyraDataGrid>

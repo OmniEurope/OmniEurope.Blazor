@@ -1,0 +1,63 @@
+@page "/components/sidebar"
+@using LyraEuropa.Blazor.Showcase.Examples.Shell
+
+<GalleryPageFrame Slug="sidebar">
+    <Settings>
+        @* A shell in miniature: its settings change only the preview, never the menu of this site. *@
+        <LyraSettingsSection Title="@Text["SidebarSettingsTitle"]" Description="@Text["SidebarSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["SidebarPlacement"]">
+                <Icon><LyraIcon Name="LyraIconName.Swap" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraSidebarPlacement" Options="@PlacementOptions" @bind-Value="Placement" Label="@Text["SidebarPlacement"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SidebarDisplay"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraPanelMenuDisplay" Options="@DisplayOptions" @bind-Value="Display" Label="@Text["SidebarDisplay"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SidebarReveal"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraSidebarReveal" Options="@RevealOptions" @bind-Value="Reveal" Label="@Text["SidebarReveal"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SidebarTransition"]" Description="@Text["SidebarTransitionDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Play" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraSidebarTransition" Options="@TransitionOptions" @bind-Value="Transition" Label="@Text["SidebarTransition"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SidebarBackdrop"]" Description="@Text["SidebarBackdropDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Eye" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Backdrop" aria-label="@Text["SidebarBackdrop"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SidebarCollapse"]">
+                <Icon><LyraIcon Name="LyraIconName.Sidebar" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraSidebarCollapse" Options="@CollapseOptions" @bind-Value="Collapse" Label="@Text["SidebarCollapse"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SidebarPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                @* The stage contains the veil of a floating menu: it covers the preview, not the window. *@
+                <div class="gallery-shell-stage @(Placement == LyraSidebarPlacement.End ? "gallery-shell-stage--end" : null)">
+                    <SidebarExample Placement="Placement" Display="Display" Reveal="Reveal" Transition="Transition"
+                                    Backdrop="Backdrop" Collapse="Collapse" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

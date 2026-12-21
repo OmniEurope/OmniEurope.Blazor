@@ -1,4 +1,4 @@
-// The page veil (OmniPageVeil, recette R1-18), driven in a real Chromium on the Progress page of the showcase:
+// The page veil (LyraPageVeil, recette R1-18), driven in a real Chromium on the Progress page of the showcase:
 // it appears after about 100 ms of waiting and not before, a wait shorter than that shows nothing, once
 // shown its background is 85 % opaque by default and of one constant colour (a different one in dark mode)
 // with no CSS opacity at any frame, the opacity slider changes that background, the two scopes cover the
@@ -12,38 +12,38 @@ export async function veilSteps(session, results) {
 
   // Samples every frame while the veil exists: when it is inserted (MutationObserver), its visibility,
   // opacity and colour at each frame, and its geometry and logo whenever it is visible. The showcase main area
-  // scrolls (OmniMain Scrollable), so the veil is drawn in its non-scrolling frame and must cover that frame
+  // scrolls (LyraMain Scrollable), so the veil is drawn in its non-scrolling frame and must cover that frame
   // exactly: under the header and beside the sidebar, which stay outside it (recette R1-29).
   const recorder = `(() => {
     const probe = window.__veilProbe = { insertedAt: null, removedAt: null, animationStart: null, frames: [], geometry: null, done: false };
     new MutationObserver(records => {
       for (const record of records) {
-        for (const node of record.addedNodes) if (node.nodeType === 1 && (node.matches('.omni-page-veil') || node.querySelector('.omni-page-veil'))) probe.insertedAt ??= performance.now();
+        for (const node of record.addedNodes) if (node.nodeType === 1 && (node.matches('.lyra-page-veil') || node.querySelector('.lyra-page-veil'))) probe.insertedAt ??= performance.now();
       }
     }).observe(document.body, { childList: true, subtree: true });
     const started = performance.now();
     const tick = () => {
       const now = performance.now();
-      const veil = document.querySelector('.omni-page-veil');
+      const veil = document.querySelector('.lyra-page-veil');
       if (veil) {
         const style = getComputedStyle(veil);
         probe.animationStart ??= veil.getAnimations()[0]?.startTime ?? null;
         probe.frames.push({ t: now, clock: document.timeline.currentTime, visibility: style.visibility, opacity: style.opacity, color: style.backgroundColor });
         if (style.visibility === 'visible') {
-          const logo = veil.querySelector('.omni-page-veil__logo');
+          const logo = veil.querySelector('.lyra-page-veil__logo');
           const mark = logo?.firstElementChild ?? null;
           const box = veil.getBoundingClientRect();
           const logoBox = logo?.getBoundingClientRect() ?? null;
           probe.geometry = {
-            position: style.position, zIndex: style.zIndex, role: veil.getAttribute('role'), label: veil.querySelector('.omni-visually-hidden')?.textContent ?? null,
-            veil: [box.left, box.top, box.width, box.height], frame: (() => { const frame = veil.parentElement.getBoundingClientRect(); return [frame.left, frame.top, frame.width, frame.height]; })(), inFrame: veil.parentElement.matches('.omni-main-scroll'),
-            header: document.querySelector('.omni-header')?.getBoundingClientRect().bottom ?? null, sidebar: (() => { const side = document.querySelector('.omni-sidebar--open'); return side ? side.getBoundingClientRect().right : null; })(),
+            position: style.position, zIndex: style.zIndex, role: veil.getAttribute('role'), label: veil.querySelector('.lyra-visually-hidden')?.textContent ?? null,
+            veil: [box.left, box.top, box.width, box.height], frame: (() => { const frame = veil.parentElement.getBoundingClientRect(); return [frame.left, frame.top, frame.width, frame.height]; })(), inFrame: veil.parentElement.matches('.lyra-main-scroll'),
+            header: document.querySelector('.lyra-header')?.getBoundingClientRect().bottom ?? null, sidebar: (() => { const side = document.querySelector('.lyra-sidebar--open'); return side ? side.getBoundingClientRect().right : null; })(),
             logo: logoBox ? [logoBox.left + logoBox.width / 2, logoBox.top + logoBox.height / 2, logoBox.width, logoBox.height] : null,
             mark: mark ? { tag: mark.tagName.toLowerCase(), loaded: mark.tagName === 'IMG' ? mark.complete && mark.naturalWidth > 0 : true, animated: mark.querySelector('animate') !== null } : null,
-            pointerHit: document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('.omni-page-veil') !== null,
-            headerHit: (() => { const header = document.querySelector('.omni-header')?.getBoundingClientRect(); return header ? document.elementFromPoint(header.left + header.width / 2, header.top + header.height / 2)?.closest('.omni-page-veil') === null : false; })(),
-            alpha: style.getPropertyValue('--omni-page-veil-alpha').trim(), viewport: [innerWidth, innerHeight],
-            surface: (() => { const probeElement = document.createElement('div'); probeElement.style.backgroundColor = \`color-mix(in srgb, var(--omni-color-surface) \${style.getPropertyValue('--omni-page-veil-alpha').trim()}, transparent)\`; veil.parentElement.appendChild(probeElement); const colour = getComputedStyle(probeElement).backgroundColor; probeElement.remove(); return colour; })()
+            pointerHit: document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('.lyra-page-veil') !== null,
+            headerHit: (() => { const header = document.querySelector('.lyra-header')?.getBoundingClientRect(); return header ? document.elementFromPoint(header.left + header.width / 2, header.top + header.height / 2)?.closest('.lyra-page-veil') === null : false; })(),
+            alpha: style.getPropertyValue('--lyra-page-veil-alpha').trim(), viewport: [innerWidth, innerHeight],
+            surface: (() => { const probeElement = document.createElement('div'); probeElement.style.backgroundColor = \`color-mix(in srgb, var(--lyra-color-surface) \${style.getPropertyValue('--lyra-page-veil-alpha').trim()}, transparent)\`; veil.parentElement.appendChild(probeElement); const colour = getComputedStyle(probeElement).backgroundColor; probeElement.remove(); return colour; })()
           };
         }
       } else if (probe.insertedAt !== null && probe.removedAt === null) {
@@ -159,7 +159,7 @@ export async function veilSteps(session, results) {
   const { pickMode } = session;
   await pickMode(2);
   try {
-    await waitFor('le mode sombre', 'document.documentElement.getAttribute(\'data-omni-theme\') === \'dark\'');
+    await waitFor('le mode sombre', 'document.documentElement.getAttribute(\'data-lyra-theme\') === \'dark\'');
     await pause(300);
     const dark = checkShown('mode sombre', await wait('page-veil-content'));
     checkCentred('mode sombre', dark.geometry, 'svg');
@@ -172,13 +172,13 @@ export async function veilSteps(session, results) {
   // The veil of one card: it covers that card, the main area stays out of it, and it leaves with the wait.
   await session.visit('/components/progress', '#page-veil-card');
   await session.evaluate("document.getElementById('page-veil-card').click()");
-  await session.waitFor('le voile de la carte', "document.querySelector('#page-veil-card-demo .omni-page-veil--parent') !== null");
+  await session.waitFor('le voile de la carte', "document.querySelector('#page-veil-card-demo .lyra-page-veil--parent') !== null");
   const cover = await session.evaluate(`(() => {
     const card = document.getElementById('page-veil-card-demo').getBoundingClientRect();
-    const frame = document.querySelector('#page-veil-card-demo .omni-page-veil--parent').getBoundingClientRect();
+    const frame = document.querySelector('#page-veil-card-demo .lyra-page-veil--parent').getBoundingClientRect();
     return JSON.stringify({ card: [card.left, card.top, card.width, card.height], frame: [frame.left, frame.top, frame.width, frame.height] });
   })()`).then(JSON.parse);
   session.check(cover.frame.every((value, index) => Math.abs(value - cover.card[index]) <= 2), `voile hors de sa carte : ${JSON.stringify(cover)}`);
-  await session.waitFor('le voile de la carte retiré', "document.querySelector('#page-veil-card-demo .omni-page-veil--parent') === null");
+  await session.waitFor('le voile de la carte retiré', "document.querySelector('#page-veil-card-demo .lyra-page-veil--parent') === null");
   results.push('voile limité à sa carte');
 }

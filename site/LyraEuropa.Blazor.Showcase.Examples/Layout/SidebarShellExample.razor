@@ -1,0 +1,40 @@
+@* The application shell in miniature: a skip link, a header with the menu toggle and an appearance button, and a
+   side menu that pushes the content. The theme scope keeps a snapshot of its look under SnapshotKey, which a
+   startup script can replay before the first paint. *@
+<LyraThemeScope Appearance="Appearance" Density="LyraDensity.Compact" SnapshotKey="lyraeuropa.example.shell-theme">
+    <LyraLayout>
+        <LyraSkipLink TargetId="shell-sidebar-main" />
+        <LyraHeader>
+            <LyraSidebarToggle Open="SidebarOpen" OpenChanged="@(value => SidebarOpen = value)"
+                               Controls="shell-sidebar" Reveal="LyraSidebarReveal.Push" Label="Show or hide the menu" />
+            <LyraHeading Level="LyraHeadingLevel.H4">My application</LyraHeading>
+            <LyraButton Id="shell-sidebar-appearance" Variant="LyraButtonVariant.Ghost" Label="Change the appearance" OnClick="ToggleAppearance">
+                <Icon><LyraIcon Name="@(Appearance == LyraAppearance.Dark ? LyraIconName.ThemeLight : LyraIconName.ThemeDark)" /></Icon>
+            </LyraButton>
+        </LyraHeader>
+        <LyraBody>
+            <LyraSidebar Id="shell-sidebar" Open="SidebarOpen" OpenChanged="@(value => SidebarOpen = value)"
+                         Label="Menu" Placement="LyraSidebarPlacement.Start">
+                <LyraPanelMenu Label="Sections" Display="LyraPanelMenuDisplay.IconAndText">
+                    <LyraPanelMenuItem Text="Dashboard" Href="components/page-shell" Match="LyraNavMatch.Exact">
+                        <Icon><LyraIcon Name="LyraIconName.Home" /></Icon>
+                    </LyraPanelMenuItem>
+                    <LyraPanelMenuItem Text="Folders" Expanded="true">
+                        <Icon><LyraIcon Name="LyraIconName.Folder" /></Icon>
+                        <ChildContent>
+                            <LyraPanelMenuItem Text="In progress" Href="components/page-shell#in-progress" Match="LyraNavMatch.None" />
+                            <LyraPanelMenuItem Text="Archived" Href="components/page-shell#archived" Match="LyraNavMatch.None" />
+                        </ChildContent>
+                    </LyraPanelMenuItem>
+                    <LyraPanelMenuItem Text="Settings" Href="components/page-shell#settings" Match="LyraNavMatch.None">
+                        <Icon><LyraIcon Name="LyraIconName.Settings" /></Icon>
+                    </LyraPanelMenuItem>
+                </LyraPanelMenu>
+            </LyraSidebar>
+            <LyraMain Id="shell-sidebar-main" ContentWidth="LyraLayoutWidth.Content" AriaLabelledBy="shell-sidebar-title">
+                <LyraHeading Id="shell-sidebar-title" Level="LyraHeadingLevel.H5">Main content</LyraHeading>
+                <LyraText Element="LyraTextElement.Paragraph">@(Appearance is LyraAppearance.Dark ? "The appearance is dark." : "The appearance is light.")</LyraText>
+            </LyraMain>
+        </LyraBody>
+    </LyraLayout>
+</LyraThemeScope>

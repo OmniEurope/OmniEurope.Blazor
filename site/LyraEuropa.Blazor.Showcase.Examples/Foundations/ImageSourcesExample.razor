@@ -1,0 +1,12 @@
+@* The four sample illustrations at their own size, with no width and no height given. *@
+<LyraRow Gap="LyraSpacing.Large" Wrap="true" Align="LyraAlignment.Start">
+    @foreach (var sample in SampleImages.All)
+    {
+        <LyraColumn @key="sample" Span="12" MediumSpan="6" LargeSpan="3">
+            <LyraStack Gap="LyraSpacing.Small">
+                <LyraImage Source="@SampleImages.SourceOf(sample)" Alt="@SampleImages.AltOf(sample)" />
+                <LyraText Element="LyraTextElement.Strong">@SampleImages.LabelOf(sample)</LyraText>
+            </LyraStack>
+        </LyraColumn>
+    }
+</LyraRow>

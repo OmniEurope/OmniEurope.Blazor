@@ -37,15 +37,15 @@ exacts. Le paquet a 619 clés de ressources (fr neutre, en), la vitrine 542, fig
   - Retour à la ligne : `Wrap`. Durée : `TimeSpan`. Occupation : `Busy`. Repli : `Expanded`.
   - Fragments : sans contexte `…Content`, par élément `…Template`.
   - Collections en paramètre : `IReadOnlyList<T>`.
-  - Ton : `OmniTone { Neutral, Accent, Info, Success, Warning, Danger }` (Badge, ProgressBar, intention
-    de dialogue, item de menu) ; remplissage : `OmniFill { Tonal, Outline, Solid }` (Alert, Badge).
-    `OmniSeverity` reste la sévérité ; `OmniButtonVariant` reste l'emphase du bouton.
+  - Ton : `LyraTone { Neutral, Accent, Info, Success, Warning, Danger }` (Badge, ProgressBar, intention
+    de dialogue, item de menu) ; remplissage : `LyraFill { Tonal, Outline, Solid }` (Alert, Badge).
+    `LyraSeverity` reste la sévérité ; `LyraButtonVariant` reste l'emphase du bouton.
   - `@attributes` d'abord, attributs propres au composant ensuite (le composant gagne) ; `class` et
     `id` en minuscules refusés (garde runtime et OE0001), `Class`/`Id` existent. `Class` va sur
     l'élément le plus externe ; `Id` va sur le contrôle focusable.
-- Un seul `OmniMenuItem` pour tous les menus (débordement, contextuel, bouton scindé, profil), un seul
+- Un seul `LyraMenuItem` pour tous les menus (débordement, contextuel, bouton scindé, profil), un seul
   moteur JS de menu.
-- Densité de l'apparence : `OmniDensity` (3 valeurs), plus de `DensityLevel` 1 à 10.
+- Densité de l'apparence : `LyraDensity` (3 valeurs), plus de `DensityLevel` 1 à 10.
 - Jetons CSS jamais lus par la feuille (`*-fill-hover/-active`, `on-*`, `info-subtle`) : conservés,
   documentés comme contrat public pour les composants des hôtes.
 - Doc XML générée et obligatoire (CS1591 en erreur à la clôture).
@@ -60,7 +60,7 @@ commits restent à l'intégrateur.
 Controle : build 0 avertissement, suite unitaire verte, commit poussé sur `develop`.
 
 ### Lot 2 - Traduction du paquet (4 sous-agents, 5 à 6 langues chacun) (fait, 60315bb)
-- [x] `src/OmniEurope.Blazor/Resources/AppStrings.<lang>.resx` pour les 22 langues nouvelles.
+- [x] `src/LyraEuropa.Blazor/Resources/AppStrings.<lang>.resx` pour les 22 langues nouvelles.
 - [x] Test de parité : chaque culture a exactement les clés du neutre, mêmes marqueurs `{n}`.
 Controle : test de parité vert pour 24 cultures ; satellite chargé pour `de` dans un test bUnit.
 
@@ -79,7 +79,7 @@ Controle : la vitrine rendue en `de` et en `el` affiche leurs textes (capture CD
 Controle : `grep` sans « Défaut + Défaut », « PLAN-008 » hors historique daté, « 110/110 », `#c77ddf`.
 
 ### Lot 5 - Feuille de style (lot 5 et volet CSS du lot 1) (fait, 60315bb)
-- [x] Barres latérales retirées, pager courant stylé, `--omni-color-primary` et `--omni-color-border-strong`.
+- [x] Barres latérales retirées, pager courant stylé, `--lyra-color-primary` et `--lyra-color-border-strong`.
 - [x] Anneau partagé sur tous les contrôles, anneau invalide et anneau intérieur en jetons.
 - [x] Remise à zéro des jetons de forme en portée imbriquée, échelle de z-index et de durées.
 - [x] Valeurs en dur remplacées par les jetons, règles doublées ou mortes, RTL, cibles 44 px en compact.
@@ -87,20 +87,20 @@ Controle : `grep` sans « Défaut + Défaut », « PLAN-008 » hors historique d
 Controle : sondes Density et Contrast vertes, aucune règle `border-inline-start`/`inset` d'accent.
 
 ### Lot 6 - Actions, Overlays, Navigation (fait, 60315bb)
-- [x] `OmniMenuItem` unique et moteur JS commun ; `OmniOverflowMenu` `Open`/`OpenChanged`.
-- [x] Popover, SplitButton, ContextMenu, ProfileMenu alignés ; `OmniDialog` (croix, `CloseOnEscape`,
-      `Intent` en `OmniTone`) ; `OmniNotification.CloseLabel` ; `OmniTooltip.TabIndex` ; `OmniLink rel`.
+- [x] `LyraMenuItem` unique et moteur JS commun ; `LyraOverflowMenu` `Open`/`OpenChanged`.
+- [x] Popover, SplitButton, ContextMenu, ProfileMenu alignés ; `LyraDialog` (croix, `CloseOnEscape`,
+      `Intent` en `LyraTone`) ; `LyraNotification.CloseLabel` ; `LyraTooltip.TabIndex` ; `LyraLink rel`.
 Controle : tests bUnit clavier des quatre menus verts ; démo du menu contextuel au clavier.
 
 ### Lot 7 - Feedback, Forms, Foundation, Layout, Theming, bases (fait, 60315bb)
-- [x] `OmniTone`, `OmniFill` ; Badge, ProgressBar (faux 25 %), Alert, StatusStrip, FormField.
+- [x] `LyraTone`, `LyraFill` ; Badge, ProgressBar (faux 25 %), Alert, StatusStrip, FormField.
 - [x] Règle `@attributes`, refus de `class`/`id`, OE0001 étendu ; aide `LocalizeOr`.
 - [x] Header, AppearanceSettings et AppearanceWindow, SelectableCard (+ groupe), TemplateForm.
-Controle : tests des bases et de l'analyseur verts ; plus aucun `class=` minuscule sur un `Omni*`.
+Controle : tests des bases et de l'analyseur verts ; plus aucun `class=` minuscule sur un `Lyra*`.
 
 ### Lot 8 - Data (fait, 60315bb)
 - [x] Grille : `LoadRequested`, `RowClick`, `KeyProperty` retirés, textes par instance retirés, noms.
-- [x] Filtres (attributs, `OmniTextMatch`), pager, arbre, journal, kanban, contrat chargement/erreur.
+- [x] Filtres (attributs, `LyraTextMatch`), pager, arbre, journal, kanban, contrat chargement/erreur.
 Controle : suite Data verte, virtualisation et chargement distant couverts.
 
 ### Lot 9 - Selection, Editor (fait, 60315bb)
@@ -110,7 +110,7 @@ Controle : tests clavier de l'autocomplétion verts ; libellé de champ annoncé
 
 ### Lot 10 - Scheduling, Charts, Diagram, Pages (fait, 60315bb)
 - [x] `Clock` partout, Scheduler (ARIA mois, culture), Gantt, timelines, énums identiques.
-- [x] Graphiques : `OmniBarSeries` fusionnée, valeurs accessibles, culture des nombres, légende.
+- [x] Graphiques : `LyraBarSeries` fusionnée, valeurs accessibles, culture des nombres, légende.
 Controle : suites concernées vertes ; nom accessible d'une jauge contient sa valeur.
 
 ### Lot 11 - Vitrine, tests, outillage (lot 7 de la passe) (fait, 60315bb)

@@ -1,0 +1,16 @@
+@* The three pickers inside an open dialog, to check that Escape in a panel stays in the panel. *@
+<LyraDialog @bind-Open="Open" Title="Rendez-vous">
+    <LyraDatePicker Id="date" @bind-Value="Date" />
+    <LyraTimePicker Id="time" @bind-Value="Time" />
+    <LyraDateTimePicker Id="moment" @bind-Value="Moment" />
+</LyraDialog>
+
+@code {
+    public bool Open { get; set; } = true;
+
+    public DateOnly? Date { get; set; }
+
+    public TimeOnly? Time { get; set; }
+
+    public DateTime? Moment { get; set; }
+}

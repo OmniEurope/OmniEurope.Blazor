@@ -1,0 +1,13 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<label @attributes="AdditionalAttributes"
+       id="@Id"
+       class="@Css("lyra-label", Required ? "lyra-label--required" : null)"
+       for="@For">
+    @ChildContent
+    @if (Required)
+    {
+        <span class="lyra-label__required" aria-hidden="true">*</span>
+    }
+</label>

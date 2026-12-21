@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The analyzer shipped in the LyraEuropa.Blazor package (analyzers/dotnet/cs/). It is loaded by the
+    consumer's compiler, and the package supports net10.0 consumers on any .NET 10 SDK: it references
+    the Roslyn of SDK 10.0.100 (5.0.0), not the repository's central version, and never ships it. A newer
+    reference is refused by an older compiler (CS9057) and the rule then silently stops running.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>LyraEuropa.Blazor.Analyzers</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsPackable>false</IsPackable>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="5.0.0" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Release tracking of the rules (RS2008): every rule is listed with its category and default severity. -->
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
+</Project>

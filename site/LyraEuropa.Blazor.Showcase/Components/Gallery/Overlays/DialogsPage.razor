@@ -1,0 +1,95 @@
+@page "/components/dialogs"
+@using LyraEuropa.Blazor.Showcase.Examples.Overlays
+
+<GalleryPageFrame Slug="dialogs">
+    <Settings>
+        <LyraSettingsSection Title="@Text["DialogsSettingsTitle"]" Description="@Text["DialogsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["DialogsInitialFocus"]" Description="@Text["DialogsInitialFocusDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Target" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraDialogInitialFocus" Options="@InitialFocusOptions" @bind-Value="InitialFocus" Label="@Text["DialogsInitialFocus"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DialogsDismissible"]" Description="@Text["DialogsDismissibleDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Dismissible" aria-label="@Text["DialogsDismissible"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DialogsCloseOnBackdrop"]" Description="@Text["DialogsCloseOnBackdropDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.PictureInPicture" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="CloseOnBackdrop" aria-label="@Text["DialogsCloseOnBackdrop"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DialogsShowFooter"]" Description="@Text["DialogsShowFooterDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowFooter" aria-label="@Text["DialogsShowFooter"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DialogsSize"]" Description="@Text["DialogsSizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraDialogSize" Options="@SizeOptions" @bind-Value="Size" Label="@Text["DialogsSize"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DialogsIntent"]" Description="@Text["DialogsIntentDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraTone" Options="@IntentOptions" @bind-Value="Intent" Label="@Text["DialogsIntent"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DialogsDraggable"]" Description="@Text["DialogsDraggableDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Swap" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Draggable" aria-label="@Text["DialogsDraggable"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DialogsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <DialogsExample Dismissible="Dismissible" CloseOnBackdrop="CloseOnBackdrop" ShowFooter="ShowFooter"
+                                Size="Size" Intent="Intent" Draggable="Draggable" InitialFocus="InitialFocus" />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["DialogsConventionHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DialogsServiceTitle"]</HeaderContent>
+            <ChildContent>
+                <ServiceDialogsExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["DialogsServiceHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DialogsVariantsTitle"]</HeaderContent>
+            <ChildContent>
+                <DialogVariantsExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["DialogsVariantsHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DialogsSizesTitle"]</HeaderContent>
+            <ChildContent>
+                <DialogSizesExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["DialogsSizesHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DialogsIntentsTitle"]</HeaderContent>
+            <ChildContent>
+                <DialogIntentsExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["DialogsIntentsHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

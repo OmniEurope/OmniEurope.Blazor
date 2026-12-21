@@ -24,7 +24,7 @@ export async function selectOnFocusSteps(session, results) {
   const echoIs = (id, text) => waitFor(`${id} : « ${text} »`, `${field(id)}.textContent.trim() === ${JSON.stringify(text)}`);
 
   for (const width of [1280, 375]) {
-    // ----- Numbers: OmniNumeric, type="number" ------------------------------------------------------------------------
+    // ----- Numbers: LyraNumeric, type="number" ------------------------------------------------------------------------
     await session.visitAtWidth(width, '/components/numbers', '#numeric-select-on-focus');
     const focused = '#numeric-select-on-focus';
     const echo = 'numeric-select-on-focus-echo';
@@ -89,7 +89,7 @@ export async function selectOnFocusSteps(session, results) {
     await echoIs(echo, 'Bound value: 3');
     step(`champ numérique à ${width} px : Tab, Maj+Tab et focus() sélectionnent tout, la frappe remplace la valeur et la valeur liée l'affiche à la sortie`);
 
-    // ----- Text fields: OmniTextBox, selection read back --------------------------------------------------------------
+    // ----- Text fields: LyraTextBox, selection read back --------------------------------------------------------------
     await session.visit('/components/theme', '#demo-appearance-window');
     await session.visit('/components/text-fields', '#text-box-select-on-focus');
     await evaluate(`${field('text-box-select-on-focus')}.scrollIntoView({ block: 'center' })`);
@@ -127,7 +127,7 @@ export async function selectOnFocusSteps(session, results) {
     step(`champ texte à ${width} px : un vrai clic sélectionne tout (0 à 14), un second clic pose le curseur, Maj+Tab sélectionne tout, le champ témoin sans SelectOnFocus ne sélectionne rien au clic`);
 
     // ----- The same script on the text area and the password (the demos give them no SelectOnFocus) ------------------------
-    await evaluate(`import('./_content/OmniEurope.Blazor/omni-select-on-focus.js').then(module => { window.__selectOnFocus = module; module.attach(${field('text-area')}); module.attach(${field('password')}); })`);
+    await evaluate(`import('./_content/LyraEuropa.Blazor/lyra-select-on-focus.js').then(module => { window.__selectOnFocus = module; module.attach(${field('text-area')}); module.attach(${field('password')}); })`);
     await clickOn('#text-area');
     await press('q');
     await press('r');

@@ -11,30 +11,30 @@
 
   <!-- Consumers that build these sources through a ProjectReference (a local-sources switch of the consuming application)
        each get their own obj and bin, so two checkouts or worktrees building at once never share
-       OmniEurope.Blazor.dll (MSB4018 "being used by another process"). The key is OmniEuropeConsumerId when
+       LyraEuropa.Blazor.dll (MSB4018 "being used by another process"). The key is LyraEuropaConsumerId when
        the consumer sets it, otherwise the consumer's solution: SolutionDir is a global property of a .sln or
        .slnx build, restore included, and flows to every referenced project. A solution inside this
        repository, or a build without a solution, keeps the usual obj and bin. Set before the SDK reads
        BaseIntermediateOutputPath, so project.assets.json lands in the same per-consumer obj. -->
   <PropertyGroup>
-    <_OmniEuropeRepositoryRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)'))</_OmniEuropeRepositoryRoot>
-    <_OmniEuropeConsumerSolution Condition="'$(SolutionDir)' != '' and '$(SolutionDir)' != '*Undefined*'">$([MSBuild]::NormalizeDirectory('$(SolutionDir)'))</_OmniEuropeConsumerSolution>
-    <_OmniEuropeConsumerSolution Condition="'$(_OmniEuropeConsumerSolution)' != '' and $(_OmniEuropeConsumerSolution.StartsWith('$(_OmniEuropeRepositoryRoot)', StringComparison.OrdinalIgnoreCase))"></_OmniEuropeConsumerSolution>
-    <OmniEuropeConsumerKey Condition="'$(OmniEuropeConsumerId)' != ''">$(OmniEuropeConsumerId)</OmniEuropeConsumerKey>
-    <OmniEuropeConsumerKey Condition="'$(OmniEuropeConsumerKey)' == '' and '$(_OmniEuropeConsumerSolution)' != ''">$([System.IO.Path]::GetFileName($(_OmniEuropeConsumerSolution.TrimEnd('\').TrimEnd('/'))))-$([MSBuild]::StableStringHash($(_OmniEuropeConsumerSolution.ToLowerInvariant())).ToString('x8'))</OmniEuropeConsumerKey>
-    <BaseIntermediateOutputPath Condition="'$(OmniEuropeConsumerKey)' != ''">$(MSBuildProjectDirectory)\obj\consumers\$(OmniEuropeConsumerKey)\</BaseIntermediateOutputPath>
-    <BaseOutputPath Condition="'$(OmniEuropeConsumerKey)' != ''">$(MSBuildProjectDirectory)\bin\consumers\$(OmniEuropeConsumerKey)\</BaseOutputPath>
+    <_LyraEuropaRepositoryRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)'))</_LyraEuropaRepositoryRoot>
+    <_LyraEuropaConsumerSolution Condition="'$(SolutionDir)' != '' and '$(SolutionDir)' != '*Undefined*'">$([MSBuild]::NormalizeDirectory('$(SolutionDir)'))</_LyraEuropaConsumerSolution>
+    <_LyraEuropaConsumerSolution Condition="'$(_LyraEuropaConsumerSolution)' != '' and $(_LyraEuropaConsumerSolution.StartsWith('$(_LyraEuropaRepositoryRoot)', StringComparison.OrdinalIgnoreCase))"></_LyraEuropaConsumerSolution>
+    <LyraEuropaConsumerKey Condition="'$(LyraEuropaConsumerId)' != ''">$(LyraEuropaConsumerId)</LyraEuropaConsumerKey>
+    <LyraEuropaConsumerKey Condition="'$(LyraEuropaConsumerKey)' == '' and '$(_LyraEuropaConsumerSolution)' != ''">$([System.IO.Path]::GetFileName($(_LyraEuropaConsumerSolution.TrimEnd('\').TrimEnd('/'))))-$([MSBuild]::StableStringHash($(_LyraEuropaConsumerSolution.ToLowerInvariant())).ToString('x8'))</LyraEuropaConsumerKey>
+    <BaseIntermediateOutputPath Condition="'$(LyraEuropaConsumerKey)' != ''">$(MSBuildProjectDirectory)\obj\consumers\$(LyraEuropaConsumerKey)\</BaseIntermediateOutputPath>
+    <BaseOutputPath Condition="'$(LyraEuropaConsumerKey)' != ''">$(MSBuildProjectDirectory)\bin\consumers\$(LyraEuropaConsumerKey)\</BaseOutputPath>
     <!-- A consumer restores these projects with its own settings, a RuntimeIdentifier included (a MAUI app):
          its lock file lives in its own obj, so it never rewrites the repository's packages.lock.json with
          runtime sections that a restore of this repository would then refuse in locked mode. -->
-    <NuGetLockFilePath Condition="'$(OmniEuropeConsumerKey)' != ''">$(BaseIntermediateOutputPath)packages.lock.json</NuGetLockFilePath>
+    <NuGetLockFilePath Condition="'$(LyraEuropaConsumerKey)' != ''">$(BaseIntermediateOutputPath)packages.lock.json</NuGetLockFilePath>
     <!-- With a per-consumer base, the SDK only excludes that base from the default items: the repository's
          own obj and bin (generated sources of earlier builds) must stay out of the compilation as well. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'OmniEurope.Analyzers'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)eng\OmniEurope.Analyzers\OmniEurope.Analyzers.csproj"
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'LyraEuropa.Analyzers'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)eng\LyraEuropa.Analyzers\LyraEuropa.Analyzers.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
@@ -43,11 +43,11 @@
        the tests through the very line a ProjectReference consumer adds (README, "Unknown parameters").
        The analyzer projects and the build-internal eng tools are left out. -->
   <PropertyGroup>
-    <OmniUsesShippedAnalyzer Condition="'$(OmniUsesShippedAnalyzer)' == ''">true</OmniUsesShippedAnalyzer>
-    <OmniUsesShippedAnalyzer Condition="'$(MSBuildProjectName)' == 'OmniEurope.Blazor.Analyzers' or '$(MSBuildProjectName)' == 'OmniEurope.Blazor.Analyzers.Tests' or '$(MSBuildProjectName)' == 'OmniEurope.Analyzers' or '$(MSBuildProjectName)' == 'OmniEurope.Analyzers.Tests' or '$(MSBuildProjectName)' == 'OmniEurope.PublicApiGuard'">false</OmniUsesShippedAnalyzer>
+    <LyraUsesShippedAnalyzer Condition="'$(LyraUsesShippedAnalyzer)' == ''">true</LyraUsesShippedAnalyzer>
+    <LyraUsesShippedAnalyzer Condition="'$(MSBuildProjectName)' == 'LyraEuropa.Blazor.Analyzers' or '$(MSBuildProjectName)' == 'LyraEuropa.Blazor.Analyzers.Tests' or '$(MSBuildProjectName)' == 'LyraEuropa.Analyzers' or '$(MSBuildProjectName)' == 'LyraEuropa.Analyzers.Tests' or '$(MSBuildProjectName)' == 'LyraEuropa.PublicApiGuard'">false</LyraUsesShippedAnalyzer>
   </PropertyGroup>
-  <ItemGroup Condition="'$(OmniUsesShippedAnalyzer)' == 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)src\OmniEurope.Blazor.Analyzers\OmniEurope.Blazor.Analyzers.csproj"
+  <ItemGroup Condition="'$(LyraUsesShippedAnalyzer)' == 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src\LyraEuropa.Blazor.Analyzers\LyraEuropa.Blazor.Analyzers.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"
                       PrivateAssets="all" />

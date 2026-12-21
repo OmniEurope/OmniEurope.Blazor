@@ -11,7 +11,7 @@
 // Usage:
 //   node eng/Show-CoverageGaps.mjs <report.xml | directory> [file filter] [--conditions]
 // A directory is searched for its most recent coverage.cobertura*.xml (recursively). The filter keeps
-// the files whose path (relative to src/OmniEurope.Blazor, forward slashes) contains it.
+// the files whose path (relative to src/LyraEuropa.Blazor, forward slashes) contains it.
 // Exit code: 0 always; the gate itself is eng/Test-Coverage.ps1.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +25,7 @@ if (!target) {
   process.exit(2);
 }
 
-const sourceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'OmniEurope.Blazor');
+const sourceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'LyraEuropa.Blazor');
 
 function findReport(start) {
   if (fs.statSync(start).isFile()) {

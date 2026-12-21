@@ -1,0 +1,52 @@
+@page "/components/window-controls"
+@using LyraEuropa.Blazor.Showcase.Examples.Shell
+
+<GalleryPageFrame Slug="window-controls">
+    <Settings>
+        <LyraSettingsSection Title="@Text["WindowControlsSettingsTitle"]" Description="@Text["WindowControlsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["WindowControlsTray"]" Description="@Text["WindowControlsTrayDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Tray" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowTray" aria-label="@Text["WindowControlsTray"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["WindowControlsMinimize"]" Description="@Text["WindowControlsMinimizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Remove" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowMinimize" aria-label="@Text["WindowControlsMinimize"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["WindowControlsMaximize"]" Description="@Text["WindowControlsMaximizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.CornersOut" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowMaximize" aria-label="@Text["WindowControlsMaximize"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["WindowControlsClose"]" Description="@Text["WindowControlsCloseDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowClose" aria-label="@Text["WindowControlsClose"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["WindowControlsActions"]" Description="@Text["WindowControlsActionsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Add" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowActions" aria-label="@Text["WindowControlsActions"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["WindowControlsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <WindowControlsExample ShowTray="ShowTray" ShowMinimize="ShowMinimize" ShowMaximize="ShowMaximize"
+                                       ShowClose="ShowClose" ShowActions="ShowActions" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

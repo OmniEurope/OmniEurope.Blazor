@@ -1,0 +1,18 @@
+@* A duration bound to a nullable TimeSpan, in hours and minutes. Minutes of an hour or more carry into the hours, both fields empty is null, and Maximum brings a longer entry back to the bound. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraFormField For="duration-spent" Description="Hours and minutes, five minutes at a time.">
+        <LabelContent>Time spent</LabelContent>
+        <ChildContent>
+            <LyraDurationPicker Id="duration-spent" @bind-Value="Spent" MinuteStep="5" />
+        </ChildContent>
+    </LyraFormField>
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(Spent?.ToString() ?? "null")</code></LyraText>
+    <LyraFormField For="duration-capped" Description="At most eight hours: a longer entry is brought back.">
+        <LabelContent>Working day</LabelContent>
+        <ChildContent>
+            <LyraDurationPicker Id="duration-capped" @bind-Value="Capped" Maximum="TimeSpan.FromHours(8)" />
+        </ChildContent>
+    </LyraFormField>
+    <LyraDurationPicker @bind-Value="Frozen" ReadOnly="true" Label="Duration, read only" />
+    <LyraDurationPicker @bind-Value="Frozen" Disabled="true" Label="Duration, disabled" />
+</LyraStack>

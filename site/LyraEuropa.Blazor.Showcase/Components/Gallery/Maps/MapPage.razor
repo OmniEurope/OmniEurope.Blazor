@@ -1,0 +1,31 @@
+@page "/components/map"
+@using LyraEuropa.Blazor.Showcase.Examples.Maps
+
+<GalleryPageFrame Slug="map">
+    <Settings>
+        <LyraSettingsSection Title="@Text["MapSettingsTitle"]" Description="@Text["MapSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["MapFit"]" Description="@Text["MapFitDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.FrameCorners" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Fit" aria-label="@Text["MapFit"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["MapPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["MapPreviewDescription"]</LyraText>
+                <MapExample Fit="Fit" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["MapEditingTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["MapEditingDescription"]</LyraText>
+                <MapEditingExample />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

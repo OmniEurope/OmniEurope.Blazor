@@ -7,9 +7,9 @@ Thank you for considering a contribution. This library exists to give Blazor app
 The repository declares a .NET SDK floor in `global.json` (`11.0.101`, `rollForward: latestFeature`): any `11.0` SDK from `11.0.101` works, because the implicit SDK packs are pinned in `Directory.Build.targets` (ADR-002). Restore with the lock files, then build and test in Release:
 
 ```powershell
-dotnet restore OmniEurope.Blazor.slnx --locked-mode -p:Configuration=Release
-dotnet build OmniEurope.Blazor.slnx --configuration Release --no-restore
-dotnet test --solution OmniEurope.Blazor.slnx --configuration Release --no-build
+dotnet restore LyraEuropa.Blazor.slnx --locked-mode -p:Configuration=Release
+dotnet build LyraEuropa.Blazor.slnx --configuration Release --no-restore
+dotnet test --solution LyraEuropa.Blazor.slnx --configuration Release --no-build
 ```
 
 ## What a component pull request includes
@@ -18,7 +18,7 @@ dotnet test --solution OmniEurope.Blazor.slnx --configuration Release --no-build
 - A documented public API following `docs/public-api-conventions.md`.
 - Rendering, interaction and accessibility tests proportionate to the change.
 - Proof that no inline style and no inline script handler is emitted; the CSP contract is in `docs/contracts/csp-contract.md`.
-- A demonstration in the gallery: an example under `site/OmniEurope.Blazor.Showcase.Examples/<Family>`, shown by a page under `site/OmniEurope.Blazor.Showcase/Components/Gallery/<Family>` and registered in `site/OmniEurope.Blazor.Showcase/Gallery/Families/<Family>Family.cs`, covering the component and every value of its enumerated parameters; the `ShowcaseCoverageTests` and `ShowcaseVariantCoverageTests` guards fail the build otherwise.
+- A demonstration in the gallery: an example under `site/LyraEuropa.Blazor.Showcase.Examples/<Family>`, shown by a page under `site/LyraEuropa.Blazor.Showcase/Components/Gallery/<Family>` and registered in `site/LyraEuropa.Blazor.Showcase/Gallery/Families/<Family>Family.cs`, covering the component and every value of its enumerated parameters; the `ShowcaseCoverageTests` and `ShowcaseVariantCoverageTests` guards fail the build otherwise.
 - A `CHANGELOG.md` entry whenever public behaviour changes.
 
 ## Ground rules

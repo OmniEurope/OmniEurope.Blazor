@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$ExecutablePath = (Join-Path $PSScriptRoot '..\samples\OmniEurope.Blazor.HybridSmoke\bin\Release\net11.0-windows10.0.19041.0\win-x64\OmniEurope.Blazor.HybridSmoke.exe'),
+    [string]$ExecutablePath = (Join-Path $PSScriptRoot '..\samples\LyraEuropa.Blazor.HybridSmoke\bin\Release\net11.0-windows10.0.19041.0\win-x64\LyraEuropa.Blazor.HybridSmoke.exe'),
     [int]$ReadyTimeoutSeconds = 90
 )
 
@@ -18,8 +18,8 @@ $resolvedExecutable = (Resolve-Path -LiteralPath $ExecutablePath).Path
 $process = $null
 $captured = $null
 $subscriptions = @()
-$userDataFolder = Join-Path ([IO.Path]::GetTempPath()) ("omnieurope-webview2-" + [Guid]::NewGuid().ToString('n'))
-$hostPage = Join-Path $PSScriptRoot '..\samples\OmniEurope.Blazor.HybridSmoke\wwwroot\index.html'
+$userDataFolder = Join-Path ([IO.Path]::GetTempPath()) ("lyraeuropa-webview2-" + [Guid]::NewGuid().ToString('n'))
+$hostPage = Join-Path $PSScriptRoot '..\samples\LyraEuropa.Blazor.HybridSmoke\wwwroot\index.html'
 $doneMarker = 'HYBRID-SMOKE selftest-done'
 
 try {
@@ -78,7 +78,7 @@ try {
     $errorCount = [int]$Matches['errors']
 
     $expectedLanguage = [Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName
-    $expectedTitle = if ($expectedLanguage -eq 'fr') { 'Test hybride OmniEurope.Blazor' } else { 'OmniEurope.Blazor hybrid test' }
+    $expectedTitle = if ($expectedLanguage -eq 'fr') { 'Test hybride LyraEuropa.Blazor' } else { 'LyraEuropa.Blazor hybrid test' }
     if ($observed -ne '1') { throw ($psText.HybridSelfTestMismatch -f $observed, '1') }
     if ($language -ne $expectedLanguage) { throw ($psText.HybridSelfTestLanguage -f $language, $expectedLanguage) }
     if ($title -ne $expectedTitle) { throw ($psText.HybridSelfTestTitle -f $title, $expectedTitle) }

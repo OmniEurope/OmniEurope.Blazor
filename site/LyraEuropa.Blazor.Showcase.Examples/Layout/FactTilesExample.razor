@@ -1,0 +1,47 @@
+@* Fact tiles: a title, then rows of icon, term and value on three shared columns, so they line up from one row
+   to the next; the term column is as wide as the longest term of the tile, at most half of it. Three contents of different lengths in one grid
+   share the same height; a value that is too long is cut with an ellipsis and read whole in the tooltip.
+   The first tile carries linked values, the second a badge, the third is a single link (Href) with its title
+   aligned to the start and a row without icon. *@
+<LyraTileGrid Id="demo-fact-tile-grid" Columns="3">
+    <LyraFactTile Id="demo-fact-tile-source" Title="Source">
+        <Icon><LyraIcon Name="LyraIconName.FolderOpen" /></Icon>
+        <ChildContent>
+            <LyraFactTileRow Term="Repository" Href="components/stat-tiles">
+                <Icon><LyraIcon Name="LyraIconName.Database" /></Icon>
+                <ChildContent>lyra-europe-blazor-showcase-demo</ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Branch" Href="components/nav-tiles">
+                <Icon><LyraIcon Name="LyraIconName.Graph" /></Icon>
+                <ChildContent>release/1.9.0-tile-alignment</ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Commit">
+                <Icon><LyraIcon Name="LyraIconName.GitCommit" /></Icon>
+                <ChildContent>9f3c2a1</ChildContent>
+            </LyraFactTileRow>
+        </ChildContent>
+    </LyraFactTile>
+    <LyraFactTile Id="demo-fact-tile-run" Title="Run">
+        <ChildContent>
+            <LyraFactTileRow Term="Status">
+                <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+                <ChildContent><LyraBadge Tone="LyraTone.Success">Succeeded</LyraBadge></ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Steps">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>5 / 5</ChildContent>
+            </LyraFactTileRow>
+        </ChildContent>
+    </LyraFactTile>
+    <LyraFactTile Id="demo-fact-tile-timeline" Title="Timeline" TitleAlign="LyraAlignment.Start" Href="components/stat-tiles">
+        <ChildContent>
+            <LyraFactTileRow Term="Started">
+                <Icon><LyraIcon Name="LyraIconName.CalendarBlank" /></Icon>
+                <ChildContent>2026-10-23 08:21:07 +02:00 (Europe/Paris)</ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Duration">
+                <ChildContent>1h44min</ChildContent>
+            </LyraFactTileRow>
+        </ChildContent>
+    </LyraFactTile>
+</LyraTileGrid>

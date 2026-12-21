@@ -1,0 +1,33 @@
+@page "/components/new-version"
+@page "/components/new-version/elsewhere"
+@using LyraEuropa.Blazor.Showcase.Examples.Feedback
+
+<GalleryPageFrame Slug="new-version">
+    <Settings>
+        <LyraSettingsSection Title="@Text["NewVersionSettingsTitle"]" Description="@Text["NewVersionSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["NewVersionUpToDate"]" Description="@Text["NewVersionUpToDateDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="UpToDate" aria-label="@Text["NewVersionUpToDate"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NewVersionCustomTexts"]" Description="@Text["NewVersionCustomTextsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="CustomTexts" aria-label="@Text["NewVersionCustomTexts"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NewVersionPreviewTitle"]</HeaderContent>
+            <ChildContent><NewVersionExample UpToDate="UpToDate" CustomTexts="CustomTexts" /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NewVersionAutoReloadTitle"]</HeaderContent>
+            <ChildContent><AutoReloadExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

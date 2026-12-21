@@ -1,0 +1,38 @@
+@* A freehand drawing pad: the strokes are the bound value, the count below follows them, and the drawing exports as a
+   transparent PNG (shown here on a chequered backdrop, so the transparency can be seen). The two badges count what the
+   canvas reports for a shared drawing: the strokes drawn here (StrokeAdded) and the strokes it removed (StrokesRemoved),
+   never the strokes the host gives, such as the sample. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraInkCanvas @ref="_canvas"
+                   Id="ink-demo"
+                   @bind-Value="Strokes"
+                   Label="Signature"
+                   ShowToolbar="ShowToolbar"
+                   ReadOnly="ReadOnly"
+                   Disabled="Disabled"
+                   Tool="Tool"
+                   ToolChanged="ToolChanged"
+                   StrokeAdded="CountAdded"
+                   StrokesRemoved="CountRemoved"
+                   AspectRatio="@(Wide ? 3d : null)" />
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraBadge Id="ink-count" Tone="LyraTone.Info">@Strokes.Count @(Strokes.Count == 1 ? "stroke" : "strokes")</LyraBadge>
+        <LyraBadge Id="ink-added" Tone="LyraTone.Success">@Added added</LyraBadge>
+        <LyraBadge Id="ink-removed" Tone="LyraTone.Warning">@Removed removed</LyraBadge>
+        <LyraButton Id="ink-sample" Variant="LyraButtonVariant.Secondary" OnClick="LoadSample">
+            <LyraIcon Name="LyraIconName.Edit" />
+            <span>Load a sample</span>
+        </LyraButton>
+        <LyraButton Id="ink-export" Variant="LyraButtonVariant.Secondary" OnClick="ExportAsync">
+            <LyraIcon Name="LyraIconName.Image" />
+            <span>Export as PNG</span>
+        </LyraButton>
+    </LyraRow>
+    @if (Exported is not null)
+    {
+        <div class="gallery-ink-backdrop">
+            <img id="ink-export-image" src="@Exported" alt="The exported drawing" width="@ExportWidth" height="@ExportHeight" />
+        </div>
+        <LyraText Tone="LyraTextTone.Muted">A @ExportWidth by @ExportHeight pixel PNG with a transparent background; strokes in the theme colour are written in black.</LyraText>
+    }
+</LyraStack>

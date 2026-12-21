@@ -1,7 +1,7 @@
 // PLAN-001 recette line 1: the boot of an OE application from the package's own preference cache. The showcase
-// head loads omni-boot.js in its documented default form (no attribute, no key of the host); a dark theme with a
+// head loads lyra-boot.js in its documented default form (no attribute, no key of the host); a dark theme with a
 // non-default text size, control size and density is stored through the real appearance window, which writes
-// OmniPreferences' cache under omni:pref: and, through the outermost theme scope, the boot copy in that same
+// LyraPreferences' cache under omni:pref: and, through the outermost theme scope, the boot copy in that same
 // entry. Then the page is reloaded with a frame recorder installed at document start (CDP
 // Page.addScriptToEvaluateOnNewDocument): requestAnimationFrame runs right before each frame is painted, so every
 // recorded frame is a frame the visitor saw. Every frame of the boot splash and of the first page must already
@@ -14,7 +14,7 @@ import { probeOptions } from '../ShowcaseCdp.mjs';
 const themesPage = '/components/theme';
 const windowButton = '#demo-appearance-window';
 const english = { Sombre: 'Dark' };
-const modeButton = mode => [mode, english[mode]].map(title => `.omni-appearance-window .omni-appearance-window__mode[title="${title}"]`).join(', ');
+const modeButton = mode => [mode, english[mode]].map(title => `.lyra-appearance-window .lyra-appearance-window__mode[title="${title}"]`).join(', ');
 const clearPreferences = "(() => { for (const key of Object.keys(localStorage)) if (key.startsWith('omni:pref')) localStorage.removeItem(key); })()";
 const storedEntry = `(() => {
   const key = Object.keys(localStorage).find(name => name.startsWith('omni:pref:') && name.endsWith(':omni.appearance'));
@@ -27,32 +27,32 @@ const blockStorage = "Object.defineProperty(window, 'localStorage', { configurab
 // token and background of the splash, of the root and of the outermost theme scope, as they are painted.
 const recorder = `(() => {
   const frames = [];
-  window.__omniBootFrames = frames;
+  window.__lyraBootFrames = frames;
   const read = (element, name) => element ? getComputedStyle(element).getPropertyValue(name).trim() : null;
   const tick = () => {
     const root = document.documentElement;
-    const splash = document.getElementById('omni-boot-splash');
-    const scope = document.querySelector('.omni-theme-scope');
+    const splash = document.getElementById('lyra-boot-splash');
+    const scope = document.querySelector('.lyra-theme-scope');
     frames.push({
       at: Math.round(performance.now()),
-      boot: root.hasAttribute('data-omni-theme-boot'),
-      rootTheme: root.getAttribute('data-omni-theme'),
-      rootResolved: root.getAttribute('data-omni-theme-resolved'),
-      rootDensity: root.getAttribute('data-omni-density'),
+      boot: root.hasAttribute('data-lyra-theme-boot'),
+      rootTheme: root.getAttribute('data-lyra-theme'),
+      rootResolved: root.getAttribute('data-lyra-theme-resolved'),
+      rootDensity: root.getAttribute('data-lyra-density'),
       textSize: root.getAttribute('data-oe-text-size'),
       controlSize: root.getAttribute('data-oe-control-size'),
-      rootSurface: read(root, '--omni-color-surface'),
+      rootSurface: read(root, '--lyra-color-surface'),
       splash: splash !== null && splash.isConnected,
-      splashSurface: read(splash, '--omni-color-surface'),
+      splashSurface: read(splash, '--lyra-color-surface'),
       splashBackground: splash ? getComputedStyle(splash).backgroundColor : null,
       scope: scope !== null,
-      scopeResolved: scope ? scope.getAttribute('data-omni-theme-resolved') : null,
-      scopeDensity: scope ? scope.getAttribute('data-omni-density') : null,
-      scopeSurface: read(scope, '--omni-color-surface'),
+      scopeResolved: scope ? scope.getAttribute('data-lyra-theme-resolved') : null,
+      scopeDensity: scope ? scope.getAttribute('data-lyra-density') : null,
+      scopeSurface: read(scope, '--lyra-color-surface'),
       scopeBackground: scope ? getComputedStyle(scope).backgroundColor : null
     });
     const settled = frames.length > 30 && frames.slice(-30).every(frame => !frame.splash && frame.scope);
-    if (!settled && frames.length < 2000) requestAnimationFrame(tick); else window.__omniBootDone = true;
+    if (!settled && frames.length < 2000) requestAnimationFrame(tick); else window.__lyraBootDone = true;
   };
   requestAnimationFrame(tick);
 })();`;
@@ -74,8 +74,8 @@ export async function bootSteps(session, results) {
     try {
       await navigateRoot('avant le rechargement enregistré');
       await waitFor('la vitrine rechargée', ready);
-      await waitFor('l\'enregistrement des images terminé', 'window.__omniBootDone === true', 30_000);
-      return await evaluate('window.__omniBootFrames');
+      await waitFor('l\'enregistrement des images terminé', 'window.__lyraBootDone === true', 30_000);
+      return await evaluate('window.__lyraBootFrames');
     }
     finally {
       await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
@@ -86,10 +86,10 @@ export async function bootSteps(session, results) {
   await evaluate(clearPreferences);
   await navigateRoot('avant le premier chargement de l\'amorçage');
   await waitFor('la vitrine', ready);
-  const tag = await evaluate("(() => { const scripts = [...document.head.querySelectorAll('script[src]')].filter(script => script.getAttribute('src').endsWith('omni-boot.js')); return scripts.map(script => ({ src: script.getAttribute('src'), attributes: script.getAttributeNames() })); })()");
-  check(tag.length === 1 && tag[0].src === '_content/OmniEurope.Blazor/omni-boot.js' && tag[0].attributes.join(',') === 'src',
+  const tag = await evaluate("(() => { const scripts = [...document.head.querySelectorAll('script[src]')].filter(script => script.getAttribute('src').endsWith('lyra-boot.js')); return scripts.map(script => ({ src: script.getAttribute('src'), attributes: script.getAttributeNames() })); })()");
+  check(tag.length === 1 && tag[0].src === '_content/LyraEuropa.Blazor/lyra-boot.js' && tag[0].attributes.join(',') === 'src',
     `Script d'amorçage de la tête inattendu : ${JSON.stringify(tag)}.`);
-  check(await evaluate('typeof window.OmniBoot?.settleTheme === "function"'), 'omni-boot.js ne s\'est pas exécuté.');
+  check(await evaluate('typeof window.LyraBoot?.settleTheme === "function"'), 'lyra-boot.js ne s\'est pas exécuté.');
 
   // 2. The default look, as a first visit paints it: the reference no stored frame may show.
   const shipped = await recordedBoot();
@@ -105,7 +105,7 @@ export async function bootSteps(session, results) {
   await waitFor('la fenêtre d\'apparence', `document.querySelector(${JSON.stringify(modeButton('Sombre'))}) !== null`);
   await clickOn(modeButton('Sombre'));
   const themeChosen = await evaluate(`(() => {
-    const select = document.querySelector(".omni-appearance-window select[aria-label='Thème'], .omni-appearance-window select[aria-label='Theme']");
+    const select = document.querySelector(".lyra-appearance-window select[aria-label='Thème'], .lyra-appearance-window select[aria-label='Theme']");
     const option = select && [...select.options].find(item => item.textContent.trim() === 'Halo');
     if (!option) return false;
     select.value = option.value;
@@ -113,22 +113,22 @@ export async function bootSteps(session, results) {
     return true;
   })()`);
   check(themeChosen, 'Le thème Halo est introuvable dans la fenêtre d\'apparence.');
-  const press = label => evaluate(`document.querySelector(${JSON.stringify(label.map(text => `.omni-appearance-window button[aria-label="${text}"]`).join(', '))}).click()`);
+  const press = label => evaluate(`document.querySelector(${JSON.stringify(label.map(text => `.lyra-appearance-window button[aria-label="${text}"]`).join(', '))}).click()`);
   for (const _ of [1, 2]) {
     await press(['Augmenter la taille du texte', 'Increase the text size']);
     await pause(150);
   }
   await press(['Augmenter la taille des contrôles', 'Increase the size of the controls']);
   await pause(150);
-  check(await evaluate(`(() => { const item = [...document.querySelectorAll('.omni-appearance-window .omni-select-bar__item')].find(button => ['Compacte', 'Compact'].includes(button.textContent.trim())); if (!item) return false; item.click(); return true; })()`),
+  check(await evaluate(`(() => { const item = [...document.querySelectorAll('.lyra-appearance-window .lyra-select-bar__item')].find(button => ['Compacte', 'Compact'].includes(button.textContent.trim())); if (!item) return false; item.click(); return true; })()`),
     'La densité compacte est introuvable dans la fenêtre d\'apparence.');
   await waitFor('l\'apparence et sa copie d\'amorçage écrites dans le cache',
     `(() => { const stored = ${storedEntry}; return stored !== null && stored.value.appearance === 'Dark' && stored.value.preset === 'Halo' && stored.value.textSize === 7 && stored.value.controlSize === 6 && stored.value.density === 'Compact' && stored.boot !== null && stored.boot.value.density === 'Compact' && stored.boot.value.preset === 'Halo'; })()`);
-  await clickOn('.omni-appearance-window .omni-appearance-window__apply');
+  await clickOn('.lyra-appearance-window .lyra-appearance-window__apply');
   const stored = await evaluate(storedEntry);
   check(stored.boot.appearance === 'dark' && stored.boot.density === 'compact' && stored.boot.textSize === 7 && stored.boot.controlSize === 6 && stored.boot.dark > 0,
     `Copie d'amorçage inattendue : ${JSON.stringify(stored.boot)}.`);
-  const keys = await evaluate(`Object.keys(localStorage).filter(key => !key.startsWith('omni:pref') && key !== 'omnieurope.showcase.theme' && !${JSON.stringify(keysBefore)}.includes(key))`);
+  const keys = await evaluate(`Object.keys(localStorage).filter(key => !key.startsWith('omni:pref') && key !== 'lyraeuropa.showcase.theme' && !${JSON.stringify(keysBefore)}.includes(key))`);
   check(keys.length === 0, `Clés écrites hors du cache des préférences : ${keys.join(', ')}.`);
   step(`apparence enregistrée par la fenêtre (sombre, Halo, texte 7, contrôles 6, compacte) sous ${stored.key}, copie d'amorçage de ${stored.boot.dark} jetons dans la même entrée, aucune autre clé`);
 
@@ -158,12 +158,12 @@ export async function bootSteps(session, results) {
     await navigateRoot('avant le chargement sans stockage');
     await waitFor('la vitrine sans stockage', ready);
     check(await evaluate("(() => { try { localStorage.length; return false; } catch { return true; } })()"), 'Le stockage n\'est pas refusé : le repli ne serait pas éprouvé.');
-    check(await evaluate("!document.documentElement.hasAttribute('data-omni-theme-boot') && typeof window.OmniBoot?.handOverTheme === 'function'"), 'L\'amorçage a posé une copie sans stockage.');
-    await waitFor('la portée de thème de la page sans stockage', "document.querySelector('.omni-theme-scope') !== null");
+    check(await evaluate("!document.documentElement.hasAttribute('data-lyra-theme-boot') && typeof window.LyraBoot?.handOverTheme === 'function'"), 'L\'amorçage a posé une copie sans stockage.');
+    await waitFor('la portée de thème de la page sans stockage', "document.querySelector('.lyra-theme-scope') !== null");
     await pause(500);
     // The default look is measured, not assumed: the surface the outermost theme scope paints is the one of the
     // first visit (step 2), not the stored dark look.
-    const surface = await evaluate("getComputedStyle(document.querySelector('.omni-theme-scope')).getPropertyValue('--omni-color-surface').trim()");
+    const surface = await evaluate("getComputedStyle(document.querySelector('.lyra-theme-scope')).getPropertyValue('--lyra-color-surface').trim()");
     check(surface === shippedSurface, `Stockage refusé : surface de la page ${surface} au lieu de celle de l'apparence par défaut ${shippedSurface}.`);
     step(`stockage refusé : amorçage sans copie, page dans l'apparence par défaut (surface ${surface}), console sans erreur`);
   }

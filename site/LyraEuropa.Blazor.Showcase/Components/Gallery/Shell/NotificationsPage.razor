@@ -1,0 +1,53 @@
+@page "/components/notifications"
+@using LyraEuropa.Blazor.Showcase.Examples.Shell
+
+<GalleryPageFrame Slug="notifications">
+    <Settings>
+        @* The settings of the host of the stack of the preview: every notification sent to it follows them. *@
+        <LyraSettingsSection Title="@Text["NotificationsSettingsTitle"]" Description="@Text["NotificationsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["NotificationsPlacement"]" Description="@Text["NotificationsPlacementDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.PictureInPicture" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraNotificationPlacement" Options="@PlacementOptions" @bind-Value="Placement" Label="@Text["NotificationsPlacement"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NotificationsCountdown"]" Description="@Text["NotificationsCountdownDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowCountdown" aria-label="@Text["NotificationsCountdown"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NotificationsDismissible"]" Description="@Text["NotificationsDismissibleDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Dismissible" aria-label="@Text["NotificationsDismissible"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["NotificationsGroup"]" Description="@Text["NotificationsGroupDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Group" aria-label="@Text["NotificationsGroup"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NotificationsStackTitle"]</HeaderContent>
+            <ChildContent>
+                <NotificationsExample Placement="Placement" ShowCountdown="ShowCountdown" Dismissible="Dismissible" Group="Group" />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["NotificationsStackHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["NotificationsCardsTitle"]</HeaderContent>
+            <ChildContent>
+                <NotificationCardsExample Dismissible="Dismissible" />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["NotificationsCardsHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

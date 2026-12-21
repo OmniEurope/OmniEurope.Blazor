@@ -1,0 +1,9 @@
+@* One heading and one paragraph whose every setting is a parameter. They sit in a group a host can frame
+   narrower than the card, so that Truncate always has a line to cut. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraStack Gap="LyraSpacing.Small" role="group" aria-label="Typography preview">
+        <LyraHeading Level="Level" Tone="HeadingTone">@DisplayedHeading</LyraHeading>
+        <LyraText Element="Element" Tone="TextTone" Truncate="Truncate">@LongSample</LyraText>
+    </LyraStack>
+    <LyraText Tone="LyraTextTone.Muted">@RenderedAs</LyraText>
+</LyraStack>

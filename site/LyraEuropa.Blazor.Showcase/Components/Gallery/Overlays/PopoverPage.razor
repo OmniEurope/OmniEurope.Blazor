@@ -1,0 +1,44 @@
+@page "/components/popover"
+@using LyraEuropa.Blazor.Showcase.Examples.Overlays
+
+<GalleryPageFrame Slug="popover">
+    <Settings>
+        <LyraSettingsSection Title="@Text["PopoverSettingsTitle"]">
+            <LyraSettingsTile Title="@Text["PopoverPlacement"]">
+                <Icon><LyraIcon Name="LyraIconName.Swap" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraPopoverPlacement" Options="@PlacementOptions" @bind-Value="Placement" Label="@Text["PopoverPlacement"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PopoverVariant"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraButtonVariant" Options="@VariantOptions" @bind-Value="Variant" Label="@Text["PopoverVariant"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PopoverSize"]" Description="@Text["PopoverSizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraControlSize" Options="@SizeOptions" @bind-Value="Size" Label="@Text["PopoverSize"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["PopoverDisabled"]" Description="@Text["PopoverDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["PopoverDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["PopoverPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <PopoverExample Placement="Placement" Variant="Variant" Size="Size" Disabled="Disabled" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

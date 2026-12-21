@@ -1,0 +1,81 @@
+using System.Net;
+using Bunit;
+using Bunit.TestDoubles;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using LyraEuropa.Blazor.Components;
+using LyraEuropa.Blazor.Showcase.Components.Layout;
+using LyraEuropa.Blazor.Showcase.Gallery;
+using LyraEuropa.Blazor.Showcase.Localization;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// The header of the showcase holds the site search between the brand and the application menu, and it
+/// leads to the sections of the site and to every page of the gallery, under its family, in the language
+/// shown. A bUnit render proves the markup, the data and the navigation, not the width: that is the
+/// stylesheet's, measured in a real browser.
+/// </summary>
+public sealed class ShowcaseSearchTests : LyraBunitContext
+{
+    public ShowcaseSearchTests()
+    {
+        Services.AddShowcaseShell(":root { --lyra-color-accent: #2563eb; }");
+    }
+
+    [Fact]
+    public void TheHeader_HoldsTheSearch_AfterTheBrandAndBeforeTheAppMenu() =>
+        ShowcaseLanguageTests.WithUiCulture("en-IE", () =>
+    {
+        var layout = RenderLayout();
+
+        var children = layout.Find("header.lyra-header").Children.Select(child => child.ClassName ?? string.Empty).ToArray();
+        Assert.StartsWith("lyra-sidebar-toggle", children[0], StringComparison.Ordinal);
+        Assert.Contains("lyra-header__brand", children[1], StringComparison.Ordinal);
+        Assert.Contains("lyra-site-search", children[2], StringComparison.Ordinal);
+        Assert.Contains("lyra-app-menu", children[^1], StringComparison.Ordinal);
+        Assert.Equal("Search the site", layout.Find(".lyra-site-search input").GetAttribute("aria-label"));
+    });
+
+    [Fact]
+    public async Task TheSearch_FindsAGalleryPage_UnderItsFamily_AndLeadsToIt()
+    {
+        var page = GalleryCatalog.Pages.First();
+        var family = GalleryCatalog.FamilyOf(page);
+        var strings = Services.GetRequiredService<IStringLocalizerFactory>().Create(family.Strings);
+        var title = strings[page.TitleKey].Value;
+        var familyTitle = Services.GetRequiredService<IStringLocalizer<LyraEuropa.Blazor.Showcase.Resources.ShowcaseStrings>>()[family.TitleKey].Value;
+
+        var layout = RenderLayout();
+        await layout.Find(".lyra-site-search input").InputAsync(new ChangeEventArgs { Value = page.Slug });
+
+        var option = layout.FindAll(".lyra-site-search [role=option]").First(found => found.TextContent.Contains(title, StringComparison.Ordinal));
+        Assert.Contains(familyTitle, layout.FindAll(".lyra-site-search .lyra-autocomplete__group-heading").Select(heading => heading.TextContent.Trim()));
+
+        await option.ClickAsync(new MouseEventArgs());
+
+        var navigation = (BunitNavigationManager)Services.GetRequiredService<NavigationManager>();
+        Assert.EndsWith(page.Href, Assert.Single(navigation.History).Uri, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheDestinations_AreTheFourSectionsOfTheSite_ThenEveryGalleryPage_ByFamily() =>
+        ShowcaseLanguageTests.WithUiCulture("en-IE", () =>
+    {
+        var text = Services.GetRequiredService<IStringLocalizer<LyraEuropa.Blazor.Showcase.Resources.ShowcaseStrings>>();
+        var destinations = ShowcaseSearchDestinations.Build(text, Services.GetRequiredService<IStringLocalizerFactory>());
+
+        Assert.Equal(["Overview", "Documentation", "Components", "Customisation"], destinations.Take(4).Select(destination => destination.Text));
+        Assert.All(destinations.Take(4), destination => Assert.Equal("Site", destination.Group));
+
+        var gallery = destinations.Skip(4).ToArray();
+        Assert.Equal(GalleryCatalog.Pages.Select(page => page.Href), gallery.Select(destination => destination.Href));
+        Assert.All(gallery, destination => Assert.False(string.IsNullOrWhiteSpace(destination.Group)));
+        Assert.All(gallery, destination => Assert.False(string.IsNullOrWhiteSpace(destination.Text)));
+        Assert.Equal(gallery.Length, gallery.Select(destination => destination.Href).Distinct().Count());
+    });
+
+    private IRenderedComponent<MainLayout> RenderLayout() => this.RenderShowcaseLayout();
+}

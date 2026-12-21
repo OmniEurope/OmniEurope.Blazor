@@ -1,0 +1,13 @@
+@namespace LyraEuropa.Blazor.Tests
+@using LyraEuropa.Blazor.Components
+
+@* A group that names a route (a section landing page) and holds an entry below that route. *@
+<LyraPanelMenu CanNavigate="CanNavigate">
+    <LyraPanelMenuItem Text="Serveurs" Href="/servers" Id="group-servers">
+        <LyraPanelMenuItem Text="Vue d'ensemble" Href="/servers/4/overview" Id="leaf-overview" />
+    </LyraPanelMenuItem>
+</LyraPanelMenu>
+
+@code {
+    [Parameter] public Func<string, Task<bool>>? CanNavigate { get; set; }
+}

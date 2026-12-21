@@ -7,9 +7,9 @@ Checks that the component index (docs/component-families.md and the family guide
 Reads docs/public-api.txt (the generated public surface) and the family guides, and fails with one line per gap:
   a. a public component cited in no family guide;
   b. a public component parameter cited in no guide that cites the component (as `Name`, or as `Component.Name`);
-     the parameters of a base class shared by every component (OmniComponentBase, OmniInputBase) count as cited
+     the parameters of a base class shared by every component (LyraComponentBase, LyraInputBase) count as cited
      when docs/public-api-conventions.md cites them;
-  c. an `OmniXxx` or `OmniXxx.Member` token in backticks that names a type or member absent from the public surface;
+  c. an `LyraXxx` or `LyraXxx.Member` token in backticks that names a type or member absent from the public surface;
   d. a link of docs/component-families.md to a guide that does not exist.
 Tolerated stale names live in eng/component-index-exceptions.json, each with a reason. No build is needed.
 #>
@@ -58,7 +58,7 @@ foreach ($line in [IO.File]::ReadLines((Resolve-Path -LiteralPath $ApiPath).Path
         while ($ns.Contains('.')) { [void]$namespaces.Add($ns); $ns = $ns.Substring(0, $ns.LastIndexOf('.')) }
         [void]$namespaces.Add($ns)
     }
-    elseif ($line -match '^(?<kind>property|method|field|event)\s+[a-z ]*?(?<q>OmniEurope\.\S+?)(?=\(|\s:)') {
+    elseif ($line -match '^(?<kind>property|method|field|event)\s+[a-z ]*?(?<q>LyraEuropa\.\S+?)(?=\(|\s:)') {
         $qualified = Remove-Generics $Matches['q']
         $dot = $qualified.LastIndexOf('.')
         $name = $qualified.Substring($dot + 1)
@@ -190,20 +190,20 @@ for ($index = 0; $index -lt $exceptions.Count; $index++) {
     }
 }
 
-$tokenPattern = [regex]'(?<![\w.-])I?Omni\w*(?:<[^<>`]*>)?(?:\.(?<member>[A-Za-z_]\w*))?'
+$tokenPattern = [regex]'(?<![\w.-])I?Lyra\w*(?:<[^<>`]*>)?(?:\.(?<member>[A-Za-z_]\w*))?'
 $stale = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $allDocuments = @($guides.GetEnumerator()) + @($extra.GetEnumerator())
 foreach ($entry in ($allDocuments | Sort-Object Key)) {
     foreach ($span in $entry.Value) {
-        $normalized = $span -replace 'OmniEurope\.Blazor\.Components\.', '' -replace 'OmniEurope\.Blazor\.', ''
+        $normalized = $span -replace 'LyraEuropa\.Blazor\.Components\.', '' -replace 'LyraEuropa\.Blazor\.', ''
         foreach ($match in $tokenPattern.Matches($normalized)) {
             $text = Remove-Generics $match.Value
             $type = $text
             $member = $null
             if ($text.Contains('.')) { $type = $text.Substring(0, $text.IndexOf('.')); $member = $text.Substring($text.IndexOf('.') + 1) }
             $problem = $null
-            # The bare prefix `Omni` (as in "the Omni prefix") names no type.
-            if ($namespaces.Contains($type) -or $type -eq 'OmniEurope' -or $type -eq 'Omni') { continue }
+            # The bare prefix `Lyra` (as in "the Lyra prefix") names no type.
+            if ($namespaces.Contains($type) -or $type -eq 'LyraEuropa' -or $type -eq 'Lyra') { continue }
             if (-not $types.ContainsKey($type)) { $problem = $type }
             elseif ($member) {
                 $memberSet = Get-MemberSet $type

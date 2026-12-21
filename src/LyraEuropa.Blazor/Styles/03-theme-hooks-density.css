@@ -1,0 +1,221 @@
+/* Theme hooks that only some themes set (Relief's hollow fields without a rule, Givre's colour field and
+   its motion, frosted cards, translucent shell, fields and filled alerts and frosted scrim, Aplat's plain grids and flat alerts). Declared
+   again on every scope with their neutral value, so a nested scope with another theme does not inherit
+   them from the scope around it. */
+[data-lyra-theme] {
+    --lyra-backdrop: none;
+    /* A theme that frosts its cards (--lyra-card-filter, Givre) makes the scope a stacking context
+       (isolate), so the frost of a card paints just above the colour field. The consequence is
+       deliberate: under such a theme a scope nested in a page keeps every layer it holds (popovers,
+       dialogs, notifications) inside it, below a positioned element of the page drawn over the scope.
+       A theme that draws its field on a canvas (--lyra-scope-canvas, Trou noir) isolates the scope the
+       same way, so the canvas sits between the field and the content. */
+    --lyra-scope-isolation: auto;
+    --lyra-scope-motion: none;
+    /* The tile of each layer of a backdrop made of shapes (Aplat, Epure), one entry per layer of --lyra-backdrop. */
+    --lyra-scope-backdrop-size: auto;
+    --lyra-scope-backdrop-position: 0% 0%;
+    --lyra-scope-backdrop-repeat: repeat;
+    /* The field a theme draws on a canvas (Trou noir's black hole), read by LyraThemeScope. */
+    --lyra-scope-canvas: none;
+    /* The page colour of a theme that wants it deeper than the palette surface (Trou noir); initial
+       leaves the scope, and a host page that reads it, on their own colour. */
+    --lyra-scope-page: initial;
+    --lyra-shell-background: initial;
+    --lyra-card-filter: none;
+    --lyra-input-shadow: 0 0 #0000;
+    --lyra-scrim-filter: none;
+    --lyra-dialog-background: initial;
+    --lyra-input-background: initial;
+    --lyra-input-border-color: initial;
+    --lyra-grid-background: initial;
+    --lyra-alert-shadow: initial;
+    --lyra-alert-fill-opacity: initial;
+}
+
+/* Shape tokens that only some themes set, with their default value, declared on the root and again on
+   every scope so a nested scope with another theme does not inherit them from the scope around it
+   (Papier's 2 px rules, Ardoise's capitals, Épure's headings). The defaults reproduce the shipped look;
+   a shadow default is a transparent one rather than none, so it can sit in a list beside the focus
+   ring. "initial" leaves the token unset: the rule reading it falls back to its own default there (the
+   press of a button, the card border width). The button and card radii are not declared here: a value
+   naming another variable resolves where it is declared, so they fall back at the point of use. */
+:root,
+[data-lyra-theme] {
+    /* The focus rings name the accent, so a scope that repaints the palette repaints them: a fixed blue
+       would survive the override and mismatch every custom theme. The danger form rings an invalid
+       field; the inset form rings a surface whose overflow would clip an outer ring (an editor, a
+       scrolling list). A theme that draws its own ring sets all three. */
+    --lyra-focus-ring: 0 0 0 0.2rem color-mix(in srgb, var(--lyra-color-accent) 28%, transparent);
+    --lyra-focus-ring-danger: 0 0 0 0.2rem color-mix(in srgb, var(--lyra-color-danger) 25%, transparent);
+    --lyra-focus-ring-inset: inset 0 0 0 0.2rem color-mix(in srgb, var(--lyra-color-accent) 28%, transparent);
+    --lyra-border-width: 1px;
+    --lyra-color-overlay: rgb(0 0 0 / 55%);
+    --lyra-button-border-width: 1px;
+    --lyra-button-border-color: transparent;
+    --lyra-button-text-transform: none;
+    /* 0em rather than normal: buttons and tabs subtract it from their end padding, and a calc()
+       reading "normal" would be invalid and drop the whole padding. */
+    --lyra-button-letter-spacing: 0em;
+    --lyra-button-press-transform: initial;
+    --lyra-button-press-shadow: initial;
+    --lyra-card-border-width: initial;
+    /* Unset: a heading keeps the font of its scope. */
+    --lyra-heading-font-family: initial;
+    --lyra-heading-letter-spacing: normal;
+    --lyra-heading-text-transform: none;
+    /* Heading scale. Exposed so a theme can retune the whole hierarchy from one place rather than
+       leave six sizes frozen while the body text moves. Each step is clearly below the one above it,
+       and a page title (LyraPageHeader, level 1 by default) takes the h1 size, above every section title. */
+    --lyra-font-size-h1: 2rem;
+    --lyra-font-size-h2: 1.5rem;
+    --lyra-font-size-h3: 1.25rem;
+    --lyra-font-size-h4: 1.125rem;
+    --lyra-font-size-h5: 1rem;
+    --lyra-font-size-h6: 0.875rem;
+}
+
+/* The mind map groups in dark mode: a deep fill of each hue, a bright outline and a pale text, at least
+   4.5:1 on its fill. Declared after the light groups, so a system scope takes them when the system is dark. */
+[data-lyra-theme="dark"] {
+    --lyra-mindmap-root-fill: #2b2f36; --lyra-mindmap-root-stroke: #8a93a3; --lyra-mindmap-root-text: #e8eaed;
+    --lyra-mindmap-green-fill: #1e3a24; --lyra-mindmap-green-stroke: #66bb6a; --lyra-mindmap-green-text: #c8e6c9;
+    --lyra-mindmap-blue-fill: #16314d; --lyra-mindmap-blue-stroke: #64b5f6; --lyra-mindmap-blue-text: #bbdefb;
+    --lyra-mindmap-yellow-fill: #3d3714; --lyra-mindmap-yellow-stroke: #fdd835; --lyra-mindmap-yellow-text: #fff59d;
+    --lyra-mindmap-red-fill: #4a1c1f; --lyra-mindmap-red-stroke: #ef5350; --lyra-mindmap-red-text: #ffcdd2;
+    --lyra-mindmap-pink-fill: #46192d; --lyra-mindmap-pink-stroke: #f06292; --lyra-mindmap-pink-text: #f8bbd0;
+    --lyra-mindmap-orange-fill: #45290c; --lyra-mindmap-orange-stroke: #ffa726; --lyra-mindmap-orange-text: #ffe0b2;
+    --lyra-mindmap-purple-fill: #33204a; --lyra-mindmap-purple-stroke: #ba68c8; --lyra-mindmap-purple-text: #e1bee7;
+    --lyra-mindmap-teal-fill: #133a36; --lyra-mindmap-teal-stroke: #4db6ac; --lyra-mindmap-teal-text: #b2dfdb;
+    --lyra-mindmap-indigo-fill: #1f2550; --lyra-mindmap-indigo-stroke: #7986cb; --lyra-mindmap-indigo-text: #c5cae9;
+    --lyra-mindmap-gray-fill: #2e3438; --lyra-mindmap-gray-stroke: #90a4ae; --lyra-mindmap-gray-text: #eceff1;
+    --lyra-mindmap-note-fill: #3a3217; --lyra-mindmap-note-stroke: #ffd54f; --lyra-mindmap-note-text: #ffecb3;
+    --lyra-mindmap-edge: #9aa3b2;
+}
+@media (prefers-color-scheme: dark) {
+    [data-lyra-theme="system"] {
+        --lyra-mindmap-root-fill: #2b2f36; --lyra-mindmap-root-stroke: #8a93a3; --lyra-mindmap-root-text: #e8eaed;
+        --lyra-mindmap-green-fill: #1e3a24; --lyra-mindmap-green-stroke: #66bb6a; --lyra-mindmap-green-text: #c8e6c9;
+        --lyra-mindmap-blue-fill: #16314d; --lyra-mindmap-blue-stroke: #64b5f6; --lyra-mindmap-blue-text: #bbdefb;
+        --lyra-mindmap-yellow-fill: #3d3714; --lyra-mindmap-yellow-stroke: #fdd835; --lyra-mindmap-yellow-text: #fff59d;
+        --lyra-mindmap-red-fill: #4a1c1f; --lyra-mindmap-red-stroke: #ef5350; --lyra-mindmap-red-text: #ffcdd2;
+        --lyra-mindmap-pink-fill: #46192d; --lyra-mindmap-pink-stroke: #f06292; --lyra-mindmap-pink-text: #f8bbd0;
+        --lyra-mindmap-orange-fill: #45290c; --lyra-mindmap-orange-stroke: #ffa726; --lyra-mindmap-orange-text: #ffe0b2;
+        --lyra-mindmap-purple-fill: #33204a; --lyra-mindmap-purple-stroke: #ba68c8; --lyra-mindmap-purple-text: #e1bee7;
+        --lyra-mindmap-teal-fill: #133a36; --lyra-mindmap-teal-stroke: #4db6ac; --lyra-mindmap-teal-text: #b2dfdb;
+        --lyra-mindmap-indigo-fill: #1f2550; --lyra-mindmap-indigo-stroke: #7986cb; --lyra-mindmap-indigo-text: #c5cae9;
+        --lyra-mindmap-gray-fill: #2e3438; --lyra-mindmap-gray-stroke: #90a4ae; --lyra-mindmap-gray-text: #eceff1;
+        --lyra-mindmap-note-fill: #3a3217; --lyra-mindmap-note-stroke: #ffd54f; --lyra-mindmap-note-text: #ffecb3;
+        --lyra-mindmap-edge: #9aa3b2;
+    }
+}
+
+/* Without backdrop-filter, a translucent floating layer would show the page through it unblurred:
+   it falls back to the opaque surface. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    * { --lyra-overlay-background: var(--lyra-color-surface); }
+}
+
+/* Density: the three values of LyraDensity, set by data-lyra-density. The theme scope carries the
+   global value; a section or a component that has a Density of its own carries its own, which wins
+   for everything it holds, since these are inherited custom properties. Comfortable is the default,
+   so it is also the value of :root, and it is declared again for a comfortable section nested in a
+   compact or spacious one. Every block declares the same set of tokens (checked by a test): a token
+   missing from one level would silently keep the value of the enclosing one.
+   Every component with a size of its own reads it here. Its rules keep their own selectors and
+   specificity, so a rule written for a context (a grid's filter row, a file's actions) still wins.
+   The alert disc and its glyph are whole pixels of the same parity, so the glyph never sits on a half
+   pixel; the title line and the close button take the disc size, so all three share one axis.
+   Every length is in rem, so the text size a host sets (data-oe-text-size) scales the paddings and gaps
+   with the text; only hairlines (borders, progress) stay in px. */
+:root,
+[data-lyra-density="comfortable"] {
+    --lyra-space-sm: 0.5rem;
+    --lyra-space-md: 0.75rem;
+    --lyra-space-lg: 1rem;
+    --lyra-control-height: calc(1.75rem * var(--lyra-control-scale, 1));
+    --lyra-control-font: calc(0.875rem * var(--lyra-control-scale, 1));
+    --lyra-button-pad-x: calc(0.875rem * var(--lyra-control-scale, 1));
+    --lyra-input-pad-y: 0.25rem;
+    --lyra-cell-pad-y: 0.5rem;
+    --lyra-grid-row-estimate: 2.25rem;
+    --lyra-card-pad: 0.875rem;
+    --lyra-alert-pad-y: 0.75rem;
+    --lyra-alert-pad-x: 0.875rem;
+    --lyra-item-pad-y: 0.4375rem;
+    --lyra-tile-pad-y: 0.75rem;
+    --lyra-tile-height: 10rem;
+    --lyra-form-gap: 1rem;
+    --lyra-cal-cell: 2.25rem;
+    --lyra-pop-pad: 0.625rem;
+    --lyra-field-gap: 0.375rem;
+    --lyra-check-size: 1rem;
+    --lyra-switch-h: 1.25rem;
+    --lyra-icon-box: 2.25rem;
+    --lyra-badge-pad-y: 0.1875rem;
+    --lyra-badge-height: max(1.375rem, calc(var(--lyra-control-font) - 0.0625rem + 2 * var(--lyra-badge-pad-y) + 2 * var(--lyra-border-width, 1px)));
+    --lyra-section-pad: 1.125rem;
+    --lyra-alert-icon: 1.5rem;
+    --lyra-alert-glyph: 1rem;
+}
+
+[data-lyra-density="compact"] {
+    --lyra-space-sm: 0.375rem;
+    --lyra-space-md: 0.5rem;
+    --lyra-space-lg: 0.75rem;
+    --lyra-control-height: calc(1.5rem * var(--lyra-control-scale, 1));
+    --lyra-control-font: calc(0.75rem * var(--lyra-control-scale, 1));
+    --lyra-button-pad-x: calc(0.5rem * var(--lyra-control-scale, 1));
+    --lyra-input-pad-y: 0.125rem;
+    --lyra-cell-pad-y: 0.125rem;
+    --lyra-grid-row-estimate: 1.5rem;
+    --lyra-card-pad: 0.5rem;
+    --lyra-alert-pad-y: 0.375rem;
+    --lyra-alert-pad-x: 0.625rem;
+    --lyra-item-pad-y: 0.1875rem;
+    --lyra-tile-pad-y: 0.375rem;
+    --lyra-tile-height: 8.5rem;
+    --lyra-form-gap: 0.5rem;
+    --lyra-cal-cell: 1.625rem;
+    --lyra-pop-pad: 0.375rem;
+    --lyra-field-gap: 0.1875rem;
+    --lyra-check-size: 0.875rem;
+    --lyra-switch-h: 1rem;
+    --lyra-icon-box: 1.625rem;
+    --lyra-badge-pad-y: 0.0625rem;
+    --lyra-badge-height: max(1.375rem, calc(var(--lyra-control-font) - 0.0625rem + 2 * var(--lyra-badge-pad-y) + 2 * var(--lyra-border-width, 1px)));
+    --lyra-section-pad: 0.625rem;
+    --lyra-alert-icon: 1.125rem;
+    --lyra-alert-glyph: 0.75rem;
+}
+
+[data-lyra-density="spacious"] {
+    --lyra-space-sm: 0.625rem;
+    --lyra-space-md: 1rem;
+    --lyra-space-lg: 1.25rem;
+    --lyra-control-height: calc(2.125rem * var(--lyra-control-scale, 1));
+    --lyra-control-font: calc(0.9375rem * var(--lyra-control-scale, 1));
+    --lyra-button-pad-x: calc(1.125rem * var(--lyra-control-scale, 1));
+    --lyra-input-pad-y: 0.375rem;
+    --lyra-cell-pad-y: 0.75rem;
+    --lyra-grid-row-estimate: 2.75rem;
+    --lyra-card-pad: 1.125rem;
+    --lyra-alert-pad-y: 1rem;
+    --lyra-alert-pad-x: 1.125rem;
+    --lyra-item-pad-y: 0.625rem;
+    --lyra-tile-pad-y: 1rem;
+    --lyra-tile-height: 11.5rem;
+    --lyra-form-gap: 1.375rem;
+    --lyra-cal-cell: 2.625rem;
+    --lyra-pop-pad: 0.875rem;
+    --lyra-field-gap: 0.5625rem;
+    --lyra-check-size: 1.125rem;
+    --lyra-switch-h: 1.5rem;
+    --lyra-icon-box: 2.75rem;
+    --lyra-badge-pad-y: 0.3125rem;
+    --lyra-badge-height: max(1.375rem, calc(var(--lyra-control-font) - 0.0625rem + 2 * var(--lyra-badge-pad-y) + 2 * var(--lyra-border-width, 1px)));
+    --lyra-section-pad: 1.5rem;
+    --lyra-alert-icon: 1.75rem;
+    --lyra-alert-glyph: 1.125rem;
+}
+

@@ -1,0 +1,19 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraInputBase<string>
+
+<div class="@InputCss("lyra-color-picker", ReadOnly ? "lyra-color-picker--readonly" : null)">
+    <input @attributes="AdditionalAttributes"
+           id="@Id"
+           class="lyra-color-picker__input"
+           type="color"
+           value="@CurrentValueAsString"
+           disabled="@Disabled"
+           @onclick:preventDefault="ReadOnly"
+           aria-invalid="@AriaInvalid"
+           aria-describedby="@AriaDescribedBy"
+           @oninput="HandleInput" />
+    @if (ShowValue)
+    {
+        <output for="@Id" class="lyra-color-picker__value">@CurrentValue</output>
+    }
+</div>

@@ -1,0 +1,24 @@
+@* A range slider bound to a double. FormatValue turns the number into the text shown beside the slider and
+   read by screen readers; OnValueCommit is raised once, when the slider is released, where ValueChanged
+   follows every step. A value outside the bounds makes the slider throw, so it is brought back inside them. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraFormField For="slider-value">
+        <LabelContent>Value</LabelContent>
+        <ChildContent>
+            <LyraSlider Id="slider-value"
+                        @bind-Value="SliderValue"
+                        Minimum="Minimum"
+                        Maximum="Maximum"
+                        Step="Step"
+                        ShowValue="ShowValue"
+                        Orientation="@(Vertical ? LyraOrientation.Vertical : LyraOrientation.Horizontal)"
+                        Disabled="Disabled"
+                        FormatValue="Formatter"
+                        OnValueCommit="OnCommitted" />
+        </ChildContent>
+    </LyraFormField>
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@RawValue</code></LyraText>
+    <LyraText Tone="LyraTextTone.Muted">Committed value: <code>@CommittedText</code></LyraText>
+    <LyraText Tone="LyraTextTone.Muted">Formatted: <strong>@Formatter(SliderValue)</strong></LyraText>
+    <LyraText Tone="LyraTextTone.Muted">@BoundsEcho</LyraText>
+</LyraStack>

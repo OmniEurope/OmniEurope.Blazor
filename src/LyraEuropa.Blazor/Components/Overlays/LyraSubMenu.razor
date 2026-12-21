@@ -1,0 +1,41 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+@* An entry of a menu that opens a list of entries beside it. The entry is a menuitem that announces its
+   menu (aria-haspopup, aria-expanded); the list is a nested role="menu" named by the entry and drawn
+   in its place, fixed to the window and placed by lyra-focus.js. It is a manual popover (no light
+   dismiss, no focus move of its own): the browser draws it in the top layer, so the scrolling list that
+   holds the entry never clips it. Choosing an entry of the list closes
+   the whole menu, as in the top level. The host's attributes come first so the menu's own role,
+   tabindex and class win. *@
+<div class="@Css("lyra-menu__sub")">
+    <button @attributes="AdditionalAttributes"
+            id="@EntryId"
+            type="button"
+            class="lyra-menu__item"
+            role="menuitem"
+            tabindex="-1"
+            disabled="@Disabled"
+            aria-haspopup="menu"
+            aria-expanded="@(_open ? "true" : "false")"
+            aria-controls="@(_open ? MenuId : null)"
+            @onclick="ToggleAsync"
+            @onpointerenter="HoverAsync">
+        <span class="lyra-menu__icon" aria-hidden="true">@Icon</span>
+        <span class="lyra-menu__label">@Label</span>
+        <span class="lyra-menu__chevron" aria-hidden="true"><LyraIcon Name="LyraIconName.ChevronRight" /></span>
+    </button>
+    @if (_open)
+    {
+        <div id="@MenuId"
+             class="lyra-menu lyra-menu__submenu"
+             popover="manual"
+             role="menu"
+             tabindex="-1"
+             aria-labelledby="@EntryId">
+            <CascadingValue Value="_entries" IsFixed="true">@ChildContent</CascadingValue>
+        </div>
+    }
+</div>

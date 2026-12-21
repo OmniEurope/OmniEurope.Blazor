@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
-# PLAN-012 : Relecture dans OmniHtmlEditor (orthographe, grammaire)
+# PLAN-012 : Relecture dans LyraHtmlEditor (orthographe, grammaire)
 
 > Statut : **terminé** le 2026-10-03, archivé ; établi le même jour à la demande du propriétaire (lot D2 du PLAN-001 d'une application cliente, ADR-024
 > d'une application cliente). OE reçoit une accroche générique et gratuite ; aucun moteur ni dictionnaire n'entre dans le paquet.
 
 ## Objectif
 
-Un hôte branche sur `OmniHtmlEditor` un relecteur de son choix (correcteur orthographique Hunspell, liste de mots,
+Un hôte branche sur `LyraHtmlEditor` un relecteur de son choix (correcteur orthographique Hunspell, liste de mots,
 vérification grammaticale) par une extension. L'éditeur découpe le texte de la face visuelle en blocs avec leur langue
 (attribut `lang`), demande les anomalies après une pause de frappe, les souligne sans modifier le contenu (CSS Custom
 Highlight API) et, au clic droit sur un passage souligné, propose les corrections du relecteur, « Ignorer », « Tout
@@ -16,9 +16,9 @@ fournit de relecteur (API additive).
 ## Lots
 
 ### Lot 1 - API et texte de la surface
-- [x] `OmniHtmlEditorProofreader` (abstrait : `CheckAsync`, `SuggestAsync`, `IgnoreAllAsync`, `AddToDictionaryAsync`),
-  `OmniHtmlEditorProofreadingText`, `OmniHtmlEditorProofreadingIssue`, `OmniHtmlEditorProofreadingKind` ;
-  `OmniHtmlEditorExtension.Proofreader`.
+- [x] `LyraHtmlEditorProofreader` (abstrait : `CheckAsync`, `SuggestAsync`, `IgnoreAllAsync`, `AddToDictionaryAsync`),
+  `LyraHtmlEditorProofreadingText`, `LyraHtmlEditorProofreadingIssue`, `LyraHtmlEditorProofreadingKind` ;
+  `LyraHtmlEditorExtension.Proofreader`.
 - [x] Script : blocs de texte (balisage en ligne traversé, éléments non éditables et texte proposé exclus), langue la plus
   proche, demande différée après la frappe, résultats gardés par bloc inchangé, soulignement par surligneurs nommés.
 Contrôle : tests bUnit (relecteur appelé avec les blocs, anomalies rendues au script, exception d'un relecteur sans effet).

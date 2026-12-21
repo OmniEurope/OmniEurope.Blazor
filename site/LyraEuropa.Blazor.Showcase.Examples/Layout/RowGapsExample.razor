@@ -1,0 +1,10 @@
+@* The spacing scale on a row, from the tightest to the widest. *@
+<LyraStack Gap="LyraSpacing.Small">
+    @foreach (var gap in Gaps)
+    {
+        <LyraRow Gap="gap" Align="LyraAlignment.Center">
+            <LyraBadge>@gap</LyraBadge>
+            <LyraBadge>gap</LyraBadge>
+        </LyraRow>
+    }
+</LyraStack>

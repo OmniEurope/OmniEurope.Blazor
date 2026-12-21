@@ -1,0 +1,157 @@
+@page "/components/data-list"
+@using LyraEuropa.Blazor.Showcase.Examples.Data
+
+<GalleryPageFrame Slug="data-list">
+    <Settings>
+        <LyraSettingsSection Title="@Text["DataListSourceTitle"]" Description="@Text["DataListSourceDescription"]">
+            <LyraSettingsTile Title="@Text["DataListSource"]" Description="@Text["DataListSourceModeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Database" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="DataListSource" Options="@SourceOptions" @bind-Value="Source" Label="@Text["DataListSource"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataListLatency"]" Description="@Text["DataListLatencyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="LatencyValue"
+                                Minimum="0"
+                                Maximum="3000"
+                                Step="250"
+                                ShowValue="true"
+                                Disabled="@(Source != DataListSource.Load)"
+                                FormatValue="@FormatMilliseconds"
+                                aria-label="@Text["DataListLatency"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataListFailure"]" Description="@Text["DataListFailureDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Error" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="FailLoad" Disabled="@(Source != DataListSource.Load)" aria-label="@Text["DataListFailure"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataListEmptyData"]" Description="@Text["DataListEmptyDataDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Archive" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="EmptyData" aria-label="@Text["DataListEmptyData"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataListVirtualize"]" Description="@Text["DataListVirtualizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Virtualize" aria-label="@Text["DataListVirtualize"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+
+        <LyraSettingsSection Title="@Text["DataListPagerTitle"]" Description="@Text["DataListPagerDescription"]">
+            <LyraSettingsTile Title="@Text["DataListPageSize"]" Description="@Text["DataListPageSizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="int" Options="@PageSizeChoices" @bind-Value="PageSize" Label="@Text["DataListPageSize"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataListNumericPages"]" Description="@Text["DataListNumericPagesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="int" Options="@NumericPageChoices" @bind-Value="NumericPageCount" Label="@Text["DataListNumericPages"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataListAlign"]" Description="@Text["DataListAlignDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sliders" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraJustification" Options="@AlignOptions" @bind-Value="PagerAlign" Label="@Text["DataListAlign"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataListFirstLast"]" Description="@Text["DataListFirstLastDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ArrowRight" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowFirstLast" aria-label="@Text["DataListFirstLast"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataListPageSizeOptions"]" Description="@Text["DataListPageSizeOptionsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ChevronDown" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowPageSizeOptions" aria-label="@Text["DataListPageSizeOptions"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DataListPagerDisabled"]" Description="@Text["DataListPagerDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="PagerDisabled" aria-label="@Text["DataListPagerDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DataListPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-data-list">
+                    <DataListExample Source="Source"
+                                     Latency="LatencyValue"
+                                     FailLoad="FailLoad"
+                                     EmptyData="EmptyData"
+                                     Virtualize="Virtualize"
+                                     @bind-PageSize="PageSize"
+                                     NumericPageCount="NumericPageCount"
+                                     PagerJustify="PagerAlign"
+                                     ShowFirstLast="ShowFirstLast"
+                                     ShowPageSizeOptions="ShowPageSizeOptions"
+                                     PagerDisabled="PagerDisabled" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DataListGalleryTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-data-list-samples">
+                    <DataListGalleryExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DataListCardsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["DataListCardsHint"]</LyraText>
+                <DataListCardsExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DataListDensityTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["DataListDensityHint"]</LyraText>
+                <DataListDensityExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DataListVirtualTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["DataListVirtualHint"]</LyraText>
+                <div class="gallery-data-list-virtual">
+                    <DataListVirtualExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DataListAnsiTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["DataListAnsiHint"]</LyraText>
+                <DataListAnsiExample />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

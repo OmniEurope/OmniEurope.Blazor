@@ -1,0 +1,13 @@
+@* One button hands a text file the example generates to the browser (LyraFileDownloader): a Blob behind a
+   link, nothing sent over the network. The line under the button says what was handed over. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraRow Gap="LyraSpacing.Small">
+        <LyraButton Id="demo-download-bytes" OnClick="DownloadBytesAsync">
+            <Icon><LyraIcon Name="LyraIconName.Download" /></Icon><ChildContent><span>Download a text file</span></ChildContent>
+        </LyraButton>
+        <LyraButton Id="demo-download-stream" Variant="LyraButtonVariant.Secondary" OnClick="DownloadStreamAsync">
+            <Icon><LyraIcon Name="LyraIconName.Download" /></Icon><ChildContent><span>Download from a stream</span></ChildContent>
+        </LyraButton>
+    </LyraRow>
+    <LyraText Id="demo-download-status" Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Status</LyraText>
+</LyraStack>

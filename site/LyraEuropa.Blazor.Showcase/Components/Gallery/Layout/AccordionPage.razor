@@ -1,0 +1,59 @@
+@page "/components/accordion"
+@using LyraEuropa.Blazor.Showcase.Examples.Layout
+
+<GalleryPageFrame Slug="accordion">
+    <Settings>
+        <LyraSettingsSection Title="@Text["AccordionSettingsTitle"]" Description="@Text["AccordionSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["AccordionMultiple"]" Description="@Text["AccordionMultipleDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Multiple" aria-label="@Text["AccordionMultiple"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AccordionKeepContent"]" Description="@Text["AccordionKeepContentDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="KeepContent" aria-label="@Text["AccordionKeepContent"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AccordionLevel"]" Description="@Text["AccordionLevelDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraHeadingLevel" Options="@LevelOptions" @bind-Value="Level" Label="@Text["AccordionLevel"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AccordionHelp"]" Description="@Text["AccordionHelpDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowHelp" aria-label="@Text["AccordionHelp"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AccordionFirstOpen"]" Description="@Text["AccordionFirstOpenDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ChevronDown" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="FirstOpen" aria-label="@Text["AccordionFirstOpen"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["AccordionPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <AccordionExample Multiple="Multiple" KeepContent="KeepContent" Level="Level" ShowHelp="ShowHelp" FirstOpen="FirstOpen" />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["AccordionPreviewHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["AccordionAdvancedTitle"]</HeaderContent>
+            <ChildContent>
+                <AccordionAdvancedExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["AccordionAdvancedDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

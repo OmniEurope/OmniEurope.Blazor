@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace OmniEurope.Blazor.Tests;
+namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>A logger that hands every entry, at every level, to <paramref name="record"/>. Shared by the test projects
 /// (linked into each csproj).</summary>

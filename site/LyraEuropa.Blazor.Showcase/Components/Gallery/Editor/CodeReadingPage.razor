@@ -1,0 +1,60 @@
+@page "/components/code-reading"
+@using LyraEuropa.Blazor.Showcase.Examples.Editor
+
+<GalleryPageFrame Slug="code-reading">
+    <Settings>
+        <LyraSettingsSection Title="@Text["CodeReadingSettingsTitle"]">
+            <LyraSettingsTile Title="@Text["CodeReadingChanged"]">
+                <ChildContent><LyraSwitch @bind-Value="Changed" aria-label="@Text["CodeReadingChanged"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["CodeReadingExcerpt"]" Description="@Text["CodeReadingExcerptDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Excerpt" aria-label="@Text["CodeReadingExcerpt"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["CodeReadingDiffExpanded"]" Description="@Text["CodeReadingDiffExpandedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DiffExpanded" aria-label="@Text["CodeReadingDiffExpanded"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>LyraCodeBlock</HeaderContent>
+            <ChildContent><CodeBlockExample Changed="Changed" /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CodeReadingAnsiTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["CodeReadingAnsiDescription"]</LyraText>
+                <CodeBlockAnsiExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>LyraCodeViewer</HeaderContent>
+            <ChildContent><CodeViewerExample Changed="Changed" Excerpt="Excerpt" /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CodeReadingExcerptTitle"]</HeaderContent>
+            <ChildContent><CodeViewerExcerptExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>LyraUnifiedDiff</HeaderContent>
+            <ChildContent><UnifiedDiffExample ExpandedByDefault="DiffExpanded" /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>LyraDiffViewer</HeaderContent>
+            <ChildContent><DiffViewerExample Changed="Changed" /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CodeReadingNavigationTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["CodeReadingNavigationDescription"]</LyraText>
+                <div class="gallery-code-reading-fill"><DiffViewerNavigationExample /></div>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

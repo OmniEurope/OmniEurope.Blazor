@@ -1,0 +1,6 @@
+@page "/"
+
+<LyraMain>
+    <LyraHeading Level="@LyraHeadingLevel.H1">@Text["Title"]</LyraHeading>
+    <LyraButton Id="auto-action" OnClick="IncrementAsync"><Icon><LyraIcon Name="LyraIconName.Check" Size="LyraControlSize.Small" /></Icon> <ChildContent><span>@Text["Counter", Count]</span></ChildContent></LyraButton>
+</LyraMain>

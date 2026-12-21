@@ -1,0 +1,19 @@
+@* The lost-connection veil. The host drives the state, the countdown and the callbacks; the component holds
+   no connection of its own. The buttons simulate an outage (two automatic attempts of three seconds, then
+   the failure, where only the manual retry is left) and a rejection (the session is refused, the page
+   reloads); State may also be set from outside, as the settings of the page do. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Wrap="true">
+        <LyraButton Id="workflows-connection-drop" Variant="LyraButtonVariant.Warning" OnClick="DropAsync">
+            <Icon><LyraIcon Name="LyraIconName.Offline" /></Icon>
+            <ChildContent><span>Simulate an outage</span></ChildContent>
+        </LyraButton>
+        <LyraButton Id="workflows-connection-reject" Variant="LyraButtonVariant.Danger" OnClick="Reject">
+            <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+            <ChildContent><span>Simulate a rejection</span></ChildContent>
+        </LyraButton>
+    </LyraStack>
+    <LyraText Id="workflows-connection-state">Connection: @StateText</LyraText>
+</LyraStack>
+<LyraConnectionOverlay Id="workflows-connection" State="State" TimeUntilRetry="RetryDelay" Busy="Reconnecting" Reason="@Reason"
+                       OnReconnect="ReconnectAsync" OnReload="Reload" />

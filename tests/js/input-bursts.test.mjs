@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { installDom } from './dom-stub.mjs';
 
-// The source face of OmniHtmlEditor (holdInputBursts and takeHeldInput of omniInterop.js): the page does not see the
+// The source face of LyraHtmlEditor (holdInputBursts and takeHeldInput of lyraInterop.js): the page does not see the
 // input events of the text area one by one, one input with the final text is raised once the typing paused for
 // quietMs, and takeHeldInput hands the held text over at once. The clock and the timers are the tests' own.
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
 installDom();
 class FakeTextArea {
     constructor() {
@@ -89,7 +89,7 @@ const advance = milliseconds => {
     }
 };
 
-const { holdInputBursts, takeHeldInput } = await import(pathToFileURL(path.join(wwwroot, 'omniInterop.js')).href);
+const { holdInputBursts, takeHeldInput } = await import(pathToFileURL(path.join(wwwroot, 'lyraInterop.js')).href);
 
 const watched = () => {
     const area = new FakeTextArea();

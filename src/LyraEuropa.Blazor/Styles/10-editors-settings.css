@@ -1,0 +1,451 @@
+/* Editors, viewers, logs, the spreadsheet, the Gantt chart and the mind map are frames drawn like the
+   grid's: the card's rule, radius and shadow, and the grid's fill (a theme's --lyra-grid-background, the
+   card fill otherwise), so a theme's frame reaches them and a reading surface stays a plain panel.
+   The single column is minmax(0, 1fr): wide content (a table of the preview) never widens the editor past
+   its container, so the toolbar and its menu stay in view and the wide part scrolls on its own. */
+.lyra-html-editor, .lyra-code-editor { background: var(--lyra-grid-background, var(--lyra-card-background, var(--lyra-color-surface))); border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-shadow: var(--lyra-card-shadow, 0 0 #0000); display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+.lyra-html-editor__toolbar, .lyra-html-editor__link { align-items: center; background: var(--lyra-color-surface-muted); border-block-end: var(--lyra-border-width) solid var(--lyra-color-border); display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); padding: var(--lyra-space-xs); }
+.lyra-html-editor__toolbar button, .lyra-html-editor__select, .lyra-html-editor__link-input { background: var(--lyra-color-surface); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius-sm); color: var(--lyra-color-text); cursor: pointer; font: inherit; min-height: calc(var(--lyra-control-height) + 0.5rem); }
+.lyra-html-editor__toolbar button { align-items: center; display: inline-flex; justify-content: center; min-width: calc(var(--lyra-control-height) + 0.5rem); }
+.lyra-html-editor__select, .lyra-html-editor__link-input, .lyra-html-editor__tool--text { padding-inline: var(--lyra-space-sm); }
+.lyra-html-editor__select { max-width: 11rem; }
+.lyra-html-editor__toolbar button[aria-pressed="true"] { background: var(--lyra-color-accent-subtle); border-color: var(--lyra-color-accent); }
+.lyra-html-editor__toolbar :is(button, select):focus-visible, .lyra-html-editor__link-input:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-html-editor__toolbar :is(button, select):disabled { cursor: not-allowed; opacity: 0.5; }
+/* The toolbar wraps by groups of tools. Each group after the first carries its separator, drawn in the
+   middle of the wider gap before it: a separator stays with the group it opens, so none ends a row,
+   and the one of a group that starts a row falls left of the toolbar, which clips it. The toolbar's
+   padding (0.25rem) keeps the focus rings (0.2rem) inside the clip. */
+.lyra-html-editor__toolbar { column-gap: calc(var(--lyra-space-xs) * 4 + var(--lyra-border-width)); overflow: hidden; }
+.lyra-html-editor__group { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); position: relative; }
+/* A row limit (LyraHtmlEditor.ToolbarRows): the script hides the buttons that would open a row beyond
+   it, and a group left without a control goes with them; the "more" menu ends the last row. */
+.lyra-html-editor__toolbar [data-lyra-overflow] { display: none; }
+.lyra-html-editor__group:not(:has(> [data-command]:not([data-lyra-overflow]))) { display: none; }
+.lyra-html-editor__more { margin-inline-start: auto; }
+/* Names beside the icons (ToolbarLabels) while the bar is wide enough; narrower, the tooltip names them. */
+.lyra-html-editor__toolbar--labels { container-type: inline-size; }
+.lyra-html-editor__tool-label { font-size: var(--lyra-font-size-sm); margin-inline-start: var(--lyra-space-xs); white-space: nowrap; }
+@container (max-width: 63.99rem) { .lyra-html-editor__tool-label { display: none; } }
+.lyra-html-editor__separator { inset-block: 0; inset-inline-start: calc(-2 * var(--lyra-space-xs) - var(--lyra-border-width)); position: absolute; }
+/* The context menu of the extensions is a package menu (.lyra-menu, LyraMenuItem rows); only the line
+   between two groups of entries is its own. */
+.lyra-html-editor__menu-separator { border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); margin-block: var(--lyra-space-xs); }
+.lyra-html-editor__link-input { cursor: text; flex: 1 1 14rem; }
+.lyra-html-editor__link-error { color: var(--lyra-color-danger); flex-basis: 100%; margin: 0; }
+/* The text an extension proposes after the caret: dimmed, not selectable, gone at the next key. */
+.lyra-html-editor__suggestion { color: var(--lyra-color-text-muted); opacity: 0.75; pointer-events: none; user-select: none; }
+/* What a proofreader of the host flags, underlined by named highlights: the document itself never changes. */
+::highlight(lyra-proofreading-spelling) { text-decoration: underline wavy var(--lyra-color-danger); text-decoration-skip-ink: none; text-underline-offset: 0.2em; }
+::highlight(lyra-proofreading-grammar) { text-decoration: underline wavy var(--lyra-color-info); text-decoration-skip-ink: none; text-underline-offset: 0.2em; }
+/* The {{name}} tokens of a mail template (LyraMailTemplateEditor), marked by lyra-mail-preview.js. */
+::highlight(lyra-mail-token) { background-color: var(--lyra-color-accent-subtle); color: var(--lyra-color-accent-strong); }
+.lyra-html-editor__menu-message { color: var(--lyra-color-text-muted); font-size: var(--lyra-control-font); margin: 0; max-inline-size: 22rem; padding: var(--lyra-space-xs) var(--lyra-space-sm); }
+/* The panels of the built-in special characters and table import sit where the link field does. */
+.lyra-html-editor__panel { background: var(--lyra-color-surface-muted); border-block-end: var(--lyra-border-width) solid var(--lyra-color-border); display: grid; gap: var(--lyra-space-sm); padding: var(--lyra-space-sm); }
+.lyra-html-editor__panel-bar, .lyra-html-editor__categories { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); }
+.lyra-html-editor__panel-bar > .lyra-html-editor__char-search, .lyra-html-editor__table-file { flex: 1 1 14rem; }
+.lyra-html-editor__panel-note { color: var(--lyra-color-text-muted); font-size: var(--lyra-control-font); margin: 0; }
+.lyra-html-editor__characters { display: grid; gap: var(--lyra-space-xs); grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr)); max-height: 12rem; overflow-y: auto; }
+.lyra-html-editor__character { background: var(--lyra-color-surface); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius-sm); color: var(--lyra-color-text); cursor: pointer; font: inherit; font-size: 1.125rem; min-height: 2.5rem; }
+.lyra-html-editor__character:hover { background: var(--lyra-color-surface-hover); }
+.lyra-html-editor__character:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+/* The mail template editor: the subject, a row of variable buttons, then the tabs of the body and of the
+   preview. The preview's mail sits in a shadow root with its own look; the frame around it only bounds it
+   and lets a mail taller than the page scroll. */
+.lyra-mail-template-editor { display: grid; gap: var(--lyra-space-sm); min-inline-size: 0; }
+.lyra-mail-template-editor__variables, .lyra-mail-template-editor__blocks { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); }
+.lyra-mail-template-editor__variables-label, .lyra-mail-template-editor__blocks-label { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); margin-inline-end: var(--lyra-space-xs); }
+.lyra-mail-template-editor__actions { display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); justify-content: flex-end; }
+.lyra-mail-template-editor__preview { display: grid; gap: var(--lyra-space-sm); min-inline-size: 0; }
+.lyra-mail-template-editor__preview-subject { font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.lyra-mail-template-editor__preview-mail { border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius); max-block-size: 40rem; min-block-size: 12rem; overflow: auto; }
+/* LyraCharacterPalette: the host's characters in a wrapping row; each button follows the density and keeps a
+   44 px target, across by its width and up and down through a transparent layer (::before), as the pager does. */
+.lyra-character-palette { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); padding: var(--lyra-space-xs) var(--lyra-space-sm); }
+.lyra-character-palette__character, .lyra-character-palette__case { background: var(--lyra-color-surface); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius-sm); color: var(--lyra-color-text); cursor: pointer; font: inherit; font-size: 1.125rem; line-height: 1; min-height: var(--lyra-control-height); min-width: 2.75rem; position: relative; }
+.lyra-character-palette__character::before, .lyra-character-palette__case::before { content: ""; inset-block: min(0px, calc((var(--lyra-control-height) - 2.75rem) / 2)); inset-inline: 0; position: absolute; }
+.lyra-character-palette__character:hover, .lyra-character-palette__case:hover { background: var(--lyra-color-surface-hover); }
+.lyra-character-palette__character:focus-visible, .lyra-character-palette__case:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-character-palette__case[aria-pressed="true"] { background: var(--lyra-color-accent-fill); border-color: var(--lyra-color-accent-fill); color: var(--lyra-color-on-accent-fill); }
+.lyra-character-palette__case[aria-pressed="true"]:hover { background: var(--lyra-color-accent-fill-hover); }
+.lyra-character-palette__separator { align-self: stretch; margin-inline: var(--lyra-space-sm); }
+.lyra-html-editor__palette { background: var(--lyra-color-surface-muted); border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); }
+.lyra-html-editor__table-preview { background: var(--lyra-color-surface); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius-sm); max-height: 14rem; overflow: auto; padding: var(--lyra-space-xs); }
+.lyra-html-editor__check { align-items: center; display: inline-flex; flex: 1 1 auto; gap: var(--lyra-space-xs); }
+/* Show blocks: every block of the document gets a dashed outline, its structure visible while writing. */
+.lyra-html-editor--show-blocks .lyra-html-editor__surface :is(p, h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, pre, table, td, th, div, aside, section, figure) { outline: var(--lyra-border-width) dashed color-mix(in srgb, var(--lyra-color-text) 45%, var(--lyra-color-border)); outline-offset: 2px; }
+.lyra-html-editor__source, .lyra-code-editor__fallback { background: var(--lyra-color-surface); border: 0; color: var(--lyra-color-text); font-family: var(--lyra-font-family-monospace); padding: var(--lyra-space-md); resize: vertical; }
+.lyra-html-editor__source { min-height: 12rem; }
+:is(.lyra-html-editor__source, .lyra-html-editor__surface, .lyra-code-editor__fallback):focus-visible { box-shadow: var(--lyra-focus-ring-inset); outline: none; }
+.lyra-html-editor__surface { min-height: calc(var(--lyra-html-editor-rows, 12) * 1.5em); overflow-wrap: anywhere; padding: var(--lyra-space-md); }
+.lyra-html-editor__surface[contenteditable="false"] { background: var(--lyra-color-surface-muted); }
+.lyra-html-editor__preview { border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); min-height: 4rem; overflow-x: auto; padding: var(--lyra-space-md); }
+.lyra-rich-text > :first-child { margin-block-start: 0; }
+/* A quotation reads as set apart by a muted panel and its indent, never by an edge bar. */
+.lyra-rich-text blockquote { background: var(--lyra-color-surface-muted); border-radius: var(--lyra-radius-sm); margin-inline: 0; padding: var(--lyra-space-sm) var(--lyra-space-md); }
+.lyra-rich-text :is(code, pre) { background: var(--lyra-color-surface-muted); font-family: var(--lyra-font-family-monospace); }
+.lyra-rich-text pre { padding: var(--lyra-space-sm); white-space: pre-wrap; }
+.lyra-rich-text table { border-collapse: collapse; width: 100%; }
+.lyra-rich-text :is(td, th) { border: var(--lyra-border-width) solid var(--lyra-color-border); padding: calc(var(--lyra-cell-pad-y) / 2) var(--lyra-space-xs); }
+.lyra-align-center { text-align: center; }
+.lyra-align-end { text-align: end; }
+.lyra-align-justify { text-align: justify; }
+.lyra-font-size-small { font-size: 0.85em; }
+.lyra-font-size-normal { font-size: 1em; }
+.lyra-font-size-large { font-size: 1.3em; }
+.lyra-font-size-xlarge { font-size: 1.7em; }
+.lyra-document-editor .lyra-html-editor { border-radius: var(--lyra-radius) var(--lyra-radius) 0 0; }
+.lyra-document-editor--sheet .lyra-html-editor__toolbar { inset-block-start: 0; position: sticky; z-index: 1; }
+.lyra-document-editor--sheet .lyra-html-editor--visual { background: var(--lyra-color-surface-muted); }
+/* The sheet follows the density like the rest: its margins from the section padding, its height from
+   the control height; comfortable keeps 3 and 30 rem. Its text, prose, keeps its size.
+   The 50 rem page is a ceiling on a percentage width: a fixed width made the page's smallest width
+   50 rem, which widened a narrower column holding the editor and scrolled the whole page sideways. */
+.lyra-document-editor--sheet .lyra-html-editor__surface { background: var(--lyra-color-surface); box-shadow: var(--lyra-shadow-md); box-sizing: border-box; font-family: var(--lyra-font-family-serif); line-height: 1.6; margin: var(--lyra-space-lg) auto; max-width: 50rem; min-height: calc(var(--lyra-control-height) * 13 + 0.75rem); padding: calc(var(--lyra-section-pad) * 2 + 0.75rem); width: calc(100% - 2 * var(--lyra-space-md)); }
+.lyra-document-editor__status, .lyra-code-editor__status { align-items: center; background: var(--lyra-color-surface-muted); color: var(--lyra-color-text-muted); display: flex; flex-wrap: wrap; font-size: var(--lyra-font-size-sm); gap: var(--lyra-space-md); justify-content: space-between; margin: 0; padding: var(--lyra-space-xs) var(--lyra-space-md); }
+.lyra-document-editor__status { border: var(--lyra-border-width) solid var(--lyra-color-border); border-block-start: 0; border-radius: 0 0 var(--lyra-radius) var(--lyra-radius); justify-content: flex-start; }
+.lyra-code-editor__status { border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); }
+/* The two counts read together at the start, the export buttons go to the end. */
+.lyra-document-editor__actions { display: flex; gap: var(--lyra-space-xs); margin-inline-start: auto; }
+.lyra-code-editor__host, .lyra-code-editor__fallback { block-size: var(--lyra-code-editor-height, 20rem); }
+.lyra-code-editor__fallback { white-space: pre; }
+.lyra-code-editor [hidden] { display: none; }
+/* Disabled: Monaco is read-only and the fallback disabled; the editor is dimmed like a disabled fieldset.
+   The HTML editor and the comparison dim the same way; ReadOnly never dims, the text stays fully legible. */
+.lyra-code-editor--disabled,
+.lyra-html-editor--disabled,
+.lyra-diff-viewer--disabled { opacity: 0.65; }
+/* LyraDiffViewer: Monaco's diff editor, or the two texts in two panes split by a hairline (the border
+   colour showing through the gap), side by side or, inline, one above the other at half height each. */
+.lyra-diff-viewer { background: var(--lyra-grid-background, var(--lyra-card-background, var(--lyra-color-surface))); border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-shadow: var(--lyra-card-shadow, 0 0 #0000); display: grid; overflow: hidden; }
+.lyra-diff-viewer [hidden] { display: none; }
+.lyra-diff-viewer__host { block-size: var(--lyra-code-editor-height, 20rem); }
+.lyra-diff-viewer__panes { background: var(--lyra-color-border); display: grid; gap: var(--lyra-border-width); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lyra-diff-viewer--inline .lyra-diff-viewer__panes { grid-template-columns: minmax(0, 1fr); }
+.lyra-diff-viewer__pane { background: var(--lyra-color-surface); display: grid; grid-template-rows: auto 1fr; min-inline-size: 0; }
+.lyra-diff-viewer__pane-title { background: var(--lyra-color-surface-muted); color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); font-weight: 650; padding: calc(var(--lyra-cell-pad-y) / 2) var(--lyra-space-md); }
+.lyra-diff-viewer__text { background: var(--lyra-color-surface); block-size: var(--lyra-code-editor-height, 20rem); border: 0; box-sizing: border-box; color: var(--lyra-color-text); font-family: var(--lyra-font-family-monospace); font-size: var(--lyra-font-size-base); inline-size: 100%; margin: 0; overflow: auto; padding: var(--lyra-space-md); resize: none; white-space: pre; }
+.lyra-diff-viewer--inline .lyra-diff-viewer__text { block-size: calc(var(--lyra-code-editor-height, 20rem) / 2); }
+.lyra-diff-viewer__text:focus-visible { box-shadow: var(--lyra-focus-ring-inset); outline: none; }
+.lyra-diff-viewer__notice { background: var(--lyra-color-warning-subtle); color: var(--lyra-color-text); font-size: var(--lyra-font-size-sm); margin: 0; padding: var(--lyra-space-xs) var(--lyra-space-md); }
+/* ShowNavigation: the bar above the comparison, the previous and next change buttons. */
+.lyra-diff-viewer__bar { align-items: center; background: var(--lyra-color-surface-muted); border-block-end: var(--lyra-border-width) solid var(--lyra-color-border); display: flex; gap: var(--lyra-space-xs); padding: var(--lyra-space-xs) var(--lyra-space-sm); }
+/* FillAvailableHeight: a column, the bar on top and the comparison (Monaco's host, or the two panes it falls back on)
+   taking the rest of the parent's height, never under Height (20rem by default). The comparison counts for that
+   minimum alone (contain: size, a flex basis of 0): without it the pixel size Monaco gave its editor would hold the
+   box open, and the viewer could only grow. The root keeps the bar and the minimum (min-content) as its own floor. */
+.lyra-diff-viewer--fill { block-size: 100%; display: flex; flex: 1 1 auto; flex-direction: column; min-block-size: min-content; }
+.lyra-diff-viewer--fill > .lyra-diff-viewer__bar, .lyra-diff-viewer--fill > .lyra-diff-viewer__notice { flex: none; }
+.lyra-diff-viewer--fill > :is(.lyra-diff-viewer__host, .lyra-diff-viewer__panes) { contain: size; flex: 1 1 0; min-block-size: var(--lyra-code-editor-height, 20rem); overflow: hidden; }
+.lyra-diff-viewer--fill .lyra-diff-viewer__panes { grid-template-rows: minmax(0, 1fr); }
+.lyra-diff-viewer--fill.lyra-diff-viewer--inline .lyra-diff-viewer__panes { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.lyra-diff-viewer--fill .lyra-diff-viewer__pane { grid-template-rows: auto minmax(0, 1fr); min-block-size: 0; }
+.lyra-diff-viewer--fill .lyra-diff-viewer__text { block-size: auto; min-block-size: 0; }
+@media (max-width: 39.99rem) { .lyra-diff-viewer__panes { grid-template-columns: minmax(0, 1fr); } .lyra-diff-viewer--fill .lyra-diff-viewer__panes { grid-template-rows: repeat(2, minmax(0, 1fr)); } }
+
+
+/* Busy veil (STD-BUSY). A busy control keeps its exact size and content: a dark layer breathes over
+   it (--lyra-busy-veil-color), from a quarter to over half, so it reads as occupied in both
+   appearances. .btn-busy is the same rule under the application-kit name. No cursor: with pointer
+   events off the pointer never reaches the button. The veil covers the border too, with its own
+   inherited radius for the corners: laid inside the padding box under overflow: hidden, it left the
+   one-pixel border outside, read as a light rim around a darkened button, worst in dark mode.
+   The outset past the padding box is the border of a button and nothing else (--lyra-busy-veil-outset,
+   0 by default): on a container it pushed the veil one pixel past the box on every side, which is
+   scrollable overflow, so a scroller grew both scrollbars and a box as tall as the page made the page
+   scroll (R1-19). */
+.lyra-busy,
+.btn-busy { pointer-events: none; position: relative; }
+:is(.lyra-button, .lyra-toggle-button, .lyra-split-button__main, .lyra-split-button__toggle).lyra-busy,
+.btn-busy { --lyra-busy-veil-outset: var(--lyra-button-border-width, 1px); }
+.lyra-busy::after,
+.btn-busy::after {
+    animation: lyra-busy-veil 1.3s ease-in-out infinite;
+    background: var(--lyra-busy-veil-color, #000000);
+    border-radius: inherit;
+    content: "";
+    inset: calc(-1 * var(--lyra-busy-veil-outset, 0px));
+    opacity: 0.25;
+    pointer-events: none;
+    position: absolute;
+}
+@keyframes lyra-busy-veil { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+    .lyra-busy::after,
+    .btn-busy::after { animation: none; opacity: 0.4; }
+}
+
+/* Réglages : une carte par thème, chaque réglage en encadré. */
+.lyra-settings-section > .lyra-card__body { display: flex; flex-direction: column; gap: calc(var(--lyra-form-gap) - 4px); padding: var(--lyra-section-pad); }
+.lyra-settings-section__heading { display: grid; gap: 0.25rem; }
+/* Paired tiles (LyraSettingsSection.Paired): two per row, each at least about 24rem or the whole row
+   when there is no room for two; the heading and a FullWidth tile span the row. No width cap. */
+.lyra-settings-section--paired > .lyra-card__body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(24rem, calc((100% - (var(--lyra-form-gap) - 4px)) / 2))), 1fr)); }
+.lyra-settings-section--paired > .lyra-card__body > :is(.lyra-settings-section__heading, .lyra-settings-tile--full) { grid-column: 1 / -1; }
+.lyra-settings-section__title { font-size: var(--lyra-font-size-lg); font-weight: 650; margin: 0; }
+.lyra-settings-hint { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-label); margin: 0; }
+/* Danger zone (LyraSettingsDangerZone): the card of a section with its rim and heading in the palette's
+   danger colour, the one already held to text contrast on the surfaces of every theme in both modes. */
+.lyra-card.lyra-settings-danger-zone { border-color: var(--lyra-color-danger); }
+.lyra-settings-danger-zone .lyra-settings-section__title { color: var(--lyra-color-danger); }
+/* The tile stands out from its card on a fill of its own: identical to the card in light mode, it
+   vanished. Six hundredths of the text in the card's fill, which darkens in light mode and lightens in
+   dark mode; otherwise drawn like the card (its rule, the radius). */
+.lyra-settings-tile { background: color-mix(in srgb, var(--lyra-color-text) 6%, var(--lyra-card-background, var(--lyra-color-surface))); border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-radius); display: flex; flex-direction: column; gap: var(--lyra-space-sm); padding: var(--lyra-tile-pad-y) 0.875rem; transition: background-color var(--lyra-duration-fast) ease; }
+/* Every tile answers the pointer, an informative one included: the hover says which setting the eye is on. */
+.lyra-settings-tile:hover { background: color-mix(in srgb, var(--lyra-color-text) 10%, var(--lyra-card-background, var(--lyra-color-surface))); }
+/* Flat section (LyraSettingsSection.Flat): the tiles are rows of the card, not boxes in it. No fill, no
+   frame, no frost layer of their own; a hairline rule between two tiles of a column, spacing alone in a
+   paired grid. The tile keeps its inline padding and the body gives that much back, so the text still
+   lines up with the heading and the hover tint (and the tint while a control of the tile has the
+   focus) has room around the text. */
+.lyra-settings-section--flat > .lyra-card__body { gap: 0; padding-inline: max(0px, calc(var(--lyra-section-pad) - 0.875rem)); }
+.lyra-settings-section--flat > .lyra-card__body > .lyra-settings-section__heading { padding-block-end: var(--lyra-space-sm); padding-inline: min(var(--lyra-section-pad), 0.875rem); }
+.lyra-settings-section--flat .lyra-settings-tile { background: transparent; border: 0; }
+.lyra-settings-section--flat .lyra-settings-tile::before { content: none; }
+.lyra-settings-section--flat .lyra-settings-tile + .lyra-settings-tile { border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); border-start-end-radius: 0; border-start-start-radius: 0; }
+.lyra-settings-section--flat .lyra-settings-tile:hover,
+.lyra-settings-section--flat .lyra-settings-tile:focus-within { background: color-mix(in srgb, var(--lyra-color-text) 6%, transparent); }
+.lyra-settings-section--flat.lyra-settings-section--paired > .lyra-card__body { gap: var(--lyra-space-sm) var(--lyra-form-gap); }
+.lyra-settings-section--flat.lyra-settings-section--paired .lyra-settings-tile + .lyra-settings-tile { border-block-start: 0; border-start-end-radius: var(--lyra-radius); border-start-start-radius: var(--lyra-radius); }
+
+/* Stat tile: a key figure on the card surface. The icon square takes the accent tint of the settings
+   tiles; the value is the largest text of the tile, fitted to its width (see below); label and detail stay muted.
+   Clickable, it is a real button that keeps the card look, with the settings-tile hover. Like the
+   navigation tile it fills the height of its column, so the tiles of one row are as tall as the
+   tallest (one with a detail line); alone in a block, or stacked on a phone, it keeps its own height. */
+.lyra-stat-tile { --lyra-stat-tile-value-size: 1.375rem; align-items: center; background: var(--lyra-card-background, var(--lyra-color-surface)); block-size: 100%; border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); color: var(--lyra-color-text); display: flex; font: inherit; gap: var(--lyra-space-sm); min-inline-size: 0; padding: var(--lyra-tile-pad-y) 0.875rem; text-align: start; }
+/* Border and padding count inside the size of a card or tile: one stretched to its column (height:
+   100%, or a grid row) fills it exactly and keeps the gap to the next block, instead of overflowing
+   by its border and padding. */
+.lyra-card, .lyra-settings-tile, .lyra-stat-tile { box-sizing: border-box; }
+.lyra-stat-tile__icon { align-items: center; background: var(--lyra-color-accent-subtle); block-size: var(--lyra-icon-box); border-radius: var(--lyra-radius); color: var(--lyra-color-accent-strong); display: inline-flex; flex: none; inline-size: var(--lyra-icon-box); justify-content: center; }
+.lyra-stat-tile__text { display: flex; flex-direction: column; min-inline-size: 0; }
+/* The value of the tile (recette R-25) fits the tile width and is never cut. It starts from --lyra-stat-tile-value-size
+   (1.375rem; the size modifiers change it); when it does not fit, the tile script marks it data-fit="shrink-1", then
+   "shrink-2", then "shrink-3" (each a smaller share of the starting size, never below 0.8125rem), and when even that
+   does not fit, data-fit="wrap": it wraps at the smallest size, breaking a long word rather than overflowing. No
+   ellipsis: before the script has run, an overflowing value is only clipped, and the first measure follows at once. */
+.lyra-stat-tile__value { font-size: var(--lyra-stat-tile-value-size); font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+.lyra-stat-tile__value[data-fit="shrink-1"] { font-size: max(0.8125rem, calc(var(--lyra-stat-tile-value-size) * 0.84)); }
+.lyra-stat-tile__value[data-fit="shrink-2"] { font-size: max(0.8125rem, calc(var(--lyra-stat-tile-value-size) * 0.72)); }
+.lyra-stat-tile__value[data-fit="shrink-3"],
+.lyra-stat-tile__value[data-fit="wrap"] { font-size: max(0.8125rem, calc(var(--lyra-stat-tile-value-size) * 0.62)); }
+.lyra-stat-tile__value[data-fit="wrap"] { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+/* Size: Small is the compact tile, Large the roomy one; Medium, the default, writes no class. */
+.lyra-stat-tile--small { --lyra-stat-tile-value-size: 1.125rem; padding-block: calc(var(--lyra-tile-pad-y) * 0.5); padding-inline: 0.625rem; }
+.lyra-stat-tile--large { --lyra-stat-tile-value-size: 1.75rem; padding-block: calc(var(--lyra-tile-pad-y) * 1.5); padding-inline: 1.125rem; }
+/* The label stays on one line (recette R1-15): the tile script marks it data-fit="shrink" when it does
+   not fit, then data-fit="clip", cut with an ellipsis, its whole text in the tooltip. */
+.lyra-stat-tile__label { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lyra-stat-tile__label[data-fit] { font-size: 0.6875rem; }
+/* WrapTitle: the caption wraps at its normal size instead of staying on one line. The tile script leaves a wrapping caption
+   alone, and the rule also holds if a data-fit mark is left over. Long words break so that nothing overflows the tile. */
+.lyra-stat-tile--wrap .lyra-stat-tile__label,
+.lyra-stat-tile--wrap .lyra-stat-tile__label[data-fit] { font-size: var(--lyra-font-size-sm); overflow: visible; overflow-wrap: anywhere; text-overflow: clip; white-space: normal; }
+.lyra-stat-tile__detail { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); overflow-wrap: anywhere; }
+.lyra-stat-tile--action { cursor: pointer; text-decoration: none; transition: background-color var(--lyra-duration-fast) ease; }
+/* The hover and the focus ring of a clickable stat tile (button or link) are those of a clickable card. */
+.lyra-stat-tile--action:hover,
+.lyra-card--action:hover { background: color-mix(in srgb, var(--lyra-color-text) 6%, var(--lyra-card-background, var(--lyra-color-surface))); }
+.lyra-stat-tile--action:focus-visible,
+.lyra-card--action:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+/* Help (a "?" mark, focusable, so never inside the button or the link): it sits in the top inline-end corner,
+   above everything. The value keeps clear of it (padding that the fitting script counts in its measure). A
+   clickable tile is then a block that holds the real button or link: it is laid out as the body of the tile,
+   and its pseudo-element is stretched over the whole tile (the block is the positioned ancestor, the button is
+   not), so a click anywhere but on the mark activates it. The tile shows the focus ring when the button or the
+   link has the keyboard focus; the mark keeps the ring of its own. */
+.lyra-stat-tile > .lyra-stat-tile__help { inset-block-start: var(--lyra-space-xs); inset-inline-end: var(--lyra-space-xs); position: absolute; z-index: 1; }
+.lyra-stat-tile > .lyra-stat-tile__help:is(:hover, :focus-within) { z-index: var(--lyra-z-tooltip); }
+.lyra-stat-tile__help-mark { color: var(--lyra-color-text-muted); cursor: help; display: inline-flex; }
+.lyra-stat-tile__help .lyra-tooltip__trigger { border-radius: 50%; display: inline-flex; }
+.lyra-stat-tile--help .lyra-stat-tile__value { padding-inline-end: 1.25rem; }
+.lyra-stat-tile__action { align-items: center; background: none; border: 0; color: inherit; cursor: pointer; display: flex; flex: 1 1 auto; font: inherit; gap: var(--lyra-space-sm); margin: 0; min-inline-size: 0; padding: 0; text-align: start; text-decoration: none; }
+.lyra-stat-tile__action::after { content: ""; inset: 0; position: absolute; }
+.lyra-stat-tile__action:focus-visible { outline: none; }
+.lyra-stat-tile--action:has(> .lyra-stat-tile__action:focus-visible) { box-shadow: var(--lyra-focus-ring); }
+/* A fact tile (LyraFactTile): a title, then rows of icon, label and value. In a wide tile (18rem of content or
+   more) the three columns are shared tracks, the same for every row, so the icons, the labels and the values
+   line up from one row to the next: the icon, then the label as wide as the widest label of the tile but never
+   more than half of the rest (review line R1-4, then a consumer request of 2026-11-15: a short label no longer holds half the
+   tile, so the value keeps the room it needs), then the value on all the room left. The value is drawn at the
+   label size (--lyra-font-size-label), a step under the body text, the label a step under it again.
+   A label longer than its half is cut (a host fixes the label track once with
+   --lyra-fact-tile-label-width, any track size such as 8rem or 1fr, so tiles of one width line their values up
+   from one tile to the next; or the icon width with --lyra-fact-tile-icon-width, on the grid). The height of
+   a row follows the density, like a control. Each row is a subgrid of the rows block (the same tracks again
+   where subgrid is missing). The label and the value stay on one line, cut by an ellipsis; the package tooltip
+   (lyra-tooltip.js) reads them whole. A badge in a value is drawn small. The rows block scrolls when the tile is
+   too tall; a clickable tile clips it instead, a scrolling region inside a link or a button being a nested focus
+   stop.
+   In a narrow tile (under 18rem of content; the tile is a size container, so this follows the tile, never the
+   viewport: four tiles on a row of a tile grid) the shared label track would eat what the value needs, so the
+   rows leave it and each row is a wrapping flex line, decided row by row: the icon (its fixed width), the label
+   (its own width) and the value (all the room left, its text at the end edge) share one line whenever the three
+   fit, even a long label with a short value; when they do not, the value breaks to a second line of its own, at
+   the icon's edge, as wide as the row. Flex breaks a line on the hypothetical size of its items, here the full
+   one-line width of the label (never more than the room beside the icon) and of the value (never more than the
+   row), so the value moves down whole before it is ever squeezed, and is cut by an ellipsis only when it is wider
+   than a whole line. Only the icons and the starts of the labels keep common verticals there, the value
+   column being the end edge. The breakpoint is in rem, so it follows the text size, and it does not follow
+   --lyra-fact-tile-label-width. */
+.lyra-fact-tile { background: var(--lyra-card-background, var(--lyra-color-surface)); block-size: 100%; border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-sizing: border-box; color: var(--lyra-color-text); container-type: inline-size; display: flex; flex-direction: column; font: inherit; gap: var(--lyra-space-sm); inline-size: 100%; margin: 0; min-inline-size: 0; padding: var(--lyra-tile-pad-y) 0.875rem; text-align: start; text-decoration: none; }
+.lyra-fact-tile__title { align-items: center; display: flex; flex: none; font-weight: 600; gap: var(--lyra-space-xs); min-inline-size: 0; }
+.lyra-fact-tile--title-start > .lyra-fact-tile__title { justify-content: flex-start; text-align: start; }
+.lyra-fact-tile--title-center > .lyra-fact-tile__title { justify-content: center; text-align: center; }
+.lyra-fact-tile--title-end > .lyra-fact-tile__title { justify-content: flex-end; text-align: end; }
+.lyra-fact-tile__title-icon { color: var(--lyra-color-accent-strong); display: inline-flex; flex: none; }
+.lyra-fact-tile__title-text { min-inline-size: 0; overflow-wrap: anywhere; }
+.lyra-fact-tile__rows { --lyra-fact-tile-columns: var(--lyra-fact-tile-icon-width, 1.25rem) var(--lyra-fact-tile-label-width, fit-content(calc((100% - var(--lyra-fact-tile-icon-width, 1.25rem) - 2 * var(--lyra-space-sm)) / 2))) minmax(0, 1fr); align-content: start; column-gap: var(--lyra-space-sm); display: grid; flex: 1 1 auto; grid-template-columns: var(--lyra-fact-tile-columns); min-block-size: 0; overflow-x: hidden; overflow-y: auto; row-gap: var(--lyra-space-xs); }
+.lyra-fact-tile--action > .lyra-fact-tile__rows { overflow: hidden; }
+.lyra-fact-tile__row { align-items: center; column-gap: inherit; display: grid; grid-column: 1 / -1; grid-template-columns: var(--lyra-fact-tile-columns); grid-template-columns: subgrid; min-block-size: calc(var(--lyra-control-height) * 0.875); min-inline-size: 0; }
+.lyra-fact-tile__icon { align-items: center; color: var(--lyra-color-accent-strong); display: inline-flex; justify-content: center; min-inline-size: 0; overflow: hidden; }
+.lyra-fact-tile__label { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lyra-fact-tile__value { font-size: var(--lyra-font-size-label); font-weight: 500; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lyra-fact-tile__value .lyra-badge { --lyra-badge-height: calc(var(--lyra-control-height) * 0.75); --lyra-badge-pad-y: 0.0625rem; font-size: var(--lyra-font-size-xs); max-inline-size: 100%; overflow: hidden; padding-inline: 0.375rem; vertical-align: middle; }
+/* The value clips what it holds, so a focus ring drawn outside a link in it would be cut: it is drawn inside. */
+.lyra-fact-tile__value :focus-visible { box-shadow: var(--lyra-focus-ring-inset); }
+@container (width < 18rem) {
+    .lyra-fact-tile__rows { --lyra-fact-tile-columns: minmax(0, 1fr); row-gap: var(--lyra-space-sm); }
+    /* A row is a flex line that wraps: the value goes to a line of its own only when it does not fit beside the
+       label. The gap between the two levels follows the density, as the gap between a field label and its control. */
+    .lyra-fact-tile__row { column-gap: var(--lyra-space-sm); display: flex; flex-wrap: wrap; row-gap: var(--lyra-field-gap); }
+    .lyra-fact-tile__icon { flex: none; inline-size: var(--lyra-fact-tile-icon-width, 1.25rem); }
+    .lyra-fact-tile__label { flex: 0 1 auto; max-inline-size: calc(100% - var(--lyra-fact-tile-icon-width, 1.25rem) - var(--lyra-space-sm)); }
+    .lyra-fact-tile__value { flex: 1 1 auto; max-inline-size: 100%; text-align: end; }
+}
+/* A very narrow tile (a quarter of a 600 px grid) gives its content 0.375rem of each side margin back, as a
+   tighter padding would (the tile is the container, its own padding cannot follow the query): a value of
+   twenty characters keeps its room. */
+@container (width < 10rem) {
+    .lyra-fact-tile__title, .lyra-fact-tile__rows { margin-inline: -0.375rem; }
+}
+.lyra-fact-tile--action { cursor: pointer; transition: background-color var(--lyra-duration-fast) ease; }
+.lyra-fact-tile--action:hover { background: color-mix(in srgb, var(--lyra-color-text) 6%, var(--lyra-card-background, var(--lyra-color-surface))); }
+.lyra-fact-tile--action:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+@media (prefers-reduced-motion: reduce) { .lyra-fact-tile--action { transition: none; } }
+/* A navigation tile (LyraNavTile): a card that is one link, the icon on a square tinted with its tone,
+   the title, an optional muted description. It fills the height of its column; hovered, its border,
+   background and shadow take its tone (visible on a dark theme too, no movement); the focus ring marks it for the keyboard. */
+.lyra-nav-tile { --lyra-nav-tile-tone: var(--lyra-color-accent-strong); --lyra-nav-tile-tint: var(--lyra-color-accent-subtle); align-items: center; background: var(--lyra-card-background, var(--lyra-color-surface)); block-size: 100%; border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-shadow: var(--lyra-card-shadow, none); box-sizing: border-box; color: var(--lyra-color-text); display: flex; flex-direction: column; gap: var(--lyra-space-sm); padding: var(--lyra-space-lg) var(--lyra-space-md); text-align: center; text-decoration: none; transition: background-color var(--lyra-duration-fast) ease, border-color var(--lyra-duration-fast) ease, box-shadow var(--lyra-duration-fast) ease; }
+.lyra-nav-tile:hover:not(.lyra-nav-tile--disabled) { background: color-mix(in srgb, var(--lyra-nav-tile-tone) 7%, var(--lyra-card-background, var(--lyra-color-surface))); border-color: color-mix(in srgb, var(--lyra-nav-tile-tone) 55%, var(--lyra-color-border)); box-shadow: var(--lyra-shadow-md); }
+/* A disabled tile (LyraNavTile.Disabled) leads nowhere: no link, so no hover lift and no pointer; it is
+   attenuated as the library's other disabled surfaces are (0.55) and keeps its size in the tile grid. */
+.lyra-nav-tile--disabled { cursor: not-allowed; opacity: 0.55; }
+.lyra-nav-tile:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+/* IsFavorite: the host box holds the link and, over its corner, the star toggle (a sibling, never inside the link). */
+/* The star toggle is an icon-only control: its side follows the density (control height plus 0.25rem, so 2rem at the default). */
+.lyra-nav-tile-host { block-size: 100%; display: block; min-inline-size: 0; position: relative; }
+.lyra-nav-tile__favorite { align-items: center; appearance: none; background: transparent; block-size: calc(var(--lyra-control-height) + 0.25rem); border: 0; border-radius: 50%; color: var(--lyra-color-text-muted); cursor: pointer; display: inline-flex; inline-size: calc(var(--lyra-control-height) + 0.25rem); inset-block-start: var(--lyra-space-xs); inset-inline-end: var(--lyra-space-xs); justify-content: center; margin: 0; padding: 0; position: absolute; }
+button.lyra-nav-tile__favorite:hover { background: color-mix(in srgb, currentColor 14%, transparent); color: var(--lyra-color-text); }
+.lyra-nav-tile__favorite:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+button.lyra-nav-tile__favorite--on, button.lyra-nav-tile__favorite--on:hover { color: var(--lyra-color-warning); }
+.lyra-nav-tile__icon { align-items: center; background: var(--lyra-nav-tile-tint); block-size: calc(var(--lyra-icon-box) * 4 / 3); border-radius: var(--lyra-radius); color: var(--lyra-nav-tile-tone); display: inline-flex; flex: none; inline-size: calc(var(--lyra-icon-box) * 4 / 3); justify-content: center; }
+.lyra-nav-tile__icon .lyra-icon { block-size: 1.5rem; inline-size: 1.5rem; }
+.lyra-nav-tile__title { font-weight: 600; overflow-wrap: anywhere; }
+.lyra-nav-tile__description { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); overflow-wrap: anywhere; }
+/* FitTitle: the tile is the container; the title takes 100cqi shared among its length step (0.6em a
+   character, bold), from the base size down to 0.75rem, on one line, left-aligned. */
+.lyra-nav-tile--fit { align-items: flex-start; container-type: inline-size; text-align: start; }
+.lyra-nav-tile--fit .lyra-nav-tile__title { font-size: clamp(0.75rem, calc(100cqi / (var(--lyra-nav-tile-fit-chars, 16) * 0.6)), 1rem); hyphens: none; max-inline-size: 100%; min-inline-size: 0; overflow: hidden; overflow-wrap: normal; text-overflow: ellipsis; white-space: nowrap; word-break: normal; }
+.lyra-nav-tile--fit-8 { --lyra-nav-tile-fit-chars: 8; }
+.lyra-nav-tile--fit-12 { --lyra-nav-tile-fit-chars: 12; }
+.lyra-nav-tile--fit-16 { --lyra-nav-tile-fit-chars: 16; }
+.lyra-nav-tile--fit-20 { --lyra-nav-tile-fit-chars: 20; }
+.lyra-nav-tile--fit-24 { --lyra-nav-tile-fit-chars: 24; }
+.lyra-nav-tile--fit-32 { --lyra-nav-tile-fit-chars: 32; }
+.lyra-nav-tile--fit-48 { --lyra-nav-tile-fit-chars: 48; }
+/* In a tile grid the tile takes the length of the grid's longest fitted title (custom property of the grid, a class
+   per length) instead of a step of its own, so every fitted title of the grid has one size. */
+.lyra-nav-tile--fit-grid { --lyra-nav-tile-fit-chars: var(--lyra-tile-grid-fit-chars, 16); }
+/* IconAlign and TitleAlign: the icon, and the title with its description, placed across the tile apart from each
+   other, over the default of the tile (centred, or start with FitTitle); a fitted title keeps its size. */
+.lyra-nav-tile--icon-start > .lyra-nav-tile__icon { align-self: flex-start; }
+.lyra-nav-tile--icon-center > .lyra-nav-tile__icon { align-self: center; }
+.lyra-nav-tile--icon-end > .lyra-nav-tile__icon { align-self: flex-end; }
+.lyra-nav-tile--title-start > :is(.lyra-nav-tile__title, .lyra-nav-tile__description) { align-self: flex-start; text-align: start; }
+.lyra-nav-tile--title-center > :is(.lyra-nav-tile__title, .lyra-nav-tile__description) { align-self: center; text-align: center; }
+.lyra-nav-tile--title-end > :is(.lyra-nav-tile__title, .lyra-nav-tile__description) { align-self: flex-end; text-align: end; }
+.lyra-nav-tile--neutral { --lyra-nav-tile-tone: var(--lyra-color-text-muted); --lyra-nav-tile-tint: var(--lyra-color-surface-muted); }
+.lyra-nav-tile--info { --lyra-nav-tile-tone: var(--lyra-color-info); --lyra-nav-tile-tint: var(--lyra-color-info-subtle); }
+.lyra-nav-tile--success { --lyra-nav-tile-tone: var(--lyra-color-success); --lyra-nav-tile-tint: var(--lyra-color-success-subtle); }
+.lyra-nav-tile--warning { --lyra-nav-tile-tone: var(--lyra-color-warning); --lyra-nav-tile-tint: var(--lyra-color-warning-subtle); }
+.lyra-nav-tile--danger { --lyra-nav-tile-tone: var(--lyra-color-danger); --lyra-nav-tile-tint: var(--lyra-color-danger-subtle); }
+/* A tile of a tile grid given no tone (recette R1-17) takes the hue of its rank among the tiles of the grid,
+   six hues in turn chosen far apart (amber, blue, red, cyan, magenta, green): no tile shares the hue of the one before
+   it, nor of the first one after the sixth. The hues are the bright ANSI colours of the theme, held by the generator at
+   4.5:1 on the surface and on a 12 % background of a colour, so the icon reads on its square tinted at 12 % in both
+   modes. Resolved here, at the tile, so a dark scope nested in a light page gets its own; a host may replace them
+   with --lyra-tile-hue-1 to --lyra-tile-hue-6. A tile with IsFavorite sits in its host box (lyra-nav-tile-host), a child of the grid in its stead: the rank counts the
+   tiles and the host boxes together, so a favourite tile takes the hue of its place like any other. A tile not directly
+   in the grid, nor in a host box that is, keeps the accent of the base rule. */
+.lyra-tile-grid > .lyra-nav-tile--auto, .lyra-tile-grid > .lyra-nav-tile-host > .lyra-nav-tile--auto { --lyra-nav-tile-tint: color-mix(in srgb, var(--lyra-nav-tile-tone) 12%, var(--lyra-card-background, var(--lyra-color-surface))); }
+.lyra-tile-grid > .lyra-nav-tile--auto:nth-child(6n + 1 of .lyra-nav-tile, .lyra-nav-tile-host), .lyra-tile-grid > .lyra-nav-tile-host:nth-child(6n + 1 of .lyra-nav-tile, .lyra-nav-tile-host) > .lyra-nav-tile--auto { --lyra-nav-tile-tone: var(--lyra-tile-hue-1, var(--lyra-ansi-11)); }
+.lyra-tile-grid > .lyra-nav-tile--auto:nth-child(6n + 2 of .lyra-nav-tile, .lyra-nav-tile-host), .lyra-tile-grid > .lyra-nav-tile-host:nth-child(6n + 2 of .lyra-nav-tile, .lyra-nav-tile-host) > .lyra-nav-tile--auto { --lyra-nav-tile-tone: var(--lyra-tile-hue-2, var(--lyra-ansi-12)); }
+.lyra-tile-grid > .lyra-nav-tile--auto:nth-child(6n + 3 of .lyra-nav-tile, .lyra-nav-tile-host), .lyra-tile-grid > .lyra-nav-tile-host:nth-child(6n + 3 of .lyra-nav-tile, .lyra-nav-tile-host) > .lyra-nav-tile--auto { --lyra-nav-tile-tone: var(--lyra-tile-hue-3, var(--lyra-ansi-9)); }
+.lyra-tile-grid > .lyra-nav-tile--auto:nth-child(6n + 4 of .lyra-nav-tile, .lyra-nav-tile-host), .lyra-tile-grid > .lyra-nav-tile-host:nth-child(6n + 4 of .lyra-nav-tile, .lyra-nav-tile-host) > .lyra-nav-tile--auto { --lyra-nav-tile-tone: var(--lyra-tile-hue-4, var(--lyra-ansi-14)); }
+.lyra-tile-grid > .lyra-nav-tile--auto:nth-child(6n + 5 of .lyra-nav-tile, .lyra-nav-tile-host), .lyra-tile-grid > .lyra-nav-tile-host:nth-child(6n + 5 of .lyra-nav-tile, .lyra-nav-tile-host) > .lyra-nav-tile--auto { --lyra-nav-tile-tone: var(--lyra-tile-hue-5, var(--lyra-ansi-13)); }
+.lyra-tile-grid > .lyra-nav-tile--auto:nth-child(6n of .lyra-nav-tile, .lyra-nav-tile-host), .lyra-tile-grid > .lyra-nav-tile-host:nth-child(6n of .lyra-nav-tile, .lyra-nav-tile-host) > .lyra-nav-tile--auto { --lyra-nav-tile-tone: var(--lyra-tile-hue-6, var(--lyra-ansi-10)); }
+/* Tinted (LyraNavTile.Tinted): the whole tile takes its tone, a diagonal gradient over the card background, stronger
+   hovered or focused, and a border from the tone. The shares are lower in dark mode, where a bright hue over a dark
+   surface reads stronger. The muted grey of the description falls under 4.5:1 on a tint, so a tinted tile writes its
+   description in the text colour, which keeps 4.5:1 on the strongest tint of every hue (NavTileTintedTests). Declared after
+   the base hover rule, which it replaces for a tinted tile; the icon square keeps its own tint. */
+[data-lyra-theme="light"],
+[data-lyra-theme="system"] {
+    --lyra-nav-tile-tinted-from: 16%;
+    --lyra-nav-tile-tinted-to: 8%;
+    --lyra-nav-tile-tinted-hover-from: 34%;
+    --lyra-nav-tile-tinted-hover-to: 20%;
+}
+[data-lyra-theme="dark"] {
+    --lyra-nav-tile-tinted-from: 12%;
+    --lyra-nav-tile-tinted-to: 6%;
+    --lyra-nav-tile-tinted-hover-from: 20%;
+    --lyra-nav-tile-tinted-hover-to: 12%;
+}
+@media (prefers-color-scheme: dark) {
+    [data-lyra-theme="system"] {
+        --lyra-nav-tile-tinted-from: 12%;
+        --lyra-nav-tile-tinted-to: 6%;
+        --lyra-nav-tile-tinted-hover-from: 20%;
+        --lyra-nav-tile-tinted-hover-to: 12%;
+    }
+}
+.lyra-nav-tile--tinted { background: linear-gradient(135deg, color-mix(in srgb, var(--lyra-nav-tile-tone) var(--lyra-nav-tile-tinted-from, 16%), var(--lyra-card-background, var(--lyra-color-surface))), color-mix(in srgb, var(--lyra-nav-tile-tone) var(--lyra-nav-tile-tinted-to, 8%), var(--lyra-card-background, var(--lyra-color-surface)))); border-color: color-mix(in srgb, var(--lyra-nav-tile-tone) 30%, var(--lyra-color-border)); }
+.lyra-nav-tile--tinted:is(:hover, :focus-visible):not(.lyra-nav-tile--disabled) { background: linear-gradient(135deg, color-mix(in srgb, var(--lyra-nav-tile-tone) var(--lyra-nav-tile-tinted-hover-from, 34%), var(--lyra-card-background, var(--lyra-color-surface))), color-mix(in srgb, var(--lyra-nav-tile-tone) var(--lyra-nav-tile-tinted-hover-to, 20%), var(--lyra-card-background, var(--lyra-color-surface)))); border-color: color-mix(in srgb, var(--lyra-nav-tile-tone) 55%, var(--lyra-color-border)); }
+.lyra-nav-tile--tinted .lyra-nav-tile__description { color: var(--lyra-color-text); }
+@media (prefers-reduced-motion: reduce) { .lyra-nav-tile { transition: none; } }
+.lyra-settings-tile__row { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; }
+.lyra-settings-tile__icon { align-items: center; background: var(--lyra-color-accent-subtle); block-size: var(--lyra-icon-box); border-radius: var(--lyra-radius); color: var(--lyra-color-accent-strong); display: inline-flex; flex: 0 0 auto; inline-size: var(--lyra-icon-box); justify-content: center; }
+.lyra-settings-tile__text { display: flex; flex: 1 1 12rem; flex-direction: column; gap: 0.25rem; }
+.lyra-settings-tile__title { font-weight: 600; }
+/* Tuile à interrupteur : le libellé couvre la tuile ; contrôle et détails, positionnés après lui, passent
+   au-dessus sans z-index ni contexte d'empilement. L'indice n'a pas d'opacité, qui le passerait devant. */
+.lyra-settings-tile--toggle { cursor: pointer; position: relative; }
+.lyra-settings-tile--toggle .lyra-settings-tile__title { cursor: pointer; }
+.lyra-settings-tile--toggle .lyra-settings-tile__title::after { content: ""; inset: 0; position: absolute; }
+.lyra-settings-tile--toggle .lyra-settings-tile__row > :not(.lyra-settings-tile__icon, .lyra-settings-tile__text),
+.lyra-settings-tile--toggle > :not(.lyra-settings-tile__row) { position: relative; }
+@media (prefers-reduced-motion: reduce) { .lyra-settings-tile, .lyra-appearance-settings__row, .lyra-stat-tile--action { transition: none; } }
+/* The freehand drawing pad (LyraInkCanvas): a framed surface under an optional toolbar. The size of the surface
+   comes from --lyra-ink-width, --lyra-ink-height and --lyra-ink-aspect, which lyra-ink-canvas.js sets on the root
+   from the component parameters. The canvas fills the frame without sizing it, and takes every touch for drawing.
+   The canvas itself paints nothing between the strokes; only the frame has a background and a full four-sided border,
+   which a parent overrides with a class that sets --lyra-ink-background (for instance transparent, over a video) and
+   --lyra-ink-border-color. The eraser cursor is an outlined circle (a data: image, which the img-src of the CSP
+   contract allows), with the cell cursor as the fallback. */
+.lyra-ink-canvas { display: flex; flex-direction: column; inline-size: var(--lyra-ink-width, 100%); max-inline-size: 100%; }
+.lyra-ink-canvas__toolbar { align-items: center; background: var(--lyra-color-surface-muted); border: var(--lyra-border-width) solid var(--lyra-color-border); border-block-end: 0; border-radius: var(--lyra-radius) var(--lyra-radius) 0 0; display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); padding: var(--lyra-space-xs) var(--lyra-space-sm); }
+.lyra-ink-canvas__width { inline-size: 8rem; }
+.lyra-ink-canvas__frame { aspect-ratio: var(--lyra-ink-aspect, auto); background: var(--lyra-ink-background, var(--lyra-grid-background, var(--lyra-card-background, var(--lyra-color-surface)))); block-size: var(--lyra-ink-height, 12rem); border: var(--lyra-border-width) solid var(--lyra-ink-border-color, var(--lyra-color-border)); border-radius: var(--lyra-radius); box-sizing: border-box; color: var(--lyra-color-text); inline-size: 100%; overflow: hidden; position: relative; }
+.lyra-ink-canvas__toolbar + .lyra-visually-hidden + .lyra-ink-canvas__frame { border-radius: 0 0 var(--lyra-radius) var(--lyra-radius); }
+.lyra-ink-canvas__surface { block-size: 100%; cursor: crosshair; display: block; inline-size: 100%; inset: 0; position: absolute; touch-action: none; user-select: none; }
+.lyra-ink-canvas__surface:focus-visible { box-shadow: var(--lyra-focus-ring-inset); outline: none; }
+.lyra-ink-canvas--eraser .lyra-ink-canvas__surface { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='6' fill='white' fill-opacity='0.5' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") 8 8, cell; }
+.lyra-ink-canvas--readonly .lyra-ink-canvas__surface { cursor: default; }
+.lyra-ink-canvas--disabled { opacity: 0.5; }
+.lyra-ink-canvas--disabled .lyra-ink-canvas__surface { cursor: not-allowed; }
+

@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.JSInterop;
 
-namespace OmniEurope.Blazor.Samples;
+namespace LyraEuropa.Blazor.Samples;
 
 /// <summary>
 /// The document language and title the WebAssembly and MAUI Hybrid smoke hosts set after their first render
@@ -15,7 +15,7 @@ internal static class SampleDocumentMetadata
     /// <returns>A task that completes when the script call is done.</returns>
     internal static async Task ApplyAsync(IJSRuntime javaScript, string title)
     {
-        await using var module = await javaScript.InvokeAsync<IJSObjectReference>("import", "./_content/OmniEurope.Blazor/omniInterop.js");
+        await using var module = await javaScript.InvokeAsync<IJSObjectReference>("import", "./_content/LyraEuropa.Blazor/lyraInterop.js");
         await module.InvokeVoidAsync(
             "setDocumentMetadata",
             CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,

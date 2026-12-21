@@ -1,0 +1,72 @@
+@* The multiple selection in its other forms: the always-open list box with Multiple, the compact form, the
+   compact form with a search field, an option template and a footer that creates the tag that was typed,
+   and a disabled one. *@
+<LyraTileGrid Columns="4" MinColumnWidth="16rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="multiselect-list">
+            <LabelContent>Always-open list (LyraListBox Multiple)</LabelContent>
+            <ChildContent>
+                <LyraListBox Id="multiselect-list" Options="TagOptions" Multiple="true" @bind-Value="ListTags" VisibleRows="4" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Join(ListTags)</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="multiselect-compact">
+            <LabelContent>Compact form</LabelContent>
+            <ChildContent>
+                <LyraMultiSelect TValue="string"
+                                 Id="multiselect-compact"
+                                 Options="TagOptions"
+                                 @bind-Value="CompactTags"
+                                 Placeholder="Choose tags" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Join(CompactTags)</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="multiselect-templates">
+            <LabelContent>Search, option template and footer</LabelContent>
+            <ChildContent>
+                <LyraMultiSelect TValue="string"
+                                 Id="multiselect-templates"
+                                 Options="EditableTagOptions"
+                                 @bind-Value="TemplateTags"
+                                 Placeholder="Choose tags"
+                                 Filterable="true"
+                                 @bind-FilterText="TagSearch"
+                                 FilterPlaceholder="Search a tag">
+                    <OptionTemplate Context="tag">
+                        <svg width="14" height="14" viewBox="0 0 10 10" focusable="false" aria-hidden="true">
+                            <circle cx="5" cy="5" r="5" fill="@SwatchOf(tag.Value)" />
+                        </svg>
+                        <span>@tag.Text</span>
+                    </OptionTemplate>
+                    <FooterContent>
+                        @if (CanCreateSearchedTag)
+                        {
+                            <LyraButton Variant="LyraButtonVariant.Ghost" Size="LyraControlSize.Small" OnClick="CreateSearchedTag">
+                                <LyraIcon Name="LyraIconName.Add" />
+                                <span>Create “@TagSearch?.Trim()”</span>
+                            </LyraButton>
+                        }
+                        else
+                        {
+                            <LyraText Tone="LyraTextTone.Muted">Type a new name to create it.</LyraText>
+                        }
+                    </FooterContent>
+                </LyraMultiSelect>
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Join(TemplateTags)</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="multiselect-disabled" Disabled="true">
+            <LabelContent>Disabled compact form</LabelContent>
+            <ChildContent>
+                <LyraMultiSelect TValue="string" Id="multiselect-disabled" Options="TagOptions" @bind-Value="FrozenTags" Disabled="true" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Join(FrozenTags)</code></LyraText>
+    </LyraStack>
+</LyraTileGrid>

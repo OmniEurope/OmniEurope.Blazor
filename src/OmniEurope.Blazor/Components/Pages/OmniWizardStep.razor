@@ -1,8 +1,0 @@
-@namespace OmniEurope.Blazor.Components
-@inherits OmniComponentBase
-@implements IDisposable
-
-@if (Context?.IsCurrent(this) == true)
-{
-    <div @attributes="AdditionalAttributes" id="@Id" class="@Css("omni-wizard-step")">@ChildContent</div>
-}

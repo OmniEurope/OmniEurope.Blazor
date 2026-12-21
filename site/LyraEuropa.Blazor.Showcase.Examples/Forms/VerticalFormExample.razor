@@ -1,0 +1,109 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* A vertical form: label above the field, asterisk on a required one, help line, error with an icon, a
+   summary of the errors (on top, above the actions or hidden, as SummaryPosition says), then the disabled and read-only states, which stay distinct. The two errors
+   are real validation errors held by the edit context: each field takes aria-invalid from them, and fixing
+   them removes them from the summary. *@
+<EditForm EditContext="Context">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraValidationSummary Slot="LyraValidationSummaryPosition.Top" Position="SummaryPosition" />
+
+        <LyraFormField For="vertical-name" Required="true" Description="Lowercase letters, digits and hyphens." Error="@ErrorOf(nameof(Model.Name))">
+            <LabelContent>Pipeline name</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="vertical-name" @bind-Value="Model.Name" />
+            </ChildContent>
+        </LyraFormField>
+
+        <LyraFormField Id="vertical-mail-field" For="vertical-mail" Required="true" Error="@ErrorOf(nameof(Model.Email))">
+            <LabelContent>Notification address</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="vertical-mail"
+                             Type="LyraTextBoxType.Email"
+                             Autocomplete="email"
+                             AriaDescribedBy="@(ErrorOf(nameof(Model.Email)) is null ? null : "vertical-mail-field-error")"
+                             @bind-Value="Model.Email" />
+            </ChildContent>
+        </LyraFormField>
+
+        <LyraRow>
+            <LyraColumn Span="12" MediumSpan="6">
+                <LyraFormField For="vertical-token">
+                    <LabelContent>Access token</LabelContent>
+                    <ChildContent>
+                        <LyraPassword Id="vertical-token" Autocomplete="off" Revealable="true" @bind-Value="Model.Token" />
+                    </ChildContent>
+                </LyraFormField>
+            </LyraColumn>
+            <LyraColumn Span="12" MediumSpan="6">
+                <LyraFormField For="vertical-replicas">
+                    <LabelContent>Replicas</LabelContent>
+                    <ChildContent>
+                        <LyraNumeric TValue="int" Id="vertical-replicas" Minimum="1" Maximum="12" Clamp="true" @bind-Value="Model.Replicas" />
+                    </ChildContent>
+                </LyraFormField>
+            </LyraColumn>
+        </LyraRow>
+
+        <LyraFormField For="vertical-description">
+            <LabelContent>Description</LabelContent>
+            <ChildContent>
+                <LyraTextArea Id="vertical-description" Rows="3" @bind-Value="Model.Description" />
+            </ChildContent>
+        </LyraFormField>
+
+        <LyraFieldset>
+            <Legend>Options</Legend>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Small">
+                    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                        <LyraCheckBox Id="vertical-locked" @bind-Value="Model.LockedRestore" />
+                        <LyraLabel For="vertical-locked">Locked restore</LyraLabel>
+                    </LyraStack>
+                    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                        <LyraCheckBox Id="vertical-symbols" @bind-Value="Model.Symbols" />
+                        <LyraLabel For="vertical-symbols">Publish the symbols</LyraLabel>
+                    </LyraStack>
+                    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                        <LyraCheckBox Id="vertical-signing" Disabled="true" @bind-Value="Model.Signing" />
+                        <LyraLabel For="vertical-signing">Sign the package (imposed)</LyraLabel>
+                    </LyraStack>
+                    <LyraSwitch Id="vertical-notify" @bind-Value="Model.Notify">Notify at the end</LyraSwitch>
+                    <LyraSwitch Id="vertical-auto" Disabled="true" @bind-Value="Model.AutoDeploy">Deploy automatically</LyraSwitch>
+                </LyraStack>
+            </ChildContent>
+        </LyraFieldset>
+
+        <LyraRow>
+            <LyraColumn Span="12" MediumSpan="6">
+                <LyraFormField For="vertical-server" Disabled="true" Description="Set by the environment.">
+                    <LabelContent>Server</LabelContent>
+                    <ChildContent>
+                        <LyraTextBox Id="vertical-server" Disabled="true" @bind-Value="Model.Server" />
+                    </ChildContent>
+                </LyraFormField>
+            </LyraColumn>
+            <LyraColumn Span="12" MediumSpan="6">
+                <LyraFormField For="vertical-identifier" Description="Read-only: it can be copied.">
+                    <LabelContent>Identifier</LabelContent>
+                    <ChildContent>
+                        <LyraTextBox Id="vertical-identifier" ReadOnly="true" @bind-Value="Model.Identifier" />
+                    </ChildContent>
+                </LyraFormField>
+            </LyraColumn>
+        </LyraRow>
+
+        <LyraValidationSummary Slot="LyraValidationSummaryPosition.Bottom" Position="SummaryPosition" />
+        <LyraFormActions>
+            <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="@(_ => Reset())">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent><span>Cancel</span></ChildContent>
+            </LyraButton>
+            <LyraButton Variant="LyraButtonVariant.Primary" OnClick="@(_ => Save())">
+                <Icon><LyraIcon Name="LyraIconName.Save" /></Icon>
+                <ChildContent><span>Save</span></ChildContent>
+            </LyraButton>
+        </LyraFormActions>
+        <LyraText Tone="LyraTextTone.Muted" aria-live="polite">@Status</LyraText>
+    </LyraStack>
+</EditForm>

@@ -2,20 +2,20 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { installDom, packageScriptUrl } from './dom-stub.mjs';
 
-// The fit of the value of OmniStatTile (recette R-25): the value takes up to three smaller sizes
+// The fit of the value of LyraStatTile (recette R-25): the value takes up to three smaller sizes
 // (data-fit="shrink-1" to "shrink-3"), then wraps (data-fit="wrap"), and is never given a tooltip or an
 // ellipsis. Widths are decided by hand here (a value's scrollWidth against its clientWidth, by the data-fit it
 // carries): what the browser makes of the sizes is measured by the showcase probe, not by these tests.
 const dom = installDom();
 globalThis.MutationObserver = class { observe() { } disconnect() { } };
 globalThis.ResizeObserver = class { observe() { } disconnect() { } };
-const { attach, detach } = await import(packageScriptUrl('omni-stat-tile.js'));
+const { attach, detach } = await import(packageScriptUrl('lyra-stat-tile.js'));
 
 // A tile whose value needs `needed[step]` pixels at each data-fit step (key '' is no mark), in a box of `box`.
-const tileNeeding = (box, needed, classes = 'omni-stat-tile') => {
-    const value = dom.el('span', { class: 'omni-stat-tile__value', text: '08/11/2026 10:27' });
-    const label = dom.el('span', { class: 'omni-stat-tile__label', text: 'Updated' });
-    const tile = dom.el('div', { class: classes }, dom.el('span', { class: 'omni-stat-tile__text' }, value, label));
+const tileNeeding = (box, needed, classes = 'lyra-stat-tile') => {
+    const value = dom.el('span', { class: 'lyra-stat-tile__value', text: '08/11/2026 10:27' });
+    const label = dom.el('span', { class: 'lyra-stat-tile__label', text: 'Updated' });
+    const tile = dom.el('div', { class: classes }, dom.el('span', { class: 'lyra-stat-tile__text' }, value, label));
     value.rect.width = box;
     Object.defineProperty(value, 'scrollWidth', { get: () => needed[value.getAttribute('data-fit') ?? ''] ?? box });
     return { tile, value };
@@ -47,7 +47,7 @@ test('a value that does not fit at the smallest size wraps, and is given no tool
 });
 
 test('the value is fitted even when the tile lets its title wrap', () => {
-    const { tile, value } = tileNeeding(150, { '': 190, 'shrink-1': 140 }, 'omni-stat-tile omni-stat-tile--wrap');
+    const { tile, value } = tileNeeding(150, { '': 190, 'shrink-1': 140 }, 'lyra-stat-tile lyra-stat-tile--wrap');
     attach(tile);
 
     assert.equal(value.getAttribute('data-fit'), 'shrink-1');

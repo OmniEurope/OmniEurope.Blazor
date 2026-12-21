@@ -1,0 +1,65 @@
+@* Lists in a dialog: a first Escape closes the open list or panel of the field that has the focus (a date, time or
+   date and time picker included) and leaves the dialog open, a second Escape closes the dialog. The search text of
+   the multiple selection is kept when its panel closes on Escape, and a closed multiple selection takes one Tab stop
+   (its summary) in the focus cycle of the dialog. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraButton Id="fields-dialog-open" Variant="LyraButtonVariant.Secondary" OnClick="@(_ => Open = true)">
+        <Icon><LyraIcon Name="LyraIconName.Tag" /></Icon>
+        <ChildContent><span>Choose in a dialog</span></ChildContent>
+    </LyraButton>
+    <LyraDialog Id="fields-dialog" Title="Choices" @bind-Open="Open" Size="LyraDialogSize.Small">
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraFormField For="fields-dialog-model">
+                <LabelContent>Model</LabelContent>
+                <ChildContent>
+                    <LyraAutocomplete TValue="string"
+                                      Id="fields-dialog-model"
+                                      @bind-Value="Model"
+                                      Search="ModelNames.SearchAsync"
+                                      MinimumLength="0"
+                                      ShowToggle="true" />
+                </ChildContent>
+            </LyraFormField>
+            <LyraFormField For="fields-dialog-size">
+                <LabelContent>Size</LabelContent>
+                <ChildContent>
+                    <LyraDropDown TValue="string"
+                                  Id="fields-dialog-size"
+                                  Options="SizeOptions"
+                                  @bind-Value="Size"
+                                  Filterable="true" />
+                </ChildContent>
+            </LyraFormField>
+            <LyraFormField For="fields-dialog-countries">
+                <LabelContent>Countries</LabelContent>
+                <ChildContent>
+                    <LyraMultiSelect TValue="string"
+                                     Id="fields-dialog-countries"
+                                     Options="CountryOptions"
+                                     @bind-Value="Countries"
+                                     Filterable="true"
+                                     @bind-FilterText="CountrySearch" />
+                </ChildContent>
+            </LyraFormField>
+            <LyraFormField For="fields-dialog-date">
+                <LabelContent>Date</LabelContent>
+                <ChildContent>
+                    <LyraDatePicker Id="fields-dialog-date" @bind-Value="Date" />
+                </ChildContent>
+            </LyraFormField>
+            <LyraFormField For="fields-dialog-moment">
+                <LabelContent>Date and time</LabelContent>
+                <ChildContent>
+                    <LyraDateTimePicker Id="fields-dialog-moment" @bind-Value="Moment" />
+                </ChildContent>
+            </LyraFormField>
+            <LyraFormField For="fields-dialog-time">
+                <LabelContent>Time</LabelContent>
+                <ChildContent>
+                    <LyraTimePicker Id="fields-dialog-time" Step="TimeSpan.FromMinutes(15)" @bind-Value="Time" />
+                </ChildContent>
+            </LyraFormField>
+        </LyraStack>
+    </LyraDialog>
+    <LyraText Id="fields-dialog-state" Tone="LyraTextTone.Muted">Model: <code>@(Model ?? "-")</code>, countries: <code>@(Countries.Count == 0 ? "-" : string.Join(", ", Countries))</code>, size: <code>@(Size ?? "-")</code>, search: <code>@(CountrySearch ?? "null")</code></LyraText>
+</LyraStack>

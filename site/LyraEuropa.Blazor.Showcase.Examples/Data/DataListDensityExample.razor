@@ -1,0 +1,25 @@
+@* A one-line-per-entry list, a small dictionary, drawn three times: Compact tightens the padding of every
+   row and the gap between rows without any style of the page, Spacious gives them more room, and the
+   middle list keeps the density of its scope. *@
+<LyraTileGrid Columns="3" MinColumnWidth="14rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Compact</LyraText>
+        <LyraDataList TItem="string" Id="gallery-data-list-density-compact" Items="@Words" Density="LyraDensity.Compact" aria-label="Words, compact">
+            <ItemTemplate>@context</ItemTemplate>
+        </LyraDataList>
+    </LyraStack>
+
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Density of the scope</LyraText>
+        <LyraDataList TItem="string" Id="gallery-data-list-density-inherited" Items="@Words" aria-label="Words, density of the scope">
+            <ItemTemplate>@context</ItemTemplate>
+        </LyraDataList>
+    </LyraStack>
+
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Spacious</LyraText>
+        <LyraDataList TItem="string" Id="gallery-data-list-density-spacious" Items="@Words" Density="LyraDensity.Spacious" aria-label="Words, spacious">
+            <ItemTemplate>@context</ItemTemplate>
+        </LyraDataList>
+    </LyraStack>
+</LyraTileGrid>

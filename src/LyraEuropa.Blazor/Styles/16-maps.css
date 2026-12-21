@@ -1,0 +1,61 @@
+/* LyraMap: a box of --lyra-map-height (24rem by default, set by a host class) that clips what it holds (overflow: clip,
+   so a focused marker outside the view never scrolls it). lyra-map.js fills .lyra-map__tiles with 256-pixel <img> tiles,
+   each placed by --lyra-map-tile-x and --lyra-map-tile-y, writes the paths of the lines in the SVG, and places each
+   marker by --lyra-map-x and --lyra-map-y (the point under the middle of the marker), all through the CSSOM: no style
+   attribute. A tile shows once loaded; a failed one stays hidden and leaves the surface colour, never a broken image.
+   The lines take the colour of their tone (or their own stroke attribute, which the tone rules leave alone) over a
+   casing of the surface colour: dark ink on a light casing in the light theme, light ink on a dark casing in the dark
+   theme, readable on the tiles either way. The tiles stay as served; the controls, the attribution and the markers
+   follow the theme's tokens. Frames, fills and shadows only: no one-sided border or bar. Nothing moves by itself, so
+   prefers-reduced-motion has nothing to calm. */
+.lyra-map { background: var(--lyra-color-surface-muted); block-size: var(--lyra-map-height, 24rem); border-radius: var(--lyra-radius); box-sizing: border-box; cursor: grab; display: block; inline-size: 100%; isolation: isolate; min-inline-size: 0; overflow: clip; position: relative; touch-action: none; user-select: none; -webkit-user-select: none; }
+.lyra-map--dragging { cursor: grabbing; }
+.lyra-map:focus { outline: none; }
+.lyra-map:focus-visible { box-shadow: var(--lyra-focus-ring); }
+.lyra-map__tiles { inset: 0; overflow: hidden; pointer-events: none; position: absolute; z-index: 0; }
+.lyra-map__tile { block-size: 256px; display: block; inline-size: 256px; inset-block-start: 0; inset-inline-start: 0; max-block-size: none; max-inline-size: none; pointer-events: none; position: absolute; transform: translate(var(--lyra-map-tile-x, 0px), var(--lyra-map-tile-y, 0px)); user-select: none; visibility: hidden; }
+.lyra-map__tile--loaded { visibility: visible; }
+.lyra-map__tile--failed { visibility: hidden; }
+/* A layer of tiles over the base ones (traffic, radar...), under the lines: its tiles are placed like the base tiles and the
+   script sets its opacity through --lyra-map-layer-opacity. Later layers paint over earlier ones. */
+.lyra-map__layer { inset: 0; opacity: var(--lyra-map-layer-opacity, 1); overflow: hidden; pointer-events: none; position: absolute; z-index: 0; }
+.lyra-map__lines { block-size: 100%; inline-size: 100%; inset: 0; overflow: visible; pointer-events: none; position: absolute; z-index: 1; }
+.lyra-map__casing, .lyra-map__stroke { fill: none; pointer-events: visibleStroke; stroke-linecap: round; stroke-linejoin: round; }
+.lyra-map__casing { stroke: var(--lyra-color-surface); stroke-opacity: 0.9; }
+.lyra-map__line--neutral .lyra-map__stroke:not([stroke]) { stroke: var(--lyra-color-text); }
+.lyra-map__line--accent .lyra-map__stroke:not([stroke]) { stroke: var(--lyra-color-accent); }
+.lyra-map__line--info .lyra-map__stroke:not([stroke]) { stroke: var(--lyra-color-info); }
+.lyra-map__line--success .lyra-map__stroke:not([stroke]) { stroke: var(--lyra-color-success); }
+.lyra-map__line--warning .lyra-map__stroke:not([stroke]) { stroke: var(--lyra-color-warning); }
+.lyra-map__line--danger .lyra-map__stroke:not([stroke]) { stroke: var(--lyra-color-danger); }
+/* A line the host listens to takes the pointer over a transparent band at least 16 px wide: a click chooses it, and a
+   draggable one is pulled from it. The dashed stretch that follows the pointer while it is pulled takes no pointer. */
+.lyra-map__hit { cursor: pointer; fill: none; pointer-events: stroke; stroke: transparent; stroke-linecap: round; stroke-linejoin: round; }
+.lyra-map__line[data-lyra-map-line-drag] .lyra-map__hit { cursor: grab; }
+.lyra-map--pulling, .lyra-map--pulling .lyra-map__hit { cursor: grabbing; }
+.lyra-map__pull { fill: none; pointer-events: none; stroke: var(--lyra-color-accent); stroke-dasharray: 6 4; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
+/* The permanent text of a line, centred on its middle by --lyra-map-x and --lyra-map-y like a marker (hidden until the
+   script placed it). A plate framed on all four sides in the surface, text and border tokens, so it reads on the tiles in
+   the light and the dark theme; it takes no pointer, so the line under it stays clickable and draggable. Under the
+   markers, over the lines. No bar, no gradient. */
+.lyra-map__labels { inset: 0; pointer-events: none; position: absolute; z-index: 2; }
+.lyra-map__line-text { background: var(--lyra-color-surface); border: 1px solid var(--lyra-color-border); border-radius: var(--lyra-radius-sm); box-shadow: var(--lyra-layer-shadow); box-sizing: border-box; color: var(--lyra-color-text); font-size: var(--lyra-font-size-xs); font-weight: 600; inset-block-start: 0; inset-inline-start: 0; line-height: 1.25; padding: 0.125rem var(--lyra-space-xs); pointer-events: none; position: absolute; text-align: center; transform: translate(calc(var(--lyra-map-x, 0px) - 50%), calc(var(--lyra-map-y, 0px) - 50%)); visibility: hidden; white-space: nowrap; }
+.lyra-map__line-text[data-lyra-map-placed] { visibility: visible; }
+.lyra-map__markers { inset: 0; pointer-events: none; position: absolute; z-index: 2; }
+.lyra-map__marker { --lyra-icon-size: 1rem; align-items: center; appearance: none; background: var(--lyra-color-accent-fill); block-size: 2rem; border: 2px solid var(--lyra-color-surface); border-radius: 50%; box-shadow: var(--lyra-layer-shadow); box-sizing: border-box; color: var(--lyra-color-on-accent-fill); cursor: pointer; display: inline-flex; inline-size: 2rem; inset-block-start: 0; inset-inline-start: 0; justify-content: center; margin: 0; padding: 0; pointer-events: auto; position: absolute; transform: translate(calc(var(--lyra-map-x, 0px) - 50%), calc(var(--lyra-map-y, 0px) - 50%)); visibility: hidden; }
+.lyra-map__marker[data-lyra-map-placed] { visibility: visible; }
+/* The visible disc stays small; the press target is 44 px around its middle. */
+.lyra-map__marker::before { block-size: 2.75rem; content: ""; inline-size: 2.75rem; inset-block-start: 50%; inset-inline-start: 50%; position: absolute; transform: translate(-50%, -50%); }
+.lyra-map__marker:hover { z-index: 1; }
+.lyra-map__marker[data-lyra-map-draggable] { cursor: grab; touch-action: none; }
+.lyra-map__marker--moving { cursor: grabbing; z-index: 1; }
+.lyra-map__marker:focus { outline: none; }
+.lyra-map__marker:focus-visible { box-shadow: var(--lyra-focus-ring); z-index: 1; }
+.lyra-map__marker--start { background: var(--lyra-color-success-bright); color: var(--lyra-color-on-bright); }
+.lyra-map__marker--end { background: var(--lyra-color-danger-deep); color: var(--lyra-color-on-deep); }
+.lyra-map__marker--waypoint { --lyra-icon-size: 0.75rem; background: var(--lyra-color-surface); block-size: 1.5rem; border-color: var(--lyra-color-text); color: var(--lyra-color-text); inline-size: 1.5rem; }
+.lyra-map__controls { cursor: auto; display: flex; flex-direction: column; gap: var(--lyra-space-xs); inset-block-start: var(--lyra-space-sm); inset-inline-end: var(--lyra-space-sm); position: absolute; z-index: 3; }
+.lyra-map__zoom { box-shadow: var(--lyra-layer-shadow); }
+.lyra-map__attribution { background: color-mix(in srgb, var(--lyra-color-surface) 88%, transparent); border-start-start-radius: var(--lyra-radius-sm); box-sizing: border-box; color: var(--lyra-color-text); cursor: auto; font-size: var(--lyra-font-size-xs); inset-block-end: 0; inset-inline-end: 0; line-height: 1.5; max-inline-size: 100%; overflow-wrap: anywhere; padding: 0.125rem var(--lyra-space-xs); position: absolute; user-select: text; -webkit-user-select: text; z-index: 3; }
+.lyra-map__attribution a { color: var(--lyra-color-accent); }
+.lyra-map__layer-attribution::before { content: " | "; }

@@ -1,0 +1,24 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes"
+     id="@Id"
+     class="@Css("lyra-mindmap-toolbar")"
+     role="group"
+     aria-label="@EffectiveLabel"
+     aria-controls="@Map.CanvasId">
+    @if (!Map.ReadOnly)
+    {
+        <LyraButton Variant="LyraButtonVariant.Success" data-lyra-mindmap-action="add" OnClick="AddNodeAsync">@Map.AddNodeLabel</LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Danger" data-lyra-mindmap-action="delete" Disabled="@(!Map.HasSelection)" OnClick="DeleteAsync">@Map.DeleteLabel</LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Secondary" data-lyra-mindmap-action="duplicate" Disabled="@(Map.SelectedNode is null)" OnClick="DuplicateAsync">@Map.DuplicateLabel</LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Secondary" data-lyra-mindmap-action="link" aria-pressed="@(Map.IsLinking ? "true" : "false")" OnClick="LinkAsync">@Map.AddLinkLabel</LyraButton>
+    }
+    <LyraButton Variant="LyraButtonVariant.Secondary" data-lyra-mindmap-action="center" Disabled="@(Map.SelectedNode is null)" OnClick="CenterAsync">@Map.CenterLabel</LyraButton>
+    @if (!Map.ReadOnly)
+    {
+        <LyraButton Variant="LyraButtonVariant.Secondary" data-lyra-mindmap-action="layout" OnClick="AutoLayoutAsync">@Map.AutoLayoutLabel</LyraButton>
+    }
+    <LyraButton Variant="LyraButtonVariant.Secondary" data-lyra-mindmap-action="fit" OnClick="FitViewAsync">@Map.FitViewLabel</LyraButton>
+</div>

@@ -1,4 +1,4 @@
-// The map (OmniMap), driven in a real Chromium under the strict CSP on its showcase page, at 1280 and at 375 px, in the
+// The map (LyraMap), driven in a real Chromium under the strict CSP on its showcase page, at 1280 and at 375 px, in the
 // light then the dark mode. The tile server is never reached: CDP's Fetch domain answers every request to
 // https://tile.openstreetmap.org/ with a PNG generated here (a light tile with a darker frame), and with a body that is
 // no image for one tile in three ((x + y) % 3 === 0), so those tiles fail to decode as a broken server's would, without a
@@ -127,10 +127,10 @@ export async function mapSteps(session, results) {
     const rect = element => { const r = element.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
     return JSON.stringify({
       box: rect(map),
-      markers: [...map.querySelectorAll('[data-omni-map-marker]')].map(marker => ({ label: marker.getAttribute('aria-label'), ...rect(marker) })),
-      lines: [...map.querySelectorAll('g[data-omni-map-line] .omni-map__stroke')].map(rect),
-      tiles: [...map.querySelectorAll('.omni-map__tile')].map(tile => ({ ...rect(tile), src: tile.src, loaded: tile.classList.contains('omni-map__tile--loaded'), failed: tile.classList.contains('omni-map__tile--failed'), visibility: getComputedStyle(tile).visibility })),
-      attribution: (() => { const corner = map.querySelector('.omni-map__attribution'); const link = corner.querySelector('a'); return { ...rect(corner), text: corner.textContent.trim(), href: link?.href ?? null, visibility: getComputedStyle(corner).visibility, color: getComputedStyle(corner).color, background: getComputedStyle(corner).backgroundColor }; })()
+      markers: [...map.querySelectorAll('[data-lyra-map-marker]')].map(marker => ({ label: marker.getAttribute('aria-label'), ...rect(marker) })),
+      lines: [...map.querySelectorAll('g[data-lyra-map-line] .lyra-map__stroke')].map(rect),
+      tiles: [...map.querySelectorAll('.lyra-map__tile')].map(tile => ({ ...rect(tile), src: tile.src, loaded: tile.classList.contains('lyra-map__tile--loaded'), failed: tile.classList.contains('lyra-map__tile--failed'), visibility: getComputedStyle(tile).visibility })),
+      attribution: (() => { const corner = map.querySelector('.lyra-map__attribution'); const link = corner.querySelector('a'); return { ...rect(corner), text: corner.textContent.trim(), href: link?.href ?? null, visibility: getComputedStyle(corner).visibility, color: getComputedStyle(corner).color, background: getComputedStyle(corner).backgroundColor }; })()
     });
   })()`).then(JSON.parse);
   const inside = (inner, outer, margin = 0) => inner.left >= outer.left + margin - 0.5 && inner.top >= outer.top + margin - 0.5 && inner.right <= outer.right - margin + 0.5 && inner.bottom <= outer.bottom - margin + 0.5;
@@ -180,12 +180,12 @@ export async function mapSteps(session, results) {
     const rect = element => { const r = element.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
     return JSON.stringify({
       box: rect(map),
-      svg: rect(map.querySelector('.omni-map__lines')),
-      markers: [...map.querySelectorAll('[data-omni-map-marker]')].map(item => ({ label: item.getAttribute('aria-label'), ...rect(item) })),
-      lines: [...map.querySelectorAll('g[data-omni-map-line]')].map(group => ({ drag: group.hasAttribute('data-omni-map-line-drag'), d: group.querySelector('.omni-map__stroke').getAttribute('d') })),
-      pull: map.querySelector('[data-omni-map-pull]').getAttribute('d'),
-      pulling: map.classList.contains('omni-map--pulling'),
-      tileZooms: [...new Set([...map.querySelectorAll('.omni-map__tiles .omni-map__tile')].map(tile => tile.src.match(/\\/(\\d+)\\/\\d+\\/\\d+\\.png$/)?.[1]))]
+      svg: rect(map.querySelector('.lyra-map__lines')),
+      markers: [...map.querySelectorAll('[data-lyra-map-marker]')].map(item => ({ label: item.getAttribute('aria-label'), ...rect(item) })),
+      lines: [...map.querySelectorAll('g[data-lyra-map-line]')].map(group => ({ drag: group.hasAttribute('data-lyra-map-line-drag'), d: group.querySelector('.lyra-map__stroke').getAttribute('d') })),
+      pull: map.querySelector('[data-lyra-map-pull]').getAttribute('d'),
+      pulling: map.classList.contains('lyra-map--pulling'),
+      tileZooms: [...new Set([...map.querySelectorAll('.lyra-map__tiles .lyra-map__tile')].map(tile => tile.src.match(/\\/(\\d+)\\/\\d+\\/\\d+\\.png$/)?.[1]))]
     });
   })()`).then(JSON.parse);
   const verticesOf = d => [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(match => ({ x: Number(match[1]), y: Number(match[2]) }));
@@ -205,15 +205,15 @@ export async function mapSteps(session, results) {
   // A point on the stroke of the route (the pullable one when `draggable`, else the other one) where the pointer reaches
   // that route and nothing else: on `segment` when given, else on any of its stretches.
   const pointOnRoute = (draggable, segment = null) => evaluate(`(() => {
-    const svg = document.querySelector('#map-edit .omni-map__lines').getBoundingClientRect();
-    const group = [...document.querySelectorAll('#map-edit g[data-omni-map-line]')].find(item => item.hasAttribute('data-omni-map-line-drag') === ${draggable});
-    const vertices = [...group.querySelector('.omni-map__stroke').getAttribute('d').matchAll(/[ML](-?[\\d.]+) (-?[\\d.]+)/g)].map(match => [Number(match[1]), Number(match[2])]);
+    const svg = document.querySelector('#map-edit .lyra-map__lines').getBoundingClientRect();
+    const group = [...document.querySelectorAll('#map-edit g[data-lyra-map-line]')].find(item => item.hasAttribute('data-lyra-map-line-drag') === ${draggable});
+    const vertices = [...group.querySelector('.lyra-map__stroke').getAttribute('d').matchAll(/[ML](-?[\\d.]+) (-?[\\d.]+)/g)].map(match => [Number(match[1]), Number(match[2])]);
     const segments = ${segment === null ? 'vertices.slice(1).map((_, index) => index)' : `[${segment}]`};
     for (const index of segments) {
       for (const part of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
         const x = svg.left + vertices[index][0] + (vertices[index + 1][0] - vertices[index][0]) * part;
         const y = svg.top + vertices[index][1] + (vertices[index + 1][1] - vertices[index][1]) * part;
-        if (document.elementFromPoint(x, y)?.closest('g[data-omni-map-line]') === group) return JSON.stringify({ x: Math.round(x), y: Math.round(y) });
+        if (document.elementFromPoint(x, y)?.closest('g[data-lyra-map-line]') === group) return JSON.stringify({ x: Math.round(x), y: Math.round(y) });
       }
     }
     return 'null';
@@ -231,9 +231,9 @@ export async function mapSteps(session, results) {
 
   async function editingMap(width, at) {
     await evaluate("document.getElementById('map-edit').scrollIntoView({ block: 'center' })");
-    await waitFor('les repères de la carte à éditer placés', "document.querySelectorAll('#map-edit .omni-map__marker[data-omni-map-placed]').length === 3");
-    await waitFor('les tuiles de la carte à éditer', "document.querySelectorAll('#map-edit .omni-map__tile--loaded').length >= 4");
-    await waitFor('les tronçons de la carte à éditer tracés', "[...document.querySelectorAll('#map-edit g[data-omni-map-line] .omni-map__stroke')].every(path => path.getAttribute('d')?.startsWith('M'))");
+    await waitFor('les repères de la carte à éditer placés', "document.querySelectorAll('#map-edit .lyra-map__marker[data-lyra-map-placed]').length === 3");
+    await waitFor('les tuiles de la carte à éditer', "document.querySelectorAll('#map-edit .lyra-map__tile--loaded').length >= 4");
+    await waitFor('les tronçons de la carte à éditer tracés', "[...document.querySelectorAll('#map-edit g[data-lyra-map-line] .lyra-map__stroke')].every(path => path.getAttribute('d')?.startsWith('M'))");
     await pause(400);
     let geo = await editGeometry();
     check(geo.tileZooms.join() === String(EDIT_ZOOM), `La carte à éditer n'est pas au zoom ${EDIT_ZOOM} : ${geo.tileZooms}.`);
@@ -246,7 +246,7 @@ export async function mapSteps(session, results) {
     const shift = { x: 40, y: -45 };
     let during = null;
     await dragThrough({ x: stop.x, y: stop.y }, { x: stop.x + shift.x, y: stop.y + shift.y }, async () => {
-      during = await evaluate("JSON.stringify({ moving: document.querySelector('#map-edit [aria-label=\"Stop 1\"]').classList.contains('omni-map__marker--moving'), dragging: document.getElementById('map-edit').classList.contains('omni-map--dragging') })").then(JSON.parse);
+      during = await evaluate("JSON.stringify({ moving: document.querySelector('#map-edit [aria-label=\"Stop 1\"]').classList.contains('lyra-map__marker--moving'), dragging: document.getElementById('map-edit').classList.contains('lyra-map--dragging') })").then(JSON.parse);
     });
     await waitFor('le repère déplacé rapporté', "document.getElementById('map-edit-last').textContent.includes('Stop 1 moved to')");
     await pause(200);
@@ -256,7 +256,7 @@ export async function mapSteps(session, results) {
     check(Math.abs(dropped.x - stop.x - shift.x) <= 1.5 && Math.abs(dropped.y - stop.y - shift.y) <= 1.5, `Le repère n'est pas où il a été lâché : ${JSON.stringify({ stop, dropped, shift })}.`);
     const startAfter = geo.markers.find(item => item.label === 'Start');
     check(Math.abs(startAfter.x - startBefore.x) <= 1 && Math.abs(startAfter.y - startBefore.y) <= 1, `La carte a bougé avec le glisser du repère : ${JSON.stringify({ startBefore, startAfter })}.`);
-    check(await evaluate("!document.querySelector('#map-edit [aria-label=\"Stop 1\"]').classList.contains('omni-map__marker--moving')"), 'Le repère reste en mouvement après le lâcher.');
+    check(await evaluate("!document.querySelector('#map-edit [aria-label=\"Stop 1\"]').classList.contains('lyra-map__marker--moving')"), 'Le repère reste en mouvement après le lâcher.');
     const anchor = project(STOP_ONE[0], STOP_ONE[1], EDIT_ZOOM);
     const wantedDrop = unproject(anchor.x + shift.x, anchor.y + shift.y, EDIT_ZOOM);
     const reportedDrop = numbersOf(await lastChange());
@@ -308,7 +308,7 @@ export async function mapSteps(session, results) {
     await pause(300);
     const back = (await editGeometry()).markers.find(item => item.label === 'End');
     check(Math.abs(back.x - held.x) <= 1 && Math.abs(back.y - held.y) <= 1 && await lastChange() === toldHeld, `Un toucher annulé n'a pas rendu le repère à sa place : ${JSON.stringify({ held, back })}.`);
-    check(await evaluate("!document.querySelector('#map-edit [aria-label=\"End\"]').classList.contains('omni-map__marker--moving')"), 'Le repère reste en mouvement après le toucher annulé.');
+    check(await evaluate("!document.querySelector('#map-edit [aria-label=\"End\"]').classList.contains('lyra-map__marker--moving')"), 'Le repère reste en mouvement après le toucher annulé.');
     step(`${at} : un toucher annulé pendant le glisser d'un repère le laisse à sa place, sans rapport`);
 
     // 13d. The chosen route, pulled from a stretch: the dashed bend while pulling, a stop added where it is released.
@@ -362,27 +362,27 @@ export async function mapSteps(session, results) {
     // 13f. The rail layer switch lays a second tile layer at 70 % opacity under its own attribution, and removes it.
     asked.length = 0;
     await clickOn('[role=switch][aria-label="Rail lines"]');
-    await waitFor('les tuiles du calque ferroviaire', "document.querySelectorAll('#map-edit [data-omni-map-layer] .omni-map__tile--loaded').length >= 3");
-    const layer = await evaluate(`(() => { const element = document.querySelector('#map-edit [data-omni-map-layer]'); return JSON.stringify({ opacity: element.style.getPropertyValue('--omni-map-layer-opacity'), tiles: element.querySelectorAll('.omni-map__tile').length, shown: getComputedStyle(element.querySelector('.omni-map__tile--loaded')).opacity, text: document.querySelector('#map-edit .omni-map__attribution').textContent }); })()`).then(JSON.parse);
+    await waitFor('les tuiles du calque ferroviaire', "document.querySelectorAll('#map-edit [data-lyra-map-layer] .lyra-map__tile--loaded').length >= 3");
+    const layer = await evaluate(`(() => { const element = document.querySelector('#map-edit [data-lyra-map-layer]'); return JSON.stringify({ opacity: element.style.getPropertyValue('--lyra-map-layer-opacity'), tiles: element.querySelectorAll('.lyra-map__tile').length, shown: getComputedStyle(element.querySelector('.lyra-map__tile--loaded')).opacity, text: document.querySelector('#map-edit .lyra-map__attribution').textContent }); })()`).then(JSON.parse);
     const origin = new URL(await evaluate('location.href')).origin;
     const railAsked = asked.filter(request => request.url.startsWith(RAIL_HOST));
     check(layer.opacity === '0.7' && layer.text.includes('Rail lines © OpenRailwayMap (CC-BY-SA)'), `Calque ferroviaire inattendu : ${JSON.stringify(layer)}.`);
     check(railAsked.length >= 3 && railAsked.every(request => request.zoom === EDIT_ZOOM && request.referer === `${origin}/`), `Tuiles ferroviaires demandées : ${JSON.stringify(railAsked.slice(0, 3))}.`);
     // Made opaque, the layer keeps its element and its tiles (nothing is asked again) and only its opacity changes.
-    await evaluate("window.__railTile = document.querySelector('#map-edit [data-omni-map-layer] .omni-map__tile--loaded')");
+    await evaluate("window.__railTile = document.querySelector('#map-edit [data-lyra-map-layer] .lyra-map__tile--loaded')");
     const askedBefore = asked.length;
     await evaluate("document.querySelector('[role=switch][aria-label=\"Opaque rail lines\"]').scrollIntoView({ block: 'center' })");
     await pause(400);
     await clickOn('[role=switch][aria-label="Opaque rail lines"]');
-    await waitFor('le calque ferroviaire opaque', "document.querySelector('#map-edit [data-omni-map-layer]')?.style.getPropertyValue('--omni-map-layer-opacity') === '1'");
+    await waitFor('le calque ferroviaire opaque', "document.querySelector('#map-edit [data-lyra-map-layer]')?.style.getPropertyValue('--lyra-map-layer-opacity') === '1'");
     await pause(300);
-    const kept = await evaluate("JSON.stringify({ same: window.__railTile.isConnected && window.__railTile.closest('[data-omni-map-layer]') === document.querySelector('#map-edit [data-omni-map-layer]'), tiles: document.querySelectorAll('#map-edit [data-omni-map-layer] .omni-map__tile').length })").then(JSON.parse);
+    const kept = await evaluate("JSON.stringify({ same: window.__railTile.isConnected && window.__railTile.closest('[data-lyra-map-layer]') === document.querySelector('#map-edit [data-lyra-map-layer]'), tiles: document.querySelectorAll('#map-edit [data-lyra-map-layer] .lyra-map__tile').length })").then(JSON.parse);
     check(kept.same && kept.tiles === layer.tiles && asked.length === askedBefore, `Le calque rendu opaque n'a pas gardé ses tuiles : ${JSON.stringify(kept)} (${layer.tiles} avant), ${asked.length - askedBefore} tuiles redemandées.`);
     await evaluate("delete window.__railTile; document.querySelector('[role=switch][aria-label=\"Rail lines\"]').scrollIntoView({ block: 'center' })");
     await pause(400);
     await clickOn('[role=switch][aria-label="Rail lines"]');
-    await waitFor('le calque ferroviaire retiré', "document.querySelector('#map-edit [data-omni-map-layer]') === null && !document.querySelector('#map-edit .omni-map__attribution').textContent.includes('OpenRailwayMap')");
-    check((await evaluate('window.__omniCsp')).length === 0, `Violations CSP : ${(await evaluate('window.__omniCsp')).join(' | ')}`);
+    await waitFor('le calque ferroviaire retiré', "document.querySelector('#map-edit [data-lyra-map-layer]') === null && !document.querySelector('#map-edit .lyra-map__attribution').textContent.includes('OpenRailwayMap')");
+    check((await evaluate('window.__lyraCsp')).length === 0, `Violations CSP : ${(await evaluate('window.__lyraCsp')).join(' | ')}`);
     step(`${at} : l'interrupteur des voies ferrées pose un second calque de ${layer.tiles} tuiles à ${layer.opacity} d'opacité avec son attribution (${railAsked.length} tuiles demandées à ${RAIL_HOST}), rendu opaque il garde ses ${kept.tiles} tuiles et passe à 1 d'opacité, puis le retire, aucune violation CSP`);
   }
 
@@ -394,11 +394,11 @@ export async function mapSteps(session, results) {
       await session.visit('/components/media-stage', '#media-stage-demo');
       asked.length = 0;
       await session.visit('/components/map', '#map-demo');
-      await waitFor('les tuiles chargées', "document.querySelectorAll('#map-demo .omni-map__tile--loaded').length >= 4");
-      // The script marks every element it positions: the four markers and, since OmniMapLine.Text, the plate of each of
+      await waitFor('les tuiles chargées', "document.querySelectorAll('#map-demo .lyra-map__tile--loaded').length >= 4");
+      // The script marks every element it positions: the four markers and, since LyraMapLine.Text, the plate of each of
       // the three lines of the example.
-      await waitFor('les repères placés', "document.querySelectorAll('#map-demo .omni-map__marker[data-omni-map-placed]').length === 4");
-      await waitFor('les textes des tracés placés', "document.querySelectorAll('#map-demo .omni-map__line-text[data-omni-map-placed]').length === 3");
+      await waitFor('les repères placés', "document.querySelectorAll('#map-demo .lyra-map__marker[data-lyra-map-placed]').length === 4");
+      await waitFor('les textes des tracés placés', "document.querySelectorAll('#map-demo .lyra-map__line-text[data-lyra-map-placed]').length === 3");
       await evaluate("document.getElementById('map-demo').scrollIntoView({ block: 'center' })");
       await pause(400);
 
@@ -435,7 +435,7 @@ export async function mapSteps(session, results) {
         for (const [fx, fy] of [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]]) {
           const point = { x: Math.round(left + (right - left) * fx), y: Math.round(top + (bottom - top) * fy) };
           // Away from the shadows of the zoom buttons, the attribution and the markers too, which fall on the map.
-          const clear = await evaluate(`document.elementFromPoint(${point.x}, ${point.y})?.id === 'map-demo' && [...document.querySelectorAll('#map-demo .omni-map__controls, #map-demo .omni-map__attribution, #map-demo [data-omni-map-marker]')].every(element => { const r = element.getBoundingClientRect(); return ${point.x} < r.left - 16 || ${point.x} > r.right + 16 || ${point.y} < r.top - 16 || ${point.y} > r.bottom + 16; })`);
+          const clear = await evaluate(`document.elementFromPoint(${point.x}, ${point.y})?.id === 'map-demo' && [...document.querySelectorAll('#map-demo .lyra-map__controls, #map-demo .lyra-map__attribution, #map-demo [data-lyra-map-marker]')].every(element => { const r = element.getBoundingClientRect(); return ${point.x} < r.left - 16 || ${point.x} > r.right + 16 || ${point.y} < r.top - 16 || ${point.y} > r.bottom + 16; })`);
           if (clear) spots.push(point);
         }
       }
@@ -475,11 +475,11 @@ export async function mapSteps(session, results) {
       await pause(150);
       const wheeled = marker(await geometry(), 'Stop: Gare Centrale');
       check(Math.abs(wheeled.x - anchor.x) <= 2 && Math.abs(wheeled.y - anchor.y) <= 2, `La molette n'a pas zoomé autour du pointeur : ${JSON.stringify({ anchor, wheeled })}.`);
-      await clickOn('#map-demo .omni-map__controls button[aria-label="Zoom out"]');
+      await clickOn('#map-demo .lyra-map__controls button[aria-label="Zoom out"]');
       await waitFor('le zoom arrière au bouton', `document.getElementById('map-view').textContent.endsWith('zoom ${before.zoom}')`);
-      await clickOn('#map-demo .omni-map__controls button[aria-label="Zoom out"]');
+      await clickOn('#map-demo .lyra-map__controls button[aria-label="Zoom out"]');
       await waitFor('le second zoom arrière', `document.getElementById('map-view').textContent.endsWith('zoom ${before.zoom - 1}')`);
-      await clickOn('#map-demo .omni-map__controls button[aria-label="Zoom in"]');
+      await clickOn('#map-demo .lyra-map__controls button[aria-label="Zoom in"]');
       await waitFor('le zoom avant au bouton', `document.getElementById('map-view').textContent.endsWith('zoom ${before.zoom}')`);
       step(`${at} : la molette zoome de ${before.zoom} à ${before.zoom + 1} autour du pointeur (le repère sous lui ne bouge pas), les boutons - et + zooment`);
 
@@ -555,7 +555,7 @@ export async function mapSteps(session, results) {
       await send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
       await waitFor('la vue gardée après un toucher annulé', `document.getElementById('map-view').textContent !== ${JSON.stringify(previousView)}`);
       check((await shown()).click.join() === clickBefore, 'Un toucher annulé a levé un clic sur la carte.');
-      check(!(await evaluate("document.getElementById('map-demo').classList.contains('omni-map--dragging')")), 'La carte reste en glisser après un toucher annulé.');
+      check(!(await evaluate("document.getElementById('map-demo').classList.contains('lyra-map--dragging')")), 'La carte reste en glisser après un toucher annulé.');
       const zoomed = (await shown()).zoom;
       const doubleAt = await emptySpot(0.6, 0.4);
       check(doubleAt !== null, 'Aucun point libre de la carte pour le double clic.');
@@ -587,21 +587,21 @@ export async function mapSteps(session, results) {
         await evaluate("document.getElementById('map-demo').scrollIntoView({ block: 'center' })");
         await pause(200);
         const linePoint = await evaluate(`(() => {
-          const path = document.querySelectorAll('#map-demo g[data-omni-map-line] .omni-map__stroke')[2];
+          const path = document.querySelectorAll('#map-demo g[data-lyra-map-line] .lyra-map__stroke')[2];
           const svg = path.ownerSVGElement.getBoundingClientRect();
           const length = path.getTotalLength();
           for (let part = 0.2; part < 0.9; part += 0.05) {
             const point = path.getPointAtLength(length * part);
             const x = svg.left + point.x; const y = svg.top + point.y;
             const hit = document.elementFromPoint(x, y);
-            if (hit && hit.closest('g[data-omni-map-line]') === path.parentElement) return JSON.stringify({ x, y });
+            if (hit && hit.closest('g[data-lyra-map-line]') === path.parentElement) return JSON.stringify({ x, y });
           }
           return 'null';
         })()`).then(JSON.parse);
         check(linePoint !== null, 'Aucun point du tronçon de forte pluie sous le pointeur.');
         await mouse('mouseMoved', { x: linePoint.x + 1, y: linePoint.y }, { button: 'none' });
         await mouse('mouseMoved', linePoint, { button: 'none' });
-        await waitFor("l'infobulle du tronçon", "document.querySelector('.omni-title-tooltip--visible')?.textContent.includes('08:10 to 08:15, heavy rain') === true", 5_000);
+        await waitFor("l'infobulle du tronçon", "document.querySelector('.lyra-title-tooltip--visible')?.textContent.includes('08:10 to 08:15, heavy rain') === true", 5_000);
         await mouse('mouseMoved', { x: 2, y: 2 }, { button: 'none' });
         step(`${at} : l'infobulle du paquet lit le tronçon sous le pointeur (« 08:10 to 08:15, heavy rain »)`);
         first = false;
@@ -611,15 +611,15 @@ export async function mapSteps(session, results) {
       const look = () => evaluate(`(() => {
         const map = document.getElementById('map-demo');
         const style = element => getComputedStyle(element);
-        const zoom = map.querySelector('.omni-map__controls button');
-        const end = map.querySelector('.omni-map__marker--end');
-        const lines = [...map.querySelectorAll('g[data-omni-map-line]')].map(group => ({ stroke: style(group.querySelector('.omni-map__stroke')).stroke, casing: style(group.querySelector('.omni-map__casing')).stroke }));
-        return JSON.stringify({ theme: document.documentElement.getAttribute('data-omni-theme'), zoom: [style(zoom).color, style(zoom).backgroundColor], end: [style(end).color, style(end).backgroundColor], attribution: [style(map.querySelector('.omni-map__attribution')).color, style(map.querySelector('.omni-map__attribution')).backgroundColor], lines, tiles: map.querySelectorAll('.omni-map__tile--loaded').length });
+        const zoom = map.querySelector('.lyra-map__controls button');
+        const end = map.querySelector('.lyra-map__marker--end');
+        const lines = [...map.querySelectorAll('g[data-lyra-map-line]')].map(group => ({ stroke: style(group.querySelector('.lyra-map__stroke')).stroke, casing: style(group.querySelector('.lyra-map__casing')).stroke }));
+        return JSON.stringify({ theme: document.documentElement.getAttribute('data-lyra-theme'), zoom: [style(zoom).color, style(zoom).backgroundColor], end: [style(end).color, style(end).backgroundColor], attribution: [style(map.querySelector('.lyra-map__attribution')).color, style(map.querySelector('.lyra-map__attribution')).backgroundColor], lines, tiles: map.querySelectorAll('.lyra-map__tile--loaded').length });
       })()`).then(JSON.parse);
       const light = await look();
       await pickMode(2);
       try {
-        await waitFor('le mode sombre', "document.documentElement.getAttribute('data-omni-theme') === 'dark'");
+        await waitFor('le mode sombre', "document.documentElement.getAttribute('data-lyra-theme') === 'dark'");
         await pause(300);
         const dark = await look();
         check(dark.zoom.join() !== light.zoom.join() && dark.attribution.join() !== light.attribution.join(), `Les commandes ou l'attribution ne suivent pas le thème : ${JSON.stringify({ light, dark })}.`);
@@ -634,14 +634,14 @@ export async function mapSteps(session, results) {
         step(`${at} : en sombre, commandes, attribution et repères suivent le thème (contraste 4,5 et plus pour les textes), tronçons lisibles sur leur bordure dans les deux modes (contraste ${lowest.toFixed(2)} au moins), tuiles inchangées`);
       } finally {
         await pickMode(1);
-        await waitFor('le mode clair', "document.documentElement.getAttribute('data-omni-theme') !== 'dark'");
+        await waitFor('le mode clair', "document.documentElement.getAttribute('data-lyra-theme') !== 'dark'");
       }
 
       // 12. At phone width, the page does not scroll sideways and the controls stay inside the map.
-      const controls = await evaluate("JSON.stringify((() => { const box = document.querySelector('#map-demo .omni-map__controls').getBoundingClientRect(); return { left: box.left, top: box.top, right: box.right, bottom: box.bottom }; })())").then(JSON.parse);
+      const controls = await evaluate("JSON.stringify((() => { const box = document.querySelector('#map-demo .lyra-map__controls').getBoundingClientRect(); return { left: box.left, top: box.top, right: box.right, bottom: box.bottom }; })())").then(JSON.parse);
       check(inside(controls, (await geometry()).box), `Les boutons de zoom sortent de la carte : ${JSON.stringify(controls)}.`);
       check(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1'), 'La page défile en largeur.');
-      check((await evaluate('window.__omniCsp')).length === 0, `Violations CSP : ${(await evaluate('window.__omniCsp')).join(' | ')}`);
+      check((await evaluate('window.__lyraCsp')).length === 0, `Violations CSP : ${(await evaluate('window.__lyraCsp')).join(' | ')}`);
       step(`${at} : boutons de zoom dans la carte, page sans défilement latéral, aucune violation CSP`);
 
       await editingMap(width, at);

@@ -1,0 +1,45 @@
+@* ShowNavigation: the bar of the viewer itself, previous and next change. The plain text engine is chosen, so the two buttons
+   stay disabled: they work once Monaco is mounted. *@
+@* FillAvailableHeight with a bar owned by the page: previous and next on the left, two actions of the page on the right, and
+   the comparison taking the rest of the frame (Height is its minimum). The page calls GoToPreviousChangeAsync and
+   GoToNextChangeAsync on the viewer, which do nothing while Monaco is not mounted, as here with the plain text engine. *@
+<LyraStack Gap="LyraSpacing.Large">
+    <LyraDiffViewer Id="editor-compare-navigation"
+                    Original="@CodeReadingSamples.OriginalConfiguration"
+                    Modified="@CodeReadingSamples.ChangedConfiguration"
+                    Engine="LyraCodeEditorEngine.PlainText"
+                    Language="json"
+                    ReadOnly="true"
+                    ShowNavigation="true"
+                    Label="Comparison with navigation between changes"
+                    Height="12rem" />
+
+    <LyraStack Id="editor-compare-fill-box" Gap="LyraSpacing.Small">
+        <LyraRow Gap="LyraSpacing.XSmall" Wrap="true" Align="LyraAlignment.Center" Justify="LyraJustification.Between">
+            <LyraRow Gap="LyraSpacing.XSmall" Wrap="true" Align="LyraAlignment.Center">
+                <LyraButton Variant="LyraButtonVariant.Ghost" Size="LyraControlSize.Small" OnClick="PreviousChangeAsync">
+                    <Icon><LyraIcon Name="LyraIconName.ChevronUp" Size="LyraControlSize.Small" /></Icon>
+                    <ChildContent><span>Previous change</span></ChildContent>
+                </LyraButton>
+                <LyraButton Variant="LyraButtonVariant.Ghost" Size="LyraControlSize.Small" OnClick="NextChangeAsync">
+                    <Icon><LyraIcon Name="LyraIconName.ChevronDown" Size="LyraControlSize.Small" /></Icon>
+                    <ChildContent><span>Next change</span></ChildContent>
+                </LyraButton>
+            </LyraRow>
+            <LyraRow Gap="LyraSpacing.XSmall" Wrap="true" Align="LyraAlignment.Center">
+                <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small">Approve</LyraButton>
+                <LyraButton Variant="LyraButtonVariant.Primary" Size="LyraControlSize.Small">Save</LyraButton>
+            </LyraRow>
+        </LyraRow>
+        <LyraDiffViewer @ref="_fillViewer"
+                        Id="editor-compare-fill"
+                        Original="@CodeReadingSamples.OriginalConfiguration"
+                        Modified="@CodeReadingSamples.ChangedConfiguration"
+                        Engine="LyraCodeEditorEngine.PlainText"
+                        Language="json"
+                        ReadOnly="true"
+                        FillAvailableHeight="true"
+                        Label="Comparison filling its container"
+                        Height="10rem" />
+    </LyraStack>
+</LyraStack>

@@ -1,0 +1,8 @@
+@* A star rating bound to a nullable integer: the arrow keys move to the next or previous star and choose it.
+   ReadOnly shows the rating without letting it change; Disabled greys it out. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraRating @bind-Value="Rating" Label="Stars" />
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(Rating?.ToString() ?? "null")</code></LyraText>
+    <LyraRating @bind-Value="FrozenRating" ReadOnly="true" Label="Stars, read only" />
+    <LyraRating @bind-Value="FrozenRating" Disabled="true" Label="Stars, disabled" />
+</LyraStack>

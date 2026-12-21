@@ -1,0 +1,37 @@
+@* Outside labels (the first three charts) and inside labels (the last two, InsideLabels): the name, and the value or the share, of each slice beside the disc, joined to it by a leader line
+   and stacked on each side so that none overlaps the next. The charts are wider than tall (AspectRatio 1.6) to
+   leave room for the labels. MinWidth None (the default, written here for the demonstration) lets the ring follow
+   its card down to any width. Inside labels are written on the slices themselves, black or white as the colour of
+   the slice asks; a slice too thin for its text has none (the F slice here, whose value stays in its tooltip). *@
+<LyraTileGrid Columns="3" MinColumnWidth="20rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Name</LyraText>
+        <LyraChart Label="Share by origin, names only" AspectRatio="1.6">
+            <LyraPieSeries Title="Origin" Data="PieChartData.Origins" OutsideLabels="LyraPieLabels.Name" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Name and percentage</LyraText>
+        <LyraChart Label="Share by origin" AspectRatio="1.6">
+            <LyraPieSeries Title="Origin" Data="PieChartData.Origins" OutsideLabels="LyraPieLabels.NameAndPercent" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Ring, name and value</LyraText>
+        <LyraChart Label="Share by origin, as a ring" MinWidth="LyraChartMinWidth.None" AspectRatio="1.6">
+            <LyraPieSeries Donut="true" Title="Origin" Data="PieChartData.Origins" OutsideLabels="LyraPieLabels.NameAndValue" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Ring in pieces, grade inside</LyraText>
+        <LyraChart Id="demo-chart-grades-inside" Label="Projects per grade, as a ring in pieces">
+            <LyraPieSeries Donut="true" SliceGap="3" Title="Grade" Data="PieChartData.Grades" InsideLabels="LyraPieLabels.Name" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Disc, grade and percentage inside</LyraText>
+        <LyraChart Label="Projects per grade, written in the slices">
+            <LyraPieSeries Title="Grade" Data="PieChartData.Grades" InsideLabels="LyraPieLabels.NameAndPercent" />
+        </LyraChart>
+    </LyraStack>
+</LyraTileGrid>

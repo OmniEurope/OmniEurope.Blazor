@@ -1,0 +1,10 @@
+@namespace LyraEuropa.Blazor.Tests
+@using LyraEuropa.Blazor.Components
+
+@* A group that names a route which prefixes its own entries' routes, as a section does: under the
+   default Prefix match it would be current on every page below it. *@
+<LyraPanelMenu>
+    <LyraPanelMenuItem Text="Serveurs" Href="/servers" Id="group-servers">
+        <LyraPanelMenuItem Text="Vue d'ensemble" Href="/servers/4/overview" Id="leaf-overview" />
+    </LyraPanelMenuItem>
+</LyraPanelMenu>

@@ -8,12 +8,12 @@
 
 Sous l'éditeur, l'hôte montre les lettres particulières de la langue en cours de saisie (français é è ê à ç
 œ « », allemand ä ö ü ß...) et un clic en insère une au curseur. L'hôte fournit le jeu de caractères ; le
-paquet fournit un composant générique, `OmniCharacterPalette`, et un paramètre `Characters` d'`OmniHtmlEditor`
+paquet fournit un composant générique, `LyraCharacterPalette`, et un paramètre `Characters` d'`LyraHtmlEditor`
 qui le pose sous la surface d'édition.
 
 ## Décisions
 
-- `OmniCharacterPalette` : `Characters` (obligatoire, un caractère ou un graphème par élément), `OnSelect`
+- `LyraCharacterPalette` : `Characters` (obligatoire, un caractère ou un graphème par élément), `OnSelect`
   (le caractère choisi, dans la casse affichée), `Label` (nom de la barre, « Caractères spéciaux » par défaut),
   `UppercaseLabel` (nom de la bascule), `ShowUppercaseToggle` (vrai par défaut).
 - Bascule majuscules (`aria-pressed`) affichée seulement quand au moins un caractère a une forme majuscule
@@ -22,16 +22,16 @@ qui le pose sous la surface d'édition.
 - Clavier : `role="toolbar"` et boutons natifs atteignables par Tab, comme la barre de l'éditeur (le paquet
   n'a pas de focus itinérant dans ses barres d'outils). Le `mousedown` des boutons est neutralisé : le clic
   ne retire ni le focus ni la sélection de la surface.
-- `OmniHtmlEditor.Characters` (null par défaut, aucune palette) : palette rendue sous la surface en face
+- `LyraHtmlEditor.Characters` (null par défaut, aucune palette) : palette rendue sous la surface en face
   visuelle quand la liste n'est pas vide et que l'éditeur est modifiable ; le caractère passe par l'insertion
   de texte interne (`InsertTextAsync`), une seule étape d'historique, comme une frappe.
 
 ## Lots
 
 ### Lot 1 - Composant et paramètre de l'éditeur
-- [x] `OmniCharacterPalette` (famille Editor), styles dans `10-editors-settings.css` sur les jetons existants,
+- [x] `LyraCharacterPalette` (famille Editor), styles dans `10-editors-settings.css` sur les jetons existants,
   cibles de 44 px.
-- [x] `OmniHtmlEditor.Characters` et insertion au curseur.
+- [x] `LyraHtmlEditor.Characters` et insertion au curseur.
 - [x] Textes dans les 24 langues (`AppStrings`).
 Contrôle : build Release sans avertissement ; `LibraryTranslationTests` vert.
 
@@ -44,7 +44,7 @@ Contrôle : nouveaux tests verts, gardes existantes vertes.
 ### Lot 3 - Vitrine, documentation, portes
 - [x] Démonstration dans la page Éditeur de la vitrine (palette seule et éditeur avec `Characters`),
   `ShowcaseStrings` dans les 24 langues.
-- [x] `docs/editor-components.md`, `CHANGELOG.md`, `docs/public-api.txt` régénéré par `OmniEurope.PublicApiGuard`.
+- [x] `docs/editor-components.md`, `CHANGELOG.md`, `docs/public-api.txt` régénéré par `LyraEuropa.PublicApiGuard`.
 - [x] Restauration verrouillée, build Release, suite complète, `Test-PublicApi.ps1`, `Test-Csp.ps1`,
   `Test-CspFixtures.ps1`.
 Contrôle : suite complète verte avec compteur ; portes API et CSP vertes.

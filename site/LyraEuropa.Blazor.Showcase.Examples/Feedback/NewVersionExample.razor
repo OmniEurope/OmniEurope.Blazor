@@ -1,0 +1,15 @@
+@* The page runs version 1.0.0 and showcase-version.json says 2.0.0: the banner appears on the first render, with its
+   button, without waiting for the minute of the periodic check. A page already up to date shows nothing. A change of
+   setting builds a new banner (its key), which reads the address again at once. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraText Tone="LyraTextTone.Muted">This page runs version @CurrentVersion; showcase-version.json gives the deployed version, 2.0.0.</LyraText>
+    <LyraNewVersionBanner @key="@(CurrentVersion + CustomTexts)"
+                          Id="new-version-demo"
+                          CurrentVersion="@CurrentVersion"
+                          VersionUrl="showcase-version.json"
+                          Title="@(CustomTexts ? "Update ready" : null)"
+                          Message="@(CustomTexts ? "The bookings list has improved: reload to use it." : null)"
+                          ReloadLabel="@(CustomTexts ? "Update now" : null)"
+                          OnNewVersion="Found" />
+    <LyraText Id="new-version-demo-state">@(Deployed is null ? "No newer version found." : $"Version {Deployed} found.")</LyraText>
+</LyraStack>

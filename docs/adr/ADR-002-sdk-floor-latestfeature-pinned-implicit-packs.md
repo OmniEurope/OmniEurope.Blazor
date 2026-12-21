@@ -37,7 +37,7 @@ hôtes WebAssembly n'aient plus de paquet implicite lié au runtime du SDK.
 ## Décision
 
 1. La cause est levée plutôt que contournée : `Directory.Build.targets` met à jour les trois items
-   `Known*Pack` par leur nom et fixe leur version à `OmniImplicitSdkPackVersion` (`10.0.13`), alignée
+   `Known*Pack` par leur nom et fixe leur version à `LyraImplicitSdkPackVersion` (`10.0.13`), alignée
    sur les paquets `Microsoft.AspNetCore.*` de `Directory.Packages.props`. Les versions ne dépendent
    plus du SDK qui restaure.
 2. `global.json` revient à la forme de la règle : `version: 10.0.100`, `rollForward: latestFeature`,
@@ -78,7 +78,7 @@ Positives :
 
 Acceptées :
 
-- Monter le runtime cible est un commit délibéré : relever `OmniImplicitSdkPackVersion` avec les
+- Monter le runtime cible est un commit délibéré : relever `LyraImplicitSdkPackVersion` avec les
   paquets `Microsoft.AspNetCore.*`, puis régénérer les verrous par une restauration Release. La garde
   d'alignement le rappelle.
 - Un SDK plus ancien que `10.0.12` compile les hôtes WebAssembly avec des packs `10.0.12` ; prouvé
@@ -88,7 +88,7 @@ Acceptées :
 
 Par décision de l'utilisateur du 2026-11-11, le dépôt passe à .NET 11 (GA du 2026-11-10) : `global.json`
 déclare désormais `version: 11.0.100` en `rollForward: latestFeature`, tous les projets visent `net11.0`
-(l'hôte MAUI `net11.0-windows10.0.19041.0`) et `OmniImplicitSdkPackVersion` vaut `11.0.0`, aligné sur les
+(l'hôte MAUI `net11.0-windows10.0.19041.0`) et `LyraImplicitSdkPackVersion` vaut `11.0.0`, aligné sur les
 paquets `Microsoft.AspNetCore.*`. Le mécanisme décrit ci-dessus est inchangé ; seules ses valeurs bougent.
 Le texte de cet ADR reste celui du 2026-09-25 et décrit la bande `10.0`. Les verrous ont été régénérés et
 la restauration `--locked-mode` en Release repasse sous `11.0.100` (seul SDK 11 disponible sur le poste :
@@ -96,7 +96,7 @@ les bandes `11.0.2xx` et suivantes ne sont pas encore exercées).
 
 ## Note du 2026-12-09 : plancher relevé à `11.0.101`
 
-Les paquets ASP.NET Core et `OmniImplicitSdkPackVersion` passent à `11.0.1` (24 vulnérabilités hautes de
+Les paquets ASP.NET Core et `LyraImplicitSdkPackVersion` passent à `11.0.1` (24 vulnérabilités hautes de
 l'image `aspnet:11.0.0`). Le pack `Microsoft.NET.ILLink.Tasks` `11.0.1` s'exécute sur le runtime `11.0.1` :
 sous le SDK `11.0.100`, qui n'embarque que le runtime `11.0.0`, chaque publication élaguée de la vitrine
 échouait (`MSB6006`, code 150) dans l'image Docker. Le plancher de `global.json` et la valeur par défaut de

@@ -16,9 +16,9 @@ Revue du code de `ThemeCatalog.cs` et des captures du jour (`artifacts/theme-pro
 
 - Givre : les quatre taches du champ sont collées aux coins de la fenêtre et s'éteignent avant le
   centre ; en sombre le champ est presque uni. L'en-tête des grilles et les alertes pleines sont opaques.
-- `--omni-alert-radius` n'est posé que par Essentiel, Relief, Givre, Aplat et Épure : dans Galet, Halo,
+- `--lyra-alert-radius` n'est posé que par Essentiel, Relief, Givre, Aplat et Épure : dans Galet, Halo,
   Néon, Nénuphar et Velours les alertes gardent 2,5 px à côté de cartes très arrondies.
-- `--omni-alert-shadow` n'est posé que par Aplat : Ardoise, Papier et Épure, annoncés sans ombre,
+- `--lyra-alert-shadow` n'est posé que par Aplat : Ardoise, Papier et Épure, annoncés sans ombre,
   gardent l'ombre portée des alertes pleines ; Rétro et Octet n'y portent pas leur ombre dure.
 - Galet, Halo et Velours se distinguent mal en clair ; les ombres de Relief se perdent en sombre ;
   les lueurs de Néon bavent sur une page claire.
@@ -44,21 +44,21 @@ Chaque lot se termine par un contrôle mesurable avant de passer au suivant.
 Controle : `git grep -E "plans/PLAN-00[1-8]-"` hors `docs/plans/` : 0 résultat.
 
 ### Lot 2 - Alertes à la forme du thème
-- [x] `--omni-alert-radius` dans Galet, Halo, Néon, Nénuphar, Velours.
-- [x] `--omni-alert-shadow` : aucune dans Ardoise, Papier, Épure ; ombre dure dans Rétro ; cadre en escalier dans Octet.
+- [x] `--lyra-alert-radius` dans Galet, Halo, Néon, Nénuphar, Velours.
+- [x] `--lyra-alert-shadow` : aucune dans Ardoise, Papier, Épure ; ombre dure dans Rétro ; cadre en escalier dans Octet.
 - [x] Test : tout thème qui arrondit ses cartes d'au moins 0,5 rem pose le rayon de ses alertes ; tout thème sans ombre de carte n'en donne ni à ses alertes ni à ses boutons (`ThemeFieldMotionTests.A_filled_alert_takes_the_shape_of_its_theme`).
 Controle : test vert, captures des alertes relues dans la revue du lot 7.
 
 ### Lot 3 - Givre
 - [x] Champ : taches plus grandes, décentrées, qui passent sous le contenu ; champ sombre lisible.
-- [x] Verre : barre du haut et menu latéral en verre (`--omni-shell-background`) ; alertes pleines en verre teinté (`--omni-alert-fill-opacity`, 82 %) sous un liseré clair.
+- [x] Verre : barre du haut et menu latéral en verre (`--lyra-shell-background`) ; alertes pleines en verre teinté (`--lyra-alert-fill-opacity`, 82 %) sous un liseré clair.
 - [ ] En-tête de grille translucide : écarté. Un en-tête collant translucide laisse lire les lignes qui défilent dessous (défaut relevé par une application cliente le 2026-09-30) ; il reste dense.
 - [x] Matrice de contraste et sonde de contraste relues avec le nouveau champ.
 Controle : captures clair et sombre ; `ThemeContrastMatrixTests` vert ; Givre avec Opale tient 43 paires sur 47 dans les deux modes (thème marqué « contraste non garanti »).
 
 ### Lot 4 - Fond animé et son réglage
-- [x] Feuille : `@property --omni-scope-turn`, `@keyframes omni-scope-turn`, crochet `--omni-scope-motion` neutre sans thème, coupé sous `prefers-reduced-motion` et par `data-omni-backdrop-motion="off"`.
-- [x] `OmniThemeScope.BackdropMotion` (vrai par défaut) ; ligne « Fond animé » dans `OmniAppearanceWindow` et `OmniAppearanceSettings`, visible seulement si le thème anime son fond et si l'hôte lie le changement.
+- [x] Feuille : `@property --lyra-scope-turn`, `@keyframes lyra-scope-turn`, crochet `--lyra-scope-motion` neutre sans thème, coupé sous `prefers-reduced-motion` et par `data-lyra-backdrop-motion="off"`.
+- [x] `LyraThemeScope.BackdropMotion` (vrai par défaut) ; ligne « Fond animé » dans `LyraAppearanceWindow` et `LyraAppearanceSettings`, visible seulement si le thème anime son fond et si l'hôte lie le changement.
 - [x] Texte du réglage dans les 24 langues ; référence d'API publique régénérée (cinq ajouts, aucun retrait).
 - [x] Vitrine : le réglage dans la page Personnalisation et dans la démonstration des thèmes.
 - [x] Mesure du coût.
@@ -85,7 +85,7 @@ Controle : captures de la revue du lot 7 ; matrice de contraste verte. La garde 
 - [x] Six sondes de la vitrine (`eng/Test-ShowcaseHost.ps1`) sur une publication fraîche ; CI de `develop`.
 - [x] `docs/public-api.txt` régénéré.
 Défauts relevés dans la revue et leur sort :
-- Sous un thème qui bouge son fond, la ligne « Fond animé » arrivait après le gel des mesures de la fenêtre et se dessinait sur la ligne suivante : corrigé (`omni-dialog.js` rend leur hauteur aux conteneurs), couvert par la sonde `Modules`.
+- Sous un thème qui bouge son fond, la ligne « Fond animé » arrivait après le gel des mesures de la fenêtre et se dessinait sur la ligne suivante : corrigé (`lyra-dialog.js` rend leur hauteur aux conteneurs), couvert par la sonde `Modules`.
 - Sous Givre, le texte de la page se lisait à travers la fenêtre non modale : corrigé (fond posé sur la surface opaque).
 - Sous Aplat, un menu ou une fenêtre de la couleur de la page n'avait ni bord ni ombre : corrigé (filet plat de 1 px).
 - Vitrine : le bouton « Fenêtre d'apparence » remplissait sa cellule : corrigé.
@@ -100,8 +100,8 @@ Trois passes complètes avaient échoué avant, pour trois causes trouvées et c
 ### Lot 8 - Demandes OE de la recette
 Détail dans `(chemin local)`.
 - [x] 28 : le calendrier d'un sélecteur de date, d'heure ou de date et heure s'ouvre par-dessus un dialogue, sans barre de défilement. Panneau fixé à la fenêtre et placé par script plutôt que portail ; un dialogue déplaçable bouge par `left` et `top`, plus par `transform`.
-- [x] 34 : les tableaux masqués d'`OmniChart` n'allongent plus la zone de défilement (bloc masqué autour d'eux).
-- [x] 36 : le bouton « Modifier » d'`OmniAppearanceSettings` en `Primary`.
+- [x] 34 : les tableaux masqués d'`LyraChart` n'allongent plus la zone de défilement (bloc masqué autour d'eux).
+- [x] 36 : le bouton « Modifier » d'`LyraAppearanceSettings` en `Primary`.
 - [x] 39 : liste déroulante habillée, par `appearance: base-select` (Chromium 135 et suivants) ; l'élément reste un `<select>` natif. La liste personnalisée à la place du `<select>` n'a pas été faite : voir les décisions en attente.
 - [x] 40 : la police dans la fenêtre Apparence, en plus de la ligne des réglages.
 - [x] 41 : fenêtre Apparence plus large (46rem), sur deux colonnes, 479 px de haut au lieu de 601.
@@ -110,7 +110,7 @@ Controle : mesuré dans la vitrine. 28 : panneau en `position: fixed` à 6 px so
 
 ### Lot 9 - Colonne de grille qui suit le filtre de son tableau
 Demande de la session d'une application cliente du 2026-09-30, décision de l'utilisateur prise là-bas.
-- [x] `OmniDataGridColumn.Filterable` en `bool?` : `null` suit `OmniDataGrid.Filterable`, colonnes de données seulement (`Property`, `Value`, `FilterPredicate` ou `FilterTemplate`). Écrit par la session d'une application cliente dans ce dépôt, relu et intégré ici. Conséquence relevée à la relecture : le `Filterable` de la grille ne conditionne plus `FilterMode`, une colonne qui demande son filtre dans une grille coupée garde l'éditeur du mode déclaré.
+- [x] `LyraDataGridColumn.Filterable` en `bool?` : `null` suit `LyraDataGrid.Filterable`, colonnes de données seulement (`Property`, `Value`, `FilterPredicate` ou `FilterTemplate`). Écrit par la session d'une application cliente dans ce dépôt, relu et intégré ici. Conséquence relevée à la relecture : le `Filterable` de la grille ne conditionne plus `FilterMode`, une colonne qui demande son filtre dans une grille coupée garde l'éditeur du mode déclaré.
 - [x] Tests (`DataGridColumnFilterDefaultTests`, six cas), guide des données, `CHANGELOG.md` (rupture pour tous les consommateurs), référence d'API.
 - [x] Vitrine : les colonnes des démonstrations suivent la grille, Montant s'en retire, les six grilles dessinées sans rangée de filtres posent `Filterable="false"` sur la grille.
 - [x] Livrés avec ce lot par la session d'une application cliente : ligne à hauteur exacte en `FixedRowHeight` (`box-sizing: border-box`), en-tête collant opaque sous un fond de grille translucide.
@@ -123,7 +123,7 @@ Controle : `git grep -i` sur ce nom ne rend plus rien dans le dépôt ; suite ve
 ### Lot 11 - `STD-FILESIZE` en lignes effectives dans le kit
 - [x] le contrôle des règles du kit, son registre `docs/code-rules.md`, son modèle `docs/tests-template/FileSizeAuditTests.cs` et le texte de ses deux de rappel des règles comptent les lignes effectives : une ligne vide ou faite d'un seul commentaire (`//`, `///`, bloc `/* */`, et dans un `.razor` bloc `@* *@` ou `<!-- -->`) ne compte pas ; du code suivi d'un commentaire compte.
 Fait dans le kit le 2026-09-30, sur décision du propriétaire, et commité avec les modifications de l'autre session dans les mêmes fichiers (le kit `57ac017`). Le script de contrôle des règles n'est jamais copié et tourne au lancement de chaque projet : il est à jour pour tous dès qu'il change. Ce qui dérive, ce sont les copies, d'où une règle ajoutée au kit le même jour sur décision du propriétaire, `STD-KITCOPY` : chaque modèle de `docs/tests-template` porte sa version en tête (`// kit-model <Nom> <n>`), une copie garde cette ligne, et le script signale une copie sans version ou en retard, ainsi qu'un crochet déployé dans les crochets de l'agent dont le texte diffère de sa source. Au jour du changement il signale 13 copies dans 7 projets (dont les deux `FileSizeAuditTests.cs` qui comptent encore les lignes brutes) et le crochet de rappel des règles déployé ; OE n'a aucune copie de modèle.
-Controle : le contrôle des règles ne rend plus de constat (5 avant : `OmniDataGrid.razor.cs` 365 lignes effectives sur 866, `OmniHtmlEditor.razor.cs` 533 sur 832, `OmniChartContext.cs` 511 sur 732, `omni-html-editor.js` 551 sur 713, `omni-mindmap.js` 560 sur 698). Autres projets, avant puis après : une application cliente 4 puis 2 (dont un par un découpage fait chez lui le même jour), une application cliente 8 puis 5, kit 1 puis 1, les cinq autres 0. Le script et le modèle de test rendent le même compte sur neuf fichiers, `.razor` compris.
+Controle : le contrôle des règles ne rend plus de constat (5 avant : `LyraDataGrid.razor.cs` 365 lignes effectives sur 866, `LyraHtmlEditor.razor.cs` 533 sur 832, `LyraChartContext.cs` 511 sur 732, `lyra-html-editor.js` 551 sur 713, `lyra-mindmap.js` 560 sur 698). Autres projets, avant puis après : une application cliente 4 puis 2 (dont un par un découpage fait chez lui le même jour), une application cliente 8 puis 5, kit 1 puis 1, les cinq autres 0. Le script et le modèle de test rendent le même compte sur neuf fichiers, `.razor` compris.
 
 ### Lot 12 - Pluriels par langue
 - [x] Règle de pluriel cardinal de chacune des 24 langues (catégories CLDR : `zero`, `one`, `two`, `few`, `many`, `other`), choisie d'après la culture d'affichage (`PluralRules`).
@@ -139,15 +139,15 @@ Controle : `PluralTextTests` (110 cas) : règle de chaque langue sur ses nombres
 Controle : décompte inchangé et déjà consigné dans `docs/performance-budgets.md`.
 
 ### Lot 14 - Demandes OE de la recette (2026-10-02)
-- [x] R-009 : ordre des actions, l'action d'abord puis « Annuler », groupées à droite, dans `OmniFormActions`, `OmniConfirmFooter` et le pied d'`OmniDialog`. Accordé le 2026-10-02. Les pieds de dialogue d'OE et `ConfirmAsync` suivaient déjà cet ordre ; seule la documentation d'`OmniFormActions` disait le contraire.
-- [x] R-031 : boutons de la barre d'export d'`OmniDataGrid` en `Secondary` (gris neutre) par défaut au lieu de `Ghost`, décision du propriétaire du 2026-10-02 (« neutre, pas ghost »).
-- [x] R-032 : cellule de texte d'`OmniDataGrid` tronquée par des points de suspension : valeur entière dans un `OmniTooltip`, seulement quand la cellule est réellement tronquée.
-- [x] R-034 : `omni-app-menu__trigger-name` masqué sous 40rem dans le composant ; des applications clientes retirent alors leur règle locale.
+- [x] R-009 : ordre des actions, l'action d'abord puis « Annuler », groupées à droite, dans `LyraFormActions`, `LyraConfirmFooter` et le pied d'`LyraDialog`. Accordé le 2026-10-02. Les pieds de dialogue d'OE et `ConfirmAsync` suivaient déjà cet ordre ; seule la documentation d'`LyraFormActions` disait le contraire.
+- [x] R-031 : boutons de la barre d'export d'`LyraDataGrid` en `Secondary` (gris neutre) par défaut au lieu de `Ghost`, décision du propriétaire du 2026-10-02 (« neutre, pas ghost »).
+- [x] R-032 : cellule de texte d'`LyraDataGrid` tronquée par des points de suspension : valeur entière dans un `LyraTooltip`, seulement quand la cellule est réellement tronquée.
+- [x] R-034 : `lyra-app-menu__trigger-name` masqué sous 40rem dans le composant ; des applications clientes retirent alors leur règle locale.
 Controle : un test par point, R-032 et R-034 vérifiés en navigateur à 375 px et 1200 px ; une application cliente reçoit les références de commit.
 
 ## Décisions prises le 2026-09-30 (seconde série)
 
-- Version : la version qui portera ce plan est la `1.3.0`. La rupture de `OmniDataGridColumn.Filterable` y passe en version mineure, assumée. Le numéro est posé à la publication.
+- Version : la version qui portera ce plan est la `1.3.0`. La rupture de `LyraDataGridColumn.Filterable` y passe en version mineure, assumée. Le numéro est posé à la publication.
 - Publication : pas de `1.2.1` ; le propriétaire publie plus tard, d'autres changements sont attendus.
 - Paquets NuGet anciens à délister : le propriétaire s'en charge. Constaté le 2026-10-01 : `0.1.0-alpha.1` et `1.0.0` sont délistés.
 - Listes déroulantes (point 39 de la recette) : l'habillage CSS est gardé (Chromium 135 et suivants, liste du système ailleurs) ; le `<select>` natif reste.

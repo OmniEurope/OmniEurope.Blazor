@@ -1,0 +1,19 @@
+@namespace LyraEuropa.Blazor.Components
+@if (!Hidden)
+{
+<g class="lyra-chart__markers @ColorClass">
+    @for (var index = 0; index < Data.Count; index++)
+    {
+        @* Outside the range an LyraRangeNavigator shows, the point is not drawn. *@
+        if (ChartContext?.InRange(index) == false)
+        {
+            continue;
+        }
+        var point = Data[index];
+        var projected = Projected(index);
+        <circle cx="@LyraChartGeometry.Number(projected.X)" cy="@LyraChartGeometry.Number(projected.Y)" r="@LyraChartGeometry.Number(Radius)" data-lyra-tip="@LyraChartContext.Tip(ChartContext, ChartContext?.PointTitle(index, point) ?? point.Label ?? LyraChartGeometry.Display(point.Y))" />
+    }
+</g>
+}
+
+@implements IDisposable

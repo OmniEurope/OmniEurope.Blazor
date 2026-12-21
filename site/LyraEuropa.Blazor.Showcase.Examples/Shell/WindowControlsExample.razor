@@ -1,0 +1,28 @@
+@* The caption buttons of a borderless desktop window (MAUI, Electron, WebView2), square and the full
+   height of the header they sit in. A button is drawn only when its callback is set: a switched-off
+   button gets the empty callback. The maximize button's icon follows Maximized, which this example
+   flips at each click. Extra header actions go through ActionsContent, before the caption buttons;
+   left null, no room is kept for them. *@
+@{
+    RenderFragment searchAction = @<LyraButton Variant="LyraButtonVariant.Ghost"
+                                               Label="Search"
+                                               title="Search"
+                                               OnClick="@(() => LastAction = "Search")">
+        <LyraIcon Name="LyraIconName.Search" />
+    </LyraButton>;
+}
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraHeader Brand="My application">
+        <LyraWindowControls Label="Window controls"
+                            OnMinimizeToTray="@TrayCallback"
+                            OnMinimize="@MinimizeCallback"
+                            OnMaximizeRestore="@MaximizeCallback"
+                            OnClose="@CloseCallback"
+                            Maximized="Maximized"
+                            ActionsContent="@(ShowActions ? searchAction : null)" />
+    </LyraHeader>
+    <LyraText Tone="LyraTextTone.Muted">
+        <LyraIcon Name="LyraIconName.Info" />
+        <span>Last action: @(string.IsNullOrEmpty(LastAction) ? "none" : LastAction).</span>
+    </LyraText>
+</LyraStack>

@@ -1,0 +1,63 @@
+@page "/components/gantt"
+@using LyraEuropa.Blazor.Showcase.Examples.Scheduling
+
+<GalleryPageFrame Slug="gantt">
+    <Settings>
+        <LyraSettingsSection Title="@Text["GanttSettingsTitle"]" Description="@Text["GanttSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["GanttScale"]" Description="@Text["GanttScaleDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraCalendarView"
+                                   Options="ScaleOptions"
+                                   @bind-Value="Scale"
+                                   Label="@Text["GanttScale"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["GanttScalePicker"]" Description="@Text["GanttScalePickerDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Sliders" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowScalePicker" aria-label="@Text["GanttScalePicker"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["GanttGroups"]" Description="@Text["GanttGroupsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowGroups" aria-label="@Text["GanttGroups"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["GanttDependencies"]" Description="@Text["GanttDependenciesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Graph" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDependencies" aria-label="@Text["GanttDependencies"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["GanttToday"]" Description="@Text["GanttTodayDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowToday" aria-label="@Text["GanttToday"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["GanttPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <GanttExample @bind-View="Scale"
+                              ShowViewPicker="ShowScalePicker"
+                              ShowGroups="ShowGroups"
+                              ShowDependencies="ShowDependencies"
+                              ShowToday="ShowToday" />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["GanttPreviewHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["GanttFixedTitle"]</HeaderContent>
+            <ChildContent><GanttFixedExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

@@ -5,7 +5,7 @@ Branche `work/veil-k3m9`, commit `80ddc8c8c98048949eabe4bd14e6c9bf6d321f7d`, com
 
 ## Périmètre et résultat
 
-Diff intégral et appelants immédiats relus selon trois volets : correction/sécurité/authenticité, architecture/performance/qualité et tests/conventions/documentation. Le paramètre `OmniPageVeil.Opacity` est un entier, défaut 85 %, arrondi au pas de 5 et borné de 0 à 100. `Opacity="100"` restitue le fond opaque précédent. La démo présente les deux portées existantes en premier et ajoute le curseur.
+Diff intégral et appelants immédiats relus selon trois volets : correction/sécurité/authenticité, architecture/performance/qualité et tests/conventions/documentation. Le paramètre `LyraPageVeil.Opacity` est un entier, défaut 85 %, arrondi au pas de 5 et borné de 0 à 100. `Opacity="100"` restitue le fond opaque précédent. La démo présente les deux portées existantes en premier et ajoute le curseur.
 
 Le fond seul est mélangé au transparent, le logo garde son opacité. Les 21 classes finies préservent la CSP sans attribut style ; la notification au conteneur, le délai, les attributs ARIA et les assertions existantes restent présents. Aucune nouvelle couche ou dépendance. La baseline API reçoit le paramètre ; les baselines de couverture, seuils et exceptions restent inchangés.
 

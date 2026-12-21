@@ -1,0 +1,14 @@
+@* A composed placeholder takes the shape of what it replaces while it loads: an avatar beside two lines,
+   a picture beside four. The avatar keeps its own size, the picture a fixed width and the lines the room
+   left. Each piece stays decorative and one name announces the loading. *@
+<LyraStack Gap="LyraSpacing.Large">
+    <LyraRow Gap="LyraSpacing.Medium" Align="LyraAlignment.Center" role="status">
+        <span class="lyra-visually-hidden">Loading the profile</span>
+        <LyraSkeleton Shape="LyraSkeletonShape.Circle" />
+        <LyraColumn><LyraSkeleton LineCount="2" /></LyraColumn>
+    </LyraRow>
+    <LyraRow Gap="LyraSpacing.Medium" Align="LyraAlignment.Center">
+        <LyraSkeleton Shape="LyraSkeletonShape.Rectangle" />
+        <LyraColumn><LyraSkeleton LineCount="4" /></LyraColumn>
+    </LyraRow>
+</LyraStack>

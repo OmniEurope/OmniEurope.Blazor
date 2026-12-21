@@ -1,0 +1,57 @@
+@namespace LyraEuropa.Blazor.Components
+@typeparam TValue
+@inherits LyraInputBase<TValue>
+
+@if (IsNullable)
+{
+    <button @attributes="AdditionalAttributes"
+            id="@EffectiveId"
+            class="@InputCss("lyra-checkbox-nullable", State is null ? "lyra-checkbox-nullable--mixed" : State == true ? "lyra-checkbox-nullable--checked" : null)"
+            type="button"
+            role="checkbox"
+            disabled="@Disabled"
+            aria-readonly="@(ReadOnly ? "true" : null)"
+            aria-checked="@AriaChecked"
+            aria-invalid="@AriaInvalid"
+            aria-describedby="@AriaDescribedBy"
+            @onclick="Cycle">
+        <span class="lyra-checkbox-nullable__indicator" aria-hidden="true"></span>
+        @if (ChildContent is not null)
+        {
+            <span>@ChildContent</span>
+        }
+    </button>
+}
+else if (ChildContent is null)
+{
+    <input @attributes="AdditionalAttributes"
+           id="@EffectiveId"
+           class="@InputCss("lyra-checkbox")"
+           type="checkbox"
+           checked="@(State == true)"
+           disabled="@Disabled"
+           aria-readonly="@(ReadOnly ? "true" : null)"
+           aria-invalid="@AriaInvalid"
+           aria-describedby="@AriaDescribedBy"
+           @onclick:preventDefault="ReadOnly"
+           @onchange="HandleChange" />
+}
+else
+{
+    @* The label wraps the box, so a click on the text toggles it and the text names it. The host's Class
+       goes on the label, the element that lays the line out; the validation state stays on the box. *@
+    <label class="@LabelCss">
+        <input @attributes="AdditionalAttributes"
+               id="@EffectiveId"
+               class="@BoxCss"
+               type="checkbox"
+               checked="@(State == true)"
+               disabled="@Disabled"
+               aria-readonly="@(ReadOnly ? "true" : null)"
+               aria-invalid="@AriaInvalid"
+               aria-describedby="@AriaDescribedBy"
+               @onclick:preventDefault="ReadOnly"
+               @onchange="HandleChange" />
+        <span class="lyra-checkbox-label__text">@ChildContent</span>
+    </label>
+}

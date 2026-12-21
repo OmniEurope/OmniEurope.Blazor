@@ -1,0 +1,47 @@
+@* The kinds of line series side by side on the same data, settings fixed, and the eight colours of the chart
+   palette, one line each. The tiles are as many columns as the room allows, at least 14rem wide. *@
+<LyraTileGrid Columns="4" MinColumnWidth="14rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Lines</LyraText>
+        <LyraChart Label="Lines">
+            <LyraGridLines />
+            <LyraCategoryAxis Labels="LineChartData.Months" />
+            <LyraValueAxis Maximum="80" />
+            <LyraLineSeries Title="Filings" ColorIndex="0" Data="LineChartData.Deposits" />
+            <LyraMarkers ColorIndex="0" Data="LineChartData.Deposits" Radius="2" />
+            <LyraLineSeries Title="Decisions" ColorIndex="1" Data="LineChartData.Decisions" />
+            <LyraMarkers ColorIndex="1" Data="LineChartData.Decisions" Radius="2" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Areas</LyraText>
+        <LyraChart Label="Areas">
+            <LyraCategoryAxis Labels="LineChartData.Months" />
+            <LyraValueAxis Maximum="80" />
+            <LyraAreaSeries Title="Filings" ColorIndex="2" Data="LineChartData.Deposits" />
+            <LyraAreaSeries Title="Decisions" ColorIndex="3" Data="LineChartData.Decisions" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Stacked areas</LyraText>
+        <LyraChart Label="Stacked areas">
+            <LyraCategoryAxis Labels="LineChartData.Months" />
+            <LyraValueAxis Maximum="200" />
+            <LyraAreaSeries Title="Filings" ColorIndex="4" Stacked="true" Data="LineChartData.Deposits" />
+            <LyraAreaSeries Title="Decisions" ColorIndex="5" Stacked="true" Data="LineChartData.Decisions" />
+            <LyraAreaSeries Title="Backlog" ColorIndex="6" Stacked="true" Data="LineChartData.Backlog" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">The eight palette colours</LyraText>
+        <LyraChart Label="The eight palette colours" Description="One line per colour index, from 0 to 7.">
+            <LyraCategoryAxis Labels="LineChartData.Months" />
+            <LyraValueAxis Maximum="100" />
+            @foreach (var series in LineChartData.Palette())
+            {
+                <LyraLineSeries Title="@series.Title" ColorIndex="series.ColorIndex" Data="series.Data" />
+                <LyraMarkers ColorIndex="series.ColorIndex" Data="series.Data" Radius="1" />
+            }
+        </LyraChart>
+    </LyraStack>
+</LyraTileGrid>

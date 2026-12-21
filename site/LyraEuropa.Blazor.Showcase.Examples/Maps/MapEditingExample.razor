@@ -1,0 +1,23 @@
+@* A trip the reader edits on the map: its start, stops and end are draggable markers (drag them, or focus one and use the
+   arrows), the chosen route is a draggable line (pull it to add a stop where it was released), the other route a line to
+   click to choose it. The map keeps a fixed frame: with FitToContent it would frame the trip again after every change. A switch lays OpenRailwayMap's rail lines over the base tiles, at 70 % opacity, with their
+   attribution; a second one makes them opaque, the layer keeping its tiles. The routes are straight stretches between the stops: a real host asks its routing service here. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraSwitch @bind-Value="Rails" aria-label="Rail lines">Rail lines (OpenRailwayMap)</LyraSwitch>
+    <LyraSwitch @bind-Value="StrongRails" Disabled="@(!Rails)" aria-label="Opaque rail lines">Opaque rail lines (100 % instead of 70 %)</LyraSwitch>
+    <LyraMap Id="map-edit"
+             Class="gallery-map"
+             Label="Trip to edit"
+             Lines="Routes"
+             Markers="Stops"
+             TileLayers="Layers"
+             Center="Brussels"
+             Zoom="13"
+             OnMarkerMoved="MoveStop"
+             OnLineClick="Choose"
+             OnLineDrag="AddStop" />
+    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraBadge Id="map-edit-route" Tone="LyraTone.Accent">Route: @(Detour ? "through the park" : "direct"), @Points.Count stops</LyraBadge>
+        <LyraBadge Id="map-edit-last" Tone="LyraTone.Neutral">Last change: @Last</LyraBadge>
+    </LyraRow>
+</LyraStack>

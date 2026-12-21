@@ -1,0 +1,152 @@
+using Bunit;
+using LyraEuropa.Blazor.Components;
+using System.Globalization;
+
+namespace LyraEuropa.Blazor.Tests;
+
+public sealed class ChartComponentTests : LyraBunitContext
+{
+    [Fact]
+    public void ChartContext_ComputesDomainsOncePerRegistrationSnapshot()
+    {
+        var context = new LyraChartContext();
+        var owner = new object();
+        context.RegisterSeries(owner, LyraChartSeriesKind.Line,
+            Enumerable.Range(0, 1_000).Select(index => new LyraChartPoint(index, index % 17)).ToArray());
+
+        _ = context.Points(owner);
+        _ = context.Points(owner);
+
+        Assert.Equal(1, context.DomainCalculationCount);
+
+        context.RegisterValueAxis(new object(), 0, 100);
+        _ = context.Points(owner);
+
+        Assert.Equal(2, context.DomainCalculationCount);
+    }
+
+    [Fact]
+    public void Charts_RenderSemanticSvgSeriesAndAccessibleAlternative()
+    {
+        var charts = Render<ChartTestHost>();
+
+        Assert.Equal(2, charts.FindAll(".lyra-chart__svg").Count);
+        // Its legend in the column right of the plot hides series from the keyboard: the drawing is a named
+        // group, an image cannot hold a control (axe nested-interactive).
+        Assert.Equal("group", charts.Find("#sales .lyra-chart__svg").GetAttribute("role"));
+        Assert.Contains("Ventes mensuelles", charts.Find("#sales desc").TextContent, StringComparison.Ordinal);
+        Assert.Equal(3, charts.FindAll("#sales .lyra-chart__markers circle").Count);
+        Assert.Equal(4, charts.FindAll(".lyra-chart__pie path, .lyra-chart__donut path").Count);
+        Assert.Contains("Données des ventes", charts.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("style=", charts.Markup, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void PublicBarColumnAndArea_RenderNegativeEmptyAndStackedStates()
+    {
+        var points = new[] { new LyraChartPoint(0, -5, "Loss"), new LyraChartPoint(1, 10, "Gain") };
+        var bars = Render<LyraColumnSeries>(parameters => parameters
+            .Add(component => component.Data, points)
+            .Add(component => component.Horizontal, true)
+            .Add(component => component.Title, "Bars"));
+        var columns = Render<LyraColumnSeries>(parameters => parameters
+            .Add(component => component.Data, points)
+            .Add(component => component.Title, "Columns"));
+        var area = Render<LyraAreaSeries>(parameters => parameters
+            .Add(component => component.Stacked, true)
+            .Add(component => component.Data, points)
+            .Add(component => component.Title, "Area"));
+        var empty = Render<LyraColumnSeries>(parameters => parameters.Add(component => component.Horizontal, true));
+
+        Assert.Equal(2, bars.FindAll("rect").Count);
+        Assert.All(bars.FindAll("rect"), rectangle => Assert.True(Number(rectangle, "width") >= 0));
+        Assert.Equal(2, columns.FindAll("rect").Count);
+        Assert.All(columns.FindAll("rect"), rectangle => Assert.True(Number(rectangle, "height") >= 0));
+        Assert.Contains("lyra-chart__bars", bars.Find("g").ClassList);
+        Assert.Contains("lyra-chart__columns", columns.Find("g").ClassList);
+        Assert.Contains("Loss", bars.Markup, StringComparison.Ordinal);
+        Assert.Contains("Loss", columns.Markup, StringComparison.Ordinal);
+        Assert.StartsWith("5,95", area.Find("polygon").GetAttribute("points"), StringComparison.Ordinal);
+        Assert.Contains("lyra-chart__area--stacked", area.Find("polygon").ClassList);
+        Assert.DoesNotContain("lyra-chart__columns--stacked", columns.Find("g").ClassList);
+        Assert.Contains("Area", area.Markup, StringComparison.Ordinal);
+        Assert.Empty(empty.FindAll("rect"));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void GridLines_RejectsNonPositiveCounts(int count)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render<LyraGridLines>(parameters => parameters.Add(component => component.Count, count)));
+    }
+
+    [Fact]
+    public void ArcGauge_ClampsAndAnnouncesItsValue()
+    {
+        var gauge = Render<ChartTestHost>();
+        Assert.Contains("75", gauge.Find(".lyra-arc-gauge__value text").TextContent, StringComparison.Ordinal);
+        // The accessible name carries the value, which a role="img" drawing would otherwise hide.
+        Assert.Equal("Progression : 75", gauge.Find(".lyra-arc-gauge__svg").GetAttribute("aria-label"));
+        Assert.StartsWith("M ", gauge.Find(".lyra-arc-gauge__value path").GetAttribute("d"), StringComparison.Ordinal);
+
+        var below = Render<LyraArcGaugeScaleValue>(parameters => parameters
+            .Add(component => component.Value, -25));
+        var above = Render<LyraArcGaugeScaleValue>(parameters => parameters
+            .Add(component => component.Value, 125));
+        var minimum = Render<LyraArcGaugeScaleValue>(parameters => parameters.Add(component => component.Value, 0));
+        var maximum = Render<LyraArcGaugeScaleValue>(parameters => parameters.Add(component => component.Value, 100));
+
+        Assert.Equal("0", below.Find("text").TextContent);
+        Assert.Equal("100", above.Find("text").TextContent);
+        Assert.Equal(minimum.Find("path").GetAttribute("d"), below.Find("path").GetAttribute("d"));
+        Assert.Equal(maximum.Find("path").GetAttribute("d"), above.Find("path").GetAttribute("d"));
+    }
+
+    [Fact]
+    public void CartesianSeries_UseTheSharedExplicitAxisDomain()
+    {
+        var charts = Render<ChartProjectionTestHost>();
+
+        charts.WaitForAssertion(() =>
+            Assert.Equal("14,86 96,4", charts.Find("#projection-domain .lyra-chart__line").GetAttribute("points")));
+    }
+
+    [Fact]
+    public void StackedColumns_AccumulatePositiveAndNegativeValuesOnTheSharedDomain()
+    {
+        var charts = Render<ChartProjectionTestHost>();
+
+        charts.WaitForAssertion(() =>
+        {
+            var groups = charts.FindAll("#stacked-domain .lyra-chart__columns--stacked");
+            Assert.Equal(2, groups.Count);
+            var first = groups[0].QuerySelectorAll("rect");
+            var second = groups[1].QuerySelectorAll("rect");
+
+            Assert.Equal(Number(first[0], "y"), Number(second[0], "y") + Number(second[0], "height"), 8);
+            Assert.Equal(Number(first[1], "y") + Number(first[1], "height"), Number(second[1], "y"), 8);
+        });
+    }
+
+    [Fact]
+    public void Markers_FormatSvgLengthsWithInvariantCulture()
+    {
+        var previousCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+            var markers = Render<LyraMarkers>(parameters => parameters
+                .Add(component => component.Data, [new LyraChartPoint(10, 20)]));
+
+            Assert.Equal("1.5", markers.Find("circle").GetAttribute("r"));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previousCulture;
+        }
+    }
+
+    private static double Number(AngleSharp.Dom.IElement element, string attribute) =>
+        double.Parse(element.GetAttribute(attribute)!, CultureInfo.InvariantCulture);
+}

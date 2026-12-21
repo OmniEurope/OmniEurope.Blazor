@@ -1,0 +1,21 @@
+@* Three columns of 6 are eighteen units in a row of twelve. With Wrap, the third goes to the next line;
+   without it the row overflows, so the second row must sit in a container that scrolls (here the
+   page that shows this example provides one). *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Wrap on: the third column goes to the next line</LyraText>
+        <LyraRow Gap="LyraSpacing.Small" Wrap="true">
+            <LyraColumn Span="6"><LayoutBlock Label="6" /></LyraColumn>
+            <LyraColumn Span="6"><LayoutBlock Label="6" /></LyraColumn>
+            <LyraColumn Span="6"><LayoutBlock Label="6" /></LyraColumn>
+        </LyraRow>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Wrap off: the row overflows</LyraText>
+        <LyraRow Gap="LyraSpacing.Small" Wrap="false">
+            <LyraColumn Span="6"><LayoutBlock Label="6" /></LyraColumn>
+            <LyraColumn Span="6"><LayoutBlock Label="6" /></LyraColumn>
+            <LyraColumn Span="6"><LayoutBlock Label="6" /></LyraColumn>
+        </LyraRow>
+    </LyraStack>
+</LyraStack>

@@ -1,0 +1,48 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* A step wizard. Next stays greyed while the name is empty (CanContinue on the step); the options step answers
+   Next with a validation that may refuse (Validate); a step already reached reopens with a click. BodyHeight
+   fixes the height of the body: a step taller than it scrolls and the buttons stay where they are. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <EditForm Model="Model">
+        <LyraWizard Id="workflows-wizard" @bind-Value="Step" FinishText="Create the server" BodyHeight="@BodyHeight"
+                    OnFinish="Finish" OnCancel="Reset">
+            <LyraWizardStep Title="Identity" CanContinue="@(!string.IsNullOrWhiteSpace(Model.Name))">
+                <LyraFormField For="workflows-wizard-name" Required="true" Description="Next becomes available as soon as the name is typed.">
+                    <LabelContent>Server name</LabelContent>
+                    <ChildContent>
+                        <LyraTextBox Id="workflows-wizard-name" @bind-Value="Model.Name" Placeholder="srv-paris-02" />
+                    </ChildContent>
+                </LyraFormField>
+            </LyraWizardStep>
+            <LyraWizardStep Title="Options" Validate="ValidateOptionsAsync">
+                <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="LyraAlignment.Center">
+                    <LyraCheckBox Id="workflows-wizard-backup" @bind-Value="Model.Backup" />
+                    <LyraLabel For="workflows-wizard-backup">Daily backup</LyraLabel>
+                </LyraStack>
+                @* A step taller than the body: it scrolls and the footer keeps the place it has on the short steps. *@
+                @for (var line = 0; line < 8; line++)
+                {
+                    <LyraText>A step taller than the body of the wizard: it scrolls, and the buttons stay where they are.</LyraText>
+                }
+                @if (OptionsRefused)
+                {
+                    <LyraAlert Severity="LyraSeverity.Warning" Live="true">Tick the daily backup for a production server.</LyraAlert>
+                }
+            </LyraWizardStep>
+            <LyraWizardStep Title="Summary">
+                <LyraDescriptionList>
+                    <LyraDescriptionItem Term="Name">@Model.Name</LyraDescriptionItem>
+                    <LyraDescriptionItem Term="Backup">@(Model.Backup ? "Daily" : "None")</LyraDescriptionItem>
+                </LyraDescriptionList>
+            </LyraWizardStep>
+        </LyraWizard>
+    </EditForm>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+        <LyraText Id="workflows-wizard-outcome">Result: @(Outcome ?? "in progress")</LyraText>
+        @if (Finished)
+        {
+            <LyraBadge Tone="LyraTone.Success">Finished</LyraBadge>
+        }
+    </LyraStack>
+</LyraStack>

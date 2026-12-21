@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <EnforceRazorCodeBehind>true</EnforceRazorCodeBehind>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>LyraEuropa.Blazor.HybridSmoke</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationTitle>LyraEuropa.Blazor</ApplicationTitle>
+    <ApplicationId>com.lyraeuropa.blazor.hybridsmoke</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/SampleDocumentMetadata.cs" Link="SampleDocumentMetadata.cs" />
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
+    <ProjectReference Include="../../src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj" />
+  </ItemGroup>
+</Project>

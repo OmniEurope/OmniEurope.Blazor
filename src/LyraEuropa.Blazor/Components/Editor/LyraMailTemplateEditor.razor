@@ -1,0 +1,94 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* A mail template: its subject, the variables the host offers, and two tabs, the body in an
+   LyraHtmlEditor and the mail as LyraMailRenderer renders it. A variable button writes its token where
+   the caret last was, in the subject or in the body; pressing it keeps the focus where it is, so the caret
+   does not move. The preview is drawn by its script in a shadow root (see lyra-mail-preview.js). *@
+<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-mail-template-editor", Disabled ? "lyra-mail-template-editor--disabled" : null)">
+    @if (ShowSubject)
+    {
+        <div class="lyra-mail-template-editor__subject" @onfocusin="() => _subjectTarget = true">
+            <LyraFormField For="@SubjectId" Label="@Localize("MailTemplateEditorSubject")">
+                <LyraTextBox Id="@SubjectId" Value="@Subject" ValueExpression="() => Subject" ValueChanged="HandleSubjectChangedAsync"
+                             Disabled="Disabled" ReadOnly="ReadOnly" />
+            </LyraFormField>
+        </div>
+    }
+    @if (Variables is { Count: > 0 })
+    {
+        <div class="lyra-mail-template-editor__variables" role="group" aria-label="@Localize("MailTemplateEditorVariables")"
+             @onmousedown:preventDefault="true">
+            <span class="lyra-mail-template-editor__variables-label" aria-hidden="true">@Localize("MailTemplateEditorVariables")</span>
+            @foreach (var variable in Variables)
+            {
+                <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" Class="lyra-mail-template-editor__variable"
+                            title="@VariableTitle(variable)" data-lyra-variable="@variable.Name"
+                            Disabled="@(Disabled || ReadOnly)" OnClick="() => InsertAsync(variable)">
+                    <Icon><LyraIcon Name="@(variable.Kind == LyraMailVariableKind.Block ? LyraIconName.Table : variable.Kind == LyraMailVariableKind.Link ? LyraIconName.Link : LyraIconName.Tag)" /></Icon>
+                    <ChildContent><span>@variable.Label</span></ChildContent>
+                </LyraButton>
+            }
+        </div>
+    }
+    @if (ShowBlocks)
+    {
+        @* The banner and, with a link variable, the action button: each writes its marker in a paragraph of its own. *@
+        <div class="lyra-mail-template-editor__blocks" role="group" aria-label="@Localize("MailTemplateEditorBlocks")"
+             @onmousedown:preventDefault="true">
+            <span class="lyra-mail-template-editor__blocks-label" aria-hidden="true">@Localize("MailTemplateEditorBlocks")</span>
+            <LyraSplitButton Size="LyraControlSize.Small" Class="lyra-mail-template-editor__banner" Text="@Localize("MailTemplateEditorBanner")"
+                             MenuLabel="@Localize("MailTemplateEditorBanner")" Disabled="@(Disabled || ReadOnly)"
+                             OnClick="() => InsertBannerAsync(BannerTones[0])">
+                <Icon><LyraIcon Name="LyraIconName.Megaphone" /></Icon>
+                <ChildContent>
+                    @foreach (var tone in BannerTones)
+                    {
+                        <LyraMenuItem data-lyra-banner="@tone" OnClick="() => InsertBannerAsync(tone)">@BannerLabel(tone)</LyraMenuItem>
+                    }
+                </ChildContent>
+            </LyraSplitButton>
+            @foreach (var link in LinkVariables)
+            {
+                <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" Class="lyra-mail-template-editor__button"
+                            title="@ButtonMarker(link)" data-lyra-button="@link.Name"
+                            Disabled="@(Disabled || ReadOnly)" OnClick="() => InsertButtonAsync(link)">
+                    <Icon><LyraIcon Name="LyraIconName.HandTap" /></Icon>
+                    <ChildContent><span>@Localize("MailTemplateEditorButton", link.Label)</span></ChildContent>
+                </LyraButton>
+            }
+        </div>
+    }
+    <LyraTabs Label="@EffectiveLabel" @bind-Value="_tab" RenderAllPanels="true">
+        <LyraTabsItem Key="@TemplateTab" Title="@Localize("MailTemplateEditorTemplate")">
+            <div class="lyra-mail-template-editor__body" @onfocusin="() => _subjectTarget = false">
+                <LyraHtmlEditor @ref="_editor" Value="@Value" ValueExpression="() => Value" ValueChanged="HandleValueChangedAsync"
+                                Mode="_mode" ModeChanged="HandleModeChanged"
+                                Label="@Localize("MailTemplateEditorBody")" Commands="Commands" Rows="Rows"
+                                Disabled="Disabled" ReadOnly="ReadOnly" />
+            </div>
+        </LyraTabsItem>
+        <LyraTabsItem Key="@PreviewTab" Title="@Localize("MailTemplateEditorPreview")">
+            <div class="lyra-mail-template-editor__preview">
+                @if (ShowSubject && _tab == PreviewTab)
+                {
+                    <p class="lyra-mail-template-editor__preview-subject">@Localize("MailTemplateEditorPreviewSubject", Rendered.Subject)</p>
+                }
+                <div @ref="_preview" class="lyra-mail-template-editor__preview-mail" role="region"
+                     aria-label="@Localize("MailTemplateEditorPreview")" data-lyra-mail-preview></div>
+            </div>
+        </LyraTabsItem>
+    </LyraTabs>
+    @if (OnSendTest.HasDelegate)
+    {
+        @* The host sends the mail rendered with the sample values; busy, not disabled, while it does (STD-BUSY). *@
+        <div class="lyra-mail-template-editor__actions">
+            <LyraButton Variant="LyraButtonVariant.Secondary" Class="lyra-mail-template-editor__send-test" Busy="_sending"
+                        Disabled="Disabled" OnClick="SendTestAsync">
+                <Icon><LyraIcon Name="LyraIconName.PaperPlaneRight" /></Icon>
+                <ChildContent><span>@Localize("MailTemplateEditorSendTest")</span></ChildContent>
+            </LyraButton>
+        </div>
+    }
+</div>

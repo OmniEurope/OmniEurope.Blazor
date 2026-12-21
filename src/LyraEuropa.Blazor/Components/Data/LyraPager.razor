@@ -1,0 +1,41 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<nav @attributes="AdditionalAttributes" id="@Id" class="@PagerClass()" aria-label="@EffectiveLabel">
+    @if (ShowFirstLast)
+    {
+        <button type="button" class="lyra-pager__button" disabled="@(Page <= 1 || Disabled)" aria-label="@Localize("PagerFirst")" title="@Localize("PagerFirst")" @onclick="() => SelectAsync(1)">«</button>
+    }
+    <button type="button" class="lyra-pager__button" disabled="@(Page <= 1 || Disabled)" aria-label="@Localize("PagerPrevious")" title="@Localize("PagerPrevious")" @onclick="() => SelectAsync(Page - 1)">‹</button>
+    @if (NumericPageCount > 0)
+    {
+        @foreach (var page in NumericPages)
+        {
+            <button type="button"
+                    class="@(page == Page ? "lyra-pager__button lyra-pager__button--current" : "lyra-pager__button")"
+                    disabled="@Disabled"
+                    aria-current="@(page == Page ? "page" : null)"
+                    title="@PageNumber(page)"
+                    @onclick="() => SelectAsync(page)">@(page)</button>
+        }
+    }
+    else
+    {
+        <span class="lyra-pager__status" aria-live="polite">@Localize("PagerStatus", Page, PageCount)</span>
+    }
+    <button type="button" class="lyra-pager__button" disabled="@(Page >= PageCount || Disabled)" aria-label="@Localize("PagerNext")" title="@Localize("PagerNext")" @onclick="() => SelectAsync(Page + 1)">›</button>
+    @if (ShowFirstLast)
+    {
+        <button type="button" class="lyra-pager__button" disabled="@(Page >= PageCount || Disabled)" aria-label="@Localize("PagerLast")" title="@Localize("PagerLast")" @onclick="() => SelectAsync(PageCount)">»</button>
+    }
+    @if (HasPageSizeOptions)
+    {
+        <label class="lyra-pager__page-size-label" for="@PageSizeId">@Localize("PagerPageSize")</label>
+        <select id="@PageSizeId" class="lyra-input lyra-pager__page-size" disabled="@Disabled" value="@PageSize" @onchange="args => ChangePageSizeAsync(args.Value?.ToString())">
+            @foreach (var option in PageSizeOptions)
+            {
+                <option value="@option" selected="@(option == PageSize)">@option</option>
+            }
+        </select>
+    }
+</nav>

@@ -1,0 +1,21 @@
+@namespace LyraEuropa.Blazor.Components
+<g class="lyra-chart__axis lyra-chart__axis--value">
+    @if (Context.Horizontal)
+    {
+        <line x1="@N(Context.PlotLeft)" y1="@N(LyraChartContext.PlotBottom)" x2="@N(Context.PlotRight)" y2="@N(LyraChartContext.PlotBottom)" />
+        @foreach (var value in Ticks)
+        {
+            <g><text x="@N(Context.ValueToX(value))" y="@N(LyraChartContext.PlotBottom + 4.5)" text-anchor="middle">@Format(value)</text></g>
+        }
+    }
+    else
+    {
+        <line x1="@N(Context.PlotLeft)" y1="@N(LyraChartContext.PlotTop)" x2="@N(Context.PlotLeft)" y2="@N(LyraChartContext.PlotBottom)" />
+        @foreach (var value in Ticks)
+        {
+            <g><text x="@N(Context.PlotLeft - 1.5)" y="@N(Context.ValueToY(value))" text-anchor="end" dominant-baseline="central">@Format(value)</text></g>
+        }
+    }
+</g>
+
+@implements IDisposable

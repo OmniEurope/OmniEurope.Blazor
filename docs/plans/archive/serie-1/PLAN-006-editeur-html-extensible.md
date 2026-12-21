@@ -7,7 +7,7 @@
 
 ## Objectif
 
-`OmniHtmlEditor` garde le cœur générique et offre un objet d'extension par lequel une application ajoute ses
+`LyraHtmlEditor` garde le cœur générique et offre un objet d'extension par lequel une application ajoute ses
 commandes, ses règles de nettoyage, ses raccourcis, ses éléments en ligne actifs et son menu contextuel, sans
 script à côté de la surface. Les fonctions génériques qu'une application cliente portait seul (casse, caractères spéciaux,
 tableau importé d'un fichier, affichage des blocs) deviennent des commandes intégrées.
@@ -15,7 +15,7 @@ tableau importé d'un fichier, affichage des blocs) deviennent des commandes int
 ## État des lieux (2026-09-27)
 
 - Extension actuelle : `Commands` (liste complète de la barre), `SanitizerPolicy`, `SelectionChanged`,
-  `OmniHtmlEditorCommand.Enabled`/`Pressed`, contexte de commande (`InsertHtmlAsync`, `SetHtmlAsync`,
+  `LyraHtmlEditorCommand.Enabled`/`Pressed`, contexte de commande (`InsertHtmlAsync`, `SetHtmlAsync`,
   `ExecuteAsync`, `CommitDomAsync`, `Selection`).
 - Une application cliente contourne OE par 8 fonctions de son `interop.js` qui touchent la surface : lecture de la fusion d'une
   cellule, remplacement de la formule sous le curseur, sauvegarde et restauration de la sélection, changement
@@ -25,13 +25,13 @@ tableau importé d'un fichier, affichage des blocs) deviennent des commandes int
 
 ## Décisions (validées le 2026-09-27)
 
-- D1. Un objet d'extension (`OmniHtmlEditorExtension`, classe abstraite à membres virtuels), passé par le
+- D1. Un objet d'extension (`LyraHtmlEditorExtension`, classe abstraite à membres virtuels), passé par le
   paramètre `Extensions` ; plusieurs extensions se cumulent dans l'ordre.
 - D2. Les fonctions frontière vont dans le cœur : changement de casse, caractères spéciaux, tableau importé d'un
   fichier (CSV et TSV lus par OE, autres formats fournis par une extension), affichage des blocs.
 - D3. La politique de nettoyage d'une extension ne fait qu'élargir la liste blanche, comme `SanitizerPolicy` ;
-  les deux se fusionnent et les interdits de `OmniHtmlSanitizerPolicy` restent absolus.
-- D4. Les nouvelles valeurs d'`OmniHtmlEditorAction` s'ajoutent en fin d'énumération (valeurs existantes
+  les deux se fusionnent et les interdits de `LyraHtmlSanitizerPolicy` restent absolus.
+- D4. Les nouvelles valeurs d'`LyraHtmlEditorAction` s'ajoutent en fin d'énumération (valeurs existantes
   inchangées).
 
 ## Lots
@@ -39,19 +39,19 @@ tableau importé d'un fichier, affichage des blocs) deviennent des commandes int
 Chaque lot se termine par : build Release à 0 avertissement, suite OE verte, `eng\Test-PublicApi.ps1` à jour.
 
 ### Lot 1 - Socle de l'extension
-- [x] `OmniHtmlEditorExtension` : `Commands`, `ArrangeToolbar`, `SanitizerPolicy`, `OnSelectionChangedAsync`.
+- [x] `LyraHtmlEditorExtension` : `Commands`, `ArrangeToolbar`, `SanitizerPolicy`, `OnSelectionChangedAsync`.
 - [x] Paramètre `Extensions` ; barre = `Commands ?? Default` puis `ArrangeToolbar` de chaque extension.
-- [x] Fusion des politiques (`OmniHtmlSanitizerPolicy.Merge`), validation inchangée.
+- [x] Fusion des politiques (`LyraHtmlSanitizerPolicy.Merge`), validation inchangée.
 - [x] Suivi de sélection actif dès qu'une extension l'écoute ou qu'une de ses commandes en dépend.
 Contrôle : tests bUnit (barre arrangée, politique fusionnée appliquée à la valeur, sélection transmise).
 
 ### Lot 2 - Primitives et accroches
 - [x] Contexte : `ReplaceClosestAsync(selector, html)`, `GetSelectedTextAsync()`, `InsertTextAsync(text)`.
-- [x] `OmniHtmlEditorSelectionNode.ColumnSpan` / `RowSpan` pour une cellule.
+- [x] `LyraHtmlEditorSelectionNode.ColumnSpan` / `RowSpan` pour une cellule.
 - [x] Éléments en ligne actifs (`InlineElements`) : clic ou Entrée sur un élément qui correspond au
   sélecteur, rappel .NET avec ses attributs, son texte et un contexte qui le remplace ou le retire.
 - [x] Raccourcis (`Shortcuts`) : combinaison vers une commande ; Ctrl+Z, Ctrl+Y et Ctrl+K restent réservés.
-- [x] Menu contextuel (`ContextMenu`) sur la surface, par `OmniContextMenu`.
+- [x] Menu contextuel (`ContextMenu`) sur la surface, par `LyraContextMenu`.
 Contrôle : tests bUnit des rappels et des arguments du script ; preuve navigateur dans la vitrine.
 
 ### Lot 3 - Fonctions frontière intégrées

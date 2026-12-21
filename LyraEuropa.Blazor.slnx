@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj" />
+    <Project Path="src/LyraEuropa.Blazor.Analyzers/LyraEuropa.Blazor.Analyzers.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LyraEuropa.Blazor.Analyzers.Tests/LyraEuropa.Blazor.Analyzers.Tests.csproj" />
+    <Project Path="tests/LyraEuropa.Blazor.Showcase.Back.Tests/LyraEuropa.Blazor.Showcase.Back.Tests.csproj" />
+    <Project Path="tests/LyraEuropa.Blazor.Tests/LyraEuropa.Blazor.Tests.csproj" />
+  </Folder>
+  <Folder Name="/eng/">
+    <Project Path="eng/LyraEuropa.Analyzers/LyraEuropa.Analyzers.csproj" />
+    <Project Path="eng/LyraEuropa.Analyzers.Tests/LyraEuropa.Analyzers.Tests.csproj" />
+    <Project Path="eng/LyraEuropa.PublicApiGuard/LyraEuropa.PublicApiGuard.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/LyraEuropa.Blazor.AutoSmoke/LyraEuropa.Blazor.AutoSmoke.csproj" />
+    <Project Path="samples/LyraEuropa.Blazor.AutoSmoke.Client/LyraEuropa.Blazor.AutoSmoke.Client.csproj" />
+    <Project Path="samples/LyraEuropa.Blazor.Catalog/LyraEuropa.Blazor.Catalog.csproj" />
+    <Project Path="samples/LyraEuropa.Blazor.WasmSmoke/LyraEuropa.Blazor.WasmSmoke.csproj" />
+  </Folder>
+  <Folder Name="/site/">
+    <Project Path="site/LyraEuropa.Blazor.Showcase/LyraEuropa.Blazor.Showcase.csproj" />
+    <Project Path="site/LyraEuropa.Blazor.Showcase.Back/LyraEuropa.Blazor.Showcase.Back.csproj" />
+    <Project Path="site/LyraEuropa.Blazor.Showcase.Examples/LyraEuropa.Blazor.Showcase.Examples.csproj" />
+    <Project Path="site/LyraEuropa.Blazor.Showcase.Shared/LyraEuropa.Blazor.Showcase.Shared.csproj" />
+  </Folder>
+</Solution>
+

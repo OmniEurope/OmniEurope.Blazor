@@ -1,0 +1,8 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<div @attributes="AdditionalAttributes"
+     id="@Id"
+     class="@Css("lyra-column", SpanClass("span", Span), SpanClass("sm", SmallSpan), SpanClass("md", MediumSpan), SpanClass("lg", LargeSpan))">
+    @ChildContent
+</div>

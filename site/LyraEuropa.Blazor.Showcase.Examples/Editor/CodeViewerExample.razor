@@ -1,0 +1,12 @@
+@* Code in read-only with numbered lines, a highlighted line and a copy button that reports the clipboard's answer. *@
+<LyraCodeViewer Code="@Code"
+                Title="Command"
+                Language="shell"
+                FirstLineNumber="FirstLineNumber"
+                HighlightedLines="HighlightedLines"
+                OnCopy="OnCopied" />
+<LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+    <LyraIcon Name="LyraIconName.Copy" />
+    <span>Last copy:</span>
+    <LyraBadge Tone="CopyTone">@CopyText</LyraBadge>
+</LyraRow>

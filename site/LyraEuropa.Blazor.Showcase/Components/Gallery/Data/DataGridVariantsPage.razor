@@ -1,0 +1,135 @@
+@page "/components/data-grid-variants"
+@using LyraEuropa.Blazor.Showcase.Examples.Data
+
+<GalleryPageFrame Slug="data-grid-variants">
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsCasesTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsCasesHint"]</LyraText>
+                <DataGridCasesExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsSizingTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsSizingHint"]</LyraText>
+                <div class="gallery-data-sizing">
+                    <DataGridContentSizingExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsTemplatedTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsTemplatedHint"]</LyraText>
+                <div class="gallery-data-sizing">
+                    <DataGridTemplatedSizingExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsDateFilterTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsDateFilterHint"]</LyraText>
+                <DataGridDateFilterEditorExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsTruncationTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsTruncationHint"]</LyraText>
+                <div class="gallery-data-truncation">
+                    <DataGridTruncationExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsCappedTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsCappedHint"]</LyraText>
+                <DataGridCappedExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsRunStatusTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsRunStatusHint"]</LyraText>
+                <DataGridRunStatusExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsTreeTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsTreeHint"]</LyraText>
+                <DataGridTreeExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsTreeVirtualTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsTreeVirtualHint"]</LyraText>
+                <DataGridTreeVirtualExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsEditTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsEditHint"]</LyraText>
+                <DataGridEditExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsPicturesTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsPicturesHint"]</LyraText>
+                <DataGridPicturesExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsFillTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-data-fill">
+                    <DataGridFillExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsFillBoxTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsFillBoxHint"]</LyraText>
+                <div class="gallery-data-fill-box">
+                    <DataGridFillBoxExample />
+                </div>
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsHighlightTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsHighlightHint"]</LyraText>
+                <FilterHighlightExample />
+            </ChildContent>
+        </LyraCard>
+
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["VariantsDownloadTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["VariantsDownloadHint"]</LyraText>
+                <FileDownloadExample />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

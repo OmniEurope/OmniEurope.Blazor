@@ -1,0 +1,15 @@
+@* A long page in the showcase's own layout, whose main area scrolls (LyraMain Scrollable): the button follows that
+   area by default. Scroll this page past the threshold and the button appears in the end corner of the window; a
+   click, Enter or Space brings the page back to its top and moves the focus to the start of the content. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraText Tone="LyraTextTone.Muted">Scroll down this page: the button appears once the content has moved @Threshold px.</LyraText>
+    @foreach (var chapter in Chapters)
+    {
+        <LyraStack Gap="LyraSpacing.Small">
+            <LyraHeading Level="LyraHeadingLevel.H3">@chapter</LyraHeading>
+            <LyraText>@Body</LyraText>
+            <LyraText>@Body</LyraText>
+        </LyraStack>
+    }
+</LyraStack>
+<LyraBackToTop Id="back-to-top-demo" Threshold="Threshold" Label="@Label" />

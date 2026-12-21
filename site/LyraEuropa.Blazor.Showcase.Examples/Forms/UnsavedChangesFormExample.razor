@@ -1,0 +1,22 @@
+@* A form sets its own guard: a changed field is enough, and a valid submission counts as a save. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraText Tone="LyraTextTone.Muted">Change the note then leave the page: the form asks the same question, and saving clears it.</LyraText>
+    <LyraTemplateForm TModel="NoteModel" Model="Note" GuardUnsavedChanges="true" OnValidSubmit="SaveNote" Context="form">
+        <LyraStack Gap="LyraSpacing.Medium">
+            <LyraFormField For="guard-note" Label="Note">
+                <LyraTextBox Id="guard-note" @bind-Value="Note.Text" />
+            </LyraFormField>
+            <LyraFormActions>
+                <LyraButton ButtonType="LyraButtonType.Submit" Variant="LyraButtonVariant.Success">
+                    <LyraIcon Name="LyraIconName.Save" />
+                    <span>Save</span>
+                </LyraButton>
+            </LyraFormActions>
+        </LyraStack>
+    </LyraTemplateForm>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+        <LyraIcon Name="LyraIconName.Check" />
+        <span>Saved note:</span>
+        <LyraBadge Tone="@(SavedNote is null ? LyraTone.Neutral : LyraTone.Success)">@(SavedNote ?? "none")</LyraBadge>
+    </LyraStack>
+</LyraStack>

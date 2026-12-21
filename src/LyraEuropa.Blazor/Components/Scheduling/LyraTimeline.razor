@@ -1,0 +1,6 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<section @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-timeline", LayoutClass)" aria-label="@EffectiveLabel">
+    <ol class="lyra-timeline__list">@ChildContent</ol>
+</section>

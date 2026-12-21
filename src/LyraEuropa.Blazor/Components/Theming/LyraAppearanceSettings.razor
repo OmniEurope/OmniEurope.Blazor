@@ -1,0 +1,44 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* The mode inline; the theme, the palette with the mode again, the font and the scales in the
+   appearance window, opened from the last row (review points 84 and 92: the font only there). The mode is a segmented choice (radio group): the
+   chosen mode reads by its state, not by its colour alone. *@
+<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-appearance-settings", Compact ? "lyra-appearance-settings--compact" : null)">
+    <div class="lyra-appearance-settings__row">
+        <span class="lyra-appearance-settings__label"><LyraIcon Name="LyraIconName.Palette" /> @Localize("SettingsMode")</span>
+        <div class="lyra-appearance-settings__actions">
+            @* A theme drawn in dark mode only shows the mode it draws, fixed, and says why. *@
+            <LyraSelectBar TValue="LyraAppearance" Options="@ModeOptions" Label="@Localize("SettingsMode")"
+                           Disabled="@ModeFixed" title="@ModeFixedTitle"
+                           @bind-Value:get="ShownAppearance" @bind-Value:set="SetAppearanceAsync">
+                <IconTemplate Context="mode"><LyraIcon Name="@ModeIcon(mode)" /></IconTemplate>
+            </LyraSelectBar>
+        </div>
+    </div>
+    @* Compact, the look reads as one short label and a summary beside the edit action, instead of a
+       title wrapped over several lines. Edit is the main action of the row: Primary, the accent. *@
+    <div class="lyra-appearance-settings__row lyra-appearance-settings__row--scale">
+        <span class="lyra-appearance-settings__label" id="@RowId("look")"><LyraIcon Name="LyraIconName.Layers" /> @LookTitle</span>
+        <div class="lyra-appearance-settings__actions" role="group" aria-labelledby="@RowId("look")">
+            @if (Compact)
+            {
+                <span class="lyra-appearance-settings__summary">@LookSummary</span>
+            }
+            <LyraButton Variant="LyraButtonVariant.Primary" OnClick="OpenWindowAsync"><Icon><LyraIcon Name="LyraIconName.Edit" /></Icon><ChildContent><span>@Localize("Edit")</span></ChildContent></LyraButton>
+        </div>
+    </div>
+</div>
+@* The window of the look: theme, palette and mode, font, the density and the scales. The same window
+   a host opens from its own menu entry (LyraAppearanceWindow). *@
+<LyraAppearanceWindow Open="@_windowOpen" OpenChanged="SetWindowOpenAsync"
+                      Appearance="Appearance" AppearanceChanged="WindowAppearanceChanged"
+                      Preset="Preset" PresetChanged="ChangeThemeAsync"
+                      Palette="Palette" PaletteChanged="ChangePaletteAsync"
+                      Font="Font" FontChanged="WindowFontChanged"
+                      Backdrop="Backdrop" BackdropChanged="WindowBackdropChanged"
+                      BackdropMotion="BackdropMotion" BackdropMotionChanged="WindowBackdropMotionChanged"
+                      TextSizeLevel="TextSizeLevel" TextSizeLevelChanged="ChangeTextSizeAsync"
+                      Density="Density" DensityChanged="ChangeDensityAsync"
+                      ControlSizeLevel="ControlSizeLevel" ControlSizeLevelChanged="WindowControlSizeChanged"
+                      FullWidth="FullWidth" FullWidthChanged="WindowFullWidthChanged" DefaultFullWidth="DefaultFullWidth" />

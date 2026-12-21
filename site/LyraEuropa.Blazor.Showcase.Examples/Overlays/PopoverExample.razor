@@ -1,0 +1,32 @@
+@* A non-modal panel anchored to its button: a click elsewhere or Escape closes it, and Escape gives the
+   focus back to the button. The panel is placed inside the window when it opens. It needs no
+   LyraComponentsHost. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraText Tone="LyraTextTone.Muted">Open a panel, then click elsewhere or press Escape.</LyraText>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+        <LyraPopover Label="Running tasks"
+                     PopupLabel="Details of the running tasks"
+                     Size="Size"
+                     Disabled="Disabled"
+                     Placement="Placement"
+                     TriggerVariant="Variant">
+            <TriggerIcon><LyraIcon Name="LyraIconName.Hourglass" /></TriggerIcon>
+            <TriggerContent><span>3</span></TriggerContent>
+            <ChildContent>
+                <p>Nightly backup, step 2 of 4.</p>
+                <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="@(() => Last = "Follow-up opened")">
+                    <LyraIcon Name="LyraIconName.OpenExternal" />
+                    <span>Follow</span>
+                </LyraButton>
+            </ChildContent>
+        </LyraPopover>
+        <LyraPopover Label="Filter" Size="Size" Disabled="Disabled" Placement="Placement" TriggerVariant="Variant">
+            <TriggerIcon><LyraIcon Name="LyraIconName.Filter" /></TriggerIcon>
+            <TriggerContent><span>Filter</span></TriggerContent>
+            <ChildContent>
+                <p>The panel aligns with its button.</p>
+            </ChildContent>
+        </LyraPopover>
+    </LyraStack>
+    <LyraText>Last action: <strong>@(Last ?? "none")</strong></LyraText>
+</LyraStack>

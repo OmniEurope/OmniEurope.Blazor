@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The Content-Security-Policy comes with the response, from the host, not from a meta tag: its
+         connect-src must name the showcase API, whose address each deployment sets (wwwroot/_headers for
+         a static copy without API, the front container's server for the deployed site). A meta policy
+         would also apply, and its fixed connect-src would block the API. -->
+    <title>LyraEuropa.Blazor</title>
+    <base href="/" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="_content/LyraEuropa.Blazor/lyraeuropa.blazor.css" />
+    <link rel="stylesheet" href="app.css" />
+    <!-- Lays the visitor's stored look on the page before the first paint, from the package's own
+         preference cache: the boot splash and the first page are drawn in it directly. -->
+    <script src="_content/LyraEuropa.Blazor/lyra-boot.js"></script>
+</head>
+<body>
+    <div id="app"></div>
+    <div id="lyra-boot-splash" class="lyra-boot-splash" role="status">
+        <span class="lyra-boot-splash__spinner" aria-hidden="true"></span>
+        <span class="lyra-visually-hidden">LyraEuropa.Blazor</span>
+    </div>
+    <script src="showcase-theme.js"></script>
+    <script src="showcase-culture.js"></script>
+    <script src="showcase-layout.js"></script>
+    <script src="showcase-demo-store.js"></script>
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+</html>

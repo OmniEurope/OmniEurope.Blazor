@@ -1,0 +1,21 @@
+@* Size: Small is a shorter badge with smaller text, Medium the standard one, Large a taller one with larger text, for
+   a grade letter or a score. Same tones and fills in the three. *@
+<LyraStack Gap="LyraSpacing.Small">
+    @foreach (var size in Sizes)
+    {
+        <LyraRow @key="size" Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+            <LyraColumn Span="12" MediumSpan="2"><LyraText Element="LyraTextElement.Strong">@BadgeLabels.SizeOf(size)</LyraText></LyraColumn>
+            <LyraColumn Span="12" MediumSpan="9">
+                <LyraRow Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+                    <LyraBadge Tone="LyraTone.Success" Size="size">A</LyraBadge>
+                    <LyraBadge Tone="LyraTone.Danger" Size="size">F</LyraBadge>
+                    <LyraBadge Tone="LyraTone.Accent" Size="size">New</LyraBadge>
+                    <LyraBadge Tone="LyraTone.Success" Fill="LyraFill.Tonal" Size="size">Published</LyraBadge>
+                    <LyraBadge Tone="LyraTone.Info" Fill="LyraFill.Outline" Size="size">In review</LyraBadge>
+                    <LyraBadge Tone="LyraTone.Warning" Fill="LyraFill.Tonal" Size="size"><Icon><LyraIcon Name="LyraIconName.Tag" /></Icon><ChildContent>Tag</ChildContent></LyraBadge>
+                    <LyraBadge Tone="LyraTone.Neutral" Fill="LyraFill.Outline" Size="size"><Icon><LyraIcon Name="LyraIconName.Tag" Label="Tag" /></Icon></LyraBadge>
+                </LyraRow>
+            </LyraColumn>
+        </LyraRow>
+    }
+</LyraStack>

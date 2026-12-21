@@ -1,0 +1,14 @@
+@* The distributions along the axis: three blocks in a row wider than they are. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @foreach (var justify in Justifications)
+    {
+        <LyraStack Gap="LyraSpacing.XSmall">
+            <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@justify</LyraText>
+            <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Justify="justify">
+                <LayoutBlock Label="1" />
+                <LayoutBlock Label="2" />
+                <LayoutBlock Label="3" />
+            </LyraStack>
+        </LyraStack>
+    }
+</LyraStack>

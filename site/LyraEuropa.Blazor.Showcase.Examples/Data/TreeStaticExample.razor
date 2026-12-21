@@ -1,0 +1,26 @@
+@* A tree written by hand: each LyraTreeItem is placed in the markup and its children sit directly inside
+   it. Multiple keeps several selected items, StartExpanded opens the branches at the start and Disabled
+   keeps an item visible but out of reach. The selection is bound both ways. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraTree TValue="string"
+              Id="tree-static"
+              Label="Documents"
+              Multiple="Multiple"
+              @bind-Value="Selection">
+        <LyraTreeItem TValue="string" Value="@("documents")" Text="Documents" Expanded="StartExpanded">
+            <LyraTreeItem TValue="string" Value="@("invoices")" Text="Invoices" Expanded="StartExpanded">
+                <LyraTreeItem TValue="string" Value="@("invoices-2025")" Text="2025" />
+                <LyraTreeItem TValue="string" Value="@("invoices-2026")" Text="2026" />
+            </LyraTreeItem>
+            <LyraTreeItem TValue="string" Value="@("contracts")" Text="Contracts" />
+            <LyraTreeItem TValue="string" Value="@("certificates")" Text="Certificates" Disabled="DisableItems" />
+        </LyraTreeItem>
+        <LyraTreeItem TValue="string" Value="@("photos")" Text="Photos" Expanded="StartExpanded">
+            <LyraTreeItem TValue="string" Value="@("holidays")" Text="Holidays" />
+            <LyraTreeItem TValue="string" Value="@("family")" Text="Family" />
+        </LyraTreeItem>
+        <LyraTreeItem TValue="string" Value="@("archives")" Text="Archives" Disabled="DisableItems" />
+    </LyraTree>
+    <LyraText Tone="LyraTextTone.Muted">Bound values: <code>@Join(Selection)</code></LyraText>
+    <LyraText Tone="LyraTextTone.Muted">Selected: <strong>@SelectionText</strong></LyraText>
+</LyraStack>

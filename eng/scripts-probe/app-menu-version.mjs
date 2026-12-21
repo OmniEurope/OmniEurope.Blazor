@@ -1,4 +1,4 @@
-// The tooltip of the version in OmniAppMenu (DeployedAt), driven in a real Chromium under the strict CSP, at a 1024 px window
+// The tooltip of the version in LyraAppMenu (DeployedAt), driven in a real Chromium under the strict CSP, at a 1024 px window
 // with the menu open against its right edge, in light then in dark mode. The showcase shows that tooltip only when its runtime
 // settings carry a deployment moment: the probe answers appsettings.json itself (CDP Fetch) with one, and reloads.
 // Checked with a real mouse over the version, then with the keyboard focus on it:
@@ -34,8 +34,8 @@ export async function appMenuVersionSteps(session, results) {
   const tooltip = async () => {
     await pause(500);
     return evaluate(`(() => {
-      const content = document.querySelector('.omni-app-menu .omni-tooltip__content');
-      const panel = content.closest('.omni-popover__panel');
+      const content = document.querySelector('.lyra-app-menu .lyra-tooltip__content');
+      const panel = content.closest('.lyra-popover__panel');
       const style = getComputedStyle(content);
       const box = content.getBoundingClientRect();
       const frame = panel.getBoundingClientRect();
@@ -70,21 +70,21 @@ export async function appMenuVersionSteps(session, results) {
     await session.reloadShowcase(siteUrl);
     for (const [position, mode] of [[1, 'clair'], [2, 'sombre']]) {
       await pickMode(position);
-      await clickOn('.omni-header .omni-app-menu__trigger');
-      await waitFor("la version et son infobulle dans le menu d'application", "document.querySelector('.omni-app-menu .omni-tooltip .omni-app-menu__version') !== null");
+      await clickOn('.lyra-header .lyra-app-menu__trigger');
+      await waitFor("la version et son infobulle dans le menu d'application", "document.querySelector('.lyra-app-menu .lyra-tooltip .lyra-app-menu__version') !== null");
       await pause(400);
 
-      await hover('.omni-app-menu .omni-app-menu__version');
+      await hover('.lyra-app-menu .lyra-app-menu__version');
       const pointer = await whole(mode, 'au survol');
 
       // The keyboard reaches the same tooltip: the pointer is taken away first, the focus then shows it alone.
       await session.mouse('mouseMoved', { x: 200, y: 700 }, { button: 'none' });
       await pause(200);
-      await evaluate("document.querySelector('.omni-app-menu .omni-tooltip__trigger').focus()");
+      await evaluate("document.querySelector('.lyra-app-menu .lyra-tooltip__trigger').focus()");
       await whole(mode, 'au focus');
 
       await key('Escape', 'Escape', 27);
-      await waitFor("le menu d'application refermé", "document.querySelector('.omni-app-menu .omni-app-menu__version') === null");
+      await waitFor("le menu d'application refermé", "document.querySelector('.lyra-app-menu .lyra-app-menu__version') === null");
       step(`menu d'application à 1024 px en ${mode} : infobulle de la version entière dans la couche supérieure, au survol et au focus (« ${pointer.text} », de ${Math.round(pointer.box.left)} à ${Math.round(pointer.box.right)} px, panneau à partir de ${Math.round(pointer.panel.left)} px), son fond relevé à gauche du panneau`);
     }
   } finally {
@@ -93,7 +93,7 @@ export async function appMenuVersionSteps(session, results) {
     // A failed check leaves the menu open: Escape closes it (and does nothing to a closed one), so the restoring
     // of the mode below does not end in an error of its own that would hide the check's message.
     await key('Escape', 'Escape', 27);
-    await waitFor("le menu d'application refermé", "document.querySelector('.omni-app-menu .omni-app-menu__version') === null");
+    await waitFor("le menu d'application refermé", "document.querySelector('.lyra-app-menu .lyra-app-menu__version') === null");
     await pickMode(1);
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
     await session.reloadShowcase(siteUrl);

@@ -1,0 +1,26 @@
+@* Rows made too narrow on purpose, the only case where Overflow changes anything: None leaves the
+   buttons as they are and the row runs past its card, Scroll keeps each button at its size behind a
+   scroll strip with chevrons, Collapse keeps only the icons. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @foreach (var overflow in Overflows)
+    {
+        <LyraStack Gap="LyraSpacing.XSmall">
+            <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@overflow</LyraText>
+            <LyraRow>
+                <LyraColumn Span="12" MediumSpan="6">
+                    <LyraCard>
+                        <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Overflow="overflow">
+                            @foreach (var item in StackItem.All.Take(5))
+                            {
+                                <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small">
+                                    <LyraIcon Name="item.Icon" />
+                                    <span>@item.Label</span>
+                                </LyraButton>
+                            }
+                        </LyraStack>
+                    </LyraCard>
+                </LyraColumn>
+            </LyraRow>
+        </LyraStack>
+    }
+</LyraStack>

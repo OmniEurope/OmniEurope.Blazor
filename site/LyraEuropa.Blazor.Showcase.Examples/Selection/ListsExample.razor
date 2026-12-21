@@ -1,0 +1,28 @@
+@* Two always-open lists built from options: a list box for a single value and a check box list for
+   several. The list box shows VisibleRows rows; the check box list titles its group with Label and keeps
+   an accessible name when the title is hidden. *@
+<LyraTileGrid Columns="4" MinColumnWidth="16rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="listbox-city">
+            <LabelContent>Office</LabelContent>
+            <ChildContent>
+                <LyraListBox Id="listbox-city"
+                             Options="CityOptions"
+                             @bind-Value="City"
+                             VisibleRows="VisibleRows"
+                             Disabled="Disabled" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(City ?? "null")</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraCheckBoxList TValue="string"
+                          Id="checkboxlist-extras"
+                          Options="ExtraOptions"
+                          @bind-Value="Extras"
+                          Label="@(ShowLegend ? "File options" : null)"
+                          Disabled="Disabled"
+                          aria-label="File options" />
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Join(Extras)</code></LyraText>
+    </LyraStack>
+</LyraTileGrid>

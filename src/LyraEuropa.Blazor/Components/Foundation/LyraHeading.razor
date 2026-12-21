@@ -1,0 +1,31 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* One heading for the two layouts: alone, exactly as before, or beside the help mark. *@
+@{
+    RenderFragment heading = Level switch
+    {
+        LyraHeadingLevel.H1 => @<h1 @attributes="AdditionalAttributes" id="@Id" class="@HeadingClass">@ChildContent</h1>,
+        LyraHeadingLevel.H2 => @<h2 @attributes="AdditionalAttributes" id="@Id" class="@HeadingClass">@ChildContent</h2>,
+        LyraHeadingLevel.H3 => @<h3 @attributes="AdditionalAttributes" id="@Id" class="@HeadingClass">@ChildContent</h3>,
+        LyraHeadingLevel.H4 => @<h4 @attributes="AdditionalAttributes" id="@Id" class="@HeadingClass">@ChildContent</h4>,
+        LyraHeadingLevel.H5 => @<h5 @attributes="AdditionalAttributes" id="@Id" class="@HeadingClass">@ChildContent</h5>,
+        _ => @<h6 @attributes="AdditionalAttributes" id="@Id" class="@HeadingClass">@ChildContent</h6>,
+    };
+}
+
+@if (string.IsNullOrWhiteSpace(Help))
+{
+    @heading
+}
+else
+{
+    @* The mark stays outside the heading, as it stays outside a field's label: its text is a description,
+       not a part of the heading's name in the document outline. *@
+    <div class="@RowClass">
+        @heading
+        <LyraTooltip Id="@HelpId" Class="lyra-heading__help" Text="@Help" Focusable="true">
+            <span class="lyra-heading__help-mark" role="img" aria-label="@Localize("FormFieldHelp")"><LyraIcon Name="LyraIconName.Question" /></span>
+        </LyraTooltip>
+    </div>
+}

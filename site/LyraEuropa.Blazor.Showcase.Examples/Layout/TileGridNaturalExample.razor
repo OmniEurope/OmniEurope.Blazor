@@ -1,0 +1,57 @@
+@* EqualHeights="false": each tile keeps the height of its content, aligned to the top of its row, instead of
+   being stretched to the tallest one (widths unchanged). Fact tiles of 4, 1, 2 and 2 rows; the second has a
+   long term and a short value, kept on one line in this narrow tile. *@
+<LyraTileGrid Id="demo-tile-grid-natural" Columns="4" EqualHeights="false">
+    <LyraFactTile Id="demo-natural-tall" Title="Source">
+        <ChildContent>
+            <LyraFactTileRow Term="Repository">
+                <Icon><LyraIcon Name="LyraIconName.Database" /></Icon>
+                <ChildContent>lyra-europe-blazor</ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Branch">
+                <Icon><LyraIcon Name="LyraIconName.Graph" /></Icon>
+                <ChildContent>release/1.9.0</ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Commit">
+                <Icon><LyraIcon Name="LyraIconName.GitCommit" /></Icon>
+                <ChildContent>9f3c2a1</ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Started at (UTC)">
+                <Icon><LyraIcon Name="LyraIconName.CalendarBlank" /></Icon>
+                <ChildContent>2026-10-23 08:14:02Z</ChildContent>
+            </LyraFactTileRow>
+        </ChildContent>
+    </LyraFactTile>
+    <LyraFactTile Id="demo-natural-short" Title="Run">
+        <ChildContent>
+            <LyraFactTileRow Term="Retries per step">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>2</ChildContent>
+            </LyraFactTileRow>
+        </ChildContent>
+    </LyraFactTile>
+    <LyraFactTile Id="demo-natural-status" Title="Run">
+        <ChildContent>
+            <LyraFactTileRow Term="Status">
+                <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+                <ChildContent><LyraBadge Tone="LyraTone.Success">Succeeded</LyraBadge></ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Steps">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>5 / 5</ChildContent>
+            </LyraFactTileRow>
+        </ChildContent>
+    </LyraFactTile>
+    <LyraFactTile Id="demo-natural-timeline" Title="Timeline">
+        <ChildContent>
+            <LyraFactTileRow Term="Started">
+                <Icon><LyraIcon Name="LyraIconName.CalendarBlank" /></Icon>
+                <ChildContent>2026-10-23 08:21:07Z</ChildContent>
+            </LyraFactTileRow>
+            <LyraFactTileRow Term="Duration">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>1h44min</ChildContent>
+            </LyraFactTileRow>
+        </ChildContent>
+    </LyraFactTile>
+</LyraTileGrid>

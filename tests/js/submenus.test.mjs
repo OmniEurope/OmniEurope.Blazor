@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { installDom } from './dom-stub.mjs';
 
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
-// The scripts read the page when they load (omni-focus.js hooks the page keys): a first page exists by then.
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
+// The scripts read the page when they load (lyra-focus.js hooks the page keys): a first page exists by then.
 const load = file => {
     if (!globalThis.document) {
         installDom();
@@ -19,10 +19,10 @@ const box = (left, top, width, height) => ({ left, top, width, height, right: le
 // A fixed box the corner of which is read from the custom properties, in a containing block at (dx, dy).
 const follow = (element, width, height, dx = 0, dy = 0) => {
     const read = name => parseFloat(element.style.getPropertyValue(name)) || 0;
-    element.getBoundingClientRect = () => box(read('--omni-menu-x') + dx, read('--omni-menu-y') + dy, width, height);
+    element.getBoundingClientRect = () => box(read('--lyra-menu-x') + dx, read('--lyra-menu-y') + dy, width, height);
 };
 
-// A menu of three entries, the middle one opening a submenu of three: the shape OmniSubMenu draws.
+// A menu of three entries, the middle one opening a submenu of three: the shape LyraSubMenu draws.
 //   menu > [ first, wrapper > [ entry, submenu > [ one, two (disabled), three ] ], last ]
 const fixture = (expanded = true) => {
     const dom = installDom();
@@ -33,13 +33,13 @@ const fixture = (expanded = true) => {
     const two = dom.el('button', { id: 'two', role: 'menuitem', disabled: '' });
     const three = dom.el('button', { id: 'three', role: 'menuitem' });
     const last = dom.el('button', { id: 'last', role: 'menuitem' });
-    const submenu = dom.el('div', { id: 'entry-menu', role: 'menu', class: 'omni-menu omni-menu__submenu', 'aria-labelledby': 'entry' }, one, two, three);
+    const submenu = dom.el('div', { id: 'entry-menu', role: 'menu', class: 'lyra-menu lyra-menu__submenu', 'aria-labelledby': 'entry' }, one, two, three);
     if (expanded) {
         entry.setAttribute('aria-controls', 'entry-menu');
     }
 
     menu.append(first);
-    menu.append(dom.el('div', { class: 'omni-menu__sub' }, entry, ...(expanded ? [submenu] : [])));
+    menu.append(dom.el('div', { class: 'lyra-menu__sub' }, entry, ...(expanded ? [submenu] : [])));
     menu.append(last);
     dom.body.append(menu);
     const clicks = [];
@@ -96,7 +96,7 @@ test('placeBeside on a narrow window, with room on neither side, takes the side 
 });
 
 test('moveMenuFocus moves through the top level only, the items of a submenu are not in it', async () => {
-    const { moveMenuFocus } = await load('omni-focus.js');
+    const { moveMenuFocus } = await load('lyra-focus.js');
     const { dom, first, entry, last } = fixture();
     globalThis.document.activeElement = first;
 
@@ -115,7 +115,7 @@ test('moveMenuFocus moves through the top level only, the items of a submenu are
 });
 
 test('moveMenuFocus acts on the submenu the focus is in, skipping its disabled item and wrapping inside it', async () => {
-    const { moveMenuFocus } = await load('omni-focus.js');
+    const { moveMenuFocus } = await load('lyra-focus.js');
     const { one, two, three, first } = fixture();
     globalThis.document.activeElement = one;
 
@@ -139,7 +139,7 @@ test('moveMenuFocus acts on the submenu the focus is in, skipping its disabled i
 });
 
 test('moveMenuFocus from the menu itself goes to the first item on ArrowDown and to the last on ArrowUp', async () => {
-    const { moveMenuFocus } = await load('omni-focus.js');
+    const { moveMenuFocus } = await load('lyra-focus.js');
     const { menu, first, entry, last } = fixture();
     // A press on the padding of the menu, or on a disabled row, leaves the focus on the menu itself.
     globalThis.document.activeElement = menu;
@@ -154,7 +154,7 @@ test('moveMenuFocus from the menu itself goes to the first item on ArrowDown and
 
 // A menu and its entry laid out, the submenu following them, before openSubMenu runs.
 const placedFixture = async () => {
-    const { openSubMenu } = await load('omni-focus.js');
+    const { openSubMenu } = await load('lyra-focus.js');
     const parts = fixture();
     parts.menu.rect = box(100, 100, 192, 200);
     parts.entry.rect = box(104, 140, 184, 30);
@@ -167,9 +167,9 @@ test('openSubMenu places the submenu beside its entry and focuses its first item
 
     openSubMenu('entry', 'entry-menu', true);
 
-    assert.ok(submenu.hasAttribute('data-omni-placed'));
-    assert.equal(submenu.style.getPropertyValue('--omni-menu-x'), '292px');
-    assert.equal(submenu.style.getPropertyValue('--omni-menu-y'), '140px');
+    assert.ok(submenu.hasAttribute('data-lyra-placed'));
+    assert.equal(submenu.style.getPropertyValue('--lyra-menu-x'), '292px');
+    assert.equal(submenu.style.getPropertyValue('--lyra-menu-y'), '140px');
     assert.ok(one.focused);
 });
 
@@ -178,12 +178,12 @@ test('openSubMenu does not take the focus when the pointer opened the submenu', 
 
     openSubMenu('entry', 'entry-menu', false);
 
-    assert.ok(submenu.hasAttribute('data-omni-placed'));
+    assert.ok(submenu.hasAttribute('data-lyra-placed'));
     assert.equal(one.focused, false);
 });
 
 test('openSubMenu corrects the corner by what a containing block takes off, so the box lands where it was placed', async () => {
-    const { openSubMenu } = await load('omni-focus.js');
+    const { openSubMenu } = await load('lyra-focus.js');
     const { menu, entry, submenu } = fixture();
     menu.rect = box(100, 100, 192, 200);
     entry.rect = box(104, 140, 184, 30);
@@ -193,12 +193,12 @@ test('openSubMenu corrects the corner by what a containing block takes off, so t
 
     openSubMenu('entry', 'entry-menu', false);
 
-    assert.equal(submenu.style.getPropertyValue('--omni-menu-x'), '192px');
-    assert.equal(submenu.style.getPropertyValue('--omni-menu-y'), '40px');
+    assert.equal(submenu.style.getPropertyValue('--lyra-menu-x'), '192px');
+    assert.equal(submenu.style.getPropertyValue('--lyra-menu-y'), '40px');
 });
 
 test('openSubMenu reports a scroll of the list that holds the entry, once, and ignores the scroll of a list inside it', async () => {
-    const { openSubMenu } = await load('omni-focus.js');
+    const { openSubMenu } = await load('lyra-focus.js');
     const { menu, entry, submenu } = fixture();
     follow(submenu, 176, 120);
     const calls = [];
@@ -213,13 +213,13 @@ test('openSubMenu reports a scroll of the list that holds the entry, once, and i
     menu.fire('scroll', { target: submenu });
     assert.deepEqual(calls, []);
     menu.fire('scroll', {});
-    assert.deepEqual(calls, [['OmniSubMenu.Scrolled']]);
+    assert.deepEqual(calls, [['LyraSubMenu.Scrolled']]);
     assert.equal(menu.listeners.length, 0);
     assert.ok(entry);
 });
 
 test('leaveSubMenu stops listening to the scroll of the list that holds the entry', async () => {
-    const { openSubMenu, leaveSubMenu } = await load('omni-focus.js');
+    const { openSubMenu, leaveSubMenu } = await load('lyra-focus.js');
     const { menu, submenu } = fixture();
     follow(submenu, 176, 120);
     const calls = [];
@@ -235,7 +235,7 @@ test('leaveSubMenu stops listening to the scroll of the list that holds the entr
 });
 
 test('openSubMenu lifts the submenu into the top layer when the browser has popovers', async () => {
-    const { openSubMenu } = await load('omni-focus.js');
+    const { openSubMenu } = await load('lyra-focus.js');
     const { submenu } = fixture();
     follow(submenu, 176, 120);
     let shown = 0;
@@ -247,7 +247,7 @@ test('openSubMenu lifts the submenu into the top layer when the browser has popo
 });
 
 test('leaveSubMenu gives the entry the focus the submenu holds, and leaves any other focus alone', async () => {
-    const { leaveSubMenu } = await load('omni-focus.js');
+    const { leaveSubMenu } = await load('lyra-focus.js');
     const { entry, one, last } = fixture();
 
     globalThis.document.activeElement = last;

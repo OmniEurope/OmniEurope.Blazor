@@ -25,12 +25,12 @@ préférences, et une réinitialisation de disposition implémentée mais masqu�
 
 Aujourd'hui : chaque application tient son propre état d'apparence (`AppearanceState` dupliqué dans six
 applications, cookie ou `localStorage`), et la grille persiste filtres, tris et largeurs par
-`IOmniDataGridStateStore` (`localStorage` par défaut), sans cache ni synchronisation. Les colonnes ne se
+`ILyraDataGridStateStore` (`localStorage` par défaut), sans cache ni synchronisation. Les colonnes ne se
 réordonnent ni ne se masquent.
 
 ## Principes
 
-- Le paquet n'a pas de base : il définit le contrat `IOmniPreferenceStore`, l'application l'implémente
+- Le paquet n'a pas de base : il définit le contrat `ILyraPreferenceStore`, l'application l'implémente
   sur sa base, par utilisateur connecté. Sans implémentation, tout reste en `localStorage`.
 - Lecture : cache local d'abord (affichage immédiat), puis la base en arrière-plan ; une valeur de la
   base plus récente que le cache le remplace et prévient les composants.
@@ -44,11 +44,11 @@ réordonnent ni ne se masquent.
 
 ### Lot 1 - Socle des préférences
 
-`IOmniPreferenceStore` (lecture d'une clé, lecture de tout ce qui a changé depuis une date, écriture,
+`ILyraPreferenceStore` (lecture d'une clé, lecture de tout ce qui a changé depuis une date, écriture,
 suppression, chaque entrée avec sa date de modification), cache `localStorage` interne, service scoped
-`OmniPreferences` (`GetAsync<T>`, `SetAsync<T>`, `RemoveAsync`, événement de changement par clé),
+`LyraPreferences` (`GetAsync<T>`, `SetAsync<T>`, `RemoveAsync`, événement de changement par clé),
 synchronisation périodique et au retour sur l'onglet, options d'enregistrement
-(`AddOmniEuropePreferences`). Sans store, le service fonctionne en local seul.
+(`AddLyraEuropaPreferences`). Sans store, le service fonctionne en local seul.
 
 Contrôle : tests bUnit du service avec un store en mémoire : cache lu avant la base, base plus récente
 qui remplace le cache et lève l'événement, écriture locale gardée quand le store échoue puis rejouée,
@@ -56,11 +56,11 @@ mode local seul sans store.
 
 ### Lot 2 - Apparence portée par OE
 
-Service `OmniAppearanceState` (mode, thème, palette, police, densité, fond animé, taille du texte,
-taille des contrôles, largeur du contenu) lu et écrit par `OmniPreferences`. `OmniThemeScope`,
-`OmniAppearanceWindow`, `OmniAppearanceSettings`, `OmniAppMenu` et `OmniMain` le suivent sans câblage
+Service `LyraAppearanceState` (mode, thème, palette, police, densité, fond animé, taille du texte,
+taille des contrôles, largeur du contenu) lu et écrit par `LyraPreferences`. `LyraThemeScope`,
+`LyraAppearanceWindow`, `LyraAppearanceSettings`, `LyraAppMenu` et `LyraMain` le suivent sans câblage
 de l'application ; la taille du texte et des contrôles est posée par OE sur la racine du document.
-L'instantané de `omni-boot.js` reste le chemin du premier affichage.
+L'instantané de `lyra-boot.js` reste le chemin du premier affichage.
 
 Contrôle : tests bUnit (un changement dans la fenêtre d'apparence repeint la portée et écrit la
 préférence ; une préférence reçue de la base repeint sans action) ; vitrine vérifiée au navigateur,
@@ -68,8 +68,8 @@ console propre.
 
 ### Lot 3 - État des grilles par les préférences
 
-`StateKey` passe par `OmniPreferences` ; `IOmniDataGridStateStore` et
-`OmniLocalStorageDataGridStateStore` sont retirés (cassant). L'état gagne l'ordre et la visibilité des
+`StateKey` passe par `LyraPreferences` ; `ILyraDataGridStateStore` et
+`LyraLocalStorageDataGridStateStore` sont retirés (cassant). L'état gagne l'ordre et la visibilité des
 colonnes ; un état reçu de la base est réappliqué sans recharger la page.
 
 Contrôle : tests bUnit (restauration complète depuis une préférence, état ancien sans ordre ni
@@ -79,7 +79,7 @@ visibilité relu sans perte, mise à jour reçue réappliquée).
 
 `AllowColumnReorder` (glisser l'en-tête, et au clavier par les flèches du sélecteur de colonnes : déplacer à gauche, à
 droite), `AllowColumnHide` avec un sélecteur de colonnes (cases à cocher, au moins une colonne
-visible), `OmniDataGridColumn.Visible` (défaut) et `Hideable`, méthode publique `ResetLayoutAsync` et
+visible), `LyraDataGridColumn.Visible` (défaut) et `Hideable`, méthode publique `ResetLayoutAsync` et
 bouton « Réinitialiser la disposition » présent mais masqué par défaut (`ShowResetLayout`, `false`).
 Textes dans les 24 langues.
 
@@ -89,7 +89,7 @@ lecteur d'écran) verte ; démonstration dans la vitrine.
 ### Lot 5 - Documentation et migration
 
 Guide des préférences (contrat, table conseillée, exemple EF Core par utilisateur, synchronisation),
-migration depuis `IOmniDataGridStateStore` et depuis un `AppearanceState` d'application, CHANGELOG,
+migration depuis `ILyraDataGridStateStore` et depuis un `AppearanceState` d'application, CHANGELOG,
 référence d'API publique, guides de familles.
 
 Contrôle : `eng/Test-PublicApi.ps1` vert après reconstruction Release ; suite complète verte ; sondes

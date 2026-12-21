@@ -11,14 +11,14 @@ où ils débordent.
 
 ## État des lieux (2026-09-30, 1.3.0)
 
-- `OmniEurope.Blazor.dll` : 2 031 104 octets pour un budget de 2 097 152 (96,9 %). Les métadonnées en
+- `LyraEuropa.Blazor.dll` : 2 031 104 octets pour un budget de 2 097 152 (96,9 %). Les métadonnées en
   font 1,31 Mo ; les textes littéraux 344 Ko, dont environ 170 Ko pour les 243 tracés d'icônes
   Phosphor (`Internal/PhosphorIconGlyphs*.cs`), stockés en UTF-16.
 - 6 800 attributs de nullabilité (`NullableAttribute`, `NullableContextAttribute`), environ 120 Ko
   avec leurs lignes de table, sur les membres publics comme privés.
-- La langue de la page est posée (`omniInterop.js`, `omni-boot.js`) mais seul le planning coupe les
+- La langue de la page est posée (`lyraInterop.js`, `lyra-boot.js`) mais seul le planning coupe les
   mots (`hyphens: auto`) ; aucune mesure ne dit où un texte long déborde.
-- `docs/data-components.md` présente `OmniMarkdownExportButton` comme le moyen d'exporter les lignes
+- `docs/data-components.md` présente `LyraMarkdownExportButton` comme le moyen d'exporter les lignes
   d'une grille, que la barre `ExportFormats` remplace.
 
 ## Lots
@@ -26,7 +26,7 @@ où ils débordent.
 ### Lot 1 : icônes hors du code
 
 Les tracés quittent les fichiers C# pour une ressource incorporée (`Internal/PhosphorIcons.txt`), lue
-une seule fois au premier rendu d'une icône. `OmniIconName` et le rendu d'`OmniIcon` sont inchangés.
+une seule fois au premier rendu d'une icône. `LyraIconName` et le rendu d'`LyraIcon` sont inchangés.
 
 Écart au plan, sur mesure : la ressource devait être compressée. Compressée en Deflate (28 774
 octets), elle gagnait 151 552 octets bruts, mais sa lecture charge `System.IO.Compression` dans une
@@ -36,7 +36,7 @@ compressé, sans tâche de build.
 
 - [x] Contrôle : assembly Release à 1 900 544 octets avec le lot 2 (2 031 104 avant), soit −88 064
   octets pour ce lot, sous le seuil de 130 Ko prévu pour la version compressée ; en brotli,
-  `OmniEurope.Blazor.wasm` publié passe de 510 061 à 500 585 octets. Tests d'icônes et baseline d'API
+  `LyraEuropa.Blazor.wasm` publié passe de 510 061 à 500 585 octets. Tests d'icônes et baseline d'API
   (3 677 signatures) inchangés ; icônes rendues en WebAssembly sans `System.IO.Compression` chargé.
 
 ### Lot 2 : nullabilité publique seulement
@@ -74,7 +74,7 @@ se coupe sans points de suspension.
   notification qui entre) est remesurée 600 ms plus tard. Première passe : la page des boutons
   défilait de 415 px à 1280 px, en français aussi (rangées de démonstration sans `Wrap`) ; à 390 px,
   les superpositions et les retours (rangées sans `Wrap`, dont une infobulle dont la largeur dépend
-  du chargement de la police) et les listes (texte masqué d'`OmniKanban` placé en absolu hors du
+  du chargement de la police) et les listes (texte masqué d'`LyraKanban` placé en absolu hors du
   conteneur qui défile, 52 px).
 
 ### Lot 4 : corrections dans le paquet
@@ -83,8 +83,8 @@ Là où la sonde trouve un débordement : `hyphens: auto` et `overflow-wrap` sur
 alertes et cartes ; barres de boutons qui passent à la ligne ; largeurs fixes remplacées par des
 largeurs qui suivent le contenu.
 
-Fait : `overflow-wrap: break-word` sur `.omni-theme-scope` (le code garde ses lignes) ;
-`.omni-badge` ne rétrécit plus (`flex-shrink: 0`) ; `.omni-kanban__columns` est positionné, pour que
+Fait : `overflow-wrap: break-word` sur `.lyra-theme-scope` (le code garde ses lignes) ;
+`.lyra-badge` ne rétrécit plus (`flex-shrink: 0`) ; `.lyra-kanban__columns` est positionné, pour que
 le texte masqué de ses en-têtes défile avec lui ; les rangées de badges, de boutons, des
 superpositions et des retours de la démonstration passent à la ligne (`Wrap`). La césure
 automatique (`hyphens: auto`) a été posée puis retirée le 2026-10-01 : les navigateurs de vérification (Chromium intégré,
@@ -96,10 +96,10 @@ reprendre demande une mesure dans un navigateur doté des dictionnaires.
   texte hors de sa boîte, aucune page qui défile en largeur (2026-10-01), aucune violation CSP,
   console propre.
 - [x] Décision du propriétaire (2026-10-01) : pas de `push` sur téléphone. Sous 40rem, un
-  `OmniSidebar` `Push` que l'hôte peut fermer (`OpenChanged` lié) se superpose au contenu, voile
+  `LyraSidebar` `Push` que l'hôte peut fermer (`OpenChanged` lié) se superpose au contenu, voile
   compris, et se ferme par le voile, Échap ou le choix d'une entrée ; celui que l'hôte ne ferme jamais
   reste poussé, puisqu'un voile que rien ne lève bloquerait la page. La largeur est suivie par
-  `watchNarrow` (`omni-focus.js`). Mesuré dans la vitrine (`/composants/coquille`) : à 390 px, menu
+  `watchNarrow` (`lyra-focus.js`). Mesuré dans la vitrine (`/composants/coquille`) : à 390 px, menu
   superposé, voile, croix sur le bouton, 322 px de contenu au lieu de 68, Échap le ferme ; à 1280 px,
   poussé, hamburger.
 
@@ -120,7 +120,7 @@ sans locuteur natif.
 
 ### Lot 6 : page d'export
 
-`docs/data-components.md` : pour une grille, la barre `ExportFormats` ; `OmniMarkdownExportButton`
+`docs/data-components.md` : pour une grille, la barre `ExportFormats` ; `LyraMarkdownExportButton`
 pour un export hors grille.
 
 - [x] Contrôle : la page ne présente plus le bouton comme l'export d'une grille (`docs/data-components.md`,

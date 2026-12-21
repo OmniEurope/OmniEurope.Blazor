@@ -1,0 +1,53 @@
+@* The monthly trend: lines, areas or stacked areas, with markers, legend, labels and a range navigator, every part
+   a parameter. Stacked, the three series add up, so the value axis carries their sum and only the first series
+   keeps its markers (a marker sits at the raw value of its point, which is the top of the first area alone). *@
+<LyraChart Label="Monthly trend"
+           Description="Filings, decisions and backlog over six months."
+           SharedTooltip="SharedTooltip"
+           MinWidth="@(KeepMinWidth ? LyraChartMinWidth.Auto : LyraChartMinWidth.None)">
+    <ChildContent>
+        @if (ShowGridLines)
+        {
+            <LyraGridLines />
+        }
+        <LyraCategoryAxis Labels="LineChartData.Months" />
+        <LyraValueAxis Maximum="AxisMaximum" TickCount="5" />
+        <LyraAxisTitle Text="Month" />
+        @foreach (var series in Series)
+        {
+            if (Kind == LineChartKind.Line)
+            {
+                <LyraLineSeries Title="@series.Title" ColorIndex="series.ColorIndex" Data="series.Data" Dashed="Dashed" />
+            }
+            else if (Kind == LineChartKind.Area)
+            {
+                <LyraAreaSeries Title="@series.Title" ColorIndex="series.ColorIndex" Data="series.Data" Dashed="Dashed" />
+            }
+            else
+            {
+                <LyraAreaSeries Title="@series.Title" ColorIndex="series.ColorIndex" Stacked="true" Data="series.Data" Dashed="Dashed" />
+            }
+        }
+        @if (ShowMarkers)
+        {
+            foreach (var series in MarkedSeries)
+            {
+                <LyraMarkers ColorIndex="series.ColorIndex" Data="series.Data" Radius="MarkerRadius" />
+            }
+        }
+        @if (ShowDataLabels)
+        {
+            <LyraSeriesDataLabels Data="LineChartData.Deposits" />
+        }
+        @if (ShowLegend)
+        {
+            <LyraLegend Label="Series" AllowToggle="AllowLegendToggle" Placement="@(LegendAbove ? LyraLegendPlacement.Top : LyraLegendPlacement.Auto)" />
+        }
+    </ChildContent>
+    <FooterContent>
+        @if (ShowRange)
+        {
+            <LyraRangeNavigator @bind-RangeStart="RangeStart" @bind-RangeEnd="RangeEnd" />
+        }
+    </FooterContent>
+</LyraChart>

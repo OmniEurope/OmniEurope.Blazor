@@ -1,0 +1,37 @@
+@page "/components/document-editor"
+@using LyraEuropa.Blazor.Showcase.Examples.Editor
+
+<GalleryPageFrame Slug="document-editor">
+    <Settings>
+        <LyraSettingsSection Title="@Text["DocumentEditorSettingsTitle"]" Description="@Text["DocumentEditorSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["DocumentEditorStatusBar"]" Description="@Text["DocumentEditorStatusBarDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Calculator" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowStatusBar" aria-label="@Text["DocumentEditorStatusBar"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DocumentEditorReadOnly"]" Description="@Text["DocumentEditorReadOnlyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ReadOnly" aria-label="@Text["DocumentEditorReadOnly"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["DocumentEditorFileName"]" Description="@Text["DocumentEditorFileNameDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <ChildContent>
+                    <LyraTextBox @bind-Value="FileName" aria-label="@Text["DocumentEditorFileName"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DocumentEditorPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <DocumentEditorExample FileName="@FileName" ShowStatusBar="ShowStatusBar" ReadOnly="ReadOnly" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

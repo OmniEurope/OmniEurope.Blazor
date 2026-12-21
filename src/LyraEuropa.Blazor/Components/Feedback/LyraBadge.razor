@@ -1,0 +1,50 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* Three roots, one look. Plain, the badge is a span. With OnClick it is one real button, with Href one
+   real link: both focusable, a button activated by Enter and Space. The content is the same in the three. *@
+@if (OnClick.HasDelegate)
+{
+    <button @attributes="AdditionalAttributes"
+            id="@Id"
+            type="button"
+            class="@BadgeClass"
+            aria-label="@AccessibleName"
+            @onclick="OnClick">
+        @Icon
+        @TextPart
+    </button>
+}
+else if (_safeHref is not null)
+{
+    <a @attributes="AdditionalAttributes"
+       id="@Id"
+       href="@_safeHref"
+       class="@BadgeClass"
+       aria-label="@AccessibleName">
+        @Icon
+        @TextPart
+    </a>
+}
+else
+{
+    <span @attributes="AdditionalAttributes"
+          id="@Id"
+          class="@BadgeClass">
+        @Icon
+        @TextPart
+        @if (Removable)
+        {
+            <button type="button"
+                    id="@RemoveId"
+                    class="lyra-badge__remove"
+                    aria-label="@RemoveName"
+                    aria-labelledby="@RemoveLabelledBy"
+                    title="@RemoveName"
+                    @onclick="OnRemove"
+                    @onkeydown="OnRemoveKeyDownAsync">
+                <LyraIcon Name="LyraIconName.Close" />
+            </button>
+        }
+    </span>
+}

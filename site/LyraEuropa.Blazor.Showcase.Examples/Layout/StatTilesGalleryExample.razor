@@ -1,0 +1,25 @@
+@* Five tiles side by side: one with an icon and a detail, one clickable, one bare, then two with a Help mark: a
+   plain one and a clickable one (the button is stretched over the whole tile, the mark above it never clicks).
+   The figures are formatted by the example, as the tile expects. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Orientation="LyraOrientation.Horizontal" Wrap="true" Gap="LyraSpacing.Medium">
+        <LyraStatTile Value="@FillRate" Title="Fill rate" Detail="Average of the week">
+            <Icon><LyraIcon Name="LyraIconName.ChartBar" /></Icon>
+        </LyraStatTile>
+        <LyraStatTile Value="@Delays" Title="Delayed flights" OnClick="CountClick">
+            <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+        </LyraStatTile>
+        <LyraStatTile Value="@Passengers" Title="Passengers" />
+        <LyraStatTile Id="demo-stat-tile-help" Value="@Cancelled" Title="Cancelled flights" Help="Flights cancelled by the airline since midnight, weather included.">
+            <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+        </LyraStatTile>
+        <LyraStatTile Id="demo-stat-tile-help-click" Value="@Diverted" Title="Diverted flights" Help="Flights that landed at another airport. Click the tile to open the list." OnClick="CountHelpClick">
+            <Icon><LyraIcon Name="LyraIconName.MapPin" /></Icon>
+        </LyraStatTile>
+    </LyraStack>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true" Gap="LyraSpacing.Small">
+        <LyraIcon Name="LyraIconName.Info" />
+        <LyraText>Clicks: @Clicks</LyraText>
+        <LyraText Id="demo-stat-tile-help-clicks">Help tile clicks: @HelpClicks</LyraText>
+    </LyraStack>
+</LyraStack>

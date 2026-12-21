@@ -1,0 +1,7 @@
+@* The icon goes through the Icon slot and takes the size of the badge's text; alone, it makes a square
+   badge; a size set on the icon wins. *@
+<LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+    <LyraBadge Tone="LyraTone.Success"><Icon><LyraIcon Name="LyraIconName.Check" /></Icon><ChildContent>Published</ChildContent></LyraBadge>
+    <LyraBadge Tone="LyraTone.Info"><Icon><LyraIcon Name="LyraIconName.Info" Label="Information" /></Icon></LyraBadge>
+    <LyraBadge Tone="LyraTone.Warning"><Icon><LyraIcon Name="LyraIconName.Warning" Size="LyraControlSize.Medium" /></Icon><ChildContent>Fixed size</ChildContent></LyraBadge>
+</LyraRow>

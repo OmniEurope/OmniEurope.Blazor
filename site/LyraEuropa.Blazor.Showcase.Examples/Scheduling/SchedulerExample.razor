@@ -1,0 +1,60 @@
+@* A scheduler with its day, week and month views, driven by the page or by its own toolbar. DayStart and DayEnd
+   turn the day and week views into a time grid of SlotDuration slots; without them they stay lists. The scheduler
+   never changes Items: it reports a click, a free slot or a move, and the host applies it. An appointment moves
+   only when OnAppointmentMove has a handler. Class marks one appointment apart. A click on an appointment or on a
+   free slot opens the host's own dialog: the scheduler reports it, the page decides what to ask. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraScheduler Date="Date"
+                   DateChanged="ChangeDate"
+                   View="View"
+                   ViewChanged="ChangeView"
+                   ShowViewPicker="ShowViewPicker"
+                   Culture="Culture"
+                   DayStart="DayStart"
+                   DayEnd="DayEnd"
+                   SlotDuration="SlotDuration"
+                   SlotHeight="SlotHeight"
+                   Orientation="Orientation"
+                   ShowPeriodTitle="ShowPeriodTitle"
+                   OnAppointmentClick="OnAppointmentClicked"
+                   OnSlotClick="OnSlotClicked"
+                   OnAppointmentMove="MoveCallback"
+                   MarkPastSlots="MarkPastSlots"
+                   Items="_appointments" />
+    @if (_selectedSlot is { } slot)
+    {
+        <LyraText>Selected slot: @slot.Start.ToString("g", Formats) – @slot.End.ToString("g", Formats)</LyraText>
+    }
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+        <LyraIcon Name="LyraIconName.Info" />
+        <span>@Echo</span>
+    </LyraStack>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+        <LyraIcon Name="LyraIconName.Check" />
+        <span>Last event:</span>
+        <LyraBadge Tone="@(_lastEvent is null ? LyraTone.Neutral : LyraTone.Accent)">@(_lastEvent ?? "none")</LyraBadge>
+    </LyraStack>
+    <LyraDialog Title="@(_editing is null ? "New appointment" : "Appointment")" Open="_dialogOpen" OpenChanged="@(value => _dialogOpen = value)">
+        <ChildContent>
+            <LyraStack Gap="LyraSpacing.Small">
+                <LyraText Tone="LyraTextTone.Muted">@_draftStart.ToString("f", Formats) to @_draftEnd.ToString("t", Formats)</LyraText>
+                <LyraFormField Label="Title" For="scheduler-dialog-title">
+                    <LyraTextBox Id="scheduler-dialog-title" @bind-Value="_draftTitle" />
+                </LyraFormField>
+                <LyraFormField Label="Notes" For="scheduler-dialog-notes">
+                    <LyraTextArea Id="scheduler-dialog-notes" @bind-Value="_draftNotes" Rows="3" />
+                </LyraFormField>
+            </LyraStack>
+        </ChildContent>
+        <FooterContent>
+            <LyraButton Disabled="@string.IsNullOrWhiteSpace(_draftTitle)" OnClick="SaveDialog">
+                <LyraIcon Name="LyraIconName.Check" />
+                <span>Save</span>
+            </LyraButton>
+            <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="@(() => _dialogOpen = false)">
+                <LyraIcon Name="LyraIconName.Close" />
+                <span>Cancel</span>
+            </LyraButton>
+        </FooterContent>
+    </LyraDialog>
+</LyraStack>

@@ -1,0 +1,80 @@
+@* The surfaces of the mockup together: cards with an icon disc and a figure, an account menu floating on the
+   layer of floating surfaces (acrylic fill, hairline and the theme's deep shadow), tabs, a side menu, a link
+   and a tooltip. Cards and the floating menu read the theme's shape (fill, stroke, radius and shadow), and a
+   menu's current item is marked by its fill and text weight, never by a side bar. *@
+<LyraStack Gap="LyraSpacing.Large">
+    @if (WithCards)
+    {
+        <DiscCardsExample />
+    }
+
+    <LyraProfileMenu Label="Account">
+        <SummaryContent>
+            <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                <span class="lyra-disc"><LyraIcon Name="LyraIconName.User" /></span>
+                <LyraStack Gap="LyraSpacing.XSmall">
+                    <span>Camille Durand</span>
+                    <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Administrator</LyraText>
+                </LyraStack>
+            </LyraStack>
+        </SummaryContent>
+        <ChildContent>
+            <LyraMenuItem OnClick="@(() => Last = "Settings")">
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                    <span class="lyra-disc"><LyraIcon Name="LyraIconName.Settings" /></span>
+                    <LyraStack Gap="LyraSpacing.XSmall">
+                        <span>Settings</span>
+                        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Theme, language, notifications</LyraText>
+                    </LyraStack>
+                </LyraStack>
+            </LyraMenuItem>
+            <LyraMenuItem OnClick="@(() => Last = "Switch workspace")">
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                    <span class="lyra-disc"><LyraIcon Name="LyraIconName.Swap" /></span>
+                    <LyraStack Gap="LyraSpacing.XSmall">
+                        <span>Switch workspace</span>
+                        <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">Shop, Agenda, Workshop</LyraText>
+                    </LyraStack>
+                </LyraStack>
+            </LyraMenuItem>
+            <LyraMenuItem OnClick="@(() => Last = "Sign out")">
+                <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+                    <span class="lyra-disc"><LyraIcon Name="LyraIconName.SignOut" /></span>
+                    <span>Sign out</span>
+                </LyraStack>
+            </LyraMenuItem>
+        </ChildContent>
+    </LyraProfileMenu>
+
+    <LyraTabs Label="Run sections" @bind-Value="Tab">
+        <LyraTabsItem Key="overview" Title="Overview">Run #2399, finished in 1 min 48 s.</LyraTabsItem>
+        <LyraTabsItem Key="logs" Title="Logs">412 lines, no errors.</LyraTabsItem>
+        <LyraTabsItem Key="artifacts" Title="Artifacts">Two packages and their symbols.</LyraTabsItem>
+        <LyraTabsItem Key="settings" Title="Settings">Locked restore, signing enforced.</LyraTabsItem>
+    </LyraTabs>
+
+    @* A side menu that marks the entry chosen and refuses the navigation (CanNavigate): the example stays on its page. *@
+    <LyraRow Gap="LyraSpacing.Large">
+        <LyraColumn Span="12" MediumSpan="4">
+            <LyraPanelMenu Label="Sections" CanNavigate="SelectAsync">
+                @foreach (var (key, text) in MenuEntries)
+                {
+                    <LyraPanelMenuItem Text="@text" Href="@($"components/cards#{key}")"
+                                       Current="@(MenuCurrent == key)" Match="LyraNavMatch.None" />
+                }
+            </LyraPanelMenu>
+        </LyraColumn>
+        <LyraColumn Span="12" MediumSpan="8">
+            <LyraStack Gap="LyraSpacing.Small">
+                <p>Read the <LyraLink Href="components/breadcrumbs-links">publishing procedure</LyraLink> before unlisting a version.</p>
+                <LyraTooltip Text="Inverse surface, inverse text">
+                    <LyraBadge Tone="LyraTone.Neutral">Tooltip</LyraBadge>
+                </LyraTooltip>
+                @if (Last is not null)
+                {
+                    <p aria-live="polite">Last action: @Last</p>
+                }
+            </LyraStack>
+        </LyraColumn>
+    </LyraRow>
+</LyraStack>

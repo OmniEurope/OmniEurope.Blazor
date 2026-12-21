@@ -36,7 +36,7 @@ Les trois passes Languages utilisent de vrais Chromium, une publication Release 
 Commande ciblée, exécutée dix fois avec arrêt immédiat au moindre échec et un dossier TRX distinct par passage :
 
 ```text
-dotnet test --project tests/OmniEurope.Blazor.Tests/OmniEurope.Blazor.Tests.csproj --configuration Release --no-build --no-progress --filter-class OmniEurope.Blazor.Tests.DisposedWhileLoadingTests --report-trx --report-trx-filename tests.trx --results-directory <dossier-du-passage>
+dotnet test --project tests/LyraEuropa.Blazor.Tests/LyraEuropa.Blazor.Tests.csproj --configuration Release --no-build --no-progress --filter-class LyraEuropa.Blazor.Tests.DisposedWhileLoadingTests --report-trx --report-trx-filename tests.trx --results-directory <dossier-du-passage>
 ```
 
 Les commandes lourdes .NET utilisent le lanceur protégé du profil ; le lanceur applicatif officiel sérialise sa compilation dans le même créneau. Aucun seuil, baseline, exception ou assertion assoupli.

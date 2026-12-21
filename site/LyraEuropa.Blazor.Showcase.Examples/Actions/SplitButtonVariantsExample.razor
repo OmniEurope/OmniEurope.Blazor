@@ -1,0 +1,44 @@
+@* The split button takes the variants of the button, both halves together; Secondary, its original
+   look, stays the default. An icon may precede the text of the main half, the chevron of the menu
+   does not change. The second row shows the three sizes. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Medium" Align="LyraAlignment.Center">
+        <LyraSplitButton Text="Publish" Variant="LyraButtonVariant.Primary" OnClick="CountClick">
+            <Icon><LyraIcon Name="LyraIconName.RocketLaunch" /></Icon>
+            <ChildContent>
+                <LyraMenuItem OnClick="CountClick">Publish later</LyraMenuItem>
+            </ChildContent>
+        </LyraSplitButton>
+        <LyraSplitButton Text="Draft" Variant="LyraButtonVariant.Secondary" OnClick="CountClick">
+            <Icon><LyraIcon Name="LyraIconName.Save" /></Icon>
+        </LyraSplitButton>
+        <LyraSplitButton Text="Preview" Variant="LyraButtonVariant.Ghost" OnClick="CountClick" />
+        <LyraSplitButton Text="Approve" Variant="LyraButtonVariant.Success" OnClick="CountClick">
+            <Icon><LyraIcon Name="LyraIconName.Check" /></Icon>
+        </LyraSplitButton>
+        <LyraSplitButton Text="Suspend" Variant="LyraButtonVariant.Warning" OnClick="CountClick">
+            <Icon><LyraIcon Name="LyraIconName.Pause" /></Icon>
+        </LyraSplitButton>
+        <LyraSplitButton Text="View" Variant="LyraButtonVariant.Info" OnClick="CountClick">
+            <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+        </LyraSplitButton>
+        <LyraSplitButton Text="Abandon" Variant="LyraButtonVariant.GhostDanger" OnClick="CountClick">
+            <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+        </LyraSplitButton>
+        <LyraSplitButton Text="Delete" Variant="LyraButtonVariant.Danger" OnClick="CountClick">
+            <Icon><LyraIcon Name="LyraIconName.Delete" /></Icon>
+        </LyraSplitButton>
+    </LyraRow>
+    <LyraRow Gap="LyraSpacing.Medium" Align="LyraAlignment.Center">
+        <LyraSplitButton Size="LyraControlSize.Small" Text="Publish" OnClick="CountClick">
+            <Icon><LyraIcon Name="LyraIconName.RocketLaunch" /></Icon>
+        </LyraSplitButton>
+        <LyraSplitButton Size="LyraControlSize.Medium" Text="Publish" OnClick="CountClick">
+            <Icon><LyraIcon Name="LyraIconName.RocketLaunch" /></Icon>
+        </LyraSplitButton>
+        <LyraSplitButton Size="LyraControlSize.Large" Text="Publish" OnClick="CountClick">
+            <Icon><LyraIcon Name="LyraIconName.RocketLaunch" /></Icon>
+        </LyraSplitButton>
+    </LyraRow>
+    <LyraText Tone="LyraTextTone.Muted">Actions: @ClickCount.</LyraText>
+</LyraStack>

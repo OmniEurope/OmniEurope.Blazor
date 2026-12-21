@@ -18,10 +18,10 @@ RCL-001 (`aria-busy` du chevron), RCL-005 et RCL-010 (débordements aux bornes t
 
 ### Lot 1 - Identifiants uniques par instance
 
-- RCL-004 : filtres d'`OmniDataGrid`, sélecteur de taille d'`OmniPager` et cellules d'`OmniSpreadsheet`
+- RCL-004 : filtres d'`LyraDataGrid`, sélecteur de taille d'`LyraPager` et cellules d'`LyraSpreadsheet`
   prennent un préfixe généré par instance quand `Id` est absent.
 - RCL-006 : le filtre `MultiSelect` en liste sans recherche porte un élément d'identifiant réel.
-- RCL-014 : `OmniAppMenu` transmet `Id` à son déclencheur.
+- RCL-014 : `LyraAppMenu` transmet `Id` à son déclencheur.
 
 Contrôle : deux instances sans `Id` rendues côte à côte n'ont aucun identifiant en double ; chaque
 `aria-labelledby` et chaque `for` désignent un élément existant.
@@ -29,7 +29,7 @@ Contrôle : deux instances sans `Id` rendues côte à côte n'ont aucun identifi
 ### Lot 2 - Clavier
 
 - RCL-008 : Entrée ou Espace sur un bouton d'un élément d'arborescence ne sélectionne qu'une fois.
-- RCL-017 : `OmniSelectBar` et la fenêtre d'apparence suivent le modèle du groupe radio (un seul arrêt
+- RCL-017 : `LyraSelectBar` et la fenêtre d'apparence suivent le modèle du groupe radio (un seul arrêt
   de tabulation, flèches, Début, Fin).
 - RCL-003 : une entrée de légende à droite qui masque sa série est atteignable par Tab et s'active par
   Entrée ou Espace, sans changer la géométrie.
@@ -41,7 +41,7 @@ flèches, Espace sans défilement de la page).
 
 - RCL-013 : retirer `Load` du planning annule le chargement en cours et efface son état.
 - RCL-011 : un validateur qui change de champ oublie l'erreur de l'ancien.
-- RCL-016 : `OmniReturnUrl.Append` place le paramètre avant le fragment.
+- RCL-016 : `LyraReturnUrl.Append` place le paramètre avant le fragment.
 - RCL-012 : le parseur de diff décode les chemins que Git met entre guillemets.
 - RCL-007 : la recherche du journal va d'occurrence en occurrence, comme la documentation le promet.
 - RCL-015 : un onglet à `TitleContent` garde `Title` comme nom accessible.

@@ -1,0 +1,31 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* Two native pickers, start and end, either left empty. The grid reads the pair through
+   LyraDataGridDateRange, so a day alone already covers the whole day. A side the grid cannot read (a
+   year of more than four digits, which the native picker accepts) is flagged aria-invalid and filters
+   nothing. *@
+<div @attributes="AdditionalAttributes" class="@Css("lyra-data-grid__date-range")">
+    <label class="lyra-data-grid__date-range-field">
+        <span class="lyra-data-grid__date-range-label">@Localize("GridFilterDateFrom")</span>
+        <input id="@Id"
+               type="@InputType"
+               class="lyra-input lyra-data-grid__filter lyra-data-grid__date-range-start"
+               value="@Start"
+               min="@Earliest"
+               max="@(EndLimit ?? Latest)"
+               aria-invalid="@(IsUnreadable(Start) ? "true" : null)"
+               @onchange="OnStartChangedAsync" />
+    </label>
+    <label class="lyra-data-grid__date-range-field">
+        <span class="lyra-data-grid__date-range-label">@Localize("GridFilterDateTo")</span>
+        <input id="@($"{Id}-end")"
+               type="@InputType"
+               class="lyra-input lyra-data-grid__filter lyra-data-grid__date-range-end"
+               value="@End"
+               min="@(StartLimit ?? Earliest)"
+               max="@Latest"
+               aria-invalid="@(IsUnreadable(End) ? "true" : null)"
+               @onchange="OnEndChangedAsync" />
+    </label>
+</div>

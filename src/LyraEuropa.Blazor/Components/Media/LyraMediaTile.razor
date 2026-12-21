@@ -1,0 +1,195 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* A live video tile. The video is a <video> whose srcObject lyra-media-tile.js sets to the MediaStream the application owns;
+   over it come the optional drawing layer (an LyraInkCanvas the script lays exactly over the picture, through custom
+   properties), then the optional state of the stream (Status) in the middle, then the chips: status icons at the top start, the action bar at the top end (host actions, pop-out, full screen), the name at the bottom start.
+   The chips are over a translucent scrim so they read on any video, and let the pointer through to the drawing except
+   for the buttons. The drawing toolbar sits above the stage, never over the picture. With Zoomable, the action bar also
+   holds zoom out, 100 % and zoom in (ShowZoom), a level chip shows the level for a moment, and the script moves the video
+   and the drawing layer together (see lyra-media-tile.js). *@
+<div @ref="_root"
+     @attributes="AdditionalAttributes"
+     id="@Id"
+     role="group"
+     aria-label="@EffectiveLabel"
+     tabindex="@(Zoomable ? "0" : null)"
+     data-lyra-media-zoomable="@Zoomable"
+     data-lyra-media-fit="@(Fit == LyraMediaFit.Cover ? "cover" : "contain")"
+     class="@Css("lyra-media-tile", Fit == LyraMediaFit.Cover ? "lyra-media-tile--cover" : "lyra-media-tile--contain", Stream is null ? "lyra-media-tile--empty" : null, _fullscreen ? "lyra-media-tile--fullscreen" : null)">
+    @if (Drawing && ShowDrawingToolbar && !DrawingReadOnly)
+    {
+        <div class="lyra-media-tile__toolbar" role="toolbar" aria-label="@Localize("InkToolbar")">
+            <LyraToggleButton Class="lyra-media-tile__tool"
+                              Label="@Localize("InkPen")"
+                              title="@Localize("InkPen")"
+                              Value="@(CurrentTool == LyraInkTool.Pen)"
+                              ValueChanged="@(_ => SelectToolAsync(LyraInkTool.Pen))">
+                <LyraIcon Name="LyraIconName.Edit" />
+            </LyraToggleButton>
+            <LyraToggleButton Class="lyra-media-tile__tool"
+                              Label="@Localize("InkEraser")"
+                              title="@Localize("InkEraser")"
+                              Value="@(CurrentTool == LyraInkTool.Eraser)"
+                              ValueChanged="@(_ => SelectToolAsync(LyraInkTool.Eraser))">
+                <LyraIcon Name="LyraIconName.Eraser" />
+            </LyraToggleButton>
+            <LyraColorPicker Class="lyra-media-tile__color"
+                             ShowValue="false"
+                             aria-label="@Localize("InkColor")"
+                             title="@Localize("InkColor")"
+                             @bind-Value:get="PickerColor"
+                             @bind-Value:set="ChooseColor" />
+            <LyraSlider Class="lyra-media-tile__width"
+                        Minimum="1"
+                        Maximum="12"
+                        Step="0.5"
+                        ShowValue="false"
+                        aria-label="@Localize("InkWidth")"
+                        title="@Localize("InkWidth")"
+                        @bind-Value:get="PenWidth"
+                        @bind-Value:set="ChooseWidth" />
+            <LyraButton Variant="LyraButtonVariant.Ghost"
+                        Label="@Localize("InkUndo")"
+                        title="@Localize("InkUndo")"
+                        Disabled="@(_current.Count == 0)"
+                        OnClick="UndoAsync">
+                <Icon><LyraIcon Name="LyraIconName.ArrowUUpLeft" /></Icon>
+            </LyraButton>
+            <LyraButton Variant="LyraButtonVariant.Ghost"
+                        Label="@Localize("InkClear")"
+                        title="@Localize("InkClear")"
+                        Disabled="@(_current.Count == 0)"
+                        OnClick="ClearAsync">
+                <Icon><LyraIcon Name="LyraIconName.Delete" /></Icon>
+            </LyraButton>
+        </div>
+    }
+    <div class="lyra-media-tile__stage" data-lyra-media-stage>
+        <video class="lyra-media-tile__video" autoplay playsinline muted="@Muted" aria-hidden="true"></video>
+        @if (Stream is null)
+        {
+            <div class="lyra-media-tile__placeholder" aria-hidden="true">
+                <span class="lyra-media-tile__avatar">
+                    @if (AvatarText.Length > 0)
+                    {
+                        @AvatarText
+                    }
+                    else
+                    {
+                        <LyraIcon Name="LyraIconName.User" />
+                    }
+                </span>
+            </div>
+        }
+        @if (Drawing)
+        {
+            <div class="@(DrawingReadOnly ? "lyra-media-tile__picture lyra-media-tile__picture--readonly" : "lyra-media-tile__picture")" data-lyra-media-picture>
+                <LyraInkCanvas @ref="_ink"
+                               Class="lyra-media-tile__ink"
+                               ShowToolbar="false"
+                               ReadOnly="DrawingReadOnly"
+                               Label="@Localize("MediaTileDrawingLabel")"
+                               Value="Strokes"
+                               ValueChanged="HandleStrokesChanged"
+                               StrokeAdded="StrokeAdded"
+                               StrokesRemoved="StrokesRemoved"
+                               Tool="CurrentTool"
+                               Color="@PenColor"
+                               StrokeWidth="PenWidth" />
+            </div>
+        }
+        @if (HasStatus)
+        {
+            <div class="lyra-media-tile__notice">
+                <span class="@StatusClass" role="status" aria-live="polite">@Status</span>
+            </div>
+        }
+        @if (MicrophoneMuted || ScreenSharing || CameraActive)
+        {
+            <div class="lyra-media-tile__status">
+                @if (MicrophoneMuted)
+                {
+                    <span class="lyra-media-tile__badge" role="img" aria-label="@Localize("MediaTileMicrophoneMuted")" title="@Localize("MediaTileMicrophoneMuted")">
+                        <LyraIcon Name="LyraIconName.MicrophoneSlash" />
+                    </span>
+                }
+                @if (ScreenSharing)
+                {
+                    <span class="lyra-media-tile__badge" role="img" aria-label="@Localize("MediaTileScreenSharing")" title="@Localize("MediaTileScreenSharing")">
+                        <LyraIcon Name="LyraIconName.Monitor" />
+                    </span>
+                }
+                @if (CameraActive)
+                {
+                    <span class="lyra-media-tile__badge" role="img" aria-label="@Localize("MediaTileCameraActive")" title="@Localize("MediaTileCameraActive")">
+                        <LyraIcon Name="LyraIconName.VideoCamera" />
+                    </span>
+                }
+            </div>
+        }
+        @if (ActionsContent is not null || ShowPopOut || ShowFullscreen || ShowZoomButtons)
+        {
+            <div class="lyra-media-tile__actions" role="toolbar" aria-label="@Localize("MediaTileActions")">
+                @ActionsContent
+                @if (ShowZoomButtons)
+                {
+                    <LyraButton Class="lyra-media-tile__zoom-out"
+                                Variant="LyraButtonVariant.Ghost"
+                                Label="@Localize("MediaTileZoomOut")"
+                                title="@Localize("MediaTileZoomOut")"
+                                Disabled="@(_zoom <= MediaTileZoom.Minimum)"
+                                OnClick="ZoomOutAsync">
+                        <Icon><LyraIcon Name="LyraIconName.MagnifyingGlassMinus" /></Icon>
+                    </LyraButton>
+                    <LyraButton Class="lyra-media-tile__zoom-reset"
+                                Variant="LyraButtonVariant.Ghost"
+                                Label="@Localize("MediaTileZoomReset")"
+                                title="@Localize("MediaTileZoomReset")"
+                                Disabled="@(_zoom <= MediaTileZoom.Minimum)"
+                                OnClick="ResetZoomAsync">
+                        <Icon><LyraIcon Name="LyraIconName.Reset" /></Icon>
+                    </LyraButton>
+                    <LyraButton Class="lyra-media-tile__zoom-in"
+                                Variant="LyraButtonVariant.Ghost"
+                                Label="@Localize("MediaTileZoomIn")"
+                                title="@Localize("MediaTileZoomIn")"
+                                Disabled="@(_zoom >= MaxZoom)"
+                                OnClick="ZoomInAsync">
+                        <Icon><LyraIcon Name="LyraIconName.MagnifyingGlassPlus" /></Icon>
+                    </LyraButton>
+                }
+                @if (ShowPopOut)
+                {
+                    <LyraButton Class="lyra-media-tile__popout"
+                                Variant="LyraButtonVariant.Ghost"
+                                Label="@PopOutButtonLabel"
+                                title="@PopOutButtonLabel"
+                                Disabled="@(Stream is null && !_poppedOut)"
+                                OnClick="TogglePopOutAsync">
+                        <Icon><LyraIcon Name="LyraIconName.OpenExternal" /></Icon>
+                    </LyraButton>
+                }
+                @if (ShowFullscreen)
+                {
+                    <LyraButton Class="lyra-media-tile__fullscreen"
+                                Variant="LyraButtonVariant.Ghost"
+                                Label="@(_fullscreen ? Localize("MediaTileExitFullscreen") : Localize("MediaTileFullscreen"))"
+                                title="@(_fullscreen ? Localize("MediaTileExitFullscreen") : Localize("MediaTileFullscreen"))"
+                                OnClick="ToggleFullscreenAsync">
+                        <Icon><LyraIcon Name="@(_fullscreen ? LyraIconName.CornersIn : LyraIconName.CornersOut)" /></Icon>
+                    </LyraButton>
+                }
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Name))
+        {
+            <div class="lyra-media-tile__name">@Name</div>
+        }
+        @if (Zoomable)
+        {
+            <span class="lyra-media-tile__zoom-level" role="status" aria-live="polite">@Localize("MediaTileZoomLevel", MediaTileZoom.Percent(_zoom))</span>
+        }
+    </div>
+</div>

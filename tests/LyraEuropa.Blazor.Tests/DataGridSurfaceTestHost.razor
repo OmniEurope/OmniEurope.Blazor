@@ -1,0 +1,60 @@
+<LyraDataGrid TItem="DataGridSurfaceTests.Order"
+              Items="@Orders"
+              KeyOf="@(order => order.Id)"
+              PageSize="@PageSize"
+              AllowSorting="@AllowSorting"
+              Filterable="@Filterable"
+              ScrollMode="@ScrollMode"
+              AllowGrouping="@AllowGrouping"
+              ShowGroupPanel="@ShowGroupPanel"
+              Groups="@Groups"
+              GroupsChanged="OnGroupsChanged"
+              FilterMode="@FilterMode"
+              SelectionMode="@SelectionMode"
+              EditMode="@EditMode"
+              GridLines="@GridLines"
+              Density="@Density"
+              Responsive="@Responsive"
+              Count="@Count"
+              ShowPagingSummary="@ShowPagingSummary"
+              PageSizeOptions="@PageSizeOptions"
+              PageSizeChanged="OnPageSizeChanged"
+              RowRender="@RowRender">
+    <Columns>
+        <LyraDataGridColumn TItem="DataGridSurfaceTests.Order" Key="customer" Title="Client" Property="Customer.Name">
+            <EditTemplate Context="order"><input class="surface-edit" value="@order.Customer?.Name" /></EditTemplate>
+        </LyraDataGridColumn>
+        <LyraDataGridColumn TItem="DataGridSurfaceTests.Order" Title="Total" Property="Total" FormatString="{0:n2}" SortOrder="LyraDataGridSortOrder.Descending" />
+    </Columns>
+</LyraDataGrid>
+
+@code {
+    public IReadOnlyList<DataGridSurfaceTests.Order> Orders { get; } =
+    [
+        new(1, new DataGridSurfaceTests.Customer("Alice"), 12.5m),
+        new(2, new DataGridSurfaceTests.Customer("Bob"), 30m),
+        new(3, new DataGridSurfaceTests.Customer("Alice"), 7m)
+    ];
+
+    [Parameter] public int PageSize { get; set; } = 20;
+    [Parameter] public bool AllowSorting { get; set; } = true;
+    [Parameter] public bool Filterable { get; set; } = true;
+    [Parameter] public LyraDataGridScrollMode ScrollMode { get; set; } = LyraDataGridScrollMode.Paged;
+    [Parameter] public bool AllowGrouping { get; set; }
+    [Parameter] public bool ShowGroupPanel { get; set; }
+    [Parameter] public LyraDataGridFilterMode FilterMode { get; set; } = LyraDataGridFilterMode.Simple;
+    [Parameter] public LyraDataGridSelectionMode SelectionMode { get; set; }
+    [Parameter] public LyraDataGridRowMode EditMode { get; set; } = LyraDataGridRowMode.Single;
+    [Parameter] public LyraDataGridLines GridLines { get; set; } = LyraDataGridLines.Horizontal;
+    [Parameter] public LyraDensity? Density { get; set; }
+    [Parameter] public bool Responsive { get; set; }
+    [Parameter] public int? Count { get; set; }
+    [Parameter] public bool ShowPagingSummary { get; set; }
+    [Parameter] public IReadOnlyList<int> PageSizeOptions { get; set; } = Array.Empty<int>();
+    [Parameter] public Action<LyraDataGridRowRenderArgs<DataGridSurfaceTests.Order>>? RowRender { get; set; }
+
+    public IReadOnlyList<LyraDataGridGroup> Groups { get; private set; } = [];
+
+    private void OnGroupsChanged(IReadOnlyList<LyraDataGridGroup> groups) => Groups = groups;
+    private void OnPageSizeChanged(int pageSize) => PageSize = pageSize;
+}

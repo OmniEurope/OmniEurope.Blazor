@@ -1,0 +1,50 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* A blocking card over the whole page while the live connection is down. It says what happened,
+   when the next attempt starts, why the last one failed, and offers the one action that helps:
+   reconnect now, or reload once the server has refused the session. The countdown sits outside the
+   live region, where a screen reader would otherwise read out every second. *@
+@if (Visible)
+{
+    <div class="lyra-connection-overlay" role="presentation">
+        <section @ref="_card"
+                 @attributes="AdditionalAttributes"
+                 id="@EffectiveId"
+                 class="@Css("lyra-connection-overlay__card", StateClass)"
+                 role="alertdialog"
+                 aria-modal="true"
+                 aria-labelledby="@TitleId"
+                 aria-describedby="@DescriptionId"
+                 tabindex="-1">
+            <span class="lyra-connection-overlay__icon" aria-hidden="true">
+                <LyraIcon Name="@(State == LyraConnectionState.Rejected ? LyraIconName.Warning : LyraIconName.Offline)" Size="LyraControlSize.Large" />
+            </span>
+            <div class="lyra-connection-overlay__message" aria-live="polite">
+                <h2 id="@TitleId" class="lyra-connection-overlay__title">@EffectiveTitle</h2>
+                <p id="@DescriptionId" class="lyra-connection-overlay__description">@EffectiveDescription</p>
+            </div>
+            @* The countdown, the reason and the spinner keep their place whether shown or not, so the card
+               never changes height and nothing in it moves while the host updates them. *@
+            <p class="lyra-connection-overlay__countdown" aria-hidden="@(ShowsCountdown ? null : "true")">@(ShowsCountdown ? Localize("ConnectionRetryIn", CountdownSeconds) : "\u00a0")</p>
+            <p class="lyra-connection-overlay__reason" aria-hidden="@(ShowsReason ? null : "true")" title="@(ShowsReason ? Reason : null)">@(ShowsReason ? Localize("ConnectionReason", Reason!) : "\u00a0")</p>
+            <div class="@(ShowsSpinner ? "lyra-connection-overlay__spinner" : "lyra-connection-overlay__spinner lyra-connection-overlay__spinner--idle")">
+                @if (ShowsSpinner)
+                {
+                    <LyraProgressBar Class="lyra-connection-overlay__progress"
+                                     Shape="LyraProgressShape.Circular"
+                                     Indeterminate="true"
+                                     Label="@Localize("ConnectionReconnecting")" />
+                }
+            </div>
+            <LyraButton Class="lyra-connection-overlay__action"
+                        Variant="@(State == LyraConnectionState.Reconnecting ? LyraButtonVariant.Secondary : LyraButtonVariant.Primary)"
+                        Busy="Busy"
+                        OnClick="ActAsync">
+                <Icon><LyraIcon Name="LyraIconName.Refresh" /></Icon>
+                <ChildContent><span>@ActionText</span></ChildContent>
+            </LyraButton>
+        </section>
+    </div>
+}

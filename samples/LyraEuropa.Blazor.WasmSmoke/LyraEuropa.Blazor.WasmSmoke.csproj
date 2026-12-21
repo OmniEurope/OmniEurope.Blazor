@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <EnforceRazorCodeBehind>true</EnforceRazorCodeBehind>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Microsoft.AspNetCore.Components.Gateway serves only the endpoints of the static web assets manifest: these
+         add / and the client routes ({**fallback:nonfile}) to index.html, as the former WebAssembly dev server did. -->
+    <StaticWebAssetDefaultDocumentEnabled>true</StaticWebAssetDefaultDocumentEnabled>
+    <StaticWebAssetSpaFallbackEnabled>true</StaticWebAssetSpaFallbackEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/SampleDocumentMetadata.cs" Link="SampleDocumentMetadata.cs" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Gateway" PrivateAssets="all" />
+    <ProjectReference Include="../../src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj" />
+  </ItemGroup>
+</Project>

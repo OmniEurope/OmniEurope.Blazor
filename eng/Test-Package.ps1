@@ -27,11 +27,11 @@ function Read-EntryText([System.IO.Compression.ZipArchiveEntry]$Entry) {
 }
 $repoRoot = Split-Path -Parent $PSScriptRoot
 # The package ships one lib folder per target framework of the library project, and only those.
-[xml]$project = Get-Content -LiteralPath (Join-Path $repoRoot 'src/OmniEurope.Blazor/OmniEurope.Blazor.csproj') -Raw
+[xml]$project = Get-Content -LiteralPath (Join-Path $repoRoot 'src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj') -Raw
 $frameworks = @(([string]$project.Project.PropertyGroup.TargetFrameworks).Split(';', [StringSplitOptions]::RemoveEmptyEntries) |
     ForEach-Object { $_.Trim() })
 if ($frameworks.Count -lt 2 -or $frameworks -cnotcontains 'net10.0' -or $frameworks -cnotcontains 'net11.0') {
-    throw "OmniEurope.Blazor.csproj must target net10.0 and net11.0, found '$($frameworks -join ';')'."
+    throw "LyraEuropa.Blazor.csproj must target net10.0 and net11.0, found '$($frameworks -join ';')'."
 }
 
 # The central version a PackageReference resolves for one target framework: an unconditional row, or the
@@ -53,7 +53,7 @@ $archive = [System.IO.Compression.ZipFile]::OpenRead($resolved)
 try {
     $entries = @($archive.Entries.FullName)
     $requiredPatterns = @(
-        '^OmniEurope\.Blazor\.nuspec$',
+        '^LyraEuropa\.Blazor\.nuspec$',
         '^README\.md$',
         '^NOTICE\.md$',
         '^compliance/sbom\.cdx\.json$',
@@ -61,14 +61,14 @@ try {
         '^compliance/vendored-assets\.json$',
         '^compliance/licenses/.+$',
 
-        '^analyzers/dotnet/cs/OmniEurope\.Blazor\.Analyzers\.dll$',
-        '^buildTransitive/OmniEurope\.Blazor\.targets$',
-        '^staticwebassets/omnieurope\.blazor\.css$',
-        '^staticwebassets/omniInterop\.js$'
+        '^analyzers/dotnet/cs/LyraEuropa\.Blazor\.Analyzers\.dll$',
+        '^buildTransitive/LyraEuropa\.Blazor\.targets$',
+        '^staticwebassets/lyraeuropa\.blazor\.css$',
+        '^staticwebassets/lyraInterop\.js$'
     )
     foreach ($framework in $frameworks) {
-        $requiredPatterns += "^lib/$([regex]::Escape($framework))/OmniEurope\.Blazor\.dll$"
-        $requiredPatterns += "^lib/$([regex]::Escape($framework))/OmniEurope\.Blazor\.xml$"
+        $requiredPatterns += "^lib/$([regex]::Escape($framework))/LyraEuropa\.Blazor\.dll$"
+        $requiredPatterns += "^lib/$([regex]::Escape($framework))/LyraEuropa\.Blazor\.xml$"
     }
     foreach ($pattern in $requiredPatterns) {
         if (-not ($entries -match $pattern)) { throw "Package entry missing: $pattern" }
@@ -81,7 +81,7 @@ try {
     # Every file of the library's wwwroot is a static web asset a host loads by its path (the JS
     # modules, the fonts and their licences): each must ship at the same relative path, so a module
     # added to wwwroot and dropped by packaging fails here instead of in the host's browser.
-    $webRoot = Join-Path $repoRoot 'src/OmniEurope.Blazor/wwwroot'
+    $webRoot = Join-Path $repoRoot 'src/LyraEuropa.Blazor/wwwroot'
     $expectedAssets = @(Get-ChildItem -LiteralPath $webRoot -Recurse -File |
         ForEach-Object { 'staticwebassets/' + [IO.Path]::GetRelativePath($webRoot, $_.FullName).Replace('\', '/') } |
         Sort-Object -Unique)
@@ -94,13 +94,13 @@ try {
     # Every culture a resource file of the library is translated into ships as a satellite assembly.
     # The list is read from the resx files present, so a new translation is checked without editing
     # this script.
-    $resourceRoot = Join-Path $repoRoot 'src/OmniEurope.Blazor/Resources'
+    $resourceRoot = Join-Path $repoRoot 'src/LyraEuropa.Blazor/Resources'
     $cultures = @(Get-ChildItem -LiteralPath $resourceRoot -Filter '*.resx' -File |
         ForEach-Object { if ($_.Name -match '^[^.]+\.(?<culture>[a-z]{2,3}(?:-[A-Za-z0-9]+)*)\.resx$') { $Matches.culture } } |
         Sort-Object -Unique)
     if ($cultures.Count -eq 0) { throw "No translated resource file found under $resourceRoot." }
     $missingSatellites = @($cultures |
-        ForEach-Object { $culture = $_; $frameworks | ForEach-Object { "lib/$_/$culture/OmniEurope.Blazor.resources.dll" } } |
+        ForEach-Object { $culture = $_; $frameworks | ForEach-Object { "lib/$_/$culture/LyraEuropa.Blazor.resources.dll" } } |
         Where-Object { $entries -cnotcontains $_ })
     if ($missingSatellites.Count -gt 0) {
         throw "Package is missing satellite resource assemblies: $($missingSatellites -join ', ')"
@@ -109,14 +109,14 @@ try {
     # The analyzer (OE0001) runs inside the consumer's compiler, which provides Roslyn: the package
     # carries that one assembly and nothing else under analyzers/, never a copy of the compiler.
     $analyzerEntries = @($entries | Where-Object { $_ -match '^analyzers/' -and $_ -notmatch '/$' })
-    $unexpectedAnalyzers = @($analyzerEntries | Where-Object { $_ -cne 'analyzers/dotnet/cs/OmniEurope.Blazor.Analyzers.dll' })
+    $unexpectedAnalyzers = @($analyzerEntries | Where-Object { $_ -cne 'analyzers/dotnet/cs/LyraEuropa.Blazor.Analyzers.dll' })
     if ($unexpectedAnalyzers.Count -gt 0) {
         throw "Package carries unexpected analyzer entries: $($unexpectedAnalyzers -join ', ')"
     }
 
     # The consumer's compiler refuses an analyzer that references a newer Roslyn (CS9057) and the rule
     # silently stops running: the shipped analyzer must reference the Roslyn of the oldest supported SDK.
-    $analyzerEntry = $archive.GetEntry('analyzers/dotnet/cs/OmniEurope.Blazor.Analyzers.dll')
+    $analyzerEntry = $archive.GetEntry('analyzers/dotnet/cs/LyraEuropa.Blazor.Analyzers.dll')
     if ($null -ne $analyzerEntry) {
         $analyzerBytes = [IO.MemoryStream]::new()
         $analyzerStream = $analyzerEntry.Open()
@@ -144,7 +144,7 @@ try {
     if ($contentEntries.Count -gt 0) {
         throw "Package carries content files that would land in every host: $($contentEntries -join ', ')"
     }
-    if ((Read-EntryText ($archive.GetEntry('staticwebassets/omnieurope.blazor.css'))).Contains('/*')) {
+    if ((Read-EntryText ($archive.GetEntry('staticwebassets/lyraeuropa.blazor.css'))).Contains('/*')) {
         throw 'The packaged stylesheet still contains comments: it is not the minified copy.'
     }
 
@@ -183,7 +183,7 @@ try {
     }
     if ($entries -match '(?i)\.pdb$') { throw 'Package contains an unexpected embedded PDB.' }
 
-    $nuspecEntry = $archive.GetEntry('OmniEurope.Blazor.nuspec')
+    $nuspecEntry = $archive.GetEntry('LyraEuropa.Blazor.nuspec')
     $nuspec = Read-EntryText $nuspecEntry
     $nuspecDocument = [xml]$nuspec
     if ($ExpectedVersion) {
@@ -246,7 +246,7 @@ if ($SymbolPackagePath) {
     try {
         $symbolEntries = @($symbols.Entries.FullName)
         foreach ($framework in $frameworks) {
-            if ($symbolEntries -notcontains "lib/$framework/OmniEurope.Blazor.pdb") { throw "Portable PDB of $framework is missing from the symbol package." }
+            if ($symbolEntries -notcontains "lib/$framework/LyraEuropa.Blazor.pdb") { throw "Portable PDB of $framework is missing from the symbol package." }
         }
         Write-Host "NuGet symbols passed: $($symbolEntries.Count) entries."
     } finally {

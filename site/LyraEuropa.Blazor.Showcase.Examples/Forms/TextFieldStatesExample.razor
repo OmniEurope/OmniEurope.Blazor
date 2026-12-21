@@ -1,0 +1,44 @@
+@* The states a text field takes: disabled, read-only, with an error, a password without its reveal
+   button and a counted text area. *@
+<LyraRow>
+    <LyraColumn Span="12" MediumSpan="6">
+        <LyraFormField For="state-disabled" Disabled="true">
+            <LabelContent>Disabled</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="state-disabled" @bind-Value="DisabledValue" Disabled="true" />
+            </ChildContent>
+        </LyraFormField>
+    </LyraColumn>
+    <LyraColumn Span="12" MediumSpan="6">
+        <LyraFormField For="state-readonly">
+            <LabelContent>Read-only</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="state-readonly" @bind-Value="ReadOnlyValue" ReadOnly="true" />
+            </ChildContent>
+        </LyraFormField>
+    </LyraColumn>
+    <LyraColumn Span="12" MediumSpan="6">
+        <LyraFormField Id="state-error-field" For="state-error" Required="true" Error="This value is not accepted.">
+            <LabelContent>With an error</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="state-error" @bind-Value="ErrorValue" AriaDescribedBy="state-error-field-error" />
+            </ChildContent>
+        </LyraFormField>
+    </LyraColumn>
+    <LyraColumn Span="12" MediumSpan="6">
+        <LyraFormField For="state-password">
+            <LabelContent>Password without reveal button</LabelContent>
+            <ChildContent>
+                <LyraPassword Id="state-password" @bind-Value="PasswordValue" Revealable="false" />
+            </ChildContent>
+        </LyraFormField>
+    </LyraColumn>
+    <LyraColumn Span="12">
+        <LyraFormField For="state-area">
+            <LabelContent>Counted area</LabelContent>
+            <ChildContent>
+                <LyraTextArea Id="state-area" @bind-Value="AreaValue" Rows="2" MaxLength="80" ShowCount="true" />
+            </ChildContent>
+        </LyraFormField>
+    </LyraColumn>
+</LyraRow>

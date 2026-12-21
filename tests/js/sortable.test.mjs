@@ -2,18 +2,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { dotnetRecorder, installDom, packageScriptUrl } from './dom-stub.mjs';
 
-// The sortable list script (omni-sortable.js): where the carried items would land in a list and in a grid (both reading
+// The sortable list script (lyra-sortable.js): where the carried items would land in a list and in a grid (both reading
 // directions), the columns of a grid, the drop zones of a group; then the module on a stand-in list: a mouse drag past
 // the slop, a click that selects, the finger's long press and its swipe, a pen, a zone under the pointer, Escape during
 // a drag, the keys (focus moves, pick up, carry, Control and Space), and detach. What real input does in a browser stays
 // with the showcase probe (eng/scripts-probe/sortable.mjs).
-const sortable = await import(packageScriptUrl('omni-sortable.js'));
+const sortable = await import(packageScriptUrl('lyra-sortable.js'));
 const { placeAt, columnsOf, zonesOf, markZone, listenerOptions } = sortable;
 
 // A list of `count` items, 100 x 40 pixels, one under the other every 50 pixels, or `columns` to a row of a grid.
 function makeList(dom, { count = 4, columns = 0, attributes = {} } = {}) {
     const items = Array.from({ length: count }, (_, index) => {
-        const item = dom.el('li', { 'data-omni-sortable-item': String(index), text: String.fromCharCode(65 + index) });
+        const item = dom.el('li', { 'data-lyra-sortable-item': String(index), text: String.fromCharCode(65 + index) });
         const column = columns ? index % columns : 0;
         const row = columns ? Math.floor(index / columns) : index;
         const left = column * 110;
@@ -22,9 +22,9 @@ function makeList(dom, { count = 4, columns = 0, attributes = {} } = {}) {
         return item;
     });
     const root = dom.el('div', {
-        'data-omni-sortable-layout': columns ? 'grid' : 'list',
-        'data-omni-sortable-movable': 'true',
-        'data-omni-sortable-group': 'letters',
+        'data-lyra-sortable-layout': columns ? 'grid' : 'list',
+        'data-lyra-sortable-movable': 'true',
+        'data-lyra-sortable-group': 'letters',
         ...attributes
     }, dom.el('ul', {}, ...items));
     root.captured = [];
@@ -34,7 +34,7 @@ function makeList(dom, { count = 4, columns = 0, attributes = {} } = {}) {
 }
 
 function makeZone(dom, key, label, group = 'letters') {
-    const zone = dom.el('div', { 'data-omni-drop-zone': key, 'data-omni-drop-group': group, 'data-omni-drop-label': label });
+    const zone = dom.el('div', { 'data-lyra-drop-zone': key, 'data-lyra-drop-group': group, 'data-lyra-drop-label': label });
     dom.body.append(zone);
     return zone;
 }
@@ -62,7 +62,7 @@ const named = (dotnet, method) => dotnet.calls.filter(call => call[0] === method
 /** A selectable list of four items, attached with a recorder of the calls to .NET. */
 function attachSelectable() {
     const dom = installDom();
-    const { root, items } = makeList(dom, { attributes: { 'data-omni-sortable-selectable': 'true' } });
+    const { root, items } = makeList(dom, { attributes: { 'data-lyra-sortable-selectable': 'true' } });
     const dotnet = dotnetRecorder();
     sortable.attach(root, dotnet);
     return { dom, root, items, dotnet };
@@ -85,7 +85,7 @@ test('in a list, the place counts the items whose middle the pointer has passed'
 test('the carried items are not counted', () => {
     const dom = installDom();
     const { root } = makeList(dom);
-    const carried = item => item.getAttribute('data-omni-sortable-item') === '0';
+    const carried = item => item.getAttribute('data-lyra-sortable-item') === '0';
     assert.equal(placeAt(root, 50, 400, carried), 3);
     assert.equal(placeAt(root, 50, 80, carried), 1);
 });
@@ -120,10 +120,10 @@ test('a list has one column, and the zones are those of its group in the order o
     assert.deepEqual(zonesOf(root), [album, archive]);
 
     markZone(root, 'archive');
-    assert.equal(archive.getAttribute('data-omni-drop-over'), 'true');
-    assert.equal(album.hasAttribute('data-omni-drop-over'), false);
+    assert.equal(archive.getAttribute('data-lyra-drop-over'), 'true');
+    assert.equal(album.hasAttribute('data-lyra-drop-over'), false);
     markZone(root, null);
-    assert.equal(archive.hasAttribute('data-omni-drop-over'), false);
+    assert.equal(archive.hasAttribute('data-lyra-drop-over'), false);
 });
 
 // ----- Pointer ------------------------------------------------------------------------------------------------------
@@ -142,8 +142,8 @@ test('a mouse carries an item once it moved past the slop, places it under the p
     assert.deepEqual(named(dotnet, 'OnDragStart'), [['OnDragStart', 1]]);
     assert.deepEqual(root.captured, [1]);
     assert.deepEqual(named(dotnet, 'OnDragPlace'), [['OnDragPlace', 2]]);
-    assert.equal(items[1].style.getPropertyValue('--omni-sortable-dx'), '0px');
-    assert.equal(items[1].style.getPropertyValue('--omni-sortable-dy'), '60px');
+    assert.equal(items[1].style.getPropertyValue('--lyra-sortable-dx'), '0px');
+    assert.equal(items[1].style.getPropertyValue('--lyra-sortable-dy'), '60px');
 
     // The same place again tells nothing new.
     fire(root, 'pointermove', root, 50, 132);
@@ -151,7 +151,7 @@ test('a mouse carries an item once it moved past the slop, places it under the p
 
     fire(root, 'pointerup', root, 50, 132);
     assert.deepEqual(named(dotnet, 'OnDragEnd'), [['OnDragEnd', true]]);
-    assert.equal(items[1].style.getPropertyValue('--omni-sortable-dy'), '');
+    assert.equal(items[1].style.getPropertyValue('--lyra-sortable-dy'), '');
 
     let swallowed = false;
     root.fire('click', { target: items[1], preventDefault: () => { swallowed = true; }, stopPropagation: () => { } });
@@ -232,13 +232,13 @@ test('over a zone of the group the script names the zone and marks it, back over
     under = [items[0], album];
     fire(root, 'pointermove', root, 10, 400);
     assert.deepEqual(named(dotnet, 'OnDragZone'), [['OnDragZone', 'album', 'Album']]);
-    assert.equal(album.getAttribute('data-omni-drop-over'), 'true');
+    assert.equal(album.getAttribute('data-lyra-drop-over'), 'true');
     fire(root, 'pointermove', root, 12, 400);
     assert.equal(named(dotnet, 'OnDragZone').length, 1);
 
     under = [];
     fire(root, 'pointermove', root, 10, 10);
-    assert.equal(album.hasAttribute('data-omni-drop-over'), false);
+    assert.equal(album.hasAttribute('data-lyra-drop-over'), false);
     assert.deepEqual(named(dotnet, 'OnDragPlace').at(-1), ['OnDragPlace', 0]);
 });
 
@@ -268,7 +268,7 @@ test('a press on a control inside an item, or on a list nobody listens to, does 
     assert.deepEqual(dotnet.calls, []);
 
     const still = makeList(dom);
-    still.root.removeAttribute('data-omni-sortable-movable');
+    still.root.removeAttribute('data-lyra-sortable-movable');
     const quiet = dotnetRecorder();
     sortable.attach(still.root, quiet);
     fire(still.root, 'pointerdown', still.items[0], 10, 10);
@@ -301,7 +301,7 @@ test('Space picks up, the arrows carry, with the columns and the zones of the gr
     sortable.attach(root, dotnet);
 
     assert.equal(key(root, items[1], ' '), true);
-    root.setAttribute('data-omni-sortable-carrying', 'true');
+    root.setAttribute('data-lyra-sortable-carrying', 'true');
     assert.equal(key(root, items[1], 'ArrowDown'), true);
     assert.equal(key(root, items[1], 'Escape'), true);
     assert.deepEqual(named(dotnet, 'OnItemKey'), [
@@ -313,7 +313,7 @@ test('Space picks up, the arrows carry, with the columns and the zones of the gr
 
 test('Control and Space toggle the selection; keys on a control inside an item stay with it', () => {
     const dom = installDom();
-    const { root, items } = makeList(dom, { attributes: { 'data-omni-sortable-selectable': 'true' } });
+    const { root, items } = makeList(dom, { attributes: { 'data-lyra-sortable-selectable': 'true' } });
     const input = dom.el('input');
     items[0].append(input);
     const dotnet = dotnetRecorder();

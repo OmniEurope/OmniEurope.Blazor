@@ -24,18 +24,18 @@ export async function chartSteps(session, results) {
 
   // 1. A line: at a third and two thirds of a segment, the pointer is on the line, far from any dot, and the
   // nearest point lights up; on the dot itself, over the marker, too.
-  await session.visit('/components/line-charts', '#demo-chart-point-labels .omni-chart__point-zone');
+  await session.visit('/components/line-charts', '#demo-chart-point-labels .lyra-chart__point-zone');
   const place = (first, second, ratio) => evaluate(`(() => {
     const figure = document.getElementById('demo-chart-point-labels');
-    const line = figure.querySelector('polyline.omni-chart__line');
+    const line = figure.querySelector('polyline.lyra-chart__line');
     const a = line.points[${first}];
     const b = line.points[${second}];
     const point = new DOMPoint(a.x + (b.x - a.x) * ${ratio}, a.y + (b.y - a.y) * ${ratio}).matrixTransform(line.getScreenCTM());
     return JSON.stringify({ x: point.x, y: point.y });
   })()`).then(JSON.parse);
-  const lit = "[...document.querySelectorAll('#demo-chart-point-labels .omni-chart__point-mark')].filter(mark => getComputedStyle(mark).opacity === '1').length";
-  const shown = index => `${lit} === 1 && getComputedStyle(document.querySelectorAll('#demo-chart-point-labels .omni-chart__point-mark')[${index}]).opacity === '1'`;
-  const tip = "document.querySelector('.omni-title-tooltip.omni-title-tooltip--visible')?.textContent.trim()";
+  const lit = "[...document.querySelectorAll('#demo-chart-point-labels .lyra-chart__point-mark')].filter(mark => getComputedStyle(mark).opacity === '1').length";
+  const shown = index => `${lit} === 1 && getComputedStyle(document.querySelectorAll('#demo-chart-point-labels .lyra-chart__point-mark')[${index}]).opacity === '1'`;
+  const tip = "document.querySelector('.lyra-title-tooltip.lyra-title-tooltip--visible')?.textContent.trim()";
   const cases = [[0, 1, 0.3, 0, 'Alpha · 12 €'], [0, 1, 0.7, 1, 'Borealis · 30 €'], [1, 2, 0.3, 1, 'Borealis · 30 €'], [1, 2, 0.7, 2, 'Cygnus · 18 €'], [2, 3, 1, 3, 'Draco · 26 €']];
   for (const [first, second, ratio, index, text] of cases) {
     await settle('demo-chart-point-labels');
@@ -51,7 +51,7 @@ export async function chartSteps(session, results) {
 
   // A tip opened on the line stays at the pointer, and moves to the dot once the pointer reaches the dot of its
   // zone (R1-30). The arrow of the box is where the box points.
-  const tipPoints = "(() => { const box = document.querySelector('.omni-title-tooltip--visible'); return box.getBoundingClientRect().left + Number.parseFloat(box.style.getPropertyValue('--omni-title-tooltip-arrow')); })()";
+  const tipPoints = "(() => { const box = document.querySelector('.lyra-title-tooltip--visible'); return box.getBoundingClientRect().left + Number.parseFloat(box.style.getPropertyValue('--lyra-title-tooltip-arrow')); })()";
   await settle('demo-chart-point-labels');
   const onLine = await place(0, 1, 0.7);
   await mouse('mouseMoved', onLine, { button: 'none' });
@@ -67,9 +67,9 @@ export async function chartSteps(session, results) {
 
   // 2. A bar under the pointer, over the label written in it: its edge turns, the others step back; with
   // the highlight off, nothing moves.
-  await session.visit('/components/column-charts', '#demo-chart-inside-labels .omni-chart__label-on-bar');
+  await session.visit('/components/column-charts', '#demo-chart-inside-labels .lyra-chart__label-on-bar');
   await evaluate("document.getElementById('demo-chart-inside-labels').scrollIntoView({ block: 'center' })");
-  const bars = "#demo-chart-inside-labels .omni-chart__bars rect";
+  const bars = "#demo-chart-inside-labels .lyra-chart__bars rect";
   const state = () => evaluate(`JSON.stringify([...document.querySelectorAll('${bars}')].map(bar => ({ hover: bar.matches(':hover'), width: getComputedStyle(bar).strokeWidth, opacity: getComputedStyle(bar).opacity })))`).then(JSON.parse);
   const rest = await state();
   await hover(`${bars}:nth-of-type(1)`);
@@ -78,12 +78,12 @@ export async function chartSteps(session, results) {
   check(over[0].width === '2px' && over[0].opacity === '1' && over.slice(1).every(bar => bar.opacity === '0.6'), `barre non ressortie : ${JSON.stringify(over)}`);
   check(rest.every(bar => bar.opacity === '1'), `barres atténuées au repos : ${JSON.stringify(rest)}`);
   await away();
-  await evaluate("document.getElementById('demo-chart-inside-labels').classList.add('omni-chart--no-highlight')");
+  await evaluate("document.getElementById('demo-chart-inside-labels').classList.add('lyra-chart--no-highlight')");
   await hover(`${bars}:nth-of-type(1)`);
   await waitFor('la barre survolée sans mise en avant', `document.querySelector('${bars}').matches(':hover')`);
   const still = await state();
   check(still.every(bar => bar.opacity === '1') && still[0].width !== '2px', `barre mise en avant malgré la désactivation : ${JSON.stringify(still)}`);
-  await evaluate("document.getElementById('demo-chart-inside-labels').classList.remove('omni-chart--no-highlight')");
+  await evaluate("document.getElementById('demo-chart-inside-labels').classList.remove('lyra-chart--no-highlight')");
   await away();
   step('barre ressortie au survol, immobile une fois désactivée');
 
@@ -94,12 +94,12 @@ export async function chartSteps(session, results) {
     const luminance = values => { const [r, g, b] = values.map(value => { const unit = value / 255; return unit <= 0.04045 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
     const ratio = (a, b) => { const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (high + 0.05) / (low + 0.05); };
     const figure = document.getElementById('demo-chart-inside-labels');
-    const rects = [...figure.querySelectorAll('.omni-chart__bars rect')];
-    const texts = [...figure.querySelectorAll('.omni-chart__labels text')];
+    const rects = [...figure.querySelectorAll('.lyra-chart__bars rect')];
+    const texts = [...figure.querySelectorAll('.lyra-chart__labels text')];
     return JSON.stringify(texts.map((text, index) => {
       const box = text.getBoundingClientRect();
       const bar = rects[index].getBoundingClientRect();
-      const onBar = text.classList.contains('omni-chart__label-on-bar');
+      const onBar = text.classList.contains('lyra-chart__label-on-bar');
       return { text: text.textContent, onBar, inside: box.left >= bar.left && box.right <= bar.right, past: box.left >= bar.right, stroke: getComputedStyle(text).stroke, contrast: Number(ratio(rgb(getComputedStyle(text).fill), rgb(getComputedStyle(rects[index]).fill)).toFixed(2)) };
     }));
   })()`).then(JSON.parse);
@@ -109,38 +109,38 @@ export async function chartSteps(session, results) {
   };
   const light = await measure();
   verify(light, 'clair');
-  await evaluate("document.getElementById('demo-chart-inside-labels').setAttribute('data-omni-theme', 'dark')");
+  await evaluate("document.getElementById('demo-chart-inside-labels').setAttribute('data-lyra-theme', 'dark')");
   await pause(100);
   const dark = await measure();
   verify(dark, 'sombre');
-  await evaluate("document.getElementById('demo-chart-inside-labels').removeAttribute('data-omni-theme')");
+  await evaluate("document.getElementById('demo-chart-inside-labels').removeAttribute('data-lyra-theme')");
   step(`étiquettes lisibles sur leur barre (contraste mini ${Math.min(...[...light, ...dark].filter(label => label.onBar).map(label => label.contrast))})`);
 
   // 4. Between two bars the tip holds for 200 ms and the bar it names stays lit, leaving the chart lets both go at
   // once (R1-34), and the void of the plot shows nothing. The times are read in the page, not across the protocol.
-  await session.visit('/components/column-charts', '#demo-chart-inside-labels .omni-chart__label-on-bar');
+  await session.visit('/components/column-charts', '#demo-chart-inside-labels .lyra-chart__label-on-bar');
   await settle('demo-chart-inside-labels');
   const places = await evaluate(`(() => {
     const figure = document.getElementById('demo-chart-inside-labels');
-    const [a, b] = [...figure.querySelectorAll('.omni-chart__bars rect')].map(bar => bar.getBoundingClientRect());
+    const [a, b] = [...figure.querySelectorAll('.lyra-chart__bars rect')].map(bar => bar.getBoundingClientRect());
     return JSON.stringify({ bar: { x: a.left + a.width / 2, y: a.top + a.height / 2 }, gap: { x: a.left + 2, y: (a.bottom + b.top) / 2 } });
   })()`).then(JSON.parse);
-  const tipShown = "document.querySelector('.omni-title-tooltip--visible') !== null";
+  const tipShown = "document.querySelector('.lyra-title-tooltip--visible') !== null";
   await mouse('mouseMoved', places.bar, { button: 'none' });
   await waitFor('la bulle de la barre', tipShown);
   const named = await evaluate(tip);
   check(Boolean(named), 'bulle de barre sans texte');
-  const heldBar = "#demo-chart-inside-labels .omni-chart__part--held";
+  const heldBar = "#demo-chart-inside-labels .lyra-chart__part--held";
   // From the next pointerout on: when the box closed and when the bar let go.
   const timeRelease = `(() => {
-    const box = document.querySelector('.omni-title-tooltip');
+    const box = document.querySelector('.lyra-title-tooltip');
     const figure = document.getElementById('demo-chart-inside-labels');
     window.probeRelease?.watch.disconnect();
     const times = { out: null, tip: null, bar: null };
     document.addEventListener('pointerout', () => { times.out ??= performance.now(); }, { capture: true, once: true });
     const watch = new MutationObserver(() => {
-      if (!box.classList.contains('omni-title-tooltip--visible')) { times.tip ??= performance.now(); }
-      if (!figure.querySelector('.omni-chart__part--held')) { times.bar ??= performance.now(); }
+      if (!box.classList.contains('lyra-title-tooltip--visible')) { times.tip ??= performance.now(); }
+      if (!figure.querySelector('.lyra-chart__part--held')) { times.bar ??= performance.now(); }
     });
     watch.observe(box, { attributes: true, attributeFilter: ['class'] });
     watch.observe(figure, { attributes: true, attributeFilter: ['class'], subtree: true });
@@ -168,10 +168,10 @@ export async function chartSteps(session, results) {
   const emptied = await evaluate(`(() => {
     const figure = document.getElementById('demo-chart-inside-labels');
     const box = figure.querySelector('svg').getBoundingClientRect();
-    const rects = [...figure.querySelectorAll('.omni-chart__bars rect')].map(bar => bar.getBoundingClientRect());
+    const rects = [...figure.querySelectorAll('.lyra-chart__bars rect')].map(bar => bar.getBoundingClientRect());
     const last = rects.reduce((low, next) => next.width < low.width ? next : low);
     const point = { x: box.right - 12, y: last.top + last.height / 2 };
-    return JSON.stringify(document.elementFromPoint(point.x, point.y)?.closest('[data-omni-tip], title') ? null : point);
+    return JSON.stringify(document.elementFromPoint(point.x, point.y)?.closest('[data-lyra-tip], title') ? null : point);
   })()`).then(JSON.parse);
   check(emptied !== null, 'aucun vide de tracé trouvé à droite de la barre la plus courte');
   await mouse('mouseMoved', emptied, { button: 'none' });
@@ -185,34 +185,34 @@ export async function chartSteps(session, results) {
   await settle('demo-chart-donut-pieces');
   const inside = await evaluate(`(() => {
     const figure = document.getElementById('demo-chart-donut-pieces');
-    const path = figure.querySelector('path[data-omni-tip]');
+    const path = figure.querySelector('path[data-lyra-tip]');
     const box = path.getBoundingClientRect();
     for (let x = box.left; x < box.right; x += 3) for (let y = box.top; y < box.bottom; y += 3) {
-      if (document.elementFromPoint(x, y) === path) return JSON.stringify({ x, y, count: figure.querySelectorAll('path[data-omni-tip]').length });
+      if (document.elementFromPoint(x, y) === path) return JSON.stringify({ x, y, count: figure.querySelectorAll('path[data-lyra-tip]').length });
     }
     return 'null';
   })()`).then(JSON.parse);
   check(inside !== null && inside.count > 1, 'part du donut inatteignable au pointeur');
   await mouse('mouseMoved', inside, { button: 'none' });
   await waitFor('la bulle de la part', tipShown);
-  await waitFor('les autres parts en retrait', `[...document.querySelectorAll('#demo-chart-donut-pieces path[data-omni-tip]')].filter(path => getComputedStyle(path).opacity === '0.6').length === ${inside.count - 1}`);
+  await waitFor('les autres parts en retrait', `[...document.querySelectorAll('#demo-chart-donut-pieces path[data-lyra-tip]')].filter(path => getComputedStyle(path).opacity === '0.6').length === ${inside.count - 1}`);
   await away();
   step(`donut en morceaux : ${inside.count} parts, la survolée reste, les autres en retrait`);
 
   // 6. A click on a line keeps that series alone and the value axis follows (R1-36); the legend brings the other back.
-  await session.visit('/components/line-charts', '#chart-legend-right .omni-chart__point-zone');
+  await session.visit('/components/line-charts', '#chart-legend-right .lyra-chart__point-zone');
   await settle('chart-legend-right');
   const onSeries = await evaluate(`(() => {
     const figure = document.getElementById('chart-legend-right');
-    const line = figure.querySelector('polyline.omni-chart__line');
+    const line = figure.querySelector('polyline.lyra-chart__line');
     const [a, b] = [line.points[1], line.points[2]];
     const point = new DOMPoint((a.x + b.x) / 2, (a.y + b.y) / 2).matrixTransform(line.getScreenCTM());
     return JSON.stringify({ x: point.x, y: point.y });
   })()`).then(JSON.parse);
-  const areas = "document.querySelectorAll('#chart-legend-right .omni-chart__area').length";
-  const lines = "document.querySelectorAll('#chart-legend-right polyline.omni-chart__line').length";
+  const areas = "document.querySelectorAll('#chart-legend-right .lyra-chart__area').length";
+  const lines = "document.querySelectorAll('#chart-legend-right polyline.lyra-chart__line').length";
   // The line itself: redrawn on another scale when the value axis follows the series left.
-  const ticks = "document.querySelector('#chart-legend-right polyline.omni-chart__line').getAttribute('points')";
+  const ticks = "document.querySelector('#chart-legend-right polyline.lyra-chart__line').getAttribute('points')";
   check(await evaluate(`${areas} >= 1 && ${lines} === 1`), 'exemple sans courbe et aire');
   const before = await evaluate(ticks);
   await mouse('mouseMoved', onSeries, { button: 'none' });

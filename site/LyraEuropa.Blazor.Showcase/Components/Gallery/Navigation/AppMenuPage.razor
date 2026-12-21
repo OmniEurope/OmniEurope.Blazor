@@ -1,0 +1,63 @@
+@page "/components/app-menu"
+@using LyraEuropa.Blazor.Showcase.Examples.Navigation
+
+<GalleryPageFrame Slug="app-menu">
+    <Settings>
+        <LyraSettingsSection Title="@Text["AppMenuSettingsTitle"]" Description="@Text["AppMenuSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["AppMenuAccount"]" Description="@Text["AppMenuAccountDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.User" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="WithAccount" aria-label="@Text["AppMenuAccount"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AppMenuUserDisplay"]" Description="@Text["AppMenuUserDisplayDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.User" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraAppMenuUserDisplay" Options="@UserDisplayOptions" @bind-Value="UserDisplay" Label="@Text["AppMenuUserDisplay"]" Disabled="@(!WithAccount)" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AppMenuLanguages"]" Description="@Text["AppMenuLanguagesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Globe" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="WithLanguages" aria-label="@Text["AppMenuLanguages"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AppMenuFlags"]" Description="@Text["AppMenuFlagsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Image" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowFlags" aria-label="@Text["AppMenuFlags"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AppMenuSettings"]" Description="@Text["AppMenuSettingsRowDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Settings" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="WithSettings" aria-label="@Text["AppMenuSettings"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AppMenuSignOut"]" Description="@Text["AppMenuSignOutDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.SignOut" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="WithSignOut" aria-label="@Text["AppMenuSignOut"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview gallery-menu-bar">
+            <HeaderContent>@Text["AppMenuPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <AppMenuExample WithAccount="WithAccount"
+                                UserDisplay="UserDisplay"
+                                WithLanguages="WithLanguages"
+                                ShowFlags="ShowFlags"
+                                WithSettings="WithSettings"
+                                WithSignOut="WithSignOut" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

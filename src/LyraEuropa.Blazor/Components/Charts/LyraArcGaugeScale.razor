@@ -1,0 +1,8 @@
+@namespace LyraEuropa.Blazor.Components
+<g class="lyra-arc-gauge__scale">
+    <path class="lyra-arc-gauge__track" d="@LyraChartGeometry.Gauge(100)" />
+    @* Values left without bounds take the scale's, so the bounds are written once. *@
+    <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
+    <text class="lyra-arc-gauge__limit" x="10" y="60" text-anchor="middle">@LyraChartGeometry.Display(Minimum)</text>
+    <text class="lyra-arc-gauge__limit" x="90" y="60" text-anchor="middle">@LyraChartGeometry.Display(Maximum)</text>
+</g>

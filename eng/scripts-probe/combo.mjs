@@ -120,7 +120,7 @@ export async function comboSteps(session, results) {
   step('ReplaceTextOnType : entrer dans le champ à la souris en sélectionne le texte, que le relâchement ne défait pas');
 
   // 6. Escape in a dialog (the owner's decision of 2026-11-05): the Escape that closes the open list of a field
-  // inside an OmniDialog must not close the dialog, the next one does. The dialog closes on a Blazor handler, so a
+  // inside an LyraDialog must not close the dialog, the next one does. The dialog closes on a Blazor handler, so a
   // list that consumes Escape has to keep it from reaching it. Each field is driven by real keys and real clicks.
   const dialogOpen = id => evaluate(`document.getElementById(${JSON.stringify(id)}) !== null`);
   const openDialog = async (buttonId, dialogId) => {
@@ -156,7 +156,7 @@ export async function comboSteps(session, results) {
   check(await dialogOpen('fields-dialog'), 'Le premier Échap, qui ferme la liste de l\'autocomplétion, a aussi fermé le dialogue.');
   check(await valueOf('fields-dialog-model') === 'model-m', `Échap a changé le champ : « ${await valueOf('fields-dialog-model')} ».`);
   await closeDialogByEscape('fields-dialog');
-  step('Échap dans un dialogue : la liste ouverte d\'un OmniAutocomplete se ferme, le dialogue reste ouvert et un second Échap le ferme');
+  step('Échap dans un dialogue : la liste ouverte d\'un LyraAutocomplete se ferme, le dialogue reste ouvert et un second Échap le ferme');
 
   // 6b. The Tab trap of the dialog still works with a list open (its native listener is not reached by the Blazor
   // stop of the key): Tab and Shift+Tab leave the field for its neighbours, inside the dialog.
@@ -169,7 +169,7 @@ export async function comboSteps(session, results) {
   await shiftTab();
   await waitFor('le focus revenu à l\'autocomplétion, sa liste rouverte', `document.activeElement === ${field('fields-dialog-model')} && ${field('fields-dialog-model')}.getAttribute('aria-expanded') === 'true'`);
   check(await inDialog('fields-dialog'), 'Le focus a quitté le dialogue : le piège de Tab est cassé.');
-  await evaluate("document.getElementById('fields-dialog').querySelector('.omni-dialog__close').focus()");
+  await evaluate("document.getElementById('fields-dialog').querySelector('.lyra-dialog__close').focus()");
   await closeDialogByEscape('fields-dialog');
   step('Échap dans un dialogue : le piège de Tab du dialogue fonctionne avec une liste ouverte (Tab et Maj+Tab passent aux champs voisins du dialogue)');
 
@@ -194,7 +194,7 @@ export async function comboSteps(session, results) {
   check(multiSelectEscape.inputs.length === 0, `Le champ de recherche a reçu un événement input à l'Échap : ${JSON.stringify(multiSelectEscape.inputs)}.`);
   check(await evaluate("document.getElementById('fields-dialog-state').textContent.includes('search: ger')"), 'Le texte de recherche lié n\'est plus « ger » : .NET a reçu un champ vidé.');
   await closeDialogByEscape('fields-dialog');
-  step('Échap dans un dialogue : le panneau de l\'OmniMultiSelect se ferme, le dialogue reste ouvert, le texte du filtre reste (jamais vidé, .NET ne reçoit rien) et un second Échap ferme le dialogue');
+  step('Échap dans un dialogue : le panneau de l\'LyraMultiSelect se ferme, le dialogue reste ouvert, le texte du filtre reste (jamais vidé, .NET ne reçoit rien) et un second Échap ferme le dialogue');
 
   // 6d. The filterable drop-down is an autocomplete: same behaviour.
   await openDialog('fields-dialog-open', 'fields-dialog');
@@ -205,21 +205,21 @@ export async function comboSteps(session, results) {
   await pause(300);
   check(await dialogOpen('fields-dialog'), 'Le premier Échap, qui ferme la liste du choix filtrable, a aussi fermé le dialogue.');
   await closeDialogByEscape('fields-dialog');
-  step('Échap dans un dialogue : la liste d\'un OmniDropDown filtrable se ferme, le dialogue reste ouvert et un second Échap le ferme');
+  step('Échap dans un dialogue : la liste d\'un LyraDropDown filtrable se ferme, le dialogue reste ouvert et un second Échap le ferme');
 
   // 6e. The character search of the HTML editor: Escape closes the panel, the key is cancelled so the browser does
   // not empty the search field, the focus goes back to the surface and the dialog stays open; a second Escape closes it.
   await session.visit('/components/html-editor', '#editor-dialog-open');
   await openDialog('editor-dialog-open', 'editor-dialog');
-  await waitFor('la surface de l\'éditeur prête', "document.getElementById('editor-in-dialog')?.getAttribute('data-omni-ready') === 'true'");
+  await waitFor('la surface de l\'éditeur prête', "document.getElementById('editor-in-dialog')?.getAttribute('data-lyra-ready') === 'true'");
   await clickOn('#editor-dialog [data-command="insert-special-character"]');
-  await waitFor('le panneau des caractères ouvert', "document.querySelector('#editor-dialog .omni-html-editor__char-search') !== null");
-  await clickOn('#editor-dialog .omni-html-editor__char-search');
+  await waitFor('le panneau des caractères ouvert', "document.querySelector('#editor-dialog .lyra-html-editor__char-search') !== null");
+  await clickOn('#editor-dialog .lyra-html-editor__char-search');
   await typeText('eur');
-  await waitFor('le texte cherché dans le champ', "document.querySelector('#editor-dialog .omni-html-editor__char-search').value === 'eur'");
-  await watchEscape('#editor-dialog .omni-html-editor__char-search', '__charSearchEscape');
+  await waitFor('le texte cherché dans le champ', "document.querySelector('#editor-dialog .lyra-html-editor__char-search').value === 'eur'");
+  await watchEscape('#editor-dialog .lyra-html-editor__char-search', '__charSearchEscape');
   await escape();
-  await waitFor('le panneau des caractères refermé par Échap', "document.querySelector('#editor-dialog .omni-html-editor__char-search') === null");
+  await waitFor('le panneau des caractères refermé par Échap', "document.querySelector('#editor-dialog .lyra-html-editor__char-search') === null");
   await pause(300);
   check(await dialogOpen('editor-dialog'), 'Échap dans la recherche de caractères a fermé le dialogue.');
   const charSearchEscape = await evaluate('window.__charSearchEscape');
@@ -231,26 +231,26 @@ export async function comboSteps(session, results) {
 
   // 6f. The date, date and time and time pickers: their panel is fixed to the window, and the Escape that closes it
   // must not close the dialog, the next one does, with the focus in the panel or in the text field of the picker.
-  // The picker closes on Escape through a keydown listener that omni-focus.js attaches a few milliseconds after the
+  // The picker closes on Escape through a keydown listener that lyra-focus.js attaches a few milliseconds after the
   // panel shows (3 to 20 ms measured). With the focus still on the toggle that opened it, the picker closes the
   // panel itself until then: the Escape goes at once, without waiting. Once the focus is moved into the text field,
   // only the script hears Escape, and a probe can type faster than it attaches (a person cannot): that case waits
   // for the listener, which the debugger reports, instead of a fixed time.
   const pickerListens = async id => {
-    const { result } = await session.send('Runtime.evaluate', { expression: `document.getElementById(${JSON.stringify(id)}).closest('.omni-date')` });
+    const { result } = await session.send('Runtime.evaluate', { expression: `document.getElementById(${JSON.stringify(id)}).closest('.lyra-date')` });
     const { listeners } = await session.send('DOMDebugger.getEventListeners', { objectId: result.objectId });
     await session.send('Runtime.releaseObject', { objectId: result.objectId });
     return listeners.some(listener => listener.type === 'keydown');
   };
   await session.visit('/components/multi-select', '#fields-dialog-open');
   for (const [id, label] of [['fields-dialog-date', 'date'], ['fields-dialog-moment', 'date et heure'], ['fields-dialog-time', 'heure']]) {
-    const panel = '#fields-dialog .omni-calendar';
+    const panel = '#fields-dialog .lyra-calendar';
     for (const fromField of [false, true]) {
       await openDialog('fields-dialog-open', 'fields-dialog');
-      await clickOn(`#${id} ~ .omni-date__toggle`);
+      await clickOn(`#${id} ~ .lyra-date__toggle`);
       // Seen once, never reproduced: the click on the toggle opened no panel. The failure says what the page held.
       await waitFor(`le panneau du sélecteur de ${label} ouvert`, `document.querySelector('${panel}') !== null`).catch(async error => {
-        const state = await evaluate(`JSON.stringify((() => { const toggle = document.querySelector('#${id} ~ .omni-date__toggle'); const box = toggle?.getBoundingClientRect(); const hit = box ? document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) : null; return { expanded: toggle?.getAttribute('aria-expanded') ?? null, disabled: toggle?.disabled ?? null, box: box ? [Math.round(box.left), Math.round(box.top), Math.round(box.width), Math.round(box.height)] : null, hit: hit ? hit.tagName.toLowerCase() + '.' + String(hit.className.baseVal ?? hit.className).split(' ')[0] : null, hitIsToggle: !!hit && !!toggle && toggle.contains(hit), active: document.activeElement?.id || document.activeElement?.tagName, dialog: !!document.querySelector('#fields-dialog'), panels: document.querySelectorAll('.omni-calendar').length }; })())`);
+        const state = await evaluate(`JSON.stringify((() => { const toggle = document.querySelector('#${id} ~ .lyra-date__toggle'); const box = toggle?.getBoundingClientRect(); const hit = box ? document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) : null; return { expanded: toggle?.getAttribute('aria-expanded') ?? null, disabled: toggle?.disabled ?? null, box: box ? [Math.round(box.left), Math.round(box.top), Math.round(box.width), Math.round(box.height)] : null, hit: hit ? hit.tagName.toLowerCase() + '.' + String(hit.className.baseVal ?? hit.className).split(' ')[0] : null, hitIsToggle: !!hit && !!toggle && toggle.contains(hit), active: document.activeElement?.id || document.activeElement?.tagName, dialog: !!document.querySelector('#fields-dialog'), panels: document.querySelectorAll('.lyra-calendar').length }; })())`);
         throw new Error(`${error.message} État : ${state}`);
       });
       if (fromField) {
@@ -282,7 +282,7 @@ export async function comboSteps(session, results) {
   await shiftTab();
   await waitFor('le focus revenu au résumé de la sélection multiple', "document.activeElement === document.querySelector('#fields-dialog-countries > summary')");
   const visited = [];
-  await evaluate("document.querySelector('#fields-dialog .omni-dialog__close').focus()");
+  await evaluate("document.querySelector('#fields-dialog .lyra-dialog__close').focus()");
   for (let turn = 0; turn < 16; turn++) {
     const before = await evaluate('document.activeElement' + ".outerHTML.slice(0, 80)");
     await tab();
@@ -293,7 +293,7 @@ export async function comboSteps(session, results) {
     visited.push(after.html);
   }
   check(new Set(visited).size >= 8, `Le cycle de Tab du dialogue ne parcourt pas ses champs : ${JSON.stringify(visited)}.`);
-  await evaluate("document.querySelector('#fields-dialog .omni-dialog__close').focus()");
+  await evaluate("document.querySelector('#fields-dialog .lyra-dialog__close').focus()");
   await closeDialogByEscape('fields-dialog');
   step('Tab dans un dialogue : le cycle ne compte que les éléments visibles (le champ de filtre d\'une sélection multiple fermée est ignoré, son résumé garde un arrêt)');
 }

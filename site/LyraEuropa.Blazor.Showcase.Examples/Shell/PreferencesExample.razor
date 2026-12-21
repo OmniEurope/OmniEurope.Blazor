@@ -1,0 +1,40 @@
+@* A preference written through LyraPreferences, the service AddLyraEuropaBlazor registers. The value is kept
+   in the browser first; when the host registers a store (AddLyraEuropaPreferences), it is also written
+   there and the store wins when it holds a later value. The two lines below read the same key from both
+   places, the second straight from ILyraPreferenceStore, so the example shows what the store really holds
+   instead of assuming it: a host without a store says so, a store that cannot be reached says so. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraFormField For="preferences-value">
+        <LabelContent>Demonstration value</LabelContent>
+        <ChildContent><LyraTextBox Id="preferences-value" @bind-Value="Value" Placeholder="Demonstration value" /></ChildContent>
+    </LyraFormField>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Wrap="true">
+        <LyraButton Id="preferences-save" Busy="Working" OnClick="SaveAsync">Save</LyraButton>
+        <LyraButton Id="preferences-delete" Variant="LyraButtonVariant.Danger" Busy="Working" OnClick="RemoveAsync">Delete</LyraButton>
+        <LyraButton Id="preferences-sync" Variant="LyraButtonVariant.Secondary" Busy="Working" OnClick="SyncAsync">Synchronize now</LyraButton>
+    </LyraStack>
+    <LyraDescriptionList>
+        <LyraDescriptionItem Term="Value read by LyraPreferences (this browser)"><LyraText Id="preferences-stored">@Display(Stored)</LyraText></LyraDescriptionItem>
+        <LyraDescriptionItem Term="@StoreTerm"><LyraText Id="preferences-database">@(HasStore ? Display(DatabaseValue) : "(no store)")</LyraText></LyraDescriptionItem>
+    </LyraDescriptionList>
+    @if (!HasStore)
+    {
+        <LyraAlert Id="preferences-status" Severity="LyraSeverity.Info">No preference store is registered in this host: the value stays in this browser and never reaches a database.</LyraAlert>
+    }
+    else if (StoreFailure is not null)
+    {
+        <LyraAlert Id="preferences-status" Severity="LyraSeverity.Warning">The store could not be reached (@StoreFailure). The value stays in this browser and is sent again at the next synchronization.</LyraAlert>
+    }
+    else if (!InSync)
+    {
+        <LyraAlert Id="preferences-status" Severity="LyraSeverity.Warning">The store does not hold this value yet: it stays in this browser and is sent at the next synchronization.</LyraAlert>
+    }
+    else
+    {
+        <LyraAlert Id="preferences-status" Severity="LyraSeverity.Success">The store holds the value this browser holds.</LyraAlert>
+    }
+    @if (SyncFailed)
+    {
+        <LyraAlert Id="preferences-sync-failure" Severity="LyraSeverity.Warning">The synchronization is unavailable. The local value is kept.</LyraAlert>
+    }
+</LyraStack>

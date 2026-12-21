@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
-# PLAN-001 : Remise d'équerre d'OmniEurope.Blazor au standard du kit (phase A)
+# PLAN-001 : Remise d'équerre d'LyraEuropa.Blazor au standard du kit (phase A)
 
 > Statut : **terminé** le 2026-09-29, 4 lots sur 4 (clos par `a4cc4cf`) ; la proposition au kit est
 > abandonnée. Plan fils du lot 7 du plan maître le kit PLAN-001, établi le 2026-09-19.
@@ -19,8 +19,8 @@ exception justifiée.
 - Branche `develop`, à jour avec `origin/develop` avant ce plan. `origin` est GitHub public : rien
   n'est poussé par ce plan. Pré-vol : le `.gitignore` modifié (ligne `/docs/mistakes.md` remplacée par
   `/docs/build-and-ci-pitfalls.md`, aucun secret) est commité tel quel dans `1a3c4a2`.
-- Tests (Release, `dotnet test OmniEurope.Blazor.slnx --configuration Release --no-build`, TRX) :
-  `OmniEurope.Blazor.Tests` 1477/1477, `OmniEurope.Analyzers.Tests` 9/9, 0 échec, 0 ignoré.
+- Tests (Release, `dotnet test LyraEuropa.Blazor.slnx --configuration Release --no-build`, TRX) :
+  `LyraEuropa.Blazor.Tests` 1477/1477, `LyraEuropa.Analyzers.Tests` 9/9, 0 échec, 0 ignoré.
 - le contrôle des règles : 129 constats, `STD-I18N` 125, `STD-FOCUS` 2, `STD-SDKPIN` 2.
   Aucun constat dans `src/` pour `STD-I18N`.
 - `audit-projects.ps1 -Structure` : 8 écarts (`.gitmessage`, `global.json`, le lanceur local,
@@ -34,7 +34,7 @@ exception justifiée.
   et sa maquette).
 - Fichiers d'agent volontairement ignorés (dépôt public) : `AGENTS.md`, `docs/agents.md`,
   `docs/code-rules.md`, `docs/test-config.md`, `docs/build-and-ci-pitfalls.md`, `plans/`.
-- Hôtes navigables : `samples/OmniEurope.Blazor.Catalog` (Server) et `site/OmniEurope.Blazor.Showcase`
+- Hôtes navigables : `samples/LyraEuropa.Blazor.Catalog` (Server) et `site/LyraEuropa.Blazor.Showcase`
   (WebAssembly). Aucun lanceur avant ce plan (seulement une configuration locale).
 
 ## Décisions (validées le 2026-09-18 dans le plan maître)
@@ -91,12 +91,12 @@ exception justifiée.
    `docs/retrospectives/` sont commités sur `develop` et seront publiés au prochain push. Choix :
    les publier (standard du kit), ou ignorer `docs/plans/` sauf le registre (écart au kit à porter par
    un ADR). À trancher avant tout push de `develop`.
-4. **`STD-FOCUS` (2)** : `src/OmniEurope.Blazor/Components/Actions/OmniSplitButton.razor:22` (menu
-   ouvert par clic) et `src/OmniEurope.Blazor/Components/Overlays/OmniDialog.razor:25` (bouton de
+4. **`STD-FOCUS` (2)** : `src/LyraEuropa.Blazor/Components/Actions/LyraSplitButton.razor:22` (menu
+   ouvert par clic) et `src/LyraEuropa.Blazor/Components/Overlays/LyraDialog.razor:25` (bouton de
    fermeture d'un dialogue modal). Ce sont des focus d'interaction sur une surcouche ouverte par
    l'utilisateur, pas un focus de démarrage ou de navigation ; le registre local adapte `STD-FOCUS`
    dans ce sens et `STD-DIALOG` exige le déplacement du focus dans le dialogue. Le focus réel est géré
-   par `omni-focus.js` (`activateMenu`, `restoreFocus`) ; l'attribut du dialogue est figé par
+   par `lyra-focus.js` (`activateMenu`, `restoreFocus`) ; l'attribut du dialogue est figé par
    `OptInEvolutionTests` (ligne 64). Classement : faux positifs de bibliothèque. Choix : documenter
    l'exception dans `docs/accessibility-contract.md` et adopter l'exclusion proposée au lot 4, ou
    retirer les attributs (changement de comportement et de test, hors phase A).
@@ -120,7 +120,7 @@ Controle : `launcher-check -Path <dépôt>` : `OK version 1.0.0`. le lanceur loc
 SDK (`SDK 10.0.401 (floor 10.0.401, latest published 10.0.401)`), ligne `[rules]`, build Debug vert,
 `Library` 1477/1477 et `Analyzers` 9/9 (TRX), identiques au décompte Release d'avant. le lanceur local -s` :
 `Catalog ready`, `Showcase ready`, `GET /` en 200 sur 5270 et 5280 (et `/_framework/blazor.webassembly.js`
-en 200). Seconde exécution `-s` : elle arrête les 4 processus de la première (`OmniEurope.Blazor.Catalog.exe`,
+en 200). Seconde exécution `-s` : elle arrête les 4 processus de la première (`LyraEuropa.Blazor.Catalog.exe`,
 le serveur de développement WebAssembly et les deux `dotnet run`), redémarre sur les mêmes ports
 avec de nouveaux PID, qui répondent 200 après l'arrêt de la première exécution (sortie 1 de celle-ci,
 comportement du cœur quand un composant s'arrête). Le contrôle des règles : `STD-SDKPIN` passe de 2 à 1
@@ -159,7 +159,7 @@ Controle du 2026-09-20 : `launcher-check -Path <dépôt>` : `OK version 1.0.1`, 
 identiques au décompte d'avant le lot, code de sortie 0. le lanceur local -s` : `Catalog ready`,
 `Showcase ready`, `GET /` en 200 sur 5270 et 5280. Seconde exécution `-s` : elle nomme et arrête les
 4 processus de la première (`dotnet.exe` PID 27092 sous `samples\`, `dotnet.exe` PID 4932 et 19732
-sous `site\`, `OmniEurope.Blazor.Catalog.exe` PID 3364 sous `samples\`), la première sort en 1
+sous `site\`, `LyraEuropa.Blazor.Catalog.exe` PID 3364 sous `samples\`), la première sort en 1
 (`Showcase stopped (state Completed, exit code -1)`) et la seconde répond 200 sur les deux ports.
 Le contrôle des règles : 128 constats avant, 125 après (les 3 exclusions sont imprimées avec leur
 raison) ; le reliquat est entièrement `STD-I18N` (lot 4).
@@ -179,10 +179,10 @@ tous `STD-I18N`.
 | Règle | Nombre | Où | Classement |
 |---|---|---|---|
 | `STD-SDKPIN` | 1 | `global.json` | exclu au lot 2 (ADR-001), puis conforme depuis [ADR-002](../../../adr/ADR-002-sdk-floor-latestfeature-pinned-implicit-packs.md) (plancher `latestFeature`) : l'exclusion a quitté la configuration locale du contrôle des règles |
-| `STD-FOCUS` | 2 | `src/.../OmniSplitButton.razor:22`, `src/.../OmniDialog.razor:25` | exclus au lot 2, raison `docs/accessibility-contract.md` |
-| `STD-I18N` | 9 | `tests/OmniEurope.Blazor.Tests/*TestHost.razor` (`ChartProjectionTestHost` 2, `ChartTestHost` 2, `NumericColumnsTestHost` 2, `NavigationTestHost` 1, `SelectionTestHost` 1, `WizardTestHost` 1) | faux positifs : hôtes de test bUnit, jamais livrés |
+| `STD-FOCUS` | 2 | `src/.../LyraSplitButton.razor:22`, `src/.../LyraDialog.razor:25` | exclus au lot 2, raison `docs/accessibility-contract.md` |
+| `STD-I18N` | 9 | `tests/LyraEuropa.Blazor.Tests/*TestHost.razor` (`ChartProjectionTestHost` 2, `ChartTestHost` 2, `NumericColumnsTestHost` 2, `NavigationTestHost` 1, `SelectionTestHost` 1, `WizardTestHost` 1) | faux positifs : hôtes de test bUnit, jamais livrés |
 | `STD-I18N` | 2 | `site/.../Demos/FormDemo.razor:8` (`Camille Durand`), `:39` (`https://exemple.eu`) | faux positifs : nom propre et URL d'exemple, valeurs non traduisibles |
-| `STD-I18N` | 114 | 24 démos de `site/OmniEurope.Blazor.Showcase/Components/Demos/` | vrais constats |
+| `STD-I18N` | 114 | 24 démos de `site/LyraEuropa.Blazor.Showcase/Components/Demos/` | vrais constats |
 
 Preuve du classement `STD-I18N` : la bibliothèque (`src/`) n'a aucun constat ; ses textes par défaut
 passent par `IStringLocalizer<AppStrings>` (`docs/localization.md`). La vitrine est bilingue :

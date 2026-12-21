@@ -1,0 +1,135 @@
+/* LyraMediaStage: one main item and a strip of thumbnails, from the width of the stage itself (container queries).
+   Every item is a direct child of .lyra-media-stage__items, in the order of the items, so the markup never moves an
+   element when the main item changes: the main one is taken out of the flow (position: absolute, against the frame,
+   which is not a scroll container, so it neither scrolls nor is clipped with the strip) and sized to 16:9 from the
+   width of the stage; the thumbnails are the strip's flow items, a row that scrolls sideways when narrow and a column
+   that scrolls down when wide. Nothing here is a style attribute: the sizes are all lengths of the container.
+   --lyra-media-stage-main-max-height (40rem) caps the main item; --lyra-media-stage-thumb-width replaces the width of
+   a thumbnail (9rem narrow, 14% of the stage clamped between 8 and 12rem wide); --lyra-media-stage-gap (the small
+   space) is the space between items. Frames, tokens and shadows only: no one-sided border or bar. */
+.lyra-media-stage { container-type: inline-size; display: block; min-inline-size: 0; overflow: clip; overflow-clip-margin: 0.25rem; }
+.lyra-media-stage__frame { --lyra-media-stage-main-block: min(56.25cqw, var(--lyra-media-stage-main-max-height, 40rem)); box-sizing: border-box; padding-block-start: calc(var(--lyra-media-stage-main-block) + var(--lyra-media-stage-gap, var(--lyra-space-sm))); position: relative; }
+.lyra-media-stage--single > .lyra-media-stage__frame { padding-block-start: var(--lyra-media-stage-main-block); }
+.lyra-media-stage--empty > .lyra-media-stage__frame { padding-block-start: 0; }
+.lyra-media-stage__items { box-sizing: border-box; display: flex; flex-direction: row; gap: var(--lyra-media-stage-gap, var(--lyra-space-sm)); margin: -0.1875rem; min-inline-size: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding: 0.1875rem; scrollbar-width: thin; }
+.lyra-media-stage__item { background: var(--lyra-color-surface-muted); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-sizing: border-box; flex: 0 0 var(--lyra-media-stage-thumb-width, 9rem); inline-size: var(--lyra-media-stage-thumb-width, 9rem); isolation: isolate; aspect-ratio: 16 / 9; min-inline-size: 0; overflow: hidden; position: relative; }
+.lyra-media-stage__item--main { aspect-ratio: auto; block-size: var(--lyra-media-stage-main-block); flex: none; inline-size: auto; inset-block-start: 0; inset-inline: 0; position: absolute; }
+.lyra-media-stage__content { block-size: 100%; display: grid; inline-size: 100%; min-block-size: 0; min-inline-size: 0; }
+.lyra-media-stage__content > * { min-block-size: 0; min-inline-size: 0; }
+/* A thumbnail is picked by its button, which covers it under the content: the content lets a click through, except on
+   its own controls. */
+.lyra-media-stage__item:not(.lyra-media-stage__item--main) > .lyra-media-stage__content { pointer-events: none; position: relative; z-index: 1; }
+.lyra-media-stage__item:not(.lyra-media-stage__item--main) > .lyra-media-stage__content :is(a, button, input, select, textarea, summary, label, [role="button"], [tabindex], [contenteditable="true"]) { pointer-events: auto; }
+.lyra-media-stage__select { appearance: none; background: transparent; border: 0; border-radius: inherit; cursor: pointer; inset: 0; margin: 0; padding: 0; position: absolute; z-index: 0; }
+.lyra-media-stage__item:not(.lyra-media-stage__item--main):hover { box-shadow: 0 0 0 var(--lyra-border-width) var(--lyra-color-accent); }
+.lyra-media-stage__item:has(> .lyra-media-stage__select:focus-visible) { box-shadow: var(--lyra-focus-ring); }
+.lyra-media-stage__select:focus-visible { outline: none; }
+.lyra-media-stage__item--main:focus { outline: none; }
+.lyra-media-stage__item--main:focus-visible { box-shadow: var(--lyra-focus-ring); }
+.lyra-media-stage__badge { align-items: center; background: color-mix(in srgb, var(--lyra-color-surface) 88%, transparent); border-radius: var(--lyra-radius-sm); box-shadow: var(--lyra-layer-shadow); color: var(--lyra-color-text); block-size: var(--lyra-control-height); display: inline-flex; inline-size: var(--lyra-control-height); inset-block-start: var(--lyra-space-xs); inset-inline-end: var(--lyra-space-xs); justify-content: center; opacity: 0; padding: 0; pointer-events: none; position: absolute; z-index: 2; }
+.lyra-media-stage__item:is(:hover, :has(> .lyra-media-stage__select:focus-visible)) > .lyra-media-stage__badge { opacity: 1; }
+@media (hover: none) { .lyra-media-stage__badge { opacity: 1; } }
+
+/* Wide: the main item on the left, the thumbnails in a column on the right as tall as the main item. */
+@container (min-width: 40rem) {
+  .lyra-media-stage__frame { --lyra-media-stage-thumb: var(--lyra-media-stage-thumb-width, clamp(8rem, 14cqw, 12rem)); --lyra-media-stage-main-inline: calc(100cqw - var(--lyra-media-stage-thumb) - var(--lyra-media-stage-gap, var(--lyra-space-sm))); --lyra-media-stage-main-block: min(calc(var(--lyra-media-stage-main-inline) * 9 / 16), var(--lyra-media-stage-main-max-height, 40rem)); column-gap: var(--lyra-media-stage-gap, var(--lyra-space-sm)); display: grid; grid-template-columns: minmax(0, 1fr) var(--lyra-media-stage-thumb); padding-block-start: 0; }
+  .lyra-media-stage--single > .lyra-media-stage__frame { --lyra-media-stage-main-inline: 100cqw; grid-template-columns: minmax(0, 1fr); padding-block-start: 0; }
+  .lyra-media-stage--empty > .lyra-media-stage__frame { --lyra-media-stage-main-block: 0px; }
+  .lyra-media-stage__items { block-size: calc(var(--lyra-media-stage-main-block) + 0.375rem); flex-direction: column; grid-column: 2; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; }
+  .lyra-media-stage--single > .lyra-media-stage__frame > .lyra-media-stage__items { grid-column: 1; }
+  .lyra-media-stage__item { flex: none; inline-size: 100%; }
+  .lyra-media-stage__item--main { inline-size: var(--lyra-media-stage-main-inline); inset-inline: 0 auto; }
+}
+
+/* Grid layout: the same flat list, every item in an equal 16:9 frame, in --lyra-media-stage-grid-columns columns
+   (the lyra-media-stage--columns-N class) and as many rows as the items need (lyra-media-stage--rows-N). A frame is
+   the width of its column, made smaller so that all the rows fit --lyra-media-stage-main-max-height (40rem), the cap of
+   the main item; the frames are then centred. Beyond six rows the frames keep the width of their column. Nothing
+   scrolls and there is no thumbnail strip, at any width. These rules come after the container query on purpose: at
+   the same specificity, the later rule wins. */
+.lyra-media-stage--grid { --lyra-media-stage-grid-columns: 1; --lyra-media-stage-grid-rows: 1; }
+.lyra-media-stage--columns-2 { --lyra-media-stage-grid-columns: 2; }
+.lyra-media-stage--columns-3 { --lyra-media-stage-grid-columns: 3; }
+.lyra-media-stage--columns-4 { --lyra-media-stage-grid-columns: 4; }
+.lyra-media-stage--columns-5 { --lyra-media-stage-grid-columns: 5; }
+.lyra-media-stage--columns-6 { --lyra-media-stage-grid-columns: 6; }
+.lyra-media-stage--rows-2 { --lyra-media-stage-grid-rows: 2; }
+.lyra-media-stage--rows-3 { --lyra-media-stage-grid-rows: 3; }
+.lyra-media-stage--rows-4 { --lyra-media-stage-grid-rows: 4; }
+.lyra-media-stage--rows-5 { --lyra-media-stage-grid-rows: 5; }
+.lyra-media-stage--rows-6 { --lyra-media-stage-grid-rows: 6; }
+.lyra-media-stage--grid > .lyra-media-stage__frame { display: block; padding-block-start: 0; }
+.lyra-media-stage--grid .lyra-media-stage__items {
+  --lyra-media-stage-grid-gap: var(--lyra-media-stage-gap, var(--lyra-space-sm));
+  --lyra-media-stage-grid-column: calc((100cqw - (var(--lyra-media-stage-grid-columns) - 1) * var(--lyra-media-stage-grid-gap)) / var(--lyra-media-stage-grid-columns));
+  --lyra-media-stage-grid-cap: calc((var(--lyra-media-stage-main-max-height, 40rem) - (var(--lyra-media-stage-grid-rows) - 1) * var(--lyra-media-stage-grid-gap)) / var(--lyra-media-stage-grid-rows) * 16 / 9);
+  block-size: auto; display: grid; grid-column: auto; grid-template-columns: repeat(var(--lyra-media-stage-grid-columns), min(var(--lyra-media-stage-grid-column), var(--lyra-media-stage-grid-cap))); justify-content: center; overflow: visible;
+}
+.lyra-media-stage--rows-many .lyra-media-stage__items { --lyra-media-stage-grid-cap: var(--lyra-media-stage-grid-column); }
+.lyra-media-stage--grid .lyra-media-stage__item { aspect-ratio: 16 / 9; block-size: auto; flex: none; inline-size: 100%; }
+.lyra-media-stage--grid .lyra-media-stage__item > .lyra-media-stage__content { pointer-events: auto; }
+.lyra-media-stage--grid .lyra-media-stage__item:hover { box-shadow: none; }
+
+/* LyraMediaTile: a live video on a dark stage, 16:9 by default (--lyra-media-tile-aspect, as a ratio: 4 / 3). The video
+   fills the stage and object-fit draws the picture in it (contain keeps all of it, cover fills the stage). The drawing
+   layer, an LyraInkCanvas, sits in .lyra-media-tile__picture, whose box lyra-media-tile.js sets from the picture
+   the video really shows: --lyra-media-picture-left, -top, -width and -height, through the CSSOM (no style attribute).
+   Without a picture the four are unset and the box has no size, so it shows nothing and takes no pointer. In cover the
+   box is larger than the stage and the stage clips it. The ink frame is transparent over the video and has no border,
+   so the canvas fills the box exactly (a border would shrink it and shift every stroke).
+   The chips over the video (status icons, name, action bar) are on a translucent dark scrim with light text, whatever the
+   theme, so they read on any picture; they let the pointer through to the drawing except for the buttons. No liseré: a chip
+   is a filled, fully rounded box. Only the zoom level chip fades, and not under prefers-reduced-motion.
+   --lyra-media-tile-background replaces the stage colour behind the video. */
+.lyra-media-tile { background: var(--lyra-media-tile-background, #0b0d12); border-radius: var(--lyra-radius); box-sizing: border-box; color: #fff; display: flex; flex-direction: column; inline-size: 100%; min-inline-size: 0; overflow: hidden; position: relative; }
+.lyra-media-tile__toolbar { align-items: center; background: var(--lyra-color-surface-muted); color: var(--lyra-color-text); display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); padding: var(--lyra-space-xs) var(--lyra-space-sm); }
+.lyra-media-tile__width { inline-size: 8rem; }
+.lyra-media-tile__stage { aspect-ratio: var(--lyra-media-tile-aspect, 16 / 9); flex: 0 0 auto; inline-size: 100%; min-block-size: 0; overflow: hidden; position: relative; }
+.lyra-media-tile__video { background: var(--lyra-media-tile-background, #0b0d12); block-size: 100%; display: block; inline-size: 100%; inset: 0; object-fit: contain; position: absolute; }
+.lyra-media-tile--cover .lyra-media-tile__video { object-fit: cover; }
+.lyra-media-tile--empty .lyra-media-tile__video { display: none; }
+.lyra-media-tile__placeholder { background: var(--lyra-color-surface-muted); container-type: size; display: grid; inset: 0; place-items: center; position: absolute; }
+.lyra-media-tile__avatar { align-items: center; aspect-ratio: 1; background: var(--lyra-color-accent-subtle); block-size: min(55%, 7rem); border-radius: 50%; color: var(--lyra-color-accent-strong); display: inline-flex; font-size: clamp(0.875rem, 18cqmin, 2.75rem); font-weight: 600; justify-content: center; line-height: 1; user-select: none; }
+.lyra-media-tile__avatar .lyra-icon { --lyra-icon-size: 55%; }
+.lyra-media-tile__picture { block-size: var(--lyra-media-picture-height, 0px); inline-size: var(--lyra-media-picture-width, 0px); left: var(--lyra-media-picture-left, 0px); overflow: hidden; position: absolute; top: var(--lyra-media-picture-top, 0px); }
+.lyra-media-tile__ink { --lyra-ink-background: transparent; --lyra-ink-border-color: transparent; block-size: 100%; inline-size: 100%; }
+.lyra-media-tile__ink .lyra-ink-canvas__frame { block-size: 100%; border: 0; border-radius: 0; }
+/* DrawingReadOnly: the layer shows the strokes and takes no pointer, so a press reaches the tile below it. The surface
+   selector outweighs the LyraMediaStage rule that gives a focusable element of a thumbnail its pointer back. */
+.lyra-media-tile__picture--readonly, .lyra-media-tile .lyra-media-tile__stage .lyra-media-tile__picture--readonly .lyra-ink-canvas__surface { pointer-events: none; }
+/* Status: the state of the stream in the middle of the tile, over the video, the initials and the drawing, letting the
+   pointer through. The chip is filled with the solid badge colour of its tone, whose white ink reads at 4.5:1 in every
+   theme (ThemeContrastMatrixTests), so it stays legible on a black video, a light placeholder and in both modes. */
+.lyra-media-tile__notice { align-items: center; display: flex; inset: 0; justify-content: center; padding: var(--lyra-space-sm); pointer-events: none; position: absolute; }
+.lyra-media-tile__notice-text { background: var(--lyra-badge-solid-fill-info); border-radius: calc(var(--lyra-control-height) / 2); box-shadow: 0 0.125rem 0.5rem rgb(0 0 0 / 0.35); color: var(--lyra-badge-solid-ink-info); font-size: var(--lyra-font-size-sm); font-weight: 600; line-height: 1.3; max-inline-size: 100%; overflow-wrap: anywhere; padding: 0.25rem var(--lyra-space-sm); text-align: center; }
+.lyra-media-tile__notice-text--neutral { background: var(--lyra-badge-solid-fill-neutral); color: var(--lyra-badge-solid-ink-neutral); }
+.lyra-media-tile__notice-text--accent { background: var(--lyra-badge-solid-fill-accent); color: var(--lyra-badge-solid-ink-accent); }
+.lyra-media-tile__notice-text--success { background: var(--lyra-badge-solid-fill-success); color: var(--lyra-badge-solid-ink-success); }
+.lyra-media-tile__notice-text--warning { background: var(--lyra-badge-solid-fill-warning); color: var(--lyra-badge-solid-ink-warning); }
+.lyra-media-tile__notice-text--danger { background: var(--lyra-badge-solid-fill-danger); color: var(--lyra-badge-solid-ink-danger); }
+.lyra-media-tile__status, .lyra-media-tile__actions, .lyra-media-tile__name { pointer-events: none; position: absolute; }
+.lyra-media-tile__status { align-items: center; display: flex; gap: var(--lyra-space-xs); inset-block-start: var(--lyra-space-sm); inset-inline-start: var(--lyra-space-sm); }
+.lyra-media-tile__badge { align-items: center; background: rgb(0 0 0 / 0.6); border-radius: 999px; color: #fff; display: inline-flex; justify-content: center; min-block-size: var(--lyra-control-height); min-inline-size: var(--lyra-control-height); }
+.lyra-media-tile__badge .lyra-icon { --lyra-icon-size: 1rem; }
+.lyra-media-tile__actions { align-items: center; background: rgb(0 0 0 / 0.6); border-radius: 999px; display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); inset-block-start: var(--lyra-space-sm); inset-inline-end: var(--lyra-space-sm); justify-content: flex-end; max-inline-size: calc(100% - 2 * var(--lyra-space-sm)); padding: 0.125rem var(--lyra-space-xs); }
+.lyra-media-tile__actions > * { pointer-events: auto; }
+.lyra-media-tile__actions .lyra-button--ghost { --lyra-button-ink: #fff; --lyra-button-fill-hover: rgb(255 255 255 / 0.22); --lyra-button-fill-active: rgb(255 255 255 / 0.32); }
+.lyra-media-tile__name { background: rgb(0 0 0 / 0.6); border-radius: 999px; color: #fff; font-size: var(--lyra-font-size-sm); inset-block-end: var(--lyra-space-sm); inset-inline-start: var(--lyra-space-sm); line-height: calc(var(--lyra-control-height) - 0.5rem); max-inline-size: calc(100% - 2 * var(--lyra-space-sm)); overflow: hidden; padding: 0.125rem var(--lyra-space-sm); text-overflow: ellipsis; white-space: nowrap; }
+.lyra-media-tile:fullscreen { border-radius: 0; block-size: 100%; inline-size: 100%; }
+.lyra-media-tile:fullscreen .lyra-media-tile__stage { aspect-ratio: auto; flex: 1 1 auto; }
+/* Zoom (Zoomable): lyra-media-tile.js writes --lyra-media-zoom-x, -y and -scale on the stage and marks the zoomed tile
+   (data-lyra-media-zoomed). The video and the drawing box take the same transform with its origin at the top left of the
+   stage (the box, which starts at the picture's left and top, moves its origin back there), so a stroke stays on its point of
+   the picture. The picture box is placed with physical left and top, as the script measures them, so the transform agrees
+   in a right-to-left page. At 100 % a one-finger swipe still scrolls the page; zoomed, the stage takes every touch (drag
+   and pinch) and shows a grab cursor. The level chip, in the bottom end corner, is shown for a moment after each change
+   (data-lyra-media-zoom-shown); it is faded rather than removed, so its live text is still announced. */
+.lyra-media-tile[data-lyra-media-zoomable] .lyra-media-tile__stage { touch-action: pan-x pan-y; }
+.lyra-media-tile[data-lyra-media-zoomed] .lyra-media-tile__stage { cursor: grab; touch-action: none; user-select: none; }
+.lyra-media-tile[data-lyra-media-zoomed] .lyra-media-tile__video,
+.lyra-media-tile[data-lyra-media-zoomed] .lyra-media-tile__picture { transform: translate(var(--lyra-media-zoom-x, 0px), var(--lyra-media-zoom-y, 0px)) scale(var(--lyra-media-zoom-scale, 1)); }
+.lyra-media-tile[data-lyra-media-zoomed] .lyra-media-tile__video { transform-origin: 0 0; }
+.lyra-media-tile[data-lyra-media-zoomed] .lyra-media-tile__picture { transform-origin: calc(0px - var(--lyra-media-picture-left, 0px)) calc(0px - var(--lyra-media-picture-top, 0px)); }
+.lyra-media-tile__zoom-level { background: rgb(0 0 0 / 0.6); border-radius: 999px; color: #fff; font-size: var(--lyra-font-size-sm); font-variant-numeric: tabular-nums; inset-block-end: var(--lyra-space-sm); inset-inline-end: var(--lyra-space-sm); line-height: calc(var(--lyra-control-height) - 0.5rem); opacity: 0; padding: 0.125rem var(--lyra-space-sm); pointer-events: none; position: absolute; transition: opacity 0.2s ease; white-space: nowrap; }
+.lyra-media-tile[data-lyra-media-zoom-shown] .lyra-media-tile__zoom-level { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .lyra-media-tile__zoom-level { transition: none; } }

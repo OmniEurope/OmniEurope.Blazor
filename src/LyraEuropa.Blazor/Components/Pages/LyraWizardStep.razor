@@ -1,0 +1,8 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IDisposable
+
+@if (Context?.IsCurrent(this) == true)
+{
+    <div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-wizard-step")">@ChildContent</div>
+}

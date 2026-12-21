@@ -1,0 +1,7 @@
+@* The body of the preview card: one paragraph, or three when it is long. *@
+<LyraText Element="LyraTextElement.Paragraph">@CardSample.Text</LyraText>
+@if (Long)
+{
+    <LyraText Element="LyraTextElement.Paragraph">@CardSample.LongText</LyraText>
+    <LyraText Element="LyraTextElement.Paragraph">@CardSample.LongTextEnd</LyraText>
+}

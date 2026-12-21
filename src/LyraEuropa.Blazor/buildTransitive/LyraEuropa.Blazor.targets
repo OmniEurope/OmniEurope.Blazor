@@ -1,0 +1,43 @@
+<Project>
+  <!-- Shipped as buildTransitive/LyraEuropa.Blazor.targets: runs in every project that references the package.
+
+       The .NET 11 WebAssembly SDK converts each DLL to webcil in _ConvertBuildDllsToWebcil, an incremental
+       target that compares file times: a DLL is converted again only when it is newer than its webcil output.
+       After an OE upgrade the new DLL can be older than that output (the package carries its commit time, and
+       the consumer may have built the previous version after that commit), and the host then keeps serving the
+       previous OE assembly with no error. This target remembers which OE files the webcil outputs were made
+       from and deletes those outputs when the files change (another version), so the SDK converts them again.
+       Without a version change nothing is deleted and the conversion stays incremental.
+
+       It only hooks the SDK target by name (BeforeTargets on a missing target is a no-op), so a .NET 10 host,
+       whose conversion is not incremental, and a non WebAssembly host are left alone. -->
+  <Target Name="_LyraEuropaDropStaleWebcil"
+          BeforeTargets="_ConvertBuildDllsToWebcil"
+          Condition="'$(_WasmEnableWebcil)' == 'true' And '@(_WasmDllBuildCandidates)' != ''">
+    <ItemGroup>
+      <_LyraEuropaWebcilSource Include="@(_WasmDllBuildCandidates)"
+                               Condition="'%(FileName)' == 'LyraEuropa.Blazor' Or '%(FileName)' == 'LyraEuropa.Blazor.resources'" />
+      <_LyraEuropaWebcilSourceLine Include="@(_LyraEuropaWebcilSource->'%(FullPath)')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_LyraEuropaWebcilStamp>$(IntermediateOutputPath)lyraeuropa.blazor.webcil.stamp</_LyraEuropaWebcilStamp>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(_LyraEuropaWebcilStamp)" Condition="Exists('$(_LyraEuropaWebcilStamp)')">
+      <Output TaskParameter="Lines" ItemName="_LyraEuropaWebcilPreviousLine" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <_LyraEuropaWebcilSources>@(_LyraEuropaWebcilSourceLine)</_LyraEuropaWebcilSources>
+      <_LyraEuropaWebcilPrevious>@(_LyraEuropaWebcilPreviousLine)</_LyraEuropaWebcilPrevious>
+    </PropertyGroup>
+
+    <Message Importance="normal" Text="LyraEuropa.Blazor changed since its last webcil conversion: its webcil outputs are deleted so the SDK converts them again."
+             Condition="'@(_LyraEuropaWebcilSource)' != '' And '$(_LyraEuropaWebcilPrevious)' != '$(_LyraEuropaWebcilSources)'" />
+    <Delete Files="@(_LyraEuropaWebcilSource->'%(WebcilOutputPath)')"
+            Condition="'@(_LyraEuropaWebcilSource)' != '' And '$(_LyraEuropaWebcilPrevious)' != '$(_LyraEuropaWebcilSources)'" />
+    <WriteLinesToFile File="$(_LyraEuropaWebcilStamp)" Lines="@(_LyraEuropaWebcilSourceLine)" Overwrite="true"
+                      WriteOnlyWhenDifferent="true" Condition="'@(_LyraEuropaWebcilSource)' != ''" />
+    <ItemGroup Condition="'@(_LyraEuropaWebcilSource)' != ''">
+      <FileWrites Include="$(_LyraEuropaWebcilStamp)" />
+    </ItemGroup>
+  </Target>
+</Project>

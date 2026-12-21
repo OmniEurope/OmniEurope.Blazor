@@ -1,0 +1,48 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* The sidebar toggle (SidebarToggle) opens the header, then the brand: the header places both, so the
+   toggle stays on the axis of the rail icons whatever the application wraps around its own content. A
+   toggle given among the children instead is still drawn first (CSS order), as before. Beside a name, the logo is decorative and
+   the name is text; alone, the logo carries a name of its own (LogoAlt), so a logo-only link is never
+   nameless. Given BrandHref, the brand is a link, which is how an application's name leads back home. *@
+<header @attributes="AdditionalAttributes"
+        id="@Id"
+        class="@Css("lyra-header", Sticky ? "lyra-header--sticky" : null, Surface == LyraHeaderSurface.Accent ? "lyra-header--accent" : null, HasBrand ? "lyra-header--branded" : null, HasMark && HasName ? "lyra-header--brand-collapsible" : null)">
+    @SidebarToggle
+    @if (HasBrand && SafeBrandHref is not null)
+    {
+        <a class="lyra-header__brand lyra-header__brand--link" href="@SafeBrandHref">
+            @if (BrandContent is not null)
+            {
+                <span class="lyra-header__brand-content">@BrandContent</span>
+            }
+            else if (!string.IsNullOrWhiteSpace(BrandLogo))
+            {
+                <img class="lyra-header__logo-image" src="@BrandLogo" alt="@LogoAlt" aria-hidden="@LogoHidden" />
+            }
+            @if (!string.IsNullOrWhiteSpace(Brand))
+            {
+                <span class="lyra-header__brand-name">@Brand</span>
+            }
+        </a>
+    }
+    else if (HasBrand)
+    {
+        <span class="lyra-header__brand">
+            @if (BrandContent is not null)
+            {
+                <span class="lyra-header__brand-content">@BrandContent</span>
+            }
+            else if (!string.IsNullOrWhiteSpace(BrandLogo))
+            {
+                <img class="lyra-header__logo-image" src="@BrandLogo" alt="@LogoAlt" aria-hidden="@LogoHidden" />
+            }
+            @if (!string.IsNullOrWhiteSpace(Brand))
+            {
+                <span class="lyra-header__brand-name">@Brand</span>
+            }
+        </span>
+    }
+    @ChildContent
+</header>

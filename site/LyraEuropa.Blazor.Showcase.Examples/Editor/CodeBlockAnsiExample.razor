@@ -1,0 +1,6 @@
+@* The output of a command as a terminal writes it. AnsiMode draws the colours (Render), removes the codes (Hide) or keeps the
+   raw text (Raw); copying takes the codes only in Raw. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraSelectBar TValue="LyraAnsiMode" Id="editor-ansi-mode" Label="Escape sequences" Options="AnsiModes" @bind-Value="AnsiMode" />
+    <LyraCodeBlock Id="editor-ansi-block" Code="@CommandOutput" Language="shell" AnsiMode="AnsiMode" Wrap="true" />
+</LyraStack>

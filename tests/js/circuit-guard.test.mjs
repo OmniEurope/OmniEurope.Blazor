@@ -61,10 +61,10 @@ test('a column asked to fit while the connection is lost is not left measuring: 
 });
 
 test('a key on a kanban card is still kept from the page during the cut, and is not sent to .NET', async () => {
-    const { attach } = await load('omni-kanban.js');
+    const { attach } = await load('lyra-kanban.js');
     const { dom, cut, back } = fixture();
-    const card = dom.el('div', { 'data-omni-kanban-card': 'card-1' });
-    const root = dom.el('div', {}, dom.el('div', { 'data-omni-kanban-column': 'todo' }, card));
+    const card = dom.el('div', { 'data-lyra-kanban-card': 'card-1' });
+    const root = dom.el('div', {}, dom.el('div', { 'data-lyra-kanban-column': 'todo' }, card));
     dom.body.append(root);
     const fire = listening(root);
     const dotnet = dotnetRecorder();
@@ -85,7 +85,7 @@ test('a key on a kanban card is still kept from the page during the cut, and is 
 });
 
 test('the log viewer reports no scroll while the connection is lost, and reports the next one once it is back', async () => {
-    const { attach } = await load('omni-log-viewer.js');
+    const { attach } = await load('lyra-log-viewer.js');
     const { dom, cut, back } = fixture();
     const viewport = dom.el('div');
     Object.assign(viewport, { scrollTop: 0, scrollHeight: 400, clientHeight: 100 });

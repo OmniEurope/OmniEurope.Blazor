@@ -1,0 +1,22 @@
+@* SelectableMinimum keeps the track at its full length but refuses the positions below it: this budget runs
+   from 0 to 100 and cannot be set under 5. The two sliders, flat and upright, share one bound value. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraFormField For="slider-budget">
+        <LabelContent>Budget</LabelContent>
+        <ChildContent>
+            <LyraStack Gap="LyraSpacing.Medium">
+                <LyraSlider Id="slider-budget" @bind-Value="Budget" Minimum="0" SelectableMinimum="5" Maximum="100" Step="5" ShowValue="true" />
+                <LyraSlider Id="slider-budget-vertical"
+                            Orientation="LyraOrientation.Vertical"
+                            @bind-Value="Budget"
+                            Minimum="0"
+                            SelectableMinimum="5"
+                            Maximum="100"
+                            Step="5"
+                            ShowValue="true"
+                            aria-label="Budget, upright" />
+            </LyraStack>
+        </ChildContent>
+    </LyraFormField>
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Budget</code></LyraText>
+</LyraStack>

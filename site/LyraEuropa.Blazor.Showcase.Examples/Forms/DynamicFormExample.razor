@@ -1,0 +1,6 @@
+@* A form described by data: the fields are a list, each with a key, a label and a kind, and the values come
+   back as a dictionary of text by key. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraDynamicForm Fields="Fields" @bind-Values="Values" />
+    <LyraText Tone="LyraTextTone.Muted">Form values: @string.Join(", ", Values.Select(entry => $"{entry.Key}={entry.Value}"))</LyraText>
+</LyraStack>

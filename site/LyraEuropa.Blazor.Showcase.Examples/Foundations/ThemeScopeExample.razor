@@ -1,0 +1,9 @@
+@* A theme scope repaints and respaces everything inside it, and nothing outside: appearance, density,
+   theme, palette, font, the backdrop and its motion are parameters of LyraThemeScope. The sample sits in the
+   main area of the scope with no opaque card between them, so the colour field or the canvas a theme
+   lays behind its content stays visible; a host gives the scope a visible edge. *@
+<LyraThemeScope Appearance="Appearance" Density="Density" Preset="Preset" Palette="Palette" Font="Font" Backdrop="Backdrop" BackdropMotion="BackdropMotion">
+    <LyraMain ContentWidth="@(FullWidth ? LyraLayoutWidth.FullWidth : LyraLayoutWidth.Content)">
+        <ThemeSample />
+    </LyraMain>
+</LyraThemeScope>

@@ -1,0 +1,17 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<div @attributes="AdditionalAttributes"
+     id="@Id"
+     class="@Css("lyra-skeleton", $"lyra-skeleton--{Shape.ToString().ToLowerInvariant()}")"
+     role="@(string.IsNullOrWhiteSpace(Label) ? null : "status")"
+     aria-hidden="@(string.IsNullOrWhiteSpace(Label) ? "true" : null)">
+    @for (var index = 0; index < NormalizedLineCount; index++)
+    {
+        <span class="lyra-skeleton__item"></span>
+    }
+    @if (!string.IsNullOrWhiteSpace(Label))
+    {
+        <span class="lyra-visually-hidden">@Label</span>
+    }
+</div>

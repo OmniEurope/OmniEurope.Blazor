@@ -7,13 +7,13 @@ Branche de travail : `release/1.9.0`, depuis `develop`. Trois lots au plus en pa
 ## Conventions cibles
 
 1. Zone remplaçable : suffixe `Content` (`HeaderContent`, `FooterContent`, `ActionsContent`, `SummaryContent`, `SidePanelContent`) ; `docs/ui-conventions.md` aligné sur [public-api-conventions.md](../../../public-api-conventions.md).
-2. `Title` = titre visible d'une tuile ou d'un conteneur ; `Label` = nom d'un champ ou nom accessible (`OmniStatTile.Label` devient `Title`, `OmniDescriptionItem.Label` devient `Term`, `OmniChart.Title` devient `Label` s'il n'est que le nom accessible).
-3. `OmniTextTone` reçoit `Info` et `Warning` ; `OmniHeaderTone` devient `OmniHeaderSurface` (paramètre `Surface`).
-4. Une seule énumération d'orientation `OmniOrientation` (ex-`OmniStackOrientation`), sens ARIA (direction de l'élément lui-même) ; les booléens `Vertical` deviennent `Orientation`.
+2. `Title` = titre visible d'une tuile ou d'un conteneur ; `Label` = nom d'un champ ou nom accessible (`LyraStatTile.Label` devient `Title`, `LyraDescriptionItem.Label` devient `Term`, `LyraChart.Title` devient `Label` s'il n'est que le nom accessible).
+3. `LyraTextTone` reçoit `Info` et `Warning` ; `LyraHeaderTone` devient `LyraHeaderSurface` (paramètre `Surface`).
+4. Une seule énumération d'orientation `LyraOrientation` (ex-`LyraStackOrientation`), sens ARIA (direction de l'élément lui-même) ; les booléens `Vertical` deviennent `Orientation`.
 5. Icône : fragment ; `ActionIcon` et `OpenIcon` deviennent des fragments, `IconFor` devient `IconTemplate`.
-6. Export : `OmniMarkdownTable*` fusionné dans `OmniTableExport*` ; membres `[Obsolete]` supprimés.
-7. Un nom par concept : `Level` (ex-`HeadingLevel`), `View` (ex-`OmniGantt.Scale`), `Justify` (ex-`HorizontalAlign`), `Placement` (ex-`Position`, énumérations `*Position` renommées `*Placement`), `Minimum`/`Maximum` (ex-`Min`/`Max`), `ExtraLarge` (ex-`XLarge`), `FullWidth` (ex-`Full`), `ShowCopy` (ex-`Copyable`), `Display` (ex-`DisplayStyle`, `Presentation`), `Maximized` (ex-`IsMaximized`), `OmniAlignment` (ex-`OmniDataGridTextAlign`), `OmniGantt.Value`/`ValueChanged` (ex-`SelectedTaskId`), événements `On` + sujet + verbe (fin des exceptions `FilesSelected`, `FileRemoved`, `LinkActivated`, `ValidationFailed`).
-8. Défauts : `OmniDataGrid.Density` nullable, hérite d'`OmniThemeScope` ; autres écarts alignés ou documentés comme délibérés.
+6. Export : `LyraMarkdownTable*` fusionné dans `LyraTableExport*` ; membres `[Obsolete]` supprimés.
+7. Un nom par concept : `Level` (ex-`HeadingLevel`), `View` (ex-`LyraGantt.Scale`), `Justify` (ex-`HorizontalAlign`), `Placement` (ex-`Position`, énumérations `*Position` renommées `*Placement`), `Minimum`/`Maximum` (ex-`Min`/`Max`), `ExtraLarge` (ex-`XLarge`), `FullWidth` (ex-`Full`), `ShowCopy` (ex-`Copyable`), `Display` (ex-`DisplayStyle`, `Presentation`), `Maximized` (ex-`IsMaximized`), `LyraAlignment` (ex-`LyraDataGridTextAlign`), `LyraGantt.Value`/`ValueChanged` (ex-`SelectedTaskId`), événements `On` + sujet + verbe (fin des exceptions `FilesSelected`, `FileRemoved`, `LinkActivated`, `ValidationFailed`).
+8. Défauts : `LyraDataGrid.Density` nullable, hérite d'`LyraThemeScope` ; autres écarts alignés ou documentés comme délibérés.
 9. `ReadOnly` sur tout composant de saisie.
 10. Classes `_Imports` hors de l'API publique si faisable, sinon exception documentée.
 
@@ -26,11 +26,11 @@ Branche de travail : `release/1.9.0`, depuis `develop`. Trois lots au plus en pa
 | 1 | W1-C | Conventions sur Layout, Navigation, Overlays, Pages, Theming, Preferences | fusionné |
 | 2 | W2-A/B/C | Défauts et durcissements de sécurité de l'audit, mêmes familles, un test qui échoue avant et passe après par défaut | fusionnés |
 | 3 | W3-A | Un seul moteur JS de placement et de clic extérieur | fusionné |
-| 3 | W3-B | Chargeur Monaco unique, portail de menu partagé, corps d'`OmniStatTile`, mise en forme d'export, CSS mort, dates saturantes du Gantt (portail de menu et gardes de circuit perdu en W3-E, densité des contrôles de la grille en W3-D) | fusionné |
+| 3 | W3-B | Chargeur Monaco unique, portail de menu partagé, corps d'`LyraStatTile`, mise en forme d'export, CSS mort, dates saturantes du Gantt (portail de menu et gardes de circuit perdu en W3-E, densité des contrôles de la grille en W3-D) | fusionné |
 | 3 | W3-C | 90 paramètres documentés, `component-families.md`, porte `eng/Test-ComponentIndex.ps1` en CI | fusionné |
-| 3 | X1 | `OmniDataGrid` : `EstimatedRowHeight` nullable (hauteur de ligne de la densité), échec d'auto-fit écrit en console, plancher de 1,5 rem des contrôles d'en-tête | fusionné |
+| 3 | X1 | `LyraDataGrid` : `EstimatedRowHeight` nullable (hauteur de ligne de la densité), échec d'auto-fit écrit en console, plancher de 1,5 rem des contrôles d'en-tête | fusionné |
 | 3 | X2 | Un seul retrait de l'écran de démarrage (`hideSplash` retiré), clavier des onglets dans le script seul, un seul validateur de longueur CSS | fusionné |
-| 3 | Y1 | `OmniButton.Icon` (icône seule = `Icon` sans `ChildContent`), `OmniPopover.TriggerIcon`, plancher de 24 px de tout bouton (actions de ligne de grille à la hauteur des pastilles) | fusionné |
+| 3 | Y1 | `LyraButton.Icon` (icône seule = `Icon` sans `ChildContent`), `LyraPopover.TriggerIcon`, plancher de 24 px de tout bouton (actions de ligne de grille à la hauteur des pastilles) | fusionné |
 | 4 | Livraison | `CHANGELOG.md` (Breaking changes et migrations), `versioning.md` (rupture assumée 1.9.0), version du paquet, `public-api.txt`, couverture, CRAP, sondes de la vitrine (passe complète `-JsCoverage`), vérification en navigateur | fait (1.9.0 publiée, archivé le 2026-11-12) |
 
 ## Critère de fin de chaque lot

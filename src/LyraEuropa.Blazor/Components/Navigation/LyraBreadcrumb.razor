@@ -1,0 +1,6 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<nav @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-breadcrumb")" aria-label="@EffectiveLabel">
+    <ol class="lyra-breadcrumb__list">@ChildContent</ol>
+</nav>

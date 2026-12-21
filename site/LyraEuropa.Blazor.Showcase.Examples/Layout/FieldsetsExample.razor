@@ -1,0 +1,29 @@
+@* A group of fields under a legend. The collapsed state is the browser's and the component does not
+   follow it after the first render, so the key recreates the group whenever a setting changes: the
+   preview always shows the state chosen. *@
+<LyraFieldset @key="GroupKey" Disabled="Disabled" Collapsible="Collapsible" Expanded="@(!Collapsed)">
+    <Legend>@(string.IsNullOrWhiteSpace(LegendText) ? "Contact details" : LegendText)</Legend>
+    <ChildContent>
+        <LyraStack Gap="LyraSpacing.Medium">
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraLabel For="fieldset-name">Name</LyraLabel>
+                <LyraTextBox Id="fieldset-name" @bind-Value="ContactName" Placeholder="First and last name" />
+            </LyraStack>
+            <LyraStack Gap="LyraSpacing.XSmall">
+                <LyraLabel For="fieldset-email">Email address</LyraLabel>
+                <LyraTextBox Id="fieldset-email" Type="LyraTextBoxType.Email" @bind-Value="ContactEmail" Placeholder="name@example.org" />
+            </LyraStack>
+            <LyraSwitch @bind-Value="Newsletter">Receive the monthly letter</LyraSwitch>
+            <LyraStack Orientation="LyraOrientation.Horizontal">
+                <LyraButton Variant="LyraButtonVariant.Primary" Size="LyraControlSize.Small" OnClick="@(() => Saved = true)">
+                    <LyraIcon Name="LyraIconName.Save" />
+                    <span>Save</span>
+                </LyraButton>
+            </LyraStack>
+            @if (Saved)
+            {
+                <LyraText Tone="LyraTextTone.Muted">Saved.</LyraText>
+            }
+        </LyraStack>
+    </ChildContent>
+</LyraFieldset>

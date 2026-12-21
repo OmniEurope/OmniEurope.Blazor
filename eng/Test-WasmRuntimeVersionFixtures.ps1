@@ -7,7 +7,7 @@ param()
 # The fixtures are written to a temporary folder, as the few bytes the guard reads in a real publish.
 $ErrorActionPreference = 'Stop'
 $guard = Join-Path $PSScriptRoot 'Test-WasmRuntimeVersion.ps1'
-$root = Join-Path ([IO.Path]::GetTempPath()) "omni-wasm-runtime-fixtures-$([guid]::NewGuid().ToString('N'))"
+$root = Join-Path ([IO.Path]::GetTempPath()) "lyra-wasm-runtime-fixtures-$([guid]::NewGuid().ToString('N'))"
 
 $commit = '297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f'
 $otherCommit = '1111111111111111111111111111111111111111'

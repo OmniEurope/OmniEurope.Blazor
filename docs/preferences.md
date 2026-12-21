@@ -3,43 +3,43 @@
 Une préférence est un réglage qu'un utilisateur choisit et qu'il retrouve d'une visite à l'autre :
 l'apparence (mode, thème, palette, police, densité, fond animé, tailles du texte et des contrôles,
 largeur du contenu), la disposition et l'état d'une grille, ou toute valeur de l'application. Depuis la
-`1.8.0`, le paquet les tient toutes par un seul service, `OmniPreferences`, qui garde chaque valeur dans
+`1.8.0`, le paquet les tient toutes par un seul service, `LyraPreferences`, qui garde chaque valeur dans
 le `localStorage` du navigateur et, quand l'application en fournit une, dans sa base, par utilisateur
 connecté. La base est prioritaire : une valeur plus récente en base remplace celle du navigateur et
 l'affichage se met à jour seul. Sans base, tout reste dans le navigateur, par la même API.
 
-Le paquet n'a pas de base. Il définit le contrat `IOmniPreferenceStore` ; l'application l'implémente sur
+Le paquet n'a pas de base. Il définit le contrat `ILyraPreferenceStore` ; l'application l'implémente sur
 sa propre base et l'enregistre.
 
 ## Enregistrement
 
-`AddOmniEuropeBlazor` enregistre `OmniPreferences` et `OmniAppearanceState` (scoped : un circuit en
+`AddLyraEuropaBlazor` enregistre `LyraPreferences` et `LyraAppearanceState` (scoped : un circuit en
 Blazor Server, l'application en WebAssembly), chacun seulement si l'hôte n'a pas déjà le sien. Sans autre
 appel, les préférences vivent dans le navigateur seul.
 
-`AddOmniEuropePreferences<TStore>` branche la base : `TStore` (une classe qui implémente
-`IOmniPreferenceStore`) est enregistré scoped et remplace un store enregistré avant. L'appel enregistre
-aussi `OmniPreferences`, si bien qu'il se place avant ou après `AddOmniEuropeBlazor`. Son second argument
+`AddLyraEuropaPreferences<TStore>` branche la base : `TStore` (une classe qui implémente
+`ILyraPreferenceStore`) est enregistré scoped et remplace un store enregistré avant. L'appel enregistre
+aussi `LyraPreferences`, si bien qu'il se place avant ou après `AddLyraEuropaBlazor`. Son second argument
 règle la synchronisation :
 
 ```csharp
-builder.Services.AddOmniEuropeBlazor();
-builder.Services.AddOmniEuropePreferences<EfPreferenceStore>(options =>
+builder.Services.AddLyraEuropaBlazor();
+builder.Services.AddLyraEuropaPreferences<EfPreferenceStore>(options =>
     options.SyncInterval = TimeSpan.FromMinutes(5));
 ```
 
-`OmniPreferencesOptions.SyncInterval` vaut une minute par défaut. `Timeout.InfiniteTimeSpan` coupe la
+`LyraPreferencesOptions.SyncInterval` vaut une minute par défaut. `Timeout.InfiniteTimeSpan` coupe la
 synchronisation périodique ; toute autre valeur doit être positive, sinon la construction du service lève
-`ArgumentOutOfRangeException`. `OmniPreferencesOptions.MinSyncGap` vaut 30 secondes par défaut : c'est le
+`ArgumentOutOfRangeException`. `LyraPreferencesOptions.MinSyncGap` vaut 30 secondes par défaut : c'est le
 temps minimal entre deux synchronisations au retour sur l'onglet (la première lecture d'une clé n'est pas
 limitée) ; `TimeSpan.Zero` supprime la limite, une valeur négative
 lève `ArgumentOutOfRangeException`. Les dates des valeurs viennent du `TimeProvider` de l'hôte quand il en
 enregistre un, de l'horloge système sinon, toujours en UTC.
 
-`OmniPreferencesOptions.PersistGridState` (`bool`, `false`, 1.15.1) garde l'état de toutes les grilles,
+`LyraPreferencesOptions.PersistGridState` (`bool`, `false`, 1.15.1) garde l'état de toutes les grilles,
 même sans `StateKey`, sous une clé déduite de la page (voir [data-components.md](data-components.md),
 « Toutes les grilles sans `StateKey` : clé déduite ») ; avec ou sans base :
-`services.Configure<OmniPreferencesOptions>(options => options.PersistGridState = true)`.
+`services.Configure<LyraPreferencesOptions>(options => options.PersistGridState = true)`.
 
 ## API
 
@@ -54,9 +54,9 @@ même sans `StateKey`, sous une clé déduite de la page (voir [data-components.
   reçoit elle-même un signal de changement (par exemple par son propre hub SignalR) l'appelle à la réception ;
   elle peut alors mettre `SyncInterval` à `Timeout.InfiniteTimeSpan` et ne garder que la synchronisation au
   retour sur l'onglet et ce signal.
-- `Changed` : levé quand une préférence prend une nouvelle valeur, avec un `OmniPreferenceChangedEventArgs` :
+- `Changed` : levé quand une préférence prend une nouvelle valeur, avec un `LyraPreferenceChangedEventArgs` :
   la clé (`Key`), la valeur JSON (`Value`, null pour une suppression) et l'origine (`Origin`,
-  `OmniPreferenceChangeOrigin` : `Local`, écrit par ce circuit ; `Store`, valeur plus récente lue dans la
+  `LyraPreferenceChangeOrigin` : `Local`, écrit par ce circuit ; `Store`, valeur plus récente lue dans la
   base ; `OtherTab`, écrit par un autre onglet du même navigateur, levé aussi sans changement de valeur,
   voir « Autres onglets »).
   L'événement peut être levé hors du fil du rendu (synchronisation périodique) : un composant passe par
@@ -126,8 +126,8 @@ la page, sans erreur.
 - **Partition par utilisateur.** Le préfixe du cache contient la portée que donne la base
   (`GetScopeAsync`), si bien que deux utilisateurs d'un même navigateur ne lisent jamais les valeurs
   l'un de l'autre dans ce cache. Sans base, la portée est `local`. La garantie vaut pour le cache des
-  préférences seulement : l'instantané du premier affichage (`OmniThemeScope.SnapshotKey`, rejoué par
-  `omni-boot.js` avant le rendu, taille du texte et des contrôles comprises) n'est pas partitionné. Il
+  préférences seulement : l'instantané du premier affichage (`LyraThemeScope.SnapshotKey`, rejoué par
+  `lyra-boot.js` avant le rendu, taille du texte et des contrôles comprises) n'est pas partitionné. Il
   garde le dernier aspect dessiné dans ce navigateur, quel que soit l'utilisateur : le suivant voit cet
   aspect au premier affichage, puis le sien dès que la page est rendue. Un hôte qui veut l'éviter suffixe
   `SnapshotKey` par utilisateur. Il en va de même de la copie d'amorçage du chemin par défaut (voir « Copie
@@ -144,20 +144,20 @@ est traitée comme absente, la valeur de la base ou le défaut de l'appelant pre
 
 ### Copie d'amorçage de l'apparence
 
-`omni-boot.js`, inclus sans attribut dans le `head`, lit ce cache avant que Blazor démarre et pose
+`lyra-boot.js`, inclus sans attribut dans le `head`, lit ce cache avant que Blazor démarre et pose
 l'apparence de l'utilisateur sur `<html>` avant la première image (voir
 [foundation-components.md](foundation-components.md), « Peindre l'apparence avant Blazor ») : l'application
-n'a ni clé `localStorage` ni script d'amorçage à elle, les préférences restent dans `OmniPreferences` seul.
+n'a ni clé `localStorage` ni script d'amorçage à elle, les préférences restent dans `LyraPreferences` seul.
 Le script ne fait que lire ; il n'écrit rien nulle part.
 
 - **Ce qu'il lit** : l'entrée `omni:pref:<portée>:omni.appearance`, `{ "Value": "<JSON de l'apparence>",
   "UpdatedAt": ..., "Dirty": ... }`, dont la valeur donne le mode, la densité, le mouvement du fond et les
   niveaux de texte et de contrôles (noms comparés sans casse ; une valeur inconnue garde son défaut).
 - **Ce que le paquet y ajoute** : pour les jetons du thème, que le script ne sait pas calculer, la portée
-  `OmniThemeScope` la plus extérieure range dans **la même entrée** un membre `Boot` : la copie de ce qu'elle a
+  `LyraThemeScope` la plus extérieure range dans **la même entrée** un membre `Boot` : la copie de ce qu'elle a
   peint (`version`, `value` (la préférence pour laquelle elle a été dessinée), `appearance`, `density`,
   `backdropMotion`, `light`, `dark`, `textSize`, `controlSize`, et `drawnAt`, l'instant du dessin à l'horloge
-  du poste). Ce membre est local au navigateur : `omni-preferences.js` le retire de tout ce qu'il rend à .NET
+  du poste). Ce membre est local au navigateur : `lyra-preferences.js` le retire de tout ce qu'il rend à .NET
   (`get`, `entries`), il n'est donc jamais envoyé à la base, et il le garde à chaque réécriture de l'entrée
   (synchronisation, confirmation). Aucune autre clé n'est ajoutée. Si le quota refuse l'entrée avec sa copie,
   l'entrée est écrite sans elle (le chargement suivant pose alors les attributs seuls).
@@ -179,16 +179,16 @@ Le script ne fait que lire ; il n'écrit rien nulle part.
 Pendant le prérendu, JavaScript n'est pas joignable : avec une base, lectures et écritures vont
 directement à la base et le cache est laissé de côté ; sans base, elles ne lisent rien et ne gardent
 rien. Le cache s'ouvre au premier appel du rendu interactif. Un hôte qui a une base rend donc
-l'apparence de l'utilisateur dès le premier octet (attributs de l'`OmniThemeScope` ; les jetons suivent
-avec le script, l'instantané d'`omni-boot.js` couvrant le premier affichage), et une grille à
+l'apparence de l'utilisateur dès le premier octet (attributs de l'`LyraThemeScope` ; les jetons suivent
+avec le script, l'instantané d'`lyra-boot.js` couvrant le premier affichage), et une grille à
 `StateKey` lit son état dès le prérendu. Sans base, l'état d'une grille est restauré au rendu interactif.
-Cette lecture fait attendre le prérendu : un `OmniThemeScope` qui suit l'état ne rend son contenu
+Cette lecture fait attendre le prérendu : un `LyraThemeScope` qui suit l'état ne rend son contenu
 qu'une fois la préférence lue, et le prérendu attend la réponse de la base aussi longtemps qu'elle tarde
 (le paquet ne pose pas de délai). Une base lente retarde donc la première réponse de la page ; l'hôte
-qui ne le veut pas borne le temps de `GetAsync` dans son `IOmniPreferenceStore` (une base qui échoue ou
-est annulée laisse l'apparence par défaut) ou lie un paramètre d'apparence de son `OmniThemeScope`.
+qui ne le veut pas borne le temps de `GetAsync` dans son `ILyraPreferenceStore` (une base qui échoue ou
+est annulée laisse l'apparence par défaut) ou lie un paramètre d'apparence de son `LyraThemeScope`.
 
-## Le contrat `IOmniPreferenceStore`
+## Le contrat `ILyraPreferenceStore`
 
 L'implémentation est résolue dans la portée de l'utilisateur et ne répond que pour l'utilisateur
 connecté : le paquet ne lui passe jamais d'identité, elle la trouve elle-même.
@@ -200,7 +200,7 @@ connecté : le paquet ne lui passe jamais d'identité, elle la trouve elle-même
 | `SaveAsync(preference)` | Écrit la préférence en remplaçant celle de même clé, avec la date reçue (`preference.UpdatedAt`) ; une pierre tombale se garde avec sa date. Renvoie la préférence que la base tient ensuite pour cette clé : le stockage fait autorité sur les dates et le cache du navigateur prend cette réponse. Un stockage qui garde la date reçue renvoie `preference` ; un stockage qui la corrige (horloge d'un poste en avance ramenée à l'heure du serveur, précision plus grossière) renvoie la date gardée ; un stockage qui tenait déjà une valeur plus récente et la garde renvoie cette valeur. Un stockage qui renseigne `ReceivedAt` le renvoie avec la préférence qu'il tient. |
 | `GetScopeAsync()` | La partition du cache propre à l'utilisateur (voir plus bas). |
 
-`OmniPreference.ReceivedAt` (facultatif, nul par défaut) est la date à laquelle la base a enregistré la valeur,
+`LyraPreference.ReceivedAt` (facultatif, nul par défaut) est la date à laquelle la base a enregistré la valeur,
 sur sa propre horloge. Il ne sert jamais à arbitrer entre deux valeurs (c'est `UpdatedAt`) : il ne sert que de
 curseur à la synchronisation. Une base qui le renseigne doit l'attribuer de sorte qu'une valeur devenue lisible
 plus tard ne porte jamais un `ReceivedAt` antérieur à celui d'une valeur déjà lisible pour le même
@@ -228,23 +228,23 @@ empreinte SHA-256 de l'identifiant de l'utilisateur. Elle ne doit être ni blanc
 deux-points (sinon `InvalidOperationException`), et le même utilisateur doit toujours recevoir la même
 valeur.
 
-Tant qu'aucun utilisateur n'est connecté, le magasin rend `OmniPreferences.NoUserScope` (la chaîne vide) : les
+Tant qu'aucun utilisateur n'est connecté, le magasin rend `LyraPreferences.NoUserScope` (la chaîne vide) : les
 préférences se lisent à leurs valeurs par défaut, sans avertissement, et le magasin n'est appelé pour rien
 d'autre ; une valeur écrite entre-temps reste dans la mémoire du circuit, ni dans le navigateur ni en base. La
 portée est redemandée à la lecture ou à l'écriture suivante.
 
 ### Visiteur non connecté : préférences du navigateur
 
-`OmniPreferencesOptions.SignedOut` vaut `OmniSignedOutPreferences.Defaults` par défaut (comportement ci-dessus).
-Avec `OmniSignedOutPreferences.Browser`, un visiteur non connecté garde ses préférences dans son navigateur : elles
+`LyraPreferencesOptions.SignedOut` vaut `LyraSignedOutPreferences.Defaults` par défaut (comportement ci-dessus).
+Avec `LyraSignedOutPreferences.Browser`, un visiteur non connecté garde ses préférences dans son navigateur : elles
 se lisent et s'écrivent dans un cache `localStorage` à part (portée `visitor`, clés `omni:pref:visitor:<clé>`), que
 le magasin ne voit jamais (`GetScopeAsync` est seule appelée, pour détecter la connexion). Sans magasin, l'option
 n'a pas d'effet (il n'y a pas d'état déconnecté). Un magasin ne doit pas rendre `visitor` comme portée d'un
 utilisateur dans ce mode (`InvalidOperationException`).
 
 ```csharp
-builder.Services.AddOmniEuropePreferences<EfPreferenceStore>(options =>
-    options.SignedOut = OmniSignedOutPreferences.Browser);
+builder.Services.AddLyraEuropaPreferences<EfPreferenceStore>(options =>
+    options.SignedOut = LyraSignedOutPreferences.Browser);
 ```
 
 - **Connexion** (`ResetUserAsync`, ou le premier usage suivant) : clé par clé, la valeur du compte l'emporte si le
@@ -261,12 +261,12 @@ builder.Services.AddOmniEuropePreferences<EfPreferenceStore>(options =>
 ### Changement d'utilisateur sans recharger la page
 
 Après une connexion, une déconnexion ou un changement de compte, l'hôte appelle
-`OmniPreferences.ResetUserAsync()` pour que le nouvel utilisateur voie ses préférences tout de suite (sans
+`LyraPreferences.ResetUserAsync()` pour que le nouvel utilisateur voie ses préférences tout de suite (sans
 cet appel, le service s'en aperçoit au premier usage suivant, voir la partition par utilisateur plus haut). La portée est redemandée au magasin, le cache du navigateur de l'ancien
 utilisateur est laissé tel quel (il est cloisonné par utilisateur), les valeurs écrites sans utilisateur sont
-abandonnées (fusionnées dans le compte avec `OmniSignedOutPreferences.Browser`), puis chaque préférence lue ou écrite dans le circuit est relue pour le nouvel utilisateur et
-levée par `Changed` avec l'origine `OmniPreferenceChangeOrigin.UserChanged` (valeur nulle quand il n'en a
-pas). `OmniAppearanceState`, les grilles à `StateKey` et tout écouteur de l'hôte qui traite les origines autres
+abandonnées (fusionnées dans le compte avec `LyraSignedOutPreferences.Browser`), puis chaque préférence lue ou écrite dans le circuit est relue pour le nouvel utilisateur et
+levée par `Changed` avec l'origine `LyraPreferenceChangeOrigin.UserChanged` (valeur nulle quand il n'en a
+pas). `LyraAppearanceState`, les grilles à `StateKey` et tout écouteur de l'hôte qui traite les origines autres
 que `Local` affichent alors les préférences du nouvel utilisateur, ou leurs valeurs par défaut. Une
 synchronisation ou une écriture en cours se termine d'abord, pour l'ancien utilisateur.
 
@@ -328,13 +328,13 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.EntityFrameworkCore;
-using OmniEurope.Blazor.Components;
+using LyraEuropa.Blazor.Components;
 
 public sealed class EfPreferenceStore(
     IDbContextFactory<AppDbContext> contexts,
-    AuthenticationStateProvider authentication) : IOmniPreferenceStore
+    AuthenticationStateProvider authentication) : ILyraPreferenceStore
 {
-    public async Task<OmniPreference?> GetAsync(string key, CancellationToken cancellationToken = default)
+    public async Task<LyraPreference?> GetAsync(string key, CancellationToken cancellationToken = default)
     {
         if (await UserIdAsync() is not { } userId)
         {
@@ -345,11 +345,11 @@ public sealed class EfPreferenceStore(
         return await db.UserPreferences
             .AsNoTracking()
             .Where(p => p.UserId == userId && p.Key == key)
-            .Select(p => new OmniPreference(p.Key, p.Value, p.UpdatedAt))
+            .Select(p => new LyraPreference(p.Key, p.Value, p.UpdatedAt))
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<OmniPreference>> GetChangedSinceAsync(DateTimeOffset? since, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<LyraPreference>> GetChangedSinceAsync(DateTimeOffset? since, CancellationToken cancellationToken = default)
     {
         if (await UserIdAsync() is not { } userId)
         {
@@ -364,11 +364,11 @@ public sealed class EfPreferenceStore(
         }
 
         return await query
-            .Select(p => new OmniPreference(p.Key, p.Value, p.UpdatedAt))
+            .Select(p => new LyraPreference(p.Key, p.Value, p.UpdatedAt))
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<OmniPreference> SaveAsync(OmniPreference preference, CancellationToken cancellationToken = default)
+    public async Task<LyraPreference> SaveAsync(LyraPreference preference, CancellationToken cancellationToken = default)
     {
         if (await UserIdAsync() is not { } userId)
         {
@@ -389,7 +389,7 @@ public sealed class EfPreferenceStore(
         row.UpdatedAt = preference.UpdatedAt;
         await db.SaveChangesAsync(cancellationToken);
         // La date gardée : celle reçue ici. Un stockage qui la corrige renvoie la sienne.
-        return new OmniPreference(row.Key, row.Value, row.UpdatedAt);
+        return new LyraPreference(row.Key, row.Value, row.UpdatedAt);
     }
 
     public async ValueTask<string> GetScopeAsync(CancellationToken cancellationToken = default)
@@ -400,7 +400,7 @@ public sealed class EfPreferenceStore(
         }
 
         // Empreinte opaque : jamais l'identifiant lui-même dans le navigateur.
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes("omni-preferences|" + userId));
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes("lyra-preferences|" + userId));
         return Convert.ToHexStringLower(hash);
     }
 
@@ -416,8 +416,8 @@ Et son enregistrement :
 
 ```csharp
 builder.Services.AddDbContextFactory<AppDbContext>(options => options.UseSqlServer(connectionString));
-builder.Services.AddOmniEuropeBlazor();
-builder.Services.AddOmniEuropePreferences<EfPreferenceStore>();
+builder.Services.AddLyraEuropaBlazor();
+builder.Services.AddLyraEuropaPreferences<EfPreferenceStore>();
 ```
 
 Remarques sur l'exemple :
@@ -429,7 +429,7 @@ Remarques sur l'exemple :
   ne convient qu'au rendu statique et au prérendu : dans un circuit interactif, `HttpContext` n'est pas
   celui de l'utilisateur courant et peut être nul.
 - Deux onglets qui créent la même clé au même instant peuvent heurter l'index unique ; l'exception est
-  journalisée par `OmniPreferences` et l'écriture rejouée à la synchronisation suivante, qui trouve alors
+  journalisée par `LyraPreferences` et l'écriture rejouée à la synchronisation suivante, qui trouve alors
   la ligne.
 - Un visiteur anonyme partage la portée `anonymous` de ce navigateur, sans rien en base.
 - SQLite : le fournisseur EF Core ne sait pas comparer ni trier les `DateTimeOffset` en SQL ; y stocker
@@ -442,13 +442,13 @@ une API HTTP de l'application (quatre points d'entrée qui correspondent aux qua
 serveur qui identifie l'utilisateur par son authentification (cookie, jeton), jamais par un identifiant
 envoyé par le client. Le serveur peut aussi calculer la portée et la renvoyer. En Interactive Auto, le
 projet serveur enregistre le store EF Core, le projet client le store HTTP, chacun par
-`AddOmniEuropePreferences`. En WebAssembly, les dates viennent de l'horloge du navigateur.
+`AddLyraEuropaPreferences`. En WebAssembly, les dates viennent de l'horloge du navigateur.
 
 ### Base de démonstration de la vitrine
 
 Une copie statique de la vitrine, sans adresse d'API, n'a ni serveur ni base (la vitrine déployée garde les préférences du visiteur anonyme dans son API). Ouverte avec `?store=demo` (et `&sync=<secondes>` pour la
 synchronisation périodique, coupée sinon), elle enregistre un store de démonstration
-(`site/OmniEurope.Blazor.Showcase/Preferences/DemoPreferenceStore.cs`) qui garde ses lignes dans le
+(`site/LyraEuropa.Blazor.Showcase/Preferences/DemoPreferenceStore.cs`) qui garde ses lignes dans le
 `sessionStorage` de l'onglet, hors du cache `localStorage`, pour que la sonde `preferences` éprouve le
 chemin de la base dans un vrai navigateur. Ce n'est pas un modèle de store de production : il n'a ni
 utilisateur ni base, et sa portée est fixe (`demo`). Sans le paramètre ni adresse d'API, la vitrine n'enregistre aucun
@@ -458,9 +458,9 @@ store.
 
 | Clé | Contenu |
 |---|---|
-| `omni.appearance` (`OmniAppearanceState.PreferenceKey`) | L'apparence tenue par `OmniAppearanceState`, voir [foundation-components.md](foundation-components.md), « Apparence portée par le paquet ». Son entrée de cache porte aussi, dans ce navigateur seulement, la copie d'amorçage (`Boot`, voir « Copie d'amorçage de l'apparence »). |
+| `omni.appearance` (`LyraAppearanceState.PreferenceKey`) | L'apparence tenue par `LyraAppearanceState`, voir [foundation-components.md](foundation-components.md), « Apparence portée par le paquet ». Son entrée de cache porte aussi, dans ce navigateur seulement, la copie d'amorçage (`Boot`, voir « Copie d'amorçage de l'apparence »). |
 | `omni.grid.<StateKey>` | L'état d'une grille à `StateKey` (filtres, tris, taille de page, regroupements, largeurs, ordre, visibilité et colonnes figées), voir [data-components.md](data-components.md), « Enregistrement de l'état ». |
-| `omni.grid.route:<chemin>#id:<Id>`, `omni.grid.route:<chemin>#cols:<signature>` | Le même état pour une grille sans `StateKey`, quand l'application active `OmniPreferencesOptions.PersistGridState` (ou la grille `PersistState`) : chemin de la page sans requête, segments entiers et GUID remplacés par `*`, puis l'`Id` de la grille, sinon une signature de ses colonnes déclarées ; `omni.grid.route:~<hachage>` au-delà de 200 caractères. Voir [data-components.md](data-components.md), « Toutes les grilles sans `StateKey` : clé déduite ». |
+| `omni.grid.route:<chemin>#id:<Id>`, `omni.grid.route:<chemin>#cols:<signature>` | Le même état pour une grille sans `StateKey`, quand l'application active `LyraPreferencesOptions.PersistGridState` (ou la grille `PersistState`) : chemin de la page sans requête, segments entiers et GUID remplacés par `*`, puis l'`Id` de la grille, sinon une signature de ses colonnes déclarées ; `omni.grid.route:~<hachage>` au-delà de 200 caractères. Voir [data-components.md](data-components.md), « Toutes les grilles sans `StateKey` : clé déduite ». |
 
 ## Limites
 
@@ -480,20 +480,20 @@ store.
 La `1.8.0` est une rupture assumée en version mineure (décision du propriétaire du 2026-10-11, voir
 [versioning.md](versioning.md)).
 
-### État des grilles : `IOmniDataGridStateStore` retiré
+### État des grilles : `ILyraDataGridStateStore` retiré
 
-`IOmniDataGridStateStore`, `OmniLocalStorageDataGridStateStore` et le paramètre
-`OmniDataGrid.StateStore` sont retirés. `StateKey` suffit : l'état passe par `OmniPreferences`, sous la
-clé `omni.grid.<StateKey>`, dans la base si l'application enregistre un `IOmniPreferenceStore`, dans le
+`ILyraDataGridStateStore`, `LyraLocalStorageDataGridStateStore` et le paramètre
+`LyraDataGrid.StateStore` sont retirés. `StateKey` suffit : l'état passe par `LyraPreferences`, sous la
+clé `omni.grid.<StateKey>`, dans la base si l'application enregistre un `ILyraPreferenceStore`, dans le
 navigateur sinon.
 
 - Retirer `StateStore="…"` du balisage : un paramètre inconnu ne compile plus (`OE0001`).
-- L'ancien magasin par défaut (`OmniLocalStorageDataGridStateStore`) est repris automatiquement : une
+- L'ancien magasin par défaut (`LyraLocalStorageDataGridStateStore`) est repris automatiquement : une
   grille qui ne trouve pas sa préférence mais trouve dans `localStorage`, sous la `StateKey` seule, une
   entrée de ce magasin (un objet portant `Filters`, `Sorts` et `ColumnWidths`) la reprend une fois comme
   préférence, puis supprime l'entrée. Toute autre valeur rangée sous cette clé appartient à
   l'application et n'est pas touchée. Cette reprise n'a lieu que sans base (portée `local`) : la clé nue
-  est commune à tous les utilisateurs du navigateur, et avec un `IOmniPreferenceStore` elle pourrait
+  est commune à tous les utilisateurs du navigateur, et avec un `ILyraPreferenceStore` elle pourrait
   porter la grille d'un autre utilisateur, que la reprise écrirait dans la base du premier venu. Avec une
   base, l'entrée est laissée en place ; l'application qui veut la reprendre le fait elle-même, pour
   l'utilisateur qu'elle sait propriétaire de ce navigateur. Un stockage refusé par le navigateur (mode
@@ -502,54 +502,54 @@ navigateur sinon.
   une colonne `Hideable="false"`, la visibilité déclarée l'emporte sur l'état enregistré (qui est gardé
   et revaut dès que l'hôte permet de masquer), et un état qui masquerait toutes les colonnes garde la
   première colonne déclarée visible dans l'ordre affiché.
-- Un `IOmniDataGridStateStore` propre à l'application n'est pas repris automatiquement. Ses données se
-  recopient côté application dans son `IOmniPreferenceStore`, sous la clé `omni.grid.<StateKey>` : la
+- Un `ILyraDataGridStateStore` propre à l'application n'est pas repris automatiquement. Ses données se
+  recopient côté application dans son `ILyraPreferenceStore`, sous la clé `omni.grid.<StateKey>` : la
   chaîne JSON que la grille confiait à `SaveAsync` devient la `Value` telle quelle (sans numéro de
   version, elle se relit comme la version 1, sans perte : ordre et visibilité restent ceux déclarés),
   avec la date de la copie.
 
-### Apparence : `OmniAppearanceState` remplace l'état d'apparence de l'application
+### Apparence : `LyraAppearanceState` remplace l'état d'apparence de l'application
 
 Une application qui tenait son propre service d'apparence (cookie ou `localStorage`) et le liait aux
 composants peut le retirer :
 
-1. Délier les paramètres d'apparence pour que les composants suivent `OmniAppearanceState` :
-   `OmniThemeScope` sans `Appearance`, `Density`, `Preset`, `Palette`, `Font`, `Backdrop`, `BackdropMotion` ;
-   `OmniAppearanceWindow` et `OmniAppearanceSettings` sans aucun des dix-huit paramètres d'apparence
-   (les neuf valeurs et leurs `…Changed`), l'hôte ne gardant que l'ouverture ; `OmniAppMenu` sans
+1. Délier les paramètres d'apparence pour que les composants suivent `LyraAppearanceState` :
+   `LyraThemeScope` sans `Appearance`, `Density`, `Preset`, `Palette`, `Font`, `Backdrop`, `BackdropMotion` ;
+   `LyraAppearanceWindow` et `LyraAppearanceSettings` sans aucun des dix-huit paramètres d'apparence
+   (les neuf valeurs et leurs `…Changed`), l'hôte ne gardant que l'ouverture ; `LyraAppMenu` sans
    `Appearance`, `AppearanceChanged` ni `Preset`. Le choix se fait au premier rendu, composant par
    composant, et vaut pour tous ses paramètres : un composant qui en écrit un seul est contrôlé par
    l'hôte pour tous.
 2. Retirer le code qui posait la taille du texte et des contrôles sur la racine du document : un
-   `OmniThemeScope` qui suit l'état pose `data-oe-text-size` et `data-oe-control-size` lui-même.
+   `LyraThemeScope` qui suit l'état pose `data-oe-text-size` et `data-oe-control-size` lui-même.
 3. Reprendre, si on le souhaite, les valeurs de l'ancien stockage : tant que
-   `OmniPreferences.GetAsync<JsonElement?>(OmniAppearanceState.PreferenceKey)` rend `null`, l'application
-   écrit les anciennes valeurs par les méthodes `Set…Async` d'`OmniAppearanceState`, puis efface son
+   `LyraPreferences.GetAsync<JsonElement?>(LyraAppearanceState.PreferenceKey)` rend `null`, l'application
+   écrit les anciennes valeurs par les méthodes `Set…Async` d'`LyraAppearanceState`, puis efface son
    ancien cookie ou son entrée. Le paquet ne lit pas l'ancien stockage d'une application.
 
 Un composant dont l'hôte lie explicitement les paramètres continue de fonctionner exactement comme
-avant : il ne lit ni n'écrit l'état. `OmniAppMenu.AppearanceChanged` n'est plus `[EditorRequired]` :
+avant : il ne lit ni n'écrit l'état. `LyraAppMenu.AppearanceChanged` n'est plus `[EditorRequired]` :
 l'omettre ne produit plus d'avertissement, et sans `Appearance` ni `Preset` le menu suit l'état.
 
-### `OmniThemeScope` sans paramètre d'apparence : il suit désormais l'état enregistré
+### `LyraThemeScope` sans paramètre d'apparence : il suit désormais l'état enregistré
 
-C'est une rupture de comportement. Un `OmniThemeScope` posé sans aucun de ses six paramètres
+C'est une rupture de comportement. Un `LyraThemeScope` posé sans aucun de ses six paramètres
 d'apparence (`Appearance`, `Density`, `Preset`, `Palette`, `Font`, `BackdropMotion`) dessinait jusqu'ici
-les défauts ; il suit maintenant `OmniAppearanceState` : il prend l'apparence enregistrée, pose la taille
+les défauts ; il suit maintenant `LyraAppearanceState` : il prend l'apparence enregistrée, pose la taille
 du texte et des contrôles sur la racine du document, et ne rend rien, contenu compris, tant que la
 préférence n'est pas lue. Sans base, le prérendu ne lit rien et rend aussitôt les défauts, puis le
 rendu interactif lit le cache du navigateur avant de dessiner le scope ; avec une base, le prérendu attend
 sa réponse (voir « Prérendu »).
 
 Pour garder l'ancien comportement, lier n'importe quel paramètre d'apparence, même à sa valeur par
-défaut (`<OmniThemeScope Appearance="OmniAppearance.System">`) : le scope est alors contrôlé par l'hôte,
+défaut (`<LyraThemeScope Appearance="LyraAppearance.System">`) : le scope est alors contrôlé par l'hôte,
 rend son contenu dès le premier rendu et ne lit ni n'écrit l'état.
 
 ### Largeur du contenu
 
-Le réglage « Largeur du contenu » de la fenêtre d'apparence agit sur l'`OmniMain` le plus externe (celui
-qui n'est pas imbriqué dans un autre) : « Pleine largeur » le dessine en `OmniLayoutWidth.FullWidth`,
+Le réglage « Largeur du contenu » de la fenêtre d'apparence agit sur l'`LyraMain` le plus externe (celui
+qui n'est pas imbriqué dans un autre) : « Pleine largeur » le dessine en `LyraLayoutWidth.FullWidth`,
 « Centré » garde son `ContentWidth`, la colonne de l'hôte. Le défaut de `ContentWidth` étant `FullWidth`, une
-application qui veut que « Centré » centre réellement pose `ContentWidth="OmniLayoutWidth.Wide"` (90 rem)
-ou `ContentWidth="OmniLayoutWidth.Content"` (72 rem) sur son élément principal. Une application qui
-appliquait elle-même `FullWidthChanged` à son `OmniMain` peut retirer ce câblage.
+application qui veut que « Centré » centre réellement pose `ContentWidth="LyraLayoutWidth.Wide"` (90 rem)
+ou `ContentWidth="LyraLayoutWidth.Content"` (72 rem) sur son élément principal. Une application qui
+appliquait elle-même `FullWidthChanged` à son `LyraMain` peut retirer ce câblage.

@@ -1,0 +1,49 @@
+@page "/components/radio-buttons"
+@using LyraEuropa.Blazor.Showcase.Examples.Selection
+
+<GalleryPageFrame Slug="radio-buttons">
+    <Settings>
+        <LyraSettingsSection Title="@Text["RadioButtonsSettingsTitle"]" Description="@Text["RadioButtonsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["RadioButtonsShowLegend"]" Description="@Text["RadioButtonsShowLegendDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowLegend" aria-label="@Text["RadioButtonsShowLegend"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["RadioButtonsDisableOption"]" Description="@Text["RadioButtonsDisableOptionDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableOption" aria-label="@Text["RadioButtonsDisableOption"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["RadioButtonsDisabled"]" Description="@Text["RadioButtonsDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ListDisabled" aria-label="@Text["RadioButtonsDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["RadioButtonsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <RadioButtonsExample ShowLegend="ShowLegend" DisableOption="DisableOption" Disabled="ListDisabled" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["RadioButtonsGalleryTitle"]</HeaderContent>
+            <ChildContent><RadioButtonsGalleryExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["RadioButtonsRatingTitle"]</HeaderContent>
+            <ChildContent><RatingExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["RadioButtonsErrorTitle"]</HeaderContent>
+            <ChildContent><RadioButtonsErrorExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

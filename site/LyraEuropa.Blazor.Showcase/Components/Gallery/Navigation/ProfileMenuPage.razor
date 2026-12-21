@@ -1,0 +1,67 @@
+@page "/components/profile-menu"
+@using LyraEuropa.Blazor.Showcase.Examples.Navigation
+
+<GalleryPageFrame Slug="profile-menu">
+    <Settings>
+        <LyraSettingsSection Title="@Text["ProfileMenuSettingsTitle"]" Description="@Text["ProfileMenuSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["ProfileMenuShowIcons"]" Description="@Text["ProfileMenuShowIconsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Star" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowIcons" aria-label="@Text["ProfileMenuShowIcons"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProfileMenuDisableAdmin"]" Description="@Text["ProfileMenuDisableAdminDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableAdministration" aria-label="@Text["ProfileMenuDisableAdmin"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProfileMenuShowLink"]" Description="@Text["ProfileMenuShowLinkDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.OpenExternal" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowLinkItem" aria-label="@Text["ProfileMenuShowLink"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProfileMenuDisabled"]" Description="@Text["ProfileMenuDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["ProfileMenuDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProfileMenuCloseOutside"]" Description="@Text["ProfileMenuCloseOutsideDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="CloseOnOutsideClick" aria-label="@Text["ProfileMenuCloseOutside"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["ProfileMenuCompact"]" Description="@Text["ProfileMenuCompactDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Compact" aria-label="@Text["ProfileMenuCompact"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview gallery-menu-bar">
+            <HeaderContent>@Text["ProfileMenuPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <ProfileMenuExample ShowIcons="ShowIcons"
+                                    DisableAdministration="DisableAdministration"
+                                    ShowLinkItem="ShowLinkItem"
+                                    Disabled="Disabled"
+                                    CloseOnOutsideClick="CloseOnOutsideClick"
+                                    Compact="Compact" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-menu-samples">
+            <HeaderContent>@Text["ProfileMenuGalleryTitle"]</HeaderContent>
+            <ChildContent><ProfileMenuGalleryExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

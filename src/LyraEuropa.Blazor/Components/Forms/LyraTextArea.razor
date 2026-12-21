@@ -1,0 +1,26 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraInputBase<string>
+@implements IAsyncDisposable
+
+@* Class goes on the wrapper, the outermost element; Id and the additional attributes on the text area,
+   the control. *@
+<div class="@WrapperCss("lyra-text-area")">
+    <textarea name="@FieldName"
+              @attributes="AdditionalAttributes"
+              id="@Id"
+              class="@InnerInputCss("lyra-input", "lyra-text-area__input")"
+              rows="@Rows"
+              maxlength="@MaxLength"
+              placeholder="@Placeholder"
+              disabled="@Disabled"
+              readonly="@ReadOnly"
+              aria-invalid="@AriaInvalid"
+              aria-describedby="@AriaDescribedBy"
+              value="@CurrentValueAsString"
+              @ref="_field.Element"
+              @oninput="HandleInput"></textarea>
+    @if (ShowCount && MaxLength is not null)
+    {
+        <span class="lyra-text-area__count" aria-live="polite">@Localize("TextAreaCount", CurrentLength, MaxLength)</span>
+    }
+</div>

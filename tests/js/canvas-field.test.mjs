@@ -9,7 +9,7 @@ import { installDom } from './dom-stub.mjs';
 // holds, and the colour probe. It runs against a painter that writes down what it is asked, the minimal DOM of
 // dom-stub.mjs, a clock and a queue of animation frames driven by hand, and media queries a test flips. What
 // the browser draws (the stars, the shader) and the real events stay with the showcase probes.
-const wwwroot = path.resolve(import.meta.dirname, '../../src/OmniEurope.Blazor/wwwroot');
+const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
 const { createCanvasField, pixelRatio, readColour } = await import(pathToFileURL(path.join(wwwroot, 'shared', 'canvas-field.js')).href);
 
 const FRAME = 34;
@@ -340,11 +340,11 @@ test('the colour probe reads the three channels and their scale from the compute
     installPage();
     const scope = dom.el('div');
 
-    assert.deepEqual(readColour(scope, '--omni-color-text', '#fff'), { channels: [10, 20, 30], max: 255 });
+    assert.deepEqual(readColour(scope, '--lyra-color-text', '#fff'), { channels: [10, 20, 30], max: 255 });
     computedColour = 'color(srgb 0.25 0.5 0.75)';
-    assert.deepEqual(readColour(scope, '--omni-color-text', '#fff'), { channels: [0.25, 0.5, 0.75], max: 1 });
+    assert.deepEqual(readColour(scope, '--lyra-color-text', '#fff'), { channels: [0.25, 0.5, 0.75], max: 1 });
     computedColour = 'transparent';
-    assert.equal(readColour(scope, '--omni-color-text', '#fff'), null);
+    assert.equal(readColour(scope, '--lyra-color-text', '#fff'), null);
     assert.equal(scope.children.length, 0);
 });
 

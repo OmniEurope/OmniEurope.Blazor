@@ -1,0 +1,80 @@
+@page "/components/cards"
+@using LyraEuropa.Blazor.Showcase.Examples.Layout
+
+<GalleryPageFrame Slug="cards">
+    <Settings>
+        <LyraSettingsSection Title="@Text["CardsSettingsTitle"]" Description="@Text["CardsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["CardsHeader"]" Description="@Text["CardsHeaderDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="CardHeaderKind" Options="@HeaderOptions" @bind-Value="SelectedHeader" Label="@Text["CardsHeader"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CardsFooter"]" Description="@Text["CardsFooterDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="CardFooterKind" Options="@FooterOptions" @bind-Value="SelectedFooter" Label="@Text["CardsFooter"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CardsLongBody"]" Description="@Text["CardsLongBodyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="LongBody" aria-label="@Text["CardsLongBody"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CardsBorderless"]" Description="@Text["CardsBorderlessDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.FrameCorners" /></Icon>
+                <ChildContent>
+                    <LyraSwitch Id="cards-borderless" @bind-Value="Borderless" aria-label="@Text["CardsBorderless"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CardsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="@(Borderless ? "gallery-cards-stage gallery-cards-stage--borderless" : "gallery-cards-stage")">
+                    <CardsExample Header="SelectedHeader" Footer="SelectedFooter" LongBody="LongBody" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CardsGalleryTitle"]</HeaderContent>
+            <ChildContent>
+                <CardsGalleryExample />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CardsDiscTitle"]</HeaderContent>
+            <ChildContent>
+                <DiscCardsExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["CardsDiscDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CardsSurfacesTitle"]</HeaderContent>
+            <ChildContent>
+                <SurfacesExample WithCards="false" />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["CardsSurfacesDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CardsDensitiesTitle"]</HeaderContent>
+            <ChildContent>
+                <CardDensitiesExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["CardsDensitiesDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CardsOwnDensityTitle"]</HeaderContent>
+            <ChildContent>
+                <OwnDensityExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["CardsOwnDensityDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

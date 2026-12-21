@@ -1,0 +1,34 @@
+@* A pie, a ring, a ring in pieces (SliceGap), a single slice and two slices side by side. The tiles are as many columns as the room allows,
+   at least 14rem wide. *@
+<LyraTileGrid Columns="4" MinColumnWidth="14rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Pie</LyraText>
+        <LyraChart Label="Pie">
+            <LyraPieSeries Title="Filings by channel" Data="PieChartData.Channels" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Donut</LyraText>
+        <LyraChart Label="Donut">
+            <LyraPieSeries Title="Files by country" Donut="true" Data="PieChartData.Countries" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Donut in pieces</LyraText>
+        <LyraChart Id="demo-chart-donut-pieces" Label="Donut in pieces">
+            <LyraPieSeries Title="Files by country" Donut="true" SliceGap="3" Data="PieChartData.Countries" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">A single slice</LyraText>
+        <LyraChart Label="A single slice">
+            <LyraPieSeries Title="A single slice" Donut="true" Data="PieChartData.SingleSlice" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Two slices</LyraText>
+        <LyraChart Label="Two slices">
+            <LyraPieSeries Title="Two slices" Data="PieChartData.TwoSlices" />
+        </LyraChart>
+    </LyraStack>
+</LyraTileGrid>

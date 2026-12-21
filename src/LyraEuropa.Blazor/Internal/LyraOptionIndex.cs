@@ -1,0 +1,22 @@
+
+namespace LyraEuropa.Blazor.Components;
+
+/// <summary>
+/// Reads the index of an option, as the native <c>select</c> and the list box post it: a whole number
+/// written with digits whatever the culture of the page is, naming an option that exists and is enabled.
+/// </summary>
+internal static class LyraOptionIndex
+{
+    internal static bool TryGet<TValue>(IReadOnlyList<LyraOption<TValue>> options, string? text, out LyraOption<TValue> option)
+    {
+        if (int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var index)
+            && index < options.Count && !options[index].Disabled)
+        {
+            option = options[index];
+            return true;
+        }
+
+        option = null!;
+        return false;
+    }
+}

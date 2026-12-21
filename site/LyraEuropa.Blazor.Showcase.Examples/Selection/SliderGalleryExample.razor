@@ -1,0 +1,40 @@
+@* More sliders: a share from 0 to 1 formatted as a percentage, one without its value, a disabled one, and an
+   upright one for a temperature. *@
+<LyraTileGrid Columns="4" MinColumnWidth="16rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="slider-percent">
+            <LabelContent>Opacity, from 0 to 1 by 0.05</LabelContent>
+            <ChildContent>
+                <LyraSlider Id="slider-percent" @bind-Value="Opacity" Minimum="0" Maximum="1" Step="0.05" FormatValue="FormatPercent" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Opacity.ToString(System.Globalization.CultureInfo.InvariantCulture)</code></LyraText>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="slider-bare">
+            <LabelContent>Without the value</LabelContent>
+            <ChildContent>
+                <LyraSlider Id="slider-bare" @bind-Value="Volume" ShowValue="false" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@Volume</code></LyraText>
+    </LyraStack>
+    <LyraFormField For="slider-disabled" Disabled="true">
+        <LabelContent>Disabled slider</LabelContent>
+        <ChildContent>
+            <LyraSlider Id="slider-disabled" @bind-Value="FrozenValue" Disabled="true" />
+        </ChildContent>
+    </LyraFormField>
+    <LyraFormField For="slider-vertical">
+        <LabelContent>Temperature, upright</LabelContent>
+        <ChildContent>
+            <LyraSlider Id="slider-vertical"
+                        @bind-Value="Temperature"
+                        Minimum="-10"
+                        Maximum="40"
+                        Step="0.5"
+                        Orientation="LyraOrientation.Vertical"
+                        FormatValue="FormatTemperature" />
+        </ChildContent>
+    </LyraFormField>
+</LyraTileGrid>

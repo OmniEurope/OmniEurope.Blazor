@@ -1,0 +1,20 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<svg @attributes="AdditionalAttributes"
+     id="@Id"
+     class="@Css("lyra-icon", SizeClass, FormatClass)"
+     viewBox="@ResolvedGlyph.ViewBox"
+     fill="currentColor"
+     focusable="false"
+     role="@(string.IsNullOrWhiteSpace(Label) ? null : "img")"
+     aria-hidden="@(string.IsNullOrWhiteSpace(Label) ? "true" : null)"
+     aria-label="@LyraAriaLabel.Of(Label, AdditionalAttributes)">
+    @* An SVG shows no tooltip for a title attribute, only for a <title> child: the accessible name,
+       or else a title the caller passed as an attribute, becomes that child. *@
+    @if (!string.IsNullOrWhiteSpace(TooltipText))
+    {
+        <title>@TooltipText</title>
+    }
+    <path d="@ResolvedGlyph.PathData" />
+</svg>

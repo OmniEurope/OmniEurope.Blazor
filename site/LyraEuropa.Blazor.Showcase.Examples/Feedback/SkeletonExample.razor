@@ -1,0 +1,16 @@
+@* One skeleton, every setting a parameter. Named, it is a status region that announces the loading;
+   otherwise it is hidden from screen readers. Loaded swaps it for the content it stands for. The group
+   around them is the stage a host can frame, so the preview keeps its height across the swap. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack role="group" aria-label="Skeleton preview">
+        @if (Loaded)
+        {
+            <LyraText>The account file holds twelve documents, the last one added this morning.</LyraText>
+        }
+        else
+        {
+            <LyraSkeleton Shape="Shape" LineCount="LineCount" Label="@(Named ? "Loading the file" : null)" />
+        }
+    </LyraStack>
+    <LyraText Tone="LyraTextTone.Muted">@(Named ? "Status role, announced as: Loading the file." : "Decorative: hidden from screen readers (aria-hidden).")</LyraText>
+</LyraStack>

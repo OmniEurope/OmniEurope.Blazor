@@ -1,10 +1,10 @@
 [CmdletBinding()]
 param(
-    [string]$ShippedCssPath = (Join-Path $PSScriptRoot '..\src\OmniEurope.Blazor\obj\Release\net11.0\omni-stylesheet\omnieurope.blazor.css'),
+    [string]$ShippedCssPath = (Join-Path $PSScriptRoot '..\src\LyraEuropa.Blazor\obj\Release\net11.0\lyra-stylesheet\lyraeuropa.blazor.css'),
     # One assembly per target framework of the package (lib/net10.0 and lib/net11.0), each under the same budget.
     [string[]]$AssemblyPath = @(
-        (Join-Path $PSScriptRoot '..\src\OmniEurope.Blazor\bin\Release\net10.0\OmniEurope.Blazor.dll'),
-        (Join-Path $PSScriptRoot '..\src\OmniEurope.Blazor\bin\Release\net11.0\OmniEurope.Blazor.dll')
+        (Join-Path $PSScriptRoot '..\src\LyraEuropa.Blazor\bin\Release\net10.0\LyraEuropa.Blazor.dll'),
+        (Join-Path $PSScriptRoot '..\src\LyraEuropa.Blazor\bin\Release\net11.0\LyraEuropa.Blazor.dll')
     ),
     [string]$PackagePath
 )
@@ -24,16 +24,16 @@ if ($PackagePath) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $PackagePath).Path)
     try {
-        $packageFrameworks = @($archive.Entries | Where-Object { $_.FullName -match '^lib/[^/]+/OmniEurope\.Blazor\.dll$' }).Count
-        if ($packageFrameworks -eq 0) { throw "The package contains no lib/<framework>/OmniEurope.Blazor.dll." }
-        $entry = $archive.GetEntry('staticwebassets/omnieurope.blazor.css')
-        if (-not $entry) { throw "The package does not contain staticwebassets/omnieurope.blazor.css." }
+        $packageFrameworks = @($archive.Entries | Where-Object { $_.FullName -match '^lib/[^/]+/LyraEuropa\.Blazor\.dll$' }).Count
+        if ($packageFrameworks -eq 0) { throw "The package contains no lib/<framework>/LyraEuropa.Blazor.dll." }
+        $entry = $archive.GetEntry('staticwebassets/lyraeuropa.blazor.css')
+        if (-not $entry) { throw "The package does not contain staticwebassets/lyraeuropa.blazor.css." }
         $stream = $entry.Open()
         $copy = [IO.MemoryStream]::new()
         $stream.CopyTo($copy)
         $stream.Dispose()
         $shippedBytes = $copy.ToArray()
-        $shippedSource = "$PackagePath!staticwebassets/omnieurope.blazor.css"
+        $shippedSource = "$PackagePath!staticwebassets/lyraeuropa.blazor.css"
     }
     finally { $archive.Dispose() }
 }

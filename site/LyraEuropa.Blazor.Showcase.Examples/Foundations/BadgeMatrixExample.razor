@@ -1,0 +1,29 @@
+@* One row per fill, one badge per tone, then a row of counters: a counter stays at least square, at the
+   height of a label, and widens with its count. *@
+<LyraStack Gap="LyraSpacing.Small">
+    @foreach (var fill in Fills)
+    {
+        <LyraRow @key="fill" Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+            <LyraColumn Span="12" MediumSpan="2"><LyraText Element="LyraTextElement.Strong">@BadgeLabels.FillOf(fill)</LyraText></LyraColumn>
+            <LyraColumn Span="12" MediumSpan="9">
+                <LyraRow Gap="LyraSpacing.Small" Wrap="true">
+                    @foreach (var tone in Tones)
+                    {
+                        <LyraBadge @key="tone" Tone="tone" Fill="fill">@BadgeLabels.ToneOf(tone)</LyraBadge>
+                    }
+                </LyraRow>
+            </LyraColumn>
+        </LyraRow>
+    }
+    <LyraRow Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+        <LyraColumn Span="12" MediumSpan="2"><LyraText Element="LyraTextElement.Strong">Counters</LyraText></LyraColumn>
+        <LyraColumn Span="12" MediumSpan="9">
+            <LyraRow Gap="LyraSpacing.Small" Wrap="true">
+                @foreach (var tone in Tones)
+                {
+                    <LyraBadge @key="tone" Tone="tone">@CounterFor(tone)</LyraBadge>
+                }
+            </LyraRow>
+        </LyraColumn>
+    </LyraRow>
+</LyraStack>

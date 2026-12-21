@@ -1,0 +1,58 @@
+<LyraDataGrid TItem="Row"
+              Id="rows"
+              Items="@Items"
+              KeyOf="row => row.Id"
+              PageSize="@PageSize"
+              @bind-Page="Page"
+              SelectionMode="@SelectionMode"
+              @bind-Value="Selected"
+              AllowRowSelectOnRowClick="@SelectOnRowClick"
+              OnRowClick="OnRowClick"
+              RowRender="@RowRender"
+              @bind-ExpandedKeys="ExpandedKeys"
+              ExpandMode="@ExpandMode"
+              ShowExpandAll="true"
+              DetailTemplate="@Detail"
+              FilterMode="@FilterMode"
+              FilterPlacement="@(ShowHeaderFilterMenu ? LyraDataGridFilterPlacement.HeaderMenu : LyraDataGridFilterPlacement.Row)"
+              EditMode="LyraDataGridRowMode.Single">
+    <Columns>
+        <LyraDataGridColumn TItem="Row" Key="name" Title="Nom" Value="row => row.Name" Frozen="@FreezeName" Width="10rem" Filterable="true">
+            <EditTemplate Context="row"><input class="rows-edit" value="@row.Name" /></EditTemplate>
+        </LyraDataGridColumn>
+        <LyraDataGridColumn TItem="Row" Key="city" Title="Ville" Value="row => row.City" Filterable="true" FilterType="LyraDataGridColumnFilterType.MultiSelect" />
+        <LyraDataGridColumn TItem="Row" Key="score" Title="Score" Value="row => row.Score" MinWidth="6rem" TextAlign="LyraAlignment.End" />
+    </Columns>
+</LyraDataGrid>
+
+@code {
+    [Parameter] public IReadOnlyList<Row> Items { get; set; } =
+    [
+        new(1, "Alice", "Namur", 3),
+        new(2, "Bob", "Liege", 5),
+        new(3, "Chloe", "Namur", 8),
+        new(4, "David", "Mons", 1),
+        new(5, "Emma", "Liege", 6)
+    ];
+
+    [Parameter] public int PageSize { get; set; } = 2;
+    [Parameter] public LyraDataGridSelectionMode SelectionMode { get; set; } = LyraDataGridSelectionMode.Multiple;
+    [Parameter] public bool SelectOnRowClick { get; set; }
+    [Parameter] public bool FreezeName { get; set; }
+    [Parameter] public LyraDataGridRowMode ExpandMode { get; set; } = LyraDataGridRowMode.Multiple;
+    [Parameter] public LyraDataGridFilterMode FilterMode { get; set; } = LyraDataGridFilterMode.Simple;
+    [Parameter] public bool ShowHeaderFilterMenu { get; set; }
+    [Parameter] public Action<LyraDataGridRowRenderArgs<Row>>? RowRender { get; set; }
+
+    public int Page { get; set; } = 1;
+    public IReadOnlyList<Row> Selected { get; set; } = [];
+    public IReadOnlyList<object> SelectedKeys => [.. Selected.Select(row => (object)row.Id)];
+    public IReadOnlyList<object> ExpandedKeys { get; set; } = [];
+    public int RowClicks { get; private set; }
+
+    private RenderFragment<Row> Detail => row => builder => builder.AddContent(0, $"Detail {row.Name}");
+
+    private void OnRowClick(LyraDataGridRowMouseEventArgs<Row> args) => RowClicks++;
+
+    public sealed record Row(int Id, string Name, string City, int Score);
+}

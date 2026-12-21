@@ -1,0 +1,69 @@
+@page "/components/upload"
+@using LyraEuropa.Blazor.Showcase.Examples.Selection
+
+<GalleryPageFrame Slug="upload">
+    <Settings>
+        <LyraSettingsSection Title="@Text["UploadSettingsTitle"]" Description="@Text["UploadSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["UploadAccept"]" Description="@Text["UploadAcceptDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Filter" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="AcceptFilter"
+                                   Options="AcceptOptions"
+                                   @bind-Value="AcceptMode"
+                                   Label="@Text["UploadAccept"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["UploadMaximumFiles"]" Description="@Text["UploadMaximumFilesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="MaximumFilesValue"
+                                Minimum="1"
+                                Maximum="10"
+                                Step="1"
+                                ShowValue="true"
+                                aria-label="@Text["UploadMaximumFiles"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["UploadMaximumSize"]" Description="@Text["UploadMaximumSizeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="long"
+                                   Options="SizeOptions"
+                                   @bind-Value="MaximumFileSize"
+                                   Label="@Text["UploadMaximumSize"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["UploadDisabled"]" Description="@Text["UploadDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="UploadDisabled" aria-label="@Text["UploadDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview gallery-upload">
+            <HeaderContent>@Text["UploadPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <UploadExample AllowedContentTypes="AllowedContentTypes"
+                               MaximumFiles="MaximumFiles"
+                               MaximumFileSize="MaximumFileSize"
+                               Disabled="UploadDisabled" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-upload">
+            <HeaderContent>@Text["UploadFormTitle"]</HeaderContent>
+            <ChildContent><UploadFormExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-upload">
+            <HeaderContent>@Text["UploadEmptyFileTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["UploadEmptyFileDescription"]</LyraText>
+                <UploadEmptyFileExample />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

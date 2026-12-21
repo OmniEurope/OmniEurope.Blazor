@@ -1,0 +1,39 @@
+@* Links, in the same tab or in a new one (rel="noopener noreferrer" is added for you), listed as bullets. An
+   icon-only link is named by its Label. Without Href a link is an action (a button of the same look); in a
+   grid cell, StopPropagation keeps its click and key press from the row, so OnRowClick is not raised. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <ul>
+        @foreach (var link in Links)
+        {
+            <li>
+                <LyraLink Href="@link.Href" NewTab="@NewTab">
+                    <span>@link.Text</span>
+                </LyraLink>
+            </li>
+        }
+        <li>
+            <LyraTooltip Text="An icon-only link is named by its accessible label.">
+                <LyraLink Href="" NewTab="@NewTab" Label="Gallery home">
+                    <LyraIcon Name="LyraIconName.Home" />
+                </LyraLink>
+            </LyraTooltip>
+        </li>
+    </ul>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Gap="LyraSpacing.Small">
+        <LyraIcon Name="LyraIconName.Info" />
+        <LyraText>@(NewTab ? "Target: new tab (target=\"_blank\")." : "Target: same tab.")</LyraText>
+    </LyraStack>
+    <LyraDataGrid TItem="SampleCase" Id="links-action-grid" Items="Cases" KeyOf="item => item.Number"
+                  Caption="Cases" OnRowClick="OnRowClick"
+                  HeaderWrap="LyraDataGridHeaderWrap.Truncate" ScrollMode="LyraDataGridScrollMode.All">
+        <Columns>
+            <LyraDataGridColumn TItem="SampleCase" Key="number" Title="Case" Property="item => item.Number" />
+            <LyraDataGridColumn TItem="SampleCase" Key="action" Title="Action">
+                <Template Context="item">
+                    <LyraLink StopPropagation="true" OnClick="() => Open(item)">Open @item.Number</LyraLink>
+                </Template>
+            </LyraDataGridColumn>
+        </Columns>
+    </LyraDataGrid>
+    <LyraText Id="links-action-activity">@Activity</LyraText>
+</LyraStack>

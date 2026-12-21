@@ -1,0 +1,35 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+@* The panel is named by PopupLabel, else by Label, else by the trigger itself (aria-labelledby). *@
+<div @ref="_root"
+     @attributes="AdditionalAttributes"
+     class="@Css("lyra-popover", PlacementClass)">
+    <LyraButton Id="@TriggerId"
+                Variant="@TriggerVariant"
+                Size="Size"
+                Disabled="Disabled"
+                Label="@Label"
+                Class="@TriggerClass"
+                Icon="@TriggerIcon"
+                ChildContent="@TriggerContent"
+                title="@(TriggerTitle ?? Label)"
+                OnClick="ToggleAsync"
+                aria-haspopup="dialog"
+                aria-expanded="@(IsOpen ? "true" : "false")"
+                aria-controls="@(IsOpen ? PanelId : null)" />
+    @if (IsOpen)
+    {
+        <div @ref="_panel"
+             id="@PanelId"
+             class="lyra-popover__panel"
+             role="dialog"
+             aria-label="@EffectivePopupLabel"
+             aria-labelledby="@(EffectivePopupLabel is null ? TriggerId : null)"
+             tabindex="-1">
+            @ChildContent
+        </div>
+    }
+</div>

@@ -1,0 +1,11 @@
+@* A wizard inside a dialog: Escape and the cross are those of the dialog, the wizard adds nothing to them. *@
+<LyraButton Id="workflows-wizard-open" Variant="LyraButtonVariant.Secondary" OnClick="@(_ => DialogOpen = true)">
+    <Icon><LyraIcon Name="LyraIconName.Add" /></Icon>
+    <ChildContent><span>Wizard in a dialog</span></ChildContent>
+</LyraButton>
+<LyraDialog Title="Invite a member" Open="DialogOpen" OpenChanged="@(value => DialogOpen = value)">
+    <LyraWizard Label="Invitation steps" FinishText="Invite" OnFinish="@(() => DialogOpen = false)">
+        <LyraWizardStep Title="Address"><LyraText>The address of the person invited.</LyraText></LyraWizardStep>
+        <LyraWizardStep Title="Role"><LyraText>The role they will receive.</LyraText></LyraWizardStep>
+    </LyraWizard>
+</LyraDialog>

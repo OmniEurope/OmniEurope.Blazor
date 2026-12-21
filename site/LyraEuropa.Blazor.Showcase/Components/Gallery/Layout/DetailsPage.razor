@@ -1,0 +1,48 @@
+@page "/components/details"
+@using LyraEuropa.Blazor.Showcase.Examples.Layout
+
+<GalleryPageFrame Slug="details">
+    <Settings>
+        <LyraSettingsSection Title="@Text["DetailsSettingsTitle"]" Description="@Text["DetailsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["DetailsState"]" Description="@Text["DetailsStateDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraDetailState" Options="@StateOptions" @bind-Value="State" Label="@Text["DetailsState"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["DetailsBackVariant"]" Description="@Text["DetailsBackVariantDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ArrowLeft" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraButtonVariant" Options="@BackVariantOptions" @bind-Value="BackVariant" Label="@Text["DetailsBackVariant"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["DetailsFramed"]" Description="@Text["DetailsFramedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Cards" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Framed" aria-label="@Text["DetailsFramed"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DetailsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <DetailsExample State="State" BackVariant="BackVariant" Framed="Framed" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DetailsPinnedTitle"]</HeaderContent>
+            <ChildContent>
+                <PinnedActionsExample />
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["DetailsPinnedDescription"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["DetailsEmptyTitle"]</HeaderContent>
+            <ChildContent>
+                <EmptyStatesExample />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

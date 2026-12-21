@@ -1,0 +1,23 @@
+@* FitTitle in a grid: every tile takes the size the longest title of the grid needs, computed from the real
+   width of a tile, so "Qualité" is as large as "Environnements" while there is room, and all of them shrink
+   together, to the same floor, only when the longest title would touch the edge of its tile. *@
+<LyraTileGrid Id="demo-nav-fit-grid" Columns="6">
+    <LyraNavTile Id="demo-nav-fit-quality" Href="components/nav-tiles" Title="Qualité" FitTitle="true">
+        <Icon><LyraIcon Name="LyraIconName.ArrowRight" /></Icon>
+    </LyraNavTile>
+    <LyraNavTile Id="demo-nav-fit-pipelines" Href="components/nav-tiles" Title="Pipelines" Tone="LyraTone.Info" FitTitle="true">
+        <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+    </LyraNavTile>
+    <LyraNavTile Id="demo-nav-fit-libraries" Href="components/nav-tiles" Title="Bibliothèques" Tone="LyraTone.Success" FitTitle="true">
+        <Icon><LyraIcon Name="LyraIconName.Database" /></Icon>
+    </LyraNavTile>
+    <LyraNavTile Id="demo-nav-fit-environments" Href="components/nav-tiles" Title="Environnements" Tone="LyraTone.Warning" FitTitle="true">
+        <Icon><LyraIcon Name="LyraIconName.Settings" /></Icon>
+    </LyraNavTile>
+    <LyraNavTile Id="demo-nav-fit-help" Href="components/nav-tiles" Title="Aide" FitTitle="true">
+        <Icon><LyraIcon Name="LyraIconName.Bell" /></Icon>
+    </LyraNavTile>
+    <LyraNavTile Id="demo-nav-fit-access" Href="components/nav-tiles" Title="Accès" Tone="LyraTone.Info" FitTitle="true">
+        <Icon><LyraIcon Name="LyraIconName.User" /></Icon>
+    </LyraNavTile>
+</LyraTileGrid>

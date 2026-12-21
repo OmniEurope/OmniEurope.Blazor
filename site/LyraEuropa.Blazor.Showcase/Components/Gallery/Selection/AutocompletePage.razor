@@ -1,0 +1,124 @@
+@page "/components/autocomplete"
+@using LyraEuropa.Blazor.Showcase.Examples.Selection
+
+<GalleryPageFrame Slug="autocomplete">
+    <Settings>
+        <LyraSettingsSection Title="@Text["AutocompleteSettingsTitle"]" Description="@Text["AutocompleteSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["AutocompleteShowToggle"]" Description="@Text["AutocompleteShowToggleDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ChevronDown" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowToggle" aria-label="@Text["AutocompleteShowToggle"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AutocompleteDebounce"]" Description="@Text["AutocompleteDebounceDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="DebounceValue"
+                                Minimum="0"
+                                Maximum="1000"
+                                Step="50"
+                                ShowValue="true"
+                                FormatValue="@FormatMilliseconds"
+                                aria-label="@Text["AutocompleteDebounce"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AutocompleteMinimumLength"]" Description="@Text["AutocompleteMinimumLengthDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="MinimumLengthValue"
+                                Minimum="1"
+                                Maximum="4"
+                                Step="1"
+                                ShowValue="true"
+                                FormatValue="@FormatCharacters"
+                                aria-label="@Text["AutocompleteMinimumLength"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AutocompleteLatency"]" Description="@Text["AutocompleteLatencyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Hourglass" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="LatencyValue"
+                                Minimum="0"
+                                Maximum="2000"
+                                Step="100"
+                                ShowValue="true"
+                                FormatValue="@FormatMilliseconds"
+                                aria-label="@Text["AutocompleteLatency"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AutocompletePlaceholder"]" Description="@Text["AutocompletePlaceholderDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <Details>
+                    <LyraTextBox Class="gallery-selection-setting-input" @bind-Value="PlaceholderText" aria-label="@Text["AutocompletePlaceholder"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AutocompleteHighlight"]" Description="@Text["AutocompleteHighlightDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Search" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="HighlightMatches" aria-label="@Text["AutocompleteHighlight"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AutocompleteDisableClosed"]" Description="@Text["AutocompleteDisableClosedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableClosed" aria-label="@Text["AutocompleteDisableClosed"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AutocompleteFailure"]" Description="@Text["AutocompleteFailureDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Error" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="FailSearch" aria-label="@Text["AutocompleteFailure"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["AutocompleteDisabled"]" Description="@Text["AutocompleteDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="FieldDisabled" aria-label="@Text["AutocompleteDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["AutocompletePreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-selection-field">
+                    <AutocompleteExample ShowToggle="ShowToggle"
+                                         DebounceMilliseconds="DebounceMilliseconds"
+                                         MinimumLength="MinimumLength"
+                                         LatencyMilliseconds="LatencyMilliseconds"
+                                         Placeholder="@PlaceholderText"
+                                         HighlightMatches="HighlightMatches"
+                                         DisableClosed="DisableClosed"
+                                         FailSearch="FailSearch"
+                                         Disabled="FieldDisabled" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["AutocompleteGalleryTitle"]</HeaderContent>
+            <ChildContent>
+                <AutocompleteGalleryExample ShowToggle="ShowToggle"
+                                            LatencyMilliseconds="LatencyMilliseconds"
+                                            DisableClosed="DisableClosed"
+                                            FailSearch="FailSearch" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["AutocompleteFreeTextTitle"]</HeaderContent>
+            <ChildContent><AutocompleteFreeTextExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["AutocompleteReplaceTitle"]</HeaderContent>
+            <ChildContent><AutocompleteReplaceExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

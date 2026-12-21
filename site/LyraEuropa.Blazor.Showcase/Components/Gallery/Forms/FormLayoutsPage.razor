@@ -1,0 +1,31 @@
+@page "/components/form-layouts"
+@using LyraEuropa.Blazor.Showcase.Examples.Forms
+
+<GalleryPageFrame Slug="form-layouts">
+    <Settings>
+        <LyraSettingsSection Title="@Text["FormLayoutsSettingsTitle"]" Description="@Text["FormLayoutsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["FormLayoutsSummaryPosition"]" Description="@Text["FormLayoutsSummaryPositionDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraValidationSummaryPosition" Options="@SummaryPositionOptions" @bind-Value="SummaryPosition" Label="@Text["FormLayoutsSummaryPosition"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["FormLayoutsVerticalTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["FormLayoutsVerticalDescription"]</LyraText>
+                <VerticalFormExample SummaryPosition="SummaryPosition" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["FormLayoutsChoicesTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["FormLayoutsChoicesDescription"]</LyraText>
+                <VerticalFormChoicesExample SummaryPosition="SummaryPosition" />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

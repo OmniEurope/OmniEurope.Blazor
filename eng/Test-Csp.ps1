@@ -1,13 +1,13 @@
 [CmdletBinding()]
 param(
     [string[]]$SourceRoots = @(
-        (Join-Path $PSScriptRoot '..\src\OmniEurope.Blazor'),
-        (Join-Path $PSScriptRoot '..\samples\OmniEurope.Blazor.AutoSmoke'),
-        (Join-Path $PSScriptRoot '..\samples\OmniEurope.Blazor.AutoSmoke.Client'),
-        (Join-Path $PSScriptRoot '..\samples\OmniEurope.Blazor.Catalog'),
-        (Join-Path $PSScriptRoot '..\samples\OmniEurope.Blazor.HybridSmoke'),
-        (Join-Path $PSScriptRoot '..\samples\OmniEurope.Blazor.WasmSmoke'),
-        (Join-Path $PSScriptRoot '..\site\OmniEurope.Blazor.Showcase')
+        (Join-Path $PSScriptRoot '..\src\LyraEuropa.Blazor'),
+        (Join-Path $PSScriptRoot '..\samples\LyraEuropa.Blazor.AutoSmoke'),
+        (Join-Path $PSScriptRoot '..\samples\LyraEuropa.Blazor.AutoSmoke.Client'),
+        (Join-Path $PSScriptRoot '..\samples\LyraEuropa.Blazor.Catalog'),
+        (Join-Path $PSScriptRoot '..\samples\LyraEuropa.Blazor.HybridSmoke'),
+        (Join-Path $PSScriptRoot '..\samples\LyraEuropa.Blazor.WasmSmoke'),
+        (Join-Path $PSScriptRoot '..\site\LyraEuropa.Blazor.Showcase')
     )
 )
 

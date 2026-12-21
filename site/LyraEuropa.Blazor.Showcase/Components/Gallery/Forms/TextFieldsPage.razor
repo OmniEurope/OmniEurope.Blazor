@@ -1,0 +1,130 @@
+@page "/components/text-fields"
+@using LyraEuropa.Blazor.Showcase.Examples.Forms
+
+<GalleryPageFrame Slug="text-fields">
+    <Settings>
+        <LyraSettingsSection Title="@Text["TextFieldsSettingsTitle"]" Description="@Text["TextFieldsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["TextFieldsType"]" Description="@Text["TextFieldsTypeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraTextBoxType" Options="@TypeOptions" @bind-Value="BoxType" Label="@Text["TextFieldsType"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TextFieldsPlaceholder"]" Description="@Text["TextFieldsPlaceholderDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.TextSize" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowPlaceholder" aria-label="@Text["TextFieldsPlaceholder"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TextFieldsDisabled"]" Description="@Text["TextFieldsDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["TextFieldsDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TextFieldsReadOnly"]" Description="@Text["TextFieldsReadOnlyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ReadOnly" aria-label="@Text["TextFieldsReadOnly"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TextFieldsMaxLength"]" Description="@Text["TextFieldsMaxLengthDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Ruler" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="MaxLengthValue"
+                                Minimum="0"
+                                Maximum="100"
+                                Step="5"
+                                ShowValue="true"
+                                FormatValue="@FormatMaxLength"
+                                aria-label="@Text["TextFieldsMaxLength"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TextFieldsDebounce"]" Description="@Text["TextFieldsDebounceDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Debounced" aria-label="@Text["TextFieldsDebounce"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TextFieldsShowCount"]" Description="@Text["TextFieldsShowCountDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowCount" aria-label="@Text["TextFieldsShowCount"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TextFieldsRows"]" Description="@Text["TextFieldsRowsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="RowsValue"
+                                Minimum="1"
+                                Maximum="10"
+                                Step="1"
+                                ShowValue="true"
+                                aria-label="@Text["TextFieldsRows"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TextFieldsRevealable"]" Description="@Text["TextFieldsRevealableDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.ShieldCheck" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Revealable" aria-label="@Text["TextFieldsRevealable"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TextFieldsRequired"]" Description="@Text["TextFieldsRequiredDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Star" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Required" aria-label="@Text["TextFieldsRequired"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TextFieldsShowDescription"]" Description="@Text["TextFieldsShowDescriptionDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDescription" aria-label="@Text["TextFieldsShowDescription"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TextFieldsShowError"]" Description="@Text["TextFieldsShowErrorDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Error" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowError" aria-label="@Text["TextFieldsShowError"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TextFieldsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <TextFieldsExample BoxType="BoxType"
+                                   ShowPlaceholder="ShowPlaceholder"
+                                   Disabled="Disabled"
+                                   ReadOnly="ReadOnly"
+                                   Debounce="Debounce"
+                                   MaxLength="MaxLength"
+                                   ShowCount="ShowCount"
+                                   Rows="Rows"
+                                   Revealable="Revealable"
+                                   Required="Required"
+                                   ShowDescription="ShowDescription"
+                                   ShowError="ShowError" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TextFieldsTypesTitle"]</HeaderContent>
+            <ChildContent><TextFieldTypesExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["TextFieldsStatesTitle"]</HeaderContent>
+            <ChildContent><TextFieldStatesExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

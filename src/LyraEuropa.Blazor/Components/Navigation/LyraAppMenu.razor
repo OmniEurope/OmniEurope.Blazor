@@ -1,0 +1,119 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* The menu at the end of the app bar, the same in every application: who is signed in (name and role,
+   when there is one), what the application adds, the language when it offers several, the mode, the
+   theme, the settings, then the version and signing out. The mode and the theme are always there; every
+   other row shows only when the host gives what it needs, so the menu never offers a row that does
+   nothing. Every row has one height and the same grid (icon, label, value at the end). *@
+<LyraPopover AdditionalAttributes="AdditionalAttributes" Id="@Id" Class="@Css("lyra-app-menu")"
+             Open="@IsOpen" OpenChanged="SetOpenAsync"
+             Label="@TriggerName" PopupLabel="@EffectiveLabel" TriggerTitle="@TriggerLabel"
+             TriggerVariant="@(UserName is null ? LyraButtonVariant.Ghost : LyraButtonVariant.Primary)"
+             TriggerClass="lyra-app-menu__trigger" Disabled="Disabled" TriggerContent="@TriggerText">
+    <TriggerIcon><LyraIcon Name="@(UserName is null ? LyraIconName.Sliders : LyraIconName.User)" /></TriggerIcon>
+    <ChildContent>
+        <div class="lyra-app-menu__card">
+            @if (UserName is not null)
+            {
+                <div class="lyra-app-menu__row lyra-app-menu__identity">
+                    <LyraIcon Name="LyraIconName.User" />
+                    <strong class="lyra-app-menu__label">@UserName</strong>
+                    @if (!string.IsNullOrWhiteSpace(Role))
+                    {
+                        <LyraBadge Fill="LyraFill.Solid" Tone="LyraTone.Accent" title="@Localize("AppMenuRole")">@Role</LyraBadge>
+                    }
+                </div>
+            }
+            @if (ChildContent is not null)
+            {
+                <div class="lyra-app-menu__extra">@ChildContent</div>
+            }
+            @if (ShowsLanguages)
+            {
+                @* The whole row is the native language list: the select is stretched over the row (the
+                   stylesheet), the icon, the label and the flag lie over it and let the click through, so
+                   a click anywhere on the row opens the list and the row has one actionable element. *@
+                <div class="lyra-app-menu__row lyra-app-menu__language-row">
+                    <LyraIcon Name="LyraIconName.Globe" />
+                    <span class="lyra-app-menu__label">@Localize("AppMenuLanguage")</span>
+                    @if (ShowFlags && CurrentLanguage?.FlagSource is { } flag)
+                    {
+                        <LyraImage Source="@flag" Alt="" Class="lyra-app-menu__flag" />
+                    }
+                    <LyraDropDown TValue="string" Options="@LanguageOptions" Class="lyra-app-menu__language"
+                                  @bind-Value:get="Language" @bind-Value:set="SetLanguageAsync" Label="@Localize("AppMenuLanguage")" />
+                </div>
+            }
+            @* The mode: its label at the start, then three icon buttons joined at the end (light, dark,
+               system), the one in force highlighted, as in the appearance window: one click picks a mode,
+               the arrows move and pick it. A click on the row outside the buttons (the icon and the label), or
+               Enter and Space on the row itself (the page keys turn them into that click), steps to the next mode
+               (light, dark, system, light). A theme drawn in dark mode only fixes the mode on dark: the
+               three buttons are disabled and the group says why. *@
+            <div class="lyra-app-menu__row lyra-app-menu__mode" role="group" aria-label="@Localize("AppMenuModeNext")"
+                 tabindex="@(ModeFixed ? null : "0")" data-lyra-key-button="@(ModeFixed ? null : true)" aria-disabled="@(ModeFixed ? "true" : null)" @onclick="CycleAppearanceAsync">
+                <LyraIcon Name="LyraIconName.ThemeSystem" />
+                <span class="lyra-app-menu__label">@Localize("SettingsMode")</span>
+                @ModeGroup
+            </div>
+            @* The theme: the row opens the appearance window; the dice at its end draws a look at once, the
+               same draw as the Random button of that window, and leaves the menu open to draw again. *@
+            <div class="lyra-app-menu__row lyra-app-menu__theme-row">
+                <LyraButton Variant="LyraButtonVariant.Ghost" Class="lyra-app-menu__item lyra-app-menu__theme" OnClick="OpenThemeAsync">
+                    <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon><ChildContent><span>@Localize("SettingsTheme")</span></ChildContent>
+                </LyraButton>
+                @if (PresetChanged.HasDelegate)
+                {
+                    <LyraButton Variant="LyraButtonVariant.Secondary" Class="lyra-app-menu__random" Label="@Localize("SettingsRandomTitle")" title="@Localize("SettingsRandomTitle")" OnClick="RandomLookAsync">
+                        <Icon><LyraIcon Name="LyraIconName.Dice" /></Icon>
+                    </LyraButton>
+                }
+            </div>
+            @if (OnSettingsOpen.HasDelegate)
+            {
+                <LyraButton Variant="LyraButtonVariant.Ghost" Class="lyra-app-menu__item lyra-app-menu__settings" OnClick="OpenSettingsAsync">
+                    <Icon><LyraIcon Name="LyraIconName.Settings" /></Icon><ChildContent><span>@Localize("AppMenuSettings")</span></ChildContent>
+                </LyraButton>
+            }
+            @if (!string.IsNullOrWhiteSpace(Version) || OnSignOut.HasDelegate)
+            {
+                <div class="lyra-app-menu__row lyra-app-menu__footer">
+                    @* The deployment moment, when the host knows it, is the version's tooltip, reached by Tab
+                       too; without it the version has no tooltip at all. With release notes registered the version is a button
+                       that opens them. *@
+                    @if (DeployedText is { } deployed && !string.IsNullOrWhiteSpace(Version))
+                    {
+                        <LyraTooltip Text="@deployed" Focusable="@(ReleaseNotes is null)">
+                            @VersionLabel
+                        </LyraTooltip>
+                    }
+                    else
+                    {
+                        @VersionLabel
+                    }
+                    @if (OnSignOut.HasDelegate)
+                    {
+                        <LyraButton Variant="LyraButtonVariant.Primary" Class="lyra-app-menu__sign-out" OnClick="SignOutAsync">
+                            <Icon><LyraIcon Name="LyraIconName.SignOut" /></Icon><ChildContent><span>@Localize("AppMenuSignOut")</span></ChildContent>
+                        </LyraButton>
+                    }
+                </div>
+            }
+        </div>
+    </ChildContent>
+</LyraPopover>
+@* The release notes, once the application registers them: the version above opens them, outside the menu, which
+   closes first. *@
+@if (ReleaseNotes is not null)
+{
+    <LyraDialog Class="lyra-release-notes-dialog" Open="_releaseNotesOpen" OpenChanged="SetReleaseNotesOpen" Title="@Localize("ReleaseNotesTitle")">
+        <ChildContent>@ReleaseNotesMarkup.Render(_releaseNotes, Localize("ReleaseNotesTitle"), Localize("ReleaseNotesEmpty"))</ChildContent>
+        <FooterContent>
+            <LyraButton Class="lyra-release-notes-dialog__close" Variant="LyraButtonVariant.Secondary" OnClick="CloseReleaseNotes">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent>@Localize("Close")</ChildContent>
+            </LyraButton>
+        </FooterContent>
+    </LyraDialog>
+}

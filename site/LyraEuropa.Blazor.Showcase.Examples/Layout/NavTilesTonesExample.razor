@@ -1,0 +1,11 @@
+@* One navigation tile per tone. *@
+<LyraRow Gap="LyraSpacing.Medium">
+    @foreach (var tone in Tones)
+    {
+        <LyraColumn Span="12" MediumSpan="4">
+            <LyraNavTile Href="components/nav-tiles" Title="@tone.ToString()" Description="Leads back to this page" Tone="tone">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+            </LyraNavTile>
+        </LyraColumn>
+    }
+</LyraRow>

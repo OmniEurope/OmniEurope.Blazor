@@ -1,0 +1,14 @@
+@* The four alignments: the middle column is taller than its neighbours. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    @foreach (var align in Alignments)
+    {
+        <LyraStack Gap="LyraSpacing.XSmall">
+            <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@align</LyraText>
+            <LyraRow Gap="LyraSpacing.Small" Align="align">
+                <LyraColumn Span="4"><LayoutBlock Label="4" /></LyraColumn>
+                <LyraColumn Span="4"><LayoutBlock Label="4" Tall="true" /></LyraColumn>
+                <LyraColumn Span="4"><LayoutBlock Label="4" /></LyraColumn>
+            </LyraRow>
+        </LyraStack>
+    }
+</LyraStack>

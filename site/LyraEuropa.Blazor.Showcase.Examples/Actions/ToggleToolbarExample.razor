@@ -1,0 +1,22 @@
+@* A toolbar of independent toggles: each one keeps its own pressed state, and an icon-only toggle carries
+   its name as an accessible label and a tooltip. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Small" Align="LyraAlignment.Center" role="toolbar" aria-label="A toolbar of toggles">
+        <LyraToggleButton @bind-Value="Favorite">
+            <LyraIcon Name="LyraIconName.Star" />
+            <span>Favorite</span>
+        </LyraToggleButton>
+        <LyraToggleButton @bind-Value="Alerts">
+            <LyraIcon Name="LyraIconName.Bell" />
+            <span>Alerts</span>
+        </LyraToggleButton>
+        <LyraToggleButton @bind-Value="Offline">
+            <LyraIcon Name="LyraIconName.Offline" />
+            <span>Offline</span>
+        </LyraToggleButton>
+        <LyraToggleButton @bind-Value="Sync" Label="Synchronise" title="Synchronise">
+            <LyraIcon Name="LyraIconName.Sync" />
+        </LyraToggleButton>
+    </LyraRow>
+    <LyraText Tone="LyraTextTone.Muted">Pressed buttons: @PressedCount of 4.</LyraText>
+</LyraStack>

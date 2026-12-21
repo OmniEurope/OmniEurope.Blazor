@@ -1,0 +1,8 @@
+@* Each label is written in the bar it names, in black or white whichever reads best on that bar in the current
+   theme; the last bar cannot hold its label, which goes past its end. *@
+<LyraChart Id="demo-chart-inside-labels" Label="Share per model" AspectRatio="2">
+    <LyraCategoryAxis Labels="ColumnChartData.BlankShareNames" />
+    <LyraValueAxis Minimum="0" Maximum="100" />
+    <LyraColumnSeries Horizontal="true" ColorByPoint="true" Title="Share per model" Data="ColumnChartData.ModelShares" />
+    <LyraSeriesDataLabels Inside="true" Data="ColumnChartData.ModelShares" />
+</LyraChart>

@@ -1,0 +1,47 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* A form validated by the attributes of its model: LyraDataAnnotationsValidator writes the messages of
+   the standard attributes in the language of the interface, and ValidationMessage shows them. *@
+<LyraTemplateForm TModel="ContactModel" Model="Contact" Context="form" OnValidSubmit="Submit">
+    <LyraDataAnnotationsValidator />
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraFormField For="annotations-name" Required="true">
+            <LabelContent>Name</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="annotations-name" @bind-Value="Contact.Name" />
+                <ValidationMessage For="@(() => Contact.Name)" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="annotations-email" Required="true">
+            <LabelContent>E-mail</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="annotations-email" Type="LyraTextBoxType.Email" @bind-Value="Contact.Email" />
+                <ValidationMessage For="@(() => Contact.Email)" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="annotations-email-confirmation" Required="true">
+            <LabelContent>E-mail confirmation</LabelContent>
+            <ChildContent>
+                <LyraTextBox Id="annotations-email-confirmation" Type="LyraTextBoxType.Email" @bind-Value="Contact.EmailConfirmation" />
+                <ValidationMessage For="@(() => Contact.EmailConfirmation)" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormField For="annotations-seats" Description="Between 1 and 10.">
+            <LabelContent>Seats</LabelContent>
+            <ChildContent>
+                <LyraNumeric TValue="int" Id="annotations-seats" @bind-Value="Contact.Seats" />
+                <ValidationMessage For="@(() => Contact.Seats)" />
+            </ChildContent>
+        </LyraFormField>
+        <LyraFormActions>
+            <LyraButton Variant="LyraButtonVariant.Primary" ButtonType="LyraButtonType.Submit">
+                <LyraIcon Name="LyraIconName.Check" />
+                <span>Check</span>
+            </LyraButton>
+        </LyraFormActions>
+        @if (Sent)
+        {
+            <LyraAlert Severity="LyraSeverity.Success" Title="The form is valid.">Every rule of the model is met.</LyraAlert>
+        }
+    </LyraStack>
+</LyraTemplateForm>

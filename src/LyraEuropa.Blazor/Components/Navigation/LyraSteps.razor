@@ -1,0 +1,8 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-steps")">
+    <div class="lyra-steps__list" role="list" aria-label="@EffectiveLabel">
+        <CascadingValue Value="Context">@ChildContent</CascadingValue>
+    </div>
+</div>

@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    # The published showcase (dotnet publish site/OmniEurope.Blazor.Showcase --output <here>): wwwroot and the
+    # The published showcase (dotnet publish site/LyraEuropa.Blazor.Showcase --output <here>): wwwroot and the
     # static assets endpoints manifest, as deploy/docker/Dockerfile.front copies them beside the host.
     [string]$PublishDirectory = (Join-Path $PSScriptRoot '..\artifacts\showcase-front')
 )

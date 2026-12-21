@@ -1,0 +1,27 @@
+/* LyraDocumentEditor: a structured document edited in place, paragraph by paragraph.
+   A run of text is a span made editable by the contenteditable attribute the component writes (plaintext-only), so it is
+   plain text on one line (pre-wrap keeps the spaces the reader types); an empty run still has a width and a caret thanks to
+   the zero-width space of :empty. A field is a chip (an LyraPopover trigger) that shows its label and its value; a drawing is
+   an inline SVG sized by its width and height attributes and kept inside the editor by max-inline-size. Colours are tokens, so
+   the dark theme needs nothing of its own. */
+.lyra-document-editor { background: var(--lyra-card-background, var(--lyra-color-surface)); border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-sizing: border-box; color: var(--lyra-color-text); display: grid; gap: var(--lyra-space-md); min-inline-size: 0; padding: var(--lyra-space-md); }
+.lyra-document-editor__block { display: grid; gap: var(--lyra-space-xs); justify-items: start; min-inline-size: 0; }
+.lyra-document-editor__paragraph { line-height: 1.9; max-inline-size: 100%; overflow-wrap: anywhere; }
+.lyra-document-editor__run { border-radius: var(--lyra-radius-sm); outline: none; white-space: pre-wrap; }
+.lyra-document-editor__run:empty { display: inline-block; min-inline-size: 2ch; }
+.lyra-document-editor__run:empty::before { content: "\200b"; }
+.lyra-document-editor__run[contenteditable]:hover { background: var(--lyra-color-surface-hover); }
+.lyra-document-editor__run[contenteditable]:focus { box-shadow: var(--lyra-focus-ring); }
+.lyra-document-editor__run--changed { background: var(--lyra-color-accent-subtle); }
+.lyra-document-editor__field { display: inline-block; vertical-align: baseline; }
+.lyra-document-editor__chip { line-height: 1.4; }
+.lyra-document-editor__chip--readonly { background: var(--lyra-color-surface-muted); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius-sm); padding: 0 var(--lyra-space-xs); }
+.lyra-document-editor__chip--changed { box-shadow: 0 0 0 1px var(--lyra-color-accent); }
+.lyra-document-editor__chip-label { color: var(--lyra-color-text-muted); }
+.lyra-document-editor__chip-value--empty { color: var(--lyra-color-text-muted); font-style: italic; }
+.lyra-document-editor__editor { display: grid; gap: var(--lyra-space-sm); min-inline-size: 14rem; }
+/* The calendar of a date field opens inside the popover panel, whose translate and backdrop filter make it the containing block of a fixed element: the picker's fixed placement would then put the calendar far outside the window. It is laid out in the flow of the popover instead, under the date input, without the frame the popover already draws. */
+.lyra-document-editor__editor .lyra-calendar { backdrop-filter: none; border: 0; box-shadow: none; padding: 0; position: static; }
+.lyra-document-editor__drawing { max-inline-size: 100%; min-inline-size: 0; }
+.lyra-document-editor__sheet { background: var(--lyra-grid-background, var(--lyra-card-background, var(--lyra-color-surface))); block-size: auto; border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius); box-sizing: border-box; color: var(--lyra-color-text); display: block; max-inline-size: 100%; }
+.lyra-document-editor--readonly .lyra-document-editor__run { cursor: default; }

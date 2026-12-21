@@ -1,0 +1,33 @@
+@* The three kinds of column series side by side on the same data, settings fixed, to compare their drawing.
+   The tiles are as many columns as the room allows, at least 14rem wide. *@
+<LyraTileGrid Columns="3" MinColumnWidth="14rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Columns</LyraText>
+        <LyraChart Label="Columns">
+            <LyraGridLines />
+            <LyraCategoryAxis Labels="ColumnChartData.Quarters" />
+            <LyraValueAxis Maximum="80" />
+            <LyraColumnSeries Title="@ColumnChartData.LastYearTitle" ColorIndex="0" Data="ColumnChartData.LastYear" />
+            <LyraColumnSeries Title="@ColumnChartData.ThisYearTitle" ColorIndex="1" Data="ColumnChartData.ThisYear" ColorByPoint="ColorByPoint" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Bars</LyraText>
+        <LyraChart Label="Bars">
+            <LyraCategoryAxis Labels="ColumnChartData.Quarters" />
+            <LyraValueAxis Maximum="80" />
+            <LyraColumnSeries Horizontal="true" Title="@ColumnChartData.ThisYearTitle" ColorIndex="4" Data="ColumnChartData.ThisYear" ColorByPoint="ColorByPoint" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Stacked columns</LyraText>
+        <LyraChart Label="Stacked columns">
+            <LyraGridLines Count="4" />
+            <LyraCategoryAxis Labels="ColumnChartData.Quarters" />
+            <LyraValueAxis Maximum="160" TickCount="4" />
+            <LyraColumnSeries Title="@ColumnChartData.LastYearTitle" ColorIndex="2" Stacked="true" Data="ColumnChartData.LastYear" />
+            <LyraColumnSeries Title="@ColumnChartData.ThisYearTitle" ColorIndex="3" Stacked="true" Data="ColumnChartData.ThisYear" ColorByPoint="ColorByPoint" />
+            <LyraLegend Label="Series" />
+        </LyraChart>
+    </LyraStack>
+</LyraTileGrid>

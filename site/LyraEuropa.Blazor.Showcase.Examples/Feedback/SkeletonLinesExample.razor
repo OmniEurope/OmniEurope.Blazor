@@ -1,0 +1,13 @@
+@* The line counts of the text shape: the component keeps the count between one and ten, and these
+   samples cover the range. *@
+<LyraRow Gap="LyraSpacing.Large" Align="LyraAlignment.Start">
+    @foreach (var count in LineSamples)
+    {
+        <LyraColumn Span="6" MediumSpan="3">
+            <LyraStack Gap="LyraSpacing.Small">
+                <LyraText Tone="LyraTextTone.Muted">@count line(s)</LyraText>
+                <LyraSkeleton LineCount="count" />
+            </LyraStack>
+        </LyraColumn>
+    }
+</LyraRow>

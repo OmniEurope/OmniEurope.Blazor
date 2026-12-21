@@ -1,0 +1,11 @@
+@* An inline row of editors inside LyraInlineFormKeyHost: Ctrl+Enter (Cmd+Enter on a Mac) saves it and Escape
+   cancels it. A plain Enter in the text area still adds a line. The price is the last field: Ctrl+Enter saves the number
+   just typed, without leaving the field first. *@
+<LyraInlineFormKeyHost OnSubmit="Save" OnCancel="Cancel">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraTextBox Id="demo-inline-title" @bind-Value="Title" Placeholder="Title" aria-label="Title" />
+        <LyraTextArea Id="demo-inline-notes" @bind-Value="Notes" Placeholder="Notes" aria-label="Notes" />
+        <LyraNumeric Id="demo-inline-price" TValue="decimal?" @bind-Value="Price" Placeholder="Price" aria-label="Price" />
+        <LyraText Id="demo-inline-status" Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Status</LyraText>
+    </LyraStack>
+</LyraInlineFormKeyHost>

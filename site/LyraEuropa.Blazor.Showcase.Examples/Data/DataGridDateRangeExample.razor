@@ -1,0 +1,5 @@
+@* The two native Du / Au date pickers of a date-range filter, outside any grid: the value is the encoded range. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraDataGridFilterDateRange @bind-Value="DateRange" />
+    <LyraText Tone="LyraTextTone.Muted">Encoded range: <code>@(DateRange.Length == 0 ? "(none)" : DateRange)</code></LyraText>
+</LyraStack>

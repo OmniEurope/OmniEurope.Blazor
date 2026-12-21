@@ -1,0 +1,33 @@
+@* The look the visitor keeps. A scope that writes none of its appearance parameters follows
+   LyraAppearanceState, the user's appearance that the package keeps as a preference (the browser's
+   storage here, the host's database when it supplies one): it comes back on reload and passes from one
+   tab to the other. The settings and the window below bind nothing either, so they read and write that
+   same state. The text size and the size of the controls apply to the whole page, as the rem sizes
+   follow the document root, and are removed on leaving the page. *@
+<LyraThemeScope Id="theme-following">
+    <LyraStack Gap="LyraSpacing.Medium">
+        <LyraAppearanceSettings />
+        @* The same window opened from a menu entry: theme and palette side by side, the scales, the
+           density and the font. A new theme resets the palette and the font to its own, as in the settings. *@
+        <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+            <LyraButton Id="demo-appearance-window" Variant="LyraButtonVariant.Secondary" OnClick="@(_ => _windowOpen = true)">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <ChildContent><span>Appearance window</span></ChildContent>
+            </LyraButton>
+        </LyraRow>
+        <LyraAppearanceWindow @bind-Open="_windowOpen" />
+        <LyraCard>
+            <HeaderContent><LyraHeading Level="LyraHeadingLevel.H4">Preview: @Caption</LyraHeading></HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Small">
+                    <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+                        <LyraButton><Icon><LyraIcon Name="LyraIconName.Save" /></Icon><ChildContent><span>Save</span></ChildContent></LyraButton>
+                        <LyraButton Variant="LyraButtonVariant.Secondary"><Icon><LyraIcon Name="LyraIconName.Close" /></Icon><ChildContent><span>Cancel</span></ChildContent></LyraButton>
+                        <LyraBadge Tone="LyraTone.Success" Fill="LyraFill.Solid">Published</LyraBadge>
+                    </LyraRow>
+                    <LyraAlert Severity="LyraSeverity.Info" Fill="LyraFill.Solid">Any palette paints any theme.</LyraAlert>
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+    </LyraStack>
+</LyraThemeScope>

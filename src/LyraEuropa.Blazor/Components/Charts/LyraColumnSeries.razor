@@ -1,0 +1,19 @@
+@namespace LyraEuropa.Blazor.Components
+@if (!Hidden)
+{
+<g class="@CssClass">
+    @for (var index = 0; index < Data.Count; index++)
+    {
+        @* Outside the range an LyraRangeNavigator shows, the point is not drawn. *@
+        if (ChartContext?.InRange(index) == false)
+        {
+            continue;
+        }
+        var point = Data[index];
+        var rectangle = Rectangle(index);
+        <rect class="@PointClass(index)" x="@LyraChartGeometry.Number(rectangle.X)" y="@LyraChartGeometry.Number(rectangle.Y)" width="@LyraChartGeometry.Number(rectangle.Width)" height="@LyraChartGeometry.Number(rectangle.Height)" data-lyra-tip="@LyraChartContext.Tip(ChartContext, ChartContext?.PointTitle(index, point) ?? point.Label ?? LyraChartGeometry.Display(point.Y))" />
+    }
+</g>
+}
+
+@implements IDisposable

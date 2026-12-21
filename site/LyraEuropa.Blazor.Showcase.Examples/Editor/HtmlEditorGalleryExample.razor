@@ -1,0 +1,35 @@
+@* Four editors side by side: a short toolbar, the source face, a disabled editor and a read-only one. *@
+<LyraTileGrid MinColumnWidth="18rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Short toolbar: bold, italic, history</LyraText>
+        <LyraHtmlEditor Id="html-editor-minimal"
+                        @bind-Value="MinimalBody"
+                        Label="Short toolbar: bold, italic, history"
+                        Rows="4"
+                        Commands="MinimalCommands" />
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Source face</LyraText>
+        <LyraHtmlEditor Id="html-editor-source"
+                        @bind-Value="MinimalBody"
+                        Label="Source face"
+                        Mode="LyraHtmlEditorMode.Source"
+                        Rows="4" />
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Disabled</LyraText>
+        <LyraHtmlEditor Id="html-editor-disabled"
+                        @bind-Value="DisabledBody"
+                        Label="Disabled"
+                        Rows="4"
+                        Disabled="true" />
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Read-only</LyraText>
+        <LyraHtmlEditor Id="html-editor-readonly"
+                        @bind-Value="ReadOnlyBody"
+                        Label="Read-only"
+                        Rows="4"
+                        ReadOnly="true" />
+    </LyraStack>
+</LyraTileGrid>

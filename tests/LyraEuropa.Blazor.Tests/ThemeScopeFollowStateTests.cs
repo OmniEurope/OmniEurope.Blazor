@@ -1,0 +1,197 @@
+using System.Text.Json;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.JSInterop;
+using LyraEuropa.Blazor.Components;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// A bare <see cref="LyraThemeScope"/> (no appearance parameter) follows the persisted appearance: what it
+/// draws before the preference is read, what a prerender with a slow store really does, and the failures of
+/// the components that follow the state, which are observed and logged instead of lost.
+/// </summary>
+public sealed class ThemeScopeFollowStateTests : LyraBunitContext
+{
+    private static readonly DateTimeOffset Later = DateTimeOffset.UtcNow.AddHours(1);
+
+    private BunitJSModuleInterop PreferencesModule { get; }
+
+    private BunitJSModuleInterop AppearanceModule { get; }
+
+    public ThemeScopeFollowStateTests()
+    {
+        Services.Configure<LyraPreferencesOptions>(options => options.SyncInterval = Timeout.InfiniteTimeSpan);
+        PreferencesModule = JSInterop.SetupModule(LyraModules.Preferences);
+        PreferencesModule.Mode = JSRuntimeMode.Loose;
+        PreferencesModule.Setup<string[][]>("entries", _ => true).SetResult([]);
+        AppearanceModule = JSInterop.SetupModule(LyraModules.Appearance);
+        AppearanceModule.Mode = JSRuntimeMode.Loose;
+        JSInterop.SetupModule(LyraModules.Theme).Mode = JSRuntimeMode.Loose;
+    }
+
+    private static RenderFragment Inside => builder => builder.AddMarkupContent(0, "<p id='inside'>Contenu</p>");
+
+    /// <summary>
+    /// A static prerender: the browser script cannot be reached, so the preferences read <paramref name="store"/>
+    /// directly, or answer the defaults when there is none.
+    /// </summary>
+    private void ServeAStaticPrerender(ILyraPreferenceStore? store)
+    {
+        var browser = new PreferenceBrowser { ImportFailure = new InvalidOperationException("statically rendered") };
+        Services.AddScoped(_ => new LyraPreferences(browser, store, new LyraPreferencesOptions { SyncInterval = Timeout.InfiniteTimeSpan },
+            NullLogger<LyraPreferences>.Instance, TimeProvider.System));
+        Services.AddScoped(provider => new LyraAppearanceState(provider.GetRequiredService<LyraPreferences>(), browser,
+            NullLogger<LyraAppearanceState>.Instance));
+    }
+
+    /// <summary>The HTML of a bare scope around <see cref="Inside"/>, as the static renderer writes it.</summary>
+    private static Task<string> PrerenderBareScopeAsync(HtmlRenderer renderer) =>
+        renderer.Dispatcher.InvokeAsync(async () =>
+        {
+            var parameters = ParameterView.FromDictionary(new Dictionary<string, object?> { [nameof(LyraThemeScope.ChildContent)] = Inside });
+            return (await renderer.RenderComponentAsync<LyraThemeScope>(parameters)).ToHtmlString();
+        });
+
+    [Fact]
+    public void A_bare_scope_without_a_store_renders_at_once_when_the_browser_answers_at_once()
+    {
+        var scope = Render<LyraThemeScope>(parameters => parameters.Add(component => component.ChildContent, Inside));
+
+        Assert.Equal("system", scope.Find(".lyra-theme-scope").GetAttribute("data-lyra-theme"));
+        Assert.Single(scope.FindAll("#inside"));
+    }
+
+    [Fact]
+    public void A_bare_scope_without_a_store_draws_nothing_until_the_browser_read_answers()
+    {
+        var read = PreferencesModule.Setup<string?>("get", _ => true);
+
+        var scope = Render<LyraThemeScope>(parameters => parameters.Add(component => component.ChildContent, Inside));
+        Assert.Empty(scope.FindAll("#inside"));
+
+        read.SetResult(null);
+        scope.WaitForAssertion(() => Assert.Single(scope.FindAll("#inside")));
+    }
+
+    [Fact]
+    public void A_scope_given_any_appearance_parameter_renders_at_once_and_never_reads_the_preference()
+    {
+        var read = PreferencesModule.Setup<string?>("get", _ => true);
+
+        var scope = Render<LyraThemeScope>(parameters => parameters
+            .Add(component => component.Density, LyraDensity.Comfortable)
+            .Add(component => component.ChildContent, Inside));
+
+        Assert.Single(scope.FindAll("#inside"));
+        Assert.Empty(PreferencesModule.Invocations["get"]);
+        read.SetResult(null);
+    }
+
+    [Fact]
+    public async Task A_prerender_of_a_bare_scope_waits_for_a_slow_store_then_draws_the_stored_look()
+    {
+        // A static prerender: the browser script cannot be reached, the preferences read the store directly.
+        var store = new GatedStore();
+        store.Inner.Put(LyraAppearanceState.PreferenceKey, """{"version":1,"appearance":"Dark"}""", Later);
+        ServeAStaticPrerender(store);
+        await using var renderer = new HtmlRenderer(Services, Services.GetRequiredService<ILoggerFactory>());
+        var token = Xunit.TestContext.Current.CancellationToken;
+
+        var rendering = PrerenderBareScopeAsync(renderer);
+
+        // The prerender is held for as long as the store takes to answer: it has no deadline of its own.
+        await store.ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+        await Task.Delay(200, token);
+        Assert.False(rendering.IsCompleted);
+
+        store.Release();
+        var html = await rendering.WaitAsync(TimeSpan.FromSeconds(5), token);
+        Assert.Contains("data-lyra-theme=\"dark\"", html, StringComparison.Ordinal);
+        Assert.Contains("<p id='inside'>Contenu</p>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_prerender_of_a_bare_scope_without_a_store_draws_the_defaults_at_once()
+    {
+        ServeAStaticPrerender(store: null);
+        await using var renderer = new HtmlRenderer(Services, Services.GetRequiredService<ILoggerFactory>());
+
+        var html = await PrerenderBareScopeAsync(renderer).WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Contains("data-lyra-theme=\"system\"", html, StringComparison.Ordinal);
+        Assert.Contains("<p id='inside'>Contenu</p>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_follower_whose_refresh_fails_logs_it_and_ignores_a_disposed_component()
+    {
+        var (logger, entries) = RecordingLogger();
+        var state = new LyraAppearanceState(Services.GetRequiredService<LyraPreferences>(), JSInterop.JSRuntime, logger);
+        Exception failure = new InvalidOperationException("refresh failed");
+        using var follower = AppearanceFollower.Start(state, hostControls: false, () => Task.FromException(failure))!;
+
+        // Raised by the state, the refresh is observed: its failure is logged, not lost.
+        await state.SetAppearanceAsync(LyraAppearance.Dark);
+        var logged = Assert.Single(entries);
+        Assert.Equal((LogLevel.Error, failure), logged);
+
+        // A component disposed meanwhile is no failure: it is only traced, at the debug level.
+        failure = new ObjectDisposedException("scope");
+        await follower.RefreshAsync();
+        Assert.Equal(2, entries.Count);
+        Assert.Equal((LogLevel.Debug, failure), entries[1]);
+    }
+
+    [Fact]
+    public async Task The_document_root_finishes_detaching_when_the_script_refuses()
+    {
+        var (logger, entries) = RecordingLogger();
+        var root = new AppearanceDocumentRoot(JSInterop.JSRuntime, logger);
+        root.Attach();
+        await root.SyncAsync(7, 7);
+        var refusal = new JSException("clear refused");
+        AppearanceModule.SetupVoid("clearTextSizeLevel", _ => true).SetException(refusal);
+
+        await root.DetachAsync();
+
+        Assert.Equal((LogLevel.Warning, refusal), Assert.Single(entries));
+    }
+
+    /// <summary>A logger of the appearance state, with the level and the exception of every entry it was given.</summary>
+    private static (CallbackLogger<LyraAppearanceState> Logger, List<(LogLevel Level, Exception? Exception)> Entries) RecordingLogger()
+    {
+        List<(LogLevel Level, Exception? Exception)> entries = [];
+        return (new CallbackLogger<LyraAppearanceState>((level, _, exception) => entries.Add((level, exception))), entries);
+    }
+
+    /// <summary>A store whose reads wait for <see cref="Release"/>, as a slow database does.</summary>
+    private sealed class GatedStore : ILyraPreferenceStore
+    {
+        private readonly TaskCompletionSource _gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public MemoryPreferenceStore Inner { get; } = new();
+
+        public TaskCompletionSource ReadStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public void Release() => _gate.TrySetResult();
+
+        public async Task<LyraPreference?> GetAsync(string key, CancellationToken cancellationToken = default)
+        {
+            ReadStarted.TrySetResult();
+            await _gate.Task.WaitAsync(cancellationToken);
+            return await Inner.GetAsync(key, cancellationToken);
+        }
+
+        public Task<IReadOnlyList<LyraPreference>> GetChangedSinceAsync(DateTimeOffset? since, CancellationToken cancellationToken = default) =>
+            Inner.GetChangedSinceAsync(since, cancellationToken);
+
+        public Task<LyraPreference> SaveAsync(LyraPreference preference, CancellationToken cancellationToken = default) => Inner.SaveAsync(preference, cancellationToken);
+
+        public ValueTask<string> GetScopeAsync(CancellationToken cancellationToken = default) => Inner.GetScopeAsync(cancellationToken);
+    }
+}

@@ -1,0 +1,43 @@
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using LyraEuropa.Blazor.Components;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// <see cref="LyraDataGrid{TItem}.Value"/> as the selection: it preselects, and a change keeps the
+/// selected rows of the other pages.
+/// </summary>
+public sealed class DataGridSelectionValueTests : LyraBunitContext
+{
+    [Fact]
+    public void Value_Alone_PreselectsItsRows()
+    {
+        var grid = Render<LyraDataGrid<int>>(parameters => parameters
+            .Add(component => component.Items, [1, 2, 3])
+            .Add(component => component.SelectionMode, LyraDataGridSelectionMode.Multiple)
+            .Add(component => component.Value, [2])
+            .Add(component => component.ValueChanged, EventCallback.Factory.Create<IReadOnlyList<int>>(this, _ => { })));
+
+        var boxes = grid.FindAll("tbody input[type=checkbox]");
+        Assert.Equal([false, true, false], boxes.Select(box => box.HasAttribute("checked")));
+    }
+
+    [Fact]
+    public void ValueChanged_KeepsTheSelectedRowsOfOtherPages()
+    {
+        IReadOnlyList<int>? reported = null;
+        var grid = Render<LyraDataGrid<int>>(parameters => parameters
+            .Add(component => component.Items, [1, 2, 3, 4])
+            .Add(component => component.ScrollMode, LyraDataGridScrollMode.Paged)
+            .Add(component => component.PageSize, 2)
+            .Add(component => component.Page, 2)
+            .Add(component => component.SelectionMode, LyraDataGridSelectionMode.Multiple)
+            .Add(component => component.Value, [1])
+            .Add(component => component.ValueChanged, EventCallback.Factory.Create<IReadOnlyList<int>>(this, value => reported = value)));
+
+        grid.FindAll("tbody input[type=checkbox]")[0].Change(true);
+
+        Assert.Equal([1, 3], reported);
+    }
+}

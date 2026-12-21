@@ -6,7 +6,7 @@ import { installDom, packageScriptUrl } from './dom-stub.mjs';
 // gives the focus keeps that selection (its mouseup is cancelled once). The stub field records its listeners and its
 // select() calls; the real caret behaviour of a click is proved by the showcase probe in a browser.
 const dom = installDom();
-const { attach, detach } = await import(packageScriptUrl('omni-select-on-focus.js'));
+const { attach, detach } = await import(packageScriptUrl('lyra-select-on-focus.js'));
 
 // A field that dispatches by hand to the listeners attached to it, like the browser would.
 const newField = () => {

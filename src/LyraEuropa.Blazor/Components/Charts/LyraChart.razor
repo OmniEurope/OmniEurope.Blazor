@@ -1,0 +1,137 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@{
+    // One HTML legend list, drawn above or below the chart by place ("above", "below").
+    RenderFragment<(LegendRegistration Legend, string Place)> legendList = item =>
+        @<ul class="lyra-chart__legend lyra-chart__legend--@item.Place" aria-label="@item.Legend.Label">
+            @foreach (var entry in _context.LegendEntries(item.Legend))
+            {
+                <li class="@LegendItemClass(entry)">
+                    @if (LyraChartContext.CanToggle(item.Legend, entry))
+                    {
+                        <button type="button" class="lyra-chart__legend-toggle" aria-pressed="@(_context.IsEntryHidden(entry) ? "false" : "true")" @onclick="() => ToggleSeries(entry)"><span class="lyra-chart__swatch lyra-chart-color-@entry.ColorSlot" aria-hidden="true"></span>@entry.Text</button>
+                    }
+                    else
+                    {
+                        <span class="lyra-chart__swatch lyra-chart-color-@entry.ColorSlot" aria-hidden="true"></span>@entry.Text
+                    }
+                </li>
+            }
+        </ul>;
+}
+<figure @attributes="AdditionalAttributes" @ref="_figure" id="@Id" class="@Css("lyra-chart", MinWidthClass, HighlightClass, IsolateClass)">
+    @* A legend above the chart is the same HTML list as one below, placed before the drawing. *@
+    @foreach (var legend in _context.LegendsAbove)
+    {
+        @legendList((legend, "above"))
+    }
+    @* One image for assistive technology, named by the title and described by the description when
+       there is one; what the drawing shows is read from the data table after it. *@
+    <svg class="@SvgClass" viewBox="@ViewBox" role="@(_context.HasControlInside ? "group" : "img")" aria-label="@Label" aria-describedby="@(HasDescription ? DescriptionId : null)" preserveAspectRatio="xMidYMid meet">
+        @if (HasDescription)
+        {
+            <desc id="@DescriptionId">@Description</desc>
+        }
+        @* Not fixed: every render of the chart refreshes every part, so a part registered late (a legend
+           narrowing the plot, a series turning it into bands) moves the parts that rendered before it. *@
+        @* The shared tooltip comes last: its bands lie over the series, and it renders after the
+           parts have registered their points and the value axis its format. *@
+        @* The hover of the points of the lines comes after the parts too, over the markers. *@
+        @* While an LyraRangeNavigator shows a range, the parts are clipped a little outside the view box:
+           a decoration that walks every point of its own (data labels) has those outside the range sent
+           far above it. The group is always there, so the parts keep their place when the range starts. *@
+        @if (ClipId is not null)
+        {
+            <clipPath id="@ClipId"><rect x="@ClipLeft" y="-10" width="@ClipWidth" height="120" /></clipPath>
+        }
+        <g class="lyra-chart__parts" clip-path="@ClipReference"><CascadingValue Value="_context" IsFixed="false">@ChildContent@PointHoverLayer@SharedTooltipLayer</CascadingValue></g>
+    </svg>
+    @* HTML parts under the drawing, such as an LyraRangeNavigator: they share the layout of the chart
+       under a name of their own, so a part written in the drawing by mistake can tell. *@
+    @if (FooterContent is not null)
+    {
+        <CascadingValue Name="@LyraChartContext.FooterName" Value="_context" IsFixed="false">@FooterContent</CascadingValue>
+    }
+    @* A legend below the chart is HTML: it wraps on a narrow screen and keeps the page's text size,
+       where text inside the drawing shrinks with it. *@
+    @foreach (var legend in _context.LegendsBelow)
+    {
+        @legendList((legend, "below"))
+    }
+    @if (DataTableContent is not null)
+    {
+        <div class="lyra-chart__data">@DataTableContent</div>
+    }
+    else
+    {
+        @* Without a table of the host, the chart writes its own for screen readers: one row per
+           category, one column per series, and one table per pie. They sit in a hidden block: a table
+           ignores the 1px height of the hiding class, keeps the height of its rows and lengthened the
+           page under the chart; a block takes it and clips them. *@
+        var series = _context.TableSeries;
+        var pies = _context.Pies;
+        if (series.Count > 0 || pies.Count > 0)
+        {
+            <div class="lyra-chart__tables lyra-visually-hidden">
+                @if (series.Count > 0)
+                {
+                    var rows = series.Max(item => item.Data.Count);
+                    <table class="lyra-chart__table">
+                        <caption>@Label</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">@Localize("ChartCategoryColumn")</th>
+                                @for (var column = 0; column < series.Count; column++)
+                                {
+                                    <th scope="col">@SeriesName(series[column], column)</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var row = 0; row < rows; row++)
+                            {
+                                @* The table follows the range an LyraRangeNavigator shows, like the drawing. *@
+                                if (!_context.InRange(row))
+                                {
+                                    continue;
+                                }
+                                <tr>
+                                    <th scope="row">@RowName(series, row)</th>
+                                    @foreach (var item in series)
+                                    {
+                                        <td>@(row < item.Data.Count ? LyraChartGeometry.Display(item.Data[row].Y) : null)</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                @foreach (var pie in pies)
+                {
+                    <table class="lyra-chart__table">
+                        <caption>@(string.IsNullOrWhiteSpace(pie.Title) ? Label : pie.Title)</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">@Localize("ChartCategoryColumn")</th>
+                                <th scope="col">@Localize("ChartValueColumn")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var slice in pie.Slices)
+                            {
+                                <tr>
+                                    <th scope="row">@slice.Label</th>
+                                    <td>@LyraChartGeometry.Display(slice.Value)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        }
+    }
+</figure>
+
+@implements IDisposable
+@implements IAsyncDisposable

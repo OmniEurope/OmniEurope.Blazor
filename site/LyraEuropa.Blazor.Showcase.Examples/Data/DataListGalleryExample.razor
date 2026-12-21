@@ -1,0 +1,45 @@
+@* The list in its default states and the pager in its forms: an empty list says so by itself, a list
+   needs only an item template, and a pager can drop its numbers, keep its first and last buttons or be
+   disabled. The samples flow into as many columns as their container has room for. *@
+<LyraTileGrid Columns="5" MinColumnWidth="18rem" EqualHeights="false" Gap="LyraSpacing.Large">
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">List without items, default text</LyraText>
+        <LyraDataList TItem="Product" Items="@ProductData.None">
+            <ItemTemplate>@context.Name</ItemTemplate>
+        </LyraDataList>
+    </LyraStack>
+
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">List with a plain item template</LyraText>
+        <LyraDataList TItem="Product" Items="@TopProducts">
+            <ItemTemplate>@context.Name</ItemTemplate>
+        </LyraDataList>
+    </LyraStack>
+
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Pager without numbers</LyraText>
+        <LyraPager Id="gallery-pager-status" Label="Pager without numbers" @bind-Page="StatusPage" PageCount="12" />
+    </LyraStack>
+
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Pager with numbers and first/last buttons</LyraText>
+        <LyraPager Id="gallery-pager-full"
+                   Label="Pager with numbers and first/last buttons"
+                   @bind-Page="FullPage"
+                   PageCount="20"
+                   NumericPageCount="5"
+                   ShowFirstLast="true"
+                   Justify="LyraJustification.Center" />
+    </LyraStack>
+
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Disabled pager</LyraText>
+        <LyraPager Id="gallery-pager-disabled"
+                   Label="Disabled pager"
+                   Page="3"
+                   PageCount="8"
+                   NumericPageCount="3"
+                   ShowFirstLast="true"
+                   Disabled="true" />
+    </LyraStack>
+</LyraTileGrid>

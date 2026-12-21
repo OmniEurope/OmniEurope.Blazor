@@ -1,0 +1,133 @@
+/* One focus ring for every control of the package: the theme's ring (--lyra-focus-ring), never the
+   browser outline, so a keyboard user sees the same mark on a button, a tab, a tree row or a link. The
+   controls drawn like buttons keep their relief beside it. Declared late, so it wins over a component
+   rule of equal specificity that sets a shadow. */
+/* Positioned when focused, so the ring of one welded part is drawn over its neighbour. */
+:is(.lyra-toggle-button, .lyra-split-button__main, .lyra-split-button__toggle):focus-visible { box-shadow: var(--lyra-focus-ring), var(--lyra-button-shadow); outline: none; position: relative; }
+:is(.lyra-pager__button, .lyra-steps__button, .lyra-stack-scroll__button, .lyra-tabs__tab, .lyra-tabs__scroll, .lyra-tree__toggle, .lyra-tree__select, .lyra-fieldset__summary, .lyra-notification__dismiss, .lyra-notification__more, .lyra-notification__details, .lyra-notification__action, .lyra-multi-select-compact__clear, .lyra-sidebar__backdrop):focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-breadcrumb a:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+/* A link, a summary and a text action take the ring on rounded corners of their own. */
+:is(.lyra-fieldset__summary, .lyra-notification__more, .lyra-notification__details, .lyra-notification__action, .lyra-multi-select-compact__clear):focus-visible,
+.lyra-breadcrumb a:focus-visible { border-radius: var(--lyra-radius-sm); }
+/* The veil is the whole window: its ring is drawn inside the viewport. */
+.lyra-sidebar__backdrop:focus-visible { box-shadow: var(--lyra-focus-ring-inset); }
+
+/* Utilities (lyra-u-*): spacing, text and layout helpers on the design tokens, for the markup an
+   application writes around the components. New classes only, one class per selector: none of them
+   restyles a component's own class. Declared last so they win over a component rule of equal
+   specificity. The spacing scale is the token scale (xs to xl, and 2xl), so a density change moves
+   them with the components. */
+.lyra-u-m-0 { margin: 0; } .lyra-u-m-xs { margin: var(--lyra-space-xs); } .lyra-u-m-sm { margin: var(--lyra-space-sm); } .lyra-u-m-md { margin: var(--lyra-space-md); } .lyra-u-m-lg { margin: var(--lyra-space-lg); } .lyra-u-m-xl { margin: var(--lyra-space-xl); } .lyra-u-m-2xl { margin: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-mt-0 { margin-block-start: 0; } .lyra-u-mt-xs { margin-block-start: var(--lyra-space-xs); } .lyra-u-mt-sm { margin-block-start: var(--lyra-space-sm); } .lyra-u-mt-md { margin-block-start: var(--lyra-space-md); } .lyra-u-mt-lg { margin-block-start: var(--lyra-space-lg); } .lyra-u-mt-xl { margin-block-start: var(--lyra-space-xl); } .lyra-u-mt-2xl { margin-block-start: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-mb-0 { margin-block-end: 0; } .lyra-u-mb-xs { margin-block-end: var(--lyra-space-xs); } .lyra-u-mb-sm { margin-block-end: var(--lyra-space-sm); } .lyra-u-mb-md { margin-block-end: var(--lyra-space-md); } .lyra-u-mb-lg { margin-block-end: var(--lyra-space-lg); } .lyra-u-mb-xl { margin-block-end: var(--lyra-space-xl); } .lyra-u-mb-2xl { margin-block-end: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-ms-0 { margin-inline-start: 0; } .lyra-u-ms-xs { margin-inline-start: var(--lyra-space-xs); } .lyra-u-ms-sm { margin-inline-start: var(--lyra-space-sm); } .lyra-u-ms-md { margin-inline-start: var(--lyra-space-md); } .lyra-u-ms-lg { margin-inline-start: var(--lyra-space-lg); } .lyra-u-ms-xl { margin-inline-start: var(--lyra-space-xl); } .lyra-u-ms-2xl { margin-inline-start: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-me-0 { margin-inline-end: 0; } .lyra-u-me-xs { margin-inline-end: var(--lyra-space-xs); } .lyra-u-me-sm { margin-inline-end: var(--lyra-space-sm); } .lyra-u-me-md { margin-inline-end: var(--lyra-space-md); } .lyra-u-me-lg { margin-inline-end: var(--lyra-space-lg); } .lyra-u-me-xl { margin-inline-end: var(--lyra-space-xl); } .lyra-u-me-2xl { margin-inline-end: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-mx-0 { margin-inline: 0; } .lyra-u-mx-xs { margin-inline: var(--lyra-space-xs); } .lyra-u-mx-sm { margin-inline: var(--lyra-space-sm); } .lyra-u-mx-md { margin-inline: var(--lyra-space-md); } .lyra-u-mx-lg { margin-inline: var(--lyra-space-lg); } .lyra-u-mx-xl { margin-inline: var(--lyra-space-xl); } .lyra-u-mx-2xl { margin-inline: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-my-0 { margin-block: 0; } .lyra-u-my-xs { margin-block: var(--lyra-space-xs); } .lyra-u-my-sm { margin-block: var(--lyra-space-sm); } .lyra-u-my-md { margin-block: var(--lyra-space-md); } .lyra-u-my-lg { margin-block: var(--lyra-space-lg); } .lyra-u-my-xl { margin-block: var(--lyra-space-xl); } .lyra-u-my-2xl { margin-block: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-p-0 { padding: 0; } .lyra-u-p-xs { padding: var(--lyra-space-xs); } .lyra-u-p-sm { padding: var(--lyra-space-sm); } .lyra-u-p-md { padding: var(--lyra-space-md); } .lyra-u-p-lg { padding: var(--lyra-space-lg); } .lyra-u-p-xl { padding: var(--lyra-space-xl); } .lyra-u-p-2xl { padding: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-pt-0 { padding-block-start: 0; } .lyra-u-pt-xs { padding-block-start: var(--lyra-space-xs); } .lyra-u-pt-sm { padding-block-start: var(--lyra-space-sm); } .lyra-u-pt-md { padding-block-start: var(--lyra-space-md); } .lyra-u-pt-lg { padding-block-start: var(--lyra-space-lg); } .lyra-u-pt-xl { padding-block-start: var(--lyra-space-xl); } .lyra-u-pt-2xl { padding-block-start: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-pb-0 { padding-block-end: 0; } .lyra-u-pb-xs { padding-block-end: var(--lyra-space-xs); } .lyra-u-pb-sm { padding-block-end: var(--lyra-space-sm); } .lyra-u-pb-md { padding-block-end: var(--lyra-space-md); } .lyra-u-pb-lg { padding-block-end: var(--lyra-space-lg); } .lyra-u-pb-xl { padding-block-end: var(--lyra-space-xl); } .lyra-u-pb-2xl { padding-block-end: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-px-0 { padding-inline: 0; } .lyra-u-px-xs { padding-inline: var(--lyra-space-xs); } .lyra-u-px-sm { padding-inline: var(--lyra-space-sm); } .lyra-u-px-md { padding-inline: var(--lyra-space-md); } .lyra-u-px-lg { padding-inline: var(--lyra-space-lg); } .lyra-u-px-xl { padding-inline: var(--lyra-space-xl); } .lyra-u-px-2xl { padding-inline: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-py-0 { padding-block: 0; } .lyra-u-py-xs { padding-block: var(--lyra-space-xs); } .lyra-u-py-sm { padding-block: var(--lyra-space-sm); } .lyra-u-py-md { padding-block: var(--lyra-space-md); } .lyra-u-py-lg { padding-block: var(--lyra-space-lg); } .lyra-u-py-xl { padding-block: var(--lyra-space-xl); } .lyra-u-py-2xl { padding-block: calc(var(--lyra-space-xl) + var(--lyra-space-sm)); }
+.lyra-u-mx-auto { margin-inline: auto; }
+.lyra-u-text-muted { color: var(--lyra-color-text-muted); } .lyra-u-text-accent { color: var(--lyra-color-accent-strong); } .lyra-u-text-success { color: var(--lyra-color-success); } .lyra-u-text-warning { color: var(--lyra-color-warning); } .lyra-u-text-danger { color: var(--lyra-color-danger); }
+.lyra-u-bg-muted { background: var(--lyra-color-surface-muted); } .lyra-u-bg-accent-subtle { background: var(--lyra-color-accent-subtle); } .lyra-u-bg-success-subtle { background: var(--lyra-color-success-subtle); } .lyra-u-bg-warning-subtle { background: var(--lyra-color-warning-subtle); } .lyra-u-bg-danger-subtle { background: var(--lyra-color-danger-subtle); }
+.lyra-u-text-center { text-align: center; } .lyra-u-text-end { text-align: end; } .lyra-u-bold { font-weight: 650; } .lyra-u-mono { font-family: var(--lyra-font-family-monospace); } .lyra-u-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lyra-u-nowrap { white-space: nowrap; } .lyra-u-small { font-size: var(--lyra-font-size-sm); }
+.lyra-u-w-100 { inline-size: 100%; } .lyra-u-grow { flex: 1 1 auto; min-inline-size: 0; } .lyra-u-block { display: block; } .lyra-u-rounded { border-radius: var(--lyra-radius); } .lyra-u-pointer { cursor: pointer; }
+.lyra-u-border-accent { border-color: var(--lyra-color-accent); }
+
+.lyra-window-layer { position: fixed; inset: 0; z-index: var(--lyra-z-window); pointer-events: none; display: grid; place-items: center; }
+/* A window has no scrim under it: its fill is laid over the surface of the page, so a theme whose
+   dialog fill is translucent (Givre's, made for its frosted scrim) does not let the page read through. */
+.lyra-window-layer > .lyra-dialog { background: linear-gradient(var(--lyra-dialog-background, var(--lyra-card-background, var(--lyra-color-surface))), var(--lyra-dialog-background, var(--lyra-card-background, var(--lyra-color-surface)))), var(--lyra-color-surface); pointer-events: auto; font-size: var(--lyra-font-size-base); }
+/* The appearance window, laid out as the options of a video game (review R1-1): one narrow column of
+   short lines, the label at the start and the control filling the rest of the line, in three titled
+   sections (style, text, layout). The label column and the control column are shared by every line
+   through nested subgrids, so the controls line up whatever the length of each label. The structure
+   is the same on a phone: the window takes the width of the screen, the controls the width that remains. */
+.lyra-appearance-window { inline-size: 40rem; max-inline-size: calc(100vw - 2rem); }
+.lyra-appearance-settings--window { align-content: start; column-gap: var(--lyra-space-md); grid-template-columns: fit-content(9rem) minmax(0, 1fr); inline-size: 100%; row-gap: var(--lyra-space-md); }
+.lyra-appearance-window__section { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; min-inline-size: 0; row-gap: var(--lyra-space-sm); }
+.lyra-appearance-window__heading { align-items: center; color: var(--lyra-color-text-muted); display: flex; font-size: var(--lyra-font-size-sm); font-weight: 650; gap: var(--lyra-space-sm); grid-column: 1 / -1; line-height: 1.25; margin: 0; }
+.lyra-appearance-window__heading::after { background: var(--lyra-color-border); block-size: var(--lyra-border-width); content: ""; flex: 1 1 auto; }
+/* A line is a bare row, not the settings tile of the page: no fill, rule, padding or hover. */
+.lyra-appearance-settings--window .lyra-appearance-settings__row { align-items: center; background: transparent; border: 0; display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; min-inline-size: 0; padding: 0; }
+.lyra-appearance-settings--window .lyra-appearance-settings__row:hover { background: transparent; }
+.lyra-appearance-settings--window .lyra-appearance-settings__row::before { content: none; }
+.lyra-appearance-settings--window .lyra-appearance-settings__label { gap: var(--lyra-space-xs); margin-inline-end: 0; min-inline-size: 0; }
+.lyra-appearance-settings--window .lyra-appearance-settings__label .lyra-icon { background: none; block-size: 1.25rem; color: var(--lyra-color-accent); inline-size: 1.25rem; padding: 0; }
+/* Nothing in the window may widen it, whatever the theme: the controls of a line wrap (the select
+   first, taking the width left, the buttons under it when a theme widens them - the Retro theme:
+   uppercase, weight 800, offset shadows) instead of running past the track. The select gives way to
+   8rem, the buttons keep their own width, the slider of a scale takes what is left between its two. */
+.lyra-appearance-settings--window .lyra-appearance-settings__actions { flex-wrap: wrap; inline-size: 100%; min-inline-size: 0; }
+.lyra-appearance-settings--window .lyra-appearance-settings__actions:has(.lyra-drop-down) { display: flex; inline-size: 100%; }
+.lyra-appearance-settings--window .lyra-appearance-settings__actions > .lyra-drop-down { flex: 1 1 8rem; min-inline-size: 0; }
+.lyra-appearance-settings--window .lyra-appearance-settings__actions > .lyra-button { flex: none; }
+/* A scale row: the slider centred between the reduce and the enlarge buttons (the same gap on both sides), its
+   percentage after the enlarge button. The slider's own wrapper (a plain div, no role) gives its two parts to the
+   group, so the percentage can leave the space between the buttons. The group takes the line (the reset button
+   keeps its own width after it) and the slider what the buttons and the percentage leave. */
+.lyra-appearance-window__scale { align-items: center; display: flex; flex: 1 1 11rem; gap: var(--lyra-space-xs); min-inline-size: 0; }
+.lyra-appearance-window__scale > .lyra-button { flex: none; }
+.lyra-appearance-window__scale > .lyra-slider { display: contents; }
+.lyra-appearance-window__scale .lyra-slider__input { flex: 1 1 2.5rem; min-inline-size: 0; }
+.lyra-appearance-window__scale .lyra-slider__value { min-inline-size: 3.25em; order: 1; text-align: end; white-space: nowrap; }
+/* The mode and the choices of a few (density, width) fill the control column, their options sharing it equally. */
+.lyra-appearance-settings--window .lyra-appearance-window__modes { display: flex; flex: 1 1 auto; }
+.lyra-appearance-settings--window .lyra-appearance-window__modes > .lyra-button.lyra-appearance-window__mode { flex: 1 1 0; inline-size: auto; }
+.lyra-appearance-settings--window .lyra-select-bar { display: flex; inline-size: 100%; }
+.lyra-appearance-settings--window .lyra-select-bar__viewport { flex: 1 1 auto; }
+.lyra-appearance-settings--window .lyra-select-bar__item { flex: 1 1 auto; justify-content: center; padding-inline: var(--lyra-space-sm); }
+/* On a phone the label icons give their width to the control. */
+@media (max-width: 39.99rem) {
+    .lyra-appearance-settings--window { column-gap: var(--lyra-space-sm); }
+    .lyra-appearance-settings--window .lyra-appearance-settings__label .lyra-icon { display: none; }
+    /* A phone: the items of a choice bar (Density: Compact, Comfortable, Spacious) take the narrow space a word needs, so the three fit the control column at 375 px. */
+    .lyra-appearance-settings--window .lyra-select-bar__item { padding-inline: var(--lyra-space-xs); }
+    /* A theme that widens its words (Retro, Octet: capitals, letter spacing) or a larger text size still
+       does not fit the three of them beside the label: on a phone a choice bar takes the whole line under
+       its label, so its options never scroll out of sight. */
+    .lyra-appearance-settings--window .lyra-appearance-settings__row:has(.lyra-select-bar) > .lyra-appearance-settings__actions { grid-column: 1 / -1; }
+}
+/* The footer: the actions on the whole look at the start (random, all back to the defaults), the decision
+   at the end (Cancel, then Apply, owner order of 2026-11-12). Each group keeps its buttons on one line at
+   their own width (no button stretched to fill a row); when both groups do not fit on one line (a theme
+   that widens its buttons, such as Octet with its spaced capitals, a large text size or a long
+   translation) the decision moves as a whole under the tools, at the end. A group never wraps inside
+   itself: a wrapping flex box nested in a wrapping flex line is sized as one line, and its second row ran
+   out of the footer, under the bottom edge of the window (owner capture of 2026-11-12, Octet). */
+.lyra-appearance-window__footer { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: var(--lyra-space-sm); justify-content: space-between; min-inline-size: 0; }
+.lyra-appearance-window__tools, .lyra-appearance-window__decision { display: flex; flex: 0 0 auto; flex-wrap: nowrap; gap: var(--lyra-space-sm); min-inline-size: 0; }
+.lyra-appearance-window__decision { margin-inline-start: auto; }
+.lyra-appearance-window__footer .lyra-button { flex: none; justify-content: center; min-inline-size: 0; text-align: center; }
+.lyra-appearance-window__footer .lyra-button__content { min-inline-size: 0; }
+/* On a phone the four buttons share a grid of equal cells, two per row, one per row once the text is large
+   (a cell needs 9rem, which grows with the text size); a label wraps between its words inside its cell. */
+@media (max-width: 39.99rem) {
+    .lyra-appearance-window__footer { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+    .lyra-appearance-window__tools, .lyra-appearance-window__decision { display: contents; }
+    .lyra-appearance-window__footer .lyra-button { box-sizing: border-box; justify-self: stretch; white-space: normal; }
+    /* The options of a choice bar share its line equally and wrap their words instead of scrolling. */
+    .lyra-appearance-settings--window .lyra-select-bar__item { flex: 1 1 0; min-inline-size: 0; overflow-wrap: anywhere; white-space: normal; }
+}
+
+.lyra-data-grid--preparing tbody > tr:not(.lyra-data-grid__preparation, .lyra-data-grid__spacer) { visibility: hidden; }
+.lyra-rating { display: inline-flex; align-items: center; gap: 0; white-space: nowrap; color: var(--lyra-color-warning); }
+/* A star is a label around a fixed glyph and a hidden native radio: its box follows the density like a
+   small button (the control height less 0.5rem, 1.75rem when comfortable). */
+.lyra-rating__star { display: inline-grid; place-items: center; position: relative; inline-size: 1.25rem; block-size: calc(var(--lyra-control-height) - 0.5rem); padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+/* The radio stays focusable and announced; the star draws its state and its focus ring. */
+.lyra-rating__input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+/* Disabled: the stars are dimmed radios. Read-only: one image outside the tab order, its stars at full strength. */
+.lyra-rating--disabled { opacity: 0.55; }
+.lyra-rating__star:has(> .lyra-rating__input:disabled) { cursor: not-allowed; }
+.lyra-rating--readonly .lyra-rating__star { cursor: default; }
+.lyra-rating__star:has(> .lyra-rating__input:focus-visible) { border-radius: var(--lyra-radius-sm); box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-duration { display: inline-flex; align-items: center; gap: var(--lyra-space-xs); }
+.lyra-duration__field { inline-size: 4.5rem; }
+.lyra-duration__unit { color: var(--lyra-color-text-muted); font-size: calc(var(--lyra-control-font) - 0.0625rem); }
+.lyra-country-flag { display: inline-flex; align-items: center; gap: var(--lyra-space-xs); vertical-align: middle; font-size: calc(var(--lyra-control-font) - 0.0625rem); }
+.lyra-country-flag__image { inline-size: 1.5em; block-size: 1.125em; border-radius: 0.125rem; box-shadow: 0 0 0 var(--lyra-border-width, 1px) color-mix(in srgb, var(--lyra-color-text) 20%, transparent); object-fit: cover; }
+.lyra-country-flag__code { font-variant-numeric: lining-nums tabular-nums; font-weight: 650; letter-spacing: 0.04em; }
+.lyra-country-flag--badge { padding: 0.0625rem 0.375rem; border: var(--lyra-border-width, 1px) solid var(--lyra-color-border); border-radius: var(--lyra-radius-sm, 0.25rem); background: var(--lyra-color-surface); }

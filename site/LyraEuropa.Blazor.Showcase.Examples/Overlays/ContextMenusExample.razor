@@ -1,0 +1,58 @@
+@* A context menu: the wrapped content is its trigger. A right click opens the menu at the pointer; the Menu
+   key or Shift+F10 opens it under the trigger. The arrows, Home and End move between entries, Escape or
+   a click elsewhere closes it and gives the focus back. The Move to entry unfolds a list of its own. The menu is drawn in the portal of an
+   LyraComponentsHost when the application has one, and next to the trigger otherwise, so this example
+   works with or without a host. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraContextMenu Id="context-menu-zone"
+                     MenuLabel="Actions on the file"
+                     Disabled="Disabled"
+                     Open="MenuOpen"
+                     OpenChanged="@(value => MenuOpen = value)">
+        <TriggerContent>
+            <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Justify="LyraJustification.Center">
+                <LyraIcon Name="LyraIconName.Menu" />
+                <LyraText>Right-click anywhere here: the menu opens at the pointer. From the keyboard, focus the zone and press Shift+F10.</LyraText>
+            </LyraStack>
+        </TriggerContent>
+        <ChildContent>
+            <LyraMenuItem OnClick="@(() => Choose("Open"))">
+                <Icon><LyraIcon Name="LyraIconName.OpenExternal" /></Icon>
+                <ChildContent>Open</ChildContent>
+            </LyraMenuItem>
+            <LyraMenuItem OnClick="@(() => Choose("Duplicate"))">
+                <Icon><LyraIcon Name="LyraIconName.Copy" /></Icon>
+                <ChildContent>Duplicate</ChildContent>
+            </LyraMenuItem>
+            <LyraMenuItem Disabled="DisableRename" OnClick="@(() => Choose("Rename"))">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>Rename</ChildContent>
+            </LyraMenuItem>
+            <LyraMenuItem OnClick="@(() => Choose("Archive"))">
+                <Icon><LyraIcon Name="LyraIconName.Archive" /></Icon>
+                <ChildContent>Archive</ChildContent>
+            </LyraMenuItem>
+            <LyraSubMenu Id="context-move" Label="Move to">
+                <Icon><LyraIcon Name="LyraIconName.Folder" /></Icon>
+                <ChildContent>
+                    <LyraMenuItem Id="context-move-projects" OnClick="@(() => Choose("Move to Projects"))">Projects</LyraMenuItem>
+                    <LyraMenuItem Id="context-move-reports" OnClick="@(() => Choose("Move to Reports"))">Reports</LyraMenuItem>
+                    <LyraMenuItem Id="context-move-shared" OnClick="@(() => Choose("Move to Shared"))">Shared</LyraMenuItem>
+                </ChildContent>
+            </LyraSubMenu>
+            @if (ShowDelete)
+            {
+                <LyraMenuItem Tone="LyraTone.Danger" OnClick="@(() => Choose("Delete"))">
+                    <Icon><LyraIcon Name="LyraIconName.Delete" /></Icon>
+                    <ChildContent>Delete</ChildContent>
+                </LyraMenuItem>
+            }
+        </ChildContent>
+    </LyraContextMenu>
+
+    <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
+        <LyraIcon Name="LyraIconName.Check" />
+        <LyraText>Last action:</LyraText>
+        <LyraBadge Tone="@(LastAction is null ? LyraTone.Neutral : LyraTone.Accent)">@(LastAction ?? "none")</LyraBadge>
+    </LyraStack>
+</LyraStack>

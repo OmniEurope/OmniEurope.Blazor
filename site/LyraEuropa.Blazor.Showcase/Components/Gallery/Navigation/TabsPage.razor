@@ -1,0 +1,77 @@
+@page "/components/tabs"
+@using LyraEuropa.Blazor.Showcase.Examples.Navigation
+
+<GalleryPageFrame Slug="tabs">
+    <Settings>
+        <LyraSettingsSection Title="@Text["TabsSettingsTitle"]" Description="@Text["TabsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["TabsSelected"]" Description="@Text["TabsSelectedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="string" Options="@TabOptions" @bind-Value="SelectedTab" Label="@Text["TabsSelected"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TabsShowIcons"]" Description="@Text["TabsShowIconsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Star" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowIcons" aria-label="@Text["TabsShowIcons"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TabsShowCounters"]" Description="@Text["TabsShowCountersDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Tag" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowCounters" aria-label="@Text["TabsShowCounters"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TabsDisableArchive"]" Description="@Text["TabsDisableArchiveDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="DisableArchive" aria-label="@Text["TabsDisableArchive"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["TabsDocumentCount"]" Description="@Text["TabsDocumentCountDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="DocumentCountValue"
+                                Minimum="0"
+                                Maximum="120"
+                                Step="1"
+                                ShowValue="true"
+                                aria-label="@Text["TabsDocumentCount"]" />
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview gallery-tabs">
+            <HeaderContent>@Text["TabsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <TabsExample @bind-Value="SelectedTab"
+                             ShowIcons="ShowIcons"
+                             ShowCounters="ShowCounters"
+                             DisableArchive="DisableArchive"
+                             DocumentCount="DocumentCount" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-tabs">
+            <HeaderContent>@Text["TabsPlainTitle"]</HeaderContent>
+            <ChildContent><TabsPlainExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-tabs">
+            <HeaderContent>@Text["TabsOverflowTitle"]</HeaderContent>
+            <ChildContent><TabsOverflowExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview gallery-tabs">
+            <HeaderContent>@Text["TabsSettingsExampleTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Tone="LyraTextTone.Muted">@Text["TabsSettingsExampleNote"]</LyraText>
+                    <SettingsTabsExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

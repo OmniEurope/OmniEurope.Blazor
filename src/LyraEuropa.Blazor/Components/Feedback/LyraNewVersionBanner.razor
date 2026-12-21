@@ -1,0 +1,66 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@implements IAsyncDisposable
+
+@* Nothing until the script reports a newer deployment, so a prerendered or static page draws nothing; then a live
+   information alert, announced at once, whose button reloads the page on the new build. On the first load of a new
+   version, when the application registers its release notes, a success alert says so and a small window lists what
+   is new, once per version. *@
+@if (DeployedVersion is not null)
+{
+    <LyraAlert @attributes="AdditionalAttributes"
+               Id="@Id"
+               Class="@Css("lyra-new-version")"
+               Severity="LyraSeverity.Info"
+               Fill="LyraFill.Tonal"
+               Live="true"
+               Title="@EffectiveTitle">
+        <Icon><LyraIcon Name="LyraIconName.Refresh" /></Icon>
+        <ChildContent>
+            <div class="lyra-new-version__body">
+                <span class="lyra-new-version__message">@EffectiveMessage</span>
+                <LyraButton Class="lyra-new-version__reload" Busy="_reloading" OnClick="ReloadAsync">
+                    <Icon><LyraIcon Name="LyraIconName.Refresh" /></Icon>
+                    <ChildContent>@EffectiveReloadLabel</ChildContent>
+                </LyraButton>
+            </div>
+        </ChildContent>
+    </LyraAlert>
+}
+else if (UpdatedTo is not null && !_updatedDismissed)
+{
+    <LyraAlert @attributes="AdditionalAttributes"
+               Id="@Id"
+               Class="@Css("lyra-new-version lyra-new-version--updated")"
+               Severity="LyraSeverity.Success"
+               Fill="LyraFill.Tonal"
+               Live="true"
+               Dismissible="true"
+               OnDismiss="DismissUpdated"
+               Title="@UpdatedTitle">
+        <Icon><LyraIcon Name="LyraIconName.Sparkle" /></Icon>
+        <ChildContent>
+            @if (_whatsNew.Count > 0)
+            {
+                <div class="lyra-new-version__body">
+                    <LyraButton Class="lyra-new-version__whats-new" Variant="LyraButtonVariant.Secondary" OnClick="OpenWhatsNew">
+                        <Icon><LyraIcon Name="LyraIconName.Sparkle" /></Icon>
+                        <ChildContent>@Localize("WhatsNewShow")</ChildContent>
+                    </LyraButton>
+                </div>
+            }
+        </ChildContent>
+    </LyraAlert>
+}
+@if (_whatsNew.Count > 0)
+{
+    <LyraDialog Class="lyra-whats-new" Open="_whatsNewOpen" OpenChanged="SetWhatsNewOpen" Title="@Localize("WhatsNewTitle")" Size="LyraDialogSize.Small">
+        <ChildContent>@ReleaseNotesMarkup.Render(_whatsNew, Localize("WhatsNewTitle"), Localize("ReleaseNotesEmpty"))</ChildContent>
+        <FooterContent>
+            <LyraButton Class="lyra-whats-new__close" Variant="LyraButtonVariant.Secondary" OnClick="CloseWhatsNew">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent>@Localize("Close")</ChildContent>
+            </LyraButton>
+        </FooterContent>
+    </LyraDialog>
+}

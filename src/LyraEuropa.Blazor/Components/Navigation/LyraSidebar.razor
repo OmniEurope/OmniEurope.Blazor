@@ -1,0 +1,60 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+@inject NavigationManager Navigation
+@implements IDisposable
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+@* Overlay mode needs the aside to hold a positioned panel while taking no width of its own, so the
+   panel is its own element rather than the aside itself. Push mode leaves both in the flow and the
+   pair renders exactly as the single element used to. *@
+<aside @attributes="AdditionalAttributes"
+       id="@Id"
+       class="@Css("lyra-sidebar", $"lyra-sidebar--{Placement.ToString().ToLowerInvariant()}", $"lyra-sidebar--{EffectiveReveal.ToString().ToLowerInvariant()}", $"lyra-sidebar--collapse-{Collapse.ToString().ToLowerInvariant()}", Open ? "lyra-sidebar--open" : "lyra-sidebar--closed", HeaderContent is not null ? "lyra-sidebar--has-header" : null, Smooth ? "lyra-sidebar--smooth" : null)"
+       aria-label="@EffectiveLabel"
+       aria-hidden="@(Concealed ? "true" : null)"
+       inert="@Concealed"
+       hidden="@(!Rendered)">
+    @* The veil belongs to the sidebar and not to the page: it exists only while a floating sidebar
+       is open, and closing it is the one thing it does. *@
+    @if (ShowBackdrop)
+    {
+        <button type="button"
+                class="lyra-sidebar__backdrop"
+                aria-label="@EffectiveCloseLabel"
+                title="@EffectiveCloseLabel"
+                @onclick="CloseAsync"></button>
+    }
+    <div class="lyra-sidebar__panel">
+        @* Shown only while the panel floats open, when it rises over the application header and
+           must carry what it covers. The rest of the time the header above it is the real one. *@
+        @if (HeaderContent is not null)
+        {
+            <div class="lyra-sidebar__header">@HeaderContent</div>
+        }
+        @* A menu taller than the window scrolls without a scrollbar: a chevron above and below shows
+           that items are hidden that way and scrolls to them, as the tab strips do sideways. The
+           chevrons are for the pointer; the keyboard reaches every item and brings it into view. The
+           scroller holds the viewport and the chevrons, which lie over its edges and take no room: the
+           menu never moves when one comes or goes. *@
+        <div class="lyra-sidebar__scroller" @ref="_scroller">
+            <button type="button" class="lyra-sidebar__scroll lyra-sidebar__scroll--start" tabindex="-1" aria-hidden="true" hidden>
+                <svg class="lyra-sidebar__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                    <path d="M6 15l6-6 6 6" />
+                </svg>
+            </button>
+            <div class="lyra-sidebar__viewport">
+                <CascadingValue Value="State">
+                    @ChildContent
+                </CascadingValue>
+            </div>
+            <button type="button" class="lyra-sidebar__scroll lyra-sidebar__scroll--end" tabindex="-1" aria-hidden="true" hidden>
+                <svg class="lyra-sidebar__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                </svg>
+            </button>
+        </div>
+    </div>
+</aside>

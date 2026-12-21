@@ -1,0 +1,41 @@
+
+namespace LyraEuropa.Blazor.Components;
+
+/// <summary>A dot on each point of a series, usually over the line of the same points.</summary>
+/// <remarks>
+/// A chart part: it derives from <see cref="ComponentBase"/>, not <see cref="LyraComponentBase"/>, on
+/// purpose. It draws SVG inside its chart, so it takes no <c>Id</c>, <c>Class</c> or extra attributes.
+/// </remarks>
+public partial class LyraMarkers
+{
+    [CascadingParameter] private LyraChartContext? ChartContext { get; set; }
+
+    /// <summary>The points to mark, the same as the series they decorate.</summary>
+    [Parameter] public IReadOnlyList<LyraChartPoint> Data { get; set; } = Array.Empty<LyraChartPoint>();
+
+    /// <summary>Radius of each dot, in drawing units (the drawing is 100 high).</summary>
+    [Parameter] public double Radius { get; set; } = 1.5;
+
+    /// <summary>Rank in the palette of eight chart colours; a larger index wraps around.</summary>
+    [Parameter] public int ColorIndex { get; set; }
+
+    /// <summary>Registers the points with the chart so the plot covers them; markers stay out of the legend and the data table.</summary>
+    protected override void OnParametersSet()
+        => _points.Register(this, ChartContext, Data);
+
+    private readonly AuxiliaryChartPoints _points = new();
+
+    private (double X, double Y) Projected(int index) => _points.Projected(ChartContext, index);
+
+    private string ColorClass => ChartColor.Class(ColorIndex);
+
+    /// <summary>Removes the markers from their chart.</summary>
+    public void Dispose()
+    {
+        ChartContext?.UnregisterSeries(this);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Decorates a series hidden through a legend entry: it draws nothing either.</summary>
+    private bool Hidden => ChartContext?.IsDataHidden(Data) == true;
+}

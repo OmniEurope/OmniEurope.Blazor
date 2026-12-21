@@ -1,0 +1,9 @@
+@* Horizontal and stacked: the bars of a country sit end to end, the legend below reads the series and the value
+   axis takes its bounds from the totals. *@
+<LyraChart Label="Processed and pending cases, per country">
+    <LyraCategoryAxis Labels="ColumnChartData.Countries" />
+    <LyraValueAxis Automatic="true" />
+    <LyraColumnSeries Horizontal="true" Stacked="true" Title="Processed" ColorIndex="0" Data="ColumnChartData.ByCountry" />
+    <LyraColumnSeries Horizontal="true" Stacked="true" Title="Pending" ColorIndex="2" Data="ColumnChartData.ByCountryPending" />
+    <LyraLegend Placement="LyraLegendPlacement.Bottom" />
+</LyraChart>

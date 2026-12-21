@@ -1,5 +1,5 @@
 # =============================================================================
-# Dockerfile.front - OmniEurope.Blazor showcase front (Blazor WebAssembly) and its static host
+# Dockerfile.front - LyraEuropa.Blazor showcase front (Blazor WebAssembly) and its static host
 # =============================================================================
 # Multi-stage build:
 #   1. publish the WebAssembly showcase (locked restore, fingerprinted assets)
@@ -36,22 +36,22 @@ RUN dotnet workload install wasm-tools
 # Repository build settings: central package versions, the pinned implicit SDK packs (Mono runtime pack
 # included, Directory.Build.targets), the analyzers every project references, warnings as errors.
 COPY global.json Directory.Build.props Directory.Build.targets Directory.Packages.props NuGet.Config .editorconfig ./
-COPY eng/OmniEurope.Analyzers/ eng/OmniEurope.Analyzers/
-COPY eng/OmniEurope.Stylesheet.targets eng/
-COPY src/OmniEurope.Blazor.Analyzers/ src/OmniEurope.Blazor.Analyzers/
+COPY eng/LyraEuropa.Analyzers/ eng/LyraEuropa.Analyzers/
+COPY eng/LyraEuropa.Stylesheet.targets eng/
+COPY src/LyraEuropa.Blazor.Analyzers/ src/LyraEuropa.Blazor.Analyzers/
 
 # The sources first, then the restore: a Razor project restored from its project file alone resolves
 # one implicit package fewer (Microsoft.AspNetCore.App.Internal.Assets) than the lock file records, so the
 # locked restore only matches once the sources are present.
 
-COPY src/OmniEurope.Blazor/ src/OmniEurope.Blazor/
-COPY site/OmniEurope.Blazor.Showcase.Shared/ site/OmniEurope.Blazor.Showcase.Shared/
-COPY site/OmniEurope.Blazor.Showcase.Examples/ site/OmniEurope.Blazor.Showcase.Examples/
-COPY site/OmniEurope.Blazor.Showcase/ site/OmniEurope.Blazor.Showcase/
-RUN dotnet restore site/OmniEurope.Blazor.Showcase/OmniEurope.Blazor.Showcase.csproj --locked-mode -p:Configuration=Release
+COPY src/LyraEuropa.Blazor/ src/LyraEuropa.Blazor/
+COPY site/LyraEuropa.Blazor.Showcase.Shared/ site/LyraEuropa.Blazor.Showcase.Shared/
+COPY site/LyraEuropa.Blazor.Showcase.Examples/ site/LyraEuropa.Blazor.Showcase.Examples/
+COPY site/LyraEuropa.Blazor.Showcase/ site/LyraEuropa.Blazor.Showcase/
+RUN dotnet restore site/LyraEuropa.Blazor.Showcase/LyraEuropa.Blazor.Showcase.csproj --locked-mode -p:Configuration=Release
 
 # Fingerprinted publish: the hash in a file name is what lets the host serve it as immutable.
-RUN dotnet publish site/OmniEurope.Blazor.Showcase/OmniEurope.Blazor.Showcase.csproj \
+RUN dotnet publish site/LyraEuropa.Blazor.Showcase/LyraEuropa.Blazor.Showcase.csproj \
     --configuration Release --no-restore --output /app/publish
 
 # --- Stage 2: build the static host ---
@@ -77,7 +77,7 @@ COPY --from=server-build /server/publish .
 # The published site, owned by the runtime user: the host rewrites appsettings.json at start.
 COPY --chown=app:app --from=build /app/publish/wwwroot ./wwwroot
 # The static assets manifest (fingerprint mapping), named after the host's assembly.
-COPY --from=build /app/publish/OmniEurope.Blazor.Showcase.staticwebassets.endpoints.json ./StaticServer.staticwebassets.endpoints.json
+COPY --from=build /app/publish/LyraEuropa.Blazor.Showcase.staticwebassets.endpoints.json ./StaticServer.staticwebassets.endpoints.json
 
 EXPOSE 8080
 

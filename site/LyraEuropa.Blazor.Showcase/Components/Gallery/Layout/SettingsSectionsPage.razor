@@ -1,0 +1,61 @@
+@page "/components/settings-sections"
+@using LyraEuropa.Blazor.Showcase.Examples.Layout
+
+<GalleryPageFrame Slug="settings-sections">
+    <Settings>
+        @* This section is itself an example: every setting of the gallery is built this way. *@
+        <LyraSettingsSection Title="@Text["SettingsSectionsSettingsTitle"]" Description="@Text["SettingsSectionsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["SettingsSectionsSectionDescription"]" Description="@Text["SettingsSectionsSectionDescriptionHint"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowSectionDescription" aria-label="@Text["SettingsSectionsSectionDescription"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SettingsSectionsTileIcons"]" Description="@Text["SettingsSectionsTileIconsHint"]">
+                <Icon><LyraIcon Name="LyraIconName.Star" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowIcons" aria-label="@Text["SettingsSectionsTileIcons"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SettingsSectionsTileDescriptions"]" Description="@Text["SettingsSectionsTileDescriptionsHint"]">
+                <Icon><LyraIcon Name="LyraIconName.Chat" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDescriptions" aria-label="@Text["SettingsSectionsTileDescriptions"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SettingsSectionsFlat"]" Description="@Text["SettingsSectionsFlatHint"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <ChildContent>
+                    <LyraSwitch Id="settings-sections-flat" @bind-Value="Flat" aria-label="@Text["SettingsSectionsFlat"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SettingsSectionsContent"]" Description="@Text["SettingsSectionsContentHint"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="SettingsTileContent" Options="@ContentOptions" @bind-Value="Content" Label="@Text["SettingsSectionsContent"]" />
+                </Details>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SettingsSectionsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <SettingsSectionsExample ShowSectionDescription="ShowSectionDescription" ShowIcons="ShowIcons"
+                                         ShowDescriptions="ShowDescriptions" Flat="Flat" Content="Content" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SettingsSectionsGalleryTitle"]</HeaderContent>
+            <ChildContent>
+                <SettingsSectionsGalleryExample />
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["SettingsSectionsGalleryDescription"]</LyraText>
+                <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["SettingsSectionsClickHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

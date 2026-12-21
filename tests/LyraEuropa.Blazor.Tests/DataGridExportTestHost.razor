@@ -1,0 +1,144 @@
+@* Formats and Position are conveniences of this host: given formats switch on exactly those export buttons, in the
+   footer bar (Bottom), the header bar (Top) or both (TopAndBottom), unless ShowHeaderBar or ShowFooterBar ask for more. *@
+<LyraDataGrid TItem="Row"
+              Items="@Items"
+              Load="@Load"
+              ExportLoad="@ExportLoad"
+              KeyOf="@(row => row.Id)"
+              PageSize="2"
+              Caption="@Caption"
+              ShowHeaderBar="@(ShowHeaderBar || (Formats.Count > 0 && Position != LyraDataGridPlacement.Bottom))"
+              ShowFooterBar="@(ShowFooterBar || (Formats.Count > 0 && Position != LyraDataGridPlacement.Top))"
+              HeaderBarExport="@HeaderBarExport"
+              FooterBarExport="@FooterBarExport"
+              HeaderBarContent="@HeaderBarContent"
+              FooterBarContent="@FooterBarContent"
+              ExportMarkdown="@(Formats.Count == 0 ? ExportMarkdown : Formats.Contains(LyraTableExportFormat.Markdown))"
+              ExportCsv="@(Formats.Count == 0 ? ExportCsv : Formats.Contains(LyraTableExportFormat.Csv))"
+              ExportExcel="@(Formats.Count == 0 ? ExportExcel : Formats.Contains(LyraTableExportFormat.Excel))"
+              ExportPdf="@(Formats.Count == 0 ? ExportPdf : Formats.Contains(LyraTableExportFormat.Pdf))"
+              ExportTitle="@Title"
+              ExportFields="@Fields"
+              ExportFileName="@FileName"
+              ExportVariants="@Variants"
+              ShowExportButtonText="@ShowExportButtonText"
+              ShowExportCancel="@ShowExportCancel"
+              ExportRowLimit="@RowLimit"
+              CopyMaxRows="@CopyMaxRows"
+              OnExport="@Deliver"
+              OnExportError="@(exception => Failure = exception)">
+    <Columns>
+        @if (OnlyTemplates)
+        {
+            <LyraDataGridColumn TItem="Row" Title="Actions">
+                <Template Context="row"><button type="button">Ouvrir</button></Template>
+            </LyraDataGridColumn>
+        }
+        else
+        {
+        <LyraDataGridColumn TItem="Row" Property="Id" Title="N°" />
+        <LyraDataGridColumn TItem="Row" Property="Name" Title="Nom" DefaultFilterValue="@NameFilter" SortOrder="@NameSort" />
+        <LyraDataGridColumn TItem="Row" Property="Amount" Title="Montant" FormatString="{0:n2} EUR" />
+        @if (WithExportOnly)
+        {
+            <LyraDataGridColumn TItem="Row" Key="detail" Title="Détail" ExportValue="@(row => $"note-{row.Id}")" ExportOnly="true" />
+        }
+        <LyraDataGridColumn TItem="Row" Property="Day" Title="Jour" />
+        <LyraDataGridColumn TItem="Row" Title="Statut" ExportValue="@(row => row.Paid ? "payée" : "due")">
+            <Template Context="row"><strong>@(row.Paid ? "payée" : "due")</strong></Template>
+        </LyraDataGridColumn>
+        <LyraDataGridColumn TItem="Row" Property="Secret" Title="Interne" Exportable="false" />
+        <LyraDataGridColumn TItem="Row" Property="Name" Key="hidden" Title="Masquée" Visible="false" />
+        @if (WithTrailingExportOnly)
+        {
+            <LyraDataGridColumn TItem="Row" Key="rule" Title="Règle" ExportValue="@(row => $"rule-{row.Id}")" ExportOnly="true" Exportable="false" />
+            <LyraDataGridColumn TItem="Row" Key="place" Title="Lieu" ExportValue="@(row => $"place-{row.Id}")" ExportOnly="true" />
+        }
+        <LyraDataGridColumn TItem="Row" Title="Actions">
+            <Template Context="row"><button type="button">Ouvrir</button></Template>
+        </LyraDataGridColumn>
+        }
+    </Columns>
+</LyraDataGrid>
+
+@code {
+    [Parameter] public IReadOnlyList<Row> Items { get; set; } = [];
+
+    [Parameter] public Func<LyraDataGridLoadRequest, Task<LyraDataGridResult<Row>>>? Load { get; set; }
+
+    [Parameter] public Func<LyraDataGridLoadRequest, Task<LyraDataGridResult<Row>>>? ExportLoad { get; set; }
+
+    [Parameter] public IReadOnlyList<LyraTableExportFormat> Formats { get; set; } = [];
+
+    [Parameter] public LyraDataGridPlacement Position { get; set; }
+
+    [Parameter] public bool ShowHeaderBar { get; set; }
+
+    [Parameter] public bool ShowFooterBar { get; set; }
+
+    [Parameter] public LyraDataGridBarExport HeaderBarExport { get; set; } = LyraDataGridBarExport.Start;
+
+    [Parameter] public LyraDataGridBarExport FooterBarExport { get; set; } = LyraDataGridBarExport.Start;
+
+    [Parameter] public RenderFragment? HeaderBarContent { get; set; }
+
+    [Parameter] public RenderFragment? FooterBarContent { get; set; }
+
+    [Parameter] public bool ExportMarkdown { get; set; } = true;
+
+    [Parameter] public bool ExportCsv { get; set; } = true;
+
+    [Parameter] public bool ExportExcel { get; set; } = true;
+
+    [Parameter] public bool ExportPdf { get; set; } = true;
+
+    [Parameter] public string? Caption { get; set; }
+
+    [Parameter] public string? Title { get; set; }
+
+    [Parameter] public IReadOnlyList<LyraTableExportField> Fields { get; set; } = [];
+
+    [Parameter] public int RowLimit { get; set; } = 5000;
+
+    [Parameter] public int CopyMaxRows { get; set; } = 10;
+
+    [Parameter] public string? NameFilter { get; set; }
+
+    [Parameter] public LyraDataGridSortOrder? NameSort { get; set; }
+
+    [Parameter] public bool ThrowOnExport { get; set; }
+
+    [Parameter] public string? FileName { get; set; } = "commandes";
+
+    [Parameter] public IReadOnlyDictionary<LyraTableExportFormat, LyraButtonVariant>? Variants { get; set; }
+
+    [Parameter] public bool OnlyTemplates { get; set; }
+
+    [Parameter] public bool WithExportOnly { get; set; }
+    [Parameter] public bool WithTrailingExportOnly { get; set; }
+
+    [Parameter] public bool ShowExportButtonText { get; set; }
+    [Parameter] public bool ShowExportCancel { get; set; }
+
+    public LyraTableExportDocument? Exported { get; private set; }
+
+    // A host handler that fails after the file was handed over, when ThrowOnExport asks for it.
+    private void Deliver(LyraTableExportDocument document)
+    {
+        Exported = document;
+        if (ThrowOnExport)
+        {
+            throw new InvalidOperationException("host handler failed");
+        }
+    }
+
+    public Exception? Failure { get; private set; }
+
+    public sealed record Row(int Id, string Name, decimal Amount, DateOnly Day, bool Paid, string Secret = "interne");
+
+    /// <summary>The paid row the export suites start from.</summary>
+    public static readonly Row Delta = new(1, "Delta", 1234.5m, new DateOnly(2026, 9, 1), true);
+
+    /// <summary>The unpaid row the export suites put after <see cref="Delta"/>.</summary>
+    public static readonly Row Alpha = new(2, "Alpha", 20m, new DateOnly(2026, 9, 2), false);
+}

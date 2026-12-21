@@ -1,0 +1,144 @@
+@page "/components/line-charts"
+@using LyraEuropa.Blazor.Showcase.Examples.Charts
+
+<GalleryPageFrame Slug="line-charts">
+    <Settings>
+        <LyraSettingsSection Title="@Text["LineChartsSettingsTitle"]" Description="@Text["LineChartsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["LineChartsSharedTooltip"]">
+                <ChildContent><LyraSwitch @bind-Value="SharedTooltip" aria-label="@Text["LineChartsSharedTooltip"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["LineChartsDashed"]">
+                <ChildContent><LyraSwitch @bind-Value="Dashed" aria-label="@Text["LineChartsDashed"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["LineChartsLegendAbove"]">
+                <ChildContent><LyraSwitch @bind-Value="LegendAbove" aria-label="@Text["LineChartsLegendAbove"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["LineChartsRange"]">
+                <ChildContent><LyraSwitch @bind-Value="ShowRange" aria-label="@Text["LineChartsRange"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["LineChartsLegendToggle"]">
+                <ChildContent><LyraSwitch @bind-Value="AllowLegendToggle" aria-label="@Text["LineChartsLegendToggle"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["LineChartsMinWidth"]">
+                <ChildContent><LyraSwitch @bind-Value="KeepMinWidth" aria-label="@Text["LineChartsMinWidth"]" /></ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["LineChartsKind"]" Description="@Text["LineChartsKindDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Path" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LineChartKind"
+                                   Options="@KindOptions"
+                                   @bind-Value="Kind"
+                                   Label="@Text["LineChartsKind"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["LineChartsMarkers"]" Description="@Text["LineChartsMarkersDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.MapPin" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowMarkers" aria-label="@Text["LineChartsMarkers"]" />
+                </ChildContent>
+                <Details>
+                    <LyraSlider @bind-Value="MarkerRadius"
+                                Minimum="0.5"
+                                Maximum="4"
+                                Step="0.5"
+                                ShowValue="true"
+                                Disabled="@(!ShowMarkers)"
+                                aria-label="@Text["LineChartsMarkerRadius"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["LineChartsFirstColor"]" Description="@Text["LineChartsFirstColorDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="FirstColorValue"
+                                Minimum="0"
+                                Maximum="7"
+                                Step="1"
+                                ShowValue="true"
+                                aria-label="@Text["LineChartsFirstColor"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["LineChartsLegend"]" Description="@Text["LineChartsLegendDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.NumberedList" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowLegend" aria-label="@Text["LineChartsLegend"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["LineChartsGridLines"]" Description="@Text["LineChartsGridLinesDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pattern" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowGridLines" aria-label="@Text["LineChartsGridLines"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["LineChartsDataLabels"]" Description="@Text["LineChartsDataLabelsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Tag" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ShowDataLabels" aria-label="@Text["LineChartsDataLabels"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["LineChartsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-charts-chart">
+                    <LineChartExample Kind="Kind"
+                                      SharedTooltip="SharedTooltip"
+                                      Dashed="Dashed"
+                                      LegendAbove="LegendAbove"
+                                      ShowRange="ShowRange"
+                                      AllowLegendToggle="AllowLegendToggle"
+                                      KeepMinWidth="KeepMinWidth"
+                                      ShowMarkers="ShowMarkers"
+                                      MarkerRadius="MarkerRadius"
+                                      FirstColor="FirstColor"
+                                      ShowLegend="ShowLegend"
+                                      ShowGridLines="ShowGridLines"
+                                      ShowDataLabels="ShowDataLabels" />
+                </div>
+                <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["LineChartsPreviewHint"]</LyraText>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["LineChartsGalleryTitle"]</HeaderContent>
+            <ChildContent><LineChartKindsExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["LineChartsMonthlyTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-charts-chart"><LineChartMonthlyExample /></div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["LineChartsDailyTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-charts-chart"><LineChartDailyExample /></div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["LineChartsBacklogTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-charts-chart"><LineChartBacklogExample /></div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["LineChartsPointLabelTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["LineChartsPointLabelHint"]</LyraText>
+                <div class="gallery-charts-chart"><LineChartPointLabelExample /></div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["LineChartsRangeTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraText Tone="LyraTextTone.Muted">@Text["LineChartsRangeHint"]</LyraText>
+                <LineChartRangeExample />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

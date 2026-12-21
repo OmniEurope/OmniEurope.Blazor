@@ -1,0 +1,22 @@
+@* Tooltips on badges, one per variant. By default a tooltip follows the pointer; Pinned keeps it where it
+   opened, which is what lets the pointer reach the "Show more" action of a long text. Narrow and Wide
+   change the width at which the text wraps. Past CompactLength the tooltip opens on a preview and
+   unfolds on request: the text is never cut in silence, and the full text stays the accessible
+   description. *@
+<LyraRow Gap="LyraSpacing.Medium" Wrap="true">
+    <LyraTooltip Text="The quota is computed over a rolling thirty days.">
+        <LyraBadge Tone="LyraTone.Neutral">Quota</LyraBadge>
+    </LyraTooltip>
+    <LyraTooltip Text="An archived case remains viewable as read-only." Tracking="LyraTooltipTracking.Pinned">
+        <LyraBadge Tone="LyraTone.Accent">Archived</LyraBadge>
+    </LyraTooltip>
+    <LyraTooltip Text="Draft." MaxWidth="LyraTooltipWidth.Narrow">
+        <LyraBadge Tone="LyraTone.Neutral">Narrow</LyraBadge>
+    </LyraTooltip>
+    <LyraTooltip Id="tooltip-expandable"
+                 MaxWidth="LyraTooltipWidth.Wide"
+                 Tracking="LyraTooltipTracking.Pinned"
+                 Text="An archived case remains viewable as read-only. It no longer counts towards the quota, it can no longer be assigned, and it is removed from the search suggestions. Reopening it restores all three, and the history of the case is kept whatever happens to it in between.">
+        <LyraBadge Tone="LyraTone.Accent">Long text</LyraBadge>
+    </LyraTooltip>
+</LyraRow>

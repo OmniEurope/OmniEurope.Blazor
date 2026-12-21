@@ -1,0 +1,64 @@
+@page "/components/skeletons"
+@using LyraEuropa.Blazor.Showcase.Examples.Feedback
+
+<GalleryPageFrame Slug="skeletons">
+    <Settings>
+        <LyraSettingsSection Title="@Text["SkeletonsSettingsTitle"]" Description="@Text["SkeletonsSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["SkeletonsShape"]" Description="@Text["SkeletonsShapeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Pattern" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraSkeletonShape" Options="@ShapeOptions" @bind-Value="Shape" Label="@Text["SkeletonsShape"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SkeletonsLineCount"]" Description="@Text["SkeletonsLineCountDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Rows" /></Icon>
+                <Details>
+                    <LyraSlider @bind-Value="LineCountValue"
+                                Minimum="1"
+                                Maximum="10"
+                                Step="1"
+                                ShowValue="true"
+                                Disabled="@(Shape != LyraSkeletonShape.Text)"
+                                aria-label="@Text["SkeletonsLineCount"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SkeletonsNamed"]" Description="@Text["SkeletonsNamedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Bell" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Named" aria-label="@Text["SkeletonsNamed"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["SkeletonsLoaded"]" Description="@Text["SkeletonsLoadedDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.CheckCircle" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Loaded" aria-label="@Text["SkeletonsLoaded"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SkeletonsPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <div class="gallery-feedback-stage">
+                    <SkeletonExample Shape="Shape" LineCount="LineCount" Named="Named" Loaded="Loaded" />
+                </div>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SkeletonsShapesTitle"]</HeaderContent>
+            <ChildContent><SkeletonShapesExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SkeletonsLinesTitle"]</HeaderContent>
+            <ChildContent><SkeletonLinesExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SkeletonsComposedTitle"]</HeaderContent>
+            <ChildContent><div class="gallery-skeletons-profile"><SkeletonComposedExample /></div></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

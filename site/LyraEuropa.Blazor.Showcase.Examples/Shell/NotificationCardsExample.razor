@@ -1,0 +1,45 @@
+@* The notification card itself, placed by hand in a page: one per role, then one with an action. A card
+   placed by hand stays until the page removes it, so each cross hides its card here and a button brings
+   them back. Choosing the action raises OnActionClick, which this example counts. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraStack Gap="LyraSpacing.Small">
+        @foreach (var role in Roles)
+        {
+            @if (!Hidden.Contains(role.Title))
+            {
+                <LyraNotification Severity="role.Severity"
+                                  Title="@role.Title"
+                                  Message="@role.Message"
+                                  Dismissible="Dismissible"
+                                  ShowCountdown="false"
+                                  OnDismiss="@(() => Hidden.Add(role.Title))" />
+            }
+        }
+        @if (!Hidden.Contains(ActionTitle))
+        {
+            <LyraNotification Severity="LyraSeverity.Success"
+                              Title="@ActionTitle"
+                              Message="The file went to the archives."
+                              ActionText="Undo"
+                              OnActionClick="@(() => ActionCount++)"
+                              CloseLabel="Close the notification"
+                              Dismissible="Dismissible"
+                              ShowCountdown="false"
+                              OnDismiss="@(() => Hidden.Add(ActionTitle))" />
+        }
+    </LyraStack>
+    @if (Hidden.Count > 0)
+    {
+        <LyraRow>
+            <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" OnClick="@(() => Hidden.Clear())">
+                <LyraIcon Name="LyraIconName.Refresh" />
+                <span>Show the notifications again</span>
+            </LyraButton>
+        </LyraRow>
+    }
+    <LyraText Tone="LyraTextTone.Muted">
+        <LyraIcon Name="LyraIconName.Reset" />
+        <span>Actions chosen:</span>
+        <LyraBadge Tone="@(ActionCount == 0 ? LyraTone.Neutral : LyraTone.Accent)">@ActionCount</LyraBadge>
+    </LyraText>
+</LyraStack>

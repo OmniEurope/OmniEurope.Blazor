@@ -1,0 +1,33 @@
+@* Three entries "x", "a" and "b" with no menu around them: alone each one keeps its own level, with Shared they
+   sit side by side in one level, as the entries of one menu do. A removed X is not drawn (ShowX false), a
+   disabled X is dimmed (XDisabled). *@
+@if (Shared)
+{
+    <CascadingValue Value="Level" IsFixed="true">@Entries</CascadingValue>
+}
+else
+{
+    @Entries
+}
+
+@code {
+    [Parameter]
+    public bool Shared { get; set; }
+
+    [Parameter]
+    public bool ShowX { get; set; } = true;
+
+    [Parameter]
+    public bool XDisabled { get; set; }
+
+    internal LyraMenuLevel Level { get; } = new();
+
+    private RenderFragment Entries => @<text>
+        @if (ShowX)
+        {
+            <LyraSubMenu Id="x" Label="X" Disabled="XDisabled">list of X</LyraSubMenu>
+        }
+        <LyraSubMenu Id="a" Label="A">list of A</LyraSubMenu>
+        <LyraSubMenu Id="b" Label="B">list of B</LyraSubMenu>
+    </text>;
+}

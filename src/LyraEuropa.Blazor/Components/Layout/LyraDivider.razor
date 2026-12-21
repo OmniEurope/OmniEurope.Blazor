@@ -1,0 +1,8 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+<div @attributes="AdditionalAttributes"
+     id="@Id"
+     class="@Css("lyra-divider", Vertical ? "lyra-divider--vertical" : "lyra-divider--horizontal")"
+     role="separator"
+     aria-orientation="@(Vertical ? "vertical" : "horizontal")"></div>

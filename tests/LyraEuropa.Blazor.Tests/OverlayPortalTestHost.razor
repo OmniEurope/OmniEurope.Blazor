@@ -1,0 +1,20 @@
+<LyraComponentsHost OverlayService="Service">
+    <LyraContextMenu @bind-Open="MenuOpen" MenuLabel="Actions" TriggerContent="Trigger">
+        <LyraMenuItem>Action</LyraMenuItem>
+    </LyraContextMenu>
+</LyraComponentsHost>
+
+@code {
+    public LyraOverlayService Service { get; } = new();
+    public bool MenuOpen { get; set; }
+
+    private RenderFragment Trigger => builder => builder.AddContent(0, "Cible");
+
+    public void OpenNestedDialogs()
+    {
+        Service.OpenDialog(new LyraDialogRequest("Premier", Content("Un")));
+        Service.OpenDialog(new LyraDialogRequest("Second", Content("Deux")));
+    }
+
+    private static RenderFragment Content(string value) => builder => builder.AddContent(0, value);
+}

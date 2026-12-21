@@ -1,0 +1,64 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraInputBase<string>
+@implements IAsyncDisposable
+
+@* With an Icon or ShowCopy the input sits in a wrapper: the icon is laid over its start padding,
+   decorative and click-through, like the magnifier of a search field, and the copy button is welded
+   to its end. Without either the input is rendered alone, as it always was. Class goes on the
+   outermost element (the input alone, or the wrapper); Id and the additional attributes always on
+   the input. *@
+@if (Icon is null && !ShowCopy)
+{
+    <input name="@FieldName"
+           @attributes="AdditionalAttributes"
+           id="@Id"
+           class="@InputCss("lyra-input", "lyra-text-box")"
+           type="@TypeAttribute"
+           value="@CurrentValueAsString"
+           placeholder="@Placeholder"
+           autocomplete="@Autocomplete"
+           disabled="@Disabled"
+           readonly="@ReadOnly"
+           aria-invalid="@AriaInvalid"
+           aria-describedby="@AriaDescribedBy"
+           @ref="_field"
+           @oninput="HandleInput"
+           @onblur="BlurCallback" />
+}
+else
+{
+    <span class="@WrapperCss("lyra-text-box-field", ShowCopy ? "lyra-text-box-field--copy" : null)">
+        @if (Icon is not null)
+        {
+            <span class="lyra-text-box-field__icon" aria-hidden="true">@Icon</span>
+        }
+        <input name="@FieldName"
+               @attributes="AdditionalAttributes"
+               id="@Id"
+               class="@InnerInputCss("lyra-input", "lyra-text-box", Icon is not null ? "lyra-text-box--icon" : null)"
+               type="@TypeAttribute"
+               value="@CurrentValueAsString"
+               placeholder="@Placeholder"
+               autocomplete="@Autocomplete"
+               disabled="@Disabled"
+               readonly="@ReadOnly"
+               aria-invalid="@AriaInvalid"
+               aria-describedby="@AriaDescribedBy"
+               @ref="_field"
+               @oninput="HandleInput"
+               @onblur="BlurCallback" />
+        @if (ShowCopy)
+        {
+            <LyraButton Class="lyra-text-box-field__copy"
+                        Variant="LyraButtonVariant.Secondary"
+                        Disabled="@(Disabled || string.IsNullOrEmpty(CurrentValueAsString))"
+                        Label="@(CopyIconOnly ? CopyLabel : null)"
+                        title="@(CopyIconOnly ? CopyLabel : null)"
+                        ChildContent="CopyContent"
+                        OnClick="CopyAsync">
+                <Icon><LyraIcon Name="@(CopyResult == true ? LyraIconName.Check : LyraIconName.Copy)" /></Icon>
+            </LyraButton>
+            <span class="lyra-visually-hidden" role="status" aria-live="polite">@CopyAnnouncement</span>
+        }
+    </span>
+}

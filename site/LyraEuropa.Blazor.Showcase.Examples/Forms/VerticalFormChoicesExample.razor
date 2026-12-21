@@ -1,0 +1,108 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+@* The selection, date, choice and file fields of a vertical form: a drop-down and a date, a time and a
+   date-time picker, a radio list, the three shapes of LyraUpload and a disabled drop-down. The strategy
+   error is a real validation error held by the edit context: the choice list takes aria-invalid and its
+   error line from it, the summary lists it (where SummaryPosition puts it), and choosing a strategy removes it. *@
+<EditForm EditContext="Context">
+    <LyraStack Gap="LyraSpacing.Small">
+        <LyraValidationSummary Slot="LyraValidationSummaryPosition.Top" Position="SummaryPosition" />
+
+        <LyraRow>
+            <LyraColumn Span="12" MediumSpan="6">
+                <LyraFormField For="vform-environment">
+                    <LabelContent>Environment</LabelContent>
+                    <ChildContent>
+                        <LyraDropDown TValue="string" Id="vform-environment" Options="Environments" @bind-Value="Model.Environment" />
+                    </ChildContent>
+                </LyraFormField>
+            </LyraColumn>
+            <LyraColumn Span="12" MediumSpan="6">
+                <LyraFormField For="vform-date">
+                    <LabelContent>Deployment date</LabelContent>
+                    <ChildContent>
+                        <LyraDatePicker Id="vform-date" @bind-Value="Model.Date" />
+                    </ChildContent>
+                </LyraFormField>
+            </LyraColumn>
+        </LyraRow>
+
+        <LyraRow>
+            <LyraColumn Span="12" MediumSpan="6">
+                <LyraFormField For="vform-time">
+                    <LabelContent>Deployment time</LabelContent>
+                    <ChildContent>
+                        <LyraTimePicker Id="vform-time" Step="TimeSpan.FromMinutes(5)" @bind-Value="Model.Time" />
+                    </ChildContent>
+                </LyraFormField>
+            </LyraColumn>
+            <LyraColumn Span="12" MediumSpan="6">
+                <LyraFormField For="vform-moment">
+                    <LabelContent>Maintenance window</LabelContent>
+                    <ChildContent>
+                        <LyraDateTimePicker Id="vform-moment" @bind-Value="Model.Moment" />
+                    </ChildContent>
+                </LyraFormField>
+            </LyraColumn>
+        </LyraRow>
+
+        <LyraRadioButtonList TValue="string"
+                             Id="vform-strategy"
+                             Name="vform-strategy"
+                             Label="Deployment strategy"
+                             Options="Strategies"
+                             Error="@ErrorOf(nameof(Model.Strategy))"
+                             @bind-Value="Model.Strategy" />
+
+        @* The three shapes of LyraUpload: the field welded to its button, the one-file zone, the several-file
+           zone with a reduced list (the three most recent files, the count, Show all and Remove all). Nothing
+           leaves the browser: the drop only keeps the name. *@
+        <LyraFieldset>
+            <Legend>Files</Legend>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Small">
+                    <LyraFormField For="vform-manifest" Description="Up to 1 MB, shown in a field with a Browse button.">
+                        <LabelContent>Manifest</LabelContent>
+                        <ChildContent>
+                            <LyraUpload Display="LyraUploadDisplay.Field" Id="vform-manifest"
+                                        MaximumFileSize="1048576" @bind-Files="Manifest" />
+                        </ChildContent>
+                    </LyraFormField>
+                    <LyraFormField For="vform-archive" Description="One file, up to 50 MB.">
+                        <LabelContent>Archive</LabelContent>
+                        <ChildContent>
+                            <LyraUpload Id="vform-archive" MaximumFiles="1" MaximumFileSize="52428800" @bind-Files="Archive" />
+                        </ChildContent>
+                    </LyraFormField>
+                    <LyraFormField For="vform-attachments" Description="Up to 10 files of 20 MB; the list shows the three most recent.">
+                        <LabelContent>Attachments</LabelContent>
+                        <ChildContent>
+                            <LyraUpload Multiple="true" Id="vform-attachments" MaximumFiles="10"
+                                        MaximumFileSize="20971520" ReducedList="true" @bind-Files="Attachments" />
+                        </ChildContent>
+                    </LyraFormField>
+                </LyraStack>
+            </ChildContent>
+        </LyraFieldset>
+
+        <LyraFormField For="vform-agent" Disabled="true" Description="Set by the environment.">
+            <LabelContent>Build agent</LabelContent>
+            <ChildContent>
+                <LyraDropDown TValue="string" Id="vform-agent" Disabled="true" Options="Agents" @bind-Value="Model.Agent" />
+            </ChildContent>
+        </LyraFormField>
+
+        <LyraValidationSummary Slot="LyraValidationSummaryPosition.Bottom" Position="SummaryPosition" />
+        <LyraFormActions>
+            <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="@(_ => Reset())">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent><span>Cancel</span></ChildContent>
+            </LyraButton>
+            <LyraButton Variant="LyraButtonVariant.Primary" OnClick="@(_ => Save())">
+                <Icon><LyraIcon Name="LyraIconName.Save" /></Icon>
+                <ChildContent><span>Save</span></ChildContent>
+            </LyraButton>
+        </LyraFormActions>
+        <LyraText Tone="LyraTextTone.Muted" aria-live="polite">@Status</LyraText>
+    </LyraStack>
+</EditForm>

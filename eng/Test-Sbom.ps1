@@ -74,7 +74,7 @@ $expectedComponentCount = $expected.Count + @($assets).Count
 if (@($sbom.components).Count -ne $expectedComponentCount) {
     throw "SBOM component count mismatch: expected $expectedComponentCount, found $(@($sbom.components).Count)."
 }
-[xml]$packageProject = Get-Content -LiteralPath (Join-Path $repoRoot 'src/OmniEurope.Blazor/OmniEurope.Blazor.csproj') -Raw
+[xml]$packageProject = Get-Content -LiteralPath (Join-Path $repoRoot 'src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj') -Raw
 $expectedRootName = [string]$packageProject.Project.PropertyGroup.PackageId
 $expectedRootVersion = [string]$packageProject.Project.PropertyGroup.Version
 if ([string]$sbom.metadata.component.name -cne $expectedRootName -or
@@ -88,7 +88,7 @@ foreach ($component in @($sbom.components)) {
     if (@($component.licenses).Count -eq 0) { throw "SBOM component has no license: $($component.name)" }
     $key = "$($component.name)|$($component.version)"
     if (-not $componentKeys.Add($key)) { throw "Duplicate SBOM component identity: $key" }
-    $origin = [string](@($component.properties | Where-Object name -EQ 'omnieurope:origin').value)
+    $origin = [string](@($component.properties | Where-Object name -EQ 'lyraeuropa:origin').value)
     $purlType = if ($origin -eq 'vendored') { 'generic' } else { 'nuget' }
     $expectedPurl = "pkg:$purlType/$([Uri]::EscapeDataString([string]$component.name))@$([Uri]::EscapeDataString([string]$component.version))"
     if ([string]$component.'bom-ref' -cne $expectedPurl -or [string]$component.purl -cne $expectedPurl) {
@@ -100,7 +100,7 @@ foreach ($package in @($registry.packages)) {
     if (-not $componentKeys.Contains($key)) { throw "Registry package absent from SBOM: $key" }
     $component = @($sbom.components | Where-Object { $_.name -ieq $package.id -and $_.version -ieq $package.version })
     if ($component.Count -ne 1) { throw "Expected one SBOM component for $key, found $($component.Count)." }
-    $kind = @($component[0].properties | Where-Object name -EQ 'omnieurope:license-kind').value
+    $kind = @($component[0].properties | Where-Object name -EQ 'lyraeuropa:license-kind').value
     if ([string]$kind -cne [string]$package.license.kind) { throw "SBOM license kind mismatch for $key" }
 }
 

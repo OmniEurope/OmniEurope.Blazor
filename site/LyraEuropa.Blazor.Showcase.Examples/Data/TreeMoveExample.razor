@@ -1,0 +1,50 @@
+@* Documents moved between folders with the pointer (AllowDragDrop): CanDrag keeps the folders in place,
+   CanDrop accepts a folder as the only target, and OnItemDropped reports the pair so that the host moves
+   the document in its own data. The same data feeds a data grid shown as a tree (ChildrenOf, KeyOf,
+   TreeColumnKey), so it follows every move. *@
+<LyraStack Gap="LyraSpacing.Medium">
+    <LyraRow Gap="LyraSpacing.Small">
+        <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="ExpandAsync">Expand all</LyraButton>
+        <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="CollapseAsync">Collapse all</LyraButton>
+    </LyraRow>
+    <LyraTree TValue="string"
+              @ref="Tree"
+              Id="tree-move"
+              Label="Moving documents"
+              AllowDragDrop="true"
+              CanDrag="CanDrag"
+              CanDrop="CanDrop"
+              OnItemDropped="Move">
+        @foreach (var folder in Folders)
+        {
+            <LyraTreeItem TValue="string" @key="folder.Key" Value="@folder.Key" Text="@folder.Key" Expanded="true">
+                @foreach (var item in folder.Value)
+                {
+                    <LyraTreeItem TValue="string" @key="item" Value="@item" Text="@item" />
+                }
+            </LyraTreeItem>
+        }
+    </LyraTree>
+    <LyraDataGrid TItem="Node"
+                  Id="tree-grid"
+                  Items="@Rows"
+                  ChildrenOf="ChildrenOf"
+                  KeyOf="KeyOf"
+                  ScrollMode="LyraDataGridScrollMode.Paged"
+                  Height="24rem"
+                  TreeColumnKey="name"
+                  InitiallyExpanded="InitiallyExpanded"
+                  ShowExpandAll="true"
+                  AllowSorting="true"
+                  Filterable="true"
+                  FilterMode="LyraDataGridFilterMode.Simple"
+                  HeaderWrap="LyraDataGridHeaderWrap.Truncate"
+                  HighlightColumnOnHover="true"
+                  ShowHeaderBar="true"
+                  ShowExportButtonText="true">
+        <Columns>
+            <LyraDataGridColumn TItem="Node" Key="name" Property="Name" Title="Sample documents" />
+            <LyraDataGridColumn TItem="Node" Property="Count" Title="Number of documents" Aggregate="LyraDataGridAggregate.Sum" />
+        </Columns>
+    </LyraDataGrid>
+</LyraStack>

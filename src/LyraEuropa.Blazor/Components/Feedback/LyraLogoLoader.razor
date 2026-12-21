@@ -1,0 +1,13 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* The site's own mark as the loading indicator: the logo floats up and down, nothing turns, unless it
+   animates itself (AnimatedMark), which it then does alone. The
+   status is said in words to assistive technologies; the mark itself is decorative. *@
+<span @attributes="AdditionalAttributes"
+      id="@Id"
+      class="@Css("lyra-logo-loader", $"lyra-logo-loader--{Size.ToString().ToLowerInvariant()}", AnimatedMark ? "lyra-logo-loader--animated" : null)"
+      role="status">
+    <span class="lyra-logo-loader__mark" aria-hidden="true">@ChildContent</span>
+    <span class="lyra-visually-hidden">@EffectiveLabel</span>
+</span>

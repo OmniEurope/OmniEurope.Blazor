@@ -1,0 +1,125 @@
+@page "/components/badges"
+@using LyraEuropa.Blazor.Showcase.Examples.Foundations
+
+<GalleryPageFrame Slug="badges">
+    <Settings>
+        <LyraSettingsSection Title="@Text["BadgesSettingsTitle"]" Description="@Text["BadgesSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["BadgesVariant"]" Description="@Text["BadgesVariantDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraTone" Options="@VariantOptions" @bind-Value="Variant" Label="@Text["BadgesVariant"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["BadgesFill"]" Description="@Text["BadgesFillDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Layers" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraFill" Options="@FillOptions" @bind-Value="Fill" Label="@Text["BadgesFill"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["BadgesShape"]" Description="@Text["BadgesShapeDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Tag" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="LyraBadgeShape" Options="@ShapeOptions" @bind-Value="Shape" Label="@Text["BadgesShape"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["BadgesLabel"]" Description="@Text["BadgesLabelDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                <ChildContent>
+                    <LyraTextBox @bind-Value="BadgeText" aria-label="@Text["BadgesLabel"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["BadgesWithIcon"]" Description="@Text["BadgesWithIconDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Tag" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="WithIcon" aria-label="@Text["BadgesWithIcon"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BadgesPreviewTitle"]</HeaderContent>
+            <ChildContent><BadgeExample Tone="Variant" Fill="Fill" Shape="Shape" Label="@BadgeText" WithIcon="WithIcon" /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BadgesMatrixTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["BadgesMatrixDescription"]</LyraText>
+                    <BadgeMatrixExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BadgesInkTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["BadgesInkDescription"]</LyraText>
+                    <BadgeInkExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BadgesShapesTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["BadgesShapesDescription"]</LyraText>
+                    <BadgeShapesExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BadgesSizesTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["BadgesSizesDescription"]</LyraText>
+                    <BadgeSizesExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BadgesIconsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["BadgesIconsDescription"]</LyraText>
+                    <BadgeIconsExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BadgesWidthTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["BadgesWidthDescription"]</LyraText>
+                    <BadgeWidthExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BadgesContextTitle"]</HeaderContent>
+            <ChildContent><BadgeContextExample /></ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BadgesActionsTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["BadgesActionsDescription"]</LyraText>
+                    <BadgeActionsExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["BadgesRemovableTitle"]</HeaderContent>
+            <ChildContent>
+                <LyraStack Gap="LyraSpacing.Medium">
+                    <LyraText Element="LyraTextElement.Paragraph" Tone="LyraTextTone.Muted">@Text["BadgesRemovableDescription"]</LyraText>
+                    <BadgeRemovableExample />
+                </LyraStack>
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

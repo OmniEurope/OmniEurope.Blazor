@@ -1,0 +1,48 @@
+@page "/components"
+
+@* The entry of the gallery, a dashboard of the families of the catalogue: one card per family with its
+   icon, its page count and a link to each page. The cards flow in CSS columns, so a short card sits
+   under a tall one without any script. The menu is the sidebar's, see MainLayout. *@
+<PageTitle>@Text["GalleryPageTitle"]</PageTitle>
+
+<LyraStack Gap="LyraSpacing.Medium" Class="gallery-page gallery-home">
+    <LyraPageHeader Title="@Text["GalleryTitle"]" ShowTrail="false">
+        <Icon><LyraIcon Name="LyraIconName.Flask" /></Icon>
+        <ActionsContent>
+            <GalleryThemePicker />
+        </ActionsContent>
+    </LyraPageHeader>
+    <LyraText Class="gallery-page__description">@Text["GalleryLead"]</LyraText>
+    <LyraTextBox Id="gallery-home-search" Type="LyraTextBoxType.Search" Class="gallery-home__search"
+                 Placeholder="@Text["GalleryFilterPlaceholder"]" aria-label="@Text["GalleryFilterPlaceholder"]"
+                 @bind-Value="Filter">
+        <Icon><LyraIcon Name="LyraIconName.Search" /></Icon>
+    </LyraTextBox>
+    <p class="gallery-home__empty" role="status">@(HasNoMatch ? Text["GalleryNoMatch"].Value : null)</p>
+    <div class="gallery-home__grid">
+        @foreach (var (family, pages) in Visible)
+        {
+            var strings = StringsOf(family);
+            <LyraCard Class="gallery-home__family" aria-labelledby="@FamilyId(family)">
+                <HeaderContent>
+                    <span class="gallery-home__family-icon"><LyraIcon Name="family.Icon" /></span>
+                    <LyraHeading Id="@FamilyId(family)" Level="LyraHeadingLevel.H2" Class="gallery-home__family-title">@Text[family.TitleKey]</LyraHeading>
+                    <LyraBadge Tone="LyraTone.Neutral">@pages.Count</LyraBadge>
+                </HeaderContent>
+                <ChildContent>
+                    <ul class="gallery-home__pages">
+                        @foreach (var entry in pages)
+                        {
+                            <li>
+                                <LyraLink Href="@entry.Href" Class="gallery-home__page">
+                                    <LyraIcon Name="entry.Icon" />
+                                    <span>@strings[entry.TitleKey]</span>
+                                </LyraLink>
+                            </li>
+                        }
+                    </ul>
+                </ChildContent>
+            </LyraCard>
+        }
+    </div>
+</LyraStack>

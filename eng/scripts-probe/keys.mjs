@@ -15,8 +15,8 @@ export async function keySteps(session, results) {
   const focused = () => evaluate("document.activeElement?.textContent.trim() ?? ''");
 
   // 1. Tree: Enter, then Space, on the button of Antwerp each toggle its selection once.
-  await session.visit('/components/tree', '.omni-tree');
-  const anvers = "[...document.querySelectorAll('.omni-tree__select')].find(button => button.textContent.trim() === 'Antwerp')";
+  await session.visit('/components/tree', '.lyra-tree');
+  const anvers = "[...document.querySelectorAll('.lyra-tree__select')].find(button => button.textContent.trim() === 'Antwerp')";
   const anversSelected = `${anvers}.closest('[role=treeitem]').getAttribute('aria-selected') === 'true'`;
   const before = await evaluate(anversSelected);
   await evaluate(`${anvers}.focus()`);
@@ -28,7 +28,7 @@ export async function keySteps(session, results) {
 
   // 2. Select bar: one tab stop; the arrows pick the next and the previous option, End the last, Home the first.
   await session.visit('/components/select-bar', '#selectbar-period');
-  const bar = "document.querySelector('#selectbar-period[data-omni-roving]')";
+  const bar = "document.querySelector('#selectbar-period[data-lyra-roving]')";
   const radios = `[...${bar}.querySelectorAll('[role=radio]:not([disabled])')]`;
   check(await evaluate(`${bar}.querySelectorAll('[role=radio][tabindex="0"]').length === 1`), 'La barre de choix n\'a pas un seul arrêt de tabulation.');
   await evaluate(`${bar}.querySelector('[role=radio][tabindex="0"]').focus()`);
@@ -51,8 +51,8 @@ export async function keySteps(session, results) {
   step('barre de choix : un arrêt de tabulation, flèches, Début et Fin');
 
   // 3. Scheduler: its views are a radio group of the same keys.
-  await session.visit('/components/scheduler', '.omni-scheduler');
-  const views = "document.querySelector('.omni-scheduler [role=radiogroup][data-omni-roving]')";
+  await session.visit('/components/scheduler', '.lyra-scheduler');
+  const views = "document.querySelector('.lyra-scheduler [role=radiogroup][data-lyra-roving]')";
   await evaluate(`${views}.querySelector('[role=radio][tabindex="0"]').focus()`);
   const view = await focused();
   await key('ArrowRight', 'ArrowRight', 39);
@@ -63,44 +63,44 @@ export async function keySteps(session, results) {
 
   // 4. Chart legend on the right: Tab reaches an entry, Enter hides its series, Space shows it again, the
   // page does not scroll; a key that is neither leaves it alone.
-  await session.visit('/components/line-charts', '#chart-legend-right.omni-chart');
-  const entry = "document.querySelector('#chart-legend-right g.omni-chart__legend-entry--toggle')";
-  await evaluate(`${entry}.closest('.omni-chart').scrollIntoView({ block: 'center' })`);
+  await session.visit('/components/line-charts', '#chart-legend-right.lyra-chart');
+  const entry = "document.querySelector('#chart-legend-right g.lyra-chart__legend-entry--toggle')";
+  await evaluate(`${entry}.closest('.lyra-chart').scrollIntoView({ block: 'center' })`);
   // The element just before it in the Tab order, whatever it is (a range handle of the chart above).
   await evaluate(`(() => { const all = [...document.querySelectorAll('*')].filter(element => element.tabIndex >= 0 && !element.disabled && element.getClientRects().length > 0); all[all.indexOf(${entry}) - 1].focus(); })()`);
   await tab();
   await waitFor('l\'entrée de légende atteinte par Tab', `document.activeElement === ${entry}`);
   const scroll = await evaluate('window.scrollY');
   await enter();
-  await waitFor('la série masquée par Entrée', `${entry}.getAttribute('aria-pressed') === 'false' && ${entry}.classList.contains('omni-chart__legend-entry--hidden')`);
+  await waitFor('la série masquée par Entrée', `${entry}.getAttribute('aria-pressed') === 'false' && ${entry}.classList.contains('lyra-chart__legend-entry--hidden')`);
   await space();
   await waitFor('la série rendue par Espace', `${entry}.getAttribute('aria-pressed') === 'true'`);
   check(await evaluate(`window.scrollY === ${scroll}`), 'Espace sur l\'entrée de légende a fait défiler la page.');
   await key('x', 'KeyX', 88, 0, 'x');
   check(await evaluate(`${entry}.getAttribute('aria-pressed') === 'true'`), 'Une autre touche a basculé l\'entrée de légende.');
-  await clickOn('#chart-legend-right g.omni-chart__legend-entry--toggle');
+  await clickOn('#chart-legend-right g.lyra-chart__legend-entry--toggle');
   await waitFor('la série masquée au clic', `${entry}.getAttribute('aria-pressed') === 'false'`);
-  await clickOn('#chart-legend-right g.omni-chart__legend-entry--toggle');
+  await clickOn('#chart-legend-right g.lyra-chart__legend-entry--toggle');
   await waitFor('la série rendue au clic', `${entry}.getAttribute('aria-pressed') === 'true'`);
   step('légende à droite : Tab, Entrée, Espace sans défilement, clic');
 
   // 5. Grid row in edit mode (G-D29-03, G-D26-04): the row keeps its read height; the value typed in its
   // field is saved by Enter, the focus coming back to the row; Escape cancels the next edit.
   await session.visit('/components/data-grid-variants', '#demo-grid-edit');
-  const editRow = "document.querySelector('#demo-grid-edit tbody tr[data-omni-row-index=\"0\"]')";
-  const editing = `${editRow}.classList.contains('omni-data-grid__row--editing')`;
+  const editRow = "document.querySelector('#demo-grid-edit tbody tr[data-lyra-row-index=\"0\"]')";
+  const editing = `${editRow}.classList.contains('lyra-data-grid__row--editing')`;
   const fieldFocused = `${editRow}.contains(document.activeElement) && document.activeElement.matches('input')`;
   await evaluate(`${editRow}.scrollIntoView({ block: 'center' })`);
   const readHeight = await evaluate(`${editRow}.getBoundingClientRect().height`);
-  await evaluate(`${editRow}.querySelector('td.omni-data-grid__actions button').click()`);
+  await evaluate(`${editRow}.querySelector('td.lyra-data-grid__actions button').click()`);
   await waitFor('la ligne en édition, son champ focalisé', `${editing} && ${fieldFocused}`);
   const editHeight = await evaluate(`${editRow}.getBoundingClientRect().height`);
   check(Math.abs(editHeight - readHeight) < 0.5, `La ligne en édition fait ${editHeight} px au lieu de ${readHeight} px en lecture.`);
   await type('Sonde');
   await enter();
-  await waitFor('la ligne enregistrée par Entrée avec la valeur tapée', `!(${editing}) && ${editRow}.querySelector('td[data-omni-col="Applicant"]').textContent.trim() === 'Sonde'`);
+  await waitFor('la ligne enregistrée par Entrée avec la valeur tapée', `!(${editing}) && ${editRow}.querySelector('td[data-lyra-col="Applicant"]').textContent.trim() === 'Sonde'`);
   check(await evaluate(`${editRow}.contains(document.activeElement) || document.activeElement === ${editRow}`), 'Le focus n\'est pas revenu à la ligne enregistrée.');
-  await evaluate(`${editRow}.querySelector('td.omni-data-grid__actions button').click()`);
+  await evaluate(`${editRow}.querySelector('td.lyra-data-grid__actions button').click()`);
   await waitFor('la ligne de nouveau en édition', `${editing} && ${fieldFocused}`);
   await key('Escape', 'Escape', 27);
   await waitFor('la ligne annulée par Échap', `!(${editing})`);
@@ -111,7 +111,7 @@ export async function keySteps(session, results) {
   // its neighbour, a click or a key on the help mark and a click on an own control toggle nothing.
   await session.visit('/components/accordion', '#demo-accordion-gates');
   const gates = '#demo-accordion-gates';
-  const toggles = `[...document.querySelectorAll('${gates} .omni-accordion__toggle')]`;
+  const toggles = `[...document.querySelectorAll('${gates} .lyra-accordion__toggle')]`;
   const states = () => evaluate(`${toggles}.map(button => button.getAttribute('aria-expanded')).join()`);
   const activeIs = id => `document.activeElement.id === '${id}'`;
   await evaluate(`document.querySelector('${gates}').scrollIntoView({ block: 'center' })`);
@@ -133,10 +133,10 @@ export async function keySteps(session, results) {
   await waitFor('Espace ferme la ligne ouverte', `${toggles}[0].getAttribute('aria-expanded') === 'false'`);
   await enter();
   await waitFor('Entrée ouvre la ligne', `${toggles}[0].getAttribute('aria-expanded') === 'true'`);
-  await clickOn(`${gates} .omni-accordion__item:nth-child(3) .omni-accordion__summary`);
+  await clickOn(`${gates} .lyra-accordion__item:nth-child(3) .lyra-accordion__summary`);
   await waitFor('un clic sur la valeur ouvre la ligne et ferme sa voisine', `${toggles}.map(button => button.getAttribute('aria-expanded')).join() === 'false,false,true,false'`);
-  await clickOn(`${gates} .omni-accordion__help .omni-tooltip__trigger`);
-  await waitFor('le focus sur la marque d\'aide', "document.activeElement.classList.contains('omni-tooltip__trigger')");
+  await clickOn(`${gates} .lyra-accordion__help .lyra-tooltip__trigger`);
+  await waitFor('le focus sur la marque d\'aide', "document.activeElement.classList.contains('lyra-tooltip__trigger')");
   await enter();
   await space();
   check(await states() === 'false,false,true,false', 'La marque d\'aide a basculé une ligne.');
@@ -149,7 +149,7 @@ export async function keySteps(session, results) {
   // Up, Home and End move between the rows without wrapping and without scrolling the page; a key pressed in a
   // control of a row (its edit button) is left to that control.
   await session.visit('/components/data-grid-variants', '#demo-grid-edit');
-  const navRows = "[...document.querySelectorAll('#demo-grid-edit tbody tr[data-omni-row-nav]')]";
+  const navRows = "[...document.querySelectorAll('#demo-grid-edit tbody tr[data-lyra-row-nav]')]";
   const stopAt = index => `${navRows}.filter(row => row.tabIndex === 0).length === 1 && ${navRows}[${index}].tabIndex === 0 && document.activeElement === ${navRows}[${index}]`;
   const rowCount = await evaluate(`${navRows}.length`);
   check(rowCount >= 3, `La grille d'édition n'a que ${rowCount} lignes qui prennent le focus.`);
@@ -172,7 +172,7 @@ export async function keySteps(session, results) {
   await key('ArrowUp', 'ArrowUp', 38);
   check(await evaluate(stopAt(0)), 'Haut sur la première ligne l\'a quittée ou a fait un tour.');
   check(await evaluate(`window.scrollY === ${gridScroll}`), 'Une flèche, Début ou Fin a fait défiler la page.');
-  const rowButton = `${navRows}[0].querySelector('td.omni-data-grid__actions button')`;
+  const rowButton = `${navRows}[0].querySelector('td.lyra-data-grid__actions button')`;
   await evaluate(`${rowButton}.focus()`);
   await key('ArrowDown', 'ArrowDown', 40);
   check(await evaluate(`document.activeElement === ${rowButton}`), 'Bas dans le bouton d\'une ligne a déplacé le focus vers une autre ligne.');

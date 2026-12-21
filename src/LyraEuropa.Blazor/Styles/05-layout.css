@@ -1,0 +1,871 @@
+.lyra-row {
+    align-items: stretch;
+    display: flex;
+}
+.lyra-row--wrap { flex-wrap: wrap; }
+/* A field placed straight in a row or a horizontal stack is a filter bar item, not a form field: it
+   takes its own width (a floor keeps a placeholder readable) instead of the 100% of a field, which
+   put every filter on a line of its own. A text box takes the slack, capped. Wrapping still applies. */
+:is(.lyra-row, .lyra-stack--horizontal) > .lyra-input { flex: 0 1 auto; inline-size: auto; min-inline-size: 11rem; }
+:is(.lyra-row, .lyra-stack--horizontal) > .lyra-input.lyra-text-box { flex: 1 1 16rem; max-inline-size: 28rem; min-inline-size: 12rem; }
+/* La gouttière est aussi publiée en variable : quatre colonnes de 25 % plus trois gouttières
+   dépassent la ligne, et la quatrième passait au rang suivant. Chaque classe de portée retranche
+   donc sa part de gouttière de sa base. */
+.lyra-row--gap-none { --lyra-row-gap: 0px; gap: 0; }
+.lyra-row--gap-xs { --lyra-row-gap: var(--lyra-space-xs); gap: var(--lyra-space-xs); }
+.lyra-row--gap-sm { --lyra-row-gap: var(--lyra-space-sm); gap: var(--lyra-space-sm); }
+.lyra-row--gap-md { --lyra-row-gap: var(--lyra-space-md); gap: var(--lyra-space-md); }
+.lyra-row--gap-lg { --lyra-row-gap: var(--lyra-space-lg); gap: var(--lyra-space-lg); }
+.lyra-row--gap-xl { --lyra-row-gap: var(--lyra-space-xl); gap: var(--lyra-space-xl); }
+.lyra-row--align-start { align-items: flex-start; }
+.lyra-row--align-center { align-items: center; }
+.lyra-row--align-end { align-items: flex-end; }
+.lyra-row--align-stretch { align-items: stretch; }
+.lyra-row--justify-start { justify-content: flex-start; }
+.lyra-row--justify-center { justify-content: center; }
+.lyra-row--justify-end { justify-content: flex-end; }
+.lyra-row--justify-between { justify-content: space-between; }
+
+.lyra-column { box-sizing: border-box; flex: 1 1 0; min-width: 0; }
+.lyra-column--span-1 { flex: 0 0 calc(100% * 1 / 12 - var(--lyra-row-gap, 0px) * 11 / 12); max-width: calc(100% * 1 / 12 - var(--lyra-row-gap, 0px) * 11 / 12); }
+.lyra-column--span-2 { flex: 0 0 calc(100% * 2 / 12 - var(--lyra-row-gap, 0px) * 10 / 12); max-width: calc(100% * 2 / 12 - var(--lyra-row-gap, 0px) * 10 / 12); }
+.lyra-column--span-3 { flex: 0 0 calc(100% * 3 / 12 - var(--lyra-row-gap, 0px) * 9 / 12); max-width: calc(100% * 3 / 12 - var(--lyra-row-gap, 0px) * 9 / 12); }
+.lyra-column--span-4 { flex: 0 0 calc(100% * 4 / 12 - var(--lyra-row-gap, 0px) * 8 / 12); max-width: calc(100% * 4 / 12 - var(--lyra-row-gap, 0px) * 8 / 12); }
+.lyra-column--span-5 { flex: 0 0 calc(100% * 5 / 12 - var(--lyra-row-gap, 0px) * 7 / 12); max-width: calc(100% * 5 / 12 - var(--lyra-row-gap, 0px) * 7 / 12); }
+.lyra-column--span-6 { flex: 0 0 calc(100% * 6 / 12 - var(--lyra-row-gap, 0px) * 6 / 12); max-width: calc(100% * 6 / 12 - var(--lyra-row-gap, 0px) * 6 / 12); }
+.lyra-column--span-7 { flex: 0 0 calc(100% * 7 / 12 - var(--lyra-row-gap, 0px) * 5 / 12); max-width: calc(100% * 7 / 12 - var(--lyra-row-gap, 0px) * 5 / 12); }
+.lyra-column--span-8 { flex: 0 0 calc(100% * 8 / 12 - var(--lyra-row-gap, 0px) * 4 / 12); max-width: calc(100% * 8 / 12 - var(--lyra-row-gap, 0px) * 4 / 12); }
+.lyra-column--span-9 { flex: 0 0 calc(100% * 9 / 12 - var(--lyra-row-gap, 0px) * 3 / 12); max-width: calc(100% * 9 / 12 - var(--lyra-row-gap, 0px) * 3 / 12); }
+.lyra-column--span-10 { flex: 0 0 calc(100% * 10 / 12 - var(--lyra-row-gap, 0px) * 2 / 12); max-width: calc(100% * 10 / 12 - var(--lyra-row-gap, 0px) * 2 / 12); }
+.lyra-column--span-11 { flex: 0 0 calc(100% * 11 / 12 - var(--lyra-row-gap, 0px) * 1 / 12); max-width: calc(100% * 11 / 12 - var(--lyra-row-gap, 0px) * 1 / 12); }
+.lyra-column--span-12 { flex: 0 0 calc(100% * 12 / 12 - var(--lyra-row-gap, 0px) * 0 / 12); max-width: calc(100% * 12 / 12 - var(--lyra-row-gap, 0px) * 0 / 12); }
+
+/* The tile rule (LyraTileGrid, recette R1-20). A grid of tiles gives every tile the same width (equal
+   columns) and every row the same height, that of the tallest tile (grid-auto-rows: 1fr); a tile marked
+   lyra-tile--double (DoubleWidth) spans two columns. Nothing spills: a tile can shrink under its content
+   (min-inline-size: 0), its words wrap inside, and the body of a card scrolls. Columns follow the
+   breakpoints of LyraColumn: one column, at most two from 40rem, all of them from 64rem. A double tile
+   spans two columns only where the grid has them, so it never opens an implicit column. With
+   EqualHeights="false" (lyra-tile-grid--natural-heights) the rows are auto and the tiles stay as tall as
+   their own content, aligned to the top of their row: each row is as tall as its tallest tile only, and a
+   short tile is not stretched to a tall neighbour. The widths and the columns do not change.
+   Three modes, one grid: the default above (the columns of the window, no script); MinColumnWidth
+   (lyra-tile-grid--fluid), the columns of the grid's own width with a minimum of its own; UniformSize
+   (lyra-tile-grid--uniform), the common tile size rule of the application, below the fluid rules. */
+.lyra-tile-grid { --lyra-tile-columns: 4; --lyra-tile-columns-sm: 2; --lyra-tile-gap: var(--lyra-space-md); display: grid; gap: var(--lyra-space-md); grid-auto-rows: 1fr; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
+.lyra-tile-grid--gap-none { --lyra-tile-gap: 0px; gap: 0; }
+.lyra-tile-grid--gap-xs { --lyra-tile-gap: var(--lyra-space-xs); gap: var(--lyra-space-xs); }
+.lyra-tile-grid--gap-sm { --lyra-tile-gap: var(--lyra-space-sm); gap: var(--lyra-space-sm); }
+.lyra-tile-grid--gap-md { --lyra-tile-gap: var(--lyra-space-md); gap: var(--lyra-space-md); }
+.lyra-tile-grid--gap-lg { --lyra-tile-gap: var(--lyra-space-lg); gap: var(--lyra-space-lg); }
+.lyra-tile-grid--gap-xl { --lyra-tile-gap: var(--lyra-space-xl); gap: var(--lyra-space-xl); }
+.lyra-tile-grid--columns-1 { --lyra-tile-columns: 1; --lyra-tile-columns-sm: 1; }
+.lyra-tile-grid--columns-2 { --lyra-tile-columns: 2; --lyra-tile-columns-sm: 2; }
+.lyra-tile-grid--columns-3 { --lyra-tile-columns: 3; --lyra-tile-columns-sm: 2; }
+.lyra-tile-grid--columns-4 { --lyra-tile-columns: 4; --lyra-tile-columns-sm: 2; }
+.lyra-tile-grid--columns-5 { --lyra-tile-columns: 5; --lyra-tile-columns-sm: 2; }
+.lyra-tile-grid--columns-6 { --lyra-tile-columns: 6; --lyra-tile-columns-sm: 2; }
+.lyra-tile-grid > :is(.lyra-card, .lyra-selectable-card, .lyra-stat-tile, .lyra-fact-tile, .lyra-nav-tile) { block-size: 100%; box-sizing: border-box; min-block-size: 0; min-inline-size: 0; }
+.lyra-tile-grid--natural-heights { align-items: start; grid-auto-rows: auto; }
+.lyra-tile-grid--natural-heights > :is(.lyra-card, .lyra-selectable-card, .lyra-stat-tile, .lyra-fact-tile, .lyra-nav-tile) { block-size: auto; }
+.lyra-tile-grid > .lyra-nav-tile-host { block-size: 100%; box-sizing: border-box; min-block-size: 0; min-inline-size: 0; }
+.lyra-tile-grid--natural-heights > .lyra-nav-tile-host { block-size: auto; }
+.lyra-tile-grid > .lyra-card { display: flex; flex-direction: column; }
+.lyra-tile-grid > .lyra-card > .lyra-card__body { flex: 1 1 auto; min-block-size: 0; overflow: auto; }
+/* A clickable card clips its body instead: a scrolling region inside a link or a button is a nested focus stop. */
+.lyra-tile-grid > .lyra-card.lyra-card--action > .lyra-card__body { overflow: hidden; }
+@media (min-width: 40rem) {
+    .lyra-tile-grid { grid-template-columns: repeat(var(--lyra-tile-columns-sm), minmax(0, 1fr)); }
+    .lyra-tile-grid > .lyra-tile--double { grid-column: span 2; }
+}
+@media (min-width: 64rem) {
+    .lyra-tile-grid { grid-template-columns: repeat(var(--lyra-tile-columns), minmax(0, 1fr)); }
+}
+.lyra-tile-grid--columns-1 > .lyra-tile--double { grid-column: auto; }
+/* MinColumnWidth (lyra-tile-grid--fluid): the count of columns follows the width of the grid, not the window.
+   The track is at least the length given (--lyra-tile-min, written by lyraInterop.js through the CSSOM; 100%
+   while it is missing, one column) and at least a Columns-th of the room left by the gaps, so auto-fill
+   makes the largest count that keeps each column wide enough, capped at Columns, at least one, and a
+   track never wider than the grid. The doubled specificity beats the two media rules above, whatever the
+   window. A double tile spans two columns only where the script has marked the grid
+   lyra-tile-grid--multi-column (two tracks or more): in a grid of one column that span would open an implicit
+   column, where the next tile would land. The implicit tracks are 0 wide, which is how the script tells them
+   from the explicit ones. Without the script the double tile has the width of the others. */
+.lyra-tile-grid.lyra-tile-grid--fluid { grid-auto-columns: 0px; grid-template-columns: repeat(auto-fill, minmax(max(min(var(--lyra-tile-min, 100%), 100%), calc((100% - (var(--lyra-tile-columns) - 1) * var(--lyra-tile-gap)) / var(--lyra-tile-columns))), 1fr)); }
+.lyra-tile-grid--fluid > .lyra-tile--double { grid-column: auto; }
+.lyra-tile-grid--fluid.lyra-tile-grid--multi-column > .lyra-tile--double { grid-column: span 2; }
+/* UniformSize (lyra-tile-grid--uniform): the common tile size rule of the application. Every tile of the grid
+   is of roughly the same width and exactly the same height; a double tile is two tiles side by side.
+   Width: the columns follow the width of the grid itself, never the window, by the same formula as above, with
+   the track at least --lyra-tile-min. The grid declares it as the theme token --lyra-tile-min-width (18rem;
+   a host retunes every grid by setting the token on the root or on a scope); MinColumnWidth, on the same grid,
+   writes its own through the CSSOM, which outweighs this declaration, and the grid is then both classes. It is
+   declared on every uniform grid, so a grid nested in a tile does not inherit the length of the grid around
+   it. The stylesheet alone decides the columns, so they are right from the first paint, with no script.
+   Height: every row is as tall as the tallest tile of the grid and never shorter than --lyra-tile-height, the
+   floor of the density (10rem comfortable), whatever the tiles hold; the tiles already fill their cell.
+   Double: as for the fluid grid, a script marks the grid lyra-tile-grid--multi-column while it has two real
+   tracks or more, and only then does a double tile span two columns; else it has the width of the others and
+   opens no implicit column (the implicit tracks are 0 wide). */
+.lyra-tile-grid.lyra-tile-grid--uniform { --lyra-tile-min: var(--lyra-tile-min-width); grid-auto-columns: 0px; grid-auto-rows: minmax(var(--lyra-tile-height), 1fr); grid-template-columns: repeat(auto-fill, minmax(max(min(var(--lyra-tile-min), 100%), calc((100% - (var(--lyra-tile-columns) - 1) * var(--lyra-tile-gap)) / var(--lyra-tile-columns))), 1fr)); }
+.lyra-tile-grid--uniform > .lyra-tile--double { grid-column: auto; }
+.lyra-tile-grid--uniform.lyra-tile-grid--multi-column > .lyra-tile--double { grid-column: span 2; }
+/* FitTitle in a grid: every LyraNavTile with FitTitle sizes its title for the longest title of the grid, so the
+   grid carries the length, in characters (exact up to 32, then 40 and 48), as a custom property its tiles inherit
+   (a class per length, never an inline style); the size itself is computed from the real tile width. */
+.lyra-tile-grid--fit-1 { --lyra-tile-grid-fit-chars: 1; }
+.lyra-tile-grid--fit-2 { --lyra-tile-grid-fit-chars: 2; }
+.lyra-tile-grid--fit-3 { --lyra-tile-grid-fit-chars: 3; }
+.lyra-tile-grid--fit-4 { --lyra-tile-grid-fit-chars: 4; }
+.lyra-tile-grid--fit-5 { --lyra-tile-grid-fit-chars: 5; }
+.lyra-tile-grid--fit-6 { --lyra-tile-grid-fit-chars: 6; }
+.lyra-tile-grid--fit-7 { --lyra-tile-grid-fit-chars: 7; }
+.lyra-tile-grid--fit-8 { --lyra-tile-grid-fit-chars: 8; }
+.lyra-tile-grid--fit-9 { --lyra-tile-grid-fit-chars: 9; }
+.lyra-tile-grid--fit-10 { --lyra-tile-grid-fit-chars: 10; }
+.lyra-tile-grid--fit-11 { --lyra-tile-grid-fit-chars: 11; }
+.lyra-tile-grid--fit-12 { --lyra-tile-grid-fit-chars: 12; }
+.lyra-tile-grid--fit-13 { --lyra-tile-grid-fit-chars: 13; }
+.lyra-tile-grid--fit-14 { --lyra-tile-grid-fit-chars: 14; }
+.lyra-tile-grid--fit-15 { --lyra-tile-grid-fit-chars: 15; }
+.lyra-tile-grid--fit-16 { --lyra-tile-grid-fit-chars: 16; }
+.lyra-tile-grid--fit-17 { --lyra-tile-grid-fit-chars: 17; }
+.lyra-tile-grid--fit-18 { --lyra-tile-grid-fit-chars: 18; }
+.lyra-tile-grid--fit-19 { --lyra-tile-grid-fit-chars: 19; }
+.lyra-tile-grid--fit-20 { --lyra-tile-grid-fit-chars: 20; }
+.lyra-tile-grid--fit-21 { --lyra-tile-grid-fit-chars: 21; }
+.lyra-tile-grid--fit-22 { --lyra-tile-grid-fit-chars: 22; }
+.lyra-tile-grid--fit-23 { --lyra-tile-grid-fit-chars: 23; }
+.lyra-tile-grid--fit-24 { --lyra-tile-grid-fit-chars: 24; }
+.lyra-tile-grid--fit-25 { --lyra-tile-grid-fit-chars: 25; }
+.lyra-tile-grid--fit-26 { --lyra-tile-grid-fit-chars: 26; }
+.lyra-tile-grid--fit-27 { --lyra-tile-grid-fit-chars: 27; }
+.lyra-tile-grid--fit-28 { --lyra-tile-grid-fit-chars: 28; }
+.lyra-tile-grid--fit-29 { --lyra-tile-grid-fit-chars: 29; }
+.lyra-tile-grid--fit-30 { --lyra-tile-grid-fit-chars: 30; }
+.lyra-tile-grid--fit-31 { --lyra-tile-grid-fit-chars: 31; }
+.lyra-tile-grid--fit-32 { --lyra-tile-grid-fit-chars: 32; }
+.lyra-tile-grid--fit-40 { --lyra-tile-grid-fit-chars: 40; }
+.lyra-tile-grid--fit-48 { --lyra-tile-grid-fit-chars: 48; }
+
+.lyra-layout { --lyra-sidebar-inset: calc(var(--lyra-item-pad-y) + var(--lyra-space-xs)); --lyra-sidebar-rail: calc(2 * var(--lyra-sidebar-inset) + 1.25rem); box-sizing: border-box; margin-inline: auto; width: 100%; }
+.lyra-main { --lyra-main-max-width: 100%; display: block; min-width: 0; }
+.lyra-main:focus { outline: none; }
+/* Largeur du contenu seul ; sans défilement propre, l'élément principal lui-même se centre. La largeur de 100 %
+   le garde étiré quand le corps s'empile en colonne, où les marges automatiques annulent l'étirement et le
+   réduiraient à la largeur de son contenu le plus large (un bloc de code, par exemple). */
+.lyra-main--wide { --lyra-main-max-width: var(--lyra-layout-wide-width, 90rem); }
+.lyra-main--content { --lyra-main-max-width: var(--lyra-layout-content-width, 72rem); }
+.lyra-main:is(.lyra-main--wide, .lyra-main--content):not(.lyra-main--scrollable) { box-sizing: border-box; flex: 1 1 auto; inline-size: 100%; margin-inline: auto; max-inline-size: var(--lyra-main-max-width); }
+/* Défilement propre : l'élément principal couvre toute la zone et défile, sa barre au bord de la
+   fenêtre ; la colonne se centre par la marge intérieure, mesurée sur le cadre de même largeur. */
+.lyra-main-scroll { display: flex; flex: 1 1 auto; min-block-size: 0; min-inline-size: 0; }
+.lyra-main--scrollable { --lyra-main-pad: var(--lyra-main-gutter, var(--lyra-space-md)); box-sizing: border-box; display: flex; flex: 1 1 auto; flex-direction: column; min-block-size: 0; min-inline-size: 0; overflow: auto; padding: var(--lyra-main-pad) max(var(--lyra-main-pad), calc((100% - var(--lyra-main-max-width)) / 2 + var(--lyra-main-pad))); }
+/* A page veil (LyraPageVeil) held by the area is drawn inside it, absolutely, so the frame (or the landmark when
+   it does not scroll) becomes its containing block; only then, so a main area without a veil is unchanged. */
+.lyra-main-scroll--veiled, .lyra-main--veiled { position: relative; }
+.lyra-layout:has(> .lyra-body > .lyra-main-scroll) { display: flex; flex-direction: column; min-block-size: 0; }
+/* A shell whose main area scrolls on its own owns the window: the browser's default 8px body margin
+   would otherwise frame the app bar and the sidebar in a gap on every side. */
+body:has(.lyra-layout > .lyra-body > .lyra-main-scroll) { margin: 0; }
+/* LyraMain.AutoHideScrollbar: the scrollbar keeps its room but stays transparent until the page moves. */
+.lyra-main--scrollbar-autohide { scrollbar-color: transparent transparent; }
+.lyra-main--scrollbar-autohide.lyra-main--scrolling { scrollbar-color: color-mix(in srgb, var(--lyra-color-text) 35%, transparent) transparent; }
+/* The app bar: one row that never wraps, on the surface, closed by the card rule and a soft shadow; its
+   height follows the density. Headings in it lose their bottom margin, which a row does not need. A
+   theme may let its colour field through the shell, the app bar and the sidebar
+   (--lyra-shell-background, Givre); the frost that keeps it readable is the one of the cards. The row
+   stays one line on a narrow window: the brand gives way first (it may shrink, and its name leaves the
+   screen below 40rem when a mark stands for it), the actions and menus keep their size and stay reachable.
+   The one bar that still wraps is the one that holds an LyraSiteSearch, whose field takes a row of its own
+   on a phone (see .lyra-site-search). */
+.lyra-header { align-items: center; background: var(--lyra-shell-background, var(--lyra-color-surface)); border-block-end: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); box-shadow: 0 1px 3px var(--lyra-elevation-shadow-soft, transparent); box-sizing: border-box; color: var(--lyra-color-text); display: flex; flex-wrap: nowrap; gap: 0.625rem 1rem; padding: calc(var(--lyra-item-pad-y) + 1px) var(--lyra-header-pad-x); position: relative; }
+.lyra-header:has(> .lyra-site-search) { flex-wrap: wrap; }
+/* The side padding of the bar, which the window controls and the sidebar toggle reach through to the edges. */
+.lyra-header { --lyra-header-pad-x: 0.75rem; }
+.lyra-header .lyra-heading { margin: 0; }
+.lyra-header--sticky { position: sticky; top: 0; z-index: var(--lyra-z-sticky); }
+/* The frost of the shell, the hook of the cards (--lyra-card-filter, see .lyra-card::before): carried by
+   a pseudo-element, so neither the bar nor the sidebar becomes the containing block of the fixed menus
+   and tooltips it holds. It paints nothing without the hook. */
+.lyra-header::before,
+.lyra-sidebar::before { backdrop-filter: var(--lyra-card-filter, none); content: ""; inset: 0; pointer-events: none; position: absolute; z-index: -1; }
+/* Bandeau d'accent : le fond prend l'accent du thème et le texte son contraste ; les boutons
+   fantômes, liens, titres et bascules posés dessus suivent la couleur du bandeau au lieu de garder
+   des couleurs pensées pour la surface, illisibles sur l'accent. */
+.lyra-header--accent { background: var(--lyra-color-accent); color: var(--lyra-color-on-accent); }
+.lyra-header--accent .lyra-heading,
+.lyra-header--accent .lyra-link,
+.lyra-header--accent .lyra-button--ghost { color: inherit; }
+.lyra-header--accent .lyra-button--ghost:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+/* GhostDanger on the band: its danger colours hold against the surface, not against the accent, so the action takes the text of the band. */
+.lyra-header--accent :is(.lyra-button--ghostdanger, .lyra-split-button--ghostdanger) { --lyra-button-fill-active: color-mix(in srgb, var(--lyra-color-on-accent) 22%, transparent); --lyra-button-fill-hover: color-mix(in srgb, var(--lyra-color-on-accent) 14%, transparent); --lyra-button-ink: var(--lyra-color-on-accent); }
+.lyra-header--accent .lyra-button--ghostdanger:active:not(:disabled),
+.lyra-header--accent .lyra-split-button--ghostdanger > :is(.lyra-split-button__main, .lyra-split-button__toggle):active:not(:disabled) { border-color: color-mix(in srgb, var(--lyra-color-on-accent) 55%, transparent); }
+/* LyraWindowControls: the caption buttons of a borderless window take the header's full height, reaching through its
+   padding to the top and right edges; 2.875rem wide as a system caption (a width taken from the height, square, was
+   unknown when the row was sized and the buttons ran past the header), touching, close in the corner, red on hover. */
+.lyra-window-controls { --lyra-window-controls-pad-y: calc(var(--lyra-item-pad-y) + 1px); align-items: stretch; align-self: stretch; display: flex; gap: var(--lyra-space-sm); margin-block: calc(-1 * var(--lyra-window-controls-pad-y)); margin-inline: auto calc(-1 * var(--lyra-header-pad-x, 0.75rem)); }
+.lyra-window-controls__actions, .lyra-window-controls__buttons { align-items: stretch; display: flex; }
+.lyra-window-controls__buttons > .lyra-tooltip, .lyra-window-controls__actions > .lyra-tooltip, .lyra-window-controls__buttons .lyra-tooltip__trigger, .lyra-window-controls__actions .lyra-tooltip__trigger { align-items: stretch; display: flex; }
+.lyra-window-controls__button, .lyra-window-controls__actions .lyra-button { -webkit-app-region: no-drag; align-items: center; background: transparent; block-size: 100%; border: 0; border-radius: 0; box-sizing: border-box; color: inherit; cursor: pointer; display: inline-flex; flex: none; inline-size: 2.875rem; justify-content: center; min-block-size: 0; min-inline-size: 0; padding: 0; }
+.lyra-window-controls__button:hover, .lyra-window-controls__actions .lyra-button:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+/* Inset: the caption buttons touch each other and the window edges, an outer ring would be cut. */
+.lyra-window-controls__button:focus-visible { box-shadow: var(--lyra-focus-ring-inset); outline: none; }
+.lyra-window-controls__button--close:hover { background: var(--lyra-color-danger-deep); color: var(--lyra-color-on-deep); }
+.lyra-header--accent .lyra-sidebar-toggle { color: inherit; }
+/* Brand of the app bar (Brand, BrandLogo): the logo image, then the name in the heading weight. A
+   sidebar toggle among the children is drawn before it, at the edge, although the brand opens the
+   source. */
+.lyra-header__brand { align-items: center; display: inline-flex; font-weight: var(--lyra-heading-font-weight, 700); gap: var(--lyra-space-sm); }
+.lyra-header__brand--link { color: inherit; text-decoration: none; }
+.lyra-header__brand--link:focus-visible { border-radius: var(--lyra-radius); box-shadow: var(--lyra-focus-ring); outline: none; }
+.lyra-header__logo-image { block-size: calc(var(--lyra-icon-box) * 0.8); flex: none; inline-size: auto; }
+.lyra-header__brand-content { align-items: center; display: inline-flex; flex: none; }
+/* The brand is what gives way on a narrow bar: it may shrink below its content, and its name is cut by an
+   ellipsis. Below 40rem the name leaves the screen when a mark stands for it (.lyra-header--brand-collapsible,
+   set by LyraHeader), the same way .lyra-visually-hidden does: it stays in the page, so it still names the
+   brand link to a screen reader. */
+.lyra-header__brand-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 39.99rem) {
+    .lyra-header--brand-collapsible .lyra-header__brand-name { clip: rect(0 0 0 0); clip-path: inset(50%); block-size: 1px; inline-size: 1px; margin: -1px; padding: 0; position: absolute; }
+}
+.lyra-header--branded > .lyra-sidebar-toggle { order: -1; }
+/* The header control shares the same horizontal axis as the collapsed sidebar icons. */
+.lyra-header .lyra-sidebar-toggle { inline-size: var(--lyra-sidebar-rail); margin-inline-start: calc(-1 * var(--lyra-header-pad-x)); min-inline-size: var(--lyra-sidebar-rail); }
+.lyra-sidebar__header .lyra-sidebar-toggle { inline-size: var(--lyra-sidebar-rail); min-inline-size: var(--lyra-sidebar-rail); }
+
+/* A fieldset sizes to its minimal content, not to its container: without an explicit width it shrank
+   beside other controls and its legend wrapped. */
+.lyra-fieldset {
+    border: var(--lyra-border-width) solid var(--lyra-color-border);
+    border-radius: var(--lyra-radius);
+    box-sizing: border-box;
+    inline-size: 100%;
+    margin: 0;
+    min-inline-size: 0;
+    padding: var(--lyra-space-lg);
+}
+.lyra-fieldset__legend { font-weight: 650; padding-inline: var(--lyra-space-xs); }
+.lyra-fieldset__summary { cursor: pointer; list-style: none; }
+.lyra-fieldset__summary::-webkit-details-marker { display: none; }
+.lyra-fieldset__summary::before { content: "\25B8"; display: inline-block; margin-inline-end: var(--lyra-space-xs); }
+.lyra-fieldset--collapsible details[open] > .lyra-fieldset__summary::before { transform: rotate(90deg); }
+.lyra-fieldset--collapsible details[open] > .lyra-fieldset__content { margin-block-start: var(--lyra-space-md); }
+.lyra-fieldset__content { display: grid; gap: var(--lyra-space-md); }
+.lyra-fieldset:disabled { opacity: 0.65; }
+
+/* Divider: a one pixel rule in the border colour, no margin of its own (the gap of the stack spaces it).
+   It stretches across the stack and never shrinks to nothing in a flex container. */
+.lyra-divider { align-self: stretch; background: var(--lyra-color-border); box-sizing: border-box; flex: none; }
+.lyra-divider--horizontal { block-size: 1px; inline-size: auto; }
+.lyra-divider--vertical { block-size: auto; inline-size: 1px; min-block-size: 1em; }
+
+/* Accordion: the rows of one bordered list, told apart by neutral separators. The toggle is a button in
+   the heading; its ::after covers the whole header (the header is the positioned box, the button is
+   not), so the label, the value and the badge all toggle. What sits beside the toggle (help mark, own
+   controls) is positioned later in the tree, so it paints above that layer and takes its own clicks;
+   the box around it lets clicks through, only a control inside takes them. The header wraps rather
+   than overflows, and the chevron is kept out of the flow at the end of the header. No overflow clip:
+   a tooltip opened from the header must be able to leave the list. */
+.lyra-accordion {
+    background: var(--lyra-card-background, var(--lyra-color-surface));
+    border: var(--lyra-card-border-width, var(--lyra-border-width)) solid var(--lyra-card-border-color, var(--lyra-color-border));
+    border-radius: var(--lyra-card-radius, var(--lyra-radius));
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+}
+.lyra-accordion__item + .lyra-accordion__item { border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); }
+.lyra-accordion__header {
+    align-items: center;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lyra-space-xs) var(--lyra-space-sm);
+    min-block-size: 2.75rem;
+    padding-block: var(--lyra-item-pad-y);
+    padding-inline: var(--lyra-space-md) calc(var(--lyra-space-md) + var(--lyra-space-sm) + 1.25rem);
+    position: relative;
+    transition: background-color var(--lyra-duration-fast) ease;
+}
+.lyra-accordion__header:hover { background: var(--lyra-color-surface-hover); }
+.lyra-accordion__item:first-child > .lyra-accordion__header { border-start-end-radius: var(--lyra-card-radius, var(--lyra-radius)); border-start-start-radius: var(--lyra-card-radius, var(--lyra-radius)); }
+.lyra-accordion__item:last-child:not(.lyra-accordion__item--open) > .lyra-accordion__header { border-end-end-radius: var(--lyra-card-radius, var(--lyra-radius)); border-end-start-radius: var(--lyra-card-radius, var(--lyra-radius)); }
+.lyra-accordion__heading { flex: 0 1 auto; margin: 0; max-inline-size: 100%; min-inline-size: 0; }
+.lyra-accordion__toggle { background: none; border: 0; color: inherit; cursor: pointer; display: block; font: inherit; font-weight: 600; inline-size: 100%; margin: 0; overflow-wrap: anywhere; padding: 0; text-align: start; }
+.lyra-accordion__toggle::after { content: ""; inset: 0; position: absolute; }
+.lyra-accordion__toggle:focus-visible { outline: none; }
+.lyra-accordion__toggle:focus-visible::after { box-shadow: var(--lyra-focus-ring-inset); }
+.lyra-accordion__tools, .lyra-accordion__summary { align-items: center; display: inline-flex; flex: none; gap: var(--lyra-space-xs); pointer-events: none; position: relative; }
+.lyra-accordion__summary { font-variant-numeric: tabular-nums; margin-inline-start: auto; }
+.lyra-accordion__tools :is(a, button, input, select, textarea, summary, label, [tabindex], [role="button"], .lyra-tooltip) { pointer-events: auto; }
+.lyra-accordion__help-mark { color: var(--lyra-color-text-muted); cursor: help; display: inline-flex; }
+.lyra-accordion__help .lyra-tooltip__trigger { border-radius: 50%; display: inline-flex; }
+.lyra-accordion__chevron { block-size: 1.25rem; color: var(--lyra-color-text-muted); display: inline-flex; inset-block: 0; inset-inline-end: var(--lyra-space-md); margin-block: auto; pointer-events: none; position: absolute; transform: rotate(-90deg); transition: transform var(--lyra-duration-medium) ease; }
+.lyra-accordion__chevron:dir(rtl) { transform: rotate(90deg); }
+.lyra-accordion__item--open .lyra-accordion__chevron { transform: none; }
+.lyra-accordion__content { min-inline-size: 0; overflow-wrap: anywhere; padding: var(--lyra-space-xs) var(--lyra-space-md) var(--lyra-space-md); }
+@media (prefers-reduced-motion: reduce) { .lyra-accordion__header, .lyra-accordion__chevron { transition: none; } }
+
+/* Bandeau de chargement : aucune hauteur, la piste se pose dans le bas de ce qui précède (pas de vide
+   sous l'en-tête), devant un menu flottant et son voile. */
+.lyra-loading-bar {
+    block-size: 0;
+    flex: 0 0 auto;
+    inline-size: 100%;
+    position: relative;
+    z-index: var(--lyra-z-progress);
+}
+/* Couleur et épaisseur sont deux variables déclarées sur la barre elle-même : c'est donc sur la barre,
+   par une classe de l'hôte, qu'on les redéfinit ; posées sur un ancêtre, elles seraient masquées. */
+.lyra-loading-bar {
+    --lyra-loading-bar-color: var(--lyra-color-accent);
+    --lyra-loading-bar-thickness: var(--lyra-progress-thickness, 2px);
+}
+/* La piste se loge dans le bas de ce qui précède (l'en-tête), sans fond : posée sur le haut du menu,
+   son liseré se lisait comme un écart entre l'en-tête et le menu. */
+.lyra-loading-bar__track {
+    background: transparent;
+    block-size: var(--lyra-loading-bar-thickness);
+    display: block;
+    inset-block-start: calc(-1 * var(--lyra-loading-bar-thickness));
+    inset-inline: 0;
+    overflow: hidden;
+    position: absolute;
+}
+.lyra-loading-bar__indicator {
+    background: var(--lyra-loading-bar-color);
+    block-size: 100%;
+    display: block;
+    inline-size: 0;
+    transition: inline-size var(--lyra-duration-medium) ease;
+}
+/* Sans chiffre rapporté : le balayage traverse, le remplissage ralentit. */
+.lyra-loading-bar--sweep .lyra-loading-bar__indicator { animation: lyra-loading-sweep 1.1s ease-in-out infinite; inline-size: 35%; }
+/* Remplissage par échelle (animer inline-size la laissait à zéro). Durée inconnue : la courbe
+   ralentit sans jamais s'arrêter (50 % en 3 s, 77 % en 10 s, 91 % en 30 s, 97,5 % en 2 min) ;
+   seule la fin réelle mène à 100 %. */
+.lyra-loading-bar--continuous .lyra-loading-bar__indicator {
+    animation: lyra-loading-fill 120s linear forwards;
+    inline-size: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+/* The fill grows from the start edge, the right one when the page reads right to left. */
+.lyra-loading-bar--continuous .lyra-loading-bar__indicator:dir(rtl) { transform-origin: right center; }
+/* Fini, la barre va au bout en 700 ms puis s'efface. Le remplissage garde son animation et une
+   seconde, sans point de départ, s'empile dessus : elle part de la valeur courante de la première,
+   là où retirer l'animation faisait sauter la barre à 100 %. Le balayage ne se remplit pas : son
+   trait, figé là où il est, file jusqu'au bout et sort de la piste. */
+.lyra-loading-bar--done .lyra-loading-bar__track { opacity: 0; transition: opacity var(--lyra-duration-slow) ease 700ms; }
+.lyra-loading-bar--continuous.lyra-loading-bar--done .lyra-loading-bar__indicator { animation: lyra-loading-fill 120s linear forwards, lyra-loading-finish 700ms ease-out forwards; }
+.lyra-loading-bar--sweep.lyra-loading-bar--done .lyra-loading-bar__indicator { animation: lyra-loading-sweep 1.1s ease-in-out infinite, lyra-loading-sweep-out 600ms ease-in forwards; animation-play-state: paused, running; }
+
+/* Un chiffre rapporté l'emporte sur les animations. */
+.lyra-loading-bar .lyra-loading-bar__indicator[class*="lyra-loading-bar__indicator--"] { animation: none; transform: none; }
+/* Fini après un chiffre rapporté : la barre s'élargit de ce chiffre jusqu'au bout. */
+.lyra-loading-bar.lyra-loading-bar--done .lyra-loading-bar__indicator[class*="lyra-loading-bar__indicator--"] { animation: none; inline-size: 100%; transform: none; transition: inline-size 700ms ease-out; }
+.lyra-loading-bar .lyra-loading-bar__indicator--0 { inline-size: 0%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--5 { inline-size: 5%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--10 { inline-size: 10%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--15 { inline-size: 15%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--20 { inline-size: 20%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--25 { inline-size: 25%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--30 { inline-size: 30%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--35 { inline-size: 35%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--40 { inline-size: 40%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--45 { inline-size: 45%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--50 { inline-size: 50%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--55 { inline-size: 55%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--60 { inline-size: 60%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--65 { inline-size: 65%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--70 { inline-size: 70%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--75 { inline-size: 75%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--80 { inline-size: 80%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--85 { inline-size: 85%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--90 { inline-size: 90%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--95 { inline-size: 95%; }
+.lyra-loading-bar .lyra-loading-bar__indicator--100 { inline-size: 100%; }
+
+@keyframes lyra-loading-sweep {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(400%); }
+}
+
+@keyframes lyra-loading-finish { to { transform: scaleX(1); } }
+
+@keyframes lyra-loading-sweep-out { to { transform: translateX(400%); } }
+
+/* Animations réduites : le balayage ralentit comme le voile d'un bouton occupé, il dit toujours qu'un
+   chargement court ; le remplissage, déjà lent, reste une mesure de progression. */
+@media (prefers-reduced-motion: reduce) {
+    .lyra-loading-bar--sweep:not(.lyra-loading-bar--done) .lyra-loading-bar__indicator { animation-duration: 4s; }
+}
+
+/* t / (t + 3 s), relevée sur 120 s et reliée en droites : la vitesse baisse d'un segment à l'autre
+   sans jamais tomber à zéro. Un ease-out par segment arrêtait la barre à chaque jalon. */
+@keyframes lyra-loading-fill {
+    0% { transform: scaleX(0); }
+    0.4167% { transform: scaleX(0.1429); }
+    0.8333% { transform: scaleX(0.25); }
+    1.25% { transform: scaleX(0.3333); }
+    1.6667% { transform: scaleX(0.4); }
+    2.5% { transform: scaleX(0.5); }
+    3.3333% { transform: scaleX(0.5714); }
+    4.1667% { transform: scaleX(0.625); }
+    5% { transform: scaleX(0.6667); }
+    6.6667% { transform: scaleX(0.7273); }
+    8.3333% { transform: scaleX(0.7692); }
+    10.8333% { transform: scaleX(0.8125); }
+    13.3333% { transform: scaleX(0.8421); }
+    16.6667% { transform: scaleX(0.8696); }
+    20.8333% { transform: scaleX(0.8929); }
+    25% { transform: scaleX(0.9091); }
+    33.3333% { transform: scaleX(0.9302); }
+    41.6667% { transform: scaleX(0.9434); }
+    50% { transform: scaleX(0.9524); }
+    66.6667% { transform: scaleX(0.9639); }
+    83.3333% { transform: scaleX(0.9709); }
+    100% { transform: scaleX(0.9756); }
+}
+
+.lyra-progress { align-items: center; color: var(--lyra-color-accent); display: flex; gap: var(--lyra-space-sm); }
+.lyra-progress--neutral { color: var(--lyra-color-text-muted); }
+.lyra-progress--info { color: var(--lyra-color-info); }
+.lyra-progress--success { color: var(--lyra-color-success); }
+.lyra-progress--warning { color: var(--lyra-color-warning); }
+.lyra-progress--danger { color: var(--lyra-color-danger); }
+.lyra-progress__track { background: var(--lyra-color-surface-muted); border-radius: var(--lyra-radius-pill); display: block; height: var(--lyra-progress-thickness, 2px); overflow: hidden; width: 100%; }
+.lyra-progress__indicator { background: currentColor; display: block; height: 100%; transition: width var(--lyra-duration-medium) ease; width: 0; }
+/* Segments (LyraProgressBar.Segments): several values stacked on one total. The track lays them end to end from the
+   inline start (a row follows the direction of the page, so a right-to-left page fills from the right), each segment
+   takes the colour of its tone and the width step of its share (the lyra-progress__indicator--N classes), and a line
+   in the page colour between two segments, at the theme border width, tells them apart without a second hue. The line
+   is the end border of every segment but the last (the end edge is allowed; the start edge of the next one would be a left bar). */
+.lyra-progress--segments .lyra-progress__track { display: flex; }
+.lyra-progress__segment { flex: none; box-sizing: border-box; }
+.lyra-progress__segment:not(:last-child) { border-inline-end: var(--lyra-border-width) solid var(--lyra-color-surface); }
+.lyra-progress__segment--neutral { color: var(--lyra-color-text-muted); }
+.lyra-progress__segment--accent { color: var(--lyra-color-accent); }
+.lyra-progress__segment--info { color: var(--lyra-color-info); }
+.lyra-progress__segment--success { color: var(--lyra-color-success); }
+.lyra-progress__segment--warning { color: var(--lyra-color-warning); }
+.lyra-progress__segment--danger { color: var(--lyra-color-danger); }
+/* The legend wraps under the bar, on its own line, whatever the shape: the track keeps a minimum width and the
+   legend takes the whole row. */
+.lyra-progress--legend { flex-wrap: wrap; }
+.lyra-progress--legend .lyra-progress__track { flex: 1 1 8rem; width: auto; }
+.lyra-progress__legend { display: flex; flex: 0 0 100%; flex-wrap: wrap; font-size: var(--lyra-font-size-sm); gap: var(--lyra-space-xs) var(--lyra-space-md); list-style: none; margin: 0; padding: 0; }
+.lyra-progress__legend-item { align-items: center; color: var(--lyra-color-text); display: inline-flex; gap: var(--lyra-space-xs); }
+.lyra-progress__swatch { background: currentColor; block-size: 0.625rem; border-radius: var(--lyra-radius-pill); flex: none; inline-size: 0.625rem; }
+/* LyraPassTracker: the elements share the row and wrap, one group of marks above each name. The marks use the text
+   colours of their tones, which hold their ratio on the surface, and an empty mark keeps a border to stay seen. */
+.lyra-pass-tracker { display: flex; flex-wrap: wrap; font-size: var(--lyra-font-size-sm); gap: var(--lyra-space-sm); list-style: none; margin: 0; padding: 0; }
+.lyra-pass-tracker__item { align-items: center; color: var(--lyra-color-text-muted); display: flex; flex: 1 1 3.25rem; flex-direction: column; gap: var(--lyra-space-xs); min-inline-size: 0; overflow-wrap: anywhere; position: relative; text-align: center; }
+.lyra-pass-tracker__item--current { color: var(--lyra-color-text); font-weight: 600; }
+.lyra-pass-tracker__marks { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.lyra-pass-tracker__mark { background: var(--lyra-color-surface-muted); block-size: calc(var(--lyra-control-height) / 3); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius-sm); box-sizing: border-box; inline-size: calc(var(--lyra-control-height) / 3); }
+.lyra-pass-tracker__mark--done { background: var(--lyra-color-success); border-color: var(--lyra-color-success); }
+.lyra-pass-tracker__mark--active { background: var(--lyra-color-accent-strong); border-color: var(--lyra-color-accent-strong); }
+.lyra-progress__indicator--0 { width: 0; }
+.lyra-progress__indicator--5 { width: 5%; }
+.lyra-progress__indicator--10 { width: 10%; }
+.lyra-progress__indicator--15 { width: 15%; }
+.lyra-progress__indicator--20 { width: 20%; }
+.lyra-progress__indicator--25 { width: 25%; }
+.lyra-progress__indicator--30 { width: 30%; }
+.lyra-progress__indicator--35 { width: 35%; }
+.lyra-progress__indicator--40 { width: 40%; }
+.lyra-progress__indicator--45 { width: 45%; }
+.lyra-progress__indicator--50 { width: 50%; }
+.lyra-progress__indicator--55 { width: 55%; }
+.lyra-progress__indicator--60 { width: 60%; }
+.lyra-progress__indicator--65 { width: 65%; }
+.lyra-progress__indicator--70 { width: 70%; }
+.lyra-progress__indicator--75 { width: 75%; }
+.lyra-progress__indicator--80 { width: 80%; }
+.lyra-progress__indicator--85 { width: 85%; }
+.lyra-progress__indicator--90 { width: 90%; }
+.lyra-progress__indicator--95 { width: 95%; }
+.lyra-progress__indicator--100 { width: 100%; }
+/* Indéterminée : un motif de période égale à la piste glisse d'une période à vitesse constante. */
+.lyra-progress--indeterminate .lyra-progress__indicator {
+    animation: lyra-indeterminate 1.6s linear infinite;
+    background: linear-gradient(90deg, transparent 0%, currentColor 14%, currentColor 36%, transparent 50%) 0 0 / 50% 100% repeat-x;
+    transition: none;
+    width: 200%;
+}
+.lyra-progress__circle { height: 3rem; overflow: visible; transform: rotate(-90deg); width: 3rem; }
+.lyra-progress__circle-track,
+.lyra-progress__circle-value { fill: none; stroke-width: 5; }
+.lyra-progress__circle-track { stroke: var(--lyra-color-surface-muted); }
+.lyra-progress__circle-value { stroke: currentColor; transition: stroke-dasharray var(--lyra-duration-medium) ease; }
+/* The circle rests at rotate(-90deg) so its stroke starts at twelve o'clock. A turn animated only to
+   360deg started from that rest, covered 450 degrees and jumped 90 back at every loop: the turn has
+   its own keyframes, from the rest to one full turn past it. */
+.lyra-progress--indeterminate .lyra-progress__circle { animation: lyra-spin-circle 900ms linear infinite; }
+@keyframes lyra-spin-circle { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+@keyframes lyra-spin { to { transform: rotate(360deg); } }
+.lyra-progress__label { color: var(--lyra-color-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The track takes 100% of the row: the label and the circle must not shrink under their content, or
+   the percentage overflows onto the bar. */
+.lyra-progress__label,
+.lyra-progress__circle { flex: none; }
+@keyframes lyra-indeterminate { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+/* LyraLogoLoader: the site's logo floats up and down, slowly, and never turns. The mark is sized by
+   the loader and fills its box: an img, an svg or an icon. */
+.lyra-logo-loader { align-items: center; display: inline-flex; justify-content: center; }
+.lyra-logo-loader__mark { animation: lyra-float 1.6s ease-in-out infinite alternate; block-size: var(--lyra-logo-loader-size, 3rem); display: inline-flex; inline-size: var(--lyra-logo-loader-size, 3rem); }
+.lyra-logo-loader__mark > :is(img, svg) { block-size: 100%; inline-size: 100%; object-fit: contain; }
+.lyra-logo-loader__mark .lyra-icon { block-size: 100%; inline-size: 100%; }
+.lyra-logo-loader--small { --lyra-logo-loader-size: 1.5rem; }
+.lyra-logo-loader--large { --lyra-logo-loader-size: 5rem; }
+@keyframes lyra-float { from { transform: translateY(12%); } to { transform: translateY(-12%); } }
+/* A logo that animates itself (AnimatedMark) plays its own animation and is not floated. */
+.lyra-logo-loader--animated .lyra-logo-loader__mark { animation: none; }
+/* Less motion: the float stops, and so do the CSS animations of a logo that animates itself, whatever
+   rule of the site starts them (hence the priority). */
+@media (prefers-reduced-motion: reduce) {
+    .lyra-logo-loader__mark { animation: none; }
+    .lyra-logo-loader--animated .lyra-logo-loader__mark * { animation: none !important; }
+}
+
+/* LyraPageVeil: the wait of a page. An opaque layer, in the theme's surface
+   colour (one constant colour, light and dark), the application's logo at its centre. Nothing animates and
+   there is no opacity at all. The veil appears once the wait has lasted --lyra-page-veil-delay (100 ms): the
+   element is hidden by a zero-length step animation that only holds its first keyframe during that delay, so
+   a wait that ends sooner removes the element unseen (no timer, no flicker) and, were animations off, the
+   veil would show at once rather than never. The pointer stays on the veil (it covers the page).
+   Fixed over the viewport by default (outside any main area, or Scope Viewport). Held by an LyraMain it covers
+   that area only: --frame fills the non-scrolling frame of a scrollable area (the visible content area, whatever
+   the scroll), --flow fills the landmark of an area that does not scroll, where the logo sticks at the middle of
+   the visible window. Above the content (sticky bars), under the sidebar drawer. */
+.lyra-page-veil {
+    align-items: center;
+    animation: lyra-page-veil-wait 0s linear var(--lyra-page-veil-delay, 100ms) backwards;
+    background: color-mix(in srgb, var(--lyra-color-surface) var(--lyra-page-veil-alpha, 85%), transparent);
+    color: var(--lyra-color-text);
+    display: flex;
+    inset: 0;
+    justify-content: center;
+    position: fixed;
+    z-index: var(--lyra-z-overlay);
+}
+@keyframes lyra-page-veil-wait { from { visibility: hidden; } }
+/* One class per 5 % of LyraPageVeil.Opacity, since a style attribute would break a strict CSP. Only the
+   background is see-through: the logo stays fully drawn. */
+.lyra-page-veil--alpha-0 { --lyra-page-veil-alpha: 0%; }
+.lyra-page-veil--alpha-5 { --lyra-page-veil-alpha: 5%; }
+.lyra-page-veil--alpha-10 { --lyra-page-veil-alpha: 10%; }
+.lyra-page-veil--alpha-15 { --lyra-page-veil-alpha: 15%; }
+.lyra-page-veil--alpha-20 { --lyra-page-veil-alpha: 20%; }
+.lyra-page-veil--alpha-25 { --lyra-page-veil-alpha: 25%; }
+.lyra-page-veil--alpha-30 { --lyra-page-veil-alpha: 30%; }
+.lyra-page-veil--alpha-35 { --lyra-page-veil-alpha: 35%; }
+.lyra-page-veil--alpha-40 { --lyra-page-veil-alpha: 40%; }
+.lyra-page-veil--alpha-45 { --lyra-page-veil-alpha: 45%; }
+.lyra-page-veil--alpha-50 { --lyra-page-veil-alpha: 50%; }
+.lyra-page-veil--alpha-55 { --lyra-page-veil-alpha: 55%; }
+.lyra-page-veil--alpha-60 { --lyra-page-veil-alpha: 60%; }
+.lyra-page-veil--alpha-65 { --lyra-page-veil-alpha: 65%; }
+.lyra-page-veil--alpha-70 { --lyra-page-veil-alpha: 70%; }
+.lyra-page-veil--alpha-75 { --lyra-page-veil-alpha: 75%; }
+.lyra-page-veil--alpha-80 { --lyra-page-veil-alpha: 80%; }
+.lyra-page-veil--alpha-85 { --lyra-page-veil-alpha: 85%; }
+.lyra-page-veil--alpha-90 { --lyra-page-veil-alpha: 90%; }
+.lyra-page-veil--alpha-95 { --lyra-page-veil-alpha: 95%; }
+.lyra-page-veil--alpha-100 { --lyra-page-veil-alpha: 100%; }
+.lyra-page-veil--frame, .lyra-page-veil--flow { position: absolute; z-index: var(--lyra-z-sticky); }
+.lyra-page-veil--flow { align-items: flex-start; }
+/* Scope Parent: over the element it is declared in, a card or a chart, whose corners it follows. :where keeps the
+   rule at no weight, so an element already positioned stays as it is. The logo stays inside a short element. */
+:where(:has(> .lyra-page-veil--parent)) { position: relative; }
+.lyra-page-veil--parent { --lyra-page-veil-logo-size: min(6rem, 60cqmin); border-radius: inherit; container-type: size; position: absolute; z-index: 1; }
+.lyra-page-veil--flow .lyra-page-veil__logo { inset-block-start: calc(50dvh - var(--lyra-page-veil-logo-size, 6rem) / 2); position: sticky; }
+.lyra-page-veil__logo { block-size: var(--lyra-page-veil-logo-size, 6rem); display: inline-flex; inline-size: var(--lyra-page-veil-logo-size, 6rem); }
+.lyra-page-veil__logo > :is(img, svg) { block-size: 100%; inline-size: 100%; object-fit: contain; }
+.lyra-page-veil__logo .lyra-icon { block-size: 100%; inline-size: 100%; }
+
+@media (min-width: 40rem) {
+    .lyra-column--sm-1 { flex: 0 0 calc(100% * 1 / 12 - var(--lyra-row-gap, 0px) * 11 / 12); max-width: calc(100% * 1 / 12 - var(--lyra-row-gap, 0px) * 11 / 12); }
+    .lyra-column--sm-2 { flex: 0 0 calc(100% * 2 / 12 - var(--lyra-row-gap, 0px) * 10 / 12); max-width: calc(100% * 2 / 12 - var(--lyra-row-gap, 0px) * 10 / 12); }
+    .lyra-column--sm-3 { flex: 0 0 calc(100% * 3 / 12 - var(--lyra-row-gap, 0px) * 9 / 12); max-width: calc(100% * 3 / 12 - var(--lyra-row-gap, 0px) * 9 / 12); }
+    .lyra-column--sm-4 { flex: 0 0 calc(100% * 4 / 12 - var(--lyra-row-gap, 0px) * 8 / 12); max-width: calc(100% * 4 / 12 - var(--lyra-row-gap, 0px) * 8 / 12); }
+    .lyra-column--sm-5 { flex: 0 0 calc(100% * 5 / 12 - var(--lyra-row-gap, 0px) * 7 / 12); max-width: calc(100% * 5 / 12 - var(--lyra-row-gap, 0px) * 7 / 12); }
+    .lyra-column--sm-6 { flex: 0 0 calc(100% * 6 / 12 - var(--lyra-row-gap, 0px) * 6 / 12); max-width: calc(100% * 6 / 12 - var(--lyra-row-gap, 0px) * 6 / 12); }
+    .lyra-column--sm-7 { flex: 0 0 calc(100% * 7 / 12 - var(--lyra-row-gap, 0px) * 5 / 12); max-width: calc(100% * 7 / 12 - var(--lyra-row-gap, 0px) * 5 / 12); }
+    .lyra-column--sm-8 { flex: 0 0 calc(100% * 8 / 12 - var(--lyra-row-gap, 0px) * 4 / 12); max-width: calc(100% * 8 / 12 - var(--lyra-row-gap, 0px) * 4 / 12); }
+    .lyra-column--sm-9 { flex: 0 0 calc(100% * 9 / 12 - var(--lyra-row-gap, 0px) * 3 / 12); max-width: calc(100% * 9 / 12 - var(--lyra-row-gap, 0px) * 3 / 12); }
+    .lyra-column--sm-10 { flex: 0 0 calc(100% * 10 / 12 - var(--lyra-row-gap, 0px) * 2 / 12); max-width: calc(100% * 10 / 12 - var(--lyra-row-gap, 0px) * 2 / 12); }
+    .lyra-column--sm-11 { flex: 0 0 calc(100% * 11 / 12 - var(--lyra-row-gap, 0px) * 1 / 12); max-width: calc(100% * 11 / 12 - var(--lyra-row-gap, 0px) * 1 / 12); }
+    .lyra-column--sm-12 { flex: 0 0 calc(100% * 12 / 12 - var(--lyra-row-gap, 0px) * 0 / 12); max-width: calc(100% * 12 / 12 - var(--lyra-row-gap, 0px) * 0 / 12); }
+}
+
+@media (min-width: 64rem) {
+    .lyra-column--md-1 { flex: 0 0 calc(100% * 1 / 12 - var(--lyra-row-gap, 0px) * 11 / 12); max-width: calc(100% * 1 / 12 - var(--lyra-row-gap, 0px) * 11 / 12); }
+    .lyra-column--md-2 { flex: 0 0 calc(100% * 2 / 12 - var(--lyra-row-gap, 0px) * 10 / 12); max-width: calc(100% * 2 / 12 - var(--lyra-row-gap, 0px) * 10 / 12); }
+    .lyra-column--md-3 { flex: 0 0 calc(100% * 3 / 12 - var(--lyra-row-gap, 0px) * 9 / 12); max-width: calc(100% * 3 / 12 - var(--lyra-row-gap, 0px) * 9 / 12); }
+    .lyra-column--md-4 { flex: 0 0 calc(100% * 4 / 12 - var(--lyra-row-gap, 0px) * 8 / 12); max-width: calc(100% * 4 / 12 - var(--lyra-row-gap, 0px) * 8 / 12); }
+    .lyra-column--md-5 { flex: 0 0 calc(100% * 5 / 12 - var(--lyra-row-gap, 0px) * 7 / 12); max-width: calc(100% * 5 / 12 - var(--lyra-row-gap, 0px) * 7 / 12); }
+    .lyra-column--md-6 { flex: 0 0 calc(100% * 6 / 12 - var(--lyra-row-gap, 0px) * 6 / 12); max-width: calc(100% * 6 / 12 - var(--lyra-row-gap, 0px) * 6 / 12); }
+    .lyra-column--md-7 { flex: 0 0 calc(100% * 7 / 12 - var(--lyra-row-gap, 0px) * 5 / 12); max-width: calc(100% * 7 / 12 - var(--lyra-row-gap, 0px) * 5 / 12); }
+    .lyra-column--md-8 { flex: 0 0 calc(100% * 8 / 12 - var(--lyra-row-gap, 0px) * 4 / 12); max-width: calc(100% * 8 / 12 - var(--lyra-row-gap, 0px) * 4 / 12); }
+    .lyra-column--md-9 { flex: 0 0 calc(100% * 9 / 12 - var(--lyra-row-gap, 0px) * 3 / 12); max-width: calc(100% * 9 / 12 - var(--lyra-row-gap, 0px) * 3 / 12); }
+    .lyra-column--md-10 { flex: 0 0 calc(100% * 10 / 12 - var(--lyra-row-gap, 0px) * 2 / 12); max-width: calc(100% * 10 / 12 - var(--lyra-row-gap, 0px) * 2 / 12); }
+    .lyra-column--md-11 { flex: 0 0 calc(100% * 11 / 12 - var(--lyra-row-gap, 0px) * 1 / 12); max-width: calc(100% * 11 / 12 - var(--lyra-row-gap, 0px) * 1 / 12); }
+    .lyra-column--md-12 { flex: 0 0 calc(100% * 12 / 12 - var(--lyra-row-gap, 0px) * 0 / 12); max-width: calc(100% * 12 / 12 - var(--lyra-row-gap, 0px) * 0 / 12); }
+}
+
+@media (min-width: 80rem) {
+    .lyra-column--lg-1 { flex: 0 0 calc(100% * 1 / 12 - var(--lyra-row-gap, 0px) * 11 / 12); max-width: calc(100% * 1 / 12 - var(--lyra-row-gap, 0px) * 11 / 12); }
+    .lyra-column--lg-2 { flex: 0 0 calc(100% * 2 / 12 - var(--lyra-row-gap, 0px) * 10 / 12); max-width: calc(100% * 2 / 12 - var(--lyra-row-gap, 0px) * 10 / 12); }
+    .lyra-column--lg-3 { flex: 0 0 calc(100% * 3 / 12 - var(--lyra-row-gap, 0px) * 9 / 12); max-width: calc(100% * 3 / 12 - var(--lyra-row-gap, 0px) * 9 / 12); }
+    .lyra-column--lg-4 { flex: 0 0 calc(100% * 4 / 12 - var(--lyra-row-gap, 0px) * 8 / 12); max-width: calc(100% * 4 / 12 - var(--lyra-row-gap, 0px) * 8 / 12); }
+    .lyra-column--lg-5 { flex: 0 0 calc(100% * 5 / 12 - var(--lyra-row-gap, 0px) * 7 / 12); max-width: calc(100% * 5 / 12 - var(--lyra-row-gap, 0px) * 7 / 12); }
+    .lyra-column--lg-6 { flex: 0 0 calc(100% * 6 / 12 - var(--lyra-row-gap, 0px) * 6 / 12); max-width: calc(100% * 6 / 12 - var(--lyra-row-gap, 0px) * 6 / 12); }
+    .lyra-column--lg-7 { flex: 0 0 calc(100% * 7 / 12 - var(--lyra-row-gap, 0px) * 5 / 12); max-width: calc(100% * 7 / 12 - var(--lyra-row-gap, 0px) * 5 / 12); }
+    .lyra-column--lg-8 { flex: 0 0 calc(100% * 8 / 12 - var(--lyra-row-gap, 0px) * 4 / 12); max-width: calc(100% * 8 / 12 - var(--lyra-row-gap, 0px) * 4 / 12); }
+    .lyra-column--lg-9 { flex: 0 0 calc(100% * 9 / 12 - var(--lyra-row-gap, 0px) * 3 / 12); max-width: calc(100% * 9 / 12 - var(--lyra-row-gap, 0px) * 3 / 12); }
+    .lyra-column--lg-10 { flex: 0 0 calc(100% * 10 / 12 - var(--lyra-row-gap, 0px) * 2 / 12); max-width: calc(100% * 10 / 12 - var(--lyra-row-gap, 0px) * 2 / 12); }
+    .lyra-column--lg-11 { flex: 0 0 calc(100% * 11 / 12 - var(--lyra-row-gap, 0px) * 1 / 12); max-width: calc(100% * 11 / 12 - var(--lyra-row-gap, 0px) * 1 / 12); }
+    .lyra-column--lg-12 { flex: 0 0 calc(100% * 12 / 12 - var(--lyra-row-gap, 0px) * 0 / 12); max-width: calc(100% * 12 / 12 - var(--lyra-row-gap, 0px) * 0 / 12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lyra-skeleton__item,
+    .lyra-progress__indicator,
+    .lyra-progress__circle,
+    .lyra-progress__circle-value { animation: none; transition: none; }
+    .lyra-progress--indeterminate .lyra-progress__indicator { background: currentColor; opacity: 0.45; transform: none; width: 100%; }
+}
+
+/* A backdrop may move its colour field (Givre, Quadrillage, Ricochets...). --lyra-scope-turn is an angle that makes one
+   turn per cycle; the backdrop reads it in its --lyra-backdrop (the orbit of a colour orb, the origin of a
+   ring); --lyra-scope-sweep is a number that goes from 0 to 1 in the same cycle, for what slides or spreads
+   (the shift of a grid by its own period, the radius of a ripple). Both are registered as not inherited: the
+   value then interpolates, and neither it nor the
+   field it moves is recomputed on every element of the scope at each step. Without @property the
+   angle jumps from nothing to a full turn and the sweep from 0 to 1, the same picture, so the field stays still. */
+@property --lyra-scope-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --lyra-backdrop { syntax: "*"; inherits: false; }
+@property --lyra-scope-sweep { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* A backdrop made of shapes (Aplat's floating forms, Epure's dot screen) gives each layer of its
+   --lyra-backdrop its own tile: --lyra-scope-backdrop-size, -position (which may read the turning angle,
+   so not inherited either) and -repeat are lists with one entry per layer, neutral when a backdrop sets none. */
+@property --lyra-scope-backdrop-position { syntax: "*"; inherits: false; }
+@keyframes lyra-scope-turn { to { --lyra-scope-turn: 360deg; --lyra-scope-sweep: 1; } }
+
+/* The scope sets the base size, it does not inherit the host's. The token existed for exactly this
+   and was never applied at the root, so a control rendered at whatever size the surrounding page
+   used while the grid beside it rendered at the token: two sizes in one component set. */
+.lyra-theme-scope {
+    /* The page: the palette surface, or the deeper page a theme asks for (--lyra-scope-page, Trou noir). */
+    background: var(--lyra-scope-page, var(--lyra-color-surface));
+    /* A theme may lay a colour field behind everything (--lyra-backdrop, Givre's gradient), pinned to
+       the viewport so the translucent panels scroll over it; none for every other theme. */
+    background-attachment: fixed;
+    background-image: var(--lyra-backdrop, none);
+    background-position: var(--lyra-scope-backdrop-position, 0% 0%);
+    background-repeat: var(--lyra-scope-backdrop-repeat, repeat);
+    background-size: var(--lyra-scope-backdrop-size, auto);
+    color: var(--lyra-color-text);
+    /* A theme that frosts its cards (Givre) makes the scope a stacking context: the frost of a card is
+       painted at the bottom of it, just above the colour field it blurs (see .lyra-card::before). */
+    isolation: var(--lyra-scope-isolation, auto);
+    /* The motion of the field, none unless a theme sets it (--lyra-scope-motion). */
+    animation: var(--lyra-scope-motion, none);
+    font-family: var(--lyra-font-family);
+    font-size: var(--lyra-font-size-base);
+    /* Long words (German, Finnish, Hungarian compounds) break inside their box instead of leaving it:
+       a word longer than its line is cut there. No automatic hyphenation: its result depends on the
+       dictionaries of each browser and was never observed (PLAN-010). Code keeps its lines (below). */
+    overflow-wrap: break-word;
+}
+.lyra-theme-scope :is(pre, code, kbd, samp) { overflow-wrap: normal; }
+/* Before Blazor starts, lyra-boot.js lays the look the application's scope painted last on the root
+   (LyraThemeScope.SnapshotKey) and marks it data-lyra-theme-boot until the scope takes over: the page
+   is painted as the scope paints itself, so the first frame is already in the stored look. */
+:root[data-lyra-theme-boot] {
+    background: var(--lyra-scope-page, var(--lyra-color-surface));
+    background-attachment: fixed;
+    background-image: var(--lyra-backdrop, none);
+    background-position: var(--lyra-scope-backdrop-position, 0% 0%);
+    background-repeat: var(--lyra-scope-backdrop-repeat, repeat);
+    background-size: var(--lyra-scope-backdrop-size, auto);
+    color: var(--lyra-color-text);
+    font-family: var(--lyra-font-family);
+}
+/* A backdrop may draw its field on a canvas where a background cannot (--lyra-scope-canvas, Trou noir's
+   lensed black hole, lyra-black-hole.js): fixed to the viewport under the content of the isolated
+   scope, taking no pointer. While it draws, the scope drops the CSS field it replaces and isolates, so the
+   canvas sits above its page whatever the theme the backdrop is drawn under (Trou noir's own isolates
+   already, review R1-2); without WebGL the canvas stays empty and that field shows. */
+.lyra-theme-scope__canvas { block-size: 100vh; inline-size: 100vw; inset: 0; pointer-events: none; position: fixed; z-index: -1; }
+.lyra-theme-scope--canvas { background-image: none; isolation: isolate; }
+/* The field stands still when the scope asks for it (LyraThemeScope.BackdropMotion) and whenever the
+   user asked the system for less motion. */
+.lyra-theme-scope[data-lyra-backdrop-motion="off"] { animation: none; }
+/* A renderer too slow to move the field (lyra-theme.js: three frames in a row over 100 ms apart) holds it
+   still, so its frames stop holding the page's input. */
+.lyra-theme-scope[data-lyra-backdrop-slow] { animation: none; }
+@media (prefers-reduced-motion: reduce) { .lyra-theme-scope { animation: none; } }
+.lyra-body { box-sizing: border-box; display: flex; flex: 1 1 auto; min-height: 0; min-width: 0; }
+/* Two axes: reveal (push takes width, overlay floats) and collapse (nothing, or an icon rail). The
+   aside is the slot in the flow, the panel what is painted. */
+.lyra-sidebar {
+    /* 12.5rem: the open menu takes 30 % less than the former 18rem (recette R-001, 2026-10-07). */
+    --lyra-sidebar-width: 12.5rem;
+    /* The rail is the icon column of the open menu, not a wider band: an entry's start inset on
+       both sides of its icon, so an icon stays where it was when the menu folds into the rail. The
+       inset follows the density (the item padding plus the extra-small space, 11px when comfortable),
+       so the rail, and every entry as tall as it, grows and shrinks with the page. */
+    --lyra-sidebar-inset: calc(var(--lyra-item-pad-y) + var(--lyra-space-xs));
+    --lyra-sidebar-rail: calc(2 * var(--lyra-sidebar-inset) + 1.25rem);
+    box-sizing: border-box;
+    color: var(--lyra-color-text);
+    display: flex;
+    min-inline-size: 0;
+    position: relative;
+}
+.lyra-sidebar[hidden] { display: none; }
+.lyra-sidebar__panel {
+    background: var(--lyra-shell-background, var(--lyra-color-surface));
+    border-inline-end: var(--lyra-border-width) solid var(--lyra-color-border);
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow: hidden;
+}
+/* The menu scrolls in its viewport without a scrollbar: the chevrons above and below are the
+   affordance (lyra-focus.js, configureSidebarOverflow), as on a tab strip. The chevrons lie over the
+   edges of the scroller, out of the flow: the viewport keeps its size whether they show or not, so the
+   menu never moves when one comes or goes (recette R1-22). Slightly transparent, still readable. */
+.lyra-sidebar__scroller { display: flex; flex: 1 1 auto; flex-direction: column; min-block-size: 0; position: relative; }
+.lyra-sidebar__viewport { flex: 1 1 auto; min-block-size: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.lyra-sidebar__viewport::-webkit-scrollbar { display: none; }
+.lyra-sidebar__scroll { align-items: center; background: color-mix(in srgb, var(--lyra-shell-background, var(--lyra-color-surface)) 88%, transparent); block-size: var(--lyra-control-height); border: 0; box-sizing: border-box; color: var(--lyra-color-text); cursor: pointer; display: flex; inset-inline: 0; justify-content: center; padding: var(--lyra-space-xs); position: absolute; z-index: 1; }
+.lyra-sidebar__scroll--start { inset-block-start: 0; }
+.lyra-sidebar__scroll--end { inset-block-end: 0; }
+.lyra-sidebar__scroll:hover { background: color-mix(in srgb, var(--lyra-color-surface-hover) 92%, transparent); }
+.lyra-sidebar__scroll[hidden] { display: none; }
+.lyra-sidebar__chevron { block-size: calc(var(--lyra-control-height) * 0.625); inline-size: calc(var(--lyra-control-height) * 0.625); }
+.lyra-sidebar--end { order: 2; }
+/* The end sidebar sits on the right: its content side is its inline-start edge, where a line would be a left bar (forbidden), so it keeps a soft shadow there. */
+.lyra-sidebar--end > .lyra-sidebar__panel { border-inline-end: 0; box-shadow: -1px 0 3px var(--lyra-elevation-shadow-soft, transparent); }
+
+.lyra-sidebar--push { flex: 0 0 var(--lyra-sidebar-width); max-inline-size: min(var(--lyra-sidebar-width), 90vw); }
+.lyra-sidebar--push.lyra-sidebar--closed.lyra-sidebar--collapse-icons { flex-basis: var(--lyra-sidebar-rail); max-inline-size: var(--lyra-sidebar-rail); }
+
+/* Smooth push: the sidebar stays in the page when closed and gives its width back over a short
+   animation. The panel keeps its full width and the sidebar clips it, so the menu slides out instead
+   of reflowing as it narrows; visibility follows once the width is gone, so nothing hidden stays
+   focusable. */
+.lyra-sidebar--smooth {
+    overflow: hidden;
+    transition: flex-basis var(--lyra-duration-slow) ease, max-inline-size var(--lyra-duration-slow) ease, visibility 0s linear 0s;
+}
+.lyra-sidebar--smooth.lyra-sidebar--closed.lyra-sidebar--collapse-hidden {
+    flex-basis: 0;
+    max-inline-size: 0;
+    transition: flex-basis var(--lyra-duration-slow) ease, max-inline-size var(--lyra-duration-slow) ease, visibility 0s linear var(--lyra-duration-slow);
+    visibility: hidden;
+}
+.lyra-sidebar--smooth.lyra-sidebar--collapse-hidden > .lyra-sidebar__panel { flex: 0 0 var(--lyra-sidebar-width); }
+@media (prefers-reduced-motion: reduce) {
+    .lyra-sidebar--smooth,
+    .lyra-sidebar--smooth.lyra-sidebar--closed.lyra-sidebar--collapse-hidden { transition: none; }
+}
+
+/* Overlay: the open panel leaves the flow, so the content keeps its width. */
+.lyra-sidebar--overlay { flex: 0 0 0; }
+.lyra-sidebar--overlay.lyra-sidebar--collapse-icons { flex-basis: var(--lyra-sidebar-rail); }
+.lyra-sidebar--overlay.lyra-sidebar--open > .lyra-sidebar__panel {
+    /* Floating over the page, outside the frosted slot: the dense pane of a dialog under a translucent shell. */
+    background: var(--lyra-dialog-background, var(--lyra-shell-background, var(--lyra-color-surface)));
+    box-shadow: var(--lyra-shadow-md);
+    inline-size: var(--lyra-sidebar-width);
+    inset-block: 0;
+    inset-inline-start: 0;
+    max-inline-size: 90vw;
+    position: absolute;
+    z-index: var(--lyra-z-drawer);
+}
+.lyra-sidebar--overlay.lyra-sidebar--end.lyra-sidebar--open > .lyra-sidebar__panel { inset-inline-end: 0; inset-inline-start: auto; }
+
+/* With a header, the open floating panel rises to the top and carries the header's corner. */
+.lyra-sidebar__header { display: none; }
+.lyra-sidebar--overlay.lyra-sidebar--open.lyra-sidebar--has-header > .lyra-sidebar__panel { inset-block: 0; position: fixed; }
+.lyra-sidebar--overlay.lyra-sidebar--open.lyra-sidebar--has-header .lyra-sidebar__header {
+    background: inherit;
+    display: block;
+    inset-block-start: 0;
+    position: sticky;
+    z-index: 1;
+}
+
+/* The veil covers the viewport. Without a header copy in the panel, the app bar stays above the veil,
+   unchanged and usable, so its toggle (now a close cross) dismisses the menu where it opened it. */
+.lyra-layout:has(.lyra-sidebar--overlay.lyra-sidebar--open:not(.lyra-sidebar--has-header) > .lyra-sidebar__backdrop) > .lyra-header { z-index: calc(var(--lyra-z-drawer-backdrop) + 1); }
+/* The veil covers the viewport, sticky header included. */
+.lyra-sidebar__backdrop {
+    background: var(--lyra-color-overlay);
+    border: 0;
+    cursor: pointer;
+    inset: 0;
+    padding: 0;
+    position: fixed;
+    z-index: var(--lyra-z-drawer-backdrop);
+}
+/* The burger of an app bar is a ghost icon button, square at the control height: no frame of its own
+   in the bar, the hover fill of the page. */
+.lyra-sidebar-toggle { align-items: center; background: transparent; border: var(--lyra-border-width) solid transparent; border-radius: var(--lyra-radius); box-sizing: border-box; color: var(--lyra-color-text); cursor: pointer; display: inline-flex; font: inherit; justify-content: center; min-height: var(--lyra-control-height); min-inline-size: var(--lyra-control-height); padding: 0; }
+.lyra-sidebar-toggle:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
+/* A tint of its own ink rather than the page hover fill, so the hover reads on any band it sits on
+   (the accent header, the floating panel's copy of it) instead of a grey square. */
+.lyra-sidebar-toggle:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+/* The open toggle carries both glyphs and shows the one that fits the width (LyraSidebarToggle.OpenIcon unset). */
+.lyra-sidebar-toggle .lyra-sidebar-toggle__narrow { display: none; }
+@media (max-width: 39.99rem) {
+    .lyra-sidebar-toggle .lyra-sidebar-toggle__wide { display: none; }
+    .lyra-sidebar-toggle .lyra-sidebar-toggle__narrow { display: inline-flex; }
+}
+
+.lyra-appearance-settings { display: grid; gap: var(--lyra-space-md); min-inline-size: 0; }
+/* Full width, two settings side by side (mode and font, then the row of the window) as soon as two
+   30rem columns fit, never more than two; one column below that. The compact form and the window
+   keep theirs. */
+.lyra-appearance-settings:not(.lyra-appearance-settings--compact, .lyra-appearance-settings--window) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(30rem, calc((100% - var(--lyra-space-md)) / 2))), 1fr)); inline-size: 100%; }
+/* Outside the compact menu, each setting is drawn as a settings tile (fill, rule, padding, icon box and
+ hover), so a page that shows the appearance next to other settings sections reads as one set. */
+.lyra-appearance-settings__row { align-items: center; background: color-mix(in srgb, var(--lyra-color-text) 6%, var(--lyra-card-background, var(--lyra-color-surface))); border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-radius); display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; min-inline-size: 0; padding: var(--lyra-tile-pad-y) 0.875rem; transition: background-color var(--lyra-duration-fast) ease; }
+.lyra-appearance-settings__row:hover { background: color-mix(in srgb, var(--lyra-color-text) 10%, var(--lyra-card-background, var(--lyra-color-surface))); }
+.lyra-appearance-settings__label { align-items: center; display: inline-flex; font-weight: 600; gap: 1rem; margin-inline-end: auto; }
+.lyra-appearance-settings__label .lyra-icon { align-items: center; background: var(--lyra-color-accent-subtle); block-size: var(--lyra-icon-box); border-radius: var(--lyra-radius); box-sizing: border-box; color: var(--lyra-color-accent-strong); display: inline-flex; flex: 0 0 auto; inline-size: var(--lyra-icon-box); justify-content: center; padding: calc((var(--lyra-icon-box) - 1.25rem) / 2); }
+.lyra-appearance-settings__actions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs); min-inline-size: 0; }
+.lyra-appearance-settings__actions .lyra-drop-down { min-inline-size: min(208px, 100%); }
+.lyra-appearance-settings__actions:has(.lyra-drop-down) { display: grid; grid-template-columns: minmax(0, 1fr) auto; inline-size: min(100%, 320px); }
+.lyra-appearance-settings__actions:has(.lyra-drop-down) .lyra-drop-down { min-inline-size: 0; }
+.lyra-appearance-settings__row > .lyra-slider { flex: 1 1 100%; }
+.lyra-appearance-settings__row > .lyra-slider .lyra-slider__input { inline-size: 100%; }
+.lyra-appearance-settings--compact .lyra-appearance-settings__row { background: transparent; border: 0; padding: 0; }
+.lyra-appearance-settings--compact .lyra-appearance-settings__label { font-weight: 650; gap: var(--lyra-space-xs); }
+.lyra-appearance-settings--compact .lyra-appearance-settings__label .lyra-icon { background: none; block-size: 1.25rem; color: var(--lyra-color-accent); inline-size: 1.25rem; padding: 0; }
+/* Compact: one column of labels and one of controls, shared by every row through a subgrid, so the
+   controls line up whatever the length of each label. */
+.lyra-appearance-settings--compact { column-gap: var(--lyra-space-md); grid-template-columns: max-content minmax(0, 1fr); row-gap: var(--lyra-space-sm); }
+.lyra-appearance-settings--compact .lyra-appearance-settings__row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.lyra-appearance-settings--compact .lyra-appearance-settings__label { margin-inline-end: 0; }
+.lyra-appearance-settings--compact .lyra-appearance-settings__actions:has(.lyra-drop-down) { inline-size: 100%; }
+.lyra-appearance-settings--compact .lyra-appearance-settings__row--scale .lyra-appearance-settings__actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.lyra-appearance-settings__summary { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); font-variant-numeric: tabular-nums; min-inline-size: 0; }
+
+/* LyraSkipLink: out of sight until it takes the focus, then a tab as tall as a control of the density, at the top start of the
+   page, above everything the page lays over it. */
+.lyra-skip-link { align-items: center; background: var(--lyra-color-accent-fill); block-size: var(--lyra-control-height); border-radius: var(--lyra-radius); box-sizing: border-box; color: var(--lyra-color-on-accent); display: inline-flex; font-weight: 600; inset-block-start: var(--lyra-space-sm); inset-inline-start: var(--lyra-space-sm); padding: 0 var(--lyra-space-md); position: fixed; text-decoration: none; transform: translateY(calc(-100% - var(--lyra-space-md))); z-index: var(--lyra-z-blocking); }
+.lyra-skip-link:focus { box-shadow: var(--lyra-focus-ring); outline: none; transform: none; }
+@media (prefers-reduced-motion: no-preference) { .lyra-skip-link { transition: transform var(--lyra-duration-fast) ease-out; } }

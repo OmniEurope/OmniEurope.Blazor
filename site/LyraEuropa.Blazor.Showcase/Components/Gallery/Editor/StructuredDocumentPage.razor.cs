@@ -1,0 +1,14 @@
+using LyraEuropa.Blazor.Showcase.Resources.Gallery;
+
+namespace LyraEuropa.Blazor.Showcase.Components.Gallery.Editor;
+
+/// <summary>The structured document page: a service order edited in place, whose change set the host shows live.</summary>
+public partial class StructuredDocumentPage
+{
+    [Inject]
+    private IStringLocalizer<EditorStrings> Text { get; set; } = default!;
+
+    private bool ReadOnly { get; set; }
+
+    private bool AllowDrawings { get; set; } = true;
+}

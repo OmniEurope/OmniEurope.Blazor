@@ -1,0 +1,71 @@
+@namespace LyraEuropa.Blazor.Components
+@inherits LyraComponentBase
+
+@* The search box and the list are the same in both presentations; only their frame changes. *@
+@{
+    RenderFragment list = @<text>
+        @if (Filterable)
+        {
+            <input id="@Id"
+                   type="text"
+                   class="lyra-input lyra-multi-select__search"
+                   autocomplete="off"
+                   placeholder="@Placeholder"
+                   value="@_search"
+                   @oninput="OnSearchInput" />
+        }
+        @* Named by the search box or the folded summary; open without either, the list takes the id
+           itself and its own name. *@
+        <ul id="@(NamesItself ? Id : null)" class="lyra-multi-select__list" role="listbox" aria-multiselectable="true"
+            aria-labelledby="@(NamesItself ? null : Id)" aria-label="@(NamesItself ? EffectiveLabel : null)">
+            @foreach (var candidate in Matches)
+            {
+                var option = candidate;
+                var checkedNow = Selected.Contains(option);
+                <li class="lyra-multi-select__option" role="option" aria-selected="@(checkedNow ? "true" : "false")">
+                    <label class="lyra-multi-select__label">
+                        <input type="checkbox"
+                               class="lyra-multi-select__checkbox"
+                               checked="@checkedNow"
+                               @onchange="args => ToggleAsync(option, args.Value is true)" />
+                        <span>
+                            @foreach (var segment in LyraTextMatch.Split(CandidateText(option), _search))
+                            {
+                                if (segment.Matched)
+                                {
+                                    <mark class="lyra-combo__match">@segment.Text</mark>
+                                }
+                                else
+                                {
+                                    @segment.Text
+                                }
+                            }
+                        </span>
+                    </label>
+                </li>
+            }
+        </ul>
+    </text>;
+}
+
+@if (Display == LyraMultiSelectDisplay.Compact)
+{
+    @* Folded on one line: the summary reads the ticked values and the list opens on demand over the
+       rows. Outside click, Escape and placement past the grid's scroll box are the behaviour the
+       grid gives every [data-lyra-popover]. *@
+    <details @attributes="AdditionalAttributes" class="@Css("lyra-data-grid__popover", "lyra-data-grid__multi")" data-lyra-popover>
+        <summary id="@(Filterable ? null : Id)" class="lyra-input lyra-data-grid__multi-summary" aria-haspopup="listbox">
+            <span class="@SummaryClass">@SummaryText</span>
+            <LyraIcon Name="LyraIconName.ChevronDown" Size="LyraControlSize.Small" />
+        </summary>
+        <div class="lyra-data-grid__popover-panel lyra-data-grid__multi-panel">
+            @list
+        </div>
+    </details>
+}
+else
+{
+    <div @attributes="AdditionalAttributes" class="@Css("lyra-multi-select")">
+        @list
+    </div>
+}
