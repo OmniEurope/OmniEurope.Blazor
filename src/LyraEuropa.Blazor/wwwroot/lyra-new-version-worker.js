@@ -21,6 +21,17 @@
 //
 // The worker keeps control meanwhile, and the new build's worker finishes installing behind it and takes over at the
 // next start: nothing waits for an activation, which is what made a reload through skipWaiting slow.
+//
+// Every navigation from the network (option everyNavigation). Without the message, a plain reload, a link followed
+// again or a new tab is answered by the worker's own rules: a worker that keeps the shell in its cache then starts the
+// running build again, although a newer one is deployed, until its own successor takes over. With
+//
+//         const newest = LyraNewVersion.respond(event, request => caches.match(request), { everyNavigation: true });
+//
+// every navigation of the worker's origin is answered from the network first, as after the message, and so are the
+// requests of the page it creates: a load, a reload or a return to the link always runs the build the server holds,
+// and the worker's cache only answers when the network fails (offline). The worker's own rules still answer the pages
+// whose navigation the network did not answer.
 (function (scope) {
     'use strict';
 
@@ -70,17 +81,17 @@
             return true;
         },
 
-        // The answer from the network for the banner's navigation and for the requests of the page it created;
-        // null for every other request, which the worker answers by its own rules. Only GET requests of the
-        // worker's own origin are concerned.
-        respond(event, fallback) {
+        // The answer from the network for the banner's navigation (every navigation with options.everyNavigation)
+        // and for the requests of the page it created; null for every other request, which the worker answers by
+        // its own rules. Only GET requests of the worker's own origin are concerned.
+        respond(event, fallback, options) {
             const request = event.request;
             if (request.method !== 'GET' || new URL(request.url).origin !== scope.location.origin) {
                 return null;
             }
 
             if (request.mode === 'navigate') {
-                if (Date.now() >= networkNavigationUntil) {
+                if (options?.everyNavigation !== true && Date.now() >= networkNavigationUntil) {
                     return null;
                 }
 

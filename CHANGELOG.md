@@ -2,6 +2,20 @@
 
 Notable changes to this project are documented here, following the Keep a Changelog format.
 
+## [Unreleased]
+
+### Added
+
+- `LyraNewVersion.respond(event, fallback, { everyNavigation: true })` in `lyra-new-version-worker.js`: the application's
+  service worker answers every navigation, and the requests of the page it creates, from the network first, so a load,
+  a reload or a return to the link always runs the newest build; its cache answers only offline.
+
+### Changed
+
+- `LyraNewVersionBanner` also reads the deployed version at once when the window gets the focus back and when the
+  browser shows the page again from its back-forward cache (`pageshow` with `persisted`, read without the 5 s spacing),
+  besides the first render, the timer, a visible tab, coming back online and a new service worker.
+
 ## [1.0.0]
 
 Formerly OmniEurope.Blazor. The package is renamed LyraEuropa.Blazor and its version restarts at 1.0.0. The

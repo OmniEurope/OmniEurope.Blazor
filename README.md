@@ -112,7 +112,7 @@ Several checkouts (or worktrees) that build the same LyraEuropa.Blazor sources a
 <LyraNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" />
 ```
 
-It reads the address on its first render, then every minute (`CheckInterval`) while the tab is visible, and shows its Reload button as soon as another version is read. Under a service worker, the button asks the running worker to serve that reload from the network, so the page leaves at once on the new build. The application's worker imports the package's worker script and lets it go first:
+It reads the address on its first render (every load or reload of the page), then every minute (`CheckInterval`) while the tab is visible and at once when the reader comes back to the tab, and shows its Reload button as soon as another version is read. Under a service worker, the button asks the running worker to serve that reload from the network, so the page leaves at once on the new build. The application's worker imports the package's worker script and lets it go first:
 
 A script of the application that must know the button's reload is about to happen (for example to note that the next load comes from the network) listens to the public `lyra-new-version:reload` event on `window`, never to the banner's CSS classes: `window.addEventListener('lyra-new-version:reload', event => { /* event.detail.version: the deployed version */ });`. It is a `CustomEvent` dispatched synchronously, once per button press, before the service worker is asked and before the page reloads; `OnReload` (`EventCallback<string>`) is raised at the same moment for a .NET host. An automatic reload (`AutoReload`) does not dispatch it.
 
@@ -128,6 +128,8 @@ self.addEventListener('fetch', event => {
     // ... the worker's own rules.
 });
 ```
+
+So that a load, a reload or a return to the link always runs the newest build, even when the worker keeps the shell in its cache, pass `{ everyNavigation: true }` as the third argument of `respond`: every navigation, and the requests of the page it creates, then come from the network, and the worker's cache only answers offline. The banner also reads the version at once on every load and whenever the reader comes back to the tab (visible again, focused, or shown again from the back-forward cache).
 
 Without a service worker, nothing more is needed. Details: [docs/feedback-components.md](docs/feedback-components.md).
 

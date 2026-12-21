@@ -178,6 +178,61 @@ test('a tab coming back to the foreground or online reads at once, unless a read
     page.stop('d');
 });
 
+test('a reader coming back to the window (focus) reads at once, unless a read has just run', async () => {
+    reset();
+    const dotnet = bridge();
+    await page.watch('focus', dotnet, 'version.json', 'version', '1.0.0', 60000);
+
+    window.dispatch('focus');
+    assert.equal(reads.length, 1, 'a read ran a moment ago');
+
+    now += 5000;
+    answers = [{ body: '{"version":"1.2.0"}' }];
+    window.dispatch('focus');
+    await settle();
+    assert.equal(reads.length, 2);
+    assert.deepEqual(dotnet.calls, [['OnNewVersion', '1.2.0']]);
+    assert.equal(window.count('focus'), 0, 'the watch lets go of the focus once it has reported');
+    assert.equal(window.count('pageshow'), 0, 'and of pageshow');
+    page.stop('focus');
+});
+
+test('a page shown again from the back-forward cache reads at once, even right after a read', async () => {
+    reset();
+    const dotnet = bridge();
+    await page.watch('bfcache', dotnet, 'version.json', 'version', '1.0.0', 60000);
+
+    window.dispatch('pageshow', { persisted: false });
+    assert.equal(reads.length, 1, 'a page shown normally keeps the spacing');
+
+    answers = [{ body: '{"version":"1.3.0"}' }];
+    window.dispatch('pageshow', { persisted: true });
+    await settle();
+    assert.equal(reads.length, 2, 'the restored page reads without waiting for the spacing');
+    assert.deepEqual(dotnet.calls, [['OnNewVersion', '1.3.0']]);
+    page.stop('bfcache');
+});
+
+test('a page shown normally after the spacing reads at once, a hidden one does not', async () => {
+    reset();
+    const dotnet = bridge();
+    await page.watch('shown', dotnet, 'version.json', 'version', '1.0.0', 60000);
+
+    now += 5000;
+    document.visibilityState = 'hidden';
+    window.dispatch('pageshow', { persisted: false });
+    window.dispatch('focus');
+    assert.equal(reads.length, 1);
+
+    document.visibilityState = 'visible';
+    window.dispatch('pageshow', { persisted: false });
+    await settle();
+    assert.equal(reads.length, 2);
+    page.stop('shown');
+    assert.equal(window.count('focus'), 0, 'a stopped watch lets go of the focus');
+    assert.equal(window.count('pageshow'), 0, 'and of pageshow');
+});
+
 test('a new service worker found by the browser is read for at once', async () => {
     reset();
     const dotnet = bridge();
@@ -454,6 +509,30 @@ test('a failed or refused network answer falls back to the worker, and keeps no 
     serve({ ok: false, type: 'basic' });
     helper.handleMessage({ data: { type: helper.message } });
     assert.equal(await helper.respond(fetchEvent(request('/', 'navigate')), async () => undefined), 'network error');
+});
+
+test('with everyNavigation, every navigation and the requests of its page come from the network, without the message', async () => {
+    serve({ ok: true, type: 'basic', body: 'newest' });
+    now += 10_000; // No message window is open.
+    const options = { everyNavigation: true };
+    assert.equal(helper.respond(fetchEvent(request('/', 'navigate'), { resultingClientId: 'x' }), cached), null, 'without the option, the worker answers');
+
+    for (const [path, client] of [['/', 'load-1'], ['/', 'load-2'], ['/orders/42', 'load-3']]) {
+        const navigation = await helper.respond(fetchEvent(request(path, 'navigate'), { resultingClientId: client }), cached, options);
+        assert.equal(navigation.body, 'newest', `the navigation to ${path} comes from the network`);
+        assert.deepEqual(network.at(-1), { url: `https://app.test${path}`, options: { cache: 'no-cache' } });
+    }
+
+    const script = await helper.respond(fetchEvent(request('/app.js'), { clientId: 'load-3' }), cached, options);
+    assert.equal(script.body, 'newest', 'the requests of a page served from the network come from the network too');
+    assert.equal(helper.respond(fetchEvent(request('/app.js'), { clientId: 'old-page' }), cached, options), null, 'a page the worker served keeps its rules');
+    assert.equal(helper.respond(fetchEvent(request('/', 'navigate', 'POST')), cached, options), null);
+    assert.equal(helper.respond(fetchEvent({ url: 'https://other.test/', mode: 'navigate', method: 'GET' }), cached, options), null);
+    assert.equal(helper.respond(fetchEvent(request('/', 'navigate')), cached, { everyNavigation: 'yes' }), null, 'only true turns it on');
+
+    serve(new Error('offline'));
+    assert.equal(await helper.respond(fetchEvent(request('/', 'navigate'), { resultingClientId: 'offline' }), cached, options), 'from cache', 'offline, the worker answers');
+    assert.equal(helper.respond(fetchEvent(request('/app.js'), { clientId: 'offline' }), cached, options), null, 'and the page it served keeps its rules');
 });
 
 test('a redirected navigation is passed on, and only the last clients are kept', async () => {

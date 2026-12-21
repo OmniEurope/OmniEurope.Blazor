@@ -2,8 +2,9 @@
 // new build at once when the reader asks.
 //
 // Detection. watch() reads the version endpoint at once (the component calls it on its first interactive render), then
-// every interval while the tab is visible, and again, without waiting for the next tick, when the tab comes back to
-// the foreground or online or when the browser finds a new service worker (a new worker is a new deployment). Every
+// every interval while the tab is visible, and again, without waiting for the next tick, when the reader comes back to
+// the tab (it becomes visible, the window gets the focus, or the browser shows it again from its back-forward cache),
+// when it comes back online, or when the browser finds a new service worker (a new worker is a new deployment). Every
 // read asks the network (cache 'no-store'), so neither the HTTP cache nor a service worker that honours the cache
 // mode answers it with an old copy. The first read whose version differs from the one the tab started with is
 // reported to .NET once (OnNewVersion); the watch then stops reading and asks the browser to look for the new worker
@@ -125,12 +126,16 @@ function unhook(watch) {
     clearInterval(watch.timer);
     document.removeEventListener('visibilitychange', watch.onReturn);
     window.removeEventListener('online', watch.onReturn);
+    window.removeEventListener('focus', watch.onReturn);
+    window.removeEventListener('pageshow', watch.onShow);
     watch.registration?.removeEventListener('updatefound', watch.onWorker);
 }
 
 /**
- * Starts watching the version endpoint for the component identified by id: a first read now, then one every
- * intervalMs while the tab is visible, and one when the tab returns or a new service worker is found.
+ * Starts watching the version endpoint for the component identified by id: a first read now (the page's load or
+ * reload), then one every intervalMs while the tab is visible, and one when the reader returns to the tab (visible
+ * again, focused, shown again from the back-forward cache), when it is online again, or when a new service worker is
+ * found.
  */
 export function watch(id, bridge, url, property, current, intervalMs) {
     stop(id);
@@ -150,6 +155,15 @@ export function watch(id, bridge, url, property, current, intervalMs) {
             void check(state);
         }
     };
+    // A page the browser shows again from its back-forward cache (back, forward, or the link followed again) kept the
+    // state it had when it was left, possibly long ago: it reads at once, whatever the spacing.
+    state.onShow = event => {
+        if (event?.persisted) {
+            void check(state);
+        } else {
+            state.onReturn();
+        }
+    };
     state.onWorker = () => void check(state);
     state.timer = setInterval(() => {
         if (document.visibilityState !== 'hidden') {
@@ -158,6 +172,8 @@ export function watch(id, bridge, url, property, current, intervalMs) {
     }, intervalMs);
     document.addEventListener('visibilitychange', state.onReturn);
     window.addEventListener('online', state.onReturn);
+    window.addEventListener('focus', state.onReturn);
+    window.addEventListener('pageshow', state.onShow);
     // Without a registration, the reads alone find the deployment.
     serviceWorkers()?.getRegistration()
         .catch(error => {

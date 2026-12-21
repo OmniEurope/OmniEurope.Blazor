@@ -13,8 +13,8 @@ namespace LyraEuropa.Blazor.Components;
 /// <remarks>
 /// <para>
 /// The banner reads <see cref="VersionUrl"/> on its first interactive render, then every <see cref="CheckInterval"/>
-/// while the tab is visible, and again at once when the tab comes back to the foreground or online, or when the
-/// browser finds a new service worker. Every read asks the network (<c>cache: 'no-store'</c>). The first version
+/// while the tab is visible, and again at once when the reader comes back to the tab (visible again, focused, or shown
+/// again from the back-forward cache), when it comes back online, or when the browser finds a new service worker. Every read asks the network (<c>cache: 'no-store'</c>). The first version
 /// that differs from <see cref="CurrentVersion"/> shows the banner, with its button, in the same render; the reads
 /// then stop. A failed read (offline, a file being replaced) is not a new version.
 /// </para>
