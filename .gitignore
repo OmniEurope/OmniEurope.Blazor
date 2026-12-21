@@ -10,3 +10,6 @@ coverage/
 *.nupkg
 *.snupkg
 appsettings.Local.json
+
+# Local planning files, never published
+/docs/plans/
