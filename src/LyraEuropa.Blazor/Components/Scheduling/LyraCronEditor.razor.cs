@@ -29,7 +29,8 @@ namespace LyraEuropa.Blazor.Components;
 /// host at once. Once the last call has ended, the editor shows the last value the host passed: the one raised, the one
 /// the host wrote instead, or, when the host refused it or its handler failed, the former one. A host that has not
 /// rendered since the choice has refused nothing: its next render tells, or the failure of its handler. An exception of
-/// the handler goes to the enclosing error boundary.
+/// the handler goes to the enclosing error boundary. While a save is in progress, a host that assigns the value only at
+/// the end still holds the former one, and a form submitted then submits that one: the host disables submission until then.
 /// </para>
 /// <para>
 /// A host whose handler is asynchronous returns its task. With one it does not return (<c>async void</c>), the call ends
@@ -38,7 +39,8 @@ namespace LyraEuropa.Blazor.Components;
 /// </para>
 /// <para>
 /// A typed text that is not the bound value stays, and holds the form, whatever value the host passes; a simple choice
-/// picked next starts from that value. A locked editor (<see cref="Disabled"/> or <see cref="ReadOnly"/>), where nobody can
+/// picked next starts from that value, or, while a save is in progress, from the expression being saved. A locked editor
+/// (<see cref="Disabled"/> or <see cref="ReadOnly"/>), where nobody can
 /// finish the text, shows the value in its place, or the expression being saved; another <see cref="Format"/> replaces the
 /// text too. To show the value in place of the text without either, the host marks the field as unmodified in the <see cref="EditContext"/>
 /// (<see cref="EditContext.MarkAsUnmodified()"/>) and renders, or gives the editor another <c>@key</c>. A mark set while
