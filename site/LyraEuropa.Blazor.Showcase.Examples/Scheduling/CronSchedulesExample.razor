@@ -1,0 +1,21 @@
+@* Other schedules on the same editor: an empty value (nothing is written until a setting changes), a server reboot
+   in five fields, an expression no simple choice writes (read field by field), and a text the editor refuses (its
+   error stays under the field and the bound value is kept). *@
+<LyraStack Gap="LyraSpacing.Large">
+    <LyraFormField For="cron-empty">
+        <LabelContent>No schedule yet</LabelContent>
+        <ChildContent><LyraCronEditor Id="cron-empty" @bind-Value="Empty" /></ChildContent>
+    </LyraFormField>
+    <LyraFormField For="cron-reboot" Description="Sundays at 03:00 server time.">
+        <LabelContent>Server reboot</LabelContent>
+        <ChildContent><LyraCronEditor Id="cron-reboot" @bind-Value="Reboot" TimeZoneLabel="Server time" /></ChildContent>
+    </LyraFormField>
+    <LyraFormField For="cron-custom" Description="Every 20 minutes from 08:00 to 18:59 on weekdays.">
+        <LabelContent>Business hours check</LabelContent>
+        <ChildContent><LyraCronEditor Id="cron-custom" @bind-Value="Custom" /></ChildContent>
+    </LyraFormField>
+    <LyraFormField For="cron-invalid" Description="A value that is not an expression is shown with its error and kept.">
+        <LabelContent>Invalid value</LabelContent>
+        <ChildContent><LyraCronEditor Id="cron-invalid" @bind-Value="Invalid" /></ChildContent>
+    </LyraFormField>
+</LyraStack>

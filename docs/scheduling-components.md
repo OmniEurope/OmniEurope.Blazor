@@ -1,8 +1,8 @@
 # Planification (famille Scheduling)
 
 La famille Scheduling réunit ce qui place des éléments dans le temps : l'agenda (`LyraScheduler`, qui
-dessine lui-même ses trois vues jour, semaine et mois), la frise `LyraTimeline`, le diagramme de Gantt `LyraGantt` et le déroulement d'étapes
-`LyraStepTimeline`. Tout est dessiné en HTML et en SVG ; aucune position n'est posée par un attribut
+dessine lui-même ses trois vues jour, semaine et mois), la frise `LyraTimeline`, le diagramme de Gantt `LyraGantt`, le déroulement d'étapes
+`LyraStepTimeline` et l'éditeur d'expression cron `LyraCronEditor`. Tout est dessiné en HTML et en SVG ; aucune position n'est posée par un attribut
 `style` ni par un script : la frise se place par des classes, le Gantt et le déroulement par des
 attributs géométriques SVG.
 
@@ -228,6 +228,55 @@ visible, une fin antérieure à son début (horloges en désaccord) est ramenée
 exécution sans durée donne à chaque barre toute la largeur. Les durées s'écrivent comme dans un
 journal : `42s`, `3m05`, `1h20`. Chaque ligne annonce son statut et son départ par un texte réservé
 aux lecteurs d'écran (« en échec, démarrée à 1m00, durée 2m00 »).
+
+## Expression cron : `LyraCronEditor`
+
+```razor
+<LyraCronEditor @bind-Value="Planification" Format="LyraCronFormat.WithSeconds" TimeZoneLabel="UTC" />
+```
+
+Un éditeur d'expression cron lié à un `string` (`Value`/`ValueChanged`/`ValueExpression`, donc dans un `EditForm`
+comme les autres champs). Il sert à planifier un redémarrage de serveur ou des pipelines de nuit
+(`0 30 1 * * 1,5`, six champs avec secondes, en UTC) : on règle une planification sans connaître la syntaxe,
+et la syntaxe reste disponible.
+
+| Paramètre | Rôle |
+| --- | --- |
+| `Value` / `ValueChanged` | L'expression. Nulle ou vide : aucune planification, l'éditeur montre « Aucune planification définie » et la valeur reste nulle tant qu'aucun réglage ne change. |
+| `Format` | `LyraCronFormat.Standard` (défaut) : cinq champs (minute, heure, jour du mois, mois, jour de la semaine). `LyraCronFormat.WithSeconds` : six champs, les secondes d'abord. Un changement de format relit la valeur ; une expression de l'autre format est une erreur affichée, jamais réécrite. |
+| `TimeZone` | Le fuseau (`TimeZoneInfo?`, UTC si nul) dans lequel les champs sont lus, donc celui des prochaines exécutions. |
+| `TimeZoneLabel` | Le nom du fuseau écrit sous le sens de la planification (`string?`) ; l'identifiant de `TimeZone` (`UTC` par défaut) si nul. |
+| `Label` | Nomme le groupe ; nul, le libellé de l'`LyraFormField` englobant (par `aria-labelledby`), sinon « Planification ». |
+| `Disabled`, `ReadOnly` | Désactive tous les champs ; ou montre la planification, son sens et ses exécutions sans laisser l'expression changer. |
+
+`Id`, `Class`, `Size` et `PresetName` sont ceux de `LyraInputBase` ([public-api-conventions.md](public-api-conventions.md)).
+
+- **Choix simples** (une barre de sélection) : tous les jours à HH:MM ; des jours de la semaine choisis (sept boutons
+  à bascule, dans l'ordre de la culture, au moins un reste choisi) à HH:MM ; toutes les N heures (1 à 23) à la minute
+  voulue ; un jour du mois (1 à 31) à HH:MM. Chacun n'affiche que ses réglages et écrit son expression (`30 1 * * 1,5`,
+  `0 */6 * * *`) ; avec `WithSeconds` le champ des secondes vaut 0. Une valeur hors bornes est ramenée à la borne et le champ
+  montre le nombre retenu.
+- **Avancé** : le champ de l'expression brute, avec les noms des champs dans l'ordre. Chaque frappe est relue ;
+  tant que le texte n'est pas une expression valide du format, l'erreur s'affiche sous le champ (`role="alert"`, relié
+  par `aria-describedby`) et **la valeur liée n'est pas modifiée**. Une valeur liée invalide est montrée telle quelle, avec
+  son erreur, et conservée. Choisir « Avancé » ne change rien à la valeur.
+- **Lecture d'une expression existante** : une expression qu'un choix simple écrirait (aux équivalences près :
+  `*/6`, `0,6,12,18` ou `0-23/6` sont « toutes les 6 h »), est montrée avec ce choix et ses réglages ; toute autre expression
+  valide sélectionne « Avancé ». Rien n'est réécrit à la lecture.
+- **Syntaxe lue** : `*`, valeurs, plages `a-b`, listes, pas (`*/n`, `a-b/n`, `a/n`), noms anglais à trois lettres des mois et
+  des jours, `7` pour dimanche, `?` pour `*` dans les deux champs de jours. Quand les deux champs de jours sont restreints, un jour
+  convient si l'un des deux convient (cron classique). `L`, `W`, `#` et les macros (`@daily`) ne sont pas lus : ces
+  expressions sont refusées, pas interprétées de travers.
+- **Sens et prochaines exécutions** : une phrase dans la langue de l'interface (une phrase complète pour les quatre choix,
+  une lecture champ par champ pour une expression libre) et les cinq prochaines exécutions (`<time datetime>`), calculées par
+  l'éditeur sans dépendance (un lecteur interne, aucun paquet ajouté) à partir de l'horloge de l'hôte (`TimeProvider`),
+  dans `TimeZone`. Une heure locale qui n'existe pas (le changement d'heure d'avril à Paris) a lieu au premier instant après le
+  saut ; une heure répétée (le changement d'octobre) n'a lieu qu'une fois, à son premier instant. Un « toutes les N heures »
+  ne rejoue donc pas l'heure répétée, ce qu'un planificateur qui rejoue les heures répétées ferait. Les dates et les noms
+  de jours suivent `CurrentCulture`, les textes `CurrentUICulture` (les 24 langues du paquet).
+- **Accessibilité** : un groupe nommé, la barre de sélection en `radiogroup`, des champs numériques nommés (« Heures »,
+  « Minutes »), des boutons de jour à `aria-pressed` et au nom complet du jour, une phrase en `role="status"`.
+  Aucun style en ligne ; la mise en page passe à la ligne dans un conteneur étroit.
 
 ## Preuves et limites
 

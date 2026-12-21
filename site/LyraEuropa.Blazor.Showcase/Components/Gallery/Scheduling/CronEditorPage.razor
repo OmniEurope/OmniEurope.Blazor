@@ -1,0 +1,51 @@
+@page "/components/cron-editor"
+@using LyraEuropa.Blazor.Showcase.Examples.Scheduling
+
+<GalleryPageFrame Slug="cron-editor">
+    <Settings>
+        <LyraSettingsSection Title="@Text["CronEditorSettingsTitle"]" Description="@Text["CronEditorSettingsDescription"]">
+            <LyraSettingsTile Title="@Text["CronEditorFormat"]" Description="@Text["CronEditorFormatDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <Details>
+                    <LyraSelectBar TValue="LyraCronFormat"
+                                   Options="FormatOptions"
+                                   @bind-Value="Format"
+                                   Label="@Text["CronEditorFormat"]" />
+                </Details>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CronEditorParis"]" Description="@Text["CronEditorParisDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Globe" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="UseParis" aria-label="@Text["CronEditorParis"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CronEditorDisabled"]" Description="@Text["CronEditorDisabledDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Disabled" aria-label="@Text["CronEditorDisabled"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
+            <LyraSettingsTile Title="@Text["CronEditorReadOnly"]" Description="@Text["CronEditorReadOnlyDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="ReadOnly" aria-label="@Text["CronEditorReadOnly"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CronEditorPreviewTitle"]</HeaderContent>
+            <ChildContent>
+                <CronEditorExample Format="Format" UseParis="UseParis" Disabled="Disabled" ReadOnly="ReadOnly" />
+            </ChildContent>
+        </LyraCard>
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["CronEditorSchedulesTitle"]</HeaderContent>
+            <ChildContent><CronSchedulesExample /></ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

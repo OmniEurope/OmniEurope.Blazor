@@ -897,4 +897,36 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Δείτε τι νέο υπάρχει</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Σημειώσεις έκδοσης</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Δεν περιγράφονται αλλαγές.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>Χρονοπρογραμματισμός</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Τύπος χρονοπρογραμματισμού</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Κάθε μέρα</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Επιλεγμένες ημέρες</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>Κάθε Ν ώρες</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Κάθε μήνα</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Σύνθετο</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Ώρα</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>Ημέρες της εβδομάδας</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>Κάθε</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>Στο λεπτό</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>Ημέρα του μήνα</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Έκφραση cron</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Πεδία, με τη σειρά: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>Επόμενες εκτελέσεις</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Ζώνη ώρας: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>Καμία εκτέλεση τα επόμενα χρόνια.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Δεν έχει οριστεί χρονοπρογραμματισμός.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Δευτερόλεπτα</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Λεπτά</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Ώρες</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>Ημέρες του μήνα</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Μήνες</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>Ημέρες της εβδομάδας</value></data>
+  <data name="CronAny" xml:space="preserve"><value>οποιαδήποτε τιμή</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Εισαγάγετε μια έκφραση cron.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>Αναμένονται {0} πεδία χωρισμένα με κενά.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Μη έγκυρη τιμή στο πεδίο {0}.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Κάθε μέρα στις {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Κάθε εβδομάδα: {0}, στις {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>Κάθε {0} {1}, στο λεπτό {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Κάθε μήνα, την ημέρα {0}, στις {1}.</value></data>
 </root>

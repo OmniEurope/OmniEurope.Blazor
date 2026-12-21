@@ -36,6 +36,7 @@ component LyraEuropa.Blazor.Components.LyraConnectionOverlay
 component LyraEuropa.Blazor.Components.LyraContextMenu
 component LyraEuropa.Blazor.Components.LyraCopyButton
 component LyraEuropa.Blazor.Components.LyraCountryFlag
+component LyraEuropa.Blazor.Components.LyraCronEditor
 component LyraEuropa.Blazor.Components.LyraDataAnnotationsValidator
 component LyraEuropa.Blazor.Components.LyraDataGrid<TItem>
 component LyraEuropa.Blazor.Components.LyraDataGridColumn<TItem>
@@ -228,6 +229,7 @@ ctor public LyraEuropa.Blazor.Components.LyraConnectionOverlay()
 ctor public LyraEuropa.Blazor.Components.LyraContextMenu()
 ctor public LyraEuropa.Blazor.Components.LyraCopyButton()
 ctor public LyraEuropa.Blazor.Components.LyraCountryFlag()
+ctor public LyraEuropa.Blazor.Components.LyraCronEditor()
 ctor public LyraEuropa.Blazor.Components.LyraDataAnnotationsValidator()
 ctor public LyraEuropa.Blazor.Components.LyraDataGrid<TItem>()
 ctor public LyraEuropa.Blazor.Components.LyraDataGridColumn<TItem>()
@@ -530,6 +532,8 @@ field public static LyraEuropa.Blazor.Components.LyraConnectionState.Rejected : 
 field public static LyraEuropa.Blazor.Components.LyraControlSize.Large : LyraEuropa.Blazor.Components.LyraControlSize const = 2
 field public static LyraEuropa.Blazor.Components.LyraControlSize.Medium : LyraEuropa.Blazor.Components.LyraControlSize const = 1
 field public static LyraEuropa.Blazor.Components.LyraControlSize.Small : LyraEuropa.Blazor.Components.LyraControlSize const = 0
+field public static LyraEuropa.Blazor.Components.LyraCronFormat.Standard : LyraEuropa.Blazor.Components.LyraCronFormat const = 0
+field public static LyraEuropa.Blazor.Components.LyraCronFormat.WithSeconds : LyraEuropa.Blazor.Components.LyraCronFormat const = 1
 field public static LyraEuropa.Blazor.Components.LyraDataGridAggregate.Average : LyraEuropa.Blazor.Components.LyraDataGridAggregate const = 2
 field public static LyraEuropa.Blazor.Components.LyraDataGridAggregate.Count : LyraEuropa.Blazor.Components.LyraDataGridAggregate const = 5
 field public static LyraEuropa.Blazor.Components.LyraDataGridAggregate.Max : LyraEuropa.Blazor.Components.LyraDataGridAggregate const = 4
@@ -1234,6 +1238,9 @@ method protected override LyraEuropa.Blazor.Components.LyraContextMenu.OnAfterRe
 method protected override LyraEuropa.Blazor.Components.LyraContextMenu.OnParametersSet() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraCopyButton.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraCountryFlag.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override LyraEuropa.Blazor.Components.LyraCronEditor.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override LyraEuropa.Blazor.Components.LyraCronEditor.OnParametersSet() : System.Void
+method protected override LyraEuropa.Blazor.Components.LyraCronEditor.TryParseValueFromString(System.String? value, out System.String result, out System.String validationErrorMessage) : System.Boolean
 method protected override LyraEuropa.Blazor.Components.LyraDataAnnotationsValidator.OnParametersSet() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraDataGrid<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraDataGrid<TItem>.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
@@ -3061,6 +3068,12 @@ property public LyraEuropa.Blazor.Components.LyraCopyButton.Variant : LyraEuropa
 property public LyraEuropa.Blazor.Components.LyraCountryFlag.CountryCode : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraCountryFlag.ImageUrlTemplate : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraCountryFlag.ShowCode : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraCronEditor.Disabled : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraCronEditor.Format : LyraEuropa.Blazor.Components.LyraCronFormat {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraCronEditor.Label : System.String? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraCronEditor.ReadOnly : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraCronEditor.TimeZone : System.TimeZoneInfo? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraCronEditor.TimeZoneLabel : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraDataAnnotationsValidator.Localizer : Microsoft.Extensions.Localization.IStringLocalizer? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraDataGrid<TItem>.AllGroupsExpanded : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraDataGrid<TItem>.AllowAlternatingRows : System.Boolean {get(public);set(public)} [Parameter]
@@ -4905,6 +4918,8 @@ type public LyraEuropa.Blazor.Components.LyraContextMenu [class] : LyraEuropa.Bl
 type public LyraEuropa.Blazor.Components.LyraControlSize [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
 type public LyraEuropa.Blazor.Components.LyraCopyButton [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IAsyncDisposable
 type public LyraEuropa.Blazor.Components.LyraCountryFlag [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent
+type public LyraEuropa.Blazor.Components.LyraCronEditor [class] : LyraEuropa.Blazor.Components.LyraInputBase<System.String>, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
+type public LyraEuropa.Blazor.Components.LyraCronFormat [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
 type public LyraEuropa.Blazor.Components.LyraDataAnnotationsValidator [class, sealed] : Microsoft.AspNetCore.Components.ComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public LyraEuropa.Blazor.Components.LyraDataGrid<TItem> [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.IGridHost<TItem>, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IAsyncDisposable
 type public LyraEuropa.Blazor.Components.LyraDataGridAggregate [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32

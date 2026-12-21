@@ -897,4 +897,36 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Katso uutuudet</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Julkaisutiedot</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Muutoksia ei ole kuvattu.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>Ajoitus</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Ajoituksen tyyppi</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Joka päivä</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Valitut päivät</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>Joka N. tunti</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Joka kuukausi</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Lisäasetukset</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Kellonaika</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>Viikonpäivät</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>Joka</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>Minuutilla</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>Kuukauden päivä</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Cron-lauseke</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Kentät järjestyksessä: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>Seuraavat suoritukset</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Aikavyöhyke: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>Ei suorituksia tulevina vuosina.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Ajoitusta ei ole määritetty.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Sekunnit</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Minuutit</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Tunnit</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>Kuukauden päivät</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Kuukaudet</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>Viikonpäivät</value></data>
+  <data name="CronAny" xml:space="preserve"><value>mikä tahansa arvo</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Anna cron-lauseke.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>Odotetaan {0} välilyönnein erotettua kenttää.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Virheellinen arvo kentässä {0}.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Joka päivä klo {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Joka viikko: {0}, klo {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>Joka {0} {1}, minuutilla {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Joka kuukausi, päivänä {0}, klo {1}.</value></data>
 </root>

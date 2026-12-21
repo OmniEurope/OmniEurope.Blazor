@@ -897,4 +897,36 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Féach cad atá nua</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Nótaí eisiúna</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Níl aon athrú curtha síos.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>Sceideal</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Cineál sceidil</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Gach lá</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Laethanta roghnaithe</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>Gach N uair</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Gach mí</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Casta</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Am</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>Laethanta na seachtaine</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>Gach</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>Ag nóiméad</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>Lá den mhí</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Slonn cron</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Réimsí, in ord: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>An chéad rith eile</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Crios ama: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>Gan rith sna blianta amach romhainn.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Níl aon sceideal socraithe.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Soicindí</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Nóiméid</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Uaireanta</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>Laethanta den mhí</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Míonna</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>Laethanta na seachtaine</value></data>
+  <data name="CronAny" xml:space="preserve"><value>aon luach</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Cuir slonn cron isteach.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>Táthar ag súil le {0} réimse scartha le spásanna.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Luach neamhbhailí sa réimse {0}.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Gach lá ag {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Gach seachtain: {0}, ag {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>Gach {0} {1}, ag nóiméad {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Gach mí, ar lá {0}, ag {1}.</value></data>
 </root>

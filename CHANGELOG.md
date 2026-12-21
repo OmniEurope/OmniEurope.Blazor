@@ -2,6 +2,17 @@
 
 Notable changes to this project are documented here, following the Keep a Changelog format.
 
+## [Unreleased]
+
+### Added
+
+- `LyraCronEditor` and `LyraCronFormat`: an editor for a cron expression bound to a string. Simple choices (every
+  day, chosen weekdays, every N hours, a day of the month) write the expression; an advanced field takes the raw
+  expression and shows its error without overwriting the bound value; a sentence in the interface language says what
+  it means and the next five runs are listed in `TimeZone` (computed in the editor from the host `TimeProvider`,
+  Daylight Saving Time aware, no new dependency). `Format` selects five fields or six with the seconds, `TimeZoneLabel`
+  names the zone. Texts in the 24 languages of the package.
+
 ## [1.0.0]
 
 Formerly OmniEurope.Blazor. The package is renamed LyraEuropa.Blazor and its version restarts at 1.0.0. The

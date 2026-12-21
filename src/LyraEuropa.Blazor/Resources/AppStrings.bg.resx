@@ -897,4 +897,36 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Вижте новостите</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Бележки по версиите</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Няма описани промени.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>График</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Вид график</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Всеки ден</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Избрани дни</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>На всеки N часа</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Всеки месец</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Разширен</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Час</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>Дни от седмицата</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>На всеки</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>В минута</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>Ден от месеца</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Cron израз</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Полета, по ред: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>Следващи изпълнения</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Часова зона: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>Няма изпълнение през следващите години.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Не е зададен график.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Секунди</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Минути</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Часове</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>Дни от месеца</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Месеци</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>Дни от седмицата</value></data>
+  <data name="CronAny" xml:space="preserve"><value>всяка стойност</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Въведете cron израз.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>Очакват се {0} полета, разделени с интервали.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Невалидна стойност в полето {0}.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Всеки ден в {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Всяка седмица: {0}, в {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>На всеки {0} {1}, в минута {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Всеки месец, на ден {0}, в {1}.</value></data>
 </root>

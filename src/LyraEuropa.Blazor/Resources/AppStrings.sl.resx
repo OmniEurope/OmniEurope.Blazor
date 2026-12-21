@@ -897,4 +897,36 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Prikaži novosti</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Opombe ob izdaji</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Ni opisanih sprememb.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>Urnik</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Vrsta urnika</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Vsak dan</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Izbrani dnevi</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>Vsakih N ur</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Vsak mesec</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Napredno</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Ura</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>Dnevi v tednu</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>Vsakih</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>Ob minuti</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>Dan v mesecu</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Izraz cron</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Polja po vrsti: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>Naslednji zagoni</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Časovni pas: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>V prihodnjih letih ni zagonov.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Urnik ni nastavljen.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Sekunde</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Minute</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Ure</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>Dnevi v mesecu</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Meseci</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>Dnevi v tednu</value></data>
+  <data name="CronAny" xml:space="preserve"><value>poljubna vrednost</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Vnesite izraz cron.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>Pričakovanih je {0} polj, ločenih s presledki.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Neveljavna vrednost v polju {0}.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Vsak dan ob {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Vsak teden: {0}, ob {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>Vsakih {0} {1}, ob minuti {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Vsak mesec, na dan {0}, ob {1}.</value></data>
 </root>

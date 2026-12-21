@@ -897,4 +897,36 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Se nyhederne</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Versionsnoter</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Ingen ændringer er beskrevet.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>Tidsplan</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Type af tidsplan</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Hver dag</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Valgte dage</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>Hver N. time</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Hver måned</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Avanceret</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Tidspunkt</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>Ugedage</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>Hver</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>I minut</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>Dag i måneden</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Cron-udtryk</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Felter i rækkefølge: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>Næste kørsler</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Tidszone: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>Ingen kørsel i de kommende år.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Ingen tidsplan er angivet.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Sekunder</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Minutter</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Timer</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>Dage i måneden</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Måneder</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>Ugedage</value></data>
+  <data name="CronAny" xml:space="preserve"><value>enhver værdi</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Angiv et cron-udtryk.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>Der forventes {0} felter adskilt af mellemrum.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Ugyldig værdi i feltet {0}.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Hver dag kl. {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Hver uge: {0}, kl. {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>Hver {0} {1}, i minut {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Hver måned, på dag {0}, kl. {1}.</value></data>
 </root>

@@ -1,0 +1,19 @@
+@* A cron expression bound to a string. The kind of schedule writes the expression, the Advanced choice takes it raw
+   and refuses an invalid text without touching the bound value, and the meaning and the next five runs follow the
+   zone. Format picks five fields or six with the seconds; TimeZone is the zone the fields are read in and
+   TimeZoneLabel the name shown to the reader. *@
+<LyraStack Gap="LyraSpacing.Small">
+    <LyraFormField For="cron-schedule" Description="@Description">
+        <LabelContent>@Title</LabelContent>
+        <ChildContent>
+            <LyraCronEditor Id="cron-schedule"
+                            @bind-Value="Schedule"
+                            Format="Format"
+                            TimeZone="Zone"
+                            TimeZoneLabel="@ZoneLabel"
+                            Disabled="Disabled"
+                            ReadOnly="ReadOnly" />
+        </ChildContent>
+    </LyraFormField>
+    <LyraText Tone="LyraTextTone.Muted">Bound value: <code>@(Schedule ?? "null")</code></LyraText>
+</LyraStack>

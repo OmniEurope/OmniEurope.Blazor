@@ -897,4 +897,36 @@
   <data name="WhatsNewShow" xml:space="preserve"><value>Skatīt jaunumus</value></data>
   <data name="ReleaseNotesTitle" xml:space="preserve"><value>Laidiena piezīmes</value></data>
   <data name="ReleaseNotesEmpty" xml:space="preserve"><value>Izmaiņas nav aprakstītas.</value></data>
+  <data name="CronLabel" xml:space="preserve"><value>Grafiks</value></data>
+  <data name="CronPresetLabel" xml:space="preserve"><value>Grafika veids</value></data>
+  <data name="CronPresetDaily" xml:space="preserve"><value>Katru dienu</value></data>
+  <data name="CronPresetWeekly" xml:space="preserve"><value>Izvēlētās dienas</value></data>
+  <data name="CronPresetHours" xml:space="preserve"><value>Ik pēc N stundām</value></data>
+  <data name="CronPresetMonthly" xml:space="preserve"><value>Katru mēnesi</value></data>
+  <data name="CronPresetCustom" xml:space="preserve"><value>Paplašināts</value></data>
+  <data name="CronTimeLabel" xml:space="preserve"><value>Laiks</value></data>
+  <data name="CronWeekdaysLabel" xml:space="preserve"><value>Nedēļas dienas</value></data>
+  <data name="CronEveryLabel" xml:space="preserve"><value>Ik pēc</value></data>
+  <data name="CronAtMinuteLabel" xml:space="preserve"><value>Minūtē</value></data>
+  <data name="CronDayOfMonthLabel" xml:space="preserve"><value>Mēneša diena</value></data>
+  <data name="CronExpressionLabel" xml:space="preserve"><value>Cron izteiksme</value></data>
+  <data name="CronFieldsHint" xml:space="preserve"><value>Lauki secībā: {0}.</value></data>
+  <data name="CronNextRunsLabel" xml:space="preserve"><value>Nākamās izpildes</value></data>
+  <data name="CronTimeZone" xml:space="preserve"><value>Laika josla: {0}</value></data>
+  <data name="CronNoRuns" xml:space="preserve"><value>Tuvākajos gados izpildes nav.</value></data>
+  <data name="CronEmpty" xml:space="preserve"><value>Grafiks nav iestatīts.</value></data>
+  <data name="CronFieldSecond" xml:space="preserve"><value>Sekundes</value></data>
+  <data name="CronFieldMinute" xml:space="preserve"><value>Minūtes</value></data>
+  <data name="CronFieldHour" xml:space="preserve"><value>Stundas</value></data>
+  <data name="CronFieldDayOfMonth" xml:space="preserve"><value>Mēneša dienas</value></data>
+  <data name="CronFieldMonth" xml:space="preserve"><value>Mēneši</value></data>
+  <data name="CronFieldDayOfWeek" xml:space="preserve"><value>Nedēļas dienas</value></data>
+  <data name="CronAny" xml:space="preserve"><value>jebkura vērtība</value></data>
+  <data name="CronErrorEmpty" xml:space="preserve"><value>Ievadiet cron izteiksmi.</value></data>
+  <data name="CronErrorFieldCount" xml:space="preserve"><value>Tiek gaidīti {0} lauki, atdalīti ar atstarpēm.</value></data>
+  <data name="CronErrorField" xml:space="preserve"><value>Nederīga vērtība laukā {0}.</value></data>
+  <data name="CronDescDaily" xml:space="preserve"><value>Katru dienu plkst. {0}.</value></data>
+  <data name="CronDescWeekly" xml:space="preserve"><value>Katru nedēļu: {0}, plkst. {1}.</value></data>
+  <data name="CronDescHours" xml:space="preserve"><value>Ik pēc {0} {1}, minūtē {2}.</value></data>
+  <data name="CronDescMonthly" xml:space="preserve"><value>Katru mēnesi, {0}. dienā, plkst. {1}.</value></data>
 </root>
