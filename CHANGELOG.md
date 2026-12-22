@@ -36,6 +36,11 @@ For a host that used OmniEurope.Blazor, every public name changes with its prefi
 
 ### Added
 
+- `LyraSystemJournalPage`, the first ready-made page of the package: the logs of an application, with their filters, the
+  lines set aside by exclusion rules, the detail of a line, the rules, the download and the purge, and new lines that come
+  in by themselves without a visible reload. It reads an `ILyraJournalSource` the application provides; the documentation
+  gives a complete adapter for the JSON API of LyraEuropa.Diagnostics (`docs/system-journal.md`). `LyraJournalRules` and
+  `LyraJournalEntryView` are usable on their own.
 - `LyraLoadingState.Background()`: loads tracked inside this scope count for nothing, so an automatic refresh never shows
   `LyraLoadingBar`. The mark follows the asynchronous call down to an HTTP handler that tracks every request, which does
   not change.
@@ -121,6 +126,8 @@ For a host that used OmniEurope.Blazor, every public name changes with its prefi
 
 ### Fixed
 
+- A virtual `LyraDataGrid` with a `Load` that fails no longer asks again at each render, without end: the failure stays on
+  screen, and the reader (Retry, a scroll) or a refresh asks again.
 - `LyraHeader` stays on one line in a narrow window, where it wrapped and pushed the user menu to a second line. The brand
   gives way first: its name is cut by an ellipsis, then leaves the screen under 40rem when a logo or `BrandContent` stands
   for it, and remains the accessible name of the home link. A header that holds a `LyraSiteSearch` still wraps.

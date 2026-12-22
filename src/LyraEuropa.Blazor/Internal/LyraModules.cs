@@ -89,6 +89,9 @@ internal static class LyraModules
     /// <summary>The structured document editor: the plain-text editing of the runs of a paragraph, read back by their identifier.</summary>
     internal const string StructuredDocument = Root + "lyra-structured-document.js";
 
+    /// <summary>The system journal page: whether its tab is shown and whether its lines are at their top.</summary>
+    internal const string SystemJournal = Root + "lyra-system-journal.js";
+
     /// <summary>The theme scope: applying and clearing its tokens.</summary>
     internal const string Theme = Root + "lyra-theme.js";
 

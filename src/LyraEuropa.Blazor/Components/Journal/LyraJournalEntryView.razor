@@ -1,0 +1,36 @@
+@namespace LyraEuropa.Blazor.Components.Journal
+@inherits LyraComponentBase
+
+<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-journal-entry")">
+    <LyraDescriptionList Columns="2">
+        <LyraDescriptionItem Term="@Localize("JournalTimestamp")">@Time</LyraDescriptionItem>
+        <LyraDescriptionItem Term="@Localize("JournalLevel")">
+            <LyraBadge Tone="@JournalWords.Tone(Entry.Level)">
+                <Icon><LyraIcon Name="@JournalWords.Icon(Entry.Level)" /></Icon>
+                <ChildContent>@LevelText</ChildContent>
+            </LyraBadge>
+        </LyraDescriptionItem>
+        @foreach (var (term, value) in Facts)
+        {
+            <LyraDescriptionItem Term="@Localize(term)">@value</LyraDescriptionItem>
+        }
+    </LyraDescriptionList>
+    <LyraCodeBlock Title="@Localize("JournalMessage")" Code="@Entry.Message" Wrap="true" />
+    @if (Entry.Exception is not null)
+    {
+        <LyraCodeBlock Title="@Localize("JournalException")" Code="@Entry.Exception" Wrap="true" />
+    }
+    @if (Entry.Properties.Count > 0)
+    {
+        <LyraDescriptionList Columns="2">
+            @foreach (var property in Entry.Properties)
+            {
+                <LyraDescriptionItem Term="@property.Name">@property.Value</LyraDescriptionItem>
+            }
+        </LyraDescriptionList>
+    }
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Wrap="true">
+        <LyraCopyButton Text="@JournalLineText.Plain(Entry)" />
+        <LyraCopyButton Text="@JournalLineText.Markdown(Entry, LevelText, Time)" Label="@Localize("GridExportCopy")" />
+    </LyraStack>
+</div>

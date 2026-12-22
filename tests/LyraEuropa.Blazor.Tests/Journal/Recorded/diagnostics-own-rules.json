@@ -1,0 +1,65 @@
+[
+  {
+    "request": "GET capabilities",
+    "antiforgery": false,
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": "{\"rules\":true,\"purge\":false,\"download\":false,\"changes\":true,\"source\":\"logs/*.clef\",\"tabs\":[\"journal\",\"excluded\"],\"levels\":[\"Verbose\",\"Debug\",\"Information\",\"Warning\",\"Error\",\"Fatal\"],\"sortFields\":[\"timestamp\",\"level\",\"category\",\"message\",\"correlationId\"],\"filters\":[{\"field\":\"timestamp\",\"operators\":[\"equals\",\"notEquals\",\"greaterThan\",\"greaterThanOrEqual\",\"lessThan\",\"lessThanOrEqual\"]},{\"field\":\"level\",\"operators\":[\"equals\",\"notEquals\",\"in\",\"notIn\",\"greaterThan\",\"greaterThanOrEqual\",\"lessThan\",\"lessThanOrEqual\"]},{\"field\":\"category\",\"operators\":[\"contains\",\"doesNotContain\",\"equals\",\"notEquals\",\"startsWith\",\"endsWith\",\"isNull\",\"isNotNull\",\"isEmpty\",\"isNotEmpty\",\"in\",\"notIn\"]},{\"field\":\"message\",\"operators\":[\"contains\",\"doesNotContain\",\"equals\",\"notEquals\",\"startsWith\",\"endsWith\",\"isNull\",\"isNotNull\",\"isEmpty\",\"isNotEmpty\",\"in\",\"notIn\"]},{\"field\":\"correlationId\",\"operators\":[\"contains\",\"doesNotContain\",\"equals\",\"notEquals\",\"startsWith\",\"endsWith\",\"isNull\",\"isNotNull\",\"isEmpty\",\"isNotEmpty\",\"in\",\"notIn\"]},{\"field\":\"exception\",\"operators\":[\"contains\",\"doesNotContain\",\"equals\",\"notEquals\",\"startsWith\",\"endsWith\",\"isNull\",\"isNotNull\",\"isEmpty\",\"isNotEmpty\",\"in\",\"notIn\"]}],\"pageSize\":50,\"maxPageSize\":200,\"maxTextLength\":200,\"maxRuleLength\":1000,\"maxFilters\":20,\"maxPeriodDays\":36500,\"retentionDays\":null,\"followSeconds\":5,\"ruleEditing\":false,\"categoryMatches\":[\"exact\"]}"
+  },
+  {
+    "request": "GET antiforgery",
+    "antiforgery": false,
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": "{\"headerName\":\"RequestVerificationToken\",\"token\":\"not-kept\"}"
+  },
+  {
+    "request": "POST rules {\"pattern\":\"disk\",\"category\":\"Shop.Host\",\"categoryMatch\":\"exact\",\"enabled\":true}",
+    "antiforgery": true,
+    "status": 204,
+    "contentType": null,
+    "body": ""
+  },
+  {
+    "request": "GET antiforgery",
+    "antiforgery": false,
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": "{\"headerName\":\"RequestVerificationToken\",\"token\":\"not-kept\"}"
+  },
+  {
+    "request": "POST rules {\"pattern\":\"disk\",\"category\":\"Host\",\"categoryMatch\":\"contains\",\"enabled\":true}",
+    "antiforgery": true,
+    "status": 400,
+    "contentType": "application/problem+json",
+    "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"The rule store of this host only adds enabled rules with an exact category.\",\"code\":\"unsupported\"}"
+  },
+  {
+    "request": "GET rules",
+    "antiforgery": false,
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": "{\"rules\":[{\"id\":1,\"pattern\":\"disk\",\"category\":\"Shop.Host\",\"categoryMatch\":\"exact\",\"enabled\":true,\"matchCount\":1}],\"error\":null,\"truncated\":false,\"previewCount\":null}"
+  },
+  {
+    "request": "GET antiforgery",
+    "antiforgery": false,
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": "{\"headerName\":\"RequestVerificationToken\",\"token\":\"not-kept\"}"
+  },
+  {
+    "request": "POST purge {\"days\":30,\"confirmed\":true}",
+    "antiforgery": true,
+    "status": 404,
+    "contentType": null,
+    "body": ""
+  },
+  {
+    "request": "GET download?file=shop-20260131.clef",
+    "antiforgery": false,
+    "status": 404,
+    "contentType": null,
+    "body": ""
+  }
+]
