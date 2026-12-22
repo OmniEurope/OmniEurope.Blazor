@@ -63,6 +63,8 @@ Install the package:
 <PackageReference Include="LyraEuropa.Blazor" Version="1.0.0" />
 ```
 
+A host that used the package under its former name finds every rename in the [changelog](https://github.com/LyraEuropa/LyraEuropa.Blazor/blob/main/CHANGELOG.md).
+
 Register the services:
 
 ```csharp
@@ -188,4 +190,4 @@ One opt-in exception: `LyraCodeEditor` and `LyraDiffViewer` with their default `
 
 ## License
 
-LyraEuropa.Blazor is distributed under the [EUPL-1.2](LICENSE).
+LyraEuropa.Blazor is distributed under the [EUPL-1.2](https://github.com/LyraEuropa/LyraEuropa.Blazor/blob/main/LICENSE). The third-party components and their licenses are listed in [NOTICE.md](https://github.com/LyraEuropa/LyraEuropa.Blazor/blob/main/NOTICE.md).
