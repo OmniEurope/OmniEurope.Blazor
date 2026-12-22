@@ -115,7 +115,7 @@ that it throws leaves the value unchanged and marks the field invalid in its for
 invalid value message.
 
 ```razor
-<LyraAutocomplete TValue="string" @bind-Value="modele" Search="ChercherModelesAsync"
+<LyraAutocomplete TValue="string" @bind-Value="model" Search="SearchModelsAsync"
                   MinimumLength="0" ShowToggle="true" AllowFreeText="true" />
 ```
 
@@ -129,7 +129,7 @@ behaviour comes from the field script (`lyra-focus.js`) and has no effect withou
 of the showcase, "Remplacer en tapant"; proof in a browser: `combo` part of the script probe.
 
 ```razor
-<LyraAutocomplete TValue="string" @bind-Value="modele" Search="ChercherModelesAsync"
+<LyraAutocomplete TValue="string" @bind-Value="model" Search="SearchModelsAsync"
                   MinimumLength="0" ShowToggle="true" AllowFreeText="true" ReplaceTextOnType="true" />
 ```
 
@@ -236,7 +236,7 @@ Bound through `@bind-Files`, the field holds a list of `LyraUploadFile` (name, s
 <LyraUpload Multiple="true" MaximumFiles="5" @bind-Files="attachments" OnFileRemove="DeleteAsync" />
 
 @code {
-    private IReadOnlyList<LyraUploadFile> attachments = [new("rapport.pdf", 1_258_291, "application/pdf")];
+    private IReadOnlyList<LyraUploadFile> attachments = [new("report.pdf", 1_258_291, "application/pdf")];
 
     private Task DeleteAsync(LyraUploadFile file) => storage.DeleteAsync(file.Name);
 }
@@ -258,7 +258,7 @@ The `Upload` delegate receives a `LyraUploadRequest`. The host opens each file t
     {
         if (request.Files.Any(file => file.Size == 0))
         {
-            request.Reject("Un fichier est vide.");
+            request.Reject("A file is empty.");
             return;
         }
 

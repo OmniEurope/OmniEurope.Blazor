@@ -61,7 +61,7 @@ private static readonly IReadOnlyList<LyraHtmlEditorCommand> Commands =
     .. LyraHtmlEditorCommands.Default,
     LyraHtmlEditorCommands.Separator,
     LyraHtmlEditorCommand.Create("signature", "Insert the signature",
-        context => context.InsertHtmlAsync("<p>Le service des dossiers</p>"), LyraIconName.Edit)
+        context => context.InsertHtmlAsync("<p>The case department</p>"), LyraIconName.Edit)
 ];
 ```
 
@@ -285,7 +285,7 @@ extension provides one.
   being crossed (a bold word stays in its sentence), the non-editable elements (`contenteditable="false"`) and the
   text proposed after the cursor excluded. Each block carries its language: the `lang` attribute of the nearest
   element that has one, in the surface or around the editor, then that of the page.
-- `CheckAsync(textes, jeton)` is called at mounting, then when typing pauses (700 ms), for only the
+- `CheckAsync` is called at mounting, then when typing pauses (700 ms), for only the
   blocks whose text has changed; it returns `LyraHtmlEditorProofreadingIssue` values (index of the text, start, length,
   `Kind`, `Message`). An exception of the proofreader discards its answer without touching the document. When nothing has been
   proofread (editor locked by `ReadOnly` or `Disabled`, source face, all proofreaders failing), no block
@@ -311,13 +311,13 @@ cell, `LyraHtmlEditorSelectionNode.ColumnSpan` and `RowSpan` give its merge.
 public sealed class NoteExtension : LyraHtmlEditorExtension
 {
     private static readonly LyraHtmlEditorCommand AddNote = LyraHtmlEditorCommand.Create(
-        "add-note", "Ajouter une note", context => context.InsertHtmlAsync("<span class=\"note\">Note</span>"));
+        "add-note", "Add a note", context => context.InsertHtmlAsync("<span class=\"note\">Note</span>"));
 
     public override IReadOnlyList<LyraHtmlEditorCommand> Commands => [AddNote];
     public override LyraHtmlSanitizerPolicy SanitizerPolicy { get; } = new() { AdditionalCssClasses = ["note"], AllowDataAttributes = true };
     public override IReadOnlyList<LyraHtmlEditorShortcut> Shortcuts { get; } = [new("Ctrl+Shift+N", "add-note")];
     public override IReadOnlyList<LyraHtmlEditorInlineElement> InlineElements { get; } =
-        [new(".note", context => context.ReplaceAsync($"<span class=\"note\">{WebUtility.HtmlEncode(context.Text)} (relue)</span>"))];
+        [new(".note", context => context.ReplaceAsync($"<span class=\"note\">{WebUtility.HtmlEncode(context.Text)} (proofread)</span>"))];
 }
 ```
 
@@ -334,8 +334,8 @@ Without `Sheet` or `ShowStatusBar`, the editor is rendered alone, without a fram
 name of the editor, "Word processor" by default with `Sheet`.
 
 ```razor
-<LyraHtmlEditor @bind-Value="report" Label="Rapport" Sheet="true" ShowStatusBar="true"
-                Commands="LyraHtmlEditorCommands.Document" FileName="rapport" Rows="20" />
+<LyraHtmlEditor @bind-Value="report" Label="Report" Sheet="true" ShowStatusBar="true"
+                Commands="LyraHtmlEditorCommands.Document" FileName="report" Rows="20" />
 ```
 
 - `ExportHtmlAsync()` renders a complete HTML file (`lang` of the current culture, `title` taken from
@@ -374,7 +374,7 @@ itself.
   44 px of width and, through a transparent layer, 44 px of height; the button itself follows the density.
 
 ```razor
-<LyraCharacterPalette Label="Lettres allemandes" Characters="@(["ä", "ö", "ü", "ß"])" OnSelect="Append" />
+<LyraCharacterPalette Label="German letters" Characters="@(["ä", "ö", "ü", "ß"])" OnSelect="Append" />
 ```
 
 ## LyraMailTemplateEditor and LyraMailRenderer: mail templates
@@ -489,29 +489,29 @@ written on its element, without script: Outlook (Word engine), Gmail and web cli
 
 ```csharp
 // A mail in the colours of the appearance of its recipient (their LyraAppearanceState, or their preferences read from the database).
-var preset = apparence.Preset ?? LyraThemePresets.All[0];
-var theme = LyraMailTheme.From(apparence.Palette is { } palette ? preset.With(palette) : preset);
-var mail = LyraMailRenderer.Render(modele.Corps,
-    new Dictionary<string, string?> { ["client"] = client.Nom, ["file"] = dossier.Numero, ["run.url"] = lienDuRun },
+var preset = appearance.Preset ?? LyraThemePresets.All[0];
+var theme = LyraMailTheme.From(appearance.Palette is { } palette ? preset.With(palette) : preset);
+var mail = LyraMailRenderer.Render(template.Body,
+    new Dictionary<string, string?> { ["client"] = client.Name, ["file"] = record.Number, ["run.url"] = runUrl },
     new LyraMailRenderOptions
     {
-        Subject = modele.Objet,
+        Subject = template.Subject,
         Theme = theme,
         // The table of the failed steps, rendered by the application; written {{steps}} alone in its paragraph.
-        Blocks = new Dictionary<string, string?> { ["steps"] = etapesEnEchecHtml },
+        Blocks = new Dictionary<string, string?> { ["steps"] = failedStepsHtml },
     });
-await expediteur.EnvoyerAsync(destinataire, mail.Subject, mail.Html, mail.Text);
+await sender.SendAsync(recipient, mail.Subject, mail.Html, mail.Text);
 ```
 
 ```razor
-<LyraMailTemplateEditor @bind-Value="corps" @bind-Subject="objet" Variables="variables" Theme="theme" />
+<LyraMailTemplateEditor @bind-Value="body" @bind-Subject="subject" Variables="variables" Theme="theme" />
 
 @code {
     // "run.url" is offered for the action buttons, "steps" is inserted as a block.
     private readonly LyraMailVariable[] variables =
     [
         new("client", "Client"),
-        new("run.url", "Lien du run") { Kind = LyraMailVariableKind.Link },
+        new("run.url", "Run link") { Kind = LyraMailVariableKind.Link },
         new("steps", "Failed steps") { Kind = LyraMailVariableKind.Block, SampleValue = "<table><tr><td>build</td></tr></table>" },
     ];
 }
@@ -604,7 +604,7 @@ within a line of text.
 `EmptyText` (`string?`) says what an empty code shows; null, the localised text of the package ("Nothing to show."). `WrapChanged` (`EventCallback<bool>`) is raised when the line wrap button is pressed, and `Wrap` is bound with `@bind-Wrap`. `CopiedFeedbackDuration` (`TimeSpan`, 2 seconds by default) sets how long the copy button shows its result.
 
 ```razor
-<LyraCodeViewer Code="@Extrait" Title="src/Service.cs" FirstLineNumber="631" HighlightedLines="@([635])" />
+<LyraCodeViewer Code="@Excerpt" Title="src/Service.cs" FirstLineNumber="631" HighlightedLines="@([635])" />
 ```
 
 ## LyraDiffViewer

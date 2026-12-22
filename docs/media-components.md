@@ -19,7 +19,7 @@ image, a card) is the rendering of `ItemTemplate`, which fills the 16:9 frame th
                 KeyOf="participant => participant.Id"
                 ItemLabel="participant => participant.Name"
                 @bind-MainItem="Main"
-                Label="Appel">
+                Label="Call">
     <ItemTemplate Context="participant">
         <ParticipantVideo Participant="participant" />
     </ItemTemplate>
@@ -141,7 +141,7 @@ carries the strokes from one tile to another itself.
                StrokeAdded="SendToPeers"
                StrokesRemoved="TellPeersRemoved">
     <ActionsContent>
-        <LyraButton Label="Capturer" OnClick="Capture"><Icon><LyraIcon Name="LyraIconName.Image" /></Icon></LyraButton>
+        <LyraButton Label="Capture" OnClick="Capture"><Icon><LyraIcon Name="LyraIconName.Image" /></Icon></LyraButton>
     </ActionsContent>
 </LyraMediaTile>
 ```

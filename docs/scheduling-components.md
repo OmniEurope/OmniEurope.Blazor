@@ -9,9 +9,9 @@ SVG geometry attributes.
 ## Calendar: `LyraScheduler`
 
 ```razor
-<LyraScheduler Items="Rendezvous" @bind-Date="Jour" @bind-View="Vue"
+<LyraScheduler Items="Appointments" @bind-Date="Day" @bind-View="View"
                DayStart="new TimeOnly(6, 0)" DayEnd="new TimeOnly(22, 0)"
-               OnAppointmentClick="Ouvrir" OnAppointmentMove="Deplacer" />
+               OnAppointmentClick="Open" OnAppointmentMove="Move" />
 ```
 
 An appointment is a `LyraSchedulerAppointment`: `Id`, `Title`, `Start`, `End` (`DateTimeOffset`),
@@ -157,7 +157,7 @@ stacks its entries after the line, whatever the width of the window.
 ## Gantt: `LyraGantt`
 
 ```razor
-<LyraGantt Tasks="Taches" @bind-View="Vue" @bind-Value="Choisie" OnTaskClick="Ouvrir" />
+<LyraGantt Tasks="Tasks" @bind-View="View" @bind-Value="Selected" OnTaskClick="Open" />
 ```
 
 A task is a `LyraGanttTask`: `Id`, `Title`, `Start` and `End` (`DateOnly`, the last day
@@ -232,7 +232,7 @@ for screen readers ("failed, started at 1m00, lasting 2m00").
 ## Cron expression: `LyraCronEditor`
 
 ```razor
-<LyraCronEditor @bind-Value="Planification" Format="LyraCronFormat.WithSeconds" TimeZoneLabel="UTC" />
+<LyraCronEditor @bind-Value="Schedule" Format="LyraCronFormat.WithSeconds" TimeZoneLabel="UTC" />
 ```
 
 A cron expression editor bound to a `string` (`Value`/`ValueChanged`/`ValueExpression`, therefore in an `EditForm`

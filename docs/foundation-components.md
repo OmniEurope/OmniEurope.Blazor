@@ -40,7 +40,7 @@ The pieces of the top bar of the PLAN-004 mockup (`docs/plans/archive/serie-1/PL
 
 - logo and name: `LyraHeader.BrandLogo` and `LyraHeader.Brand`;
 - search: `LyraTextBox` with `Icon` (see `docs/form-components.md`);
-- bell badge: `LyraButton.Indicator` places a dot of the danger fill at the top end corner of the button, ringed with the surface colour (with the accent on the banner). It is decorative (`aria-hidden`): what it signals goes into the accessible name, for example `Label="Notifications, 3 non lues"`;
+- bell badge: `LyraButton.Indicator` places a dot of the danger fill at the top end corner of the button, ringed with the surface colour (with the accent on the banner). It is decorative (`aria-hidden`): what it signals goes into the accessible name, for example `Label="Notifications, 3 unread"`;
 - application menu: `LyraAppMenu`, the same in all applications (user and role, rows of the application, language, mode, theme, settings, version and sign-out; see `docs/navigation-components.md`);
 - avatar and account menu: `LyraProfileMenu` without `SummaryContent`, with `Initials` and `HeaderContent`, and its `LyraMenuItem` elements with `Icon` (see `docs/selection-components.md`).
 
@@ -50,16 +50,16 @@ The pieces of the top bar of the PLAN-004 mockup (`docs/plans/archive/serie-1/PL
         <LyraSidebarToggle Controls="menu" Open="open" OpenChanged="@(value => open = value)" Label="Menu" />
     </SidebarToggle>
     <ChildContent>
-    <LyraTextBox Type="LyraTextBoxType.Search" aria-label="Rechercher" @bind-Value="search">
+    <LyraTextBox Type="LyraTextBoxType.Search" aria-label="Search" @bind-Value="search">
         <Icon><LyraIcon Name="LyraIconName.Search" /></Icon>
     </LyraTextBox>
-    <LyraButton Variant="LyraButtonVariant.Ghost" Indicator="true" Label="Notifications, 3 non lues">
+    <LyraButton Variant="LyraButtonVariant.Ghost" Indicator="true" Label="Notifications, 3 unread">
         <Icon><LyraIcon Name="LyraIconName.Bell" /></Icon>
     </LyraButton>
-    <LyraProfileMenu Label="Compte de Camille Martin" Initials="CM">
-        <HeaderContent><strong>Camille Martin</strong><span>Administrateur</span></HeaderContent>
+    <LyraProfileMenu Label="Account of Camille Martin" Initials="CM">
+        <HeaderContent><strong>Camille Martin</strong><span>Administrator</span></HeaderContent>
         <ChildContent>
-            <LyraMenuItem Href="/parametres">
+            <LyraMenuItem Href="/settings">
                 <Icon><LyraIcon Name="LyraIconName.Settings" /></Icon>
                 <ChildContent>Settings</ChildContent>
             </LyraMenuItem>
@@ -79,10 +79,10 @@ For a one-off path, Phosphor or not, the `Glyph` parameter remains available.
 
 ```razor
 @* An icon from the catalogue. *@
-<LyraIcon Name="LyraIconName.Save" Label="Enregistrer" />
+<LyraIcon Name="LyraIconName.Save" Label="Save" />
 
 @* A one-off path, here a Phosphor icon absent from the catalogue. *@
-<LyraIcon Glyph="@Compass" Label="Boussole" />
+<LyraIcon Glyph="@Compass" Label="Compass" />
 
 @code {
     private static readonly LyraIconGlyph Compass = LyraIconGlyph.Phosphor(
@@ -180,7 +180,7 @@ The thickness of the card edge line is a public shape hook, which an application
 }
 ```
 
-- **Where to set it.** Each theme scope (`[data-lyra-theme]`, hence `LyraThemeScope`) resets the token to `initial`: a rule on `:root` alone does not get past the first scope, hence the double selector above (written after the package sheet, at equal specificity). To remove the edge line only around a part of the page, the rule goes on a host class set on an ancestor of the cards (`.page-sans-liseré { --lyra-card-border-width: 0; }`), with no theme scope between it and the cards. A theme that sets a width itself takes precedence over the application sheet, since it writes it through the CSSOM on its scope.
+- **Where to set it.** Each theme scope (`[data-lyra-theme]`, hence `LyraThemeScope`) resets the token to `initial`: a rule on `:root` alone does not get past the first scope, hence the double selector above (written after the package sheet, at equal specificity). To remove the edge line only around a part of the page, the rule goes on a host class set on an ancestor of the cards (`.page-without-card-border { --lyra-card-border-width: 0; }`), with no theme scope between it and the cards. A theme that sets a width itself takes precedence over the application sheet, since it writes it through the CSSOM on its scope.
 - **What changes.** The surfaces that read the token: `LyraCard` (and the settings sections, which are one), `LyraAccordion`, the calendar of the date pickers, the frame and the scroll viewport of `LyraDataGrid`, `LyraSpreadsheet` (scroll viewport and formula bar), the body of `LyraGantt`, the editors `LyraHtmlEditor` and `LyraCodeEditor`, `LyraDiffViewer` and the files of `LyraUnifiedDiff`, the frame and the properties of `LyraMindMap`, `LyraLogViewer`, `LyraCodeBlock`, `LyraCodeViewer`, the cards of `LyraKanban` and the elements of `LyraSortableList`. An application that wants cards without edge line but framed grids sets the token to `0`, then gives it back to those surfaces (`.lyra-data-grid__frame, .lyra-data-grid__viewport { --lyra-card-border-width: 1px; }`): each one reads the token on its own element.
 - **What does not change.** The tiles (`LyraSettingsTile`, `LyraStatTile`, `LyraNavTile`, `LyraFactTile`), the fields, the dropped files, the header, the menus and the tooltips keep their edge line: they read `--lyra-border-width`, and the colour `--lyra-card-border-color`, shared by all these surfaces, remains a theme token that one does not set to remove a frame. For the settings tiles, `LyraSettingsSection.Flat` (see [layout-components.md](layout-components.md)) removes the frame.
 - **Guard.** `CardBorderWidthHookTests` fixes the list of the sheet rules that read the token: adding one requires updating this list and this section.
@@ -206,7 +206,7 @@ The theme of a site is carried entirely by the package, first frame included, wi
 </head>
 ```
 
-**Default path: the cache of `LyraPreferences`** (owner's decision of 2026-11-18). The script reads the local copy of the appearance that `LyraPreferences` already holds (`localStorage`, entry `omni:pref:<portée>:omni.appearance`, see [preferences.md](preferences.md), "Boot copy") and sets on `<html>`, before the first frame: `data-lyra-theme`, `data-lyra-theme-resolved` (`System` mode resolved by the system setting), `data-lyra-density`, `data-lyra-backdrop-motion`, `data-oe-text-size` and `data-oe-control-size`, plus the tokens of the resolved half (theme, palette, font, backdrop) and `data-lyra-theme-boot`. The startup screen (outside the Blazor root) and the first page are therefore drawn directly in the saved appearance. The content width is not set on the root: `LyraMain` reads it from the state at its first render.
+**Default path: the cache of `LyraPreferences`** (owner's decision of 2026-11-18). The script reads the local copy of the appearance that `LyraPreferences` already holds (`localStorage`, entry `omni:pref:<scope>:omni.appearance`, see [preferences.md](preferences.md), "Boot copy") and sets on `<html>`, before the first frame: `data-lyra-theme`, `data-lyra-theme-resolved` (`System` mode resolved by the system setting), `data-lyra-density`, `data-lyra-backdrop-motion`, `data-oe-text-size` and `data-oe-control-size`, plus the tokens of the resolved half (theme, palette, font, backdrop) and `data-lyra-theme-boot`. The startup screen (outside the Blazor root) and the first page are therefore drawn directly in the saved appearance. The content width is not set on the root: `LyraMain` reads it from the state at its first render.
 
 The tokens are not recomputed: the outermost scope of the page (no scope around it), whether it follows `LyraAppearanceState` or its host binds it, stores at each appearance change, once the preference has been read, a copy of what it painted (same form as the snapshot below, plus `value`, the preference for which it was drawn) in the `Boot` member of that same entry. A copy drawn for another look than that of the entry (changed on another computer since) is discarded: the attributes then come from the preference alone, without the theme tokens. At startup, the copy also paints the outermost scope as soon as it is inserted (if it draws the same half). Handover: in the call that paints its tokens for the first time, or when it stores its copy, the scope calls `LyraBoot.handOverTheme(true)`; `LyraBootSplash` calls `LyraBoot.settleTheme()` when removing the startup screen, so that the copy leaves at the latest with it. No token is duplicated once the scope is in place.
 
@@ -218,12 +218,12 @@ Honest limit: on a **new computer** (or an emptied browser), nothing is stored l
 <head>
     <link rel="stylesheet" href="_content/LyraEuropa.Blazor/lyraeuropa.blazor.css" />
     <script src="_content/LyraEuropa.Blazor/lyra-boot.js"
-            data-theme-snapshot-key="mon-site:theme"></script>
+            data-theme-snapshot-key="my-site:theme"></script>
 </head>
 ```
 
 ```razor
-<LyraThemeScope SnapshotKey="mon-site:theme" Appearance="@Appearance" Preset="@Preset"
+<LyraThemeScope SnapshotKey="my-site:theme" Appearance="@Appearance" Preset="@Preset"
                 Palette="@Palette" Font="@Font" Density="@Density">
     ...
 </LyraThemeScope>
@@ -280,8 +280,8 @@ The seven backdrops of acceptance review R1-3, each the default backdrop of its 
 
 Adding a backdrop:
 
-1. a file `src/LyraEuropa.Blazor/Internal/Theming/Backdrops/<Nom>Backdrop.cs` that exposes a `BackdropDefinition`: the name (in French, never translated, like the theme names: it is the key of the preference), the resource key of its description (`BackdropDescription<Nom>`, added to `AppStrings.resx` and to its 23 translations), the tokens of both modes (`Shape`) and those of the dark mode only (`DarkShape`);
-2. a line in `BackdropCatalog.All`, then, for the theme that carries it by default, `DefaultBackdrop: "<Nom>"` in `ThemeCatalog`. Nothing else: the window, the preference, the snapshot and the showcase take it from the catalogue;
+1. a file `src/LyraEuropa.Blazor/Internal/Theming/Backdrops/<Name>Backdrop.cs` that exposes a `BackdropDefinition`: the name (in French, never translated, like the theme names: it is the key of the preference), the resource key of its description (`BackdropDescription<Name>`, added to `AppStrings.resx` and to its 23 translations), the tokens of both modes (`Shape`) and those of the dark mode only (`DarkShape`);
+2. a line in `BackdropCatalog.All`, then, for the theme that carries it by default, `DefaultBackdrop: "<Name>"` in `ThemeCatalog`. Nothing else: the window, the preference, the snapshot and the showcase take it from the catalogue;
 3. the drawing: `--lyra-backdrop` (image layers, fixed to the window by the scope) and its `--lyra-backdrop-*` stops, which the contrast checks measure. The colours come from the tokens of the palette (`var(--lyra-color-*)`, `color-mix`), never from a literal colour, apart from neutral black and white. A rule that the tokens cannot carry (its own `@keyframes`) goes into a sheet of `src/LyraEuropa.Blazor/Styles/`;
 4. the motion: `--lyra-scope-motion: lyra-scope-turn <N>s linear infinite` (never less than a minute) and `var(--lyra-scope-turn)` (an angle, 0 to 360 degrees per cycle) or `var(--lyra-scope-sweep)` (a number, 0 to 1 per cycle, for what slides or spreads) read in `--lyra-backdrop` (or, for shapes laid as tiles, in `--lyra-scope-backdrop-position`), so that the backdrop at the end of the cycle is that of the start (integer multiples of the angle, offset of a whole period, zero strength at both ends). The "Animation" switch (`data-lyra-backdrop-motion="off"`) and `prefers-reduced-motion: reduce` then freeze the backdrop without other code; a still backdrop does not set `--lyra-scope-motion`, and the switch is not shown;
 5. a backdrop on a canvas: `--lyra-scope-canvas: <genre>` in the tokens and `CanvasScript` (the internal path of a script module of the package) in the definition. The module exports `start(canvas, scope, motion)` (returns `true` if it draws), `refresh(canvas)`, `stop(canvas)` and `sweep()`, reads its colours in the computed tokens of the scope, draws a single frame when `motion` is `false` or motion is reduced, and touches the DOM only through the canvas API and the CSSOM (strict CSP: no `style` attribute, no injected sheet, no inline script). The CSS backdrop remains the fallback without a canvas (without WebGL for Trou noir); the scope is isolated while the canvas draws.
@@ -511,7 +511,7 @@ The shell must have a bounded height: a `LyraLayout` whose body carries a scroll
 ```razor
 <LyraMain Id="content" AriaLabelledBy="page-title">
     <LyraHeading Id="page-title" Level="LyraHeadingLevel.H1">
-        Importation
+        Import
     </LyraHeading>
 
     <LyraProgressBar Label="Importing the data"
@@ -560,7 +560,7 @@ first frame:
 ```html
 <div id="lyra-boot-splash" class="lyra-boot-splash" role="status">
     <span class="lyra-boot-splash__spinner" aria-hidden="true"></span>
-    <span class="lyra-visually-hidden">Chargement</span>
+    <span class="lyra-visually-hidden">Loading</span>
 </div>
 ```
 

@@ -19,7 +19,7 @@ markers as real buttons on top.
          Markers="Markers"
          OnMarkerClick="Open"
          OnMapClick="Pick"
-         Label="Trajet du jour" />
+         Label="Today's route" />
 
 @code {
     private LyraGeoPoint Center { get; set; } = new(50.8466, 4.3528);

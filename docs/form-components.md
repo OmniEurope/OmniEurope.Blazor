@@ -57,7 +57,7 @@ The second batch completes the page landmarks and installs a form foundation bui
 ```razor
 <LyraTemplateForm Model="model" OnValidSubmit="SaveAsync">
     @* PersonModel.Name carries [Required]: the label takes the required mark without Required. *@
-    <LyraFormField For="name" Label="Nom">
+    <LyraFormField For="name" Label="Name">
         <LyraTextBox Id="name" @bind-Value="model.Name" />
         <LyraRequiredValidator TValue="string" For="@(() => model.Name)" />
     </LyraFormField>

@@ -11,14 +11,14 @@ through parameters, delegates and fragments; the time, through the `TimeProvider
 ## Page header: `LyraPageHeader` and `LyraBreadcrumbService`
 
 ```razor
-<LyraPageHeader ShowBack="true" Subtitle="@Projet.Description">
+<LyraPageHeader ShowBack="true" Subtitle="@Project.Description">
     <Badges><LyraBadge Tone="LyraTone.Warning">Archived</LyraBadge></Badges>
-    <ActionsContent><LyraButton OnClick="Modifier"><Icon><LyraIcon Name="LyraIconName.Edit" /></Icon><ChildContent><span>Modifier</span></ChildContent></LyraButton></ActionsContent>
+    <ActionsContent><LyraButton OnClick="Edit"><Icon><LyraIcon Name="LyraIconName.Edit" /></Icon><ChildContent><span>Edit</span></ChildContent></LyraButton></ActionsContent>
     <MenuContent>
-        <LyraMenuItem OnClick="Archiver">Archiver</LyraMenuItem>
-        <LyraMenuItem Tone="LyraTone.Danger" OnClick="Supprimer">Supprimer</LyraMenuItem>
+        <LyraMenuItem OnClick="Archive">Archive</LyraMenuItem>
+        <LyraMenuItem Tone="LyraTone.Danger" OnClick="Delete">Delete</LyraMenuItem>
     </MenuContent>
-    <Filters><LyraTextBox @bind-Value="Recherche" /></Filters>
+    <Filters><LyraTextBox @bind-Value="Search" /></Filters>
 </LyraPageHeader>
 ```
 
@@ -65,7 +65,7 @@ changes only the query or the fragment (tab, filter, results page), a trailing s
 the casing keeps the trail that the page set. The page then replaces it when it knows more:
 
 ```csharp
-Breadcrumb.Replace(1, Breadcrumb.Items[1] with { Text = projet.Nom, Loading = false });
+Breadcrumb.Replace(1, Breadcrumb.Items[1] with { Text = project.Name, Loading = false });
 ```
 
 `Set`, `Push`, `Replace` and `Reset` modify the trail and raise `Changed`; `Items`, `Current`,
@@ -75,7 +75,7 @@ Breadcrumb.Replace(1, Breadcrumb.Items[1] with { Text = projet.Nom, Loading = fa
 ## Detail record: `LyraDetailShell`
 
 ```razor
-<LyraDetailShell State="Etat" BackHref="/serveurs" NotFoundTitle="Serveur introuvable">
+<LyraDetailShell State="State" BackHref="/servers" NotFoundTitle="Server not found">
     <HeaderContent><LyraPageHeader ShowBack="true" /></HeaderContent>
     <ChildContent>@Body</ChildContent>
 </LyraDetailShell>
@@ -167,7 +167,7 @@ A tile of facts about one thing (the source of a run, its status, its durations)
                 <Icon><LyraIcon Name="LyraIconName.Database" /></Icon>
                 <ChildContent>lyra-europe-blazor</ChildContent>
             </LyraFactTileRow>
-            <LyraFactTileRow Term="Statut">
+            <LyraFactTileRow Term="Status">
                 <Icon><LyraIcon Name="LyraIconName.Info" /></Icon>
                 <ChildContent><LyraBadge Tone="LyraTone.Success">Succeeded</LyraBadge></ChildContent>
             </LyraFactTileRow>
@@ -260,9 +260,9 @@ the backdrop, in addition to the shadow, to stay visible on a dark theme; a `Dis
 ## Wizard: `LyraWizard` and `LyraWizardStep`
 
 ```razor
-<LyraWizard @bind-Value="Etape" FinishText="Create" OnFinish="CreerAsync" OnCancel="Fermer">
-    <LyraWizardStep Title="Identity" CanContinue="@NomSaisi">...</LyraWizardStep>
-    <LyraWizardStep Title="Options" Validate="ValiderOptionsAsync">...</LyraWizardStep>
+<LyraWizard @bind-Value="Step" FinishText="Create" OnFinish="CreateAsync" OnCancel="Close">
+    <LyraWizardStep Title="Identity" CanContinue="@NameEntered">...</LyraWizardStep>
+    <LyraWizardStep Title="Options" Validate="ValidateOptionsAsync">...</LyraWizardStep>
     <LyraWizardStep Title="Summary">...</LyraWizardStep>
 </LyraWizard>
 ```

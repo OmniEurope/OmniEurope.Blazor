@@ -6,9 +6,11 @@
 //     // The worker's own rules, in one function: the network for the addresses the server answers itself, the shell for
 //     // every other navigation ('/', '/orders/42'), the build's files from the cache, the network for the rest.
 //     const SERVER_PATHS = ['/api/', '/signin-'];
+//     // The cache the worker's install filled, under the name it gave it (the Blazor template already declares it).
+//     const cacheName = `offline-cache-${self.assetsManifest.version}`;
 //     async function ownAnswer(request) {
 //         if (SERVER_PATHS.some(path => new URL(request.url).pathname.startsWith(path))) return fetch(request);
-//         const cached = await caches.match(request.mode === 'navigate' ? 'index.html' : request);
+//         const cached = await caches.match(request.mode === 'navigate' ? 'index.html' : request, { cacheName });
 //         return cached ?? fetch(request);
 //     }
 //

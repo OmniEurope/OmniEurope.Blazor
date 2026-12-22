@@ -404,7 +404,7 @@ scrolling ancestor, or the page, renders only the items close to the visible are
 | `Number` | numeric input and ordered operators (equal, greater than, less than...), for a column whose value is read by a function and whose type the grid cannot infer |
 | `Date` | a text input for a day (`05/03/2026`), a month (`03/2026`) or a year (`2026`) (`LyraDataGridFilterDate`, read by `LyraDataGridDateText`) |
 
-**Date filter.** A column that reads a `DateTime`, a `DateTimeOffset` or a `DateOnly` and says nothing receives `Date` (or `DateRange`, the two pickers, with `FilterIncludesTime`, since the input does not read the time); `FilterType="DateRange"` keeps the two pickers on a date column. The input reads a day, a month or a year, with `/`, `.` or `-` between the numbers and spaces tolerated, in the day and month order of the current culture (`jj/mm/aaaa` for French, `mm/jj/aaaa` for `en-US`); a year written first (`2026-03-05`) reads year, month, day whatever the culture. The year has four digits (`0001` to `9999`): a year with two or five digits, a `31/02/2026` or any other text is not a date, the input then carries `aria-invalid` and filters nothing (its text remains to be corrected, and a filter already set by it is removed). It reads on validation (Enter or leaving the field), not on every keystroke. The text becomes the half-open period `[début, fin[` (the whole day, month or year), kept as the encoded value of `LyraDataGridDateRange` (`2026-03-01/2026-03-31`): a remote loader receives the same two bounds as for `DateRange`. `LyraDataGridDateText` (`TryParse`, `ToValue`, `Format`, `Pattern`) is public and pure: the culture is always passed to it.
+**Date filter.** A column that reads a `DateTime`, a `DateTimeOffset` or a `DateOnly` and says nothing receives `Date` (or `DateRange`, the two pickers, with `FilterIncludesTime`, since the input does not read the time); `FilterType="DateRange"` keeps the two pickers on a date column. The input reads a day, a month or a year, with `/`, `.` or `-` between the numbers and spaces tolerated, in the day and month order of the current culture (`jj/mm/aaaa` for French, `mm/dd/yyyy` for `en-US`); a year written first (`2026-03-05`) reads year, month, day whatever the culture. The year has four digits (`0001` to `9999`): a year with two or five digits, a `31/02/2026` or any other text is not a date, the input then carries `aria-invalid` and filters nothing (its text remains to be corrected, and a filter already set by it is removed). It reads on validation (Enter or leaving the field), not on every keystroke. The text becomes the half-open period `[start, end)` (the whole day, month or year), kept as the encoded value of `LyraDataGridDateRange` (`2026-03-01/2026-03-31`): a remote loader receives the same two bounds as for `DateRange`. `LyraDataGridDateText` (`TryParse`, `ToValue`, `Format`, `Pattern`) is public and pure: the culture is always passed to it.
 
 A `Date` column has only one editor, depending on the filter placement. In the header menu (the default), it has only the **Du / Au** range (`LyraDataGridFilterDateRange`), each bound optional, including a single one: `HeaderMenuDateFilter` (`LyraDataGridDateFilterEditor`, `Range` by default, on the grid or on a column that wins over the grid) is `Single` to put the input there in place of the range. In the inline filter row (`FilterPlacement="Row"`), it has only the input, and `HeaderMenuDateFilter` changes nothing there: `AdvancedFilter` (per column, false by default) adds the range to it, opened by a calendar button in the column header, and, in `Advanced` mode, in the column window under the input. The input and the range are two editors of **a single** filter, not two combined filters: the last editor used replaces the other, and each shows what the other has set (a typed month makes its first and last day appear in the range; a range that is not a single day, month or year reads `du - au` in the input). `AdvancedFilter` and `HeaderMenuDateFilter` are ignored by the other types, and by a column that has a `FilterTemplate`. The native pickers of `DateRange` are bounded to four-digit years (`min`/`max`), and a bound that the grid cannot read (five year digits) carries `aria-invalid` and does not filter.
 
@@ -426,7 +426,7 @@ two when it is placed by hand in a `FilterTemplate`, and `LyraDataGridFilterCont
 tells the template where it is rendered.
 
 ```razor
-<LyraDataGridColumn TItem="Order" Property="Country" Title="Pays"
+<LyraDataGridColumn TItem="Order" Property="Country" Title="Country"
                     FilterType="LyraDataGridColumnFilterType.MultiSelect" FilterSearchable="true" />
 ```
 
@@ -470,7 +470,7 @@ like any other filter.
   a change of `AllGroupsExpanded` by the host takes over again. A paginated grid counts its pages in data
   rows: closing the groups does not change the number of pages. A virtualized grid recomputes its slots (a closed
   group is only a header slot).
-- `GroupLabel` (`Func<object?, int, string>?`) writes the text of a group header from the group value and its row count; null, the header shows `Titre : valeur (nombre)`.
+- `GroupLabel` (`Func<object?, int, string>?`) writes the text of a group header from the group value and its row count; null, the header shows `Title : value (count)`.
 
 ### Aggregates and group footers
 
@@ -489,13 +489,13 @@ footer row: the context gives the grouped value (`Key`), the grouped column (`Co
 (`Level`, 0 for the outer grouping) and the rows of the group (`Items`, nested groups included).
 
 ```razor
-<LyraDataGrid TItem="Poste" Items="Postes" AllowGrouping="true" Groups="@([new LyraDataGridGroup("Groupe")])">
+<LyraDataGrid TItem="Line" Items="Lines" AllowGrouping="true" Groups="@([new LyraDataGridGroup("Group")])">
     <Columns>
-        <LyraDataGridColumn TItem="Poste" Property="Groupe" Title="Groupe">
+        <LyraDataGridColumn TItem="Line" Property="Group" Title="Group">
             <GroupFooterTemplate>@context.Key</GroupFooterTemplate>
         </LyraDataGridColumn>
-        <LyraDataGridColumn TItem="Poste" Property="Emissions" Title="tCO2e" Aggregate="LyraDataGridAggregate.Sum"
-                            AggregateFormat="Total : {0:n2}" GroupAggregateFormat="Sous total : {0:n2}" />
+        <LyraDataGridColumn TItem="Line" Property="Emissions" Title="tCO2e" Aggregate="LyraDataGridAggregate.Sum"
+                            AggregateFormat="Total: {0:n2}" GroupAggregateFormat="Subtotal: {0:n2}" />
     </Columns>
 </LyraDataGrid>
 ```
@@ -601,9 +601,9 @@ first-level rows and `ChildrenOf` the children of a row (null or empty for a lea
 are recognized by `KeyOf`.
 
 ```razor
-<LyraDataGrid TItem="Poste" Items="Categories" KeyOf="p => p.Id" ChildrenOf="p => p.Enfants"
-              CanToggleTreeRow="p => p.Niveau > 0" InitiallyExpanded="p => false"
-              ToggleTreeOnRowClick="true" @bind-TreeExpandedKeys="Ouverts" OnCellDoubleClick="DetaillerAsync">
+<LyraDataGrid TItem="Line" Items="Categories" KeyOf="p => p.Id" ChildrenOf="p => p.Children"
+              CanToggleTreeRow="p => p.Level > 0" InitiallyExpanded="p => false"
+              ToggleTreeOnRowClick="true" @bind-TreeExpandedKeys="Expanded" OnCellDoubleClick="ShowDetailAsync">
 ```
 
 - **Rendering.** The tree column (`TreeColumnKey`, failing that the first visible column) starts with an indent
@@ -906,8 +906,8 @@ drag and drop); the tree does not reorganize itself: `OnItemDropped` receives a 
 new parent in its data, then renders the tree again (one `@key` per entry keeps the state of each).
 
 ```razor
-<LyraTree TValue="string" AllowDragDrop="true" CanDrag="n => n.Length > 1" CanDrop="(n, cible) => cible != n"
-          OnItemDropped="Ranger">
+<LyraTree TValue="string" AllowDragDrop="true" CanDrag="n => n.Length > 1" CanDrop="(n, target) => target != n"
+          OnItemDropped="Move">
 ```
 
 - **Rules.** `CanDrag` says whether an entry can be dragged (all active entries by default); `CanDrop` says whether
@@ -939,7 +939,7 @@ formulas computed on the sheet.
     private LyraSpreadsheetData budget = LyraSpreadsheetData.FromRows(
     [
         ["Item", "January", "February"],
-        ["Loyer", "850", "850"],
+        ["Rent", "850", "850"],
         ["Total", "=SUM(B2:B2)", "=SOMME(C2:C2)"]
     ], rowCount: 10, columnCount: 6);
 }
@@ -1116,16 +1116,16 @@ their cancellation and the trigger of the column chooser. Null, they stay compac
 size of buttons).
 
 ```razor
-<LyraDataGrid TItem="Commande" Load="ChargerAsync" KeyOf="@(c => c.Id)"
+<LyraDataGrid TItem="Order" Load="LoadAsync" KeyOf="@(c => c.Id)"
               ShowFooterBar="true" FooterBarExport="LyraDataGridBarExport.End"
               ExportCsv="false" ExportExcel="false" ExportPdf="false"
-              ExportFileName="commandes" ExportTitle="Commandes"
-              ExportFields="@(new LyraTableExportField[] { new("Application", "Boutique") })">
+              ExportFileName="orders" ExportTitle="Orders"
+              ExportFields="@(new LyraTableExportField[] { new("Application", "Shop") })">
     <FooterBarContent><span>Data as of yesterday</span></FooterBarContent>
     <Columns>
-        <LyraDataGridColumn TItem="Commande" Property="Reference" Title="Reference" />
-        <LyraDataGridColumn TItem="Commande" Title="Statut" ExportValue="@(c => Libelle(c.Statut))">
-            <Template Context="c"><LyraBadge>@Libelle(c.Statut)</LyraBadge></Template>
+        <LyraDataGridColumn TItem="Order" Property="Reference" Title="Reference" />
+        <LyraDataGridColumn TItem="Order" Title="Status" ExportValue="@(c => Label(c.Status))">
+            <Template Context="c"><LyraBadge>@Label(c.Status)</LyraBadge></Template>
         </LyraDataGridColumn>
     </Columns>
 </LyraDataGrid>
@@ -1193,22 +1193,22 @@ size of buttons).
 - **Filtered text.** `LyraFilterHighlight` (`Text`, `Filter`, `IgnoreCase`) marks each occurrence of the filter in a text, for a cell or a list that a filter field narrows: same comparison and same class `lyra-combo__match` as the suggestions of the grid filters.
 
 ```csharp
-@inject LyraTableExportDownloader Telechargement
+@inject LyraTableExportDownloader Downloader
 
 var document = new LyraTableExportDocument
 {
     Title = "Income statement 2026",
-    Columns = [new("Poste", LyraTableExportValueKind.Text), new("2026", LyraTableExportValueKind.Number)],
-    Rows = Postes.Select(p => (IReadOnlyList<LyraTableExportCell>)[new(p.Libelle), new(p.Montant.ToString("n2")) { Number = p.Montant }]).ToArray()
+    Columns = [new("Item", LyraTableExportValueKind.Text), new("2026", LyraTableExportValueKind.Number)],
+    Rows = Lines.Select(p => (IReadOnlyList<LyraTableExportCell>)[new(p.Label), new(p.Amount.ToString("n2")) { Number = p.Amount }]).ToArray()
 };
-await Telechargement.DownloadAsync(document, LyraTableExportFormat.Excel, "compte-de-resultat-2026");
+await Downloader.DownloadAsync(document, LyraTableExportFormat.Excel, "income-statement-2026");
 ```
 
 ```csharp
 // Host: the format that the package does not write (and, here, its own workbook instead of that of the package).
-builder.Services.AddScoped<ILyraTableExportRenderer, RenduParLeServeur>();
+builder.Services.AddScoped<ILyraTableExportRenderer, ServerSideRenderer>();
 
-public sealed class RenduParLeServeur(HttpClient http) : ILyraTableExportRenderer
+public sealed class ServerSideRenderer(HttpClient http) : ILyraTableExportRenderer
 {
     public bool Supports(LyraTableExportFormat format) => format is LyraTableExportFormat.Excel or LyraTableExportFormat.Pdf;
 
@@ -1232,9 +1232,9 @@ then saves it; without that the card stays where it was. Without an `OnItemMove`
 do not move at all (read-only board).
 
 ```razor
-<LyraKanban TItem="Dossier" Columns="Colonnes" Items="Dossiers" ColumnOf="@(d => d.Etat)"
-            KeyOf="@(d => d.Id)" ItemLabel="@(d => d.Reference)" OnItemMove="DeplacerAsync">
-    <CardTemplate Context="d"><strong>@d.Reference</strong> : @d.Demandeur</CardTemplate>
+<LyraKanban TItem="Case" Columns="Columns" Items="Cases" ColumnOf="@(d => d.State)"
+            KeyOf="@(d => d.Id)" ItemLabel="@(d => d.Reference)" OnItemMove="MoveAsync">
+    <CardTemplate Context="d"><strong>@d.Reference</strong>: @d.Requester</CardTemplate>
 </LyraKanban>
 ```
 
@@ -1276,9 +1276,9 @@ columns, this list has only one order. It never modifies `Items`: a move is repo
 
 ```razor
 <LyraSortableList TItem="Photo" Items="Photos" Layout="LyraSortableLayout.Grid" KeyOf="@(p => p.Id)"
-                  ItemLabel="@(p => p.Titre)" Group="photos" @bind-SelectedItems="Choisies"
-                  OnItemsMove="@(m => Photos = m.ApplyTo(Photos))" OnDropToZone="DeposerAsync">
-    <ItemTemplate Context="p"><img src="@p.Vignette" alt="" /> @p.Titre</ItemTemplate>
+                  ItemLabel="@(p => p.Title)" Group="photos" @bind-SelectedItems="Selected"
+                  OnItemsMove="@(m => Photos = m.ApplyTo(Photos))" OnDropToZone="DropAsync">
+    <ItemTemplate Context="p"><img src="@p.Thumbnail" alt="" /> @p.Title</ItemTemplate>
 </LyraSortableList>
 <LyraDropZone Group="photos" Key="album" Label="Album" />
 ```

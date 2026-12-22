@@ -35,7 +35,7 @@ Možete odabrati najviše {0, plural, one {# datoteku} few {# datoteke} other {#
 
 - The first element of the block is the index of the counted argument; `#` writes this number in the chosen form. The `{n}` placeholders keep their .NET meaning, format included (`{0:N0}`), and a text may carry several blocks and ordinary placeholders around them.
 - The category comes from the cardinal plural rules of the Unicode CLDR for the display language (`CurrentUICulture`): `one` and `other` in most languages; `few` in addition in Czech, Slovak, Croatian, Lithuanian and Romanian; `few` and `many` in Polish; `two` and `few` in Slovenian; `zero` in Latvian; `two`, `few` and `many` in Irish and Maltese. French groups 0 with 1. The Portuguese shipped is that of Portugal: only 1 is `one`. A language the package does not ship displays the French text and therefore follows the French rule.
-- `=N` names an exact number and takes precedence over the rule (`=0 {aucun fichier}`). A missing category falls back to `other`, which is mandatory.
+- `=N` names an exact number and takes precedence over the rule (`=0 {no file}`). A missing category falls back to `other`, which is mandatory.
 - Only whole numbers are categorized; a number with decimals takes `other`. The rest of the ICU syntax (`select`, apostrophe quoting, nested blocks, offsets) is not read.
 - A text without a block remains an ordinary format string. The form "Label: {0}", which has nothing to agree, remains used where it reads naturally (Czech, Polish, Lithuanian, Latvian above all).
 - A host replacement (`Lyra_UploadMaximumFiles`) may carry its own blocks, or none.

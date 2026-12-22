@@ -58,15 +58,15 @@ All the tiles of the package (`LyraCard`, `LyraSelectableCard`, `LyraStatTile`, 
 
 ```razor
 <LyraTileGrid Columns="4" MinColumnWidth="18rem">
-    <LyraStatTile Value="12.4 k" Title="Jetons" />
+    <LyraStatTile Value="12.4 k" Title="Tokens" />
     <LyraStatTile Value="8.2 k" Title="Week" />
-    <LyraNavTile Href="admin/utilisateurs" Title="Utilisateurs" DoubleWidth="true" />
+    <LyraNavTile Href="admin/users" Title="Users" DoubleWidth="true" />
 </LyraTileGrid>
 ```
 
 ```razor
 <LyraTileGrid Columns="4" UniformSize="true">
-    <LyraStatTile Value="12.4 k" Title="Jetons" />
+    <LyraStatTile Value="12.4 k" Title="Tokens" />
     <LyraFactTile Title="Source">…</LyraFactTile>
     <LyraNavTile Href="admin/users" Title="Users" Description="Accounts and roles" DoubleWidth="true" />
     <LyraCard>A text longer than the other contents.</LyraCard>
@@ -87,15 +87,15 @@ Request from a consuming application (acceptance review R1-20): a grid tile that
 
 ```razor
 <LyraTileGrid Columns="4">
-    <LyraCard OnClick="Ouvrir" DoubleWidth="true">
-        <HeaderContent>Dossiers</HeaderContent>
+    <LyraCard OnClick="Open" DoubleWidth="true">
+        <HeaderContent>Cases</HeaderContent>
         <ChildContent>12 files to process</ChildContent>
     </LyraCard>
-    <LyraCard Href="admin/utilisateurs">
-        <HeaderContent><span>Utilisateurs</span></HeaderContent>
+    <LyraCard Href="admin/users">
+        <HeaderContent><span>Users</span></HeaderContent>
         <ChildContent><div>Accounts and roles</div></ChildContent>
     </LyraCard>
-    <LyraStatTile Href="admin/jetons" Value="12.4 k" Title="Jetons" />
+    <LyraStatTile Href="admin/tokens" Value="12.4 k" Title="Tokens" />
 </LyraTileGrid>
 ```
 
@@ -111,7 +111,7 @@ Proof: bUnit tests (`ClickableTilesTests`) for the root, the attributes, the cli
         <SummaryContent>0 issues <LyraBadge Tone="LyraTone.Success">A</LyraBadge></SummaryContent>
         <ChildContent>Measured: 0, threshold: 0.</ChildContent>
     </LyraAccordionItem>
-    <LyraAccordionItem Title="Couverture" @bind-Expanded="CoverageOpen">...</LyraAccordionItem>
+    <LyraAccordionItem Title="Coverage" @bind-Expanded="CoverageOpen">...</LyraAccordionItem>
 </LyraAccordion>
 ```
 
@@ -173,13 +173,13 @@ larger `Gap` on the stack, not a margin.
 
 ```razor
 <LyraStack Gap="LyraSpacing.Medium">
-    <p>Projet</p>
+    <p>Project</p>
     <LyraDivider />
     <p>Architecture</p>
 </LyraStack>
 
 <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Medium">
-    <span>Brouillon</span>
+    <span>Draft</span>
     <LyraDivider Orientation="LyraOrientation.Vertical" />
     <span>Published</span>
 </LyraStack>
@@ -214,11 +214,11 @@ A settings page puts its irreversible actions (deleting a project, resetting an 
 - An action that asks for something before running (deleting an account: the current password; deleting a project: its name) puts its input in `ConfirmDetails` (a `RenderFragment`, displayed under the question, with the host's field bound to its own state) and its validity in `CanConfirm` (`bool`, true by default):
 
   ```razor
-  <LyraSettingsDangerAction Title="Supprimer le compte" CanConfirm="@(_password.Length >= 8)"
+  <LyraSettingsDangerAction Title="Delete the account" CanConfirm="@(_password.Length >= 8)"
                             OnConfirm="DeleteAccountAsync" OnCancel="@(() => _password = string.Empty)">
       <ConfirmDetails>
           <LyraFormField For="current-password">
-              <LabelContent>Mot de passe actuel</LabelContent>
+              <LabelContent>Current password</LabelContent>
               <ChildContent><LyraPassword Id="current-password" @bind-Value="_password" /></ChildContent>
           </LyraFormField>
       </ConfirmDetails>

@@ -28,11 +28,11 @@ graph whose nodes are all at the origin is laid out once as a star on opening, w
 counting as a modification.
 
 ```razor
-<LyraMindMap @bind-Document="Carte"
-             @bind-ViewState="Vue"
-             ReadOnly="LectureSeule"
-             Label="Carte du projet"
-             OnNodeSelect="SurSelection">
+<LyraMindMap @bind-Document="Map"
+             @bind-ViewState="View"
+             ReadOnly="IsReadOnly"
+             Label="Project map"
+             OnNodeSelect="NodeSelected">
     <ToolbarContent>
         <LyraMindMapToolbar />
     </ToolbarContent>
