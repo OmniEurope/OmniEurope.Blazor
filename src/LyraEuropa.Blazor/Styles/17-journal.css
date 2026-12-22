@@ -18,6 +18,8 @@
 .lyra-journal__actions, .lyra-journal__correlation { align-items: center; display: inline-flex; gap: var(--lyra-space-xs); max-inline-size: 100%; }
 .lyra-journal__correlation > code { overflow: hidden; text-overflow: ellipsis; }
 .lyra-journal-entry, .lyra-journal-rules { display: flex; flex-direction: column; gap: var(--lyra-space-md); min-inline-size: 0; }
+/* It takes the focus only when the button pressed in it is gone (a rule added or deleted). */
+.lyra-journal-rules:focus { outline: none; }
 .lyra-journal-rules__list { display: flex; flex-direction: column; gap: var(--lyra-space-xs); list-style: none; margin: 0; padding: 0; }
 .lyra-journal-rules__rule { align-items: center; background: var(--lyra-color-surface-muted); border-radius: var(--lyra-radius-sm); display: flex; gap: var(--lyra-space-sm); padding: var(--lyra-space-sm); }
 .lyra-journal-rules__text { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; overflow-wrap: anywhere; }

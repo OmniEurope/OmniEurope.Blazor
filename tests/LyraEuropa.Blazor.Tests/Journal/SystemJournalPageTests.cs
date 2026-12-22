@@ -3,6 +3,7 @@ using LyraEuropa.Blazor.Components;
 using LyraEuropa.Blazor.Components.Journal;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
 namespace LyraEuropa.Blazor.Tests.Journal;
@@ -15,10 +16,12 @@ public sealed class SystemJournalPageTests : LyraBunitContext
 {
     private readonly JournalTestSource _source = new();
     private readonly BunitJSModuleInterop _script;
+    private int _warnings;
 
     public SystemJournalPageTests()
     {
         Services.AddSingleton<TimeProvider>(new FixedTimeProvider(JournalTestSource.Now));
+        Services.AddSingleton<ILoggerFactory>(new CallbackLoggerFactory(() => _warnings++));
         _script = JSInterop.SetupModule(LyraModules.SystemJournal);
         _script.Mode = JSRuntimeMode.Loose;
         SetRendererInfo(new RendererInfo("Server", isInteractive: true));
@@ -236,6 +239,26 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         _source.Changed!();
         page.WaitForAssertion(() => Assert.Contains("late", Rows(page)[0], StringComparison.Ordinal));
         page.WaitForAssertion(() => Assert.DoesNotContain("Live updates interrupted", page.Markup, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AnInterruption_IsLoggedOnce_WhateverItsLength()
+    {
+        using var culture = CultureScope.Use("en-IE");
+        _source.With(1);
+        var page = RenderPage();
+        page.WaitForAssertion(() => Assert.Single(Rows(page)));
+
+        _source.Failures[nameof(ILyraJournalSource.GetVersionAsync)] = new HttpRequestException("gone");
+        for (var turn = 1; turn <= 3; turn++)
+        {
+            var asked = _source.VersionReads;
+            _source.Changed!();
+            page.WaitForAssertion(() => Assert.True(_source.VersionReads > asked));
+        }
+
+        page.WaitForAssertion(() => Assert.Contains("Live updates interrupted", page.Markup, StringComparison.Ordinal));
+        Assert.Equal(1, _warnings);
     }
 
     [Fact]
@@ -538,5 +561,22 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         Arrive("late");
         page.WaitForAssertion(() => Assert.Contains("lyra-badge--warning", page.Markup, StringComparison.Ordinal));
         Assert.NotEmpty(Rows(page));
+    }
+
+    private sealed class CallbackLoggerFactory(Action warned) : ILoggerFactory
+    {
+        public ILogger CreateLogger(string categoryName) => new CallbackLogger((level, _, _) =>
+        {
+            if (level == LogLevel.Warning && categoryName.EndsWith(nameof(LyraSystemJournalPage), StringComparison.Ordinal))
+            {
+                warned();
+            }
+        });
+
+        public void AddProvider(ILoggerProvider provider) => throw new NotSupportedException();
+
+        public void Dispose()
+        {
+        }
     }
 }

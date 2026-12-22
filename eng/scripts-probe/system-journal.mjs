@@ -26,6 +26,16 @@ export async function systemJournalSteps(session, results) {
   await evaluate(`${waiting}.click()`);
   await waitFor('le retour en haut du journal', `${viewport}.scrollTop <= 1 && ${waiting} === null`, 10_000);
 
+  // Escape in the filter of a column: the menu closes, the focus is back on its button and the lines stay where they are.
+  const menu = "document.querySelector('.lyra-journal details[data-lyra-popover]')";
+  await evaluate(`(${menu}.querySelector('summary').click(), ${menu}.querySelector('input, select, button').focus())`);
+  await waitFor('le filtre de colonne ouvert', `${menu}.open && ${menu}.contains(document.activeElement)`);
+  await session.key('Escape', 'Escape', 27);
+  await waitFor('le filtre de colonne fermé par Échap', `!${menu}.open`);
+  await pause(1_000);
+  check(await evaluate(`document.activeElement === ${menu}.querySelector('summary')`), 'Échap dans un filtre de colonne ne rend pas le focus à son bouton.');
+  check(await evaluate(`${viewport}.scrollTop <= 1 && ${viewport}.scrollLeft === 0`), 'Échap dans un filtre de colonne a déplacé les lignes.');
+
   // The tab said hidden, as the browser says it: no line comes in; shown again, the page catches up.
   await evaluate("Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange'))");
   await pause(500);

@@ -66,6 +66,8 @@ public sealed class JournalRulesTests : LyraBunitContext
         page.WaitForAssertion(() => Assert.Empty(_source.Rules));
         // The form described the rule that is gone.
         page.WaitForAssertion(() => Assert.True(Button(page, "Add the rule").HasAttribute("disabled")));
+        // Added, changed twice, saved and deleted: each time the button pressed is gone or disabled, and the focus stays in the dialog.
+        page.WaitForAssertion(() => JSInterop.VerifyFocusAsyncInvoke(calledTimes: 5));
     }
 
     [Fact]

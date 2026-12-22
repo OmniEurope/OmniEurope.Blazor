@@ -20,6 +20,8 @@ public partial class LyraJournalRules : IDisposable
     private string? _failure;
     private bool _busy;
     private int _reading;
+    private ElementReference _root;
+    private bool _refocus;
 
     [Inject]
     private LyraOverlayService Overlays { get; set; } = default!;
@@ -63,6 +65,18 @@ public partial class LyraJournalRules : IDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The button just pressed is gone or disabled: without this the focus falls to the page, where neither Tab nor
+        // Escape reaches the dialog any more.
+        if (_refocus && !_busy && !_left.IsCancellationRequested)
+        {
+            _refocus = false;
+            _ = await ScriptCall.RunAsync(() => _root.FocusAsync(preventScroll: true).AsTask());
+        }
+    }
+
     private Task PatternChangedAsync(string? value)
     {
         _pattern = value;
@@ -78,12 +92,14 @@ public partial class LyraJournalRules : IDisposable
     private Task EditAsync(LyraJournalRule rule)
     {
         Fill(rule, rule.Rule);
+        _refocus = true;
         return ReadAsync();
     }
 
     private Task StopEditingAsync()
     {
         Fill(null, null);
+        _refocus = true;
         return ReadAsync();
     }
 
@@ -108,6 +124,7 @@ public partial class LyraJournalRules : IDisposable
                     ? Source.AddRuleAsync(draft, _left.Token)
                     : Source.UpdateRuleAsync(edited.Id, draft, _left.Token));
                 Fill(null, null);
+                _refocus = true;
             },
             edited is null ? "JournalRuleAdded" : "JournalRuleSaved");
     }
@@ -133,6 +150,7 @@ public partial class LyraJournalRules : IDisposable
             async () =>
             {
                 await Source.DeleteRuleAsync(rule.Id, _left.Token);
+                _refocus = true;
                 if (_edited?.Id == rule.Id)
                 {
                     Fill(null, null);

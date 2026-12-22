@@ -2,7 +2,7 @@
 @inherits LyraComponentBase
 @implements IDisposable
 
-<div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-journal-rules")">
+<div @attributes="AdditionalAttributes" @ref="_root" id="@Id" class="@Css("lyra-journal-rules")" role="group" aria-label="@Localize("JournalRules")" tabindex="-1">
     <LyraText Tone="LyraTextTone.Muted">@Localize("JournalRulesHelp")</LyraText>
     <LyraFormField For="@_patternId" Label="@Localize("JournalRulePattern")" Required="true">
         <LyraTextBox Id="@_patternId" Value="@_pattern" ValueChanged="PatternChangedAsync" ValueExpression="@(() => _pattern)"
@@ -50,7 +50,7 @@
             {
                 <li @key="rule.Id" class="lyra-journal-rules__rule">
                     <LyraSwitch TValue="bool" Value="@rule.Rule.Enabled" ValueChanged="@(enabled => SwitchAsync(rule, enabled))" ValueExpression="@(() => rule.Rule.Enabled)"
-                                aria-label="@Localize("JournalRuleSwitch", rule.Rule.Pattern)" Disabled="@_busy" />
+                                aria-label="@Localize("JournalRuleSwitch", rule.Rule.Pattern)" />
                     <span class="lyra-journal-rules__text">
                         <span>@rule.Rule.Pattern</span>
                         @if (rule.Rule.Category is { } category)

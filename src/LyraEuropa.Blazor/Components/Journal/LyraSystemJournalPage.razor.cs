@@ -166,7 +166,14 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
 
     private bool Filters(LyraJournalField field) => Can.FilterFields.Contains(field);
 
-    private void LogFailure(Exception exception) => Log.LogWarning(exception, "The system journal could not be read.");
+    // Once per interruption: a server that is down would otherwise write a warning at every turn.
+    private void LogFailure(Exception exception)
+    {
+        if (!_following.Value || !_interrupted)
+        {
+            Log.LogWarning(exception, "The system journal could not be read.");
+        }
+    }
 
     // ---- reading ----------------------------------------------------------------------------
 
