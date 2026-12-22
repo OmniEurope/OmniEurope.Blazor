@@ -12,6 +12,13 @@
                 </ChildContent>
             </LyraSettingsTile>
 
+            <LyraSettingsTile Title="@Text["LoadingBarDelay"]" Description="@Text["LoadingBarDelayDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>
+                    <LyraSelectBar TValue="TimeSpan" Options="@DelayOptions" @bind-Value="Delay" Label="@Text["LoadingBarDelay"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+
             <LyraSettingsTile Title="@Text["LoadingBarColor"]" Description="@Text["LoadingBarColorDescription"]">
                 <Icon><LyraIcon Name="LyraIconName.Palette" /></Icon>
                 <ChildContent>
@@ -24,7 +31,7 @@
         <LyraCard Class="gallery-preview gallery-loading-bar-frame">
             <HeaderContent>@Text["LoadingBarPreviewTitle"]</HeaderContent>
             <ChildContent>
-                <LoadingBarExample Mode="Mode" BarClass="@BarClass" />
+                <LoadingBarExample Mode="Mode" Delay="Delay" BarClass="@BarClass" />
                 <LyraText Element="LyraTextElement.Small" Tone="LyraTextTone.Muted">@Text["LoadingBarPreviewHint"]</LyraText>
             </ChildContent>
         </LyraCard>

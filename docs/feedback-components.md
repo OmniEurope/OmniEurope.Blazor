@@ -13,7 +13,7 @@ These components say where something stands: a message, a state, a progression, 
 | `LyraCountryFlag` | Country shown by its flag and its ISO 3166-1 alpha-2 code (`CountryCode`, normalized ignoring spaces and case). The package hardcodes no image host: the image comes from `ImageUrlTemplate` (`{code}` in lowercase, `{CODE}` in uppercase; a filled address that is neither `https://`, nor `http://`, nor rooted at `/` is ignored), set on the component or once for all flags through a preset (`AddLyraEuropaPreset`); a host under strict CSP allows the image host in `img-src`. Without a template, or with an invalid code, the flag is its code in a badge. The component is an image named by the country in the language of the page (also its `title`), or by the code when it designates no country; the image is decorative (`alt=""`, `aria-hidden`, `referrerpolicy="no-referrer"`, `loading="lazy"`). `ShowCode` (true by default) writes the code next to the image. |
 | `LyraPassTracker` | A series of items that each have several passes (`Items`, `LyraPassTrackerItem`), one mark per pass (done, in progress, to do), the item being worked on designated by `CurrentIndex`. Reports only: nothing in it is clickable. |
 | `LyraProgressBar` | Progress of a task (`role="progressbar"`), as a line or a ring, tinted by `Tone` (`Accent` by default), indeterminate as long as the end is not known (`ShowValue` then displays "In progress" or `ValueText`, never a false percentage). |
-| `LyraLoadingBar` | Thin page loading bar, sweeping or filling continuously, which stays long enough to finish its run and then fades out. |
+| `LyraLoadingBar` | Thin page loading bar, sweeping or filling continuously, drawn once a load lasts more than a short delay, which stays long enough to finish its run and then fades out. See "When the loading bar appears". |
 | `LyraSkeleton` | Loading silhouette, decorative or a named `status` region, one to ten lines. |
 | `LyraLogoLoader` | Loading indicator with the site logo (`ChildContent`: an image, an SVG or a `LyraIcon`), in three sizes (`Size`): the logo floats up and down without ever rotating, stays still if the user asks for less motion, and the state is said in words (`Label`, `status` region). A logo that animates itself (animated SVG, loading animation of the product) is declared by `AnimatedMark="true"`: it plays its own animation instead of floating, and under reduced motion the loader also freezes its CSS animations (not the SMIL animations written in the SVG). |
 | `LyraPageVeil` | Waiting veil of the page content (acceptance reviews R1-18 and R1-29): a slightly transparent layer (`Opacity`, 85% by default), placed over the `LyraMain` area that contains it (under the top bar, to the right of the side menu, which stay visible) and fixed on the window outside any `LyraMain` area or with `Scope="LyraPageVeilScope.Viewport"`, in a constant color of the theme (`--lyra-color-surface`, light and dark), without flicker or opacity variation during the wait, with the application logo in the center. `Busy` makes it exist; it appears only after 100 ms of waiting, so that a very short wait shows nothing. The package has no default logo and animates nothing: the application gives its own, either as free markup (`Logo`: `img`, inline `svg` or `LyraIcon`) or as an image address (`LogoSource`), still or animated by itself. The wait is said in words (`Label`, `status` region). |
@@ -28,6 +28,37 @@ Other parameters. `LyraAlert`: `Severity` (`LyraSeverity`, `Info` by default) gi
 Default fill of each component (`LyraFill` has none): `LyraAlert` `Outline`, `LyraBadge` `Solid`, `LyraStatusBadge` and `LyraStatus` `Tonal`.
 
 Details: `LyraBadge`, `LyraIcon`, `LyraImage`, `LyraProgressBar` and `LyraSkeleton` in [foundation-components.md](foundation-components.md); `LyraStatusStrip` in its section "Status strip and startup screen".
+
+## When the loading bar appears
+
+`LyraLoadingBar` follows `LyraLoadingState`, which a host usually feeds from one place, an HTTP handler that tracks every request:
+
+```csharp
+public sealed class ApiLoadingHandler(LyraLoadingState loading) : DelegatingHandler
+{
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        using var tracked = loading.Track();
+        return await base.SendAsync(request, cancellationToken);
+    }
+}
+```
+
+- **A quick call shows nothing.** The bar is drawn once a load has lasted `Delay` (`TimeSpan`, 400 ms by default; `TimeSpan.Zero` draws it at once, a negative one throws). Overlapping loads, and loads that follow one another within 50 ms (a page that awaits its calls one by one), count as one load, timed from the first.
+- **It never blinks.** Once drawn, the bar stays one second at the least after the load, the length of its finish. A quick call during that finish does not start it again; one that outlasts the delay does.
+- **A background call never shows it.** What the reader did not ask for (a periodic refresh, a prefetch) runs inside `LyraLoadingState.Background()`; the handler above does not change:
+
+  ```csharp
+  private async Task RefreshAsync()
+  {
+      using var background = LyraLoadingState.Background();
+      _items = await Api.GetItemsAsync();
+  }
+  ```
+
+  `Track`, `Begin`, `Report` and `End` do nothing inside the scope, down to the last call made under it; a load of the reader running at the same time is counted as usual. The mark follows the asynchronous flow, so dispose the scope in the method that opened it (`using`), and start a timer outside it: what is started inside and not awaited keeps the mark.
+
+The bar inside a `LyraDataGrid` (`ShowLoadingBar`) does not follow this state: it shows the load of that grid alone.
 
 ## New version available: `LyraNewVersionBanner`
 

@@ -2,7 +2,7 @@ using LyraEuropa.Blazor.Showcase.Resources.Gallery;
 
 namespace LyraEuropa.Blazor.Showcase.Components.Gallery.Shell;
 
-/// <summary>The Loading bar page: the mode and the colour of a bar that follows the loading state.</summary>
+/// <summary>The Loading bar page: the mode, the delay and the colour of a bar that follows the loading state.</summary>
 public partial class LoadingBarPage
 {
     /// <summary>The colours of the bar, each a class of the showcase stylesheet that redefines the bar's variable.</summary>
@@ -13,6 +13,8 @@ public partial class LoadingBarPage
 
     private LyraLoadingBarMode Mode { get; set; } = LyraLoadingBarMode.Sweep;
 
+    private TimeSpan Delay { get; set; } = TimeSpan.FromMilliseconds(400);
+
     private string Color { get; set; } = Colors[0];
 
     /// <summary>The class set on the bar itself: the variable of the colour is declared there, not on an ancestor.</summary>
@@ -22,6 +24,13 @@ public partial class LoadingBarPage
     [
         new(LyraLoadingBarMode.Sweep, Text["LoadingBarModeSweep"]),
         new(LyraLoadingBarMode.Continuous, Text["LoadingBarModeContinuous"])
+    ];
+
+    private IReadOnlyList<LyraOption<TimeSpan>> DelayOptions =>
+    [
+        new(TimeSpan.Zero, Text["LoadingBarDelayNone"]),
+        new(TimeSpan.FromMilliseconds(400), "400 ms"),
+        new(TimeSpan.FromSeconds(1), "1 s")
     ];
 
     private IReadOnlyList<LyraOption<string>> ColorOptions =>

@@ -1357,6 +1357,7 @@ method protected override LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelec
 method protected override LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelection>.TryParseValueFromString(System.String? value, out TSelection result, out System.String validationErrorMessage) : System.Boolean
 method protected override LyraEuropa.Blazor.Components.LyraLoadingBar.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraLoadingBar.OnInitialized() : System.Void
+method protected override LyraEuropa.Blazor.Components.LyraLoadingBar.OnParametersSet() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraLogViewer.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraLogViewer.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
 method protected override LyraEuropa.Blazor.Components.LyraLogViewer.OnParametersSet() : System.Void
@@ -2560,6 +2561,7 @@ method public static LyraEuropa.Blazor.Components.LyraKanbanColumn.op_Equality(L
 method public static LyraEuropa.Blazor.Components.LyraKanbanColumn.op_Inequality(LyraEuropa.Blazor.Components.LyraKanbanColumn? left, LyraEuropa.Blazor.Components.LyraKanbanColumn? right) : System.Boolean
 method public static LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>.op_Equality(LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>? left, LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>? right) : System.Boolean
 method public static LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>.op_Inequality(LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>? left, LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.LyraLoadingState.Background() : System.IDisposable
 method public static LyraEuropa.Blazor.Components.LyraLogLine.op_Equality(LyraEuropa.Blazor.Components.LyraLogLine? left, LyraEuropa.Blazor.Components.LyraLogLine? right) : System.Boolean
 method public static LyraEuropa.Blazor.Components.LyraLogLine.op_Inequality(LyraEuropa.Blazor.Components.LyraLogLine? left, LyraEuropa.Blazor.Components.LyraLogLine? right) : System.Boolean
 method public static LyraEuropa.Blazor.Components.LyraMailRenderOptions.op_Equality(LyraEuropa.Blazor.Components.LyraMailRenderOptions? left, LyraEuropa.Blazor.Components.LyraMailRenderOptions? right) : System.Boolean
@@ -3772,6 +3774,7 @@ property public LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelection>.Mult
 property public LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelection>.Options : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraOption<TValue>> {get(public);set(public)} [Parameter, EditorRequired]
 property public LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelection>.ReadOnly : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelection>.VisibleRows : System.Int32 {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraLoadingBar.Delay : System.TimeSpan {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraLoadingBar.Label : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraLoadingBar.Mode : LyraEuropa.Blazor.Components.LyraLoadingBarMode {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraLoadingState.Loading : System.Boolean {get(public)}

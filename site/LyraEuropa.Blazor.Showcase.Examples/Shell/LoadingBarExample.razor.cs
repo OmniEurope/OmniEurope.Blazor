@@ -23,6 +23,12 @@ public partial class LoadingBarExample : IDisposable
     [Parameter]
     public string? BarClass { get; set; }
 
+    /// <summary>How long a load runs before the bar is drawn.</summary>
+    [Parameter]
+    public TimeSpan Delay { get; set; } = TimeSpan.FromMilliseconds(400);
+
+    private bool Refreshing { get; set; }
+
     [Inject]
     private LyraLoadingState Loading { get; set; } = default!;
 
@@ -32,10 +38,25 @@ public partial class LoadingBarExample : IDisposable
     /// Runs a load for the time asked. The tracking is disposed in every case, or an interruption would
     /// leave the bar on for good.
     /// </summary>
-    private async Task LoadAsync(int seconds)
+    private async Task LoadAsync(double seconds)
     {
         using var tracked = Loading.Track();
         await Task.Delay(TimeSpan.FromSeconds(seconds));
+    }
+
+    /// <summary>
+    /// A refresh nobody asked for: tracked like any other call, as an HTTP handler would, but inside a background
+    /// scope, so the bar never says it.
+    /// </summary>
+    private async Task RefreshAsync()
+    {
+        Refreshing = true;
+        using (LyraLoadingState.Background())
+        {
+            await LoadAsync(3);
+        }
+
+        Refreshing = false;
     }
 
     private void OnLoadingChanged() => _ = InvokeAsync(StateHasChanged);

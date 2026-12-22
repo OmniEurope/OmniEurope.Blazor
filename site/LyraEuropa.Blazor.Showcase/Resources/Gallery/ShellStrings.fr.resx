@@ -50,6 +50,9 @@
   <data name="LoadingBarModeDescription" xml:space="preserve"><value>Un balayage qui traverse, ou un remplissage qui ralentit sans finir tant que le chargement dure, puis va au bout.</value></data>
   <data name="LoadingBarModeSweep" xml:space="preserve"><value>Balayage</value></data>
   <data name="LoadingBarModeContinuous" xml:space="preserve"><value>Remplissage</value></data>
+  <data name="LoadingBarDelay" xml:space="preserve"><value>Délai</value></data>
+  <data name="LoadingBarDelayDescription" xml:space="preserve"><value>La durée d&apos;un chargement avant que la barre n&apos;apparaisse. Un appel plus rapide ne la montre jamais, un appel marqué en arrière-plan non plus.</value></data>
+  <data name="LoadingBarDelayNone" xml:space="preserve"><value>Aucun</value></data>
   <data name="LoadingBarColor" xml:space="preserve"><value>Couleur</value></data>
   <data name="LoadingBarColorDescription" xml:space="preserve"><value>La couleur de la barre. C'est la variable --lyra-loading-bar-color, déclarée sur la barre elle-même et redéfinie ici par une classe posée sur la barre.</value></data>
   <data name="LoadingBarColorAccent" xml:space="preserve"><value>Accent</value></data>
@@ -57,7 +60,7 @@
   <data name="LoadingBarColorWarning" xml:space="preserve"><value>Ambre</value></data>
   <data name="LoadingBarColorDanger" xml:space="preserve"><value>Rouge</value></data>
   <data name="LoadingBarPreviewTitle" xml:space="preserve"><value>Aperçu en direct</value></data>
-  <data name="LoadingBarPreviewHint" xml:space="preserve"><value>Une barre sous un en-tête, nourrie par l'état de chargement : lancez un chargement de trois, cinq ou dix secondes, la durée d'un vrai chargement n'étant pas connue d'avance.</value></data>
+  <data name="LoadingBarPreviewHint" xml:space="preserve"><value>Une barre sous un en-tête, nourrie par l&apos;état de chargement. L&apos;appel rapide et l&apos;actualisation en arrière-plan ne montrent rien ; les chargements de trois, cinq ou dix secondes, si, la durée d&apos;un vrai chargement n&apos;étant pas connue d&apos;avance.</value></data>
   <data name="NotificationsTitle" xml:space="preserve"><value>Notifications</value></data>
   <data name="NotificationsDescription" xml:space="preserve"><value>La pile de notifications : position, décompte, croix et regroupement, puis la carte elle-même pour chaque rôle.</value></data>
   <data name="NotificationsSettingsTitle" xml:space="preserve"><value>Notifications</value></data>

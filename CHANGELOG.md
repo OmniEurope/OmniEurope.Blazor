@@ -36,6 +36,9 @@ For a host that used OmniEurope.Blazor, every public name changes with its prefi
 
 ### Added
 
+- `LyraLoadingState.Background()`: loads tracked inside this scope count for nothing, so an automatic refresh never shows
+  `LyraLoadingBar`. The mark follows the asynchronous call down to an HTTP handler that tracks every request, which does
+  not change.
 - Automatic update of the tabs left open during a deployment. `LyraNewVersionBanner.AutoReload` (`false` by default)
   reloads an outdated tab by itself at the first moment nothing typed is unsaved and `HoldReload` is `false`, once per
   deployed version. A typed field counts as unsaved, even after a submission or once it has left the page, until its value
@@ -87,6 +90,10 @@ For a host that used OmniEurope.Blazor, every public name changes with its prefi
 
 ### Changed
 
+- `LyraLoadingBar` is drawn only once a load has lasted `Delay` (`TimeSpan`, 400 ms by default, new), so a quick call no
+  longer flashes it; `TimeSpan.Zero` draws it at once, as before. Calls awaited one after the other count as one load. Once
+  drawn it stays one second at the least, and a quick call during its finish no longer starts it again. It also follows a
+  load already running when it is first rendered.
 - The full frames and the top, bottom and end lines that 1.14.4 and 1.15.0 had removed are drawn again, with the
   highlights on the top edge of buttons and layers, as in 1.14.3: header, sidebar, card, accordion, dialog, wizard, lists,
   data grid, editors, viewers, date pickers, split button and progress segments, and the themes Galet, Octet, Velours,
