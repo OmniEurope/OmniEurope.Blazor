@@ -288,4 +288,14 @@
   <data name="VariantsDownloadHint" xml:space="preserve"><value>LyraFileDownloader hands a file held in memory, or read from a stream, to the browser; nothing is sent over the network.</value></data>
   <data name="CollectionsGrid" xml:space="preserve"><value>Grid layout</value></data>
   <data name="CollectionsSortableDescription" xml:space="preserve"><value>Nine pictures to put in order. Drag one with the mouse or a pen, or hold a finger on it for a moment first; or focus it, press Space, carry it with the arrows and press Space again (Escape puts it back). Ctrl + click, a tap of a finger or Ctrl + Space selects several, and a selected tile carries the whole selection. The two zones take the pictures out of the list: drop on them, or carry past the last place from the keyboard.</value></data>
+  <data name="SystemJournalTitle" xml:space="preserve"><value>System journal</value></data>
+  <data name="SystemJournalDescription" xml:space="preserve"><value>A ready-made page for the logs of an application, based on LyraEuropa.Diagnostics: filters, exclusion rules, detail of a line, download, purge, and new lines that come in without a reload. The application gives it a source; this one is a demonstration.</value></data>
+  <data name="SystemJournalSettingsTitle" xml:space="preserve"><value>Demonstration source</value></data>
+  <data name="SystemJournalComplete" xml:space="preserve"><value>Rules, download and purge</value></data>
+  <data name="SystemJournalCompleteDescription" xml:space="preserve"><value>What the source declares: an action it does not offer is not shown.</value></data>
+  <data name="SystemJournalArrivals" xml:space="preserve"><value>New lines</value></data>
+  <data name="SystemJournalArrivalsDescription" xml:space="preserve"><value>One line every three seconds. Scroll down: the new lines wait behind a button.</value></data>
+  <data name="SystemJournalFailing" xml:space="preserve"><value>Source that does not answer</value></data>
+  <data name="SystemJournalFailingDescription" xml:space="preserve"><value>The lines stay on screen and the page says that the updates are interrupted.</value></data>
+  <data name="SystemJournalPartsTitle" xml:space="preserve"><value>The rules and a line, on their own</value></data>
 </root>

@@ -1,0 +1,9 @@
+@* The two parts of the journal page on their own: the exclusion rules, for a settings screen, and a line in full. *@
+@using LyraEuropa.Blazor.Components.Journal
+
+<LyraJournalRules Source="_journal" Capabilities="_offers" InitialPattern="Heartbeat" />
+<LyraDivider />
+@if (_failed is not null)
+{
+    <LyraJournalEntryView Entry="_failed" />
+}

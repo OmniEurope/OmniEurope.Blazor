@@ -81,6 +81,13 @@ internal static class DataFamily
                 "Data/SortableExample.razor", "Data/SortableExample.razor.cs",
                 "Data/KanbanExample.razor", "Data/KanbanExample.razor.cs",
                 "Data/LogViewerExample.razor", "Data/LogViewerExample.razor.cs"
+            ]),
+        new("system-journal", "SystemJournalTitle", "SystemJournalDescription", LyraIconName.Document,
+            ["LyraSystemJournalPage", "LyraJournalRules", "LyraJournalEntryView"],
+            [
+                "Data/SystemJournalExample.razor", "Data/SystemJournalExample.razor.cs",
+                "Data/JournalPartsExample.razor", "Data/JournalPartsExample.razor.cs",
+                "Data/DemonstrationJournal.cs", "Data/DemonstrationJournalFilter.cs"
             ])
     ]);
 }
