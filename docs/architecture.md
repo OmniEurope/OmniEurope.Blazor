@@ -14,7 +14,7 @@
 - `tests/LyraEuropa.Blazor.Analyzers.Tests`: tests of `OE0001` on the real output of the Razor generator;
 - `samples/`: reference Server host (`LyraEuropa.Blazor.Catalog`) and WebAssembly, Interactive Auto (server and client) and MAUI Hybrid smoke hosts, the latter outside `LyraEuropa.Blazor.slnx` ([compatibility.md](compatibility.md));
 - `site/LyraEuropa.Blazor.Showcase`: showcase, WebAssembly front end (product page, documentation, gallery, theme customizer), with its projects `site/LyraEuropa.Blazor.Showcase.Back` (ASP.NET Core API, EF Core, PostgreSQL), `.Shared` (contracts) and `.Examples` (gallery examples);
-- `docs`: contracts, conventions, family guides and numbered plans (`docs/plans`);
+- `docs`: contracts, conventions and family guides;
 - `eng`: verification and generation scripts, described in [testing.md](testing.md) (scope) and [reproducibility.md](reproducibility.md) (locks and package), the repository's convention analyzers `GEN001` to `GEN008` (`eng/LyraEuropa.Analyzers`, tests in `eng/LyraEuropa.Analyzers.Tests`) and the extractor of the public API baseline (`eng/LyraEuropa.PublicApiGuard`);
 - `artifacts/packages`: local packages, ignored by Git.
 

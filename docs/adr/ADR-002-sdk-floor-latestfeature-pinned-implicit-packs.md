@@ -52,7 +52,8 @@ WebAssembly hosts no longer have an implicit package tied to the SDK runtime.
    `ImplicitSdkPacks_ArePinnedToTheCentralAspNetCoreVersion`, which prevents the pin of the implicit packages
    from diverging from the central ASP.NET Core packages.
 5. `.github/dependabot.yml` excluded from updates the three `Microsoft.CodeAnalysis` packages, and
-   only them; the file is removed on 2026-10-07, no update is proposed automatically any more. The one-SDK-floor exclusion of the local configuration of the rules check is removed.
+   only them; the file was removed on 2026-10-07 and added again on 2026-10-28 with the same exclusion, so that updates are
+   proposed weekly. The one-SDK-floor exclusion of the local configuration of the rules check is removed.
 
 ## Evidence
 

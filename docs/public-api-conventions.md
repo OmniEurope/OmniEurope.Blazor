@@ -1,6 +1,6 @@
 # Public API conventions
 
-These rules are those of the 1.2.0 consistency pass ([PLAN-007](plans/archive/serie-1/PLAN-007-coherence-et-24-langues.md), "Decisions", validated on 2026-09-29). A new parameter follows them; a departure is only accepted if it appears in the list of exceptions at the end of the document, with its reason.
+These rules are those of the 1.2.0 consistency pass (PLAN-007, "Decisions", validated on 2026-09-29). A new parameter follows them; a departure is only accepted if it appears in the list of exceptions at the end of the document, with its reason.
 
 ## Naming and binding
 

@@ -3,7 +3,7 @@ namespace LyraEuropa.Blazor.Components;
 /// <summary>
 /// The themes of the library, drawn for this project. A theme decides the shape only: radii,
 /// borders, shadows, fonts and the way buttons are drawn and pressed. The first ten take the values of
-/// the reference mockup (<c>docs/plans/archive/PLAN-004-maquette-themes.html</c>, constant <c>THEMES</c>); Relief,
+/// the reference mockup (constant <c>THEMES</c>); Relief,
 /// Givre, Aplat and Épure recreate four interface styles (neumorphism, glassmorphism, flat design and
 /// minimalism) from our own tokens, Trou noir is a black page lit by its accent alone in dark mode, the same disc drawn in ink on a light page in light mode. Relief, Givre and Aplat declare a <see cref="ThemeDefinition.ContrastWaiver"/>:
 /// their style wins over the contrast thresholds (owner decision of 2026-09-28), Épure keeps them.

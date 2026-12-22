@@ -34,7 +34,7 @@ The repository's `global.json` declares `version: 10.0.401`, `rollForward: lates
 - `eng/Test-DependencyPolicy.ps1`: fails when `global.json` and this policy diverge.
 
 The technical reason is documented in `docs/dependencies.md` and `docs/reproducibility.md`, and
-recorded in the log of [PLAN-004](../plans/archive/serie-1/PLAN-004-execution-log.md) (lot 3): the
+recorded in the log of PLAN-004 (lot 3): the
 WebAssembly hosts of the repository (the showcase and the samples) receive from the SDK implicit packages at the
 version of its runtime (`Microsoft.NET.ILLink.Tasks`, `Microsoft.NET.Sdk.WebAssembly.Pack`,
 `Microsoft.AspNetCore.App.Internal.Assets`). Their `packages.lock.json` restore in

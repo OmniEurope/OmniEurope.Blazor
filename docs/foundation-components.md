@@ -36,7 +36,7 @@ Parameters of `LyraText`: `ChildContent` (required) is the text; `Element` (`Lyr
 
 ## Application bar
 
-The pieces of the top bar of the PLAN-004 mockup (`docs/plans/archive/serie-1/PLAN-004-maquette-themes.html`) are in the package, without a host sheet:
+The pieces of the top bar of the reference mockup are in the package, without a host sheet:
 
 - logo and name: `LyraHeader.BrandLogo` and `LyraHeader.Brand`;
 - search: `LyraTextBox` with `Icon` (see `docs/form-components.md`);

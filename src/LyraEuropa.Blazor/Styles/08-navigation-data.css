@@ -455,7 +455,7 @@
 .lyra-data-grid tbody > tr { --lyra-row-fill: transparent; }
 /* The share of the text colour an alternate row lays over the frame: 4 % (the fallback below, and on
    light and system scopes, so a light scope nested in a dark one takes it back), 5 % on dark scopes,
-   where 4 % left two adjacent rows at 1.055:1 on a black frame (the weakest light set holds 1.064:1). */
+   where 4 % left two adjacent rows at 1.055:1 on a black frame (the weakest light set holds 1.063:1). */
 [data-lyra-theme="light"],
 [data-lyra-theme="system"] {
     --lyra-grid-stripe-share: 4%;

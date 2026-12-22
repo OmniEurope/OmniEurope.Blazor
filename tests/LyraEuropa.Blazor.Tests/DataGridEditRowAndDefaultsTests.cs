@@ -134,13 +134,13 @@ public sealed partial class DataGridEditRowAndDefaultsTests : LyraBunitContext
 
     /// <summary>
     /// The floor between two adjacent rows in dark mode (owner decision D3): at least the weakest light
-    /// set, 1.064:1 at 4 % (Velours with the Essentiel palette).
+    /// set, 1.063:1 at 4 % (Trou noir with the Essentiel palette).
     /// </summary>
     private const double StripeFloor = 1.06;
 
     /// <summary>
     /// An alternate row lays a share of the text colour over the grid frame. At 4 %, the light sets hold
-    /// 1.064 to 1.093:1 between adjacent rows, the dark ones only 1.055:1 on a black frame (the Horizon
+    /// 1.063 to 1.093:1 between adjacent rows, the dark ones only 1.055:1 on a black frame (the Horizon
     /// palette, 2026-10-12). The dark scopes take 5 %, so every theme and palette in dark mode keeps the
     /// two rows at least as far apart as in light mode, while the light share stays 4 %.
     /// </summary>
