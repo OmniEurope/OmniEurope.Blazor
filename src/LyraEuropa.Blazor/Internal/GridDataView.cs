@@ -76,7 +76,7 @@ internal sealed class GridDataView<TItem>(IGridHost<TItem> grid) : IGridDataView
     internal bool ShowsLoadingBar => grid.ShowLoadingBar
         && (grid.Busy || InitialLoadPending || _remote.Loading || (Virtualized && _virtualSource.Loading));
 
-    internal Exception? Failure => Virtualized ? _virtualSource.Error : _remote.Error;
+    public Exception? Failure => Virtualized ? _virtualSource.Error : _remote.Error;
 
     internal string EmptyMessage => grid.Query.HasActiveFilter()
         ? grid.Text("GridEmptyFiltered")
