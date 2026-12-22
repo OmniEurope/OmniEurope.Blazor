@@ -149,7 +149,7 @@
                     <Template Context="entry">@JournalWords.Time(entry.Timestamp, Zone)</Template>
                 </LyraDataGridColumn>
                 <LyraDataGridColumn TItem="LyraJournalEntry" Key="@nameof(LyraJournalField.Level)" Value="@(entry => entry.Level)" Title="@Localize("JournalLevel")"
-                                    Width="9rem" Sortable="@Sorts(LyraJournalField.Level)" Filterable="@Filters(LyraJournalField.Level)"
+                                    Width="10rem" Sortable="@Sorts(LyraJournalField.Level)" Filterable="@Filters(LyraJournalField.Level)"
                                     FilterType="LyraDataGridColumnFilterType.MultiSelect" FilterValues="@LevelNames" FormatFilterValue="@(name => LevelText(Enum.Parse<LyraLogLevel>(name)))">
                     <Template Context="entry">
                         <LyraBadge Tone="@JournalWords.Tone(entry.Level)">

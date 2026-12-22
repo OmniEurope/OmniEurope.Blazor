@@ -28,6 +28,7 @@ More than 150 components, one static stylesheet, no inline style, no `unsafe-eva
 - **Fully tokenised theme.** Colours, type, spacing, radii, shadows, and the chart palette are CSS variables. Light and dark modes ship out of the box, with fifteen themes (shape) and fifteen palettes (colour) that combine freely and a three-step density; your own palette is a stylesheet away.
 - **Localised from the start.** The texts ship in the 24 official languages of the European Union (French as the neutral culture, then English, Bulgarian, Croatian, Czech, Danish, Dutch, Estonian, Finnish, German, Greek, Hungarian, Irish, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Slovak, Slovenian, Spanish and Swedish); override any text through standard .NET resources, or pass your own text to any component.
 - **Every Blazor host.** Server, WebAssembly, Interactive Auto, and MAUI Blazor Hybrid, verified on each in continuous integration.
+- **Ready-made pages.** `LyraSystemJournalPage` is a whole page for the logs of an application, live updates included: you give it a source, it does the rest. See [docs/system-journal.md](docs/system-journal.md).
 - **No JavaScript framework.** A single static stylesheet and a few small JavaScript modules, each loaded on demand by the component that needs it. Nothing to bundle, nothing to trust.
 
 ## What is in the box
