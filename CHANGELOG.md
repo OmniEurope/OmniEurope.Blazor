@@ -130,6 +130,7 @@ For a host that used OmniEurope.Blazor, every public name changes with its prefi
   screen, and the reader (Retry, a scroll) or a refresh asks again.
 - Escape in a column filter of `LyraDataGrid` gives the focus back to the button of the filter, where it fell on the page
   and the browser scrolled the grid away.
+- The options of a checkable column filter of `LyraDataGrid` follow the density, as those of `LyraMultiSelect` do.
 - `LyraHeader` stays on one line in a narrow window, where it wrapped and pushed the user menu to a second line. The brand
   gives way first: its name is cut by an ellipsis, then leaves the screen under 40rem when a logo or `BrandContent` stands
   for it, and remains the accessible name of the home link. A header that holds a `LyraSiteSearch` still wraps.
