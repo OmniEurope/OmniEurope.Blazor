@@ -73,7 +73,9 @@ For a host that used OmniEurope.Blazor, every public name changes with its prefi
   package.
 - `LyraPasswordStrength`: the criteria of a new password, each met or not while it is typed, with a bar and a level (weak,
   fair, good, strong). `MinimumLength`, `RequireUppercase`, `RequireLowercase`, `RequireDigit` and `RequireNonAlphanumeric`
-  repeat the policy of ASP.NET Core Identity and read the characters the same way; each can be switched off.
+  repeat the policy of ASP.NET Core Identity and read the characters the same way, white space alone meeting no length;
+  each can be switched off. `RequiredUniqueChars` has no criterion: a server that asks for several different characters
+  can still refuse a password that meets all of these.
   `SatisfiedChanged` tells the host when all are met. It sits beside a `LyraPassword`, which does not change. Texts in the
   24 languages of the package.
 - `LyraNewVersion.respond(event, fallback, { everyNavigation: true })` in `lyra-new-version-worker.js`: the application's

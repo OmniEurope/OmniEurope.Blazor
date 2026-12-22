@@ -12,6 +12,8 @@
   <ItemGroup>
     <PackageReference Include="bunit" />
     <PackageReference Include="coverlet.MTP" PrivateAssets="all" />
+    <!-- The real PasswordValidator of ASP.NET Core Identity, which PasswordStrengthTests compares LyraPasswordStrength with. -->
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>

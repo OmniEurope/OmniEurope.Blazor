@@ -1,6 +1,9 @@
 using System.Globalization;
+using System.Reflection;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using LyraEuropa.Blazor.Components;
 
 namespace LyraEuropa.Blazor.Tests;
@@ -68,6 +71,7 @@ public sealed class PasswordStrengthTests : LyraBunitContext
     [InlineData("abcdefghijkl", 75, "accent")]
     [InlineData("abcdefghijklmn", 100, "success")]
     [InlineData("aaaaaaaaaaaaaaaaaaaaaaaa", 58, "accent")]
+    [InlineData("              ", 0, "danger")]
     public void APolicyOfLengthAlone_ShowsOneCriterion_AndFillsAsTheTextGrows(string value, int percentage, string tone)
     {
         var strength = RenderFor(value, parameters => LengthOnly(parameters, 10));
@@ -76,6 +80,56 @@ public sealed class PasswordStrengthTests : LyraBunitContext
         var bar = strength.Find("[role=progressbar]");
         Assert.Equal(percentage.ToString(CultureInfo.InvariantCulture), bar.GetAttribute("aria-valuenow"));
         Assert.Contains($"lyra-progress--{tone}", bar.ClassList);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("            ")]
+    [InlineData("\t\u00A0\u2003\u3000        ")]
+    [InlineData("           a")]
+    [InlineData("abcdefgh")]
+    [InlineData("ABCDEFG1")]
+    [InlineData("1234567890123")]
+    [InlineData("É٣éßabcdefgh")]
+    [InlineData("😀😀😀😀")]
+    [InlineData("Abcdef1!")]
+    [InlineData("Abcdefghij1!")]
+    public async Task ThePasswordValidatorOfIdentity_GivenTheSamePolicy_AcceptsTheSameValues(string value)
+    {
+        var policy = new IdentityOptions();
+        using var users = new UserManager<object>(
+            DispatchProxy.Create<IUserStore<object>, UnusedStore>(), Options.Create(policy), null!, null!, null!, null!, null!, null!, null!);
+        var server = new PasswordValidator<object>();
+
+        foreach (var length in new[] { 1, 8, 12 })
+        {
+            for (var kinds = 0; kinds < 16; kinds++)
+            {
+                policy.Password.RequiredLength = length;
+                policy.Password.RequireUppercase = (kinds & 1) != 0;
+                policy.Password.RequireLowercase = (kinds & 2) != 0;
+                policy.Password.RequireDigit = (kinds & 4) != 0;
+                policy.Password.RequireNonAlphanumeric = (kinds & 8) != 0;
+                var accepted = (await server.ValidateAsync(users, new object(), value)).Succeeded;
+
+                var strength = RenderFor(value, parameters => parameters
+                    .Add(component => component.MinimumLength, length)
+                    .Add(component => component.RequireUppercase, policy.Password.RequireUppercase)
+                    .Add(component => component.RequireLowercase, policy.Password.RequireLowercase)
+                    .Add(component => component.RequireDigit, policy.Password.RequireDigit)
+                    .Add(component => component.RequireNonAlphanumeric, policy.Password.RequireNonAlphanumeric));
+
+                Assert.True(accepted == strength.Instance.Satisfied, $"length {length}, kinds {kinds}: Identity says {accepted}, the component {strength.Instance.Satisfied}");
+            }
+        }
+    }
+
+    /// <summary>The user store <see cref="UserManager{TUser}"/> asks for; its password validator reads the options alone.</summary>
+    public class UnusedStore : DispatchProxy
+    {
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args) =>
+            targetMethod?.Name == nameof(IDisposable.Dispose) ? null : throw new NotSupportedException(targetMethod?.Name);
     }
 
     [Fact]

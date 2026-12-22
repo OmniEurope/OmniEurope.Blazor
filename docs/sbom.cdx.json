@@ -837,6 +837,94 @@
     },
     {
       "type": "library",
+      "name": "Microsoft.AspNetCore.Cryptography.Internal",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Cryptography.Internal@10.0.16",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Cryptography.Internal@10.0.16",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lyraeuropa:license-kind",
+          "value": "expression"
+        },
+        {
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.AspNetCore.Cryptography.Internal",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Cryptography.Internal@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Cryptography.Internal@11.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lyraeuropa:license-kind",
+          "value": "expression"
+        },
+        {
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.AspNetCore.Cryptography.KeyDerivation",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Cryptography.KeyDerivation@10.0.16",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Cryptography.KeyDerivation@10.0.16",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lyraeuropa:license-kind",
+          "value": "expression"
+        },
+        {
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.AspNetCore.Cryptography.KeyDerivation",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Cryptography.KeyDerivation@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Cryptography.KeyDerivation@11.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lyraeuropa:license-kind",
+          "value": "expression"
+        },
+        {
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "Microsoft.AspNetCore.Metadata",
       "version": "10.0.16",
       "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Metadata@10.0.16",
@@ -2091,6 +2179,50 @@
     },
     {
       "type": "library",
+      "name": "Microsoft.Extensions.Identity.Core",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Identity.Core@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Identity.Core@10.0.16",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lyraeuropa:license-kind",
+          "value": "expression"
+        },
+        {
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.Extensions.Identity.Core",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Identity.Core@11.0.1",
+      "purl": "pkg:nuget/Microsoft.Extensions.Identity.Core@11.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lyraeuropa:license-kind",
+          "value": "expression"
+        },
+        {
+          "name": "lyraeuropa:lock-files",
+          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "Microsoft.Extensions.Localization",
       "version": "10.0.16",
       "bom-ref": "pkg:nuget/Microsoft.Extensions.Localization@10.0.16",
@@ -2180,9 +2312,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Logging",
-      "version": "10.0.13",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging@10.0.13",
-      "purl": "pkg:nuget/Microsoft.Extensions.Logging@10.0.13",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Logging@10.0.16",
       "licenses": [
         {
           "expression": "MIT"

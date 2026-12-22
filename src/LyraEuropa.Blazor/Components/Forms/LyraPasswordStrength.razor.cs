@@ -5,10 +5,12 @@ namespace LyraEuropa.Blazor.Components;
 /// level (weak, fair, good, strong). It sits beside a <see cref="LyraPassword"/> bound to the same value.
 /// </summary>
 /// <remarks>
-/// The criteria are those of the <c>PasswordOptions</c> of ASP.NET Core Identity, read the same way, so a host
-/// passes its server's policy and the two agree: letters and digits are the ASCII ones, and any other
-/// character (a space, an accented letter) is non-alphanumeric. The server still decides: the level comes from
-/// the length and the variety of the characters alone and does not detect a common or leaked password.
+/// The length and the four kinds of characters are those of the <c>PasswordOptions</c> of ASP.NET Core Identity, read
+/// the same way, so a host passes its server's policy: letters and digits are the ASCII ones, any other character (a
+/// space, an accented letter) is non-alphanumeric, and white space alone meets no length. <c>RequiredUniqueChars</c> has
+/// no criterion here: a server that asks for more than one different character can refuse a password shown as meeting
+/// them all, as it does an empty or blank one when <see cref="MinimumLength"/> is 0. The server still decides: the level
+/// comes from the length and the variety of the characters alone and does not detect a common or leaked password.
 /// </remarks>
 public partial class LyraPasswordStrength
 {
@@ -27,7 +29,7 @@ public partial class LyraPasswordStrength
     [Parameter]
     public string? Value { get; set; }
 
-    /// <summary>The fewest characters (UTF-16 units, as the server counts them); 8 by default, 0 drops the criterion.</summary>
+    /// <summary>The fewest characters (UTF-16 units, as the server counts them), not all of them white space; 8 by default, 0 drops the criterion.</summary>
     [Parameter]
     public int MinimumLength { get; set; } = 8;
 
@@ -79,13 +81,15 @@ public partial class LyraPasswordStrength
         ArgumentOutOfRangeException.ThrowIfNegative(MinimumLength);
 
         var password = Value ?? string.Empty;
+        // White space alone has no length, for the bar either: ASP.NET Core Identity refuses it as too short.
+        var length = string.IsNullOrWhiteSpace(password) ? 0 : password.Length;
         _criteria.Clear();
-        Add(MinimumLength > 0, "PasswordCriterionLength", password.Length >= MinimumLength);
+        Add(MinimumLength > 0, "PasswordCriterionLength", length >= MinimumLength);
         Add(RequireUppercase, "PasswordCriterionUppercase", password.Any(char.IsAsciiLetterUpper));
         Add(RequireLowercase, "PasswordCriterionLowercase", password.Any(char.IsAsciiLetterLower));
         Add(RequireDigit, "PasswordCriterionDigit", password.Any(char.IsAsciiDigit));
         Add(RequireNonAlphanumeric, "PasswordCriterionNonAlphanumeric", password.Any(character => !char.IsAsciiLetterOrDigit(character)));
-        Rate(password);
+        Rate(password, length);
     }
 
     /// <summary>Raises <see cref="SatisfiedChanged"/> when the value starts or stops meeting every criterion.</summary>
@@ -111,13 +115,13 @@ public partial class LyraPasswordStrength
 
     // Good is the policy met, strong the policy met with a margin. The bar gives each criterion one share and the
     // margin a last one; the length fills its share little by little, so a policy of length alone still moves.
-    private void Rate(string password)
+    private void Rate(string password, int length)
     {
         var met = _criteria.Count(criterion => criterion.Met);
         var shares = (double)met;
-        if (MinimumLength > 0 && password.Length < MinimumLength)
+        if (length < MinimumLength)
         {
-            shares += (double)password.Length / MinimumLength;
+            shares += (double)length / MinimumLength;
         }
 
         if (met < _criteria.Count)
@@ -130,7 +134,7 @@ public partial class LyraPasswordStrength
         {
             var strongLength = Math.Max(MinimumLength, StrongBaseLength) + StrongExtraLength;
             var margin = Math.Min(
-                (double)(password.Length - MinimumLength) / (strongLength - MinimumLength),
+                (double)(length - MinimumLength) / (strongLength - MinimumLength),
                 (double)password.Distinct().Count() / StrongDistinctCharacters);
             shares += Math.Min(margin, 1);
             (_levelKey, _tone) = margin >= 1

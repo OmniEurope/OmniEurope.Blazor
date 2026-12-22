@@ -29,6 +29,18 @@
         }
       }
     },
+    "Microsoft.Extensions.Identity.Core": {
+      "version": "11.0.1",
+      "status": "latest-stable",
+      "source": "https://www.nuget.org/packages/Microsoft.Extensions.Identity.Core/",
+      "frameworkVersions": {
+        "net10.0": {
+          "version": "10.0.16",
+          "status": "latest-stable-patch",
+          "reason": "Test only: the library suite also runs on net10.0, where it compares LyraPasswordStrength with the password validator of ASP.NET Core 10."
+        }
+      }
+    },
     "Microsoft.AspNetCore.Components.Web": {
       "version": "11.0.1",
       "status": "latest-stable",

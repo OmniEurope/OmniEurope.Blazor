@@ -43,6 +43,10 @@ The license texts distributed in the third-party packages are kept under `docs/t
 | `Microsoft.AspNetCore.Components.WebAssembly.Server` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebView` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebView.Maui` | `11.0.20` | MIT | `expression` | - |
+| `Microsoft.AspNetCore.Cryptography.Internal` | `10.0.16` | MIT | `expression` | - |
+| `Microsoft.AspNetCore.Cryptography.Internal` | `11.0.1` | MIT | `expression` | - |
+| `Microsoft.AspNetCore.Cryptography.KeyDerivation` | `10.0.16` | MIT | `expression` | - |
+| `Microsoft.AspNetCore.Cryptography.KeyDerivation` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Metadata` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Metadata` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Mvc.Testing` | `11.0.1` | MIT | `expression` | - |
@@ -100,11 +104,13 @@ The license texts distributed in the third-party packages are kept under `docs/t
 | `Microsoft.Extensions.FileSystemGlobbing` | `10.0.14` | MIT | `expression` | - |
 | `Microsoft.Extensions.FileSystemGlobbing` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Hosting` | `11.0.1` | MIT | `expression` | - |
+| `Microsoft.Extensions.Identity.Core` | `10.0.16` | MIT | `expression` | - |
+| `Microsoft.Extensions.Identity.Core` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Localization` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.Extensions.Localization` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Localization.Abstractions` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.Extensions.Localization.Abstractions` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.Extensions.Logging` | `10.0.13` | MIT | `expression` | - |
+| `Microsoft.Extensions.Logging` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.Extensions.Logging` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Logging.Abstractions` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.Extensions.Logging.Configuration` | `11.0.1` | MIT | `expression` | - |
