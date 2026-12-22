@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What the <see cref="MapInteropBridge"/> of an <see cref="LyraMap"/> forwards to the component: what the reader did on
+/// What the <see cref="MapInteropBridge"/> of a <see cref="LyraMap"/> forwards to the component: what the reader did on
 /// the map, as <c>lyra-map.js</c> reports it. Markers and lines are named by their position in the lists the map last
 /// gave the script.
 /// </summary>

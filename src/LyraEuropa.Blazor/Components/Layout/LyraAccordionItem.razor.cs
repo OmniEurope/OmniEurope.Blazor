@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One row of an <see cref="LyraAccordion"/>: a header whose toggle button opens and closes a body
+/// One row of a <see cref="LyraAccordion"/>: a header whose toggle button opens and closes a body
 /// revealed below it. The header holds a label (<see cref="Title"/> or <see cref="HeaderContent"/>),
 /// an optional help mark, controls of its own, a value or badge and a chevron the component draws.
 /// Used alone, outside an accordion, it is a disclosure that opens and closes by itself.
@@ -34,7 +34,7 @@ public partial class LyraAccordionItem : ILyraAccordionRow
     public RenderFragment? HeaderContent { get; set; }
 
     /// <summary>
-    /// A text for the help mark ("?") drawn beside the label: an <see cref="LyraTooltip"/> that opens
+    /// A text for the help mark ("?") drawn beside the label: a <see cref="LyraTooltip"/> that opens
     /// on hover and on focus, reached by Tab. Using it never toggles the row. Null or blank, the
     /// default, draws no mark.
     /// </summary>

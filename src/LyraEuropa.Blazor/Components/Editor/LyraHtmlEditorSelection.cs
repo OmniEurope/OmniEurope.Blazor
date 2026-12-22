@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>Where the caret or the selection of an <see cref="LyraHtmlEditor"/> is, in the visual face.</summary>
+/// <summary>Where the caret or the selection of a <see cref="LyraHtmlEditor"/> is, in the visual face.</summary>
 /// <param name="IsCollapsed">Whether the selection is a caret, with nothing selected.</param>
 /// <param name="Ancestors">
 /// The elements holding the start of the selection, innermost first, up to the editing surface
@@ -78,7 +78,7 @@ public sealed record LyraHtmlEditorSelection(bool IsCollapsed, IReadOnlyList<Lyr
             : 1;
 }
 
-/// <summary>One element around the selection of an <see cref="LyraHtmlEditor"/>.</summary>
+/// <summary>One element around the selection of a <see cref="LyraHtmlEditor"/>.</summary>
 /// <param name="TagName">The tag name, in lower case (<c>p</c>, <c>aside</c>, <c>td</c>).</param>
 /// <param name="CssClasses">The classes of the element, in document order.</param>
 /// <param name="DataAttributes">The <c>data-*</c> attributes, keyed by their full name (<c>data-eid</c>).</param>

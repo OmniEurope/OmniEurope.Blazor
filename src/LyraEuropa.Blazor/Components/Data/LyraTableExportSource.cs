@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One column of an <see cref="LyraTableExport{TItem}"/>: its heading and the text a row writes in it. A
+/// One column of a <see cref="LyraTableExport{TItem}"/>: its heading and the text a row writes in it. A
 /// format escapes the text itself (pipes and line breaks in Markdown, quotes in CSV), so the value is given
 /// as the reader should see it.
 /// </summary>
@@ -27,7 +27,7 @@ public sealed record LyraTableExportPageRequest(int Page, int PageSize, Cancella
 /// What a table export holds and where its rows come from, for a host that has no grid to export (see
 /// <see cref="LyraMarkdownExportButton{TItem}"/>). The consumer chooses the title, the columns and the
 /// header lines; <see cref="LoadPage"/> reads every announced row, page by page, whatever a grid on screen
-/// shows (a page, a virtualized window). <see cref="LyraTableExporter.ReadAsync{TItem}"/> turns it into an
+/// shows (a page, a virtualized window). <see cref="LyraTableExporter.ReadAsync{TItem}"/> turns it into a
 /// <see cref="LyraTableExportDocument"/>, which any format then writes.
 /// </summary>
 /// <typeparam name="TItem">The type of the exported rows.</typeparam>

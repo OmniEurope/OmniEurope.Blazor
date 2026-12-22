@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A marker of an <see cref="LyraMap"/>: a real button at <see cref="Point"/>, named by <see cref="Label"/>, in the tab order
+/// A marker of a <see cref="LyraMap"/>: a real button at <see cref="Point"/>, named by <see cref="Label"/>, in the tab order
 /// of the map; a click, Enter or Space raises <see cref="LyraMap.OnMarkerClick"/> with this marker.
 /// </summary>
 public sealed record LyraMapMarker

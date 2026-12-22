@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A block of the visual face given to an <see cref="LyraHtmlEditorProofreader"/>: the text of a paragraph, a heading,
+/// A block of the visual face given to a <see cref="LyraHtmlEditorProofreader"/>: the text of a paragraph, a heading,
 /// a list item or a table cell, its inline markup read through (a bold word is part of its sentence), the elements that
 /// are not editable left out.
 /// </summary>

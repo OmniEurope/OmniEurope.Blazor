@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Whether a bar of an <see cref="LyraDataGrid{TItem}"/> carries the export buttons, and on which side:
+/// Whether a bar of a <see cref="LyraDataGrid{TItem}"/> carries the export buttons, and on which side:
 /// <see cref="LyraDataGrid{TItem}.HeaderBarExport"/> and <see cref="LyraDataGrid{TItem}.FooterBarExport"/>.
 /// </summary>
 public enum LyraDataGridBarExport

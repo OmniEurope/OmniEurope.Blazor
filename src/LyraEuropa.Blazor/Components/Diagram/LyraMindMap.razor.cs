@@ -104,18 +104,18 @@ public partial class LyraMindMap : IMindMapHost, IMindMapBridgeHost
 
     /// <summary>
     /// Raised when the reader asks to rename a node (double click, F2, Enter or the context menu).
-    /// Without a handler, an <see cref="LyraMindMapNodeProperties"/> of this map moves the focus to
+    /// Without a handler, a <see cref="LyraMindMapNodeProperties"/> of this map moves the focus to
     /// its text field instead.
     /// </summary>
     [Parameter]
     public EventCallback<LyraMindMapNode> OnNodeRename { get; set; }
 
-    /// <summary>Content placed above the canvas, typically an <see cref="LyraMindMapToolbar"/>.</summary>
+    /// <summary>Content placed above the canvas, typically a <see cref="LyraMindMapToolbar"/>.</summary>
     [Parameter]
     public RenderFragment? ToolbarContent { get; set; }
 
     /// <summary>
-    /// Content placed beside the canvas, typically an <see cref="LyraMindMapNodeProperties"/>.
+    /// Content placed beside the canvas, typically a <see cref="LyraMindMapNodeProperties"/>.
     /// </summary>
     [Parameter]
     public RenderFragment? PanelContent { get; set; }

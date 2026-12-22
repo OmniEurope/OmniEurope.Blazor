@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>The severity of an <see cref="LyraLogLine"/>, from the most verbose to the most severe.</summary>
+/// <summary>The severity of a <see cref="LyraLogLine"/>, from the most verbose to the most severe.</summary>
 public enum LyraLogLevel
 {
     /// <summary>Step-by-step detail.</summary>

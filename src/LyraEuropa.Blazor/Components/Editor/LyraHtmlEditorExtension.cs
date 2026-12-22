@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an application adds to an <see cref="LyraHtmlEditor"/> through its <see cref="LyraHtmlEditor.Extensions"/>:
+/// What an application adds to a <see cref="LyraHtmlEditor"/> through its <see cref="LyraHtmlEditor.Extensions"/>:
 /// commands and their place in the toolbar, markup the sanitiser must keep, keyboard shortcuts, inline
 /// elements that act when clicked, a context menu, and readers for more table file formats.
 /// </summary>

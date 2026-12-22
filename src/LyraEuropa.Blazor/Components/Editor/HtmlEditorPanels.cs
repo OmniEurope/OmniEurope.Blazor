@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an <see cref="LyraHtmlEditor"/> shows under its toolbar: the link field, the special characters
+/// What a <see cref="LyraHtmlEditor"/> shows under its toolbar: the link field, the special characters
 /// and the table import, one at a time. Errors are kept as resource keys, localized when drawn.
 /// </summary>
 internal sealed class HtmlEditorPanels

@@ -156,7 +156,7 @@ public static class LyraHtmlEditorCommands
     ];
 
     /// <summary>
-    /// The toolbar of a light word processor (an <see cref="LyraHtmlEditor"/> with <c>Sheet</c> and
+    /// The toolbar of a light word processor (a <see cref="LyraHtmlEditor"/> with <c>Sheet</c> and
     /// <c>ShowStatusBar</c>): styles and sizes, inline formatting, lists, alignment, a table, clear
     /// formatting and history.
     /// </summary>

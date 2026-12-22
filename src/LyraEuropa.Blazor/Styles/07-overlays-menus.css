@@ -294,7 +294,7 @@ body:has(.lyra-overlay) { overflow: hidden; }
 .lyra-menu__icon { --lyra-icon-size: 1rem; align-items: center; block-size: 1.25rem; display: inline-flex; flex: none; inline-size: 1.25rem; justify-content: center; }
 .lyra-menu__label { flex: 1 1 auto; min-inline-size: 0; }
 /* A submenu (LyraSubMenu): the entry is a menu row with a chevron toward the inline end, mirrored in a
-   right-to-left page and shown filled while its list is open; the list is an .lyra-menu nested in the
+   right-to-left page and shown filled while its list is open; the list is a .lyra-menu nested in the
    entry's wrapper, fixed to the window like any menu and placed beside the entry by lyra-focus.js.
    A menu that holds submenus scrolls like any other: its submenu is a manual popover, drawn by the
    browser in the top layer, so the scrolling list never clips it (a menu with a backdrop filter is the

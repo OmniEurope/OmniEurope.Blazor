@@ -42,7 +42,7 @@ public partial class LyraChart
     [Parameter] public RenderFragment? DataTableContent { get; set; }
 
     /// <summary>
-    /// HTML parts drawn under the drawing, before a legend below it, that share the chart's layout: an
+    /// HTML parts drawn under the drawing, before a legend below it, that share the chart's layout: a
     /// <see cref="LyraRangeNavigator"/>, which then limits the chart to the categories it selects. Null (the
     /// default) draws nothing there.
     /// </summary>
@@ -85,7 +85,7 @@ public partial class LyraChart
 
     /// <summary>
     /// A click on a line keeps its series alone: the others are hidden as through their legend entries, an
-    /// automatic value axis follows what is left, and an <see cref="LyraLegend"/> with
+    /// automatic value axis follows what is left, and a <see cref="LyraLegend"/> with
     /// <see cref="LyraLegend.AllowToggle"/> brings them back. The click lands on the hover zones of the lines, so
     /// it needs <see cref="HighlightOnHover"/>, no <see cref="SharedTooltip"/>, and interactivity. Off by default.
     /// </summary>

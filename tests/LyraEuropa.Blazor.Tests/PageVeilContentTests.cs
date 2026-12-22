@@ -6,7 +6,7 @@ using LyraEuropa.Blazor.Components;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// The page veil covers the content of the page only (recette R1-29): inside an <see cref="LyraMain"/> it is
+/// The page veil covers the content of the page only (recette R1-29): inside a <see cref="LyraMain"/> it is
 /// drawn by that main area over its own frame, never in place, so the header and the sidebar stay visible and
 /// no ancestor of the veil (a positioned card, a scrolling box) can capture it.
 /// </summary>

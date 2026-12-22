@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What the <see cref="MindMapInteropBridge"/> of an <see cref="LyraMindMap"/> needs from the
+/// What the <see cref="MindMapInteropBridge"/> of a <see cref="LyraMindMap"/> needs from the
 /// component: the gestures to forward and the renderer to run them on.
 /// </summary>
 internal interface IMindMapBridgeHost

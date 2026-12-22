@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A place outside an <see cref="LyraSortableList{TItem}"/> where its items can be dropped: an album, a bin, another
+/// A place outside a <see cref="LyraSortableList{TItem}"/> where its items can be dropped: an album, a bin, another
 /// folder. The zone does nothing on its own: the list whose <see cref="LyraSortableList{TItem}.Group"/> names the same
 /// <see cref="Group"/> reports the drop through <see cref="LyraSortableList{TItem}.OnDropToZone"/>, with the
 /// <see cref="Key"/> of the zone.

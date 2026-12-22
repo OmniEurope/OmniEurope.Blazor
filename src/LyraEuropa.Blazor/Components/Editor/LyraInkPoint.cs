@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One sampled position of an <see cref="LyraInkStroke"/>, relative to the drawing area so that a stroke
+/// One sampled position of a <see cref="LyraInkStroke"/>, relative to the drawing area so that a stroke
 /// does not depend on the size it was drawn at.
 /// </summary>
 /// <param name="X">The horizontal position, from 0 (left edge) to 1 (right edge) of the drawing area.</param>

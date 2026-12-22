@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>How an <see cref="LyraDocumentViewer"/> sizes its pages to the width it has.</summary>
+/// <summary>How a <see cref="LyraDocumentViewer"/> sizes its pages to the width it has.</summary>
 public enum LyraDocumentFit
 {
     /// <summary>The pages are drawn at the zoom the reader chose, whatever the width of the viewer.</summary>

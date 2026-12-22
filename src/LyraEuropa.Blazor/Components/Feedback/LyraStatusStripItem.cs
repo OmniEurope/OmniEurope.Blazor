@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>One point or segment of an <see cref="LyraStatusStrip"/>.</summary>
+/// <summary>One point or segment of a <see cref="LyraStatusStrip"/>.</summary>
 public sealed record LyraStatusStripItem
 {
     /// <summary>The host's status key, looked up in <see cref="LyraStatusStrip.Map"/> and <see cref="LyraStatusStrip.Pulsing"/>.</summary>

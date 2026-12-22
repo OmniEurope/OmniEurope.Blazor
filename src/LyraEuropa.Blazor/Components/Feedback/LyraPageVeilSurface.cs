@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The element of an <see cref="LyraPageVeil"/>, drawn again whenever the veil's parameters change, whoever
+/// The element of a <see cref="LyraPageVeil"/>, drawn again whenever the veil's parameters change, whoever
 /// renders it: the veil itself, or the <see cref="LyraMain"/> that holds the veil, whose own render does not
 /// follow the veil's parameters. Internal and built in code, like <see cref="LyraConfirmDetails"/>; it reads
 /// everything from the veil, so there is one markup in either place.

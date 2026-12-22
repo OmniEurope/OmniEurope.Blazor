@@ -4,7 +4,7 @@ namespace LyraEuropa.Blazor.Components;
 /// A navigation tile, the home of an administration area or a hub of sections (recette R-036):
 /// an icon on a square tinted with <see cref="Tone"/>, a title and an optional description, the whole
 /// tile one link to <see cref="Href"/>. Hovered, its border, background and shadow take its tone; it never moves. Place several
-/// in an <see cref="LyraRow"/> of <see cref="LyraColumn"/>: a tile fills the height of its column, so a
+/// in a <see cref="LyraRow"/> of <see cref="LyraColumn"/>: a tile fills the height of its column, so a
 /// row of tiles lines up whatever their descriptions.
 /// </summary>
 public partial class LyraNavTile
@@ -34,18 +34,18 @@ public partial class LyraNavTile
     /// <summary>
     /// Whether the tile leads nowhere for now (nothing to review, a right the user lacks): it renders no
     /// <c>href</c>, so it is neither a working link nor reachable by Tab, carries <c>aria-disabled="true"</c>
-    /// and is drawn attenuated, with no hover lift and the same size in an <see cref="LyraTileGrid"/>.
+    /// and is drawn attenuated, with no hover lift and the same size in a <see cref="LyraTileGrid"/>.
     /// <see cref="Href"/> is still checked. False by default.
     /// </summary>
     [Parameter]
     public bool Disabled { get; set; }
 
-    /// <summary>The icon, usually an <see cref="LyraIcon"/>, drawn on the tinted square; decorative. None when not given.</summary>
+    /// <summary>The icon, usually a <see cref="LyraIcon"/>, drawn on the tinted square; decorative. None when not given.</summary>
     [Parameter]
     public RenderFragment? Icon { get; set; }
 
     /// <summary>
-    /// The tone of the square and its icon; <see cref="LyraTone.Accent"/> by default. Inside an <see cref="LyraTileGrid"/>,
+    /// The tone of the square and its icon; <see cref="LyraTone.Accent"/> by default. Inside a <see cref="LyraTileGrid"/>,
     /// a tile given no tone takes one of six hues of its own instead, in the order of the tiles of the grid (amber, blue,
     /// red, cyan, magenta, green, then again), so that no tile shares the hue of the one before it. The hues are the bright
     /// ANSI colours of the theme (<c>--lyra-ansi-9</c> to <c>--lyra-ansi-14</c>, which a host may replace with
@@ -58,7 +58,7 @@ public partial class LyraNavTile
     /// <summary>
     /// Tints the whole tile with its tone instead of the icon square alone: a diagonal gradient of the tone over the card
     /// background, 16 % to 8 % at rest and 34 % to 20 % hovered or focused in light mode, 12 % to 6 % and 20 % to 12 % in dark
-    /// mode, and a border taken from the tone. Inside an <see cref="LyraTileGrid"/> the tone is the hue of the tile's rank, so
+    /// mode, and a border taken from the tone. Inside a <see cref="LyraTileGrid"/> the tone is the hue of the tile's rank, so
     /// each tile of a home menu has a colour of its own, favourite tiles included. The title and the description keep
     /// 4.5:1 on the strongest tint of every hue, in both modes: the description takes the text colour, the muted grey falling
     /// under 4.5:1 on a tint. The icon square keeps its own tint. False by default.
@@ -67,7 +67,7 @@ public partial class LyraNavTile
     public bool Tinted { get; set; }
 
     /// <summary>
-    /// In an <see cref="LyraTileGrid"/>, the tile spans two columns instead of one where the grid has two or
+    /// In a <see cref="LyraTileGrid"/>, the tile spans two columns instead of one where the grid has two or
     /// more. Ignored elsewhere. False by default.
     /// </summary>
     [Parameter]
@@ -80,7 +80,7 @@ public partial class LyraNavTile
     /// up to a step of 8, 12, 16, 20, 24, 32 or 48 characters, so the markup carries a class, never an inline
     /// style) and stops at 0.75rem; under that size the title is cut with an ellipsis. For a tile used
     /// in a narrow column, such as six per row. False by default: the title wraps and is centred.
-    /// Inside an <see cref="LyraTileGrid"/> the tiles that fit their title share one size instead: the grid
+    /// Inside a <see cref="LyraTileGrid"/> the tiles that fit their title share one size instead: the grid
     /// takes the longest of their titles (its exact length up to 32 characters, then 40 and 48), computes the size
     /// from the real width of a tile, and every one of them uses it, so a short title is never smaller than a
     /// longer one while there is room. The title shrinks only when the longest one would touch the edge of the

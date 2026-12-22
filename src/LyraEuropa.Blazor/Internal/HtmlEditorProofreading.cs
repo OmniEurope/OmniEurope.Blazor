@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The proofreaders of an <see cref="LyraHtmlEditor"/>'s extensions as the surface script uses them: the blocks it
+/// The proofreaders of a <see cref="LyraHtmlEditor"/>'s extensions as the surface script uses them: the blocks it
 /// sends are checked by each proofreader, and the passage a right-click lands on gets its corrections and its
 /// actions in the context menu. Answers travel as plain JSON written here, so nothing depends on reflection.
 /// </summary>

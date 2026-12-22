@@ -253,7 +253,7 @@
 .lyra-profile-menu--avatar > .lyra-profile-menu__trigger::before { content: ""; inset: min(0px, calc((var(--lyra-icon-box) * 0.9 - 2.75rem) / 2)); position: absolute; }
 .lyra-profile-menu__trigger > .lyra-profile-menu__avatar { block-size: calc(var(--lyra-icon-box) * 0.9); inline-size: calc(var(--lyra-icon-box) * 0.9); }
 .lyra-profile-menu__initials { color: var(--lyra-color-text); font-size: var(--lyra-font-size-sm); font-weight: 650; line-height: 1; }
-/* The menu is an .lyra-menu. With a Header it holds the identity, then the list of items. An item's
+/* The menu is a .lyra-menu. With a Header it holds the identity, then the list of items. An item's
    icon sits in a disc of the palette grey, like the icons of the tiles; an item without one keeps no
    empty column. */
 .lyra-profile-menu__popup { min-width: 12rem; }

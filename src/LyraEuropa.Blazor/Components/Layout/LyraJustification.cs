@@ -1,8 +1,8 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// How children are spread along the main axis (<c>justify-content</c>) of an <see cref="LyraRow"/> or an
-/// <see cref="LyraStack"/>, and where an <see cref="LyraPager"/> sits in its row.
+/// How children are spread along the main axis (<c>justify-content</c>) of a <see cref="LyraRow"/> or a
+/// <see cref="LyraStack"/>, and where a <see cref="LyraPager"/> sits in its row.
 /// </summary>
 public enum LyraJustification
 {

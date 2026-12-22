@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A column of values drawn to the right of the bars of an <see cref="LyraStepTimeline"/>, aligned
+/// A column of values drawn to the right of the bars of a <see cref="LyraStepTimeline"/>, aligned
 /// from row to row: the usual duration of each step, its last duration, what it consumed.
 /// </summary>
 /// <param name="Title">The column header.</param>

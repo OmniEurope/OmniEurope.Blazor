@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Where a band of an <see cref="LyraDataGrid{TItem}"/> is rendered: the pager
+/// Where a band of a <see cref="LyraDataGrid{TItem}"/> is rendered: the pager
 /// (<see cref="LyraDataGrid{TItem}.PagerPlacement"/>) or the footer row
 /// (<see cref="LyraDataGrid{TItem}.FooterPlacement"/>).
 /// </summary>

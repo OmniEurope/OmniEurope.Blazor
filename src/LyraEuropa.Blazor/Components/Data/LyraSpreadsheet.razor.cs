@@ -10,7 +10,7 @@ namespace LyraEuropa.Blazor.Components;
 /// moved with the keyboard, inline editing, a formula bar, and formulas computed over the sheet.
 /// </summary>
 /// <remarks>
-/// The content is an <see cref="LyraSpreadsheetData"/> bound with <c>@bind-Value</c>. A cell holds
+/// The content is a <see cref="LyraSpreadsheetData"/> bound with <c>@bind-Value</c>. A cell holds
 /// what was typed: a number, a text, or a formula after <c>=</c> using references (<c>B3</c>),
 /// ranges (<c>A1:A5</c>), <c>+ - * / ^ %</c>, parentheses and SUM, AVERAGE, MIN, MAX, COUNT, ROUND
 /// and ABS; what it shows is computed (see <see cref="LyraSpreadsheetValue"/> for the error codes).

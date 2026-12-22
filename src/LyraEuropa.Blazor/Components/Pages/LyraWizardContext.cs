@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an <see cref="LyraWizard"/> shares with its steps: the steps in declaration order, and which
+/// What a <see cref="LyraWizard"/> shares with its steps: the steps in declaration order, and which
 /// one is current. A step registers itself when it is initialized and leaves when it is disposed.
 /// </summary>
 internal sealed class LyraWizardContext(Action changed)

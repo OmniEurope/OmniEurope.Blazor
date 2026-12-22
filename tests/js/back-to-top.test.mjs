@@ -136,7 +136,7 @@ test('under reduced motion the content goes back at once, and the focus moves to
 
     assert.deepEqual(main.scrolls, [{ top: 0, behavior: 'instant' }]);
     assert.deepEqual(main.focusCalls, [{ preventScroll: true }]);
-    assert.equal(main.getAttribute('tabindex'), '-1', 'an LyraMain keeps its own tabindex');
+    assert.equal(main.getAttribute('tabindex'), '-1', 'a LyraMain keeps its own tabindex');
     reduced = false;
     detach(frame);
 });

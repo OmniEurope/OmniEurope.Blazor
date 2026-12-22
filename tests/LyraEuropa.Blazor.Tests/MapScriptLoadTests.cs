@@ -6,7 +6,7 @@ using LyraEuropa.Blazor.Components;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// An <see cref="LyraMap"/> disposed while its script is still loading must leave nothing behind: the late module is
+/// A <see cref="LyraMap"/> disposed while its script is still loading must leave nothing behind: the late module is
 /// released at once, the script is never attached nor given anything, and the disposal does not hang.
 /// </summary>
 public sealed class MapScriptLoadTests : LyraBunitContext

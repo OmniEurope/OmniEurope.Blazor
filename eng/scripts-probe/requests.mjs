@@ -841,7 +841,7 @@ export async function requestSteps(session, results) {
     step(`colonnes au contenu au premier rendu, grilles Items et Load : ${seen.length} et ${traces['demo-grid-sizing-remote'].length} états vus, masquées aux largeurs égales et pendant le chargement, affichée aux largeurs du contenu (${settled.widths} px) sans saut ; sans script, affichée après 1 s, après la fin du chargement dans une grille qui charge`);
   }
 
-  // Blocks of a page in an LyraStack (request of a client application of 2026-10-26): a heading stood
+  // Blocks of a page in a LyraStack (request of a client application of 2026-10-26): a heading stood
   // 20px from the next block, a paragraph of LyraText 26px, a tab panel 16px from its strip and 28px from
   // what follows, for a gap of 12px. Every gap measured is now the stack's.
   {

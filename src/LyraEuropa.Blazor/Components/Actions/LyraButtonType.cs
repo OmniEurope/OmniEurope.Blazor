@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The HTML <c>type</c> of an <see cref="LyraButton"/>, rendered in lower case on the
+/// The HTML <c>type</c> of a <see cref="LyraButton"/>, rendered in lower case on the
 /// <c>&lt;button&gt;</c> element.
 /// </summary>
 public enum LyraButtonType

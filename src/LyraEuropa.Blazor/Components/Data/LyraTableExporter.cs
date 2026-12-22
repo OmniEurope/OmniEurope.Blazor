@@ -5,7 +5,7 @@ using LyraEuropa.Blazor.Resources;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Turns an <see cref="LyraTableExportDocument"/> into a file. The package writes Markdown, CSV and Excel
+/// Turns a <see cref="LyraTableExportDocument"/> into a file. The package writes Markdown, CSV and Excel
 /// (<c>.xlsx</c>) itself, with no dependency; PDF, and any of those three when the host prefers its own, is
 /// written by the <see cref="ILyraTableExportRenderer"/> services of the host. A format nobody writes is not
 /// supported, and a grid then offers no button for it.

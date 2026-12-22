@@ -12,7 +12,7 @@ namespace LyraEuropa.Blazor.Components;
 /// <see cref="LyraMain.Scrollable"/> that holds the button (or else the first of the page), and the document when
 /// no main area scrolls; <see cref="TargetId"/> names another element. Going to the top is smooth, and instant
 /// when the reader asks for reduced motion (<c>prefers-reduced-motion</c>). The focus then moves to the top of the
-/// content, so the next Tab starts there rather than on a button that hides: the content itself (an
+/// content, so the next Tab starts there rather than on a button that hides: the content itself (a
 /// <see cref="LyraMain"/> takes the focus from script by default), or the first <c>main</c> landmark for the
 /// document. The script (<c>lyra-back-to-top.js</c>) tells the button to show; until it runs (prerendering, a static
 /// page, a lost circuit) the button stays hidden, and nothing is thrown.

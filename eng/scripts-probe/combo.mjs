@@ -120,7 +120,7 @@ export async function comboSteps(session, results) {
   step('ReplaceTextOnType : entrer dans le champ à la souris en sélectionne le texte, que le relâchement ne défait pas');
 
   // 6. Escape in a dialog (the owner's decision of 2026-11-05): the Escape that closes the open list of a field
-  // inside an LyraDialog must not close the dialog, the next one does. The dialog closes on a Blazor handler, so a
+  // inside a LyraDialog must not close the dialog, the next one does. The dialog closes on a Blazor handler, so a
   // list that consumes Escape has to keep it from reaching it. Each field is driven by real keys and real clicks.
   const dialogOpen = id => evaluate(`document.getElementById(${JSON.stringify(id)}) !== null`);
   const openDialog = async (buttonId, dialogId) => {

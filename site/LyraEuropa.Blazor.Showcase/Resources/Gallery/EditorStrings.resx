@@ -45,7 +45,7 @@
   <data name="HtmlEditorCharactersDescription" xml:space="preserve"><value>The host gives the set of letters and receives the character chosen: the first palette types it into a text area, the second only lists what it handed out.</value></data>
   <data name="HtmlEditorPreviewTitle" xml:space="preserve"><value>Live editor</value></data>
   <data name="HtmlEditorRenderedTitle" xml:space="preserve"><value>Bound HTML, rendered</value></data>
-  <data name="HtmlEditorRenderedDescription" xml:space="preserve"><value>The value shown outside the editor, in an lyra-rich-text container that carries alignments and sizes.</value></data>
+  <data name="HtmlEditorRenderedDescription" xml:space="preserve"><value>The value shown outside the editor, in a lyra-rich-text container that carries alignments and sizes.</value></data>
   <data name="HtmlEditorBoundTitle" xml:space="preserve"><value>Bound markup</value></data>
   <data name="HtmlEditorGalleryTitle" xml:space="preserve"><value>Gallery</value></data>
   <data name="HtmlEditorHostCommandsTitle" xml:space="preserve"><value>Commands of the host</value></data>

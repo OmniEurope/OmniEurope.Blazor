@@ -8,7 +8,7 @@ namespace LyraEuropa.Blazor.Components;
 /// <remarks>
 /// The statuses are the host's own words (<c>success</c>, <c>failed</c>, <c>up</c>...): the strip
 /// knows none of them and paints each with the tone its <see cref="Map"/> gives it (the same
-/// <see cref="LyraStatusMap{TValue}"/> an <see cref="LyraStatusBadge{TValue}"/> reads), so the same strip
+/// <see cref="LyraStatusMap{TValue}"/> a <see cref="LyraStatusBadge{TValue}"/> reads), so the same strip
 /// serves any vocabulary. Items are drawn in the order given; a host showing its latest runs last
 /// reverses them itself.
 /// </remarks>

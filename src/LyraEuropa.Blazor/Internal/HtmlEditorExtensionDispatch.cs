@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The calls of the surface script that an <see cref="LyraHtmlEditor"/> hands to its extensions: the
+/// The calls of the surface script that a <see cref="LyraHtmlEditor"/> hands to its extensions: the
 /// proposal of a sentence ending, a keyboard shortcut an extension registered, and the activation of an
 /// inline element an extension owns. Each acts only on the visual face.
 /// </summary>

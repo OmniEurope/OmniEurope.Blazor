@@ -1,7 +1,7 @@
 
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>One bar of an <see cref="LyraStepTimeline"/>, as percentages of the run.</summary>
+/// <summary>One bar of a <see cref="LyraStepTimeline"/>, as percentages of the run.</summary>
 internal sealed class StepTimelineBar(LyraStepTimelineStep step, double offsetPercent, double widthPercent, TimeSpan offset, TimeSpan duration)
 {
     public LyraStepTimelineStep Step { get; } = step;

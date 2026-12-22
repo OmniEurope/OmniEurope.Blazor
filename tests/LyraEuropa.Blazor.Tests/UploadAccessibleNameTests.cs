@@ -4,7 +4,7 @@ using LyraEuropa.Blazor.Components;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// The request of a client application of 2026-11-17 (axe label, label-title-only): the file control of an
+/// The request of a client application of 2026-11-17 (axe label, label-title-only): the file control of a
 /// LyraUpload had no name outside a form field, only descriptions, and an aria-label given to the component
 /// landed on its root, a div without a role. The control is now always named.
 /// </summary>

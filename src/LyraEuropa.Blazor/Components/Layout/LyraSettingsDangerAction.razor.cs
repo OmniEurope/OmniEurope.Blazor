@@ -1,10 +1,10 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One action that cannot be undone, as a tile of an <see cref="LyraSettingsDangerZone"/>: its name and
-/// what it destroys, and an <see cref="LyraButtonVariant.Danger"/> button. The button asks first, through
+/// One action that cannot be undone, as a tile of a <see cref="LyraSettingsDangerZone"/>: its name and
+/// what it destroys, and a <see cref="LyraButtonVariant.Danger"/> button. The button asks first, through
 /// <see cref="LyraOverlayService.ConfirmAsync(LyraConfirmRequest)"/> (the browser's own question without
-/// an <see cref="LyraComponentsHost"/>); only the confirmation runs <see cref="OnConfirm"/>, and the
+/// a <see cref="LyraComponentsHost"/>); only the confirmation runs <see cref="OnConfirm"/>, and the
 /// button stays busy until it completes. Cancelling, Escape, the close button and the backdrop do
 /// nothing, and the dialog gives the focus back to the button. An action that asks for something first
 /// (the current password) puts it in <see cref="ConfirmDetails"/> and its validity in <see cref="CanConfirm"/>.
@@ -36,7 +36,7 @@ public partial class LyraSettingsDangerAction
     public string? ActionText { get; set; }
 
     /// <summary>
-    /// The icon of the button and of the dialog's action, in general an <see cref="LyraIcon"/> (decorative).
+    /// The icon of the button and of the dialog's action, in general a <see cref="LyraIcon"/> (decorative).
     /// Null, the default, is <see cref="LyraIconName.Delete"/>; an action that deletes nothing (a reset, a
     /// transfer) takes its own.
     /// </summary>
@@ -62,7 +62,7 @@ public partial class LyraSettingsDangerAction
     /// What the user has to do in the dialog before confirming, under the question: typing the current
     /// password, the name of the project. The content is the host's, with its own bound field; the
     /// action neither reads, stores nor logs what is typed. Put the validity of the entry in
-    /// <see cref="CanConfirm"/>. Needs an <see cref="LyraComponentsHost"/> to draw it: the browser's own
+    /// <see cref="CanConfirm"/>. Needs a <see cref="LyraComponentsHost"/> to draw it: the browser's own
     /// question has no room for a field, so the click throws <see cref="InvalidOperationException"/>
     /// rather than ask without it. When set, the focus goes to the first field of the dialog on opening.
     /// Null, the default, asks the question alone.
@@ -179,7 +179,7 @@ public partial class LyraSettingsDangerAction
             if (ConfirmDetails is not null)
             {
                 throw new InvalidOperationException(
-                    $"{nameof(LyraSettingsDangerAction)}.{nameof(ConfirmDetails)} needs an {nameof(LyraComponentsHost)} to draw it: the browser's own question has no room for a field.");
+                    $"{nameof(LyraSettingsDangerAction)}.{nameof(ConfirmDetails)} needs a {nameof(LyraComponentsHost)} to draw it: the browser's own question has no room for a field.");
             }
 
             return CanConfirm && await JavaScript.InvokeAsync<bool>("confirm", message);

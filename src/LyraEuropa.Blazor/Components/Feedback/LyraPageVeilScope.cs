@@ -1,10 +1,10 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>How much of the window an <see cref="LyraPageVeil"/> covers.</summary>
+/// <summary>How much of the window a <see cref="LyraPageVeil"/> covers.</summary>
 public enum LyraPageVeilScope
 {
     /// <summary>
-    /// The content of the page only: inside an <see cref="LyraMain"/> the veil covers that main area, under the
+    /// The content of the page only: inside a <see cref="LyraMain"/> the veil covers that main area, under the
     /// header and beside the sidebar, which stay visible and usable. Outside any main area there is no content to
     /// cover and the veil covers the window, as <see cref="Viewport"/>. The default.
     /// </summary>

@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The main landmark (<c>main</c>) of an <see cref="LyraLayout"/>, beside the sidebar in the
+/// The main landmark (<c>main</c>) of a <see cref="LyraLayout"/>, beside the sidebar in the
 /// <see cref="LyraBody"/>: the page content, optionally narrowed to a centred column and optionally the
 /// scroll container of the page.
 /// </summary>
@@ -63,7 +63,7 @@ public partial class LyraMain
     /// <see cref="LyraBody"/> leaves free. It scrolls across the whole width of the area, so the
     /// scrollbar sits at the window's edge even when <see cref="ContentWidth"/> centres the content,
     /// and the content keeps a gutter of <c>--lyra-main-gutter</c> (by default the medium spacing).
-    /// The shell has to be bounded in height for anything to scroll here: an <see cref="LyraLayout"/>
+    /// The shell has to be bounded in height for anything to scroll here: a <see cref="LyraLayout"/>
     /// whose body holds a scrollable main becomes a column, and the host gives it its height, for
     /// example the viewport's.
     /// </summary>

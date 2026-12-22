@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Which side of its line an <see cref="LyraTimeline"/> sets its entries on. Named after the reading
+/// Which side of its line a <see cref="LyraTimeline"/> sets its entries on. Named after the reading
 /// direction rather than left and right, so the meaning holds right to left as well: Start is the
 /// side text begins on.
 /// </summary>

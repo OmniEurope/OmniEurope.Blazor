@@ -15,7 +15,7 @@ public partial class LyraButton
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
-    /// Icon drawn before the content, in general an <see cref="LyraIcon"/>, like the <c>Icon</c> of the other
+    /// Icon drawn before the content, in general a <see cref="LyraIcon"/>, like the <c>Icon</c> of the other
     /// components. A button with an icon and no <see cref="ChildContent"/> is an icon-only button: drawn
     /// square, and named by <see cref="Label"/>, its <c>aria-label</c> attribute or, failing both, its
     /// <c>title</c> attribute. None by default.

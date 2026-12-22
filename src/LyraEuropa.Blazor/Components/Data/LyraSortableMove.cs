@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Items the reader moved within an <see cref="LyraSortableList{TItem}"/>, with the mouse, a finger, a pen or the keyboard.
+/// Items the reader moved within a <see cref="LyraSortableList{TItem}"/>, with the mouse, a finger, a pen or the keyboard.
 /// </summary>
 /// <typeparam name="TItem">The type of the items.</typeparam>
 /// <param name="Items">The items moved, in the order the list held them: one, or the selection it belonged to.</param>

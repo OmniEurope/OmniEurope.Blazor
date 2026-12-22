@@ -5,7 +5,7 @@ using LyraEuropa.Blazor.Components;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// The request of a client application of 2026-10-26: in an LyraStack, a heading stood 8px farther from the
+/// The request of a client application of 2026-10-26: in a LyraStack, a heading stood 8px farther from the
 /// next block than the gap, a paragraph of LyraText 14px (the browser's margin) and a tab panel 16px from its
 /// strip, where every other block stands at the gap (12px). The gaps measured in a browser are the scripts
 /// probe's (requests); here, the markup the stylesheet rules name and the rules themselves.

@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The formatting at the caret of an <see cref="LyraHtmlEditor"/>, as its visual surface reports it:
+/// The formatting at the caret of a <see cref="LyraHtmlEditor"/>, as its visual surface reports it:
 /// the marks in force, the block, the alignment and the font size.
 /// </summary>
 internal sealed class HtmlEditorFormatState(IReadOnlySet<string> marks, string block, string align, string size)

@@ -20,7 +20,7 @@ internal static class LyraHtmlSanitizer
     /// <summary>
     /// The only classes a value may carry: alignment and text size, which the editor writes as
     /// classes because a style attribute would break the strict CSP. Any other class is dropped,
-    /// unless an <see cref="LyraHtmlSanitizerPolicy"/> allows it.
+    /// unless a <see cref="LyraHtmlSanitizerPolicy"/> allows it.
     /// </summary>
     internal static readonly string[] AllowedClassNames =
     [
@@ -169,13 +169,13 @@ internal static class LyraHtmlSanitizer
         var forbiddenTag = extraTags.Concat(tagAttributes.Keys).FirstOrDefault(ForbiddenTagNames.Contains);
         if (forbiddenTag is not null)
         {
-            throw new ArgumentException($"The element '{forbiddenTag}' can never be allowed by an {nameof(LyraHtmlSanitizerPolicy)}.", nameof(policy));
+            throw new ArgumentException($"The element '{forbiddenTag}' can never be allowed by a {nameof(LyraHtmlSanitizerPolicy)}.", nameof(policy));
         }
 
         var forbiddenAttribute = extraAttributes.Concat(tagAttributes.Values.SelectMany(names => names)).FirstOrDefault(IsForbiddenAttribute);
         if (forbiddenAttribute is not null)
         {
-            throw new ArgumentException($"The attribute '{forbiddenAttribute}' can never be allowed by an {nameof(LyraHtmlSanitizerPolicy)}.", nameof(policy));
+            throw new ArgumentException($"The attribute '{forbiddenAttribute}' can never be allowed by a {nameof(LyraHtmlSanitizerPolicy)}.", nameof(policy));
         }
 
         var invalidClass = extraClasses.FirstOrDefault(name => name.Any(char.IsWhiteSpace));
@@ -267,7 +267,7 @@ internal static class LyraHtmlSanitizer
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new ArgumentException($"An {nameof(LyraHtmlSanitizerPolicy)} entry is empty.", nameof(name));
+            throw new ArgumentException($"A {nameof(LyraHtmlSanitizerPolicy)} entry is empty.", nameof(name));
         }
 
         return name.Trim().ToLowerInvariant();

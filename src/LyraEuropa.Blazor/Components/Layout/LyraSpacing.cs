@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A step of the spacing scale, used for the gap of an <see cref="LyraRow"/> or an <see cref="LyraStack"/>.
+/// A step of the spacing scale, used for the gap of a <see cref="LyraRow"/> or a <see cref="LyraStack"/>.
 /// Each step reads a <c>--lyra-space-*</c> token, so its size follows the theme and the density.
 /// </summary>
 public enum LyraSpacing

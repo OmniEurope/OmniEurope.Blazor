@@ -272,7 +272,7 @@ export async function exportPng(root, colors, widths, points) {
 // at the top left of the stage, so a stroke stays on the same point of the picture and its coordinates (0 to 1 of the
 // picture) do not change; an export draws the native frame and never depends on the zoom. Ctrl + wheel (and a trackpad
 // pinch, which the browser reports as one) zooms around the pointer; '+', '-' and '0' zoom in, out and back to 100 %
-// when the focus is in the tile, or on the main item of an LyraMediaStage holding it; a drag pans the zoomed picture
+// when the focus is in the tile, or on the main item of a LyraMediaStage holding it; a drag pans the zoomed picture
 // (the middle button over an editable drawing, whose drag draws), and two touches pinch and pan. Every level change made
 // here is told to .NET (OnZoomChanged); the level is shown briefly (data-lyra-media-zoom-shown on the root). The pop-out
 // window shows the same part of the picture, and takes the same commands.
@@ -485,7 +485,7 @@ function tileGrabs(event) {
     return event.button === 1 || !target?.closest?.(EDITABLE_DRAWING);
 }
 
-// A key for the tile: the focus is in it (but not in a field), or on the main item of an LyraMediaStage that holds it.
+// A key for the tile: the focus is in it (but not in a field), or on the main item of a LyraMediaStage that holds it.
 function tileOwnsKey(root, event) {
     const target = event.target;
     if (!target || target.closest?.(TYPING)) {

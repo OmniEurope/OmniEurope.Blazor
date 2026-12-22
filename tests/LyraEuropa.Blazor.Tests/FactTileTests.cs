@@ -7,7 +7,7 @@ namespace LyraEuropa.Blazor.Tests;
 /// <summary>
 /// The fact tile (<see cref="LyraFactTile"/> and <see cref="LyraFactTileRow"/>): its structure (the title and its
 /// alignment, three cells per row in a fixed order, a link value), the whole-tile link or button it shares with
-/// <see cref="LyraStatTile"/>, its place in an <see cref="LyraTileGrid"/>, the small badge, the cut label and value read
+/// <see cref="LyraStatTile"/>, its place in a <see cref="LyraTileGrid"/>, the small badge, the cut label and value read
 /// whole in the package tooltip, and the shipped rules that line the columns up. The markup and the rules are proved
 /// here; the measured alignment and the heights are proved by the showcase probe in a real browser.
 /// </summary>

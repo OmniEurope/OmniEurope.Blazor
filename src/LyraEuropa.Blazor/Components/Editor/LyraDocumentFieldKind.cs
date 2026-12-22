@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>What an <see cref="LyraDocumentField"/> holds, which decides the control that edits it. Every value travels as a string.</summary>
+/// <summary>What a <see cref="LyraDocumentField"/> holds, which decides the control that edits it. Every value travels as a string.</summary>
 public enum LyraDocumentFieldKind
 {
     /// <summary>Free text, edited in a text box.</summary>

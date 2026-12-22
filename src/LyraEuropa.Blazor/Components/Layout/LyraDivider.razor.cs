@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A thin rule that separates two blocks of content, typically between the children of an
+/// A thin rule that separates two blocks of content, typically between the children of a
 /// <see cref="LyraStack"/>. It renders a <c>div</c> with <c>role="separator"</c> for both directions
 /// (an <c>hr</c> brings its own margins and border box that a vertical rule would have to undo, and one
 /// element for both keeps the markup, the ARIA state and the styling identical). The divider adds no

@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One step of an <see cref="LyraWizard"/>, declared inside it in the order the steps run. Only the
+/// One step of a <see cref="LyraWizard"/>, declared inside it in the order the steps run. Only the
 /// current step renders its content. A step decides whether the user may leave it forward: at once
 /// through <see cref="CanContinue"/>, or on the click through <see cref="Validate"/>.
 /// </summary>

@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>The HTML element an <see cref="LyraText"/> renders.</summary>
+/// <summary>The HTML element a <see cref="LyraText"/> renders.</summary>
 public enum LyraTextElement
 {
     /// <summary>A <c>span</c>, inline text without meaning of its own. The default.</summary>

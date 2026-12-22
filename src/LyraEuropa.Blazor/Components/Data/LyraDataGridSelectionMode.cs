@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>Whether and how rows of an <see cref="LyraDataGrid{TItem}"/> can be selected (its <c>SelectionMode</c> parameter).</summary>
+/// <summary>Whether and how rows of a <see cref="LyraDataGrid{TItem}"/> can be selected (its <c>SelectionMode</c> parameter).</summary>
 public enum LyraDataGridSelectionMode
 {
     /// <summary>No selection and no checkbox column. The default.</summary>

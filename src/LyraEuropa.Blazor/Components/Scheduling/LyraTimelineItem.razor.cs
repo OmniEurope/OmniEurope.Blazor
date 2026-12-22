@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>One entry of an <see cref="LyraTimeline"/>: a marker on the line, then a date, a heading and content.</summary>
+/// <summary>One entry of a <see cref="LyraTimeline"/>: a marker on the line, then a date, a heading and content.</summary>
 public partial class LyraTimelineItem
 {
     /// <summary>

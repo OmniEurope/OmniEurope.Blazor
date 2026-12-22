@@ -57,7 +57,7 @@ public partial class LyraValidationSummary : IDisposable
         base.OnParametersSet();
         if (CurrentEditContext is null)
         {
-            throw new InvalidOperationException("LyraValidationSummary requires a cascading EditContext: place it inside an EditForm or an LyraTemplateForm.");
+            throw new InvalidOperationException("LyraValidationSummary requires a cascading EditContext: place it inside an EditForm or a LyraTemplateForm.");
         }
 
         if (!ReferenceEquals(CurrentEditContext, _subscribed))

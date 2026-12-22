@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The button that opens and closes an <see cref="LyraSidebar"/>, rendered with <c>aria-controls</c> and
+/// The button that opens and closes a <see cref="LyraSidebar"/>, rendered with <c>aria-controls</c> and
 /// <c>aria-expanded</c>. It is controlled: a click raises <see cref="OpenChanged"/> with the opposite of
 /// <see cref="Open"/>. Its accessible name is <see cref="Label"/>, localized by default.
 /// </summary>
@@ -26,7 +26,7 @@ public partial class LyraSidebarToggle
     private string EffectiveLabel => LocalizeOr(Label, "SidebarToggleLabel");
 
     /// <summary>
-    /// The icon shown while the sidebar is open (in general an <see cref="LyraIcon"/>, decorative), when no content replaces the default one. Left unset,
+    /// The icon shown while the sidebar is open (in general a <see cref="LyraIcon"/>, decorative), when no content replaces the default one. Left unset,
     /// the toggle keeps the menu glyph while there is room for the sidebar beside the content, and turns
     /// into a close cross only under the phone threshold (39.99rem), where the open menu covers the page
     /// and has to say how to dismiss it. Set it to force one icon at every width.

@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One setting of an <see cref="LyraSettingsSection"/>: an optional icon, the name and description on the
+/// One setting of a <see cref="LyraSettingsSection"/>: an optional icon, the name and description on the
 /// left, the control on the right, optional details underneath. A switch or check box placed as the
 /// control is labelled by the name and toggled by a click anywhere on the tile.
 /// </summary>
@@ -25,7 +25,7 @@ public partial class LyraSettingsTile
     public RenderFragment? Icon { get; set; }
 
     /// <summary>
-    /// The control, on the row beside the name. An <see cref="LyraSwitch{TValue}"/> or <see cref="LyraCheckBox{TValue}"/>,
+    /// The control, on the row beside the name. A <see cref="LyraSwitch{TValue}"/> or <see cref="LyraCheckBox{TValue}"/>,
     /// bound to a bool or a bool?, placed here is labelled by
     /// the name and toggled by a click anywhere on the tile; it receives a generated id when it has none.
     /// </summary>

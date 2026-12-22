@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One side of the undo history of an <see cref="LyraHtmlEditor"/>: documents, the latest on top, at most
+/// One side of the undo history of a <see cref="LyraHtmlEditor"/>: documents, the latest on top, at most
 /// <see cref="Capacity"/> of them. Each entry is a whole document, so an unbounded history grows with every
 /// pause in typing; the oldest entry is dropped to make room.
 /// </summary>

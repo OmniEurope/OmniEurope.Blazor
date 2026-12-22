@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an <see cref="LyraMindMap"/> does with the outcome of a pointer gesture reported by
+/// What a <see cref="LyraMindMap"/> does with the outcome of a pointer gesture reported by
 /// <c>lyra-mindmap.js</c> through <see cref="MindMapInteropBridge"/>. Every gesture but a pan ends
 /// the view following the canvas size (see <see cref="MindMapViewport.TakeFromCanvas"/>), and a
 /// press elsewhere closes the context menu.

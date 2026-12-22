@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One share of the total of an <see cref="LyraProgressBar"/> that stacks several values, such as the
+/// One share of the total of a <see cref="LyraProgressBar"/> that stacks several values, such as the
 /// words discovered, known and mastered of a lesson.
 /// </summary>
 /// <param name="Value">

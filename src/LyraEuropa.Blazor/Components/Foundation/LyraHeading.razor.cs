@@ -19,7 +19,7 @@ public partial class LyraHeading
     /// A help text for the heading, behind a "?" after it, drawn and behaving as <see cref="LyraFormField.Help"/>:
     /// it shows on hover and on keyboard focus (the mark is in the Tab order), and is the mark's accessible
     /// description, never a part of the heading's name. The heading and the mark are then wrapped in a
-    /// <c>div.lyra-heading-row</c>, which carries the heading's bottom margin. Given an
+    /// <c>div.lyra-heading-row</c>, which carries the heading's bottom margin. Given a
     /// <see cref="LyraComponentBase.Id"/>, the text has the id <c>{Id}-help-content</c>. Null or blank, the
     /// default, renders no mark and leaves the markup unchanged.
     /// </summary>

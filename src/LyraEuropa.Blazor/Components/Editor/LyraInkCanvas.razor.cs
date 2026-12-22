@@ -23,7 +23,7 @@ namespace LyraEuropa.Blazor.Components;
 /// A shared drawing: the canvas transports nothing, the host does. <see cref="StrokeAdded"/> and
 /// <see cref="StrokesRemoved"/> report what the user did on this canvas (never what the host gave through
 /// <see cref="Value"/>), so the host can send it to the other browsers and give them back as a new
-/// <see cref="Value"/>. Every stroke drawn here has an <see cref="LyraInkStroke.Id"/>, and Undo first removes the last
+/// <see cref="Value"/>. Every stroke drawn here has a <see cref="LyraInkStroke.Id"/>, and Undo first removes the last
 /// stroke this canvas drew that is still in the drawing, so a user does not undo a stroke someone else drew after theirs.
 /// The drawing surface paints no background of its own (transparent between strokes); the frame around it takes its
 /// background and border colour from custom properties a parent can override (see the guide,

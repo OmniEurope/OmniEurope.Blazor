@@ -137,7 +137,7 @@ public partial class LyraGantt
     /// <summary>The short name of an ISO week in the week zoom header: "S12" in French, "W12" in English.</summary>
     private string WeekLabel(int week) => Text("GanttWeekNumber", week.ToString(Formats));
 
-    // The view bar is an LyraSelectBar, which reports a choice only when it differs from its value.
+    // The view bar is a LyraSelectBar, which reports a choice only when it differs from its value.
     private async Task SetViewAsync(LyraCalendarView view)
     {
         // Works without a binding too: the chart then keeps the zoom the reader picked.

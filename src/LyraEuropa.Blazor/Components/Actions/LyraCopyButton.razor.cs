@@ -49,7 +49,7 @@ public partial class LyraCopyButton : IAsyncDisposable
     public LyraControlSize Size { get; set; } = LyraControlSize.Medium;
 
     /// <summary>
-    /// The icon drawn before the words, in general an <see cref="LyraIcon"/>. Null, the default, draws the
+    /// The icon drawn before the words, in general a <see cref="LyraIcon"/>. Null, the default, draws the
     /// copy icon, which becomes a check while the "copied" feedback lasts; an icon given here is kept as is.
     /// </summary>
     [Parameter]

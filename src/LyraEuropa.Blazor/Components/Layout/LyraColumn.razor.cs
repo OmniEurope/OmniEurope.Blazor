@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A column of an <see cref="LyraRow"/> on a twelve-part grid, whose share of the row can change with the
+/// A column of a <see cref="LyraRow"/> on a twelve-part grid, whose share of the row can change with the
 /// width of the window. Every span must be between 1 and 12, or the component throws.
 /// </summary>
 public partial class LyraColumn

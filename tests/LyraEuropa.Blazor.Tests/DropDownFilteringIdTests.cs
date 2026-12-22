@@ -4,7 +4,7 @@ using LyraEuropa.Blazor.Components;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// A filtering <see cref="LyraDropDown{TValue}"/> renders an <see cref="LyraAutocomplete{TValue}"/>:
+/// A filtering <see cref="LyraDropDown{TValue}"/> renders a <see cref="LyraAutocomplete{TValue}"/>:
 /// its field must carry the drop-down's id, accessible names and class, so a label can target it and
 /// the host's styling still applies.
 /// </summary>

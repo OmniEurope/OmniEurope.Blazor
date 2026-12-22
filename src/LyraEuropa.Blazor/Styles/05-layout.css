@@ -177,7 +177,7 @@ body:has(.lyra-layout > .lyra-body > .lyra-main-scroll) { margin: 0; }
    (--lyra-shell-background, Givre); the frost that keeps it readable is the one of the cards. The row
    stays one line on a narrow window: the brand gives way first (it may shrink, and its name leaves the
    screen below 40rem when a mark stands for it), the actions and menus keep their size and stay reachable.
-   The one bar that still wraps is the one that holds an LyraSiteSearch, whose field takes a row of its own
+   The one bar that still wraps is the one that holds a LyraSiteSearch, whose field takes a row of its own
    on a phone (see .lyra-site-search). */
 .lyra-header { align-items: center; background: var(--lyra-shell-background, var(--lyra-color-surface)); border-block-end: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); box-shadow: 0 1px 3px var(--lyra-elevation-shadow-soft, transparent); box-sizing: border-box; color: var(--lyra-color-text); display: flex; flex-wrap: nowrap; gap: 0.625rem 1rem; padding: calc(var(--lyra-item-pad-y) + 1px) var(--lyra-header-pad-x); position: relative; }
 .lyra-header:has(> .lyra-site-search) { flex-wrap: wrap; }
@@ -538,7 +538,7 @@ body:has(.lyra-layout > .lyra-body > .lyra-main-scroll) { margin: 0; }
    element is hidden by a zero-length step animation that only holds its first keyframe during that delay, so
    a wait that ends sooner removes the element unseen (no timer, no flicker) and, were animations off, the
    veil would show at once rather than never. The pointer stays on the veil (it covers the page).
-   Fixed over the viewport by default (outside any main area, or Scope Viewport). Held by an LyraMain it covers
+   Fixed over the viewport by default (outside any main area, or Scope Viewport). Held by a LyraMain it covers
    that area only: --frame fills the non-scrolling frame of a scrollable area (the visible content area, whatever
    the scroll), --flow fills the landmark of an area that does not scroll, where the logo sticks at the middle of
    the visible window. Above the content (sticky bars), under the sidebar drawer. */

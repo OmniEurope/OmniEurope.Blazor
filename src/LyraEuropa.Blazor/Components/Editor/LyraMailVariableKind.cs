@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>What an <see cref="LyraMailVariable"/> holds, which decides how <see cref="LyraMailTemplateEditor"/> offers it.</summary>
+/// <summary>What a <see cref="LyraMailVariable"/> holds, which decides how <see cref="LyraMailTemplateEditor"/> offers it.</summary>
 public enum LyraMailVariableKind
 {
     /// <summary>A text, written as text wherever its token stands (a value is never read as markup).</summary>

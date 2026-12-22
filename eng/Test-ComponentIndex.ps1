@@ -9,7 +9,7 @@ Reads docs/public-api.txt (the generated public surface) and the family guides, 
   b. a public component parameter cited in no guide that cites the component (as `Name`, or as `Component.Name`);
      the parameters of a base class shared by every component (LyraComponentBase, LyraInputBase) count as cited
      when docs/public-api-conventions.md cites them;
-  c. an `LyraXxx` or `LyraXxx.Member` token in backticks that names a type or member absent from the public surface;
+  c. a `LyraXxx` or `LyraXxx.Member` token in backticks that names a type or member absent from the public surface;
   d. a link of docs/component-families.md to a guide that does not exist.
 Tolerated stale names live in eng/component-index-exceptions.json, each with a reason. No build is needed.
 #>

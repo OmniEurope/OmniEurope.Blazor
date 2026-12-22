@@ -4,7 +4,7 @@
 <g class="@CssClass">
     @for (var index = 0; index < Data.Count; index++)
     {
-        @* Outside the range an LyraRangeNavigator shows, the point is not drawn. *@
+        @* Outside the range a LyraRangeNavigator shows, the point is not drawn. *@
         if (ChartContext?.InRange(index) == false)
         {
             continue;

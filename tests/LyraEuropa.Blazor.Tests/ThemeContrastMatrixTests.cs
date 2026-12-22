@@ -540,7 +540,7 @@ public sealed partial class ThemeContrastMatrixTests
         }
     }
 
-    /// <summary>A stop the backdrop paints: a <c>var()</c> of an <c>--lyra-backdrop-*</c> token.</summary>
+    /// <summary>A stop the backdrop paints: a <c>var()</c> of a <c>--lyra-backdrop-*</c> token.</summary>
     [GeneratedRegex(@"var\((?<name>--lyra-backdrop-[a-z0-9-]+)\)")]
     private static partial Regex BackdropStop();
 

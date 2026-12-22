@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The content of an <see cref="LyraSpreadsheet"/>: rows of cell inputs, exactly as they were typed.
+/// The content of a <see cref="LyraSpreadsheet"/>: rows of cell inputs, exactly as they were typed.
 /// </summary>
 /// <remarks>
 /// A cell holds its input, never its result: <c>12</c>, <c>Loyer</c> or <c>=SUM(B2:B6)</c>. What a

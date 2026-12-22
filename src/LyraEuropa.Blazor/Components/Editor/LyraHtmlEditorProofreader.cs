@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A spelling or grammar checker an <see cref="LyraHtmlEditorExtension"/> brings to an <see cref="LyraHtmlEditor"/>
+/// A spelling or grammar checker a <see cref="LyraHtmlEditorExtension"/> brings to a <see cref="LyraHtmlEditor"/>
 /// through its <see cref="LyraHtmlEditorExtension.Proofreader"/>. The editor holds no engine and no dictionary: it gives
 /// the proofreader the text of its visual face, block by block with each block's language, underlines what comes back
 /// without changing the document, and offers the proofreader's corrections on a right-click.

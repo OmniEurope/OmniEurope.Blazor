@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an <see cref="LyraDataGrid{TItem}"/> asks its <c>Load</c> callback for: one window of rows with
+/// What a <see cref="LyraDataGrid{TItem}"/> asks its <c>Load</c> callback for: one window of rows with
 /// the sorts and filters currently applied. The grid builds a new request on each load; a newer load
 /// cancels <see cref="CancellationToken"/> of the previous one.
 /// </summary>

@@ -50,7 +50,7 @@
   <data name="AutocompleteMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="AutocompleteCharacters" xml:space="preserve"><value>Characters: {0}</value></data>
   <data name="MultiSelectTitle" xml:space="preserve"><value>Multiple selection</value></data>
-  <data name="MultiSelectDescription" xml:space="preserve"><value>Several values at once in a compact single-line control with search and templates; the always-open list is an LyraListBox with Multiple.</value></data>
+  <data name="MultiSelectDescription" xml:space="preserve"><value>Several values at once in a compact single-line control with search and templates; the always-open list is a LyraListBox with Multiple.</value></data>
   <data name="MultiSelectSettingsTitle" xml:space="preserve"><value>Multi-select settings</value></data>
   <data name="MultiSelectSettingsDescription" xml:space="preserve"><value>Settings of the control in the live preview.</value></data>
   <data name="MultiSelectFilterable" xml:space="preserve"><value>Search field</value></data>

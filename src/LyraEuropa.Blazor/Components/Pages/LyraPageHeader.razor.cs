@@ -139,7 +139,7 @@ public partial class LyraPageHeader
     public RenderFragment? PinnedActionsContent { get; set; }
 
     /// <summary>
-    /// The items of the "⋮" menu at the end of line 1: the menu items an <see cref="LyraOverflowMenu"/>
+    /// The items of the "⋮" menu at the end of line 1: the menu items a <see cref="LyraOverflowMenu"/>
     /// takes. No menu when null (the default). It stays in sight on a phone.
     /// </summary>
     [Parameter]

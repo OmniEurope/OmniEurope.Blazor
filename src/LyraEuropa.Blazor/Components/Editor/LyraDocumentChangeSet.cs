@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What the reader changed in an <see cref="LyraDocumentEditor"/> since the document it was given: the text of runs,
+/// What the reader changed in a <see cref="LyraDocumentEditor"/> since the document it was given: the text of runs,
 /// the values of fields and the drawings of paragraphs, each in the order of the document. A run or field put back to
 /// what the document says is not in it; a drawing replaced twice is there once, as it stands.
 /// </summary>

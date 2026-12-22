@@ -403,7 +403,7 @@ select.lyra-input.lyra-input--large:not([multiple]):not([size]) { block-size: ca
 .lyra-selectable-card--selected .lyra-selectable-card__box { background: var(--lyra-color-accent-fill); border-color: var(--lyra-color-accent-fill); }
 .lyra-selectable-card--selected .lyra-selectable-card__box::before { opacity: 1; }
 /* LyraSelectableCard.Tone: one set of five colours per tone, read by the rules that follow. An untoned card never meets
-   them and keeps the rules above. The card shows its colour at rest too: the icon on a square tinted with it, as on an
+   them and keeps the rules above. The card shows its colour at rest too: the icon on a square tinted with it, as on a
    LyraNavTile. Once chosen the card itself wears the tint, so the square takes the surface to stay visible. */
 .lyra-selectable-card--neutral { --lyra-selectable-card-tone: var(--lyra-color-text-muted); --lyra-selectable-card-tint: var(--lyra-color-surface-muted); --lyra-selectable-card-fill: var(--lyra-color-neutral-fill); --lyra-selectable-card-ink: var(--lyra-color-text); }
 .lyra-selectable-card--accent { --lyra-selectable-card-tone: var(--lyra-color-accent-strong); --lyra-selectable-card-tint: var(--lyra-color-accent-subtle); --lyra-selectable-card-fill: var(--lyra-color-accent-fill); --lyra-selectable-card-ink: var(--lyra-color-on-accent-fill); }

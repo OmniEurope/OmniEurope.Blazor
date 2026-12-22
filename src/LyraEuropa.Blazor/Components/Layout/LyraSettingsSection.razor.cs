@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One theme of a settings page: an <see cref="LyraCard"/> with a level 2 heading, an optional one-line
+/// One theme of a settings page: a <see cref="LyraCard"/> with a level 2 heading, an optional one-line
 /// description, and its settings inside.
 /// </summary>
 public partial class LyraSettingsSection

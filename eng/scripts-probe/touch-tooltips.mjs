@@ -1,6 +1,6 @@
 // D16-23: the tooltips under a finger, driven with real CDP touch events (Input.dispatchTouchEvent) at 375 px.
 // A finger has no hover: a tap on a chart band (LyraChart.SharedTooltip) opens its tip, which is still there a second
-// later and goes with a tap elsewhere or a second tap on the same band; a tap on the trigger of an LyraTooltip shows its
+// later and goes with a tap elsewhere or a second tap on the same band; a tap on the trigger of a LyraTooltip shows its
 // box and keeps it until a tap elsewhere. The mouse behaviour is the one the other parts drive.
 
 export async function touchTooltipSteps(session, results) {

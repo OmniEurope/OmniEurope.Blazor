@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>What the trigger of an <see cref="LyraAppMenu"/> shows of the signed-in user.</summary>
+/// <summary>What the trigger of a <see cref="LyraAppMenu"/> shows of the signed-in user.</summary>
 public enum LyraAppMenuUserDisplay
 {
     /// <summary>The user's full name, cut with an ellipsis past 12rem and hidden under 40rem. The default.</summary>

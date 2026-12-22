@@ -34,7 +34,7 @@ public partial class LyraSelectBar<TValue>
     [Parameter]
     public bool ReadOnly { get; set; }
 
-    /// <summary>The icon before an option's text (a sun, a moon, a screen), usually an <see cref="LyraIcon"/> for the option's value; none when null.</summary>
+    /// <summary>The icon before an option's text (a sun, a moon, a screen), usually a <see cref="LyraIcon"/> for the option's value; none when null.</summary>
     [Parameter]
     public RenderFragment<TValue>? IconTemplate { get; set; }
 

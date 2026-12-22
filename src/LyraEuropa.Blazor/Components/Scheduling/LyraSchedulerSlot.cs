@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The free stretch of time of an <see cref="LyraScheduler"/> the user activated: a slot of the time
+/// The free stretch of time of a <see cref="LyraScheduler"/> the user activated: a slot of the time
 /// grid, or a whole day of the week list, of the month or of the day list.
 /// </summary>
 /// <param name="Start">Its start, with the offset of the scheduler's time zone on that day.</param>

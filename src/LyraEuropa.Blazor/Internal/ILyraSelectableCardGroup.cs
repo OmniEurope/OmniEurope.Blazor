@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an <see cref="LyraSelectableCard"/> needs from the <see cref="LyraSelectableCardGroup{TValue, TSelection}"/>
+/// What a <see cref="LyraSelectableCard"/> needs from the <see cref="LyraSelectableCardGroup{TValue, TSelection}"/>
 /// around it, free of the group's type arguments: whether its choice is selected, whether it is the tab
 /// stop of a radio group, and the pick and arrow-key moves it forwards.
 /// </summary>

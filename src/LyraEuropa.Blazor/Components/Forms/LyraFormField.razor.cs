@@ -33,7 +33,7 @@ public partial class LyraFormField
     public RenderFragment? EndContent { get; set; }
 
     /// <summary>
-    /// A short explanation between the label and the control, in muted text. Given an <see cref="LyraComponentBase.Id"/>,
+    /// A short explanation between the label and the control, in muted text. Given a <see cref="LyraComponentBase.Id"/>,
     /// it has the id <c>{Id}-description</c>, which the control can name in <c>aria-describedby</c>.
     /// Null or blank, the default, renders nothing.
     /// </summary>
@@ -42,7 +42,7 @@ public partial class LyraFormField
 
     /// <summary>
     /// A help text for the field, behind a "?" at the end of the label: it shows on hover and on keyboard
-    /// focus (the mark is in the Tab order), and is the mark's accessible description. Given an
+    /// focus (the mark is in the Tab order), and is the mark's accessible description. Given a
     /// <see cref="LyraComponentBase.Id"/>, the text has the id <c>{Id}-help-content</c>, which the control
     /// can name in <c>aria-describedby</c>. Null or blank, the default, renders no mark and leaves the
     /// markup unchanged.
@@ -52,7 +52,7 @@ public partial class LyraFormField
 
     /// <summary>
     /// The error shown under the control, which marks the field invalid. It is announced politely when it
-    /// appears (a live region, not <c>role="alert"</c>); given an <see cref="LyraComponentBase.Id"/>, the
+    /// appears (a live region, not <c>role="alert"</c>); given a <see cref="LyraComponentBase.Id"/>, the
     /// line has the id <c>{Id}-error</c>, which the control names in <c>aria-describedby</c>. Null or
     /// blank, the default, shows none.
     /// </summary>

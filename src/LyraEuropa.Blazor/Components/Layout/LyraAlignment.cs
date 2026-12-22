@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Where the children of an <see cref="LyraRow"/> or an <see cref="LyraStack"/> sit on its cross axis
+/// Where the children of a <see cref="LyraRow"/> or a <see cref="LyraStack"/> sit on its cross axis
 /// (<c>align-items</c>).
 /// </summary>
 public enum LyraAlignment

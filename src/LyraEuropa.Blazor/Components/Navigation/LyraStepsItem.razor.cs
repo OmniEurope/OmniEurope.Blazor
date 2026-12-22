@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One step of an <see cref="LyraSteps"/>: a numbered button that selects the step, and the panel shown
+/// One step of a <see cref="LyraSteps"/>: a numbered button that selects the step, and the panel shown
 /// while it is selected (unless a shared panel shows the steps instead).
 /// </summary>
 public partial class LyraStepsItem : ILyraStepsEntry
@@ -30,7 +30,7 @@ public partial class LyraStepsItem : ILyraStepsEntry
 
     /// <summary>
     /// An icon shown in the step's marker instead of its number, which stays readable by assistive
-    /// technologies. A slot, as on the other components that take an icon, usually an
+    /// technologies. A slot, as on the other components that take an icon, usually a
     /// <see cref="LyraIcon"/>. Null, the default, shows the number.
     /// </summary>
     [Parameter]

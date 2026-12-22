@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The source face of an <see cref="LyraHtmlEditor"/>: its built-in actions written as tags around the
+/// The source face of a <see cref="LyraHtmlEditor"/>: its built-in actions written as tags around the
 /// selection of the text area, through <c>wrapTextSelection</c> and <c>restoreTextSelection</c> of the
 /// interop module. Every result goes through the editor's sanitiser and history.
 /// </summary>

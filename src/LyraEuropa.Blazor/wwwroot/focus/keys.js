@@ -16,7 +16,7 @@
 //   body, Home and End to the first or the last, without wrapping and without scrolling the page. A key
 //   pressed in a control inside the row is left to that control. The grid keeps the single tab stop (tabindex
 //   0 on the row that last took the focus) from the focus the move leaves on the row.
-// - An element marked data-lyra-mirror-arrows (the day grid of the date pickers, the radio cards of an
+// - An element marked data-lyra-mirror-arrows (the day grid of the date pickers, the radio cards of a
 //   LyraSelectableCardGroup), whose arrows .NET handles in reading order: in a right-to-left page the two
 //   horizontal keys are swapped on the event before .NET reads them (see mirrorArrows).
 // - An element marked data-lyra-key-button that is not a native button (an entry of a chart legend drawn

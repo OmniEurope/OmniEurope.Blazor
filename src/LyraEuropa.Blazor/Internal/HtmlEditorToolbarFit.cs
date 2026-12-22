@@ -3,7 +3,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The toolbar of an <see cref="LyraHtmlEditor"/> seen from the script: the package tooltips of its
+/// The toolbar of a <see cref="LyraHtmlEditor"/> seen from the script: the package tooltips of its
 /// controls (their name and a command's description, recette R-043), and, under
 /// <see cref="LyraHtmlEditor.ToolbarRows"/>, the buttons moved to the "more" menu because they would
 /// open a row beyond the limit (R-042). The script measures; this keeps the names it reports.

@@ -9,7 +9,7 @@ namespace LyraEuropa.Blazor.Components;
 /// <para>
 /// Nothing animates. The package has no logo and no default animation: the application gives the mark
 /// it wants, still or animated by itself, through <see cref="Logo"/> (free markup: an <c>img</c>, an
-/// inline <c>svg</c>, an <see cref="LyraIcon"/>) or <see cref="LogoSource"/> (an image address), and
+/// inline <c>svg</c>, a <see cref="LyraIcon"/>) or <see cref="LogoSource"/> (an image address), and
 /// passes its animated logo the same way. Without either, the veil is a plain layer.
 /// </para>
 /// <para>
@@ -24,7 +24,7 @@ namespace LyraEuropa.Blazor.Components;
 /// progress" by default); the logo is decorative.
 /// </para>
 /// <para>
-/// Declared inside an <see cref="LyraMain"/> (the default <see cref="Scope"/>), the veil covers that main
+/// Declared inside a <see cref="LyraMain"/> (the default <see cref="Scope"/>), the veil covers that main
 /// area and nothing else: the header and the sidebar stay visible and usable. It draws nothing where it is
 /// declared; the main area draws it over its own frame (the whole visible area of a
 /// <see cref="LyraMain.Scrollable"/> one, which does not scroll with the content; the main element of any
@@ -48,7 +48,7 @@ public partial class LyraPageVeil : IDisposable, IHostedPageVeil, IPageVeilSurfa
 
     /// <summary>
     /// The logo as free markup, centred on the veil: an <c>img</c>, an inline <c>svg</c> (its
-    /// <c>currentColor</c> follows the theme text colour) or an <see cref="LyraIcon"/>, sized to
+    /// <c>currentColor</c> follows the theme text colour) or a <see cref="LyraIcon"/>, sized to
     /// <c>--lyra-page-veil-logo-size</c> (6rem by default). It wins over <see cref="LogoSource"/> when both are given.
     /// Null, the default, draws no markup logo.
     /// </summary>

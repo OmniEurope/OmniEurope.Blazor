@@ -18,7 +18,7 @@ public partial class LyraSidebar
     private bool _disposed;
     private readonly string _escapeKey = Guid.NewGuid().ToString("N");
 
-    /// <summary>The content of the sidebar, typically an <see cref="LyraPanelMenu"/>. Required.</summary>
+    /// <summary>The content of the sidebar, typically a <see cref="LyraPanelMenu"/>. Required.</summary>
     [Parameter, EditorRequired]
     public RenderFragment? ChildContent { get; set; }
 

@@ -5,7 +5,7 @@ using Microsoft.JSInterop;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What the internal collaborators of an <see cref="LyraDataGrid{TItem}"/> need from the grid: its parameters,
+/// What the internal collaborators of a <see cref="LyraDataGrid{TItem}"/> need from the grid: its parameters,
 /// its services and render requests, the callbacks of its script, and the other collaborators, reached through
 /// their role interfaces only. The grid creates the collaborators and hands itself to them as this host, so no
 /// collaborator depends on the component nor on another collaborator's class.

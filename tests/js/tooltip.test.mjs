@@ -5,7 +5,7 @@ import { installDom, packageScriptUrl } from './dom-stub.mjs';
 let loads = 0;
 
 // A fresh page and a fresh module (it keeps the tracked tooltip in its own state), with the
-// markup of an LyraTooltip around a control that carries a native title.
+// markup of a LyraTooltip around a control that carries a native title.
 const fixture = async (control = { title: 'Delete the row' }) => {
     const dom = installDom();
     const tooltip = await import(`${packageScriptUrl('lyra-tooltip.js')}?tooltip${loads++}`);

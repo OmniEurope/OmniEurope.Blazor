@@ -8,7 +8,7 @@ namespace LyraEuropa.Blazor.Components;
 /// </summary>
 public partial class LyraLogoLoader
 {
-    /// <summary>The logo: an <c>img</c>, an inline <c>svg</c> or an <see cref="LyraIcon"/>, sized by the loader.</summary>
+    /// <summary>The logo: an <c>img</c>, an inline <c>svg</c> or a <see cref="LyraIcon"/>, sized by the loader.</summary>
     [Parameter, EditorRequired]
     public RenderFragment? ChildContent { get; set; }
 

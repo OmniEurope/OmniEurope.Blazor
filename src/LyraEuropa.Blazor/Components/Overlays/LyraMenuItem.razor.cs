@@ -17,7 +17,7 @@ public partial class LyraMenuItem
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
-    /// The icon before the label, in general an <see cref="LyraIcon"/>; decorative, the label names the
+    /// The icon before the label, in general a <see cref="LyraIcon"/>; decorative, the label names the
     /// item. Without one the label keeps its column, so the labels of a menu stay aligned.
     /// </summary>
     [Parameter]

@@ -74,7 +74,7 @@ public sealed class DemoPreferenceStore(IJSRuntime javaScript) : ILyraPreference
     /// <inheritdoc />
     public ValueTask<string> GetScopeAsync(CancellationToken cancellationToken = default) => ValueTask.FromResult(Scope);
 
-    // A row is the JSON of an LyraPreference ({"Key","Value","UpdatedAt","ReceivedAt"}); one that does not read is ignored.
+    // A row is the JSON of a LyraPreference ({"Key","Value","UpdatedAt","ReceivedAt"}); one that does not read is ignored.
     // The demo leaves ReceivedAt null: the cursor stays on UpdatedAt, which the change feed above compares.
     private static LyraPreference? Parse(string? row)
     {
