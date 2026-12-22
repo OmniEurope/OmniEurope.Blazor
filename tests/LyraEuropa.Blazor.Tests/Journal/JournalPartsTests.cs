@@ -102,6 +102,9 @@ public sealed class JournalPartsTests : LyraBunitContext
         Assert.Equal("2026-07-01T08:00:00Z", query.Filters[0].Value);
         Assert.Null(query.Filters[0].SecondValue);
         Assert.Equal("", query.Filters[1].Value);
+        // The reader took the sort off: the newest line first.
+        var unsorted = JournalQueries.With(new LyraJournalQuery(), new LyraDataGridLoadRequest(1, 50, [], [], CancellationToken.None), Brussels);
+        Assert.Equal((LyraJournalField.Timestamp, true), (unsorted.SortBy, unsorted.Descending));
         // Skipped by the change to summer time: moved past it rather than refused.
         Assert.Equal(new DateTimeOffset(2026, 3, 29, 1, 30, 0, TimeSpan.Zero), JournalQueries.Instant(new DateTime(2026, 3, 29, 2, 30, 0), Brussels));
     }
@@ -149,6 +152,7 @@ public sealed class JournalPartsTests : LyraBunitContext
         source.PurgeGates.Enqueue(slow);
         var purge = new JournalPurge(source, 30, (key, _) => key, bytes => $"{bytes} B", CancellationToken.None);
         Assert.False(purge.Request.CanConfirm!());
+        Assert.Contains("Loading", Render(purge.Request.Details!).Markup, StringComparison.Ordinal);
 
         var first = purge.PreviewAsync(30);
         await purge.PreviewAsync(200);

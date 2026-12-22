@@ -352,7 +352,7 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
         {
             // Back at the top: the lines that waited come in at the next turn.
             _version = null;
-            _follower?.Signal();
+            _follower!.Signal();
         }
     }
 
@@ -490,7 +490,7 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     }
 
     // The rules or the files changed: the same blocks again, where the reader is.
-    private Task RereadAsync() => _grid is { } grid && !_left.IsCancellationRequested ? grid.RefreshAsync() : Task.CompletedTask;
+    private Task RereadAsync() => _left.IsCancellationRequested ? Task.CompletedTask : _grid!.RefreshAsync();
 
     private async Task ActAsync(Func<Task> action)
     {

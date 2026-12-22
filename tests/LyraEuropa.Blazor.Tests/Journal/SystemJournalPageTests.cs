@@ -242,6 +242,22 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     }
 
     [Fact]
+    public void ASourceWithoutAVersion_IsReadAtEveryTurn()
+    {
+        _source.Version = null;
+        _source.With(1);
+        var page = RenderPage();
+        page.WaitForAssertion(() => Assert.Single(Rows(page)));
+
+        for (var turn = 1; turn <= 2; turn++)
+        {
+            var read = _source.Queries.Count;
+            _source.Changed!();
+            page.WaitForAssertion(() => Assert.True(_source.Queries.Count > read));
+        }
+    }
+
+    [Fact]
     public void AnInterruption_IsLoggedOnce_WhateverItsLength()
     {
         using var culture = CultureScope.Use("en-IE");
@@ -399,6 +415,21 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     }
 
     [Fact]
+    public async Task TheRules_ClosedAfterThePageWasLeft_ReadNothing()
+    {
+        using var culture = CultureScope.Use("en-IE");
+        var page = RenderPage();
+        var rules = await OpenMenuAsync(page, "Exclusion rules");
+        await page.InvokeAsync(() => page.FindComponent<LyraSystemJournalPage>().Instance.DisposeAsync().AsTask());
+        var read = _source.Queries.Count;
+
+        await ClickAsync(page, "Close");
+        await rules;
+
+        Assert.Equal(read, _source.Queries.Count);
+    }
+
+    [Fact]
     public async Task APurge_SaysTheDaysAndWhatGoes_BeforeItDeletes()
     {
         using var culture = CultureScope.Use("en-IE");
@@ -511,6 +542,25 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("tbody tr[data-lyra-row-index]").Count));
         Assert.True(_source.Unwatched);
         page.WaitForAssertion(() => Assert.NotNull(other.Changed));
+    }
+
+    [Fact]
+    public async Task AnotherSource_WhoseFirstReadingFails_IsCountedFromNothing_WhileTheReaderIsFurtherDown()
+    {
+        _source.With(1);
+        var page = Render<LyraSystemJournalPage>(parameters => parameters.Add(component => component.Source, _source));
+        page.WaitForAssertion(() => Assert.NotEmpty(_source.Queries));
+        var browser = (DotNetObjectReference<JournalBrowser>)_script.Invocations["attach"][0].Arguments[1]!;
+        await page.InvokeAsync(() => browser.Value.OnBrowserChangedAsync(true, false));
+        var other = new JournalTestSource().With(2);
+        other.Failures[nameof(ILyraJournalSource.ReadAsync)] = new HttpRequestException("gone");
+        page.Render(parameters => parameters.Add(component => component.Source, other));
+        page.WaitForAssertion(() => Assert.NotNull(other.Changed));
+
+        other.Failures.Clear();
+        other.Changed!();
+
+        page.WaitForAssertion(() => Assert.Contains("2", page.Find(".lyra-journal__waiting").TextContent, StringComparison.Ordinal));
     }
 
     [Fact]
