@@ -4,11 +4,14 @@
        The WebAssembly SDK converts each DLL to webcil, into obj/<cfg>/<tfm>/webcil for a build and
        obj/<cfg>/<tfm>/webcil/publish for the trimmed assemblies of a publish, and keeps a conversion there that
        is newer than its DLL. The files of a package carry the date it was made (its commit time), so after an
-       upgrade, or a change from a project reference to the package, the new OE DLL can be older than the
-       conversion of the previous one: the build or the publish then keeps shipping the previous OE assembly,
-       with no error. This target remembers which OE files the conversions were made from and deletes those
-       conversions when the files change, so the SDK converts them again. Without a change nothing is deleted
-       and the conversion stays incremental.
+       upgrade, or a change from a project reference to the package, the new DLL of the library can be older
+       than the conversion of the previous one: the build or the publish then keeps shipping the previous
+       assembly, with no error. This target remembers the path and the date of the library files the
+       conversions were made from and deletes those conversions when one of them changes, so the SDK converts
+       them again. The trimming of a publish skips on file dates too and would hand the former trimmed assembly
+       to the new conversion, so its up-to-date marker (linked/Link.semaphore) goes with them. Without a change
+       nothing is deleted and both steps stay incremental. Nothing else is ever deleted: the webcil files of
+       the library and that marker, in this project's own intermediate folder.
 
        It hooks the SDK targets by name (BeforeTargets on a missing target is a no-op): the conversion of a
        .NET 11 build, the one a .NET 10 build does while resolving its outputs, and the publish. A host that is
@@ -16,12 +19,13 @@
   <Target Name="_LyraEuropaDropStaleWebcil"
           BeforeTargets="_ConvertBuildDllsToWebcil;_ResolveWasmOutputs;ProcessPublishFilesForWasm"
           DependsOnTargets="ResolveAssemblyReferences"
-          Condition="'$(_WasmEnableWebcil)' == 'true' And '$(WasmBuildingForNestedPublish)' != 'true'">
+          Condition="'$(_WasmEnableWebcil)' == 'true' And '$(DesignTimeBuild)' != 'true' And '$(WasmBuildingForNestedPublish)' != 'true'">
     <ItemGroup>
       <_LyraEuropaWebcilSource Include="@(ReferenceCopyLocalPaths)"
                                Condition="'%(Extension)' == '.dll' And ('%(FileName)' == 'LyraEuropa.Blazor' Or '%(FileName)' == 'LyraEuropa.Blazor.resources')" />
-      <_LyraEuropaWebcilSourceLine Include="@(_LyraEuropaWebcilSource->'%(FullPath)')" />
+      <_LyraEuropaWebcilSourceLine Include="@(_LyraEuropaWebcilSource->'%(FullPath)|%(ModifiedTime)')" />
       <_LyraEuropaWebcilOutput Include="$(IntermediateOutputPath)webcil/**/LyraEuropa.Blazor.wasm;$(IntermediateOutputPath)webcil/**/LyraEuropa.Blazor.resources.wasm" />
+      <_LyraEuropaWebcilOutput Include="$(IntermediateOutputPath)linked/Link.semaphore" />
     </ItemGroup>
     <PropertyGroup>
       <_LyraEuropaWebcilStamp>$(IntermediateOutputPath)lyraeuropa.blazor.webcil.stamp</_LyraEuropaWebcilStamp>
