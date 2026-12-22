@@ -50,6 +50,9 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ### Fixed
 
+- A WebAssembly host no longer keeps the previous version of the library after an upgrade, or after a change from a
+  project reference to the package, when the files of the new one are older than its earlier webcil conversion: the
+  package drops those conversions for a publish too, and for a .NET 10 build, not only for a .NET 11 build.
 - `LyraSelectBar`: in a place too narrow for its options, the chosen one is scrolled into view, clear of the chevrons, when
   the bar is first shown and when the choice changes. Neither the page nor the focus moves.
 - `LyraNewVersion.respond`: when the network fails and the worker's fallback finds nothing for a navigation (`/` or a deep
