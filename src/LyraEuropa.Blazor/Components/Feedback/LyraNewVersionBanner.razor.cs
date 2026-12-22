@@ -277,14 +277,16 @@ public partial class LyraNewVersionBanner : IAsyncDisposable
         }
     }
 
-    // From now on the script reports every safe moment; the first one is now.
+    // From now on the script reports every safe moment; the first one is now. The version found came from the script, so
+    // the module is there; the host may have removed the banner when told of that version.
     private async Task ArmAsync()
     {
-        if (_module is not { } module || _disposed)
+        if (_disposed)
         {
             return;
         }
 
+        var module = _module!;
         _armed = true;
         _ = await ScriptCall.RunAsync(async () => await module.InvokeVoidAsync("armAutoReload", _watchId, _bridge), () => _disposed);
         await TryAutoReloadAsync();
@@ -338,11 +340,13 @@ public partial class LyraNewVersionBanner : IAsyncDisposable
     // still in it (the layout's search box) stays. A change of query or fragment only (?step=2, a tab synced to the
     // address, an anchor) keeps the page, whose fields out of the DOM may still wait in its model: nothing is forgotten.
     // Either way a safe moment to try. The router's render, which takes the old page's fields out, is applied before
-    // this call reaches the page.
+    // this call reaches the page. Listened to only once the module is there; another listener told of the same navigation
+    // first may have removed the banner.
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        if (_module is { } module && !_disposed)
+        if (!_disposed)
         {
+            var module = _module!;
             var path = PathOf(e.Location);
             var left = !string.Equals(path, _path, StringComparison.Ordinal);
             _path = path;

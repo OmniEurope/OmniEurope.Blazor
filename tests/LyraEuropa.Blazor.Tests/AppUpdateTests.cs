@@ -381,6 +381,43 @@ public sealed class AppUpdateTests : LyraBunitContext
         menu.WaitForAssertion(() => Assert.Empty(menu.FindAll(".lyra-release-notes-dialog .lyra-release-notes__entry")));
     }
 
+    [Fact]
+    public async Task ABannerTheHostRemovesWhenToldOfTheVersion_ArmsNothing()
+    {
+        var module = Module(unsaved: false);
+        IRenderedComponent<LyraNewVersionBanner>? component = null;
+        component = Render<LyraNewVersionBanner>(parameters => parameters
+            .Add(banner => banner.CurrentVersion, Current)
+            .Add(banner => banner.VersionUrl, "appsettings.json")
+            .Add(banner => banner.AutoReload, true)
+            .Add(banner => banner.OnNewVersion, (string _) => component!.Instance.DisposeAsync().AsTask()));
+
+        await ReportAsync(component, module, "2.5.0");
+
+        Assert.Equal("2.5.0", component.Instance.DeployedVersion);
+        Assert.Empty(module.Invocations["armAutoReload"]);
+        Assert.Empty(module.Invocations["reloadIfClean"]);
+    }
+
+    [Fact]
+    public async Task ABannerRemovedByAnotherListenerOfTheSameNavigation_AsksTheScriptNothing()
+    {
+        var module = Module(unsaved: true);
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        IRenderedComponent<LyraNewVersionBanner>? component = null;
+        var removal = Task.CompletedTask;
+        // Subscribed first, so told first: the banner is still in the list of listeners being called.
+        navigation.LocationChanged += (_, _) => removal = component!.Instance.DisposeAsync().AsTask();
+        component = RenderBanner(autoReload: true);
+        await ReportAsync(component, module, "2.5.0");
+
+        navigation.NavigateTo("/autre-page");
+        await removal;
+
+        Assert.Empty(module.Invocations["forgetDetached"]);
+        Assert.Single(module.Invocations["reloadIfClean"]);
+    }
+
     private BunitJSModuleInterop Module(bool unsaved, string? previous = null, string notes = Notes)
     {
         var module = JSInterop.SetupModule(LyraModules.NewVersion);
