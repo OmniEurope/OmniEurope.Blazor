@@ -390,6 +390,19 @@
   <data name="PanelMenuNoMatch" xml:space="preserve"><value>Geen item komt overeen.</value></data>
   <data name="PasswordRevealLabel" xml:space="preserve"><value>Wachtwoord tonen</value></data>
   <data name="PasswordHideLabel" xml:space="preserve"><value>Wachtwoord verbergen</value></data>
+  <data name="PasswordStrengthLabel" xml:space="preserve"><value>Wachtwoordsterkte</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>Zwak</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>Redelijk</value></data>
+  <data name="PasswordStrengthGood" xml:space="preserve"><value>Goed</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>Sterk</value></data>
+  <data name="PasswordStrengthStatus" xml:space="preserve"><value>Criteria voldaan: {0} van {1}</value></data>
+  <data name="PasswordCriterionLength" xml:space="preserve"><value>Minstens {0, plural, one {# teken} other {# tekens}}</value></data>
+  <data name="PasswordCriterionUppercase" xml:space="preserve"><value>Minstens één hoofdletter</value></data>
+  <data name="PasswordCriterionLowercase" xml:space="preserve"><value>Minstens één kleine letter</value></data>
+  <data name="PasswordCriterionDigit" xml:space="preserve"><value>Minstens één cijfer</value></data>
+  <data name="PasswordCriterionNonAlphanumeric" xml:space="preserve"><value>Minstens één niet-alfanumeriek teken</value></data>
+  <data name="PasswordCriterionMet" xml:space="preserve"><value>voldaan</value></data>
+  <data name="PasswordCriterionUnmet" xml:space="preserve"><value>niet voldaan</value></data>
   <data name="ProfileMenuLabel" xml:space="preserve"><value>Profielmenu</value></data>
   <data name="ProgressLabel" xml:space="preserve"><value>Voortgang</value></data>
   <data name="ProgressValue" xml:space="preserve"><value>{0:0}%</value></data>

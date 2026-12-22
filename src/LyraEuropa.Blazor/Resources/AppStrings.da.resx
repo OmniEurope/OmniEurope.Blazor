@@ -390,6 +390,19 @@
   <data name="PanelMenuNoMatch" xml:space="preserve"><value>Ingen punkter svarer til søgningen.</value></data>
   <data name="PasswordRevealLabel" xml:space="preserve"><value>Vis adgangskode</value></data>
   <data name="PasswordHideLabel" xml:space="preserve"><value>Skjul adgangskode</value></data>
+  <data name="PasswordStrengthLabel" xml:space="preserve"><value>Adgangskodestyrke</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>Svag</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>Rimelig</value></data>
+  <data name="PasswordStrengthGood" xml:space="preserve"><value>God</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>Stærk</value></data>
+  <data name="PasswordStrengthStatus" xml:space="preserve"><value>Opfyldte krav: {0} af {1}</value></data>
+  <data name="PasswordCriterionLength" xml:space="preserve"><value>Mindst {0} tegn</value></data>
+  <data name="PasswordCriterionUppercase" xml:space="preserve"><value>Mindst ét stort bogstav</value></data>
+  <data name="PasswordCriterionLowercase" xml:space="preserve"><value>Mindst ét lille bogstav</value></data>
+  <data name="PasswordCriterionDigit" xml:space="preserve"><value>Mindst ét tal</value></data>
+  <data name="PasswordCriterionNonAlphanumeric" xml:space="preserve"><value>Mindst ét ikke-alfanumerisk tegn</value></data>
+  <data name="PasswordCriterionMet" xml:space="preserve"><value>opfyldt</value></data>
+  <data name="PasswordCriterionUnmet" xml:space="preserve"><value>ikke opfyldt</value></data>
   <data name="ProfileMenuLabel" xml:space="preserve"><value>Profilmenu</value></data>
   <data name="ProgressLabel" xml:space="preserve"><value>Status</value></data>
   <data name="ProgressValue" xml:space="preserve"><value>{0:0} %</value></data>

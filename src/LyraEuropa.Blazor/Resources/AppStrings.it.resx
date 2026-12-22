@@ -390,6 +390,19 @@
   <data name="PanelMenuNoMatch" xml:space="preserve"><value>Nessuna voce corrisponde.</value></data>
   <data name="PasswordRevealLabel" xml:space="preserve"><value>Mostra password</value></data>
   <data name="PasswordHideLabel" xml:space="preserve"><value>Nascondi password</value></data>
+  <data name="PasswordStrengthLabel" xml:space="preserve"><value>Robustezza della password</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>Debole</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>Discreta</value></data>
+  <data name="PasswordStrengthGood" xml:space="preserve"><value>Buona</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>Forte</value></data>
+  <data name="PasswordStrengthStatus" xml:space="preserve"><value>Criteri soddisfatti: {0} su {1}</value></data>
+  <data name="PasswordCriterionLength" xml:space="preserve"><value>Almeno {0, plural, one {# carattere} other {# caratteri}}</value></data>
+  <data name="PasswordCriterionUppercase" xml:space="preserve"><value>Almeno una lettera maiuscola</value></data>
+  <data name="PasswordCriterionLowercase" xml:space="preserve"><value>Almeno una lettera minuscola</value></data>
+  <data name="PasswordCriterionDigit" xml:space="preserve"><value>Almeno una cifra</value></data>
+  <data name="PasswordCriterionNonAlphanumeric" xml:space="preserve"><value>Almeno un carattere non alfanumerico</value></data>
+  <data name="PasswordCriterionMet" xml:space="preserve"><value>soddisfatto</value></data>
+  <data name="PasswordCriterionUnmet" xml:space="preserve"><value>non soddisfatto</value></data>
   <data name="ProfileMenuLabel" xml:space="preserve"><value>Menu del profilo</value></data>
   <data name="ProgressLabel" xml:space="preserve"><value>Avanzamento</value></data>
   <data name="ProgressValue" xml:space="preserve"><value>{0:0}%</value></data>

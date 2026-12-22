@@ -390,6 +390,19 @@
   <data name="PanelMenuNoMatch" xml:space="preserve"><value>Níl aon iontráil ag teacht leis.</value></data>
   <data name="PasswordRevealLabel" xml:space="preserve"><value>Taispeáin an pasfhocal</value></data>
   <data name="PasswordHideLabel" xml:space="preserve"><value>Folaigh an pasfhocal</value></data>
+  <data name="PasswordStrengthLabel" xml:space="preserve"><value>Neart an fhocail faire</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>Lag</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>Measartha</value></data>
+  <data name="PasswordStrengthGood" xml:space="preserve"><value>Maith</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>Láidir</value></data>
+  <data name="PasswordStrengthStatus" xml:space="preserve"><value>Critéir chomhlíonta: {0} as {1}</value></data>
+  <data name="PasswordCriterionLength" xml:space="preserve"><value>{0, plural, one {# charachtar} two {# charachtar} few {# charachtar} many {# gcarachtar} other {# carachtar}} ar a laghad</value></data>
+  <data name="PasswordCriterionUppercase" xml:space="preserve"><value>Litir mhór amháin ar a laghad</value></data>
+  <data name="PasswordCriterionLowercase" xml:space="preserve"><value>Litir bheag amháin ar a laghad</value></data>
+  <data name="PasswordCriterionDigit" xml:space="preserve"><value>Digit amháin ar a laghad</value></data>
+  <data name="PasswordCriterionNonAlphanumeric" xml:space="preserve"><value>Carachtar neamh-alfa-uimhriúil amháin ar a laghad</value></data>
+  <data name="PasswordCriterionMet" xml:space="preserve"><value>comhlíonta</value></data>
+  <data name="PasswordCriterionUnmet" xml:space="preserve"><value>gan chomhlíonadh</value></data>
   <data name="ProfileMenuLabel" xml:space="preserve"><value>Roghchlár na próifíle</value></data>
   <data name="ProgressLabel" xml:space="preserve"><value>Dul chun cinn</value></data>
   <data name="ProgressValue" xml:space="preserve"><value>{0:0}%</value></data>

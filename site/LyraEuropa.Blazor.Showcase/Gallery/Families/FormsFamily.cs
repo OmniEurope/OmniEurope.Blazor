@@ -14,6 +14,12 @@ internal static class FormsFamily
                 "Forms/TextFieldTypesExample.razor", "Forms/TextFieldTypesExample.razor.cs",
                 "Forms/TextFieldStatesExample.razor", "Forms/TextFieldStatesExample.razor.cs"
             ]),
+        new("password-strength", "PasswordStrengthTitle", "PasswordStrengthDescription", LyraIconName.Password,
+            ["LyraPasswordStrength", "LyraPassword"],
+            [
+                "Forms/PasswordStrengthExample.razor", "Forms/PasswordStrengthExample.razor.cs",
+                "Forms/PasswordLengthOnlyExample.razor", "Forms/PasswordLengthOnlyExample.razor.cs"
+            ]),
         new("numbers", "NumbersTitle", "NumbersDescription", LyraIconName.NumberedList,
             ["LyraNumeric", "LyraDurationPicker", "LyraTemplateForm"],
             [

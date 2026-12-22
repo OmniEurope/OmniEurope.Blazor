@@ -390,6 +390,19 @@
   <data name="PanelMenuNoMatch" xml:space="preserve"><value>Nincs egyező elem.</value></data>
   <data name="PasswordRevealLabel" xml:space="preserve"><value>Jelszó megjelenítése</value></data>
   <data name="PasswordHideLabel" xml:space="preserve"><value>Jelszó elrejtése</value></data>
+  <data name="PasswordStrengthLabel" xml:space="preserve"><value>Jelszó erőssége</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>Gyenge</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>Közepes</value></data>
+  <data name="PasswordStrengthGood" xml:space="preserve"><value>Jó</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>Erős</value></data>
+  <data name="PasswordStrengthStatus" xml:space="preserve"><value>Teljesített feltételek: {0}/{1}</value></data>
+  <data name="PasswordCriterionLength" xml:space="preserve"><value>Legalább {0} karakter</value></data>
+  <data name="PasswordCriterionUppercase" xml:space="preserve"><value>Legalább egy nagybetű</value></data>
+  <data name="PasswordCriterionLowercase" xml:space="preserve"><value>Legalább egy kisbetű</value></data>
+  <data name="PasswordCriterionDigit" xml:space="preserve"><value>Legalább egy számjegy</value></data>
+  <data name="PasswordCriterionNonAlphanumeric" xml:space="preserve"><value>Legalább egy nem alfanumerikus karakter</value></data>
+  <data name="PasswordCriterionMet" xml:space="preserve"><value>teljesül</value></data>
+  <data name="PasswordCriterionUnmet" xml:space="preserve"><value>nem teljesül</value></data>
   <data name="ProfileMenuLabel" xml:space="preserve"><value>Profilmenü</value></data>
   <data name="ProgressLabel" xml:space="preserve"><value>Előrehaladás</value></data>
   <data name="ProgressValue" xml:space="preserve"><value>{0:0}%</value></data>
