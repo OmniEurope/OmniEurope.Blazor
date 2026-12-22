@@ -289,12 +289,14 @@
   <data name="CollectionsGrid" xml:space="preserve"><value>Grid layout</value></data>
   <data name="CollectionsSortableDescription" xml:space="preserve"><value>Nine pictures to put in order. Drag one with the mouse or a pen, or hold a finger on it for a moment first; or focus it, press Space, carry it with the arrows and press Space again (Escape puts it back). Ctrl + click, a tap of a finger or Ctrl + Space selects several, and a selected tile carries the whole selection. The two zones take the pictures out of the list: drop on them, or carry past the last place from the keyboard.</value></data>
   <data name="SystemJournalTitle" xml:space="preserve"><value>System journal</value></data>
-  <data name="SystemJournalDescription" xml:space="preserve"><value>A ready-made page for the logs of an application, based on LyraEuropa.Diagnostics: filters, exclusion rules, detail of a line, download, purge, and new lines that come in without a reload. The application gives it a source; this one is a demonstration.</value></data>
+  <data name="SystemJournalDescription" xml:space="preserve"><value>A ready-made page for the logs of an application: filters, exclusion rules, detail of a line, download, export, purge, and new lines that come in without a reload. It works with any source the application gives it, LyraEuropa.Diagnostics being the package to use with it; this source is a demonstration.</value></data>
   <data name="SystemJournalSettingsTitle" xml:space="preserve"><value>Demonstration source</value></data>
-  <data name="SystemJournalComplete" xml:space="preserve"><value>Rules, download and purge</value></data>
-  <data name="SystemJournalCompleteDescription" xml:space="preserve"><value>What the source declares: an action it does not offer is not shown.</value></data>
+  <data name="SystemJournalComplete" xml:space="preserve"><value>Rules, download, export and purge</value></data>
+  <data name="SystemJournalCompleteDescription" xml:space="preserve"><value>What the source declares: an action it does not offer is not shown. Another offer is another source: the page starts over.</value></data>
   <data name="SystemJournalArrivals" xml:space="preserve"><value>New lines</value></data>
   <data name="SystemJournalArrivalsDescription" xml:space="preserve"><value>One line every three seconds. Scroll down: the new lines wait behind a button.</value></data>
+  <data name="SystemJournalSlow" xml:space="preserve"><value>Slow source</value></data>
+  <data name="SystemJournalSlowDescription" xml:space="preserve"><value>Every answer takes two seconds: nothing typed is lost and the focus stays where it is.</value></data>
   <data name="SystemJournalFailing" xml:space="preserve"><value>Source that does not answer</value></data>
   <data name="SystemJournalFailingDescription" xml:space="preserve"><value>The lines stay on screen and the page says that the updates are interrupted.</value></data>
   <data name="SystemJournalPartsTitle" xml:space="preserve"><value>The rules and a line, on their own</value></data>

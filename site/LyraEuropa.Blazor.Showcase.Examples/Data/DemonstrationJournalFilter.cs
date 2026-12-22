@@ -12,7 +12,7 @@ internal static class DemonstrationJournalFilter
         && (query.Level is null || line.Level == query.Level)
         && (query.From is null || line.Timestamp >= query.From)
         && (query.To is null || line.Timestamp <= query.To)
-        && (query.Text is null || line.Message.Contains(query.Text, StringComparison.OrdinalIgnoreCase))
+        && (query.Text is null || new[] { line.Message, line.CorrelationId }.Any(field => field?.Contains(query.Text, StringComparison.OrdinalIgnoreCase) == true))
         && query.Filters.All(filter => Keeps(filter, line));
 
     /// <summary>The lines in the order of <paramref name="query"/>, the newest first among equals.</summary>

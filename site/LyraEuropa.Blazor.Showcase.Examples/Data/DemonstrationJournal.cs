@@ -10,11 +10,12 @@ namespace LyraEuropa.Blazor.Showcase.Examples.Data;
 /// its rules and deletes its files, so that the page can be tried; an application reads its own logs instead.
 /// </summary>
 /// <param name="clock">The clock the lines are dated by.</param>
-/// <param name="complete">Whether the rules, the download and the purge are offered.</param>
+/// <param name="complete">Whether the rules, the download, the export and the purge are offered.</param>
 public sealed class DemonstrationJournal(TimeProvider clock, bool complete) : ILyraJournalSource
 {
     private const int LinesAtStart = 600;
     private static readonly TimeSpan Rhythm = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan Slowness = TimeSpan.FromSeconds(2);
 
     private static readonly (LyraLogLevel Level, string Category, string Template, string? Exception)[] Kinds =
     [
@@ -33,11 +34,14 @@ public sealed class DemonstrationJournal(TimeProvider clock, bool complete) : IL
     private int _written = LinesAtStart;
     private int _version;
 
-    /// <summary>Whether the rules, the download and the purge are offered.</summary>
+    /// <summary>Whether the rules, the download, the export and the purge are offered.</summary>
     public bool Complete => complete;
 
     /// <summary>Whether a new line is written every three seconds while a page watches.</summary>
     public bool Arrivals { get; set; }
+
+    /// <summary>Whether every answer takes two seconds, as a server far away or busy.</summary>
+    public bool Slow { get; set; }
 
     /// <summary>Whether every call fails, as a server that does not answer.</summary>
     public bool Failing { get; set; }
@@ -48,6 +52,7 @@ public sealed class DemonstrationJournal(TimeProvider clock, bool complete) : IL
         Rules = Complete,
         RuleEditing = Complete,
         Download = Complete,
+        Export = Complete,
         Purge = Complete,
         RetentionDays = 2,
         SortFields = [LyraJournalField.Timestamp, LyraJournalField.Level, LyraJournalField.Category],
@@ -64,7 +69,7 @@ public sealed class DemonstrationJournal(TimeProvider clock, bool complete) : IL
     /// <inheritdoc />
     public Task<LyraJournalAnswer> ReadAsync(LyraJournalQuery query, CancellationToken cancellationToken) => Answer(() =>
     {
-        var found = _lines.Where(line => DemonstrationJournalFilter.Keeps(query, line)).Select(line => line with { ExcludedBy = RuleOf(line) }).ToLookup(line => line.ExcludedBy is not null);
+        var found = Find(query);
         var shown = DemonstrationJournalFilter.Sort(query, found[query.Excluded]).ToArray();
         return new LyraJournalAnswer
         {
@@ -134,6 +139,17 @@ public sealed class DemonstrationJournal(TimeProvider clock, bool complete) : IL
     public Task<Stream> OpenFileAsync(string file, CancellationToken cancellationToken) => Answer<Stream>(() => new MemoryStream(Encoding.UTF8.GetBytes(
         string.Join('\n', _lines.Where(line => line.File == file).Select(line => $"{line.Timestamp:O} {line.Level} {line.Category} {line.Message}")))));
 
+    /// <inheritdoc />
+    public Task<LyraJournalExport> ExportAsync(LyraJournalQuery query, CancellationToken cancellationToken) => Answer(() =>
+    {
+        // Every line the filters keep, in the order on screen: the block of the query is not looked at.
+        var lines = DemonstrationJournalFilter.Sort(query, Find(query)[query.Excluded])
+            .Select(line => string.Join(';', new[] { line.Timestamp.ToString("O", CultureInfo.InvariantCulture), line.Level.ToString(), line.Category, line.Message }.Select(Quoted)));
+        return new LyraJournalExport("demo-journal.csv", "text/csv", new MemoryStream(Encoding.UTF8.GetBytes(string.Join("\r\n", lines.Prepend("Timestamp;Level;Category;Message")))));
+    });
+
+    private static string Quoted(string? value) => $"\"{value?.Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
+
     private static LyraJournalEntry Line(int number, DateTimeOffset time)
     {
         var kind = Kinds[number % Kinds.Length];
@@ -162,6 +178,11 @@ public sealed class DemonstrationJournal(TimeProvider clock, bool complete) : IL
                 ? string.Equals(line.Category, rule.Category, StringComparison.OrdinalIgnoreCase)
                 : line.Category!.Contains(rule.Category, StringComparison.OrdinalIgnoreCase)));
 
+    private ILookup<bool, LyraJournalEntry> Find(LyraJournalQuery query) => _lines
+        .Where(line => DemonstrationJournalFilter.Keeps(query, line))
+        .Select(line => line with { ExcludedBy = RuleOf(line) })
+        .ToLookup(line => line.ExcludedBy is not null);
+
     private string? RuleOf(LyraJournalEntry line) => _rules.Find(rule => rule.Rule.Enabled && Matches(rule.Rule, line))?.Rule.Pattern;
 
     private IGrouping<string, LyraJournalEntry>[] OldFiles(int days)
@@ -181,7 +202,13 @@ public sealed class DemonstrationJournal(TimeProvider clock, bool complete) : IL
         return true;
     });
 
-    private Task<T> Answer<T>(Func<T> answer) => Failing
-        ? Task.FromException<T>(new LyraJournalException(LyraJournalError.Unavailable, "The demonstration source was asked to fail."))
-        : Task.FromResult(answer());
+    private async Task<T> Answer<T>(Func<T> answer)
+    {
+        if (Slow)
+        {
+            await Task.Delay(Slowness, clock);
+        }
+
+        return Failing ? throw new LyraJournalException(LyraJournalError.Unavailable, "The demonstration source was asked to fail.") : answer();
+    }
 }

@@ -1,6 +1,7 @@
 // LyraSystemJournalPage on its gallery page (lyra-system-journal.js), over the demonstration source that writes a line
 // every three seconds: at the top the new line comes in, further down (real wheel) it waits behind a button and nothing
-// moves, the button goes back to the top. The page is asked nothing while its tab is hidden.
+// moves, the button goes back to the top. The page is asked nothing while its tab is hidden. A purge asked by the
+// keyboard alone never loses the focus, a slow source included, and another source is shown from its top.
 
 export async function systemJournalSteps(session, results) {
   const { evaluate, waitFor, check, mouse, pause } = session;
@@ -45,6 +46,43 @@ export async function systemJournalSteps(session, results) {
   await evaluate("delete document.hidden; document.dispatchEvent(new Event('visibilitychange'))");
   await waitFor('le journal rattrapé une fois l\'onglet montré', `${rows}[0].textContent !== ${JSON.stringify(hidden)}`, 10_000);
 
+  // The purge by the keyboard alone, over a source that takes two seconds: Tab leaves the days for an action that is not
+  // available yet, and the focus must be on it all the same, where Escape still closes the dialog.
+  const slow = `document.querySelector('[aria-label="Slow source"], [aria-label="Source lente"]')`;
+  const offers = `document.querySelector('[aria-label="Rules, download, export and purge"], [aria-label="Règles, téléchargement, export et purge"]')`;
+  const dialog = "document.querySelector('[role=dialog], [role=alertdialog]')";
+  const action = `${dialog}?.querySelector('.lyra-confirm__action')`;
+  await evaluate(`(${slow}.click(), document.querySelector('.lyra-journal .lyra-page-header__menu button').focus())`);
+  await session.key('Enter', 'Enter', 13, 0, '\r');
+  await waitFor('le menu du journal', "document.activeElement.getAttribute('role') === 'menuitem'");
+  await session.key('End', 'End', 35);
+  await session.key('Enter', 'Enter', 13, 0, '\r');
+  await waitFor('la purge prête', `${action} && !${action}.hasAttribute('aria-disabled')`, 10_000);
+  await session.key('a', 'KeyA', 65, 2);
+  await session.type('3');
+  await session.tab();
+  await waitFor('la purge refermée le temps de la réponse', `${action}.getAttribute('aria-disabled') === 'true'`);
+  check(await evaluate(`document.activeElement === ${action}`), 'Le focus quitte la purge pendant que la source répond.');
+  await session.key('Enter', 'Enter', 13, 0, '\r');
+  await waitFor('la purge de nouveau prête', `${action} && !${action}.hasAttribute('aria-disabled')`, 10_000);
+  check(await evaluate(`document.activeElement === ${action}`), 'Le focus n\'est plus sur la purge une fois la réponse arrivée.');
+  await session.key('Escape', 'Escape', 27);
+  await waitFor('la purge fermée par Échap', `${dialog} === null`);
+  await evaluate(`${slow}.click()`);
+
+  // Another source while the reader is further down: its lines start at their top and the new ones come in; the first
+  // scroll in them is heard, although the box scrolled before is gone without a word.
+  await evaluate(`${viewport}.scrollIntoView({ block: 'center' })`);
+  await mouse('mouseWheel', await session.pointOf('.lyra-journal .lyra-data-grid__viewport'), { button: 'none', deltaX: 0, deltaY: 1200 });
+  await waitFor('les nouvelles lignes annoncées avant le changement de source', `${viewport}.scrollTop > 400 && ${waiting} !== null`, 15_000);
+  await evaluate(`${offers}.click()`);
+  await waitFor('les lignes de l\'autre source', "document.querySelector('.lyra-journal [role=tab]') === null && document.querySelector('.lyra-journal tbody tr[data-lyra-row-index]') !== null");
+  const other = await evaluate(`${rows}[0].textContent`);
+  await waitFor('une nouvelle ligne en haut de l\'autre source', `${rows}[0].textContent !== ${JSON.stringify(other)} && ${waiting} === null`, 15_000);
+  await evaluate(`${viewport}.scrollIntoView({ block: 'center' })`);
+  await mouse('mouseWheel', await session.pointOf('.lyra-journal .lyra-data-grid__viewport'), { button: 'none', deltaX: 0, deltaY: 1200 });
+  await waitFor('les nouvelles lignes de l\'autre source annoncées', `${waiting} !== null`, 15_000);
+
   // A page whose circuit is gone rejects the call: the module stops listening instead of failing again at each scroll.
   const calls = await evaluate(`(async () => {
     const { attach } = await import(document.baseURI + '_content/LyraEuropa.Blazor/lyra-system-journal.js');
@@ -59,5 +97,5 @@ export async function systemJournalSteps(session, results) {
   check(calls === 1, `Une page qui ne répond plus est encore appelée (${calls} appels).`);
 
   await session.visit('/components/back-to-top', '#back-to-top-demo');
-  step('journal système : la nouvelle ligne arrive en haut, attend derrière un bouton plus bas sans rien déplacer, rien n\'est lu onglet caché');
+  step('journal système : la nouvelle ligne arrive en haut, attend derrière un bouton plus bas sans rien déplacer, rien n\'est lu onglet caché, la purge au clavier garde le focus, une autre source repart du haut');
 }

@@ -16,6 +16,12 @@
                     <LyraSwitch @bind-Value="Arrivals" aria-label="@Text["SystemJournalArrivals"]" />
                 </ChildContent>
             </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["SystemJournalSlow"]" Description="@Text["SystemJournalSlowDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Slow" aria-label="@Text["SystemJournalSlow"]" />
+                </ChildContent>
+            </LyraSettingsTile>
             <LyraSettingsTile Title="@Text["SystemJournalFailing"]" Description="@Text["SystemJournalFailingDescription"]">
                 <Icon><LyraIcon Name="LyraIconName.Warning" /></Icon>
                 <ChildContent>
@@ -25,7 +31,7 @@
         </LyraSettingsSection>
     </Settings>
     <Preview>
-        <SystemJournalExample Complete="Complete" Arrivals="Arrivals" Failing="Failing" />
+        <SystemJournalExample Complete="Complete" Arrivals="Arrivals" Slow="Slow" Failing="Failing" Search="@Search" />
         <LyraCard Class="gallery-preview">
             <HeaderContent>@Text["SystemJournalPartsTitle"]</HeaderContent>
             <ChildContent>
