@@ -24,7 +24,7 @@ Consequence: a package can be published only if it comes from a successful CI ru
 
    The version that the showcase displays opens `site/LyraEuropa.Blazor.Showcase/wwwroot/release-notes.json`: when the version changes, add the entry of the new version at its top, taken from `CHANGELOG.md` and written for readers (`ShowcaseReleaseNotesTests` fails otherwise).
 
-1. **Publish `main`.** The push of `main` happens only at the explicit request of the owner, in the current message.
+1. **Publish `main`.** The push of `main` is the decision of the owner.
 
    ```bash
    git push origin main

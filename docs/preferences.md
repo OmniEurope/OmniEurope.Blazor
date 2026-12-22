@@ -477,8 +477,8 @@ store.
 
 ## Migration to 1.8.0
 
-`1.8.0` is a deliberate breaking change in a minor version (owner's decision of 2026-10-11, see
-[versioning.md](versioning.md)).
+This migration concerns a host that comes from a version earlier than `1.8.0` of the package under its former name
+([versioning.md](versioning.md)).
 
 ### Grid state: `ILyraDataGridStateStore` removed
 
