@@ -22,6 +22,8 @@ Consequence: a package can be published only if it comes from a successful CI ru
 
 0. **Replay CI locally, in Release, on the commit to publish.** A `main` that is red in CI is public and forces redoing the release. Replay in the order of `.github/workflows/ci.yml`: tests with coverage (`dotnet test` of CI, `--coverlet`), `eng/Test-Coverage.ps1`, `eng/Test-Crap.ps1`, then `eng/Test-PublicApi.ps1` after rebuilding `eng/LyraEuropa.PublicApiGuard` in Release (otherwise the guard reads a stale copy of the library and passes wrongly), `eng/Test-Budgets.ps1`, `dotnet pack` and the package checks (`Test-Package.ps1`, `Test-PackageFixtures.ps1`, `Test-Budgets.ps1 -PackagePath`).
 
+   The version that the showcase displays opens `site/LyraEuropa.Blazor.Showcase/wwwroot/release-notes.json`: when the version changes, add the entry of the new version at its top, taken from `CHANGELOG.md` and written for readers (`ShowcaseReleaseNotesTests` fails otherwise).
+
 1. **Publish `main`.** The push of `main` happens only at the explicit request of the owner, in the current message.
 
    ```bash

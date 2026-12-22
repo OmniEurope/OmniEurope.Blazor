@@ -105,7 +105,7 @@
   <data name="NewVersionSettingsTitle" xml:space="preserve"><value>Banner</value></data>
   <data name="NewVersionSettingsDescription" xml:space="preserve"><value>Which version the page runs, and what the banner says.</value></data>
   <data name="NewVersionUpToDate" xml:space="preserve"><value>Already up to date</value></data>
-  <data name="NewVersionUpToDateDescription" xml:space="preserve"><value>CurrentVersion: the page runs the deployed version, 2.0.0, so nothing is shown.</value></data>
+  <data name="NewVersionUpToDateDescription" xml:space="preserve"><value>VersionUrl: the address gives 2.0.0, the version the page runs, so nothing is shown.</value></data>
   <data name="NewVersionCustomTexts" xml:space="preserve"><value>Own texts</value></data>
   <data name="NewVersionCustomTextsDescription" xml:space="preserve"><value>Title, Message and ReloadLabel: the page's own words instead of the localized ones.</value></data>
   <data name="NewVersionPreviewTitle" xml:space="preserve"><value>A page on an older build</value></data>

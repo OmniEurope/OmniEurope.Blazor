@@ -21,7 +21,10 @@
 //   BeginSaveAsync, is not forgotten by MarkSavedAsync and holds the page; the same page opened at another address keeps
 //   its banner, forgets the note now out of the page, and reloads once;
 // - service worker: the probes' own worker (eng/scripts-probe/probe-service-worker.js, served by the probe host only)
-//   controls the page; a version read the network drops shows nothing; the one-minute timer reads again, in real time;
+//   controls the page; a version read the network drops shows nothing; the page shown again (pageshow, dispatched by the
+//   probe) reads at once when it comes from the back-forward cache (persisted) and keeps the five-second spacing
+//   otherwise; the window getting the focus back (focus, dispatched too) reads; the one-minute timer reads again, in real
+//   time;
 //   a new worker script makes the banner read at once; with a drawing in progress (HoldReload) the newer version does
 //   not reload the page, while the worker's update check fails (its script is gone from the host); the banner's button
 //   asks the worker in control, then the page leaves (held off once by a beforeunload handler of the probe to measure the
@@ -33,14 +36,22 @@
 //   lyra-new-version-worker.js; under a worker that never answers, the page leaves after the one-second bound; under a worker that cannot be
 //   asked (test double: the controller's postMessage replaced by one that throws), the failure is logged at the debug
 //   level and the page leaves at once;
+// - every navigation from the network (everyNavigation, the probes' worker with every=1): without any press, a navigation
+//   and its page's requests are answered from the network, before and after the browser stopped the worker (a real stop,
+//   ServiceWorker.stopAllWorkers); a page the host answers 404 is shown as sent; a page started from the worker's own
+//   answer because the host drops its address keeps that answer for its requests, although the host is there and after
+//   the worker stopped too; a dropped address the worker's own rules find nothing for gets the cached index.html; a page
+//   of build A keeps the worker's files, its fixed name and its hashed one, once the host deployed build B, whose page is
+//   the same bytes and is known by the worker's script only, while a page opened then gets the files of B from the host,
+//   after the worker stopped too; a page of A given while the host's manifest already names another index.html (build C)
+//   keeps the worker's files; under a worker that names no build, a page equal to its shell gets the worker's files;
 // - loop: the reloaded page is the showcase again, still running 2.0.0 while the version file stays ahead (a stale
 //   cache, a deployment not finished): it shows the banner and its button, and never reloads on its own again;
 // - an occasion that cannot reach .NET (the bridge's call rejected, as by a circuit reconnecting) is logged at the debug
 //   level and keeps the arming, and a newer version that can no longer be told stops the watch: played on that page with
 //   the real module and bridge doubles whose call rejects; a refused worker registration (test double: getRegistration
 //   replaced by one that rejects, then put back) is logged and the watch goes on without a worker; the release
-//   history's reads (readText, rememberVersion) are called directly on that module, the showcase registering no release
-//   notes.
+//   history's reads (readText, rememberVersion) are called directly on that module.
 
 import { probeOptions } from '../ShowcaseCdp.mjs';
 
@@ -99,6 +110,9 @@ export async function autoReloadSteps(session, results) {
   // whole site; `once` names the token after which the host stops serving it.
   const registerWorker = once => evaluate(`navigator.serviceWorker.register('/__probe/service-worker.js?once=${once}', { scope: '/' }).then(() => true)`);
   const unregisterWorkers = () => evaluate('navigator.serviceWorker.getRegistrations().then(registrations => Promise.all(registrations.map(registration => registration.unregister()))).then(() => true)');
+
+  // The caches the steps under everyNavigation fill: the shell put by the probe, the helper's record of the pages.
+  const clearProbeCaches = () => evaluate("Promise.all(['probe-shell', 'probe-files', 'lyra-new-version-other-pages'].map(name => caches.delete(name))).then(() => true)");
 
   // A field of the wizard, brought to the middle of its scrolling area first: at the bottom of the preview card, the
   // wizard's sticky foot covers it while its box is still inside the window, where clickOn does not scroll.
@@ -369,6 +383,22 @@ export async function autoReloadSteps(session, results) {
     check(await evaluate("document.querySelector('#auto-reload-demo.lyra-new-version') === null"), 'Une lecture de la version coupée par le réseau a montré le bandeau.');
     step('rechargement automatique : une lecture de la version coupée par le réseau ne montre rien et la surveillance continue');
 
+    // The reader comes back to the page. Shown normally, a moment after a read, it does not read; shown again from the
+    // back-forward cache, it does, whatever the spacing; and so does the window getting the focus back, once the spacing
+    // is over. The three events are dispatched by the probe (a headless window keeps its focus).
+    const readsAfter = async (event, wait) => {
+      const before = versionReads;
+      await evaluate(`window.dispatchEvent(${event}); true`);
+      for (const until = Date.now() + wait; versionReads === before && Date.now() < until;) await pause(50);
+      return versionReads - before;
+    };
+    check(await readsAfter("new PageTransitionEvent('pageshow', { persisted: false })", 1_000) === 0, "Une page affichée normalement juste après une lecture a relu la version.");
+    check(await readsAfter("new PageTransitionEvent('pageshow', { persisted: true })", 5_000) === 1, "Une page réaffichée depuis le cache de navigation arrière n'a pas relu la version aussitôt.");
+    await pause(5_200);
+    check(await readsAfter("new FocusEvent('focus')", 5_000) === 1, "La fenêtre qui reprend le focus n'a pas relu la version.");
+    check(await evaluate("document.querySelector('#auto-reload-demo.lyra-new-version') === null"), 'La même version relue au retour du lecteur a montré le bandeau.');
+    step('rechargement automatique : la page réaffichée depuis le cache de navigation arrière (pageshow persisted) relit la version aussitôt, affichée normalement elle attend cinq secondes, et la fenêtre qui reprend le focus relit la version');
+
     // The minute of the watch's timer, in real time: the version is read again without any event.
     const beforeMinute = versionReads;
     await pause(61_000);
@@ -429,6 +459,107 @@ export async function autoReloadSteps(session, results) {
     check(await evaluate("location.pathname === '/__probe/offline' && window.__lyraAutoReloadMark === undefined"), "La page de repli n'est pas celle de l'adresse coupée par l'hôte.");
     await measure();
     step("rechargement automatique : le bouton du bandeau, sous un worker qui répond, quand le réseau échoue : la page reçoit la réponse du worker lui-même (repli), pas une erreur");
+
+    // Every navigation from the network (everyNavigation): the probes' worker with every=1, and no press of the button.
+    // The page's read of the version goes through the worker, out of reach of the probe's interception.
+    await session.reloadShowcase(siteUrl);
+    check(await registerWorker(`${token}-4&every=1`), "Le worker de la sonde qui lit tout sur le réseau n'a pas été inscrit.");
+    await waitFor('la page contrôlée par le worker qui lit tout sur le réseau', "navigator.serviceWorker.controller?.scriptURL.includes('every=1') === true");
+    const stopWorkers = async () => {
+      await measure();
+      await send('ServiceWorker.enable');
+      await send('ServiceWorker.stopAllWorkers');
+      await pause(500);
+      await send('ServiceWorker.disable');
+    };
+    // What a request of the page gets for the probe's address: the worker's own copy, or the host, which has none (404).
+    const probeCopy = () => evaluate("fetch('/__probe/copy').then(response => response.ok ? response.text() : `host ${response.status}`)");
+    const goTo = async (path, title) => {
+      await evaluate(`location.href = ${JSON.stringify(path)}; true`);
+      await waitFor(`la page ${path}`, `location.pathname === ${JSON.stringify(path)} && document.readyState === 'complete' && ${title}`, 20_000);
+    };
+    const readsBeforeEvery = versionReads;
+    await session.reloadShowcase(siteUrl);
+    await openPage();
+    await waitFor('la lecture de la version par la page servie depuis le réseau', "performance.getEntriesByType('resource').some(entry => entry.name.includes('showcase-version.json'))");
+    await pause(500);
+    check(versionReads === readsBeforeEvery, `Sans le bouton, la lecture de la version est passée par la page, pas par le worker (${versionReads - readsBeforeEvery} lecture(s) interceptée(s)).`);
+    await withExpectedErrors(/404/, 'copie absente de l\'hôte', true, async () => {
+      check(await probeCopy() === 'host 404', "Une requête d'une page servie depuis le réseau n'est pas allée sur le réseau.");
+      await stopWorkers();
+      check(await probeCopy() === 'host 404', "Après l'arrêt du worker, une requête d'une page servie depuis le réseau n'est pas allée sur le réseau.");
+      await goTo('/__probe/missing', "document.title === 'probe host 404'");
+    });
+    step("rechargement automatique : avec everyNavigation, sans le bouton, la navigation et les requêtes de sa page viennent du réseau, après l'arrêt du worker aussi, et une page 404 est montrée telle que l'hôte l'envoie");
+
+    // The host drops the address: the page starts from the worker's own answer and keeps it for its requests, although
+    // the host is there for them, and after the worker stopped too.
+    await goTo('/__probe/offline', "document.title === 'probe worker fallback'");
+    check(await probeCopy() === 'worker copy', "Une page partie de la réponse du worker n'a pas gardé celle-ci pour ses requêtes.");
+    await stopWorkers();
+    check(await probeCopy() === 'worker copy', "Après l'arrêt du worker, une page partie de la réponse du worker n'a pas gardé celle-ci pour ses requêtes.");
+    // An address the worker's own rules find nothing for: the cached index.html of the scope.
+    await evaluate("caches.open('probe-shell').then(cache => cache.put('/index.html', new Response('<!doctype html><html><head><link rel=\"icon\" href=\"data:,\"><title>probe cached shell</title></head><body>probe cached shell</body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))).then(() => true)");
+    await goTo('/__probe/offline/deep-link', "document.title === 'probe cached shell'");
+    await measure();
+    step("rechargement automatique : avec everyNavigation, quand le réseau échoue, la page part de la réponse du worker et la garde pour ses requêtes, après l'arrêt du worker aussi ; sans réponse du worker, elle reçoit l'index.html du cache");
+
+    // The build a page belongs to. The probe host's application is deployed as build A: the worker holds its page (the
+    // shell) and answers its two files itself. The page's bytes are the same in both builds, as those of an index.html
+    // whose scripts keep their names: the build deployed is read in the worker's script on the host.
+    const BUILD_PAGE = '/__probe/build/page';
+    const buildPage = "document.title === 'probe build page'";
+    const deployBuild = build => evaluate(`fetch('/__probe/build/deploy?build=${build}', { cache: 'no-store' }).then(response => response.text())`);
+    const buildFile = name => evaluate(`fetch('/__probe/build/${name}').then(response => response.ok ? response.text() : \`host \${response.status}\`)`);
+    const buildFiles = async () => `${await buildFile('file.txt')}, ${await buildFile('file.A.txt')}, ${await buildFile('file.B.txt')}`;
+    const openBuildPage = async () => {
+      await goTo('/__probe/missing', "document.title === 'probe host 404'");
+      await goTo(BUILD_PAGE, buildPage);
+    };
+    const underWorker = async query => {
+      await session.reloadShowcase(siteUrl);
+      check(await registerWorker(`${token}-${query}`), `Le worker de la sonde (${query}) n'a pas été inscrit.`);
+      await waitFor(`la page contrôlée par le worker (${query})`, `navigator.serviceWorker.controller?.scriptURL.endsWith(${JSON.stringify(query)}) === true`);
+    };
+    check(await deployBuild('A') === 'A', "L'hôte de la sonde n'a pas déployé sa version A.");
+    await clearProbeCaches();
+    await evaluate(`fetch('${BUILD_PAGE}').then(page => caches.open('probe-shell').then(cache => cache.put('/index.html', page))).then(() => true)`);
+    await withExpectedErrors(/404/, "pages et fichiers absents de l'hôte", true, async () => {
+      // Without a name for its build, the shell alone tells: the page equals it, and no newer worker was found.
+      await stopWorkers();
+      await openBuildPage();
+      check(await buildFile('file.txt') === 'worker copy', "Une page égale à celle que garde un worker sans nom de version n'a pas ses fichiers.");
+
+      await underWorker('5&every=1&build=probe%20build%20A');
+      await openBuildPage();
+      check(await deployBuild('B') === 'B', "L'hôte de la sonde n'a pas déployé sa version B.");
+      let files = await buildFiles();
+      check(files === 'worker copy, worker copy, host hashed B', `Une page de la version A ouverte pendant le déploiement de B n'a pas gardé ses fichiers (${files}).`);
+      await stopWorkers();
+      files = await buildFiles();
+      check(files === 'worker copy, worker copy, host hashed B', `Après l'arrêt du worker, une page de la version A n'a pas gardé ses fichiers (${files}).`);
+    });
+    step("rechargement automatique : avec everyNavigation, une page ouverte garde les fichiers de sa version (nom fixe et nom haché) après le déploiement d'une autre et l'arrêt du worker");
+    await withExpectedErrors(/404/, "pages et fichiers absents de l'hôte", true, async () => {
+      // A page opened now is of build B: the host's files, one of them from the HTTP cache the second time. The hashed
+      // file of A, gone from the host, is found in a cache that holds it as immutable.
+      await evaluate("caches.open('probe-files').then(cache => cache.put('/__probe/build/file.A.txt', new Response('kept hashed A', { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } }))).then(() => true)");
+      await openBuildPage();
+      let files = await buildFiles();
+      check(files === 'host B, kept hashed A, host hashed B', `Une page ouverte après le déploiement de B n'a pas les fichiers de B (${files}).`);
+      await stopWorkers();
+      files = await buildFiles();
+      check(files === 'host B, kept hashed A, host hashed B', `Après l'arrêt du worker, une page de la version B n'a pas gardé ses fichiers (${files}).`);
+      // Build C has another index.html, by its manifest, while the host still gives the page of A: a deployment under way.
+      check(await deployBuild('C') === 'C', "L'hôte de la sonde n'a pas déployé sa version C.");
+      await openBuildPage();
+      files = await buildFile('file.txt');
+      check(files === 'worker copy', `Une page encore de la version A, donnée pendant un déploiement, n'a pas les fichiers de A (${files}).`);
+      await measure();
+    });
+    await deployBuild('A');
+    await clearProbeCaches();
+    step("rechargement automatique : avec everyNavigation, une page ouverte après un déploiement, aux mêmes octets que la précédente, prend les fichiers de la nouvelle version, après l'arrêt du worker aussi, et une page de l'ancienne donnée pendant un déploiement garde les anciens");
 
     // A worker that does not import the helper never answers: the probe's worker in its silent form (served as such
     // by the probe host) takes control. The answering worker's ten seconds were spent by the navigation above.
@@ -557,6 +688,7 @@ export async function autoReloadSteps(session, results) {
     servesTheApplication = false;
     failingRead = false;
     holdDocument = false;
+    await clearProbeCaches().catch(error => console.warn(`Nettoyage : caches de la sonde non vidés : ${error.message}`));
     await unregisterWorkers().catch(error => console.warn(`Nettoyage : worker non désinscrit : ${error.message}`));
     await send('Fetch.disable').catch(error => console.warn(`Nettoyage : Fetch.disable refusé : ${error.message}`));
     stop();

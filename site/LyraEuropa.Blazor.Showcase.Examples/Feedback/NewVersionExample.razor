@@ -1,12 +1,12 @@
-@* The page runs version 1.0.0 and showcase-version.json says 2.0.0: the banner appears on the first render, with its
-   button, without waiting for the minute of the periodic check. A page already up to date shows nothing. A change of
-   setting builds a new banner (its key), which reads the address again at once. *@
+@* The page runs version 2.0.0 and showcase-next-version.json says 3.0.0: the banner appears on the first render, with its
+   button, without waiting for the minute of the periodic check. With showcase-version.json, which says 2.0.0, the page is
+   up to date and nothing shows. A change of setting builds a new banner (its key), which reads the address again at once. *@
 <LyraStack Gap="LyraSpacing.Medium">
-    <LyraText Tone="LyraTextTone.Muted">This page runs version @CurrentVersion; showcase-version.json gives the deployed version, 2.0.0.</LyraText>
-    <LyraNewVersionBanner @key="@(CurrentVersion + CustomTexts)"
+    <LyraText Tone="LyraTextTone.Muted">This page runs version 2.0.0; @VersionUrl gives the deployed version, @(UpToDate ? "2.0.0" : "3.0.0").</LyraText>
+    <LyraNewVersionBanner @key="@(VersionUrl + CustomTexts)"
                           Id="new-version-demo"
-                          CurrentVersion="@CurrentVersion"
-                          VersionUrl="showcase-version.json"
+                          CurrentVersion="2.0.0"
+                          VersionUrl="@VersionUrl"
                           Title="@(CustomTexts ? "Update ready" : null)"
                           Message="@(CustomTexts ? "The bookings list has improved: reload to use it." : null)"
                           ReloadLabel="@(CustomTexts ? "Update now" : null)"

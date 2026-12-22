@@ -13,7 +13,7 @@ public partial class NewVersionExample
     [Parameter]
     public bool CustomTexts { get; set; }
 
-    private string CurrentVersion => UpToDate ? "2.0.0" : "1.0.0";
+    private string VersionUrl => UpToDate ? "showcase-version.json" : "showcase-next-version.json";
 
     private string? Deployed { get; set; }
 

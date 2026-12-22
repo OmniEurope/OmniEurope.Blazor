@@ -12,9 +12,11 @@
 // (waitForDebuggerOnStart): Profiler.enable and Profiler.startPreciseCoverage are sent in the worker's session, then
 // the worker is let go, so its whole run is counted. Every take (before a navigation, the probe's own takes and the
 // last one) takes each attached worker too, and its scripts join the page's under their URL, the same report. A
-// worker the browser stopped (idle, replaced by a newer one, unregistered) is detached: what it ran after the last
-// take is lost, which shows in the gate as a function never called, never as one called. The probe's own connection,
-// its commands and events, are untouched.
+// worker the browser stopped (idle, replaced by a newer one, unregistered) loses what it ran after the last take, which
+// shows in the gate as a function never called, never as one called. An idle service worker the browser starts again
+// keeps its session (Inspector.targetCrashed, then targetReloadedAfterCrash) and is held at its start once more: its
+// coverage is started again and it is let go, else every request of its pages would wait for ever. The probe's own
+// connection, its commands and events, are untouched.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -23,19 +25,21 @@ const WorkerTypes = new Set(['service_worker', 'worker']);
 
 // The worker side: its own socket on the page target, the attached worker sessions, and their takes.
 function createWorkerCoverage(pageSocketUrl) {
+  // The workers whose coverage runs, and what each attached one is.
   const sessions = new Set();
+  const known = new Map();
   const pending = new Map();
   let commandId = 0;
   let socket = null;
 
   const send = (method, params, sessionId) => new Promise((resolve, reject) => {
     const id = ++commandId;
-    pending.set(id, { resolve, reject, method });
+    pending.set(id, { resolve, reject, method, sessionId });
     socket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
   });
 
-  // A worker attached, held before its first line: coverage on, then let go. The three commands are sent at once:
-  // a worker held at its start answers none of them before it is let go, and then answers them in order, so the
+  // A worker attached, or started again, held before its first line: coverage on, then let go. The commands are sent at
+  // once: a worker held at its start answers none of them before it is let go, and then answers them in order, so the
   // coverage is started before its script runs.
   function attached({ sessionId, targetInfo, waitingForDebugger }) {
     const run = waitingForDebugger ? [send('Runtime.runIfWaitingForDebugger', {}, sessionId)] : [];
@@ -44,10 +48,23 @@ function createWorkerCoverage(pageSocketUrl) {
     }
 
     return Promise.all([
+      send('Inspector.enable', {}, sessionId),
       send('Profiler.enable', {}, sessionId),
       send('Profiler.startPreciseCoverage', { callCount: true, detailed: true }, sessionId),
       ...run
     ]).then(() => sessions.add(sessionId));
+  }
+
+  const attach = params => attached(params).catch(error => console.error(`Couverture d'un worker non démarrée (${params.targetInfo.url}) : ${error.message}`));
+
+  // The browser stopped the worker: it answers nothing more until it starts again, a take under way included.
+  function stopped(sessionId) {
+    sessions.delete(sessionId);
+    for (const [id, entry] of pending) {
+      if (entry.sessionId !== sessionId) continue;
+      pending.delete(id);
+      entry.reject(new Error(`${entry.method} : session d'un worker arrêté.`));
+    }
   }
 
   return {
@@ -65,9 +82,15 @@ function createWorkerCoverage(pageSocketUrl) {
           if (message.error) reject(new Error(`${method} : ${message.error.message}`));
           else resolve(message.result);
         } else if (message.method === 'Target.attachedToTarget') {
-          attached(message.params).catch(error => console.error(`Couverture d'un worker non démarrée (${message.params.targetInfo.url}) : ${error.message}`));
+          known.set(message.params.sessionId, message.params.targetInfo);
+          attach(message.params);
+        } else if (message.method === 'Inspector.targetCrashed') {
+          stopped(message.sessionId);
+        } else if (message.method === 'Inspector.targetReloadedAfterCrash') {
+          attach({ sessionId: message.sessionId, targetInfo: known.get(message.sessionId), waitingForDebugger: true });
         } else if (message.method === 'Target.detachedFromTarget') {
-          sessions.delete(message.params.sessionId);
+          known.delete(message.params.sessionId);
+          stopped(message.params.sessionId);
         }
       });
       socket.addEventListener('close', () => {

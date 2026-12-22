@@ -1,0 +1,35 @@
+{
+  "entries": [
+    {
+      "version": "1.0.0",
+      "title": "The package is now LyraEuropa.Blazor",
+      "changes": [
+        "OmniEurope.Blazor is renamed LyraEuropa.Blazor and its version starts again at 1.0.0: components, stylesheets and scripts take the Lyra prefix, and the appearance and grid layouts already saved are kept.",
+        "A tab left open can reload on its own on the version just deployed, never over something being typed, and the version in the application menu opens these release notes.",
+        "A slice of a pie or donut chart can carry its own label inside it.",
+        "The application header stays on one line in a narrow window."
+      ]
+    },
+    {
+      "version": "1.15.6",
+      "date": "2026-12-16",
+      "title": "Lines and highlights are back",
+      "changes": [
+        "The lines and the top highlights removed in 1.14.4 and 1.15.0 return; only a bar on the left side of an element stays out.",
+        "Tooltips of charts, of titles and of shortened texts open under a finger."
+      ]
+    },
+    {
+      "version": "1.15.5",
+      "date": "2026-12-15",
+      "title": "Sortable lists, richer maps, zoom in a shared screen",
+      "changes": [
+        "Lists and grids of tiles are reordered with the mouse, a pen, a finger or the keyboard, several items at a time.",
+        "A banner tells an open tab that a new version is available.",
+        "Maps take extra tile layers, markers that can be moved and routes that can be clicked or stretched.",
+        "A media tile zooms into the picture, to read the detail of a shared screen.",
+        "The selected tab is underlined again."
+      ]
+    }
+  ]
+}

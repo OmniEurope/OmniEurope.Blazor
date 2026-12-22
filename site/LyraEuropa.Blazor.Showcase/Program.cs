@@ -8,6 +8,8 @@ using LyraEuropa.Blazor.Showcase.Theming;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.Services.AddLyraEuropaBlazor();
+// The version of the application menu opens the release notes of the library (wwwroot/release-notes.json).
+builder.Services.AddLyraEuropaReleaseNotes();
 // The local launcher writes its override only beside the development server: a deployment, which never has
 // the file, does not ask for it and logs no 404 on every start.
 if (builder.HostEnvironment.IsDevelopment())
