@@ -15,8 +15,7 @@
 /* Always there for a screen reader to hear the new lines, without a gap of its own while it is empty. */
 .lyra-journal__waiting { align-self: center; }
 .lyra-journal__waiting:empty { block-size: 0; margin-block-end: calc(-1 * var(--lyra-space-md)); }
-.lyra-journal__actions, .lyra-journal__correlation { align-items: center; display: inline-flex; gap: var(--lyra-space-xs); max-inline-size: 100%; }
-.lyra-journal__correlation > code { overflow: hidden; text-overflow: ellipsis; }
+.lyra-journal__actions { align-items: center; display: inline-flex; gap: var(--lyra-space-xs); max-inline-size: 100%; }
 .lyra-journal-entry, .lyra-journal-rules { display: flex; flex-direction: column; gap: var(--lyra-space-md); min-inline-size: 0; }
 /* It takes the focus only when the button pressed in it is gone (a rule added or deleted). */
 .lyra-journal-rules:focus { outline: none; }

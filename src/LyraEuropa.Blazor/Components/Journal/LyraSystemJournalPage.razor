@@ -3,8 +3,27 @@
 @implements IAsyncDisposable
 
 @{
+    var downloads = Can.Download && _file is not null;
+    RenderFragment actions =
+        @<text>
+            @ActionsContent
+            @if (downloads)
+            {
+                <LyraButton Busy="@_downloading" OnClick="DownloadAsync">
+                    <Icon><LyraIcon Name="LyraIconName.Download" /></Icon>
+                    <ChildContent>@Localize("JournalDownload")</ChildContent>
+                </LyraButton>
+            }
+        </text>;
     RenderFragment menu =
         @<text>
+            @if (Can.Export)
+            {
+                <LyraMenuItem Disabled="@_exporting" OnClick="ExportAsync">
+                    <Icon><LyraIcon Name="LyraIconName.Download" /></Icon>
+                    <ChildContent>@Localize("JournalExport")</ChildContent>
+                </LyraMenuItem>
+            }
             @if (Can.Rules)
             {
                 <LyraMenuItem OnClick="@(() => OpenRulesAsync(null))">
@@ -23,32 +42,22 @@
 }
 
 <div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-journal")" @ref="_root">
-    <LyraPageHeader Title="@LocalizeOr(Title, "JournalTitle")" MenuContent="@(Can.Rules || Can.Purge ? menu : null)">
+    <LyraPageHeader Title="@LocalizeOr(Title, "JournalTitle")" MenuContent="@(Can.Export || Can.Rules || Can.Purge ? menu : null)"
+                    ActionsContent="@(ActionsContent is not null || downloads ? actions : null)">
         <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
-        <Badges>
+        @* Never folded, on a phone either: whether the lines are live is what the page says first. *@
+        <PinnedActionsContent>
             @if (_capabilities is not null)
             {
                 <LyraBadge Tone="@(_paused ? LyraTone.Neutral : _interrupted ? LyraTone.Warning : LyraTone.Success)" Fill="LyraFill.Tonal" role="status">
                     @Localize(_paused ? "JournalPaused" : _interrupted ? "JournalInterrupted" : "JournalLive")
                 </LyraBadge>
-            }
-        </Badges>
-        <ActionsContent>
-            @if (Can.Download && _file is not null)
-            {
-                <LyraButton Busy="@_downloading" OnClick="DownloadAsync">
-                    <Icon><LyraIcon Name="LyraIconName.Download" /></Icon>
-                    <ChildContent>@Localize("JournalDownload")</ChildContent>
-                </LyraButton>
-            }
-            @if (_capabilities is not null)
-            {
                 <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="TogglePause">
                     <Icon><LyraIcon Name="@(_paused ? LyraIconName.Play : LyraIconName.Pause)" /></Icon>
                     <ChildContent>@Localize(_paused ? "JournalResume" : "JournalPause")</ChildContent>
                 </LyraButton>
             }
-        </ActionsContent>
+        </PinnedActionsContent>
     </LyraPageHeader>
 
     @if (_failure is not null)
@@ -162,34 +171,43 @@
                                     Width="16rem" Truncate="true" Sortable="@Sorts(LyraJournalField.Category)" Filterable="@Filters(LyraJournalField.Category)" />
                 <LyraDataGridColumn TItem="LyraJournalEntry" Key="@nameof(LyraJournalField.Message)" Value="@(entry => entry.Message)" Title="@Localize("JournalMessage")"
                                     MinWidth="20rem" Truncate="true" Sortable="@Sorts(LyraJournalField.Message)" Filterable="@Filters(LyraJournalField.Message)">
-                    <Template Context="entry">@(entry.Message.Length > ShownLength ? entry.Message[..ShownLength] + "…" : entry.Message)</Template>
+                    <Template Context="entry">@(entry.Message.Length > ShownLength ? JournalLineText.Cut(entry.Message, ShownLength) + "…" : entry.Message)</Template>
                 </LyraDataGridColumn>
                 <LyraDataGridColumn TItem="LyraJournalEntry" Key="@nameof(LyraJournalField.CorrelationId)" Value="@(entry => entry.CorrelationId)" Title="@Localize("JournalCorrelationId")"
                                     Width="13rem" Sortable="@Sorts(LyraJournalField.CorrelationId)" Filterable="@Filters(LyraJournalField.CorrelationId)">
                     <Template Context="entry">
                         @if (entry.CorrelationId is not null)
                         {
-                            <span class="lyra-journal__correlation" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
-                                <code>@entry.CorrelationId</code>
-                                <LyraCopyButton IconOnly="true" Size="LyraControlSize.Small" Text="@entry.CorrelationId" Label="@Localize("JournalCopyCorrelationId")" />
-                            </span>
+                            <code>@entry.CorrelationId</code>
                         }
                     </Template>
                 </LyraDataGridColumn>
-                <LyraDataGridColumn TItem="LyraJournalEntry" Key="Actions" Title="@Localize("JournalActions")" Width="8.5rem" Sortable="false" Filterable="false" Exportable="false">
+                <LyraDataGridColumn TItem="LyraJournalEntry" Key="Actions" Title="@Localize("JournalActions")" Width="6.5rem" Sortable="false" Filterable="false" Exportable="false">
                     <Template Context="entry">
                         <span class="lyra-journal__actions" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
                             <LyraButton Size="LyraControlSize.Small" Label="@Localize("JournalView")" title="@Localize("JournalView")" OnClick="@(() => OpenEntryAsync(entry))">
                                 <Icon><LyraIcon Name="LyraIconName.Eye" /></Icon>
                             </LyraButton>
-                            <LyraCopyButton IconOnly="true" Size="LyraControlSize.Small" Text="@entry.Message" Label="@Localize("JournalCopyMessage")" />
-                            @if (Can.Rules && !_excluded)
-                            {
-                                <LyraButton Variant="LyraButtonVariant.Secondary" Size="LyraControlSize.Small" Label="@Localize("JournalExclude")" title="@Localize("JournalExclude")"
-                                            OnClick="@(() => OpenRulesAsync(entry.Message))">
-                                    <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
-                                </LyraButton>
-                            }
+                            <LyraOverflowMenu Size="LyraControlSize.Small">
+                                <LyraMenuItem OnClick="@(() => CopyAsync(entry.Message))">
+                                    <Icon><LyraIcon Name="LyraIconName.Copy" /></Icon>
+                                    <ChildContent>@Localize("JournalCopyMessage")</ChildContent>
+                                </LyraMenuItem>
+                                @if (entry.CorrelationId is { } correlation)
+                                {
+                                    <LyraMenuItem OnClick="@(() => CopyAsync(correlation))">
+                                        <Icon><LyraIcon Name="LyraIconName.Copy" /></Icon>
+                                        <ChildContent>@Localize("JournalCopyCorrelationId")</ChildContent>
+                                    </LyraMenuItem>
+                                }
+                                @if (Can.Rules && !_excluded)
+                                {
+                                    <LyraMenuItem OnClick="@(() => OpenRulesAsync(entry.Message))">
+                                        <Icon><LyraIcon Name="LyraIconName.Prohibit" /></Icon>
+                                        <ChildContent>@Localize("JournalExclude")</ChildContent>
+                                    </LyraMenuItem>
+                                }
+                            </LyraOverflowMenu>
                         </span>
                     </Template>
                 </LyraDataGridColumn>

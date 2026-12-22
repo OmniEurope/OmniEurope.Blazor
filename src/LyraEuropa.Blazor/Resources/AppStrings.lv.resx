@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Nav žurnāla rindu.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Neviena rinda neatbilst šim periodam un šiem filtriem.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Lejupielādēt</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Eksportēt rindas</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Izslēgšanas kārtulas</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Dzēst vecos failus</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Tiešraidē</value></data>

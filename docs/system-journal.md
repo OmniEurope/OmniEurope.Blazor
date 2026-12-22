@@ -1,9 +1,10 @@
 # System journal page
 
 A ready-made page that reads the logs of an application: the lines, those the exclusion rules filter out, the detail of
-a line, the rules, the download of a file and the purge of the old ones. **Based on LyraEuropa.Diagnostics**: it shows
-what the logs of that package offer, and the adapter below reads its JSON API. Neither package references the other: the
-page asks an interface defined here, `ILyraJournalSource`, and the application writes the link.
+a line, the rules, the download of a file, the export of the lines and the purge of the old files. **It works with any
+source**: the page asks an interface defined here, `ILyraJournalSource`, and the application writes the link to its own
+logs. **LyraEuropa.Diagnostics is the package to use with it** when the application has no log service yet: the adapter
+below reads its JSON API. Neither package references the other.
 
 Everything of the page is in the namespace `LyraEuropa.Blazor.Components.Journal`:
 
@@ -51,20 +52,30 @@ The page fills the height its container gives it, and keeps at least twenty rem 
 
 | Parameter | Default | Effect |
 |---|---|---|
-| `Source` | required | Where the lines come from. Another source starts the page over. |
+| `Source` | required | Where the lines come from. Another source starts the page over (see [Another source](#another-source)). |
 | `Title` | "System logs", localized | Title of the page. |
-| `Period` | 72 hours | How far back the page starts. The reader changes the period freely. |
+| `Period` | 72 hours | How far back the page starts; null for the whole journal. The reader changes the period freely. |
+| `InitialText` | none | Text the page starts by searching for, for a link that leads to the lines of one thing (`?search=corr-42`). Another value given later replaces what the reader typed. The source decides where it looks for it. |
 | `TimeZone` | zone of the machine that runs the component | Zone the times are shown and typed in. In Blazor Server that machine is the server: give the zone of the reader. |
 | `Excluded`, `ExcludedChanged` | the journal | The tab shown, to keep it in the address: `@bind-Excluded`. |
-| `StateKey` | nothing kept | Key under which the columns, sorts and filters of the grid are kept ([preferences.md](preferences.md)). |
+| `StateKey` | see below | Key under which the columns, sorts and filters of the grid are kept ([preferences.md](preferences.md)). |
+| `ActionsContent` | none | What the host adds to the header, before the actions of the page. |
+| `RulesContent` | none | What the host adds above the rules, in their dialog. |
+
+Without a `StateKey` nothing is kept, unless the application sets `LyraPreferencesOptions.PersistGridState`: the state of
+every grid is then kept, this one under a key drawn from the address of the page and its columns. Give a `StateKey` of your
+own when the page is shown at several addresses.
 
 - **Tabs** "Journal" and "Filtered out", with their counts, when the source has rules.
 - **Filters**: file, level, start and end, text. The columns sort and filter on the source, never on the loaded rows
   only; a column the source does not sort or filter offers nothing.
-- **Row actions**: view the line in full, copy its message, exclude the lines like this one, which proposes a rule made
-  of the message up to its first colon.
-- **Menu**: exclusion rules, purge of the old files. The purge asks for a number of days and says how many files and
-  bytes go before its button can be used.
+- **Row actions**: view the line in full and, in its "⋮" menu, copy its message or its correlation ID and exclude the
+  lines like this one, which proposes a rule made of the message up to its first colon.
+- **Menu**: export of the lines, exclusion rules, purge of the old files. The export hands over every line the filters
+  keep, as the source writes them, never the loaded rows only. The purge asks for a number of days and says how many files
+  and bytes go before its button can be used.
+- **Done to the end**: a change of the rules and a confirmed purge are never cancelled by the page. Whether they applied
+  is told in a notification, even when the reader closed the rules or left the page meanwhile.
 - **Said, never hidden**: a part of the log that was not read, the files or lines that could not be, rules that cannot be
   read (nothing is filtered out then), a source that does not answer, with a button to retry.
 
@@ -81,18 +92,39 @@ read: they are counted in a button "New lines: 3", which goes back to the top. A
 and says "Live updates interrupted" until one succeeds. Nothing is asked while the reader paused the updates, while the
 browser tab is hidden, or once the page is left.
 
+### Another source
+
+The page passes no organization and no tenant: when the reader may choose one, each has its own source, and the choice goes
+in the two contents of the host.
+
+```razor
+<LyraSystemJournalPage Source="@_source">
+    <ActionsContent>
+        <LyraDropDown TValue="string" Value="@_organization" ValueChanged="ChooseAsync" Options="@_organizations" aria-label="Organization" />
+    </ActionsContent>
+</LyraSystemJournalPage>
+```
+
+`RulesContent` takes the same choice to the dialog of the rules, which follows the source while it is open.
+
+A new source starts the page over: from the top, live, with the filters of a page just opened (`Period`, `InitialText`,
+`Excluded`), its own capabilities and files, and nothing left of what the previous one still had to answer. Only the
+columns, sorts and column filters kept under the `StateKey` come back. The page compares the objects: keep one source per
+choice in a field, since a new object at each render would start the page over each time.
+
 ## The parts
 
-`LyraJournalRules` is the dialog of the rules, usable on a settings page: `Source`, `Capabilities` (what the source
-declares: rules changed in place, category compared as a part or whole, longest text) and `InitialPattern`, the text the
-form opens with. It counts the lines a rule would match while it is typed, and confirms a deletion.
+`LyraJournalRules` is the content of the dialog of the rules, usable on a settings page: `Source`, `Capabilities` (what the
+source declares: rules changed in place, category compared as a part or whole, longest texts), `InitialPattern`, the text
+the form opens with, and `OnChanged`, raised once a change applies. It counts the lines a rule would match while it is
+typed, and confirms a deletion.
 
 `LyraJournalEntryView` is a line in full: `Entry` and `TimeZone`. It copies the line as text and as Markdown.
 
 ## The source
 
 `ILyraJournalSource` has three members to write, `GetCapabilitiesAsync`, `GetFilesAsync` and `ReadAsync`. The others
-have a default: no version, no signal, and a refusal for the rules, the purge and the download. Declare in
+have a default: no version, no signal, and a refusal for the rules, the purge, the download and the export. Declare in
 `LyraJournalCapabilities` what the source really offers: what it does not declare is not shown.
 
 | `LyraJournalCapabilities` | Default | Meaning |
@@ -101,8 +133,10 @@ have a default: no version, no signal, and a refusal for the rules, the purge an
 | `RuleEditing` | `false` | A rule can be changed in place. |
 | `NewRuleMatch` | `Contains` | How the category of a new rule is compared (`LyraJournalRuleMatch`). |
 | `Download`, `Purge` | `false` | Download of the chosen file, purge of the old ones. |
+| `Export` | `false` | Every line the filters keep, as a file (`ExportAsync`, which gives a `LyraJournalExport`). |
 | `SortFields`, `FilterFields` | none | Columns (`LyraJournalField`) the source sorts and filters. |
-| `MaxTextLength`, `MaxRuleLength` | 200, 1000 | Longest searched text and rule. |
+| `MaxTextLength` | 200 | Longest searched text. |
+| `MaxRulePatternLength`, `MaxRuleCategoryLength` | 1000, 1000 | Longest text and longest category of a rule. |
 | `RetentionDays` | none | Days the purge proposes, 30 otherwise. |
 | `FollowInterval` | 5 seconds | Time between two turns without a signal. |
 
@@ -115,13 +149,27 @@ have a default: no version, no signal, and a refusal for the rules, the purge an
 - A refusal is a `LyraJournalException` with a `LyraJournalError`, which the page tells in the language of the reader. Its
   message goes to the log only. Any other exception reads as a service that does not answer.
 - `WatchAsync` receives a delegate to call, from any thread, when lines may have been added (a SignalR message for
-  instance), and returns what stops it.
+  instance), and returns what stops it. From then on the page no longer asks by itself: **call the delegate once more when a
+  lost connection is back** (`HubConnection.Reconnected`), or the lines written meanwhile stay unseen until the next
+  signal.
+- **Calls overlap.** The page reads several blocks at once, asks for the version while lines are being read, and does not
+  wait for an answer it no longer needs. An `HttpClient` bears it; a `DbContext` does not. In Blazor Server a scoped
+  `DbContext` lives as long as the circuit and is shared by everything in it: take one per call from an
+  `IDbContextFactory<TContext>`.
+- **Cancellation.** The token is cancelled when the answer is no longer wanted. Whatever comes after is dropped: an
+  `OperationCanceledException`, a failure that wraps it, a late answer. A source may ignore the token, it only works for
+  nothing. Changes of the rules and purges receive a token that is never cancelled.
+- `ExportAsync` receives the filters and the sort on screen; the block (`Page`, `PageSize`) means nothing there. Read the
+  whole answer again, by blocks if need be, and give a stream that is written as it is read when the journal is large.
 
 ## Adapter for LyraEuropa.Diagnostics
 
 This is `samples/Shared/DiagnosticsJournalSource.cs`, complete. The tests of the library compile it and replay it against
 recorded answers of the real API. It sends `categoryMatch=contains` for a rule on a category, so that "Orders" covers
 "Shop.Orders"; without it the API compares the whole category. Every write carries the antiforgery token the API asks for.
+
+The API has no route that exports the filtered lines, only the download of a whole file: the adapter does not declare
+`Export`, and the page does not offer it.
 
 ```csharp
 using System.Globalization;
@@ -187,7 +235,9 @@ public sealed class DiagnosticsJournalSource(HttpClient http) : ILyraJournalSour
             SortFields = Fields(offered.SortFields),
             FilterFields = Fields(offered.Filters.Select(filter => filter.Field)),
             MaxTextLength = offered.MaxTextLength,
-            MaxRuleLength = offered.MaxRuleLength,
+            // The API has one limit for both texts, and no route for an export: Export stays off.
+            MaxRulePatternLength = offered.MaxRuleLength,
+            MaxRuleCategoryLength = offered.MaxRuleLength,
             RetentionDays = offered.RetentionDays,
             FollowInterval = TimeSpan.FromSeconds(offered.FollowSeconds)
         };

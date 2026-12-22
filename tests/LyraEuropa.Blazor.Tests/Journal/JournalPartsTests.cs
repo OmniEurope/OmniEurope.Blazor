@@ -80,6 +80,7 @@ public sealed class JournalPartsTests : LyraBunitContext
     [InlineData("Order failed: 12", 100, "Order failed")]
     [InlineData(": odd", 100, ": odd")]
     [InlineData("no colon here", 8, "no colon")]
+    [InlineData("a source that takes no text", 0, "")]
     public void AProposedRule_KeepsWhatTheLinesShare(string message, int maximum, string expected) =>
         Assert.Equal(expected, JournalLineText.SuggestPattern(message, maximum));
 
@@ -124,7 +125,7 @@ public sealed class JournalPartsTests : LyraBunitContext
         follower.Signal();
         follower.Suspend(false);
         await Eventually.UntilAsync(() => Volatile.Read(ref turns) >= 2);
-        await follower.DisposeAsync();
+        follower.Dispose();
         var last = turns;
         follower.Signal();
         Assert.Equal(last, turns);
@@ -139,9 +140,39 @@ public sealed class JournalPartsTests : LyraBunitContext
         follower.Suspend(true);
         follower.Signal();
 
-        await follower.DisposeAsync();
-
+        // Long enough for the turn that must not come.
+        await Task.Delay(100, Xunit.TestContext.Current.CancellationToken);
         Assert.Equal(0, turns);
+        follower.Dispose();
+    }
+
+    [Fact]
+    public async Task ATurnThatNeverEnds_IsLeftBehind()
+    {
+        CancellationToken told = default;
+        var follower = new JournalFollower(token => { told = token; return Task.Delay(Timeout.Infinite, CancellationToken.None); }, TimeSpan.FromSeconds(5), new ManualTimeProvider());
+        follower.Signal();
+        await Eventually.UntilAsync(() => told.CanBeCanceled);
+
+        follower.Dispose();
+
+        Assert.True(told.IsCancellationRequested);
+    }
+
+    [Fact]
+    public void APeriod_GoesBackAsFarAsADateCan_AndNoFurther()
+    {
+        var now = JournalTestSource.Now;
+        Assert.Equal(now.AddDays(-1).DateTime, JournalQueries.Start(TimeSpan.FromDays(1), now, TimeZoneInfo.Utc));
+        Assert.Null(JournalQueries.Start(null, now, TimeZoneInfo.Utc));
+        Assert.Null(JournalQueries.Start(TimeSpan.MaxValue, now, TimeZoneInfo.Utc));
+        Assert.Equal(now.DateTime, JournalQueries.Start(TimeSpan.MinValue, now, TimeZoneInfo.Utc));
+
+        var east = TimeZoneInfo.CreateCustomTimeZone("zz-east", TimeSpan.FromHours(14), "zz-east", "zz-east");
+        var west = TimeZoneInfo.CreateCustomTimeZone("zz-west", TimeSpan.FromHours(-12), "zz-west", "zz-west");
+        Assert.Equal(DateTimeOffset.MinValue, JournalQueries.Instant(DateTime.MinValue, east));
+        Assert.Equal(DateTimeOffset.MaxValue, JournalQueries.Instant(DateTime.MaxValue, west));
+        Assert.Equal(DateTime.MinValue, JournalQueries.Start(TimeSpan.FromTicks(now.UtcTicks - 1), now, west));
     }
 
     [Fact]
@@ -202,7 +233,8 @@ public sealed class JournalPartsTests : LyraBunitContext
         [
             () => source.GetRulesAsync(null, token), () => source.AddRuleAsync(rule, token), () => source.UpdateRuleAsync("1", rule, token),
             () => source.SetRuleEnabledAsync("1", true, token), () => source.DeleteRuleAsync("1", token), () => source.PreviewPurgeAsync(1, token),
-            () => source.PurgeAsync(1, token), () => source.OpenFileAsync("a", token)
+            () => source.PurgeAsync(1, token), () => source.OpenFileAsync("a", token),
+            () => source.ExportAsync(new LyraJournalQuery(), token)
         ];
         foreach (var call in optional)
         {

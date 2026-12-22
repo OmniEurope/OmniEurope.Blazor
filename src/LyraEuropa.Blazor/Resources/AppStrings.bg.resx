@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Няма редове в журнала.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Нито един ред не отговаря на този период и на тези филтри.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Изтегляне</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Експортиране на редовете</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Правила за изключване</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Изтриване на старите файлове</value></data>
   <data name="JournalLive" xml:space="preserve"><value>На живо</value></data>

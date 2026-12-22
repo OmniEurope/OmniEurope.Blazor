@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Níl aon línte loga ann.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Ní mheaitseálann líne ar bith an tréimhse seo agus na scagairí seo.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Íoslódáil</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Easpórtáil na línte</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Rialacha eisiaimh</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Scrios seanchomhaid</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Beo</value></data>

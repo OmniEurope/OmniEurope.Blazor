@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Nicio linie de jurnal.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Nicio linie nu corespunde acestei perioade și acestor filtre.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Descarcă</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Exportă liniile</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Reguli de excludere</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Șterge fișierele vechi</value></data>
   <data name="JournalLive" xml:space="preserve"><value>În direct</value></data>

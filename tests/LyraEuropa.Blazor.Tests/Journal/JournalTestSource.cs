@@ -14,6 +14,7 @@ internal sealed class JournalTestSource : ILyraJournalSource
         Rules = true,
         RuleEditing = true,
         Download = true,
+        Export = true,
         Purge = true,
         RetentionDays = 14,
         SortFields = Enum.GetValues<LyraJournalField>(),
@@ -30,6 +31,12 @@ internal sealed class JournalTestSource : ILyraJournalSource
     public List<LyraJournalRule> Rules { get; } = [];
 
     public List<LyraJournalQuery> Queries { get; } = [];
+
+    /// <summary>What each export was asked for.</summary>
+    public List<LyraJournalQuery> Exports { get; } = [];
+
+    /// <summary>The file an export gives.</summary>
+    public MemoryStream Exported { get; } = new("every line"u8.ToArray());
 
     /// <summary>Every write received, as text.</summary>
     public List<string> Writes { get; } = [];
@@ -178,6 +185,13 @@ internal sealed class JournalTestSource : ILyraJournalSource
         Fail(nameof(OpenFileAsync));
         Writes.Add($"open {file}");
         return Task.FromResult<Stream>(new MemoryStream("line"u8.ToArray()));
+    }
+
+    public Task<LyraJournalExport> ExportAsync(LyraJournalQuery query, CancellationToken cancellationToken)
+    {
+        Fail(nameof(ExportAsync));
+        Exports.Add(query);
+        return Task.FromResult(new LyraJournalExport("lines.csv", "text/csv", Exported));
     }
 
     private void Fail(string member)

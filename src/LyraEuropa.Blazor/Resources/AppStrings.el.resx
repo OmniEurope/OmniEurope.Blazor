@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Δεν υπάρχουν γραμμές καταγραφής.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Καμία γραμμή δεν αντιστοιχεί σε αυτή την περίοδο και σε αυτά τα φίλτρα.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Λήψη</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Εξαγωγή των γραμμών</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Κανόνες εξαίρεσης</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Διαγραφή παλιών αρχείων</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Ζωντανά</value></data>

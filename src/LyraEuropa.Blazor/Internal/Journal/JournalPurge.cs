@@ -30,6 +30,8 @@ internal sealed class JournalPurge
             ConfirmVariant = LyraButtonVariant.Danger,
             ConfirmIcon = LyraIconName.Broom,
             CanConfirm = () => _plan is { FileCount: > 0 },
+            // Tab leaves the days for this button at the very moment their change closes it.
+            KeepsConfirmFocusable = true,
             Details = Details
         };
     }
@@ -54,8 +56,9 @@ internal sealed class JournalPurge
         {
             plan = await _source.PreviewPurgeAsync(days, _left);
         }
-        catch (Exception exception) when (!_left.IsCancellationRequested)
+        catch (Exception exception)
         {
+            // Once the reader left, the question is gone with the page and this is drawn nowhere.
             failure = JournalWords.FailureKey(exception);
         }
 

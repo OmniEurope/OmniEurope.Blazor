@@ -22,7 +22,7 @@ public sealed record LyraJournalQuery
     /// </summary>
     public DateTimeOffset? To { get; init; }
 
-    /// <summary>The text searched for; null for none.</summary>
+    /// <summary>The text searched for; null for none. The source decides where it looks: in the message at least.</summary>
     public string? Text { get; init; }
 
     /// <summary>The filters of the columns.</summary>

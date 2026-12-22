@@ -17,7 +17,7 @@ const page = new Target();
 page.hidden = false;
 globalThis.document = page;
 const wwwroot = path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot');
-const { attach, detach } = await import(pathToFileURL(path.join(wwwroot, 'lyra-system-journal.js')).href);
+const { attach, detach, look } = await import(pathToFileURL(path.join(wwwroot, 'lyra-system-journal.js')).href);
 
 const listener = (answer = async () => {}) => {
     const told = [];
@@ -58,6 +58,25 @@ test('a tab opened in the background, then shown', () => {
     page.raise('visibilitychange');
     assert.deepEqual(dotnet.told, [['OnBrowserChangedAsync', false, true], ['OnBrowserChangedAsync', true, true]]);
     detach(root);
+});
+
+test('lines replaced by others are looked at again, whatever was last told', () => {
+    const root = new Target();
+    const dotnet = listener();
+    let viewport = { scrollTop: 0 };
+    root.querySelector = selector => selector === '.lyra-data-grid__viewport' ? viewport : null;
+    attach(root, dotnet);
+    root.raise('scroll', scrolled(300));
+
+    look(root);
+    root.raise('scroll', scrolled(300));
+    viewport = null;
+    look(root);
+
+    assert.deepEqual(dotnet.told.map(([, visible, atTop]) => [visible, atTop]), [[true, false], [true, true], [true, false], [true, true]]);
+    detach(root);
+    look(root);
+    assert.equal(dotnet.told.length, 4);
 });
 
 test('nothing is heard once the page is left, or once it no longer answers', async () => {

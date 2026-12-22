@@ -7,7 +7,7 @@ namespace LyraEuropa.Blazor.Components.Journal;
 /// one, by a timer. While it is suspended (paused by the reader, page hidden) no timer runs and a signal only
 /// waits; the end of the suspension gives a turn at once, which catches up.
 /// </summary>
-internal sealed class JournalFollower : IAsyncDisposable
+internal sealed class JournalFollower : IDisposable
 {
     // One place: signals that arrive during a turn ask for a single turn after it.
     private readonly Channel<bool> _turns = Channel.CreateBounded<bool>(new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropWrite });
@@ -15,7 +15,6 @@ internal sealed class JournalFollower : IAsyncDisposable
     private readonly Func<CancellationToken, Task> _turn;
     private readonly TimeSpan _interval;
     private readonly ITimer _timer;
-    private readonly Task _run;
     private bool _signalled;
     private volatile bool _suspended;
 
@@ -27,7 +26,7 @@ internal sealed class JournalFollower : IAsyncDisposable
         _turn = turn;
         _interval = interval;
         _timer = clock.CreateTimer(_ => Signal(), null, interval, interval);
-        _run = RunAsync();
+        _ = RunAsync();
     }
 
     /// <summary>The source tells its changes itself: the timer stops for good.</summary>
@@ -56,13 +55,15 @@ internal sealed class JournalFollower : IAsyncDisposable
         }
     }
 
-    public async ValueTask DisposeAsync()
+    /// <summary>
+    /// No turn starts any more, and the one in progress is told to stop. It is not waited for: its source may ignore
+    /// the cancellation, and what comes next must not hang on it.
+    /// </summary>
+    public void Dispose()
     {
-        await _timer.DisposeAsync();
-        await _stop.CancelAsync();
+        _timer.Dispose();
+        _stop.Cancel();
         _turns.Writer.TryComplete();
-        await _run;
-        _stop.Dispose();
     }
 
     private void SetTimer()
@@ -82,5 +83,7 @@ internal sealed class JournalFollower : IAsyncDisposable
                 await _turn(_stop.Token);
             }
         }
+
+        _stop.Dispose();
     }
 }

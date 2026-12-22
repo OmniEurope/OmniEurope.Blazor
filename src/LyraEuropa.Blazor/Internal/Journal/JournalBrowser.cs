@@ -32,6 +32,19 @@ internal sealed class JournalBrowser(IJSRuntime javaScript, Func<Task> changed) 
         });
     }
 
+    /// <summary>
+    /// Other lines took the place of those on screen, from their top. The browser is asked where they stand: it only
+    /// tells a change, and would compare the first scroll with the lines that are gone.
+    /// </summary>
+    internal async Task StartOverAsync()
+    {
+        AtTop = true;
+        if (_module is { } module)
+        {
+            _ = await ScriptCall.RunAsync(() => module.InvokeVoidAsync("look", _root).AsTask());
+        }
+    }
+
     [JSInvokable]
     public Task OnBrowserChangedAsync(bool visible, bool atTop)
     {

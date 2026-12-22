@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Keine Protokollzeilen.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Keine Zeile entspricht diesem Zeitraum und diesen Filtern.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Herunterladen</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Zeilen exportieren</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Ausschlussregeln</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Alte Dateien löschen</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Live</value></data>

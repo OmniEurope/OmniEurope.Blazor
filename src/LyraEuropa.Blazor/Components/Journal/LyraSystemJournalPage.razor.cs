@@ -26,6 +26,9 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     private static readonly LyraJournalCapabilities Nothing = new();
 
     private readonly CancellationTokenSource _left = new();
+    // Ends with the page, or when another source takes the place of the one on screen: past that, nothing the old
+    // source answers or throws is of interest any more.
+    private CancellationTokenSource _session = new();
     private readonly string _fieldPrefix = $"lyra-journal-{Guid.NewGuid():N}";
     // True inside a turn of the live updates, for the loads the grid makes on its behalf and for them only.
     private readonly AsyncLocal<bool> _following = new();
@@ -36,10 +39,13 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     private JournalBrowser? _browser;
     private JournalFollower? _follower;
     private IAsyncDisposable? _watch;
+    private LyraClipboardCopy? _clipboard;
     private ILyraJournalSource? _opened;
     private LyraJournalCapabilities? _capabilities;
     private IReadOnlyList<LyraJournalFile> _files = [];
     private LyraJournalQuery _query = new();
+    // Counts the times the reader asked for other lines: what was read for the previous ones is then out of date.
+    private int _asked;
     private LyraJournalAnswer? _answer;
     // The lines written after this instant are left out of every block, so that no block shifts under another.
     private DateTimeOffset? _anchor;
@@ -47,6 +53,7 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     private string? _failure;
     private string? _file;
     private string? _text;
+    private string? _initialText;
     private LyraLogLevel? _level;
     private DateTime? _from;
     private DateTime? _to;
@@ -55,6 +62,7 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     private bool _interrupted;
     private bool _turnFailed;
     private bool _downloading;
+    private bool _exporting;
     private int _waiting;
 
     [Inject]
@@ -69,7 +77,10 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     [Inject]
     private LyraValueFormatter Formatter { get; set; } = default!;
 
-    /// <summary>Where the lines come from. Another source starts the page over.</summary>
+    /// <summary>
+    /// Where the lines come from. Another source starts the page over: from the top, live, with the filters of a page
+    /// just opened. Give the same object at each render, or the page starts over each time.
+    /// </summary>
     [Parameter, EditorRequired]
     public ILyraJournalSource Source { get; set; } = default!;
 
@@ -77,9 +88,19 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     [Parameter]
     public string? Title { get; set; }
 
-    /// <summary>How far back the page starts, 72 hours by default. The reader changes the period freely.</summary>
+    /// <summary>
+    /// How far back the page starts, 72 hours by default; null for no start, the whole journal. The reader changes the
+    /// period freely.
+    /// </summary>
     [Parameter]
-    public TimeSpan Period { get; set; } = TimeSpan.FromHours(72);
+    public TimeSpan? Period { get; set; } = TimeSpan.FromHours(72);
+
+    /// <summary>
+    /// The text searched for when the page opens, for a link that leads to the lines of one thing. The reader changes it
+    /// freely; another value given later replaces what they typed. Null, the default, searches for nothing.
+    /// </summary>
+    [Parameter]
+    public string? InitialText { get; set; }
 
     /// <summary>
     /// The time zone the times are told and typed in. Null, the default, is the one of the machine that runs the
@@ -96,11 +117,36 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     [Parameter]
     public EventCallback<bool> ExcludedChanged { get; set; }
 
-    /// <summary>The key the columns, sorts and filters of the grid are kept under (<see cref="LyraDataGrid{TItem}.StateKey"/>). Null, the default, keeps nothing.</summary>
+    /// <summary>
+    /// The key the columns, sorts and filters of the grid are kept under (<see cref="LyraDataGrid{TItem}.StateKey"/>).
+    /// Null, the default, keeps nothing, unless the application keeps the state of every grid
+    /// (<see cref="LyraPreferencesOptions.PersistGridState"/>): the key is then drawn from the address of the page.
+    /// What is kept comes back with another source too.
+    /// </summary>
     [Parameter]
     public string? StateKey { get; set; }
 
+    /// <summary>
+    /// What the host adds to the header, before the actions of the page: a choice of the organization whose lines are
+    /// shown, for example, which then gives another <see cref="Source"/>.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ActionsContent { get; set; }
+
+    /// <summary>What the host adds above the exclusion rules, in their dialog. Another <see cref="Source"/> given from there reaches the open dialog.</summary>
+    [Parameter]
+    public RenderFragment? RulesContent { get; set; }
+
+    /// <summary>Raised when what the open rules dialog shows of the page changed: its source, what that one can do, the content of the host.</summary>
+    internal event Action? RulesChanged;
+
+    /// <summary>What the source on screen can do; null until it answered.</summary>
+    internal LyraJournalCapabilities? Capabilities => _capabilities;
+
     private LyraJournalCapabilities Can => _capabilities ?? Nothing;
+
+    // The grid of the lines, while there is one.
+    private LyraDataGrid<LyraJournalEntry>? Grid => _capabilities is null || _left.IsCancellationRequested ? null : _grid;
 
     private TimeZoneInfo Zone => TimeZone ?? TimeZoneInfo.Local;
 
@@ -112,12 +158,31 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
             _opened = Source;
             _excluded = Excluded;
             _file = null;
-            _from = TimeZoneInfo.ConvertTime(Clock.GetUtcNow() - Period, Zone).DateTime;
+            _level = null;
+            _text = _initialText = InitialText;
+            _from = JournalQueries.Start(Period, Clock.GetUtcNow(), Zone);
+            _to = null;
+            _paused = false;
             await OpenAsync();
+            return;
         }
-        else if (_excluded != Excluded && ExcludedChanged.HasDelegate)
+
+        // What the host changed since: the tab it keeps in the address, the text of another link.
+        var tab = _excluded != Excluded && ExcludedChanged.HasDelegate;
+        var text = _initialText != InitialText;
+        if (tab)
         {
             _excluded = Excluded;
+        }
+
+        if (text)
+        {
+            _text = _initialText = InitialText;
+        }
+
+        RulesChanged?.Invoke();
+        if (tab || text)
+        {
             await RestartAsync();
         }
     }
@@ -133,18 +198,20 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
 
         if (_capabilities is { } capabilities && _follower is null && !_left.IsCancellationRequested)
         {
-            _follower = new JournalFollower(FollowAsync, capabilities.FollowInterval, Clock);
+            var source = _opened!;
+            _follower = new JournalFollower(cancellationToken => FollowAsync(source, cancellationToken), capabilities.FollowInterval, Clock);
             Suspend();
-            await WatchAsync(_follower);
+            await Task.WhenAll(_browser!.StartOverAsync(), WatchAsync(source, _follower, _session.Token));
         }
     }
 
-    /// <summary>Stops the live updates and releases what the page holds.</summary>
-    /// <returns>A task that completes once nothing runs any more.</returns>
+    /// <summary>Stops the live updates and releases what the page holds. What a source still has to answer is not waited for.</summary>
+    /// <returns>A task that completes once the page holds nothing.</returns>
     public async ValueTask DisposeAsync()
     {
         await _left.CancelAsync();
-        await StopFollowingAsync();
+        StopFollowing();
+        await LyraClipboardCopy.DisposeIfCreatedAsync(_clipboard);
         if (_browser is not null)
         {
             await _browser.DisposeAsync();
@@ -183,30 +250,42 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
         _capabilities = null;
         _failure = null;
         _answer = null;
+        _interrupted = false;
+        _downloading = false;
+        _exporting = false;
         Forget();
-        await StopFollowingAsync();
+        StopFollowing();
+        _session = CancellationTokenSource.CreateLinkedTokenSource(_left.Token);
+        var session = _session.Token;
         var source = Source;
+        RulesChanged?.Invoke();
         LyraJournalCapabilities? capabilities = null;
         IReadOnlyList<LyraJournalFile> files = [];
         string? failure = null;
         try
         {
-            capabilities = await source.GetCapabilitiesAsync(_left.Token);
-            files = await source.GetFilesAsync(_left.Token);
+            capabilities = await source.GetCapabilitiesAsync(session);
+            files = await source.GetFilesAsync(session);
         }
-        catch (Exception exception) when (!_left.IsCancellationRequested)
+        catch (Exception exception)
         {
+            if (session.IsCancellationRequested)
+            {
+                return;
+            }
+
             LogFailure(exception);
             capabilities = null;
             failure = JournalWords.FailureKey(exception);
         }
 
         // A late answer of a source just left says nothing about the one now on screen.
-        if (ReferenceEquals(source, _opened))
+        if (!session.IsCancellationRequested)
         {
             _files = files;
             _capabilities = capabilities;
             _failure = failure;
+            RulesChanged?.Invoke();
         }
     }
 
@@ -214,7 +293,7 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     private async Task RestartAsync()
     {
         Forget();
-        if (_grid is { } grid)
+        if (Grid is { } grid)
         {
             await grid.ScrollToIndexAsync(0);
             await grid.ReloadAsync();
@@ -223,6 +302,7 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
 
     private void Forget()
     {
+        _asked++;
         _anchor = null;
         _version = null;
         _waiting = 0;
@@ -234,19 +314,19 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
         _query = JournalQueries.With(
             new LyraJournalQuery
             {
-                Excluded = _excluded,
+                Excluded = _excluded && Can.Rules,
                 File = _file,
                 Level = _level,
                 From = _from is { } from ? JournalQueries.Instant(from, Zone) : null,
                 To = _to is { } to ? JournalQueries.Instant(to, Zone) : null,
-                Text = string.IsNullOrWhiteSpace(_text) ? null : _text.Trim()
+                Text = string.IsNullOrWhiteSpace(_text) ? null : JournalLineText.Cut(_text.Trim(), Can.MaxTextLength)
             },
             request,
             Zone);
         try
         {
             var end = _query.To is { } chosen && !(_anchor < chosen) ? chosen : _anchor;
-            var answer = await Source.ReadAsync(_query with { To = end }, request.CancellationToken);
+            var answer = await _opened!.ReadAsync(_query with { To = end }, request.CancellationToken);
             request.CancellationToken.ThrowIfCancellationRequested();
             _answer = answer;
             if (_anchor is null)
@@ -303,45 +383,58 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
 
     // ---- live updates -----------------------------------------------------------------------
 
-    private async Task WatchAsync(JournalFollower follower)
+    private async Task WatchAsync(ILyraJournalSource source, JournalFollower follower, CancellationToken session)
     {
         try
         {
-            var watch = await Source.WatchAsync(follower.Signal, _left.Token);
+            var watch = await source.WatchAsync(follower.Signal, session);
             if (watch is null)
             {
                 return;
             }
 
-            if (!ReferenceEquals(follower, _follower))
+            if (session.IsCancellationRequested)
             {
                 // The page or its source was left while the signal was being set up.
-                await watch.DisposeAsync();
+                await ReleaseAsync(watch);
                 return;
             }
 
             _watch = watch;
             follower.UseSignal();
         }
-        catch (Exception exception) when (!_left.IsCancellationRequested)
+        catch (Exception exception)
         {
-            // The timer goes on: the lines still come in, a little later.
-            Log.LogWarning(exception, "The change signal of the system journal is not available; the page asks at intervals instead.");
+            if (!session.IsCancellationRequested)
+            {
+                // The timer goes on: the lines still come in, a little later.
+                Log.LogWarning(exception, "The change signal of the system journal is not available; the page asks at intervals instead.");
+            }
         }
     }
 
-    private async Task StopFollowingAsync()
+    // Waits for nothing: a source that ignores the cancellation must not hold back the next one, nor the way out.
+    private void StopFollowing()
     {
+        _session.Cancel();
+        _follower?.Dispose();
+        _follower = null;
         if (_watch is { } watch)
         {
             _watch = null;
+            _ = ReleaseAsync(watch);
+        }
+    }
+
+    private async Task ReleaseAsync(IAsyncDisposable watch)
+    {
+        try
+        {
             await watch.DisposeAsync();
         }
-
-        if (_follower is { } follower)
+        catch (Exception exception)
         {
-            _follower = null;
-            await follower.DisposeAsync();
+            Log.LogWarning(exception, "The change signal of the system journal could not be released.");
         }
     }
 
@@ -352,7 +445,7 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
         {
             // Back at the top: the lines that waited come in at the next turn.
             _version = null;
-            _follower!.Signal();
+            _follower?.Signal();
         }
     }
 
@@ -364,27 +457,31 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
 
     private void Suspend() => _follower?.Suspend(_paused || !_browser!.Visible);
 
-    private Task FollowAsync(CancellationToken cancellationToken) => InvokeAsync(async () =>
+    private Task FollowAsync(ILyraJournalSource source, CancellationToken cancellationToken) => InvokeAsync(async () =>
     {
         using var background = LyraLoadingState.Background();
         _following.Value = true;
         _turnFailed = false;
         try
         {
-            var version = await Source.GetVersionAsync(cancellationToken);
+            var version = await source.GetVersionAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (version is null || version != _version)
             {
-                await (_browser!.AtTop ? RefreshAsync() : CountNewLinesAsync(cancellationToken));
+                await (_browser!.AtTop ? RefreshAsync() : CountNewLinesAsync(source, cancellationToken));
+                cancellationToken.ThrowIfCancellationRequested();
             }
 
             if (_answer?.FileCount is { } count && count != _files.Count)
             {
-                _files = await Source.GetFilesAsync(cancellationToken);
+                var files = await source.GetFilesAsync(cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
+                _files = files;
             }
         }
         catch (Exception exception)
         {
-            // A page that is being left has nothing more to say.
+            // A page, or a source, that is being left has nothing more to say.
             if (cancellationToken.IsCancellationRequested)
             {
                 return;
@@ -406,17 +503,30 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     // The first blocks as they are now. The rows, the scroll position and the open dialogs stay.
     private async Task RefreshAsync()
     {
+        var asked = _asked;
         var anchor = _anchor;
         _anchor = null;
         _waiting = 0;
         await _grid!.RefreshAsync();
-        _anchor ??= anchor;
+        // Nothing was read: the lines on screen are still those of that instant. Unless the reader asked for others
+        // meanwhile, which are being read as of now.
+        if (asked == _asked)
+        {
+            _anchor ??= anchor;
+        }
     }
 
     // The reader is further down: the new lines are counted, and wait.
-    private async Task CountNewLinesAsync(CancellationToken cancellationToken)
+    private async Task CountNewLinesAsync(ILyraJournalSource source, CancellationToken cancellationToken)
     {
-        var answer = await Source.ReadAsync(_query with { Page = 1, PageSize = 1 }, cancellationToken);
+        var asked = _asked;
+        var answer = await source.ReadAsync(_query with { Page = 1, PageSize = 1 }, cancellationToken);
+        if (asked != _asked || cancellationToken.IsCancellationRequested)
+        {
+            // Counted for lines that are no longer the ones on screen.
+            return;
+        }
+
         _waiting = Math.Max(0, answer.TotalCount - (_answer?.TotalCount ?? 0));
         _version = answer.Version;
     }
@@ -438,23 +548,20 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
         },
         LyraDialogSize.Large);
 
-    private async Task OpenRulesAsync(string? message)
-    {
-        await Overlays.OpenDialogAsync<LyraJournalRules>(
-            Localize("JournalRules"),
-            new Dictionary<string, object?>
-            {
-                [nameof(LyraJournalRules.Source)] = Source,
-                [nameof(LyraJournalRules.Capabilities)] = Can,
-                [nameof(LyraJournalRules.InitialPattern)] = message is null ? null : JournalLineText.SuggestPattern(message, Can.MaxRuleLength)
-            },
-            LyraDialogSize.Large);
-        await RereadAsync();
-    }
+    private Task OpenRulesAsync(string? message) => Overlays.OpenDialogAsync<JournalRulesDialog>(
+        Localize("JournalRules"),
+        new Dictionary<string, object?>
+        {
+            [nameof(JournalRulesDialog.Page)] = this,
+            [nameof(JournalRulesDialog.InitialPattern)] = message is null ? null : JournalLineText.SuggestPattern(message, Can.MaxRulePatternLength)
+        },
+        LyraDialogSize.Large);
 
     private async Task PurgeAsync()
     {
-        var purge = new JournalPurge(Source, Can.RetentionDays ?? JournalPurge.DefaultDays, Localize, bytes => Formatter.FileSize(bytes), _left.Token);
+        // What the reader confirms is what the source on screen now would delete, whatever comes on screen meanwhile.
+        var source = _opened!;
+        var purge = new JournalPurge(source, Can.RetentionDays ?? JournalPurge.DefaultDays, Localize, bytes => Formatter.FileSize(bytes), _left.Token);
         var confirmation = Overlays.ConfirmAsync(purge.Request);
         await purge.PreviewAsync(purge.Days);
         if (!await confirmation)
@@ -462,44 +569,97 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
             return;
         }
 
-        await ActAsync(async () =>
-        {
-            var result = await Source.PurgeAsync(purge.Days, _left.Token);
-            Overlays.Notify(
-                result.Failed == 0 ? Localize("JournalPurged", result.Deleted) : Localize("JournalPurgedPartly", result.Deleted, result.Failed),
-                result.Failed == 0 ? LyraSeverity.Success : LyraSeverity.Warning);
-            _files = await Source.GetFilesAsync(_left.Token);
-            if (_files.All(file => file.Name != _file))
+        await ActAsync(
+            async () =>
             {
-                _file = null;
-            }
-        });
-        await RereadAsync();
+                var result = await source.PurgeAsync(purge.Days, CancellationToken.None);
+                Overlays.Notify(
+                    result.Failed == 0 ? Localize("JournalPurged", result.Deleted) : Localize("JournalPurgedPartly", result.Deleted, result.Failed),
+                    result.Failed == 0 ? LyraSeverity.Success : LyraSeverity.Warning);
+            },
+            CancellationToken.None);
+        if (!_left.IsCancellationRequested && ReferenceEquals(source, _opened))
+        {
+            await ActAsync(() => ReadFilesAsync(source, _session.Token), _session.Token);
+            await RereadAsync();
+        }
+    }
+
+    // The files left after a purge; the one the reader had chosen may be gone.
+    private async Task ReadFilesAsync(ILyraJournalSource source, CancellationToken session)
+    {
+        var files = await source.GetFilesAsync(session);
+        session.ThrowIfCancellationRequested();
+        _files = files;
+        if (_files.All(file => file.Name != _file))
+        {
+            _file = null;
+        }
     }
 
     private async Task DownloadAsync()
     {
-        _downloading = true;
+        var session = _session.Token;
+        var source = _opened!;
         var file = _file!;
-        await ActAsync(async () =>
+        _downloading = true;
+        await ActAsync(
+            async () =>
+            {
+                await using var content = await source.OpenFileAsync(file, _left.Token);
+                await Downloader.DownloadAsync(content, file, "text/plain", _left.Token);
+            },
+            _left.Token);
+        if (!session.IsCancellationRequested)
         {
-            await using var content = await Source.OpenFileAsync(file, _left.Token);
-            await Downloader.DownloadAsync(content, file, "text/plain", _left.Token);
-        });
-        _downloading = false;
+            _downloading = false;
+        }
     }
 
-    // The rules or the files changed: the same blocks again, where the reader is.
-    private Task RereadAsync() => _left.IsCancellationRequested ? Task.CompletedTask : _grid!.RefreshAsync();
+    private async Task ExportAsync()
+    {
+        var session = _session.Token;
+        var source = _opened!;
+        _exporting = true;
+        await ActAsync(
+            async () =>
+            {
+                var export = await source.ExportAsync(_query, _left.Token);
+                await using var content = export.Content;
+                await Downloader.DownloadAsync(content, export.FileName, export.ContentType, _left.Token);
+            },
+            _left.Token);
+        if (!session.IsCancellationRequested)
+        {
+            _exporting = false;
+        }
+    }
 
-    private async Task ActAsync(Func<Task> action)
+    private async Task CopyAsync(string text)
+    {
+        _clipboard ??= new LyraClipboardCopy(JavaScript, () => Task.CompletedTask);
+        var copied = await _clipboard.CopyAsync(text, NewLineMark, Clock);
+        Overlays.Notify(Localize(LyraClipboardCopy.LabelKey(copied)), copied ? LyraSeverity.Success : LyraSeverity.Danger);
+    }
+
+    /// <summary>The rules or the files changed: the same blocks again, where the reader is.</summary>
+    internal Task RereadAsync() => Grid?.RefreshAsync() ?? Task.CompletedTask;
+
+    // Once the token is cancelled nobody waits for the outcome: a failure, which may only be that cancellation in the
+    // words of the source, is then dropped.
+    private async Task ActAsync(Func<Task> action, CancellationToken cancellationToken)
     {
         try
         {
             await action();
         }
-        catch (Exception exception) when (!_left.IsCancellationRequested)
+        catch (Exception exception)
         {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+
             Log.LogWarning(exception, "An action on the system journal failed.");
             Overlays.Notify(Localize(JournalWords.FailureKey(exception)), LyraSeverity.Danger);
         }

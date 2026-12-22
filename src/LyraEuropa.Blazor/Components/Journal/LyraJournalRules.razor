@@ -6,12 +6,12 @@
     <LyraText Tone="LyraTextTone.Muted">@Localize("JournalRulesHelp")</LyraText>
     <LyraFormField For="@_patternId" Label="@Localize("JournalRulePattern")" Required="true">
         <LyraTextBox Id="@_patternId" Value="@_pattern" ValueChanged="PatternChangedAsync" ValueExpression="@(() => _pattern)"
-                     Debounce="@TypingPause" maxlength="@Capabilities.MaxRuleLength" />
+                     Debounce="@TypingPause" maxlength="@Capabilities.MaxRulePatternLength" />
     </LyraFormField>
     <LyraFormField For="@_categoryId" Label="@Localize(_match == LyraJournalRuleMatch.Exact ? "JournalRuleCategoryExact" : "JournalRuleCategoryContains")"
                    Description="@Localize("JournalRuleCategoryHelp")">
         <LyraTextBox Id="@_categoryId" Value="@_category" ValueChanged="CategoryChangedAsync" ValueExpression="@(() => _category)"
-                     Debounce="@TypingPause" maxlength="@Capabilities.MaxRuleLength" />
+                     Debounce="@TypingPause" maxlength="@Capabilities.MaxRuleCategoryLength" />
     </LyraFormField>
     <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
         <LyraButton Disabled="@(Draft is null)" Busy="@_busy" OnClick="SaveAsync">

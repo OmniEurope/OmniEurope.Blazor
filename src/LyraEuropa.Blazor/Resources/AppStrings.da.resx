@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Ingen loglinjer.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Ingen linje svarer til denne periode og disse filtre.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Eksportér linjerne</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Udelukkelsesregler</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Slet gamle filer</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Live</value></data>

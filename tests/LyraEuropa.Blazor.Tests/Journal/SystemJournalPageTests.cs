@@ -54,6 +54,15 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         .First(button => button.TextContent.Trim() == name || button.GetAttribute("aria-label") == name)
         .ClickAsync(new());
 
+    /// <summary>Opens the menu of the first line.</summary>
+    private static async Task OpenRowMenuAsync<TComponent>(IRenderedComponent<TComponent> page)
+        where TComponent : IComponent
+    {
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll(".lyra-journal__actions .lyra-overflow-menu")));
+        await page.Find(".lyra-journal__actions .lyra-overflow-menu button").ClickAsync(new());
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[role=menuitem]")));
+    }
+
     private void Arrive(string message, LyraLogLevel level = LyraLogLevel.Error)
     {
         _source.Lines.Add(JournalTestSource.Line(_source.Lines.Count + 1, level, message));
@@ -82,7 +91,7 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     }
 
     [Fact]
-    public void ASourceThatOnlyReads_ShowsNoActionItDoesNotOffer()
+    public async Task ASourceThatOnlyReads_ShowsNoActionItDoesNotOffer()
     {
         using var culture = CultureScope.Use("en-IE");
         _source.Capabilities = new LyraJournalCapabilities();
@@ -93,10 +102,11 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         page.WaitForAssertion(() => Assert.Single(Rows(page)));
         Assert.Equal("Server log", page.Find("h1").TextContent.Trim());
         Assert.Empty(page.FindAll("[role=tab]"));
-        Assert.DoesNotContain("Exclude lines like this one", page.Markup, StringComparison.Ordinal);
-        Assert.Empty(page.FindComponents<LyraOverflowMenu>());
+        Assert.Empty(page.FindAll(".lyra-page-header__menu"));
         Assert.All(page.FindComponents<LyraDataGridColumn<LyraJournalEntry>>(), column => Assert.False(column.Instance.Sortable));
         Assert.False(Grid(page).Instance.Filterable);
+        await OpenRowMenuAsync(page);
+        page.WaitForAssertion(() => Assert.Equal(["Copy the message", "Copy the correlation ID"], page.FindAll("[role=menuitem]").Select(item => item.TextContent.Trim())));
     }
 
     [Fact]
@@ -135,6 +145,7 @@ public sealed class SystemJournalPageTests : LyraBunitContext
             .Add(component => component.Excluded, true)
             .Add(component => component.ExcludedChanged, chosen.Add));
         page.WaitForAssertion(() => Assert.True(_source.Queries[^1].Excluded));
+        await OpenRowMenuAsync(page);
         Assert.DoesNotContain("Exclude lines like this one", page.Markup, StringComparison.Ordinal);
 
         await page.FindAll("[role=tab]")[0].ClickAsync(new());
@@ -396,25 +407,27 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     }
 
     [Fact]
-    public async Task ExcludingALine_ProposesItsRule_AndReadsTheLinesAgain()
+    public async Task ExcludingALine_ProposesItsRule_AndReadsTheLinesAgainOnceItApplies()
     {
         using var culture = CultureScope.Use("en-IE");
         _source.Lines.Add(JournalTestSource.Line(1, message: "Order failed: 12"));
         var page = RenderPage();
         page.WaitForAssertion(() => Assert.Single(Rows(page)));
 
+        await OpenRowMenuAsync(page);
         var excluding = ClickAsync(page, "Exclude lines like this one");
         page.WaitForAssertion(() => Assert.Equal("Order failed", page.FindComponent<LyraJournalRules>().Instance.InitialPattern));
         var asked = _source.Queries.Count;
+        await ClickAsync(page, "Add the rule");
+        page.WaitForAssertion(() => Assert.True(_source.Queries.Count > asked));
         await ClickAsync(page, "Close");
         await excluding;
-        page.WaitForAssertion(() => Assert.True(_source.Queries.Count > asked));
     }
 
     /// <summary>Chooses an entry of the menu of the page; the task it gives completes once the dialog that opens is closed.</summary>
     private static async Task<Task> OpenMenuAsync(IRenderedComponent<LyraComponentsHost> page, string entry)
     {
-        await page.FindComponent<LyraOverflowMenu>().Find("button").ClickAsync(new());
+        await page.Find(".lyra-page-header__menu button").ClickAsync(new());
         page.WaitForAssertion(() => Assert.Contains(page.FindAll("[role=menuitem]"), item => item.TextContent.Trim() == entry));
         return page.FindAll("[role=menuitem]").First(item => item.TextContent.Trim() == entry).ClickAsync(new());
     }
@@ -575,6 +588,8 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         other.Failures[nameof(ILyraJournalSource.ReadAsync)] = new HttpRequestException("gone");
         page.Render(parameters => parameters.Add(component => component.Source, other));
         page.WaitForAssertion(() => Assert.NotNull(other.Changed));
+        // Another source is shown from its top: the reader goes down again.
+        await page.InvokeAsync(() => browser.Value.OnBrowserChangedAsync(true, false));
 
         other.Failures.Clear();
         other.Changed!();
@@ -630,6 +645,101 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         Arrive("late");
         page.WaitForAssertion(() => Assert.Contains("lyra-badge--warning", page.Markup, StringComparison.Ordinal));
         Assert.NotEmpty(Rows(page));
+    }
+
+    [Fact]
+    public void ANewSource_HasTheBrowserSayWhereItsLinesStand()
+    {
+        _source.With(1);
+        var page = Render<LyraSystemJournalPage>(parameters => parameters.Add(component => component.Source, _source));
+        page.WaitForAssertion(() => Assert.NotNull(_source.Changed));
+        var asked = _script.Invocations["look"].Count;
+        var other = new JournalTestSource().With(2);
+
+        page.Render(parameters => parameters.Add(component => component.Source, other));
+
+        page.WaitForAssertion(() => Assert.Equal(asked + 1, _script.Invocations["look"].Count));
+    }
+
+    [Fact]
+    public void ThePage_CanStartWithoutPeriod_AndWithATextToSearchFor()
+    {
+        _source.Capabilities = JournalTestSource.Everything with { MaxTextLength = 5 };
+
+        var page = RenderPage(parameters => parameters.Add(component => component.Period, null).Add(component => component.InitialText, "corr-42"));
+
+        page.WaitForAssertion(() => Assert.NotEmpty(_source.Queries));
+        // Never longer than what the source accepts, which the field only imposes on what is typed.
+        Assert.Equal((null, "corr-"), (_source.Queries[0].From, _source.Queries[0].Text));
+        Assert.Equal("corr-42", page.FindComponent<LyraTextBox>().Instance.Value);
+    }
+
+    [Fact]
+    public async Task AnotherInitialText_ReplacesTheOneTyped_AndTheSameOneLeavesIt()
+    {
+        var page = Render<LyraSystemJournalPage>(parameters => parameters.Add(component => component.Source, _source).Add(component => component.InitialText, "first"));
+        page.WaitForAssertion(() => Assert.NotEmpty(_source.Queries));
+        await page.InvokeAsync(() => page.FindComponent<LyraTextBox>().Instance.ValueChanged.InvokeAsync("typed"));
+
+        page.Render(parameters => parameters.Add(component => component.InitialText, "first"));
+        Assert.Equal("typed", _source.Queries[^1].Text);
+
+        page.Render(parameters => parameters.Add(component => component.InitialText, "second"));
+        page.WaitForAssertion(() => Assert.Equal("second", _source.Queries[^1].Text));
+    }
+
+    [Fact]
+    public async Task AnExport_AsksForEveryLineTheFiltersKeep_AndARefusalIsSaid()
+    {
+        using var culture = CultureScope.Use("en-IE");
+        _source.With(120);
+        var page = RenderPage();
+        await page.InvokeAsync(() => page.FindComponent<LyraDropDown<LyraLogLevel?>>().Instance.ValueChanged.InvokeAsync(LyraLogLevel.Information));
+
+        await (await OpenMenuAsync(page, "Export the lines"));
+
+        var asked = Assert.Single(_source.Exports);
+        // Of the whole journal as it is now: the instant that holds the lines on screen still is not a filter.
+        Assert.Equal((LyraLogLevel.Information, JournalTestSource.Now.AddHours(-72), null), (asked.Level, asked.From, asked.To));
+        Assert.False(_source.Exported.CanRead);
+        _source.Failures[nameof(ILyraJournalSource.ExportAsync)] = new LyraJournalException(LyraJournalError.Forbidden);
+        await (await OpenMenuAsync(page, "Export the lines"));
+        page.WaitForAssertion(() => Assert.Contains("You do not have the right to do this.", page.Markup, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("Copy the message", "Order failed: 12", true, "Copied to the clipboard")]
+    [InlineData("Copy the correlation ID", "corr-1", false, "Copy failed")]
+    public async Task ALine_IsCopiedFromItsMenu_AndTheOutcomeIsSaid(string entry, string text, bool accepted, string told)
+    {
+        using var culture = CultureScope.Use("en-IE");
+        var clipboard = JSInterop.SetupModule(LyraModules.Interop).Setup<bool>("copyText", text).SetResult(accepted);
+        _source.Lines.Add(JournalTestSource.Line(1, message: "Order failed: 12"));
+        var page = RenderPage();
+        page.WaitForAssertion(() => Assert.Single(Rows(page)));
+
+        await OpenRowMenuAsync(page);
+        await ClickAsync(page, entry);
+
+        page.WaitForAssertion(() => Assert.Contains(told, page.Markup, StringComparison.Ordinal));
+        Assert.Single(clipboard.Invocations);
+    }
+
+    [Fact]
+    public async Task TheHost_AddsItsOwnContent_ToTheHeaderAndToTheRules()
+    {
+        using var culture = CultureScope.Use("en-IE");
+        var page = RenderPage(parameters => parameters
+            .Add(component => component.ActionsContent, "<select id=\"zz-header\"></select>")
+            .Add(component => component.RulesContent, "<select id=\"zz-rules\"></select>"));
+        Assert.NotNull(page.Find(".lyra-page-header #zz-header"));
+        Assert.Empty(page.FindAll("#zz-rules"));
+
+        var rules = await OpenMenuAsync(page, "Exclusion rules");
+
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("[role=dialog] #zz-rules")));
+        await ClickAsync(page, "Close");
+        await rules;
     }
 
     private sealed class CallbackLoggerFactory(Action warned) : ILoggerFactory

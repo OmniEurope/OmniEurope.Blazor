@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Brak wierszy dziennika.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Żaden wiersz nie odpowiada temu okresowi i tym filtrom.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Pobierz</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Eksportuj wiersze</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Reguły wykluczania</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Usuń stare pliki</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Na żywo</value></data>

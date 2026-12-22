@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Nessuna riga di registro.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Nessuna riga corrisponde a questo periodo e a questi filtri.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Scarica</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Esporta le righe</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Regole di esclusione</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Elimina i vecchi file</value></data>
   <data name="JournalLive" xml:space="preserve"><value>In diretta</value></data>

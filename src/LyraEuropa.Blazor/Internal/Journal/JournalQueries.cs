@@ -16,7 +16,20 @@ internal static class JournalQueries
         Filters = [.. request.Filters.Select(filter => Filter(filter, zone))]
     };
 
-    /// <summary>A date and time read on the reader's clock, as an instant. A time the change to summer time skips is moved past it.</summary>
+    /// <summary>
+    /// Where a period that ends at <paramref name="now"/> starts, on the reader's clock. Null, no start, for no period
+    /// and for one that goes back further than a date can.
+    /// </summary>
+    internal static DateTime? Start(TimeSpan? period, DateTimeOffset now, TimeZoneInfo zone)
+    {
+        var ticks = now.UtcTicks - Math.Max(0, period?.Ticks ?? long.MaxValue);
+        return ticks <= 0 ? null : TimeZoneInfo.ConvertTime(new DateTimeOffset(ticks, TimeSpan.Zero), zone).DateTime;
+    }
+
+    /// <summary>
+    /// A date and time read on the reader's clock, as an instant. A time the change to summer time skips is moved past
+    /// it, and one that falls outside the dates in UTC is the first or the last of them.
+    /// </summary>
     internal static DateTimeOffset Instant(DateTime local, TimeZoneInfo zone)
     {
         var time = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
@@ -25,7 +38,8 @@ internal static class JournalQueries
             time = time.AddHours(1);
         }
 
-        return new DateTimeOffset(time, zone.GetUtcOffset(time)).ToUniversalTime();
+        var ticks = Math.Clamp(time.Ticks - zone.GetUtcOffset(time).Ticks, DateTimeOffset.MinValue.Ticks, DateTimeOffset.MaxValue.Ticks);
+        return new DateTimeOffset(ticks, TimeSpan.Zero);
     }
 
     private static LyraJournalFilter Filter(LyraDataGridFilter filter, TimeZoneInfo zone)

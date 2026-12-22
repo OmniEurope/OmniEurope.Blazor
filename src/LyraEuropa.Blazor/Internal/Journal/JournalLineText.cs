@@ -36,7 +36,18 @@ internal static class JournalLineText
     {
         var colon = message.IndexOf(':', StringComparison.Ordinal);
         var kind = (colon > 0 ? message[..colon] : message).Trim();
-        return kind.Length <= maxLength ? kind : kind[..maxLength];
+        return Cut(kind, maxLength);
+    }
+
+    /// <summary>The start of a text, at most <paramref name="maxLength"/> long, never cut in the middle of a character written on two.</summary>
+    internal static string Cut(string text, int maxLength)
+    {
+        if (text.Length <= maxLength)
+        {
+            return text;
+        }
+
+        return text[..(maxLength > 0 && char.IsHighSurrogate(text[maxLength - 1]) ? maxLength - 1 : maxLength)];
     }
 
     // A fence longer than any run of backticks in the text: the text never closes its own block.

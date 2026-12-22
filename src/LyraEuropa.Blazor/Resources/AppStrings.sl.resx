@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Ni dnevniških vrstic.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Nobena vrstica ne ustreza temu obdobju in tem filtrom.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Prenesi</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Izvozi vrstice</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Pravila izločanja</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Izbriši stare datoteke</value></data>
   <data name="JournalLive" xml:space="preserve"><value>V živo</value></data>

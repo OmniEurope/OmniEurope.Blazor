@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Inga loggrader.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Ingen rad motsvarar denna period och dessa filter.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Ladda ned</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Exportera raderna</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Uteslutningsregler</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Rensa gamla filer</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Live</value></data>

@@ -60,6 +60,13 @@ public sealed record LyraConfirmRequest(string Title, string Message)
     /// </summary>
     public Func<bool>? CanConfirm { get; init; }
 
+    /// <summary>
+    /// Whether the action stays reachable while <see cref="CanConfirm"/> says no: announced as unavailable and deaf to
+    /// a press instead of disabled. For a condition that changes while the focus is on the action, which a disabled
+    /// button would drop on the page, out of reach of the dialog's keys.
+    /// </summary>
+    internal bool KeepsConfirmFocusable { get; init; }
+
     private Action? _refreshed;
 
     internal event Action? Refreshed

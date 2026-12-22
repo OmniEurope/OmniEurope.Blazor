@@ -22,18 +22,32 @@ export function attach(root, page) {
         }
     };
 
+    // The lines were replaced by others: the box that was scrolled is gone, without a scroll event of its own.
+    const look = () => {
+        atTop = !(root.querySelector('.lyra-data-grid__viewport')?.scrollTop > 1);
+        report();
+    };
+
     document.addEventListener('visibilitychange', onVisibility);
     root.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    watches.set(root, () => {
-        document.removeEventListener('visibilitychange', onVisibility);
-        root.removeEventListener('scroll', onScroll, { capture: true });
+    watches.set(root, {
+        look,
+        stop: () => {
+            document.removeEventListener('visibilitychange', onVisibility);
+            root.removeEventListener('scroll', onScroll, { capture: true });
+        }
     });
     if (!visible) {
         report();
     }
 }
 
+/** Reads again where the lines stand, and tells it: called when they were replaced by those of another source. */
+export function look(root) {
+    watches.get(root)?.look();
+}
+
 export function detach(root) {
-    watches.get(root)?.();
+    watches.get(root)?.stop();
     watches.delete(root);
 }

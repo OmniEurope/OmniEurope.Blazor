@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Nincsenek naplósorok.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Egyetlen sor sem felel meg ennek az időszaknak és ezeknek a szűrőknek.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Letöltés</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Sorok exportálása</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Kizárási szabályok</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Régi fájlok törlése</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Élő</value></data>

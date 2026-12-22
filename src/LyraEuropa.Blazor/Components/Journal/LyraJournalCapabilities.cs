@@ -17,6 +17,9 @@ public sealed record LyraJournalCapabilities
     /// <summary>Whether a chosen log file can be downloaded.</summary>
     public bool Download { get; init; }
 
+    /// <summary>Whether every line the filters keep can be exported as a file (<see cref="ILyraJournalSource.ExportAsync"/>).</summary>
+    public bool Export { get; init; }
+
     /// <summary>Whether old log files can be deleted from the page.</summary>
     public bool Purge { get; init; }
 
@@ -29,8 +32,11 @@ public sealed record LyraJournalCapabilities
     /// <summary>The longest text the search accepts, 200 characters by default.</summary>
     public int MaxTextLength { get; init; } = 200;
 
-    /// <summary>The longest text of a rule, 1000 characters by default.</summary>
-    public int MaxRuleLength { get; init; } = 1000;
+    /// <summary>The longest text a rule looks for in a message, 1000 characters by default.</summary>
+    public int MaxRulePatternLength { get; init; } = 1000;
+
+    /// <summary>The longest category of a rule, 1000 characters by default.</summary>
+    public int MaxRuleCategoryLength { get; init; } = 1000;
 
     /// <summary>The days of retention the source is configured with, proposed for a purge; null when it has none.</summary>
     public int? RetentionDays { get; init; }

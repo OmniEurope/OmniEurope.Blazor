@@ -37,10 +37,12 @@ For a host that used OmniEurope.Blazor, every public name changes with its prefi
 ### Added
 
 - `LyraSystemJournalPage`, the first ready-made page of the package: the logs of an application, with their filters, the
-  lines set aside by exclusion rules, the detail of a line, the rules, the download and the purge, and new lines that come
-  in by themselves without a visible reload. It reads an `ILyraJournalSource` the application provides; the documentation
-  gives a complete adapter for the JSON API of LyraEuropa.Diagnostics (`docs/system-journal.md`). `LyraJournalRules` and
-  `LyraJournalEntryView` are usable on their own.
+  lines set aside by exclusion rules, the detail of a line, the rules, the download of a file, the export of every
+  filtered line and the purge, and new lines that come in by themselves without a visible reload. It works with any
+  `ILyraJournalSource` the application provides, can start with a text to search for (`InitialText`) and takes the host's
+  own content in its header and above its rules (`ActionsContent`, `RulesContent`). LyraEuropa.Diagnostics is the package to
+  use with it: the documentation gives a complete adapter for its JSON API (`docs/system-journal.md`). `LyraJournalRules`
+  and `LyraJournalEntryView` are usable on their own.
 - `LyraLoadingState.Background()`: loads tracked inside this scope count for nothing, so an automatic refresh never shows
   `LyraLoadingBar`. The mark follows the asynchronous call down to an HTTP handler that tracks every request, which does
   not change.

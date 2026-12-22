@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>No log lines.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>No line matches this period and these filters.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Export the lines</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Exclusion rules</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Purge old files</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Live</value></data>

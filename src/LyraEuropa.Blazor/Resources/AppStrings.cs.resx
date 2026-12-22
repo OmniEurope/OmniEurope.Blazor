@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Žádné řádky protokolu.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Tomuto období a těmto filtrům neodpovídá žádný řádek.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Stáhnout</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Exportovat řádky</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Pravidla vyloučení</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Smazat staré soubory</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Živě</value></data>

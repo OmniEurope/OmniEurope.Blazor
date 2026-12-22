@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using LyraEuropa.Blazor.Components.Journal;
 using LyraEuropa.Blazor.Samples;
 
 namespace LyraEuropa.Blazor.Tests.Journal;
@@ -23,6 +24,39 @@ public sealed class DiagnosticsJournalSourceTests
     [Fact]
     public Task AVisitorWhoIsNotSignedIn() => ReplayAsync("anonymous", DiagnosticsJournalScenario.AnonymousAsync);
 
+    // Written from docs/json-api.md of LyraEuropa.Diagnostics and not recorded: a file held by another process cannot be
+    // staged on demand.
+    [Fact]
+    public async Task AFileThatCannotBeOpenedNow_IsAnUnavailableService()
+    {
+        using var http = Client(new RecordedExchange("GET download?file=shop.clef", false, 503, null, string.Empty));
+
+        var refusal = await Assert.ThrowsAsync<LyraJournalException>(() => new DiagnosticsJournalSource(http).OpenFileAsync("shop.clef", TestContext.Current.CancellationToken));
+
+        Assert.Equal(LyraJournalError.Unavailable, refusal.Error);
+    }
+
+    // Same: 409 when the stored rules cannot be read, 500 when the change could not be written.
+    [Theory]
+    [InlineData(409)]
+    [InlineData(500)]
+    public async Task AChangeOfTheRulesThatIsNotSaved_IsNeverTakenForDone(int status)
+    {
+        using var http = Client(
+            new RecordedExchange("GET antiforgery", false, 200, "application/json", """{"headerName":"RequestVerificationToken","token":"zz"}"""),
+            new RecordedExchange(
+                """POST rules {"pattern":"disk","category":null,"categoryMatch":null,"enabled":true}""",
+                true,
+                status,
+                "application/problem+json",
+                $$"""{"title":"zz","status":{{status}},"code":"rules"}"""));
+
+        var refusal = await Assert.ThrowsAsync<LyraJournalException>(() => new DiagnosticsJournalSource(http).AddRuleAsync(new LyraJournalRuleDraft("disk"), TestContext.Current.CancellationToken));
+
+        // Not a conflict, which would tell the reader that this very rule exists.
+        Assert.Equal(LyraJournalError.Unavailable, refusal.Error);
+    }
+
     [Fact]
     public void TheDocumentation_ShowsThisVeryAdapter()
     {
@@ -36,12 +70,17 @@ public sealed class DiagnosticsJournalSourceTests
     {
         var path = Path.Combine(RepositoryRootLocator.Find(), "tests", "LyraEuropa.Blazor.Tests", "Journal", "Recorded", $"diagnostics-{recording}.json");
         var exchanges = new Queue<RecordedExchange>(JsonSerializer.Deserialize<RecordedExchange[]>(await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken), Web)!);
-        using var http = new HttpClient(new Replay(exchanges)) { BaseAddress = new Uri("https://shop.test/api/logs/") };
+        using var http = Client(exchanges);
 
         await scenario(new DiagnosticsJournalSource(http), TestContext.Current.CancellationToken);
 
         Assert.Empty(exchanges);
     }
+
+    private static HttpClient Client(params RecordedExchange[] exchanges) => Client(new Queue<RecordedExchange>(exchanges));
+
+    private static HttpClient Client(Queue<RecordedExchange> exchanges) =>
+        new(new Replay(exchanges)) { BaseAddress = new Uri("https://shop.test/api/logs/") };
 
     private sealed class Replay(Queue<RecordedExchange> exchanges) : HttpMessageHandler
     {

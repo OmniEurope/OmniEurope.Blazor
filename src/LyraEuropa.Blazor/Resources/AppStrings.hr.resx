@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Nema redaka zapisnika.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Nijedan redak ne odgovara ovom razdoblju i ovim filtrima.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Preuzmi</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Izvezi retke</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Pravila izuzimanja</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Izbriši stare datoteke</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Uživo</value></data>

@@ -110,13 +110,13 @@ public sealed class JournalRulesTests : LyraBunitContext
     {
         using var culture = CultureScope.Use("en-IE");
         _source.Rules.Add(new LyraJournalRule("a", new LyraJournalRuleDraft("first")));
-        _source.Capabilities = new LyraJournalCapabilities { NewRuleMatch = LyraJournalRuleMatch.Exact, MaxRuleLength = 50 };
+        _source.Capabilities = new LyraJournalCapabilities { NewRuleMatch = LyraJournalRuleMatch.Exact, MaxRulePatternLength = 300, MaxRuleCategoryLength = 200 };
 
         var page = RenderRules(rules => rules.Add(component => component.InitialPattern, "from a line"));
 
         Assert.Contains("Category is exactly", page.Markup, StringComparison.Ordinal);
         Assert.Equal("from a line", page.FindComponents<LyraTextBox>()[0].Instance.Value);
-        Assert.Equal("50", page.Find("input").GetAttribute("maxlength"));
+        Assert.Equal(["300", "200"], page.FindAll("input[maxlength]").Select(input => input.GetAttribute("maxlength")));
         Assert.Empty(page.FindAll("button[aria-label='Edit the rule']"));
     }
 
@@ -174,5 +174,53 @@ public sealed class JournalRulesTests : LyraBunitContext
         await first;
 
         Assert.Contains("Matching lines: 4", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnEarlierReadingThatFails_NeverHidesTheLast()
+    {
+        var page = RenderRules();
+        var slow = new TaskCompletionSource();
+        _source.RuleGates.Enqueue(slow);
+        var first = TypeAsync(page, 0, "ab");
+        await TypeAsync(page, 0, "abcd");
+
+        await page.InvokeAsync(() => slow.SetException(new HttpRequestException("gone")));
+        await first;
+
+        Assert.Empty(page.FindComponents<LyraAlert>());
+    }
+
+    [Fact]
+    public async Task AnotherSource_StartsTheRulesOver()
+    {
+        using var culture = CultureScope.Use("en-IE");
+        _source.Rules.Add(new LyraJournalRule("a", new LyraJournalRuleDraft("first")));
+        var rules = Render<LyraJournalRules>(parameters => parameters.Add(component => component.Source, _source));
+        await rules.InvokeAsync(() => rules.FindComponents<LyraTextBox>()[0].Instance.ValueChanged.InvokeAsync("typed"));
+        var other = new JournalTestSource();
+        other.Rules.Add(new LyraJournalRule("b", new LyraJournalRuleDraft("second")));
+
+        rules.Render(parameters => parameters.Add(component => component.Source, other));
+
+        rules.WaitForAssertion(() => Assert.Contains("second", rules.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("first", rules.Markup, StringComparison.Ordinal);
+        Assert.Null(rules.FindComponents<LyraTextBox>()[0].Instance.Value);
+    }
+
+    [Fact]
+    public async Task OnlyAChangeThatApplies_IsTold()
+    {
+        using var culture = CultureScope.Use("en-IE");
+        var changes = 0;
+        _source.Failures[nameof(ILyraJournalSource.AddRuleAsync)] = new LyraJournalException(LyraJournalError.Conflict);
+        var page = RenderRules(rules => rules.Add(component => component.InitialPattern, "twice").Add(component => component.OnChanged, () => changes++));
+
+        await Button(page, "Add the rule").ClickAsync(new());
+        Assert.Equal(0, changes);
+        _source.Failures.Clear();
+        await Button(page, "Add the rule").ClickAsync(new());
+
+        Assert.Equal(1, changes);
     }
 }

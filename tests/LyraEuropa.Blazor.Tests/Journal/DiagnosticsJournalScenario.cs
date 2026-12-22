@@ -17,7 +17,9 @@ internal static class DiagnosticsJournalScenario
     {
         var can = await source.GetCapabilitiesAsync(token);
         Assert.True(can is { Rules: true, RuleEditing: true, Purge: true, Download: true, NewRuleMatch: LyraJournalRuleMatch.Contains, RetentionDays: 21 });
-        Assert.Equal((200, 1000, TimeSpan.FromSeconds(5)), (can.MaxTextLength, can.MaxRuleLength, can.FollowInterval));
+        Assert.Equal((200, 1000, 1000, TimeSpan.FromSeconds(5)), (can.MaxTextLength, can.MaxRulePatternLength, can.MaxRuleCategoryLength, can.FollowInterval));
+        // The API has no route for it: the page must not offer what nothing would answer.
+        Assert.False(can.Export);
         Assert.Contains(LyraJournalField.CorrelationId, can.FilterFields);
         Assert.Contains(LyraJournalField.Timestamp, can.SortFields);
         Assert.Equal([OldFile, LogFile], (await source.GetFilesAsync(token)).Select(file => file.Name).Order(StringComparer.Ordinal));

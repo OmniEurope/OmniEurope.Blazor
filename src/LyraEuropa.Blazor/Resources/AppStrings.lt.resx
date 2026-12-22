@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Žurnalo eilučių nėra.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Nė viena eilutė neatitinka šio laikotarpio ir šių filtrų.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Atsisiųsti</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Eksportuoti eilutes</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Neįtraukimo taisyklės</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Šalinti senus failus</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Tiesiogiai</value></data>

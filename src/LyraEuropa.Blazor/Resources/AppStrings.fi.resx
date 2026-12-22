@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Ei lokirivejä.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Mikään rivi ei vastaa tätä ajanjaksoa ja näitä suodattimia.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Lataa</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Vie rivit</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Poissulkusäännöt</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Poista vanhat tiedostot</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Reaaliaikainen</value></data>

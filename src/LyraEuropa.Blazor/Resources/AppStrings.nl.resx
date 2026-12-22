@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>Geen logregels.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>Geen enkele regel voldoet aan deze periode en deze filters.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Downloaden</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Regels exporteren</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Uitsluitingsregels</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Oude bestanden opschonen</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Live</value></data>

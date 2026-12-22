@@ -61,7 +61,9 @@ public sealed class DiagnosticsJournalSource(HttpClient http) : ILyraJournalSour
             SortFields = Fields(offered.SortFields),
             FilterFields = Fields(offered.Filters.Select(filter => filter.Field)),
             MaxTextLength = offered.MaxTextLength,
-            MaxRuleLength = offered.MaxRuleLength,
+            // The API has one limit for both texts, and no route for an export: Export stays off.
+            MaxRulePatternLength = offered.MaxRuleLength,
+            MaxRuleCategoryLength = offered.MaxRuleLength,
             RetentionDays = offered.RetentionDays,
             FollowInterval = TimeSpan.FromSeconds(offered.FollowSeconds)
         };

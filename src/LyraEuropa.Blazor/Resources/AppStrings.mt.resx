@@ -962,6 +962,7 @@
   <data name="JournalEmpty" xml:space="preserve"><value>L-ebda linja tar-reġistru.</value></data>
   <data name="JournalEmptyHelp" xml:space="preserve"><value>L-ebda linja ma taqbel ma' dan il-perjodu u ma' dawn il-filtri.</value></data>
   <data name="JournalDownload" xml:space="preserve"><value>Niżżel</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Esporta l-linji</value></data>
   <data name="JournalRules" xml:space="preserve"><value>Regoli ta' esklużjoni</value></data>
   <data name="JournalPurge" xml:space="preserve"><value>Ħassar il-fajls qodma</value></data>
   <data name="JournalLive" xml:space="preserve"><value>Dirett</value></data>

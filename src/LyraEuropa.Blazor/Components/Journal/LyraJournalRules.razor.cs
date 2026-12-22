@@ -3,7 +3,8 @@ namespace LyraEuropa.Blazor.Components.Journal;
 /// <summary>
 /// The exclusion rules of a journal: the list, with a switch, a change and a deletion for each, and the form that
 /// adds one, which counts the lines it would match while it is typed. <see cref="LyraSystemJournalPage"/> opens it in a
-/// dialog. Needs a <see cref="LyraComponentsHost"/> in the application, which draws the confirmation of a deletion.
+/// dialog. Needs a <see cref="LyraComponentsHost"/> in the application, which draws the confirmation of a deletion and
+/// the notification of what a change became: a change goes to its end, and is told, even once the rules are closed.
 /// </summary>
 public partial class LyraJournalRules : IDisposable
 {
@@ -12,6 +13,7 @@ public partial class LyraJournalRules : IDisposable
     private readonly CancellationTokenSource _left = new();
     private readonly string _patternId = $"lyra-journal-{Guid.NewGuid():N}";
     private readonly string _categoryId = $"lyra-journal-{Guid.NewGuid():N}";
+    private ILyraJournalSource? _opened;
     private LyraJournalRuleList? _list;
     private LyraJournalRule? _edited;
     private string? _pattern;
@@ -26,7 +28,7 @@ public partial class LyraJournalRules : IDisposable
     [Inject]
     private LyraOverlayService Overlays { get; set; } = default!;
 
-    /// <summary>Where the rules are read and changed.</summary>
+    /// <summary>Where the rules are read and changed. Another source starts them over.</summary>
     [Parameter, EditorRequired]
     public ILyraJournalSource Source { get; set; } = default!;
 
@@ -41,6 +43,10 @@ public partial class LyraJournalRules : IDisposable
     [Parameter]
     public string? InitialPattern { get; set; }
 
+    /// <summary>Raised once a change applies, closed rules included: the lines the rules filter out are no longer the same.</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
     // The rule the form describes; null while it has no text.
     private LyraJournalRuleDraft? Draft => string.IsNullOrWhiteSpace(_pattern)
         ? null
@@ -51,8 +57,16 @@ public partial class LyraJournalRules : IDisposable
             _edited?.Rule.Enabled ?? true);
 
     /// <inheritdoc />
-    protected override Task OnInitializedAsync()
+    protected override Task OnParametersSetAsync()
     {
+        if (ReferenceEquals(_opened, Source))
+        {
+            return Task.CompletedTask;
+        }
+
+        _opened = Source;
+        _list = null;
+        _failure = null;
         Fill(null, null);
         _pattern = InitialPattern;
         return ReadAsync();
@@ -121,8 +135,8 @@ public partial class LyraJournalRules : IDisposable
             async () =>
             {
                 await (edited is null
-                    ? Source.AddRuleAsync(draft, _left.Token)
-                    : Source.UpdateRuleAsync(edited.Id, draft, _left.Token));
+                    ? Source.AddRuleAsync(draft, CancellationToken.None)
+                    : Source.UpdateRuleAsync(edited.Id, draft, CancellationToken.None));
                 Fill(null, null);
                 _refocus = true;
             },
@@ -130,7 +144,7 @@ public partial class LyraJournalRules : IDisposable
     }
 
     private Task SwitchAsync(LyraJournalRule rule, bool enabled) => ChangeAsync(
-        () => Source.SetRuleEnabledAsync(rule.Id, enabled, _left.Token),
+        () => Source.SetRuleEnabledAsync(rule.Id, enabled, CancellationToken.None),
         enabled ? "JournalRuleOn" : "JournalRuleOff");
 
     private async Task DeleteAsync(LyraJournalRule rule)
@@ -149,7 +163,7 @@ public partial class LyraJournalRules : IDisposable
         await ChangeAsync(
             async () =>
             {
-                await Source.DeleteRuleAsync(rule.Id, _left.Token);
+                await Source.DeleteRuleAsync(rule.Id, CancellationToken.None);
                 _refocus = true;
                 if (_edited?.Id == rule.Id)
                 {
@@ -169,7 +183,7 @@ public partial class LyraJournalRules : IDisposable
             await change();
             Overlays.Notify(Localize(done), LyraSeverity.Success);
         }
-        catch (Exception exception) when (!_left.IsCancellationRequested)
+        catch (Exception exception)
         {
             Log.LogWarning(exception, "A change of the exclusion rules failed.");
             refusal = JournalWords.FailureKey(exception);
@@ -179,27 +193,50 @@ public partial class LyraJournalRules : IDisposable
             _busy = false;
         }
 
+        if (refusal is null)
+        {
+            await OnChanged.InvokeAsync();
+        }
+        else if (_left.IsCancellationRequested)
+        {
+            // The reader closed the rules meanwhile: the refusal is told where they are now.
+            Overlays.Notify(Localize(refusal), LyraSeverity.Danger, Localize("JournalRules"));
+        }
+
         await ReadAsync();
         _failure = refusal ?? _failure;
     }
 
     private async Task ReadAsync()
     {
+        if (_left.IsCancellationRequested)
+        {
+            return;
+        }
+
         var reading = ++_reading;
+        LyraJournalRuleList? list = null;
+        string? failure = null;
         try
         {
-            var list = await Source.GetRulesAsync(Draft, _left.Token);
-            // A slower answer to an earlier text never replaces the one of the text on screen.
-            if (reading == _reading)
-            {
-                _list = list;
-                _failure = null;
-            }
+            list = await Source.GetRulesAsync(Draft, _left.Token);
         }
-        catch (Exception exception) when (!_left.IsCancellationRequested)
+        catch (Exception exception)
         {
+            if (_left.IsCancellationRequested)
+            {
+                return;
+            }
+
             Log.LogWarning(exception, "The exclusion rules could not be read.");
-            _failure = JournalWords.FailureKey(exception);
+            failure = JournalWords.FailureKey(exception);
+        }
+
+        // A slower answer to an earlier text, a failure included, never replaces the one of the text on screen.
+        if (reading == _reading)
+        {
+            _list = list ?? _list;
+            _failure = failure;
         }
     }
 }
