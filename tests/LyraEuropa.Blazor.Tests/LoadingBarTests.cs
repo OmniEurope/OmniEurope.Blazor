@@ -171,6 +171,158 @@ public sealed class LoadingBarTests : LyraBunitContext
         Assert.Equal(0, _clock.Pending);
     }
 
+    // The renderer is kept busy while the clock moves on another thread, so the wait that elapses can only queue behind
+    // what follows on the renderer. A thread of its own: a waited task would run in place and hide the order.
+    private static void OnAnotherThread(Action action)
+    {
+        var thread = new Thread(() => action());
+        thread.Start();
+        thread.Join();
+    }
+
+    // What was queued runs before this does.
+    private static Task CatchUpAsync(IRenderedComponent<LyraLoadingBar> bar) => bar.InvokeAsync(() => { });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ALoadThatEnds_WhileItsElapsedDelayWaitsForTheRenderer_NeverDrawsTheBar(bool endsOnTheRenderer)
+    {
+        var bar = Render<LyraLoadingBar>();
+        var call = State.Track();
+        bar.WaitForAssertion(() => Assert.Equal(1, _clock.Pending));
+        var renders = bar.RenderCount;
+
+        await bar.InvokeAsync(() =>
+        {
+            OnAnotherThread(() =>
+            {
+                _clock.Advance(TimeSpan.FromMilliseconds(400));
+                if (!endsOnTheRenderer)
+                {
+                    call.Dispose();
+                }
+            });
+            call.Dispose();
+        });
+        await CatchUpAsync(bar);
+
+        Assert.False(State.Loading);
+        Assert.False(Drawn(bar));
+        Assert.Equal(renders, bar.RenderCount);
+        Assert.Equal(0, _clock.Pending);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ALoadThatStarts_WhileTheElapsedFinishWaitsForTheRenderer_KeepsTheBar(bool startsOnTheRenderer)
+    {
+        var bar = Render<LyraLoadingBar>(parameters => parameters.Add(component => component.Delay, TimeSpan.Zero));
+        State.Track().Dispose();
+        bar.WaitForAssertion(() => Assert.Equal(1, _clock.Pending));
+        var removed = 0;
+        bar.OnMarkupUpdated += (_, _) => removed += Drawn(bar) ? 0 : 1;
+
+        await bar.InvokeAsync(() =>
+        {
+            OnAnotherThread(() =>
+            {
+                _clock.Advance(LyraLoadingBar.FinishDuration);
+                if (!startsOnTheRenderer)
+                {
+                    State.Begin();
+                }
+            });
+            if (startsOnTheRenderer)
+            {
+                State.Begin();
+            }
+        });
+        await CatchUpAsync(bar);
+
+        Assert.True(Active(bar));
+        Assert.Equal(0, removed);
+        Assert.Equal(0, _clock.Pending);
+    }
+
+    [Fact]
+    public async Task TwoLoadsInARow_WhileTheElapsedDelayOfTheFirstWaits_AreTimedFromTheSecond()
+    {
+        var bar = Render<LyraLoadingBar>();
+        var first = State.Track();
+        bar.WaitForAssertion(() => Assert.Equal(1, _clock.Pending));
+
+        await bar.InvokeAsync(() =>
+        {
+            OnAnotherThread(() => _clock.Advance(TimeSpan.FromMilliseconds(400)));
+            first.Dispose();
+            _clock.Advance(TimeSpan.FromMilliseconds(60));
+            State.Begin();
+        });
+        await CatchUpAsync(bar);
+        Assert.False(Drawn(bar));
+
+        Advance(bar, 399);
+        await CatchUpAsync(bar);
+        Assert.False(Drawn(bar));
+        _clock.Advance(TimeSpan.FromMilliseconds(1));
+        bar.WaitForAssertion(() => Assert.True(Active(bar)));
+    }
+
+    [Fact]
+    public async Task ALoadThatStartsAndEnds_WhileTheElapsedFinishWaits_GetsAWholeFinish()
+    {
+        var bar = Render<LyraLoadingBar>(parameters => parameters.Add(component => component.Delay, TimeSpan.Zero));
+        State.Track().Dispose();
+        bar.WaitForAssertion(() => Assert.Equal(1, _clock.Pending));
+
+        await bar.InvokeAsync(() =>
+        {
+            OnAnotherThread(() => _clock.Advance(LyraLoadingBar.FinishDuration));
+            State.Track().Dispose();
+        });
+        await CatchUpAsync(bar);
+
+        Assert.True(Drawn(bar));
+        Advance(bar, 1000);
+        bar.WaitForAssertion(() => Assert.False(Drawn(bar)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ABarRemoved_WhileAnElapsedDelayOrANewLoadWaits_IsNeitherDrawnNorTimed(bool elapsed)
+    {
+        var bar = Render<LyraLoadingBar>();
+        if (elapsed)
+        {
+            State.Begin();
+            bar.WaitForAssertion(() => Assert.Equal(1, _clock.Pending));
+        }
+
+        var renders = bar.RenderCount;
+        await bar.InvokeAsync(() =>
+        {
+            OnAnotherThread(() =>
+            {
+                if (elapsed)
+                {
+                    _clock.Advance(TimeSpan.FromMilliseconds(400));
+                }
+                else
+                {
+                    State.Begin();
+                }
+            });
+            bar.Instance.Dispose();
+        });
+        await CatchUpAsync(bar);
+
+        Assert.Equal(renders, bar.RenderCount);
+        Assert.Equal(0, _clock.Pending);
+    }
+
     [Fact]
     public async Task ABackgroundCall_IsNeverCounted_HoweverDeepTheHandlerThatTracksIt()
     {
