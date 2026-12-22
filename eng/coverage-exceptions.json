@@ -74,6 +74,12 @@
       "reason": "KeepChildren d'un conteneur sans parent : les conteneurs retirés sont des éléments du corps du document analysé, qui ont toujours un parent, même quand un conteneur englobant a été détaché avant eux. La garde évite une exception sur un nœud racine."
     },
     {
+      "file": "Components/Scheduling/LyraCronEditor.razor.cs",
+      "lines": 1,
+      "branches": 1,
+      "reason": "ErrorText sans erreur : le balisage et ReportRefusal ne le lisent que pour un texte faux ou non lu (IsWrong, Unsupported), et chacun de ces cas a son texte. Le cas par défaut rend null pour qu'un futur appelant n'affiche jamais un message sans erreur."
+    },
+    {
       "file": "Components/Scheduling/LyraScheduler.razor.cs",
       "lines": 2,
       "branches": 4,

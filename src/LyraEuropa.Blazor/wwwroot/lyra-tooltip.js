@@ -90,7 +90,7 @@ const resizeObserver = typeof ResizeObserver === 'function'
 // A placed tooltip is fixed to the window, so it does not follow its element: when the element moves
 // under a still pointer (a dialog that grows and centres itself again as an error line appears, content
 // loading above it), the browser sends no pointer event and the tooltip stayed behind, far from its
-// element (client application acceptance review R-16). Each frame while it shows, the element's box is
+// element. Each frame while it shows, the element's box is
 // compared with the one it was placed against; moved by more than two pixels or gone, the tooltip closes.
 const watchAnchor = (element, onMoved) => {
     const start = element.getBoundingClientRect();
@@ -221,7 +221,7 @@ const anchorOn = tooltip => {
 // The script lets go of a tooltip whose coordinates no longer describe anything (its trigger moved, the
 // page scrolled). One that the pointer or the focus still holds open stays open anyway, by the
 // stylesheet alone, which centres it over its trigger with no bound: near an edge of the window, the start
-// or the end of every line was cut off (client application request). Such a tooltip is placed again on
+// or the end of every line was cut off. Such a tooltip is placed again on
 // its trigger, inside the window; the others close.
 const letGo = () => {
     const tooltip = tracked;

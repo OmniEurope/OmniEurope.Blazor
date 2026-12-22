@@ -111,20 +111,9 @@ internal sealed class CronDraft
     public static CronDraft From(CronSchedule schedule)
     {
         var draft = new CronDraft();
-        if (schedule.Values(CronField.Minute) is [var minute])
-        {
-            draft.Minute = minute;
-        }
-
-        if (schedule.Values(CronField.Hour) is [var hour])
-        {
-            draft.Hour = hour;
-        }
-
-        if (schedule.Values(CronField.DayOfMonth) is [var day])
-        {
-            draft.DayOfMonth = day;
-        }
+        draft.Minute = OnlyValue(schedule, CronField.Minute) ?? draft.Minute;
+        draft.Hour = OnlyValue(schedule, CronField.Hour) ?? draft.Hour;
+        draft.DayOfMonth = OnlyValue(schedule, CronField.DayOfMonth) ?? draft.DayOfMonth;
 
         var weekdays = schedule.Values(CronField.DayOfWeek);
         if (weekdays.Count > 0 && !schedule.IsFull(CronField.DayOfWeek))
@@ -144,9 +133,16 @@ internal sealed class CronDraft
         return draft;
     }
 
+    /// <summary>The value of a field that selects a single one, or null.</summary>
+    private static int? OnlyValue(CronSchedule schedule, CronField field)
+    {
+        var values = schedule.Values(field);
+        return values.Count == 1 ? values[0] : null;
+    }
+
     private static CronPreset Recognise(CronSchedule schedule)
     {
-        if (schedule.Values(CronField.Second) is not [0] || !schedule.IsFull(CronField.Month) || schedule.Values(CronField.Minute).Count != 1)
+        if (OnlyValue(schedule, CronField.Second) != 0 || !schedule.IsFull(CronField.Month) || schedule.Values(CronField.Minute).Count != 1)
         {
             return CronPreset.Custom;
         }

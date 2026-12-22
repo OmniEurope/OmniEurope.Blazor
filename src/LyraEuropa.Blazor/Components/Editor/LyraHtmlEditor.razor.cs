@@ -166,7 +166,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     [Parameter] public IReadOnlyList<LyraHtmlEditorCommand>? Commands { get; set; }
 
     /// <summary>
-    /// The most rows the toolbar takes (recette R-042): the buttons that would open a row beyond
+    /// The most rows the toolbar takes: the buttons that would open a row beyond
     /// it move, from the end, into the "more" menu (⋮) at the end of the bar, and come back when the bar
     /// widens. Null, the default: the bar wraps onto as many rows as its commands need.
     /// </summary>

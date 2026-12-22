@@ -6,7 +6,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// The values a form's model held when the form started or was last saved, so that a field brought
-/// back to its value leaves the form unmodified (recette R-061). The public readable
+/// back to its value leaves the form unmodified. The public readable
 /// properties of the model are recorded, and those of the objects it holds a few levels down (an
 /// address, a group of settings); a collection is recorded as its items, compared in order. An empty
 /// text and no text are the same value, so typing then erasing in an empty field changes nothing. A

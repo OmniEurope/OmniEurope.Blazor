@@ -34,7 +34,7 @@ public abstract class LyraInputBase<TValue> : InputBase<TValue>, ILyraPresetTarg
 
     /// <summary>
     /// The height of a one-line field, matched to the button of the same size so that a toolbar mixing
-    /// them lines up (recette R-052): <see cref="LyraControlSize.Small"/> is the control height
+    /// them lines up: <see cref="LyraControlSize.Small"/> is the control height
     /// less 0.5rem with the small text, <see cref="LyraControlSize.Large"/> the control height plus
     /// 0.5rem with the large text. Null or <see cref="LyraControlSize.Medium"/> keeps the control height.
     /// Honoured by the one-line fields: <see cref="LyraTextBox"/>, <see cref="LyraPassword"/>,
@@ -71,8 +71,8 @@ public abstract class LyraInputBase<TValue> : InputBase<TValue>, ILyraPresetTarg
     private string? _expressionName;
 
     /// <summary>
-    /// The <c>name</c> of the input, under which the browser keeps the history of the values typed in it
-    /// (recette R-13): the name Blazor gives the field in a statically rendered form, which its model binding
+    /// The <c>name</c> of the input, under which the browser keeps the history of the values typed in it:
+    /// the name Blazor gives the field in a statically rendered form, which its model binding
     /// reads back; in an interactive one, where Blazor writes none, <see cref="Id"/> when it is set, else the
     /// type of the bound model followed by the member path (<c>ProjectFormModel.Name</c> for
     /// <c>@bind-Value="_model.Name"</c> on a <c>ProjectFormModel _model</c>), so that two forms whose models
@@ -172,7 +172,7 @@ public abstract class LyraInputBase<TValue> : InputBase<TValue>, ILyraPresetTarg
     {
         base.OnParametersSet();
         CspAttributeGuard.EnsureSafe(AdditionalAttributes, GetType());
-        // The field shows the required mark of a property marked [Required] (recette R3-6). InputBase
+        // The field shows the required mark of a property marked [Required]. InputBase
         // demands a value expression, so the bound field is always known here.
         EnclosingRequirement?.Report(this, Id, FieldIdentifier);
     }

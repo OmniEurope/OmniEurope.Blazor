@@ -154,7 +154,7 @@
    The outset past the padding box is the border of a button and nothing else (--lyra-busy-veil-outset,
    0 by default): on a container it pushed the veil one pixel past the box on every side, which is
    scrollable overflow, so a scroller grew both scrollbars and a box as tall as the page made the page
-   scroll (R1-19). */
+   scroll. */
 .lyra-busy,
 .btn-busy { pointer-events: none; position: relative; }
 :is(.lyra-button, .lyra-toggle-button, .lyra-split-button__main, .lyra-split-button__toggle).lyra-busy,
@@ -222,7 +222,7 @@
 .lyra-card, .lyra-settings-tile, .lyra-stat-tile { box-sizing: border-box; }
 .lyra-stat-tile__icon { align-items: center; background: var(--lyra-color-accent-subtle); block-size: var(--lyra-icon-box); border-radius: var(--lyra-radius); color: var(--lyra-color-accent-strong); display: inline-flex; flex: none; inline-size: var(--lyra-icon-box); justify-content: center; }
 .lyra-stat-tile__text { display: flex; flex-direction: column; min-inline-size: 0; }
-/* The value of the tile (recette R-25) fits the tile width and is never cut. It starts from --lyra-stat-tile-value-size
+/* The value of the tile fits the tile width and is never cut. It starts from --lyra-stat-tile-value-size
    (1.375rem; the size modifiers change it); when it does not fit, the tile script marks it data-fit="shrink-1", then
    "shrink-2", then "shrink-3" (each a smaller share of the starting size, never below 0.8125rem), and when even that
    does not fit, data-fit="wrap": it wraps at the smallest size, breaking a long word rather than overflowing. No
@@ -236,7 +236,7 @@
 /* Size: Small is the compact tile, Large the roomy one; Medium, the default, writes no class. */
 .lyra-stat-tile--small { --lyra-stat-tile-value-size: 1.125rem; padding-block: calc(var(--lyra-tile-pad-y) * 0.5); padding-inline: 0.625rem; }
 .lyra-stat-tile--large { --lyra-stat-tile-value-size: 1.75rem; padding-block: calc(var(--lyra-tile-pad-y) * 1.5); padding-inline: 1.125rem; }
-/* The label stays on one line (recette R1-15): the tile script marks it data-fit="shrink" when it does
+/* The label stays on one line: the tile script marks it data-fit="shrink" when it does
    not fit, then data-fit="clip", cut with an ellipsis, its whole text in the tooltip. */
 .lyra-stat-tile__label { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lyra-stat-tile__label[data-fit] { font-size: 0.6875rem; }
@@ -269,7 +269,7 @@
 /* A fact tile (LyraFactTile): a title, then rows of icon, label and value. In a wide tile (18rem of content or
    more) the three columns are shared tracks, the same for every row, so the icons, the labels and the values
    line up from one row to the next: the icon, then the label as wide as the widest label of the tile but never
-   more than half of the rest (review line R1-4, then a consumer request of 2026-11-15: a short label no longer holds half the
+   more than half of the rest (so a short label does not hold half the
    tile, so the value keeps the room it needs), then the value on all the room left. The value is drawn at the
    label size (--lyra-font-size-label), a step under the body text, the label a step under it again.
    A label longer than its half is cut (a host fixes the label track once with
@@ -373,7 +373,7 @@ button.lyra-nav-tile__favorite--on, button.lyra-nav-tile__favorite--on:hover { c
 .lyra-nav-tile--success { --lyra-nav-tile-tone: var(--lyra-color-success); --lyra-nav-tile-tint: var(--lyra-color-success-subtle); }
 .lyra-nav-tile--warning { --lyra-nav-tile-tone: var(--lyra-color-warning); --lyra-nav-tile-tint: var(--lyra-color-warning-subtle); }
 .lyra-nav-tile--danger { --lyra-nav-tile-tone: var(--lyra-color-danger); --lyra-nav-tile-tint: var(--lyra-color-danger-subtle); }
-/* A tile of a tile grid given no tone (recette R1-17) takes the hue of its rank among the tiles of the grid,
+/* A tile of a tile grid given no tone takes the hue of its rank among the tiles of the grid,
    six hues in turn chosen far apart (amber, blue, red, cyan, magenta, green): no tile shares the hue of the one before
    it, nor of the first one after the sixth. The hues are the bright ANSI colours of the theme, held by the generator at
    4.5:1 on the surface and on a 12 % background of a colour, so the icon reads on its square tinted at 12 % in both

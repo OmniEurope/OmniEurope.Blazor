@@ -40,7 +40,7 @@
 /* A window has no scrim under it: its fill is laid over the surface of the page, so a theme whose
    dialog fill is translucent (Givre's, made for its frosted scrim) does not let the page read through. */
 .lyra-window-layer > .lyra-dialog { background: linear-gradient(var(--lyra-dialog-background, var(--lyra-card-background, var(--lyra-color-surface))), var(--lyra-dialog-background, var(--lyra-card-background, var(--lyra-color-surface)))), var(--lyra-color-surface); pointer-events: auto; font-size: var(--lyra-font-size-base); }
-/* The appearance window, laid out as the options of a video game (review R1-1): one narrow column of
+/* The appearance window, laid out as the options of a video game: one narrow column of
    short lines, the label at the start and the control filling the rest of the line, in three titled
    sections (style, text, layout). The label column and the control column are shared by every line
    through nested subgrids, so the controls line up whatever the length of each label. The structure
@@ -91,12 +91,12 @@
     .lyra-appearance-settings--window .lyra-appearance-settings__row:has(.lyra-select-bar) > .lyra-appearance-settings__actions { grid-column: 1 / -1; }
 }
 /* The footer: the actions on the whole look at the start (random, all back to the defaults), the decision
-   at the end (Cancel, then Apply, owner order of 2026-11-12). Each group keeps its buttons on one line at
+   at the end (Cancel, then Apply). Each group keeps its buttons on one line at
    their own width (no button stretched to fill a row); when both groups do not fit on one line (a theme
    that widens its buttons, such as Octet with its spaced capitals, a large text size or a long
    translation) the decision moves as a whole under the tools, at the end. A group never wraps inside
    itself: a wrapping flex box nested in a wrapping flex line is sized as one line, and its second row ran
-   out of the footer, under the bottom edge of the window (owner capture of 2026-11-12, Octet). */
+   out of the footer, under the bottom edge of the window (seen under Octet). */
 .lyra-appearance-window__footer { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: var(--lyra-space-sm); justify-content: space-between; min-inline-size: 0; }
 .lyra-appearance-window__tools, .lyra-appearance-window__decision { display: flex; flex: 0 0 auto; flex-wrap: nowrap; gap: var(--lyra-space-sm); min-inline-size: 0; }
 .lyra-appearance-window__decision { margin-inline-start: auto; }

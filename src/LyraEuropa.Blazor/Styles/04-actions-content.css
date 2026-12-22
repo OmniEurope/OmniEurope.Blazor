@@ -250,7 +250,7 @@
 .lyra-stack--overflow-scroll::-webkit-scrollbar { display: none; }
 .lyra-stack--overflow-scroll > * { flex: 0 0 auto; }
 /* The chevrons cover the ends of the row and take no room: the row keeps its width
-   whether a chevron shows or not (review R1-22). Almost opaque, so that the glyph stays readable. */
+   whether a chevron shows or not. Almost opaque, so that the glyph stays readable. */
 .lyra-stack-scroll__button { align-items: center; background: color-mix(in srgb, var(--lyra-card-background, var(--lyra-color-surface)) 90%, transparent); border: 0; color: var(--lyra-color-text); cursor: pointer; display: inline-flex; inset-block: 0; padding: 0 var(--lyra-space-xs); position: absolute; z-index: 2; }
 .lyra-stack-scroll__button--start { inset-inline-start: 0; }
 .lyra-stack-scroll__button--end { inset-inline-end: 0; }
@@ -366,7 +366,7 @@
 }
 
 /* A long word breaks rather than widen the page: a theme with spaced capitals (Néon, Ardoise, Octet)
-   pushed "Personnalisation" past a 375 px screen (RET-002 n°28, PLAN-004 lot 10). */
+   pushed "Personnalisation" past a 375 px screen. */
 .lyra-heading {
     font-family: var(--lyra-heading-font-family);
     font-weight: var(--lyra-heading-font-weight);
@@ -393,7 +393,7 @@
 .lyra-heading-row > .lyra-heading { margin-block: 0; min-inline-size: 0; }
 /* In a container that spaces its children itself (LyraStack, LyraRow), a heading, a heading row and a
    paragraph of LyraText keep no margin of their own: the gap alone parts the blocks, a title is no
-   farther from the next block than any two blocks are (request of a client application, 2026-10-26). */
+   farther from the next block than any two blocks are. */
 :is(.lyra-stack, .lyra-row) > :is(.lyra-heading, .lyra-heading-row, .lyra-text) { margin-block: 0; }
 .lyra-heading__help-mark { color: var(--lyra-color-text-muted); cursor: help; display: inline-flex; }
 .lyra-heading__help .lyra-tooltip__trigger { border-radius: 50%; display: inline-flex; }
@@ -419,7 +419,7 @@
 /* Tonal badge: the ink of the variant mixed with the surface and the text, readable in light and in dark. */
 .lyra-badge { --lyra-badge-ink: var(--lyra-color-text-muted); align-items: center; background: color-mix(in srgb, var(--lyra-badge-ink) 14%, var(--lyra-color-surface)); border: var(--lyra-border-width) solid color-mix(in srgb, var(--lyra-badge-ink) 32%, transparent); border-radius: var(--lyra-radius-pill); box-sizing: border-box; color: color-mix(in srgb, var(--lyra-badge-ink) 40%, var(--lyra-color-text)); display: inline-flex; font-size: calc(var(--lyra-control-font) - 0.0625rem); font-variant-numeric: lining-nums tabular-nums; font-weight: 650; gap: var(--lyra-space-xs); justify-content: center; line-height: 1; min-height: var(--lyra-badge-height); min-width: var(--lyra-badge-height); padding: var(--lyra-badge-pad-y) 0.5rem; white-space: nowrap; }
 /* The icon follows the badge's own text (1em), so a host that resizes the text resizes the icon with it
-   instead of leaving a glyph taller than the letters (client application acceptance review R-42). */
+   instead of leaving a glyph taller than the letters. */
 .lyra-badge { --lyra-icon-size: 1em; }
 /* An icon before the text: a glyph is drawn inside its box with a margin (24/256 of it on each side for
    the shipped glyphs), so the start padding gives that margin back and the ink sits as far from the
@@ -430,13 +430,13 @@
 .lyra-badge { flex-shrink: 0; }
 /* An icon-only badge is a square as tall as the text badges beside it, its glyph in the middle. */
 .lyra-badge--icon { aspect-ratio: 1; padding-inline: 0; }
-/* A badge is never narrower than it is tall (client application acceptance review R-5): a one-character
+/* A badge is never narrower than it is tall: a one-character
    badge ("1", "F", "A") is at least a square, a longer text widens it. The floor is the tallest the badge
    can be, the density height or, when the host raised the text size of one badge, its own text line with
    the padding and the border, so the width follows the height whatever sets it. The Width steps below
    come after and raise the floor; they never lower it. */
 .lyra-badge { min-inline-size: max(var(--lyra-badge-height), calc(1em + 2 * var(--lyra-badge-pad-y) + 2 * var(--lyra-border-width, 1px))); text-align: center; }
-/* The corners (LyraBadge.Shape, client application acceptance review R-3): the pill is the base rule above;
+/* The corners (LyraBadge.Shape): the pill is the base rule above;
    Rounded gives back the small radius of the theme, Square drops the radius. Same colours, same border. */
 .lyra-badge--rounded { border-radius: var(--lyra-radius-sm); }
 .lyra-badge--square { border-radius: 0; }
@@ -458,7 +458,7 @@
 .lyra-badge__remove:hover { background: color-mix(in srgb, currentColor 18%, transparent); opacity: 1; }
 .lyra-badge__remove:focus-visible { box-shadow: var(--lyra-focus-ring); opacity: 1; outline: none; }
 .lyra-badge__remove .lyra-icon { block-size: 0.9em; inline-size: 0.9em; }
-/* A common floor (LyraBadge.Width, recette R1-23): the badges of one column or list that carry the same
+/* A common floor (LyraBadge.Width): the badges of one column or list that carry the same
    step line up on the same width, whatever their words; a longer text widens its own badge. The floors
    are tokens in em of the badge's text, so they follow the density and the font, and a host retunes
    them on the grid or list that holds the badges. */
@@ -479,13 +479,13 @@
 
 .lyra-badge--outline { background: transparent; border-color: color-mix(in srgb, var(--lyra-badge-ink) 78%, transparent); }
 
-/* Solid: one white ink in both modes by default, whatever the tone (owner decision of 2026-10-23, after
-   the one ink per mode of recette R-22); black letters only where a badge asks for them (Ink). The fill of each tone is its own
+/* Solid: one white ink in both modes by default, whatever the tone, rather than
+   one ink per mode; black letters only where a badge asks for them (Ink). The fill of each tone is its own
    badge token (--lyra-badge-solid-fill-X, with its ink --lyra-badge-solid-ink-X), the brand colour of the
    tone deepened just far enough for that ink to read on it at 4.5:1 in every theme and palette
    (ThemeContrastMatrixTests). They are not the fills of the buttons, which keep their own inks. A
    neutral solid badge is a grey held between the ratio of its ink and 3:1 against the surface it stands
-   on, since it has no shape of its own to be told apart by (recette R-347). */
+   on, since it has no shape of its own to be told apart by. */
 .lyra-badge--solid { background: var(--lyra-badge-solid-fill-accent); border-color: transparent; color: var(--lyra-badge-solid-ink-accent); }
 .lyra-badge--solid.lyra-badge--neutral { background: var(--lyra-badge-solid-fill-neutral); color: var(--lyra-badge-solid-ink-neutral); }
 .lyra-badge--solid.lyra-badge--info { background: var(--lyra-badge-solid-fill-info); color: var(--lyra-badge-solid-ink-info); }

@@ -58,6 +58,7 @@ public sealed class CronScheduleTests
     [InlineData("* * L,3 * *", "DayOfMonth")]
     [InlineData("* * * * L", "DayOfWeek")]
     [InlineData("* * * * 5#6", "DayOfWeek")]
+    [InlineData("* * * * 9#2", "DayOfWeek")]
     [InlineData("* * * L *", "Month")]
     [InlineData("H * * * *", "Minute")]
     [InlineData("0 24 L * *", "Hour")]
@@ -175,6 +176,7 @@ public sealed class CronScheduleTests
         Assert.Equal([1, 2, 11, 12], Parse("0 0 1 NOV-FEB *").Values(CronField.Month));
         Assert.Equal([3, 6, 28, 31], Parse("0 0 28-6/3 * *").Values(CronField.DayOfMonth));
         Assert.Equal([2], Parse("0 0 * * 7-2/2").Values(CronField.DayOfWeek));
+        Assert.Equal([0, 5], Parse("0 0 * * 5-1/2").Values(CronField.DayOfWeek));
     }
 
     /// <summary>
@@ -317,6 +319,18 @@ public sealed class CronScheduleTests
         var instants = Parse("*/15 * * * *").Occurrences(after, Paris).Take(40).ToArray();
 
         Assert.Equal(instants.OrderBy(instant => instant).Distinct().ToArray(), instants);
+    }
+
+    [Fact]
+    public void A_repeated_hour_on_the_last_day_read_still_gives_its_second_pass()
+    {
+        // The clocks of Paris go back on 2035-10-28; the enumeration reads 9 x 366 days, the last of which is that one.
+        var after = new DateTimeOffset(2035, 10, 28, 12, 0, 0, TimeSpan.Zero).AddDays(-((366 * 9) - 1));
+
+        var last = Parse("*/30 2 28 10 *").Occurrences(after, Paris).TakeLast(4)
+            .Select(instant => instant.ToString("yyyy-MM-dd HH:mm zzz", CultureInfo.InvariantCulture));
+
+        Assert.Equal(["2035-10-28 02:00 +02:00", "2035-10-28 02:30 +02:00", "2035-10-28 02:00 +01:00", "2035-10-28 02:30 +01:00"], last);
     }
 
     [Fact]

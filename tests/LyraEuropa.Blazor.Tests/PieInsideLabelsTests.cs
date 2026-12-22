@@ -124,6 +124,16 @@ public sealed class PieInsideLabelsTests : LyraBunitContext
         Assert.True(radius < 42);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ATextTheGapReachesOnlyAtTheStartOfItsSlice_IsNotWritten(bool donut)
+    {
+        // The upper left corner of the text, the first one looked at, stays in the slice but enters the wider gap.
+        Assert.Single(PieInsideLabelLayout.Place(["A"], [0, 20], 42, donut, 4));
+        Assert.Empty(PieInsideLabelLayout.Place(["A"], [0, 20], 42, donut, 10));
+    }
+
     [Fact]
     public void TheLayout_PlacesNothingForAnEmptyText_AndKeepsTheTextsThatFit()
     {

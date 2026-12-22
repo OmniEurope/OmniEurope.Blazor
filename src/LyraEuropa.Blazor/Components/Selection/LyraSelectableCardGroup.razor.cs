@@ -58,7 +58,7 @@ public partial class LyraSelectableCardGroup<TValue, TSelection> : ILyraSelectab
 
     /// <summary>
     /// Whether the cards of a group of check boxes (<see cref="Multiple"/>) draw a visible box, checked when
-    /// the card is chosen (recette R2-4), decorative beside the card's own <c>role="checkbox"</c>. True by
+    /// the card is chosen, decorative beside the card's own <c>role="checkbox"</c>. True by
     /// default; false keeps the frame and tint alone. A radio group never draws a box.
     /// </summary>
     [Parameter]

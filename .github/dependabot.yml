@@ -1,7 +1,7 @@
 # Version guard: one PR per newer version, never a build failure.
 # Two ecosystems: the .NET SDK floor in global.json and the NuGet packages (Directory.Packages.props).
-# No Docker ecosystem: the repository ships no Dockerfile. The PostgreSQL image of the tests is pinned in
-# eng/dependency-policy.json and moved by hand.
+# No Docker ecosystem: the images of deploy/docker follow the SDK floor of global.json and move with it, by
+# hand. The PostgreSQL image of the tests is pinned in eng/dependency-policy.json and moved by hand too.
 version: 2
 updates:
   - package-ecosystem: "dotnet-sdk"

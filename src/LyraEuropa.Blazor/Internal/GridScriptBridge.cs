@@ -48,7 +48,7 @@ internal sealed class GridScriptBridge<TItem>(IGridHost<TItem> grid) : IGridScri
 
     // Waiting for the images of rows already there. The headers always stay and the LoadingContent sits in
     // a row under them, while the rows load and while their images do: a veil over the whole grid hid the
-    // headers, against the shared acceptance rule (RET-002 §3.8).
+    // headers, which must stay readable while the rows load.
     public bool Veiled => Preparing && !grid.View.Loading;
 
     /// <summary>Whether Enter on a resize handle can fit its column to content.</summary>
@@ -150,7 +150,7 @@ internal sealed class GridScriptBridge<TItem>(IGridHost<TItem> grid) : IGridScri
 
     /// <summary>
     /// Once a row entered edit mode, its editor takes the focus with its text selected: the one of the
-    /// cell just pressed in that row, otherwise the first one (recette R1-5). The request holds until a
+    /// cell just pressed in that row, otherwise the first one. The request holds until a
     /// render has put the marked row in the page.
     /// </summary>
     internal async Task FocusEditorAsync()
@@ -169,7 +169,7 @@ internal sealed class GridScriptBridge<TItem>(IGridHost<TItem> grid) : IGridScri
 
     /// <summary>
     /// A text cell cut by its ellipsis shows its whole value in the package tooltip while the pointer
-    /// or the focus is on it (recette R-032). The page shares one set of listeners for every grid.
+    /// or the focus is on it. The page shares one set of listeners for every grid.
     /// </summary>
     private async Task EnsureCutTooltipsAsync()
     {

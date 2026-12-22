@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <!-- The package ships lib/net10.0 and lib/net11.0 (user decision 2026-11-11, net9.0 dropped): a .NET 10
+    <!-- The package ships lib/net10.0 and lib/net11.0 (net9.0 is not shipped): a .NET 10
          consumer keeps the 10.0 framework packages, a .NET 11 consumer gets the 11.0 ones. -->
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <!-- Clears the single net11.0 of Directory.Build.props, or the outer build would not fan out. -->
@@ -33,8 +33,8 @@
        (eng/Test-DeterministicPack.ps1 proves it in CI); a date string, not a boolean ("true" is ignored).
        The stamp is the commit time of HEAD, never a constant: NuGet gives the extracted files that time, and
        the WebAssembly SDK converts a DLL to webcil only when it is newer than the previous webcil output, so a
-       constant older than any build left consumers on the previous version of the library after an upgrade (1.14.0,
-       reported by a consuming application). A later release commit always carries a later stamp. -->
+       constant older than any build left consumers on the previous version of the library after an
+       upgrade. A later release commit always carries a later stamp. -->
   <Target Name="_LyraSetPackTimestampFromCommit" BeforeTargets="GenerateNuspec" Condition="'$(DeterministicTimestamp)' == ''">
     <PropertyGroup>
       <!-- Exec runs a .cmd batch on Windows, where a single % is swallowed. -->

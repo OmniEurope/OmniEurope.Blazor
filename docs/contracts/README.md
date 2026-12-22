@@ -2,7 +2,7 @@
 # Contracts
 
 The contracts of the repository, in the sense of the shared rules: the verifiable commitments that the library holds
-toward its consumers and that agents must respect.
+toward its consumers and that every change must respect.
 
 - [csp-contract.md](csp-contract.md): strict CSP contract (no inline style or script, CSSOM
   writes only, host responsibilities).

@@ -15,7 +15,7 @@ public partial class LyraSettingsSection
     public string? Description { get; set; }
 
     /// <summary>
-    /// Sets the tiles two per row (recette R-060): each takes half the width of the section,
+    /// Sets the tiles two per row: each takes half the width of the section,
     /// and a tile with <see cref="LyraSettingsTile.FullWidth"/> the whole row; under about 24rem per tile
     /// they stack. The section itself spans its container with no width cap. False by default: one tile
     /// per row, as before.
