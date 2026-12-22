@@ -10,7 +10,7 @@ public sealed class LyraHtmlEditorCommandContext
     private readonly IHtmlEditorDocument _editor;
 
     // The context names no command: the command already holds its own Execute delegate, and a back reference
-    // would make the two public types depend on each other (cycle 6220, removed by the user decision of 2026-12-01).
+    // would make the two public types depend on each other (a type cycle).
     internal LyraHtmlEditorCommandContext(IHtmlEditorDocument editor) => _editor = editor;
 
     /// <summary>The current, sanitised value, including what was typed a moment ago.</summary>

@@ -490,7 +490,7 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
 
     /// <summary>
     /// Where the filter editor of each column sits. <see cref="LyraDataGridFilterPlacement.HeaderMenu"/>, the default
-    /// (recette R-041), puts it in a popover anchored to its header, in place of the inline filter row, which is then
+    /// puts it in a popover anchored to its header, in place of the inline filter row, which is then
     /// not rendered: the header stays one row. <see cref="LyraDataGridFilterPlacement.Row"/> renders that row under the
     /// header. Both hold the same editor for the current <see cref="FilterMode"/> (two conditions with apply and clear
     /// in <see cref="LyraDataGridFilterMode.Advanced"/>).
@@ -616,7 +616,7 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
 
     /// <summary>
     /// Tints every other row with a share of the text colour (<c>--lyra-grid-stripe-share</c>, 4 % on a
-    /// light scope, 5 % on a dark one). On by default since 1.8.0; set to false for rows of one fill.
+    /// light scope, 5 % on a dark one). On by default; set to false for rows of one fill.
     /// </summary>
     [Parameter]
     public bool AllowAlternatingRows { get; set; } = true;
@@ -809,8 +809,8 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
     /// without a store the browser cannot be read yet and the state is restored by the interactive
     /// render. A saved state missing a part, or holding an incomplete filter or sort, restores what is
     /// valid and drops the rest; a state without column order or visibility (written before they were
-    /// kept) keeps the declared ones. A state left under the bare key by the browser store of the
-    /// versions before 1.8 is taken over once, then removed from the browser.
+    /// kept) keeps the declared ones. A state left under the bare key by the former browser store
+    /// of the grid is taken over once, then removed from the browser.
     /// </remarks>
     [Parameter]
     public string? StateKey { get; set; }
@@ -938,7 +938,7 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
     /// <summary>
     /// Shows a cancel button beside the export buttons while an export runs, false by default: the button
     /// of the format being written is then busy and the others disabled, with no other control appearing
-    /// (recette R1-23). An export the grid abandons (it leaves the page) is cancelled either way.
+    /// An export the grid abandons (it leaves the page) is cancelled either way.
     /// </summary>
     [Parameter]
     public bool ShowExportCancel { get; set; }

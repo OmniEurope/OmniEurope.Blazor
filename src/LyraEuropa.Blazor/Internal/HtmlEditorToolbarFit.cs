@@ -4,9 +4,9 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// The toolbar of a <see cref="LyraHtmlEditor"/> seen from the script: the package tooltips of its
-/// controls (their name and a command's description, recette R-043), and, under
+/// controls (their name and a command's description), and, under
 /// <see cref="LyraHtmlEditor.ToolbarRows"/>, the buttons moved to the "more" menu because they would
-/// open a row beyond the limit (R-042). The script measures; this keeps the names it reports.
+/// open a row beyond the limit. The script measures; this keeps the names it reports.
 /// </summary>
 internal sealed class HtmlEditorToolbarFit(IHtmlEditorHost owner, IJSRuntime javaScript) : IAsyncDisposable
 {

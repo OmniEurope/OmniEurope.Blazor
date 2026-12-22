@@ -130,7 +130,7 @@ internal static class ThemePresetFactory
             ["--lyra-color-text"] = text,
             // Measured against the hovered surface, the furthest from the page of the three it sits on
             // (page, muted, hovered: darker in light mode, lighter in dark mode), so the discreet text of
-            // a hovered row or menu item stays readable, and on the two others with it (PLAN-004 lot 8).
+            // a hovered row or menu item stays readable, and on the two others with it.
             ["--lyra-color-text-muted"] = mutedText,
             ["--lyra-color-success"] = success,
             ["--lyra-color-warning"] = warning,
@@ -200,7 +200,7 @@ internal static class ThemePresetFactory
     }
 
     /// <summary>
-    /// Trial (PLAN-004 T14), kept together so that removing it is one commit: a layer drawn after the menus of a
+    /// Trial, kept together so that removing it is one commit: a layer drawn after the menus of a
     /// desktop system, recreated from the rendering, no code reused. In dark mode the layer is one step lighter than
     /// the page with a light hairline and a top highlight, since a shadow alone detaches nothing there.
     /// </summary>
@@ -249,7 +249,7 @@ internal static class ThemePresetFactory
 
     /// <summary>
     /// The fills and the ink of the solid badge of each tone. White is the ink of every tone in both modes
-    /// by default (owner decision of 2026-10-23, after a single ink per mode): <c>--lyra-badge-solid-ink-X</c>
+    /// by default, rather than a single ink per mode: <c>--lyra-badge-solid-ink-X</c>
     /// on <c>--lyra-badge-solid-fill-X</c>, the brand colour of the tone deepened just far enough for white
     /// to read on it at 4.5. A badge that asks for black letters (<c>LyraBadgeInk.Black</c>) reads
     /// <c>--lyra-badge-solid-black-fill-X</c>, the same colour lightened just far enough for black. They
@@ -289,8 +289,8 @@ internal static class ThemePresetFactory
 
     /// <summary>
     /// The eight series of a chart on a light page: blue, yellow, red, green, violet, teal, pink, slate. Fixed in every
-    /// theme and palette, so that the first ones are always clearly apart, whatever the accent (decision of the owner,
-    /// 2026-11-01: colours that differ, adjusted by eye, no contrast threshold).
+    /// theme and palette, so that the first ones are always clearly apart, whatever the accent
+    /// (colours that differ, adjusted by eye, no contrast threshold).
     /// </summary>
     private static readonly string[] LightSeries =
         ["#1565c0", "#f2b705", "#d32f2f", "#2e9e4f", "#8e24aa", "#00897b", "#e0218a", "#5f6b7a"];

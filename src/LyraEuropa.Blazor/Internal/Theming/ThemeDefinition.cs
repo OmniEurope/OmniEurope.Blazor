@@ -17,7 +17,7 @@ namespace LyraEuropa.Blazor.Components;
 /// </param>
 /// <param name="contrastWaiver">
 /// Null when the theme holds every contrast threshold of the library with every palette. Otherwise the
-/// owner-declared reason why it does not (decision of 2026-09-28: a style may win over WCAG): the
+/// declared reason why it does not (a style may win over WCAG): the
 /// contrast checks keep measuring it and report its shortfalls as accepted instead of failing, except
 /// the focus ring, which stays mandatory everywhere.
 /// </param>

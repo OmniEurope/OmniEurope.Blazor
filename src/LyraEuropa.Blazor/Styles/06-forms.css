@@ -407,7 +407,7 @@ select.lyra-input.lyra-input--large:not([multiple]):not([size]) { block-size: ca
 .lyra-selectable-card--selected .lyra-selectable-card__icon { color: var(--lyra-color-accent-strong); }
 .lyra-selectable-card__head { align-items: center; display: flex; gap: var(--lyra-space-md); min-inline-size: 0; }
 .lyra-selectable-card__extra { display: flex; flex-direction: column; gap: var(--lyra-space-xs); min-inline-size: 0; }
-/* The visible check box of a check box card (recette R2-4): drawn like .lyra-checkbox, but a decorative span,
+/* The visible check box of a check box card: drawn like .lyra-checkbox, but a decorative span,
    so the card stays the one control. It keeps its size whether checked or not, so the text never moves. */
 .lyra-selectable-card__box { align-items: center; background: var(--lyra-color-surface); block-size: var(--lyra-check-size); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius-sm); box-sizing: border-box; display: inline-grid; flex: none; inline-size: var(--lyra-check-size); place-content: center; }
 .lyra-selectable-card__box::before { block-size: 0.5rem; border: solid var(--lyra-color-on-accent-fill); border-width: 0 2px 2px 0; box-sizing: border-box; content: ""; inline-size: 0.3125rem; opacity: 0; transform: translateY(-1px) rotate(45deg); }
@@ -522,7 +522,7 @@ select.lyra-input.lyra-input--large:not([multiple]):not([size]) { block-size: ca
 .lyra-upload--disabled .lyra-upload__input { cursor: not-allowed; }
 /* A single file as a field and a button welded into one control: inner corners square, no gap, the
    field without its end rule so the button closes the pair, and the Browse button blue, the main
-   action of the field, as an input group reads (recette R-013, R-015). The field keeps room for
+   action of the field, as an input group reads. The field keeps room for
    its text: it never shrinks under the "no file" line and leaves a gap before the button. The
    native control covers both, so the pointer, the focus and the drop all reach it; the field shows
    the focus ring and the button the hover of the pair. */

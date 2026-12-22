@@ -209,8 +209,8 @@ internal sealed class GridStatePersistence<TItem>(IGridHost<TItem> grid) : IGrid
     /// <summary>
     /// Back to the declared layout (order, visibility, frozen columns and their detachment, widths), then saves the state, which
     /// keeps the filters, the sorts, the page size and the groups: the rows stay as they are, and the user's other devices take the same layout.
-    /// The preference is not removed, it would take the filters and sorts with it (owner decision, PLAN-019
-    /// lot 4). A state removed elsewhere still brings everything back to the declaration
+    /// The preference is not removed, it would take the filters and sorts with it.
+    /// A state removed elsewhere still brings everything back to the declaration
     /// (<see cref="OnPreferenceChangedAsync"/>).
     /// </summary>
     internal async Task ResetLayoutAsync()

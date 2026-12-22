@@ -1,7 +1,7 @@
 @namespace LyraEuropa.Blazor.Components
 @inherits LyraComponentBase
 
-@* The window of the look, laid out as the options of a video game (review R1-1): one line per setting, a
+@* The window of the look, laid out as the options of a video game: one line per setting, a
    short label at the start and the control filling the rest of the line, under three titled sections. Style:
    the mode, the theme, the palette, the background and its animation. Text: the font and the text size.
    Layout: the density, the size of the controls and the width of the content. The same structure on a
@@ -10,14 +10,14 @@
    window never offers a setting that does nothing. A row whose value has a default carries an icon
    button that puts it back. The footer holds the actions on the whole look: a random one, all back to
    the defaults, then Cancel, which puts back the look the window opened on, and Apply, which keeps the
-   current look (owner decision of 2026-11-12: Cancel before Apply, Cancel in the secondary look). *@
+   current look (Cancel before Apply, Cancel in the secondary look). *@
 @{
     // The icon button that puts a row back to its default: named and described by the localized "Default".
     RenderFragment ResetButton(bool disabled, Func<Task> reset) => @<LyraButton Variant="LyraButtonVariant.Secondary" Class="lyra-appearance-settings__reset" Disabled="@disabled" Label="@Localize("SettingsDefault")" title="@Localize("SettingsDefault")" OnClick="@(() => reset())"><Icon><LyraIcon Name="LyraIconName.Reset" /></Icon></LyraButton>;
 
     // The animation of the backdrop: a switch named by the row's label, always on the row. A backdrop that does
     // not move leaves it disabled and drawn off, whatever the stored choice, which the host keeps for the next
-    // backdrop that moves (owner decision of 2026-11-12).
+    // backdrop that moves.
     RenderFragment MotionRow() => @<div class="lyra-appearance-settings__row">
         <span class="lyra-appearance-settings__label" id="@RowId("motion")"><LyraIcon Name="LyraIconName.Sparkle" /> @Localize("SettingsBackdropMotion")</span>
         <div class="lyra-appearance-settings__actions">
@@ -85,8 +85,8 @@
                         }
                         @if (BackdropChanged.HasDelegate)
                         {
-                            @* The backdrop drawn behind the page (review R1-2): every backdrop of the catalogue under every theme,
-                               Essentiel included (review R1-3), the plain page being its default. *@
+                            @* The backdrop drawn behind the page: every backdrop of the catalogue under every theme,
+                               Essentiel included, the plain page being its default. *@
                             <div class="lyra-appearance-settings__row">
                                 <span class="lyra-appearance-settings__label" id="@RowId("backdrop")"><LyraIcon Name="LyraIconName.Image" /> @Localize("SettingsBackdrop")</span>
                                 <div class="lyra-appearance-settings__actions" role="group" aria-labelledby="@RowId("backdrop")">

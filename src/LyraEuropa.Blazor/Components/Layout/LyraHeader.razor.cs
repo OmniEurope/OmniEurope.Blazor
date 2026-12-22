@@ -53,7 +53,7 @@ public partial class LyraHeader
 
     /// <summary>
     /// The sidebar toggle (a <see cref="LyraSidebarToggle"/>), drawn by the header at its very start,
-    /// before the brand, on the axis of the icons of the sidebar rail (recette R-037). The
+    /// before the brand, on the axis of the icons of the sidebar rail. The
     /// header places it itself, so no wrapper of the application can shift it: give the toggle here and
     /// the brand through <see cref="Brand"/>, <see cref="BrandLogo"/> and <see cref="BrandHref"/>, never
     /// inside an element of the application's own (whose padding would move the toggle off the axis).

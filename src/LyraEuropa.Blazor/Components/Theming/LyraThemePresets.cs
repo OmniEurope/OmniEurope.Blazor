@@ -44,8 +44,8 @@ public static class LyraThemePresets
 
     /// <summary>
     /// The backdrops a picker offers under the selected theme, or under the first one when unset: every
-    /// backdrop of <see cref="LyraThemeBackdrops.All"/>, Essentiel included (owner decision of 2026-11-12,
-    /// which replaces the one that offered the plain page alone under Essentiel). Essentiel is still drawn
+    /// backdrop of <see cref="LyraThemeBackdrops.All"/>, Essentiel included (rather than the
+    /// plain page alone under Essentiel). Essentiel is still drawn
     /// over the plain page by default (<see cref="DefaultBackdropFor"/>).
     /// </summary>
     /// <param name="theme">The selected theme; null for the first one of the catalogue.</param>

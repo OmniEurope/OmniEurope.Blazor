@@ -33,7 +33,7 @@ public partial class LyraBadge
 
     /// <summary>
     /// A common minimum width, so that badges of different text lengths in one column or list line up
-    /// (recette R1-23): <see cref="LyraBadgeWidth.Small"/>, <see cref="LyraBadgeWidth.Medium"/> or
+    /// <see cref="LyraBadgeWidth.Small"/>, <see cref="LyraBadgeWidth.Medium"/> or
     /// <see cref="LyraBadgeWidth.Large"/>, the same step on every badge of the column. A longer text widens
     /// its badge, nothing is cut. <see cref="LyraBadgeWidth.Auto"/>, the default, keeps the width of the
     /// content; an icon-only badge stays a square whatever the step. Whatever the step, a badge is never
@@ -57,7 +57,7 @@ public partial class LyraBadge
     /// The corners of the badge, whatever its <see cref="Fill"/>: <see cref="LyraBadgeShape.Pill"/>, the
     /// default, fully rounded ends; <see cref="LyraBadgeShape.Rounded"/>, the small radius of the theme (the
     /// look before the pill); <see cref="LyraBadgeShape.Square"/>, no radius. Colours, border and height are
-    /// the same in the three (recette R-3).
+    /// the same in the three.
     /// </summary>
     [Parameter]
     public LyraBadgeShape Shape { get; set; } = LyraBadgeShape.Pill;

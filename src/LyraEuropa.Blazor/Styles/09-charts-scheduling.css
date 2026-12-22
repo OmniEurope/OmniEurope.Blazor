@@ -1,6 +1,6 @@
 .lyra-chart,
 .lyra-arc-gauge { margin: 0; }
-/* A minimum width (LyraChart.MinWidth, recette R1-16): in a narrower card the chart keeps it and scrolls
+/* A minimum width (LyraChart.MinWidth): in a narrower card the chart keeps it and scrolls
    sideways, its legends and its footer (a range navigator) with it. The figure takes the width of its
    card whatever its content (contain), so the card never grows; the hidden data tables are left out,
    and the figure holds anything positioned in it, so nothing escapes its scroll. */
@@ -13,7 +13,7 @@
 .lyra-chart--min-widest { --lyra-chart-auto-min-width: 50rem; }
 .lyra-chart__svg,
 .lyra-arc-gauge__svg { display: block; height: auto; overflow: visible; width: 100%; }
-/* A height ceiling (LyraChart.MaxHeight, PLAN-001 lot 5): a square chart across a wide card was taller
+/* A height ceiling (LyraChart.MaxHeight): a square chart across a wide card was taller
    than the window. 32rem keeps a square chart and its legend on a laptop screen with room for the card
    title; 70vh keeps it under the fold of a short window (a phone held sideways). Capped, the box keeps
    the whole width and the drawing, fitted whole (preserveAspectRatio meet), sits in its middle, text
@@ -50,7 +50,7 @@
 @supports (color: color(from red srgb-linear r g b)) {
     .lyra-chart__pie-inside text { fill: color(from var(--lyra-chart-part-color) srgb-linear calc((0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000) calc((0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000) calc((0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000)); stroke: none; }
 }
-/* The point of a masked data label: an invisible hover target that carries its value (recette R1-12). */
+/* The point of a masked data label: an invisible hover target that carries its value. */
 .lyra-chart__labels .lyra-chart__label-hit { fill: transparent; pointer-events: all; stroke: none; }
 .lyra-chart__labels--inside text { paint-order: stroke; stroke: var(--lyra-color-surface); stroke-linejoin: round; stroke-width: 0.6px; }
 /* A label a bar holds takes black or white, whichever reads best on the colour of that bar: the lightness
@@ -112,7 +112,7 @@ polyline.lyra-chart__line { fill: none; }
 .lyra-chart__legend--above { margin: 0 0 var(--lyra-space-xs); }
 .lyra-chart__legend-item { align-items: center; display: inline-flex; gap: var(--lyra-space-xs); }
 .lyra-chart__swatch { background: currentColor; block-size: 0.75em; border-radius: var(--lyra-radius-sm); flex: none; inline-size: 0.75em; }
-/* A legend entry that hides its series (LyraLegend.AllowToggle, recette R-011): a bare button
+/* A legend entry that hides its series (LyraLegend.AllowToggle): a bare button
    below or above the chart, a pointer target on the right, dimmed and struck through while hidden. */
 .lyra-chart__legend-toggle { align-items: center; background: none; border: 0; border-radius: var(--lyra-radius-sm); color: inherit; cursor: pointer; display: inline-flex; font: inherit; gap: var(--lyra-space-xs); padding: 0; }
 .lyra-chart__legend-toggle:hover { text-decoration: underline; }
@@ -143,7 +143,7 @@ polyline.lyra-chart__line { fill: none; }
    it a 2.75rem (44px) target; the overview is inset by half a handle on each side, so the centre of a
    handle stands over the column of its category. */
 /* The handles keep a 44 px target across; their height follows the density, 44 px in Comfortable (the
-   default), 40 px in Compact, 50 px in Spacious, as every control's height does (R-025). */
+   default), 40 px in Compact, 50 px in Spacious, as every control's height does. */
 .lyra-range-navigator { --lyra-range-navigator-handle: 2.75rem; --lyra-range-navigator-height: calc(var(--lyra-control-height) + 1rem); display: grid; gap: var(--lyra-space-xs); margin-block-start: var(--lyra-space-sm); }
 .lyra-range-navigator__track { block-size: var(--lyra-range-navigator-height); position: relative; }
 .lyra-range-navigator__overview { background: var(--lyra-color-surface-muted); block-size: 100%; display: block; inline-size: calc(100% - var(--lyra-range-navigator-handle)); margin-inline: calc(var(--lyra-range-navigator-handle) / 2); overflow: visible; }
@@ -157,7 +157,7 @@ polyline.lyra-chart__line { fill: none; }
 .lyra-range-navigator__handle::-webkit-slider-runnable-track { background: transparent; block-size: 100%; }
 .lyra-range-navigator__handle::-moz-range-track { background: transparent; block-size: 100%; }
 /* Each handle, inside its 44 px target: a thin line marks the edge of the range, and a grip in the
-   accent colour, scored with three lines, says it can be dragged (recette R1-13). */
+   accent colour, scored with three lines, says it can be dragged. */
 .lyra-range-navigator__handle::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; background: linear-gradient(to right, var(--lyra-color-surface) 0 1px, transparent 1px 3px, var(--lyra-color-surface) 3px 4px, transparent 4px 6px, var(--lyra-color-surface) 6px 7px) center / 7px 0.75rem no-repeat, linear-gradient(var(--lyra-color-accent), var(--lyra-color-accent)) center / 0.75rem 1.5rem no-repeat, linear-gradient(var(--lyra-color-text), var(--lyra-color-text)) center / 2px 100% no-repeat; block-size: var(--lyra-range-navigator-height); border: 0; border-radius: 0; box-sizing: border-box; cursor: ew-resize; inline-size: var(--lyra-range-navigator-handle); pointer-events: auto; }
 .lyra-range-navigator__handle::-moz-range-thumb { background: linear-gradient(to right, var(--lyra-color-surface) 0 1px, transparent 1px 3px, var(--lyra-color-surface) 3px 4px, transparent 4px 6px, var(--lyra-color-surface) 6px 7px) center / 7px 0.75rem no-repeat, linear-gradient(var(--lyra-color-accent), var(--lyra-color-accent)) center / 0.75rem 1.5rem no-repeat, linear-gradient(var(--lyra-color-text), var(--lyra-color-text)) center / 2px 100% no-repeat; block-size: var(--lyra-range-navigator-height); border: 0; border-radius: 0; box-sizing: border-box; cursor: ew-resize; inline-size: var(--lyra-range-navigator-handle); pointer-events: auto; }
 .lyra-range-navigator__handle:focus-visible::-webkit-slider-thumb { box-shadow: var(--lyra-focus-ring); }

@@ -81,7 +81,7 @@ public partial class LyraSelectableCard : ILyraSelectableCardEntry
 
     /// <summary>
     /// Whether a check box card (<see cref="Multiple"/>) draws a visible box, checked when the card is chosen,
-    /// before its content (recette R2-4). The box is decorative: the card stays the one control, with its
+    /// before its content. The box is decorative: the card stays the one control, with its
     /// own <c>role="checkbox"</c> and <c>aria-checked</c>, so nothing is announced twice. True by default;
     /// false keeps the frame and tint alone. A radio card never draws a box. Inside a group, the group's
     /// <see cref="LyraSelectableCardGroup{TValue, TSelection}.ShowCheckBox"/> decides.

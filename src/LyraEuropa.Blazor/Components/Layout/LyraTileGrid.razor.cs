@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The grid every tile of the package sits in (recette R1-20): <see cref="LyraCard"/>,
+/// The grid every tile of the package sits in: <see cref="LyraCard"/>,
 /// <see cref="LyraSelectableCard"/>, <see cref="LyraStatTile"/>, <see cref="LyraFactTile"/> and
 /// <see cref="LyraNavTile"/> placed directly inside have the same width (<see cref="Columns"/> equal columns),
 /// by default exactly the same height (the height of the tallest tile, on every row; <see cref="EqualHeights"/>
