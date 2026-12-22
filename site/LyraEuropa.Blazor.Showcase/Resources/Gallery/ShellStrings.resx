@@ -50,6 +50,9 @@
   <data name="LoadingBarModeDescription" xml:space="preserve"><value>A sweep across, or a fill that slows down without finishing while the load lasts, then completes.</value></data>
   <data name="LoadingBarModeSweep" xml:space="preserve"><value>Sweep</value></data>
   <data name="LoadingBarModeContinuous" xml:space="preserve"><value>Fill</value></data>
+  <data name="LoadingBarDelay" xml:space="preserve"><value>Delay</value></data>
+  <data name="LoadingBarDelayDescription" xml:space="preserve"><value>How long a load runs before the bar appears. A quicker call never shows it, and a call marked as background never does.</value></data>
+  <data name="LoadingBarDelayNone" xml:space="preserve"><value>None</value></data>
   <data name="LoadingBarColor" xml:space="preserve"><value>Colour</value></data>
   <data name="LoadingBarColorDescription" xml:space="preserve"><value>The bar colour. It is the --lyra-loading-bar-color variable, declared on the bar itself and redefined here by a class set on the bar.</value></data>
   <data name="LoadingBarColorAccent" xml:space="preserve"><value>Accent</value></data>
@@ -57,7 +60,7 @@
   <data name="LoadingBarColorWarning" xml:space="preserve"><value>Amber</value></data>
   <data name="LoadingBarColorDanger" xml:space="preserve"><value>Red</value></data>
   <data name="LoadingBarPreviewTitle" xml:space="preserve"><value>Live preview</value></data>
-  <data name="LoadingBarPreviewHint" xml:space="preserve"><value>A bar under a header, fed by the loading state: start a load for three, five or ten seconds, the length of a real load not being known in advance.</value></data>
+  <data name="LoadingBarPreviewHint" xml:space="preserve"><value>A bar under a header, fed by the loading state. The quick call and the background refresh show nothing; the loads of three, five or ten seconds do, the length of a real load not being known in advance.</value></data>
   <data name="NotificationsTitle" xml:space="preserve"><value>Notifications</value></data>
   <data name="NotificationsDescription" xml:space="preserve"><value>The notification stack: placement, countdown, close button and grouping, then the card itself for each role.</value></data>
   <data name="NotificationsSettingsTitle" xml:space="preserve"><value>Notifications</value></data>

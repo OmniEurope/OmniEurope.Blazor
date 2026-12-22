@@ -390,6 +390,19 @@
   <data name="PanelMenuNoMatch" xml:space="preserve"><value>Nijedna stavka ne odgovara.</value></data>
   <data name="PasswordRevealLabel" xml:space="preserve"><value>Prikaži lozinku</value></data>
   <data name="PasswordHideLabel" xml:space="preserve"><value>Sakrij lozinku</value></data>
+  <data name="PasswordStrengthLabel" xml:space="preserve"><value>Jačina lozinke</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>Slaba</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>Osrednja</value></data>
+  <data name="PasswordStrengthGood" xml:space="preserve"><value>Dobra</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>Jaka</value></data>
+  <data name="PasswordStrengthStatus" xml:space="preserve"><value>Ispunjeni kriteriji: {0} od {1}</value></data>
+  <data name="PasswordCriterionLength" xml:space="preserve"><value>Najmanje {0, plural, one {# znak} few {# znaka} other {# znakova}}</value></data>
+  <data name="PasswordCriterionUppercase" xml:space="preserve"><value>Barem jedno veliko slovo</value></data>
+  <data name="PasswordCriterionLowercase" xml:space="preserve"><value>Barem jedno malo slovo</value></data>
+  <data name="PasswordCriterionDigit" xml:space="preserve"><value>Barem jedna znamenka</value></data>
+  <data name="PasswordCriterionNonAlphanumeric" xml:space="preserve"><value>Barem jedan znak koji nije alfanumerički</value></data>
+  <data name="PasswordCriterionMet" xml:space="preserve"><value>ispunjeno</value></data>
+  <data name="PasswordCriterionUnmet" xml:space="preserve"><value>nije ispunjeno</value></data>
   <data name="ProfileMenuLabel" xml:space="preserve"><value>Izbornik profila</value></data>
   <data name="ProgressLabel" xml:space="preserve"><value>Napredak</value></data>
   <data name="ProgressValue" xml:space="preserve"><value>{0:0} %</value></data>

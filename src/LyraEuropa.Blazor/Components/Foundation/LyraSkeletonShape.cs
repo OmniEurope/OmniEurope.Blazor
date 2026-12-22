@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>The outline an <see cref="LyraSkeleton"/> placeholder takes.</summary>
+/// <summary>The outline a <see cref="LyraSkeleton"/> placeholder takes.</summary>
 public enum LyraSkeletonShape
 {
     /// <summary>Lines of text; the only shape that honours <see cref="LyraSkeleton.LineCount"/>. The default.</summary>

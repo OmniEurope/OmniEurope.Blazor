@@ -2,7 +2,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// What the application header is painted with (<see cref="LyraHeader.Surface"/>). It is a surface,
-/// not an <see cref="LyraTone"/>.
+/// not a <see cref="LyraTone"/>.
 /// </summary>
 public enum LyraHeaderSurface
 {

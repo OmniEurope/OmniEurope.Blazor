@@ -6,7 +6,7 @@ namespace LyraEuropa.Blazor.Components;
 /// <see cref="LyraSiteSearchDestination"/>; picking one (a click, or Enter on the highlighted one)
 /// navigates to its address and empties the field. It follows the editable combobox pattern of
 /// <see cref="LyraAutocomplete{TValue}"/>, whose keyboard it keeps (the arrows, Home and End, Enter,
-/// Escape). It sizes itself to the bar it sits in (an <see cref="LyraHeader"/>): it grows up to a
+/// Escape). It sizes itself to the bar it sits in (a <see cref="LyraHeader"/>): it grows up to a
 /// readable width, then leaves the rest of the row to the controls after it.
 /// </summary>
 public partial class LyraSiteSearch

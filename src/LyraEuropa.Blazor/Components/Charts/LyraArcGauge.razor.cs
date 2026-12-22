@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A half-circle gauge: an <see cref="LyraArcGaugeScale"/> with its bounds, and one or more
+/// A half-circle gauge: a <see cref="LyraArcGaugeScale"/> with its bounds, and one or more
 /// <see cref="LyraArcGaugeScaleValue"/> drawn on it.
 /// </summary>
 /// <remarks>

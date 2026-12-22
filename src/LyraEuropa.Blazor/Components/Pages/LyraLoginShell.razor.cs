@@ -25,7 +25,7 @@ public partial class LyraLoginShell
     [Parameter]
     public LyraHeadingLevel Level { get; set; } = LyraHeadingLevel.H1;
 
-    /// <summary>The form: fields, messages, and its submit button in an <see cref="LyraFormActions"/> at the end of the form, aligned to the end.</summary>
+    /// <summary>The form: fields, messages, and its submit button in a <see cref="LyraFormActions"/> at the end of the form, aligned to the end.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 

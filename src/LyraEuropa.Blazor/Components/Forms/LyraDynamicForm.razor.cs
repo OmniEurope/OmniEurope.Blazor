@@ -87,7 +87,7 @@ public partial class LyraDynamicForm : IDisposable
         ArgumentNullException.ThrowIfNull(Fields);
         if (Fields.Select(field => field.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != Fields.Count)
         {
-            throw new ArgumentException($"Every {nameof(LyraDynamicField)} of an {nameof(LyraDynamicForm)} needs a distinct {nameof(LyraDynamicField.Name)}.", nameof(Fields));
+            throw new ArgumentException($"Every {nameof(LyraDynamicField)} of a {nameof(LyraDynamicForm)} needs a distinct {nameof(LyraDynamicField.Name)}.", nameof(Fields));
         }
 
         var fieldsChanged = !ReferenceEquals(Fields, _observedFields);

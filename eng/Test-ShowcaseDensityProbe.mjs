@@ -93,7 +93,7 @@ const EXEMPT = [
   // a form field is. The frame itself and its zoom buttons are not exempted here (see EXEMPT_SELF).
   ['.lyra-map__tile, .lyra-map__lines, .lyra-map__marker', 'dessin de la carte : tuiles de 256 px, tracés à la taille de la carte, repères posés sur la carte, que la densité ne redimensionne pas'],
   ['.lyra-map__attribution', 'attribution de la carte : une ligne de texte xs, que la densité ne redimensionne pas'],
-  // The text of an LyraMapLine (Text) is a label of the drawing, set at the middle of its line: one line of xs text in a
+  // The text of a LyraMapLine (Text) is a label of the drawing, set at the middle of its line: one line of xs text in a
   // thin plate (padding 0.125rem), without pointer, as the attribution is. A page density would make the labels of
   // the map grow while its tiles, lines and markers keep their size.
   ['.lyra-map__line-text', 'texte d\x27un tracé de la carte : une ligne de texte xs posée sur le dessin, sans pointeur, que la densité ne redimensionne pas'],

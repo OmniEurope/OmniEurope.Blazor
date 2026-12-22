@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One freehand line of an <see cref="LyraInkCanvas"/>: a colour, a width and the sampled points, put down
+/// One freehand line of a <see cref="LyraInkCanvas"/>: a colour, a width and the sampled points, put down
 /// between a pointer press and its release.
 /// </summary>
 /// <remarks>

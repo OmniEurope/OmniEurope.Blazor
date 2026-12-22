@@ -7,13 +7,13 @@ namespace LyraEuropa.Blazor.Components;
 /// <summary>
 /// An entry of <see cref="LyraOverflowMenu"/>, <see cref="LyraContextMenu"/>, <see cref="LyraSplitButton"/>
 /// or <see cref="LyraProfileMenu"/> that unfolds a list of <see cref="LyraMenuItem"/> (and, for a deeper
-/// level, other <see cref="LyraSubMenu"/>) beside it. Usable wherever an <see cref="LyraMenuItem"/> is.
+/// level, other <see cref="LyraSubMenu"/>) beside it. Usable wherever a <see cref="LyraMenuItem"/> is.
 /// The entry is a <c>role="menuitem"</c> with <c>aria-haspopup="menu"</c> and <c>aria-expanded</c>, and
 /// owns a nested <c>role="menu"</c> named by it. A click, Enter or Space on the entry opens or closes the
 /// list and never closes the menu nor raises an action; the arrow toward the inline end opens it with
 /// the focus on its first item, the arrow back or Escape closes that list alone, the pointer opens it by
 /// hovering the entry; opening one list closes the one that was open at the same level, and so does a scroll
-/// of the list that holds the entry (the list is drawn beside its entry, which the scroll moves away). Choosing an
+/// of the list that holds the entry (the list is drawn beside its entry, which the scroll moves away). Choosing a
 /// <see cref="LyraMenuItem"/> in a list closes the whole menu, as in the top level.
 /// </summary>
 public partial class LyraSubMenu
@@ -42,7 +42,7 @@ public partial class LyraSubMenu
     public string? Label { get; set; }
 
     /// <summary>
-    /// The icon before the label, in general an <see cref="LyraIcon"/>; decorative, the label names the
+    /// The icon before the label, in general a <see cref="LyraIcon"/>; decorative, the label names the
     /// entry. Without one the label keeps its column, so the labels of a menu stay aligned.
     /// </summary>
     [Parameter]

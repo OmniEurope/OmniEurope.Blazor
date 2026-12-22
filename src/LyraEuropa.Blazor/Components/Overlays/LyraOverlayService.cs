@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Opens the package's dialogs and shows its notifications, drawn by an <see cref="LyraComponentsHost"/>.
+/// Opens the package's dialogs and shows its notifications, drawn by a <see cref="LyraComponentsHost"/>.
 /// Registered as a scoped service by the package's service registration; a host given none creates and
 /// owns its own. Dialogs stack: the last one opened is the one shown and the first one closed.
 /// Like the notifications, the dialogs can be opened and closed from any thread (a background service of

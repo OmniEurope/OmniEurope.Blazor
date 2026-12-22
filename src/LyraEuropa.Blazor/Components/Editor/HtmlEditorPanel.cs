@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>Which panel an <see cref="LyraHtmlEditor"/> shows under its toolbar besides the link field.</summary>
+/// <summary>Which panel a <see cref="LyraHtmlEditor"/> shows under its toolbar besides the link field.</summary>
 internal enum HtmlEditorPanel
 {
     /// <summary>No panel.</summary>

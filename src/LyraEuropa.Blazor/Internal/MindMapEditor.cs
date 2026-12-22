@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The edits and the selection of an <see cref="LyraMindMap"/>, shared by its keyboard, context
+/// The edits and the selection of a <see cref="LyraMindMap"/>, shared by its keyboard, context
 /// menu, toolbar, panel and script: every change of the document goes through
 /// <see cref="CommitAsync"/>, which records it in the history and raises
 /// <see cref="LyraMindMap.DocumentChanged"/>, and every change of the single selection raises

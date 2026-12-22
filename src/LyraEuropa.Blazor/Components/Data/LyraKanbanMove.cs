@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>A card the reader moved on an <see cref="LyraKanban{TItem}"/>, with the mouse or the keyboard.</summary>
+/// <summary>A card the reader moved on a <see cref="LyraKanban{TItem}"/>, with the mouse or the keyboard.</summary>
 /// <typeparam name="TItem">The type of the cards.</typeparam>
 /// <param name="Item">The card moved.</param>
 /// <param name="FromColumn">Key of the column it left.</param>

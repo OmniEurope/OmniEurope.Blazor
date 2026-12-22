@@ -6,7 +6,7 @@ using LyraEuropa.Blazor.Components;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// <c>FitTitle</c> tiles of an <see cref="LyraTileGrid"/> share one title size: the grid takes the longest of their
+/// <c>FitTitle</c> tiles of a <see cref="LyraTileGrid"/> share one title size: the grid takes the longest of their
 /// titles and carries it as a class, the tiles inherit it and compute the size from their own width in the
 /// stylesheet. A tile outside a grid keeps the step of its own title. The wiring is proved here (render and
 /// re-render); the size in pixels is measured in a real browser (see the showcase page Navigation tiles).

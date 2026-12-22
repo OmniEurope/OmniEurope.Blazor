@@ -390,6 +390,19 @@
   <data name="PanelMenuNoMatch" xml:space="preserve"><value>Ükski kirje ei vasta.</value></data>
   <data name="PasswordRevealLabel" xml:space="preserve"><value>Kuva parool</value></data>
   <data name="PasswordHideLabel" xml:space="preserve"><value>Peida parool</value></data>
+  <data name="PasswordStrengthLabel" xml:space="preserve"><value>Parooli tugevus</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>Nõrk</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>Rahuldav</value></data>
+  <data name="PasswordStrengthGood" xml:space="preserve"><value>Hea</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>Tugev</value></data>
+  <data name="PasswordStrengthStatus" xml:space="preserve"><value>Täidetud nõudeid: {0}/{1}</value></data>
+  <data name="PasswordCriterionLength" xml:space="preserve"><value>Vähemalt {0, plural, one {# märk} other {# märki}}</value></data>
+  <data name="PasswordCriterionUppercase" xml:space="preserve"><value>Vähemalt üks suurtäht</value></data>
+  <data name="PasswordCriterionLowercase" xml:space="preserve"><value>Vähemalt üks väiketäht</value></data>
+  <data name="PasswordCriterionDigit" xml:space="preserve"><value>Vähemalt üks number</value></data>
+  <data name="PasswordCriterionNonAlphanumeric" xml:space="preserve"><value>Vähemalt üks erimärk (mitte täht ega number)</value></data>
+  <data name="PasswordCriterionMet" xml:space="preserve"><value>täidetud</value></data>
+  <data name="PasswordCriterionUnmet" xml:space="preserve"><value>täitmata</value></data>
   <data name="ProfileMenuLabel" xml:space="preserve"><value>Profiilimenüü</value></data>
   <data name="ProgressLabel" xml:space="preserve"><value>Edenemine</value></data>
   <data name="ProgressValue" xml:space="preserve"><value>{0:0}%</value></data>

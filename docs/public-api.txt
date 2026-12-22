@@ -114,6 +114,7 @@ component LyraEuropa.Blazor.Components.LyraPanelMenu
 component LyraEuropa.Blazor.Components.LyraPanelMenuItem
 component LyraEuropa.Blazor.Components.LyraPassTracker
 component LyraEuropa.Blazor.Components.LyraPassword
+component LyraEuropa.Blazor.Components.LyraPasswordStrength
 component LyraEuropa.Blazor.Components.LyraPieSeries
 component LyraEuropa.Blazor.Components.LyraPopover
 component LyraEuropa.Blazor.Components.LyraProfileMenu
@@ -373,6 +374,7 @@ ctor public LyraEuropa.Blazor.Components.LyraPanelMenuItem()
 ctor public LyraEuropa.Blazor.Components.LyraPassTracker()
 ctor public LyraEuropa.Blazor.Components.LyraPassTrackerItem(System.String Text, System.Int32 Passes, System.Int32 Completed = 0, System.Boolean InProgress = false)
 ctor public LyraEuropa.Blazor.Components.LyraPassword()
+ctor public LyraEuropa.Blazor.Components.LyraPasswordStrength()
 ctor public LyraEuropa.Blazor.Components.LyraPieSeries()
 ctor public LyraEuropa.Blazor.Components.LyraPopover()
 ctor public LyraEuropa.Blazor.Components.LyraPreference(System.String Key, System.String? Value, System.DateTimeOffset UpdatedAt, System.DateTimeOffset? ReceivedAt = null)
@@ -1355,6 +1357,7 @@ method protected override LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelec
 method protected override LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelection>.TryParseValueFromString(System.String? value, out TSelection result, out System.String validationErrorMessage) : System.Boolean
 method protected override LyraEuropa.Blazor.Components.LyraLoadingBar.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraLoadingBar.OnInitialized() : System.Void
+method protected override LyraEuropa.Blazor.Components.LyraLoadingBar.OnParametersSet() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraLogViewer.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraLogViewer.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
 method protected override LyraEuropa.Blazor.Components.LyraLogViewer.OnParametersSet() : System.Void
@@ -1422,6 +1425,9 @@ method protected override LyraEuropa.Blazor.Components.LyraPassTracker.OnParamet
 method protected override LyraEuropa.Blazor.Components.LyraPassword.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraPassword.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
 method protected override LyraEuropa.Blazor.Components.LyraPassword.TryParseValueFromString(System.String? value, out System.String result, out System.String validationErrorMessage) : System.Boolean
+method protected override LyraEuropa.Blazor.Components.LyraPasswordStrength.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override LyraEuropa.Blazor.Components.LyraPasswordStrength.OnParametersSet() : System.Void
+method protected override LyraEuropa.Blazor.Components.LyraPasswordStrength.OnParametersSetAsync() : System.Threading.Tasks.Task
 method protected override LyraEuropa.Blazor.Components.LyraPieSeries.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraPieSeries.OnParametersSet() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraPopover.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
@@ -2555,6 +2561,7 @@ method public static LyraEuropa.Blazor.Components.LyraKanbanColumn.op_Equality(L
 method public static LyraEuropa.Blazor.Components.LyraKanbanColumn.op_Inequality(LyraEuropa.Blazor.Components.LyraKanbanColumn? left, LyraEuropa.Blazor.Components.LyraKanbanColumn? right) : System.Boolean
 method public static LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>.op_Equality(LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>? left, LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>? right) : System.Boolean
 method public static LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>.op_Inequality(LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>? left, LyraEuropa.Blazor.Components.LyraKanbanMove<TItem>? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.LyraLoadingState.Background() : System.IDisposable
 method public static LyraEuropa.Blazor.Components.LyraLogLine.op_Equality(LyraEuropa.Blazor.Components.LyraLogLine? left, LyraEuropa.Blazor.Components.LyraLogLine? right) : System.Boolean
 method public static LyraEuropa.Blazor.Components.LyraLogLine.op_Inequality(LyraEuropa.Blazor.Components.LyraLogLine? left, LyraEuropa.Blazor.Components.LyraLogLine? right) : System.Boolean
 method public static LyraEuropa.Blazor.Components.LyraMailRenderOptions.op_Equality(LyraEuropa.Blazor.Components.LyraMailRenderOptions? left, LyraEuropa.Blazor.Components.LyraMailRenderOptions? right) : System.Boolean
@@ -3767,6 +3774,7 @@ property public LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelection>.Mult
 property public LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelection>.Options : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraOption<TValue>> {get(public);set(public)} [Parameter, EditorRequired]
 property public LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelection>.ReadOnly : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraListBox<TValue,TSelection>.VisibleRows : System.Int32 {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraLoadingBar.Delay : System.TimeSpan {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraLoadingBar.Label : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraLoadingBar.Mode : LyraEuropa.Blazor.Components.LyraLoadingBarMode {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraLoadingState.Loading : System.Boolean {get(public)}
@@ -4170,6 +4178,15 @@ property public LyraEuropa.Blazor.Components.LyraPassword.ReadOnly : System.Bool
 property public LyraEuropa.Blazor.Components.LyraPassword.RevealLabel : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraPassword.Revealable : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraPassword.SelectOnFocus : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraPasswordStrength.Label : System.String? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraPasswordStrength.MinimumLength : System.Int32 {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraPasswordStrength.RequireDigit : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraPasswordStrength.RequireLowercase : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraPasswordStrength.RequireNonAlphanumeric : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraPasswordStrength.RequireUppercase : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraPasswordStrength.Satisfied : System.Boolean {get(public)}
+property public LyraEuropa.Blazor.Components.LyraPasswordStrength.SatisfiedChanged : Microsoft.AspNetCore.Components.EventCallback<System.Boolean> {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraPasswordStrength.Value : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraPieSeries.Data : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraChartSlice> {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraPieSeries.Donut : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraPieSeries.FormatValue : System.Func<System.Double,System.String>? {get(public);set(public)} [Parameter]
@@ -5134,6 +5151,7 @@ type public LyraEuropa.Blazor.Components.LyraPanelMenuItem [class] : LyraEuropa.
 type public LyraEuropa.Blazor.Components.LyraPassTracker [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent
 type public LyraEuropa.Blazor.Components.LyraPassTrackerItem [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.LyraPassTrackerItem>
 type public LyraEuropa.Blazor.Components.LyraPassword [class] : LyraEuropa.Blazor.Components.LyraInputBase<System.String>, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IAsyncDisposable, System.IDisposable
+type public LyraEuropa.Blazor.Components.LyraPasswordStrength [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent
 type public LyraEuropa.Blazor.Components.LyraPieLabels [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
 type public LyraEuropa.Blazor.Components.LyraPieSeries [class] : Microsoft.AspNetCore.Components.ComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public LyraEuropa.Blazor.Components.LyraPopover [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IAsyncDisposable

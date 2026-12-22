@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The sizes of the texts an <see cref="LyraMindMap"/> draws: measured by the browser when it has
+/// The sizes of the texts a <see cref="LyraMindMap"/> draws: measured by the browser when it has
 /// measured the same text, estimated otherwise, and the node boxes that follow from them.
 /// </summary>
 internal sealed class MindMapLabelSizes(MindMapModel model)

@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Which editor the header filter menu of a date column holds (the <c>HeaderMenuDateFilter</c> parameter of an
+/// Which editor the header filter menu of a date column holds (the <c>HeaderMenuDateFilter</c> parameter of a
 /// <see cref="LyraDataGrid{TItem}"/> or of one <see cref="LyraDataGridColumn{TItem}"/>). Both read and write the
 /// same encoded filter value, so a value set from one is shown by the other.
 /// </summary>

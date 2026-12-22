@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>One step of an <see cref="LyraBreadcrumb"/>: a link, or the current page.</summary>
+/// <summary>One step of a <see cref="LyraBreadcrumb"/>: a link, or the current page.</summary>
 public partial class LyraBreadcrumbItem
 {
     /// <summary>The address of the step, checked by the package's URI policy. Null, the default, draws the step as text.</summary>

@@ -9,7 +9,7 @@ namespace LyraEuropa.Blazor.Showcase.Back.Components.Preferences;
 /// <summary>The checks of the request itself, before anything reaches the database.</summary>
 public static class VisitorPreferenceValidator
 {
-    /// <summary>The deepest JSON nesting a value may have; OE's own values nest two or three levels.</summary>
+    /// <summary>The deepest JSON nesting a value may have; the library's own values nest two or three levels.</summary>
     public const int MaxJsonDepth = 32;
 
     private static readonly JsonDocumentOptions JsonOptions = new() { MaxDepth = MaxJsonDepth };

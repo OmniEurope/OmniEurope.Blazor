@@ -4,7 +4,7 @@
 
 @* A guided sequence: the progress, the list of steps (a step already reached can be clicked back
    to), the current step in one body the step buttons control, and the navigation at the foot. The
-   wizard draws no overlay of its own, so it sits as well in a page as in an LyraDialog. *@
+   wizard draws no overlay of its own, so it sits as well in a page as in a LyraDialog. *@
 <div @attributes="AdditionalAttributes" id="@EffectiveId" class="@Css("lyra-wizard", IsFlexibleBody ? "lyra-wizard--flexible" : null)">
     <LyraProgressBar Class="lyra-wizard__progress" Value="Progress" Label="@Localize("WizardProgress")" ValueText="@PositionText" />
     <CascadingValue Value="SharedPanel">

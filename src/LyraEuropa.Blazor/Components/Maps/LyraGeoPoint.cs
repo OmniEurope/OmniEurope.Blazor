@@ -2,7 +2,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// A place on the Earth in decimal degrees (WGS 84, the coordinates of a GPS or of OpenStreetMap): the latitude, north
-/// positive, and the longitude, east positive. An <see cref="LyraMap"/> draws it in Web Mercator, which cannot show the
+/// positive, and the longitude, east positive. A <see cref="LyraMap"/> draws it in Web Mercator, which cannot show the
 /// poles: a latitude beyond <see cref="MaxLatitude"/> north or south is drawn on that limit.
 /// </summary>
 /// <param name="Latitude">Degrees north of the equator, -90 to 90 (south is negative).</param>

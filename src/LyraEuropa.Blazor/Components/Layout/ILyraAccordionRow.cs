@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an <see cref="LyraAccordionContext"/> needs from a registered row to close it when a peer
+/// What a <see cref="LyraAccordionContext"/> needs from a registered row to close it when a peer
 /// opens in single mode: whether it is open, and the close that reports the change.
 /// </summary>
 internal interface ILyraAccordionRow

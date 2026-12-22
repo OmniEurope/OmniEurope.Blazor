@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>How an <see cref="LyraSortableList{TItem}"/> lays its items out.</summary>
+/// <summary>How a <see cref="LyraSortableList{TItem}"/> lays its items out.</summary>
 public enum LyraSortableLayout
 {
     /// <summary>One item under the other; the up and down arrows move the item carried from the keyboard.</summary>

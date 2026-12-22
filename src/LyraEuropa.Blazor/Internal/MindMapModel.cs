@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The document an <see cref="LyraMindMap"/> draws, with the indexes its drawing reads: the nodes
+/// The document a <see cref="LyraMindMap"/> draws, with the indexes its drawing reads: the nodes
 /// that can be drawn (a valid, unique identifier), the links whose two ends are drawn, the notes
 /// grouped by node, and the next free <c>node_N</c> number.
 /// </summary>

@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The document an <see cref="LyraDocumentEditor"/> edits: a list of paragraphs. The model is neutral on purpose:
+/// The document a <see cref="LyraDocumentEditor"/> edits: a list of paragraphs. The model is neutral on purpose:
 /// the package knows no document format, so the host converts its own document to these values and applies the
 /// <see cref="LyraDocumentChangeSet"/> the editor reports back to it.
 /// </summary>

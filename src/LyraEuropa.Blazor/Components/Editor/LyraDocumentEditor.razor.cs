@@ -5,7 +5,7 @@ namespace LyraEuropa.Blazor.Components;
 /// <summary>
 /// A minimal structured editor for a document the host converted to <see cref="LyraDocument"/>: the text of its runs is
 /// edited in place, its fields are filled in with the input that matches their kind, and a paragraph may carry a drawing.
-/// It reports what changed as an <see cref="LyraDocumentChangeSet"/>; it has no formatting toolbar and no paragraph editing.
+/// It reports what changed as a <see cref="LyraDocumentChangeSet"/>; it has no formatting toolbar and no paragraph editing.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -27,7 +27,7 @@ namespace LyraEuropa.Blazor.Components;
 /// </para>
 /// <para>
 /// With <see cref="AllowDrawings"/> each paragraph has an "Insert a drawing" (then "Replace the drawing") button that opens a
-/// dialog around an <see cref="LyraInkCanvas"/> shaped like the paragraph's drawing sheet (400 by 150 points for a new
+/// dialog around a <see cref="LyraInkCanvas"/> shaped like the paragraph's drawing sheet (400 by 150 points for a new
 /// one); validating stores the strokes and a transparent PNG in the change set and draws the strokes under the paragraph,
 /// as an inline SVG, so no <c>data:</c> address is involved. The paragraph shows each stroke as one line of its width:
 /// the pen pressure shapes only the PNG. <see cref="ReadOnly"/> turns all editing off.

@@ -2,7 +2,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// A vertical navigation menu of <see cref="LyraPanelMenuItem"/>, groups folding their entries, the
-/// entry of the current route marked; down to its icons on the rail of an <see cref="LyraSidebar"/>.
+/// entry of the current route marked; down to its icons on the rail of a <see cref="LyraSidebar"/>.
 /// </summary>
 public partial class LyraPanelMenu
 {

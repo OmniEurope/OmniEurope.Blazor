@@ -6,7 +6,7 @@ using System.Xml;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Writes an <see cref="LyraTableExportDocument"/> as an Office Open XML workbook (<c>.xlsx</c>) with nothing
+/// Writes a <see cref="LyraTableExportDocument"/> as an Office Open XML workbook (<c>.xlsx</c>) with nothing
 /// but the base library: a zip of the few SpreadsheetML parts a spreadsheet needs, so it runs in WebAssembly
 /// too. One sheet named after the title, a bold frozen heading row with a filter, then one row per exported
 /// row: numbers as numbers, dates as dates (the wall-clock time of their offset; a date before March 1900,

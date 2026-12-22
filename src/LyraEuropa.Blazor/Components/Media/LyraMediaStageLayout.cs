@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>How an <see cref="LyraMediaStage{TItem}"/> places its items.</summary>
+/// <summary>How a <see cref="LyraMediaStage{TItem}"/> places its items.</summary>
 public enum LyraMediaStageLayout
 {
     /// <summary>

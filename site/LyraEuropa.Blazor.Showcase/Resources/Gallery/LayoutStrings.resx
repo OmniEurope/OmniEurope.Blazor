@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="StacksTitle" xml:space="preserve"><value>Stacks</value></data>
-  <data name="StacksDescription" xml:space="preserve"><value>A stack lines its items up in one direction, with a gap from the spacing scale, a cross-axis alignment, a distribution along the axis, and a behaviour once a row runs out of room. It has no wrap parameter: a row that must wrap is an LyraRow.</value></data>
+  <data name="StacksDescription" xml:space="preserve"><value>A stack lines its items up in one direction, with a gap from the spacing scale, a cross-axis alignment, a distribution along the axis, and a behaviour once a row runs out of room. It has no wrap parameter: a row that must wrap is a LyraRow.</value></data>
   <data name="StacksSettingsTitle" xml:space="preserve"><value>Stack</value></data>
   <data name="StacksSettingsDescription" xml:space="preserve"><value>These settings drive the preview stack.</value></data>
   <data name="StacksOrientation" xml:space="preserve"><value>Orientation</value></data>
@@ -103,7 +103,7 @@
   <data name="RowsColumnsResponsiveTitle" xml:space="preserve"><value>Per breakpoint</value></data>
   <data name="RowsColumnsResponsiveExample" xml:space="preserve"><value>Span 12, SmallSpan 6, MediumSpan 4, LargeSpan 3: one, two, three then four per line as the window widens.</value></data>
   <data name="RowsColumnsGapsTitle" xml:space="preserve"><value>Gaps of a row</value></data>
-  <data name="RowsColumnsGapsDescription" xml:space="preserve"><value>The spacing scale on an LyraRow, from the tightest to the widest.</value></data>
+  <data name="RowsColumnsGapsDescription" xml:space="preserve"><value>The spacing scale on a LyraRow, from the tightest to the widest.</value></data>
   <data name="CardsTitle" xml:space="preserve"><value>Cards</value></data>
   <data name="CardsDescription" xml:space="preserve"><value>A card frames related content in three areas: an optional header, the body and an optional footer. An area that is left out is not drawn at all. A card takes a density of its own and has no variant; an action goes in the footer, as a button.</value></data>
   <data name="CardsSettingsTitle" xml:space="preserve"><value>Card</value></data>

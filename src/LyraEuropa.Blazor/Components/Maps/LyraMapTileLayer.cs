@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A layer of tiles an <see cref="LyraMap"/> draws over its base tiles (<see cref="LyraMap.TileUrl"/>) and under its lines
+/// A layer of tiles a <see cref="LyraMap"/> draws over its base tiles (<see cref="LyraMap.TileUrl"/>) and under its lines
 /// and markers: live traffic, a rain radar, a hillshade... Read from <see cref="TileUrl"/> like the base tiles (256-pixel
 /// Web Mercator tiles), drawn at <see cref="Opacity"/>, its <see cref="Attribution"/> shown after the base one while it is
 /// <see cref="Visible"/>.

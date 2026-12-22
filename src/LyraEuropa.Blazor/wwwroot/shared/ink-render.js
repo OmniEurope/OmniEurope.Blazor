@@ -1,4 +1,4 @@
-// The stroke renderer shared by the scripts that draw an LyraInkCanvas drawing: lyra-ink-canvas.js (the pad itself and
+// The stroke renderer shared by the scripts that draw a LyraInkCanvas drawing: lyra-ink-canvas.js (the pad itself and
 // its PNG export) and lyra-media-tile.js (the strokes laid over a video frame it exports). One renderer, so a stroke
 // looks the same on the pad, in an export and over a picture.
 //

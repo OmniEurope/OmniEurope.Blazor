@@ -7,7 +7,7 @@ using LyraEuropa.Blazor.Components;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// What the OE demo recette asked of the menus and selectors: closing on a press outside, disabled
+/// What the demo review asked of the menus and selectors: closing on a press outside, disabled
 /// options that read as such, a select bar that scrolls under chevrons, the searched letters marked
 /// in the suggestions, and a file field that lists, adds and removes files.
 /// </summary>

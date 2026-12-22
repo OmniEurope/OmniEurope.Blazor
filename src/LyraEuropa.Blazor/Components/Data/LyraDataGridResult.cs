@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>What an <see cref="LyraDataGrid{TItem}"/> <c>Load</c> callback returns for one <see cref="LyraDataGridLoadRequest"/>.</summary>
+/// <summary>What a <see cref="LyraDataGrid{TItem}"/> <c>Load</c> callback returns for one <see cref="LyraDataGridLoadRequest"/>.</summary>
 /// <typeparam name="TItem">Type of the grid rows.</typeparam>
 /// <param name="Items">The rows of the requested window only, already sorted and filtered by the loader.</param>
 /// <param name="TotalCount">

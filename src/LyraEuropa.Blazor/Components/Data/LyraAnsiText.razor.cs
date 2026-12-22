@@ -3,7 +3,7 @@ namespace LyraEuropa.Blazor.Components;
 /// <summary>
 /// A line of terminal output with its ANSI escape sequences read: colours, bold, faint, italic and
 /// underline are drawn and no <c>[</c> or escape character is left in the text. For a cell of a grid or a
-/// line outside an <see cref="LyraLogViewer"/>, which does the same for its own lines through
+/// line outside a <see cref="LyraLogViewer"/>, which does the same for its own lines through
 /// <see cref="LyraLogViewer.AnsiMode"/>. The text passed in is never changed; only what is displayed is.
 /// </summary>
 /// <remarks>

@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>When the browser loads an <see cref="LyraImage"/>: its <c>loading</c> attribute.</summary>
+/// <summary>When the browser loads a <see cref="LyraImage"/>: its <c>loading</c> attribute.</summary>
 public enum LyraImageLoading
 {
     /// <summary>Loads at once, wherever the image is on the page (<c>loading="eager"</c>).</summary>

@@ -2,7 +2,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// The section of a settings page that holds the actions that cannot be undone (deleting a project,
-/// resetting an account): an <see cref="LyraSettingsSection"/> whose rim and heading take the palette's
+/// resetting an account): a <see cref="LyraSettingsSection"/> whose rim and heading take the palette's
 /// danger colour, in every theme and both modes, and a region named by its level 2 heading. Place one
 /// <see cref="LyraSettingsDangerAction"/> per action inside.
 /// </summary>

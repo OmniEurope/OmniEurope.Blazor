@@ -3,7 +3,7 @@
 @implements IAsyncDisposable
 
 @* A live video tile. The video is a <video> whose srcObject lyra-media-tile.js sets to the MediaStream the application owns;
-   over it come the optional drawing layer (an LyraInkCanvas the script lays exactly over the picture, through custom
+   over it come the optional drawing layer (a LyraInkCanvas the script lays exactly over the picture, through custom
    properties), then the optional state of the stream (Status) in the middle, then the chips: status icons at the top start, the action bar at the top end (host actions, pop-out, full screen), the name at the bottom start.
    The chips are over a translucent scrim so they read on any video, and let the pointer through to the drawing except
    for the buttons. The drawing toolbar sits above the stage, never over the picture. With Zoomable, the action bar also

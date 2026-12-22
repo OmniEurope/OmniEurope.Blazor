@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>How an <see cref="LyraImage"/> fills the box its width and height give it.</summary>
+/// <summary>How a <see cref="LyraImage"/> fills the box its width and height give it.</summary>
 public enum LyraImageFit
 {
     /// <summary>No <c>object-fit</c> rule: the browser's default rendering. The default.</summary>

@@ -585,7 +585,7 @@ public sealed class ShowcaseThemeStateTests
 
     /// <summary>
     /// The stylesheet redeclares its tokens on every theme scope: a value written on :root alone is
-    /// shadowed inside an LyraThemeScope. The export names the scope in every mode.
+    /// shadowed inside a LyraThemeScope. The export names the scope in every mode.
     /// </summary>
     [Fact]
     public async Task Export_TargetsTheThemeScopeInLightDarkAndSystem()

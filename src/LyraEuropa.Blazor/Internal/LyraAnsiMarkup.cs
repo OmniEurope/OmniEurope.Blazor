@@ -11,7 +11,7 @@ internal readonly struct AnsiPiece(string text, LyraAnsiSegment? style, bool mat
 }
 
 /// <summary>
-/// Turns a line that may hold ANSI sequences into what is displayed for an <see cref="LyraAnsiMode"/>,
+/// Turns a line that may hold ANSI sequences into what is displayed for a <see cref="LyraAnsiMode"/>,
 /// shared by <see cref="LyraAnsiText"/> and <see cref="LyraLogViewer"/> so both draw a line the same way.
 /// A search runs on the displayed text (the text without its sequences in <see cref="LyraAnsiMode.Render"/>
 /// and <see cref="LyraAnsiMode.Hide"/>, the line as written in <see cref="LyraAnsiMode.Raw"/>), and a match

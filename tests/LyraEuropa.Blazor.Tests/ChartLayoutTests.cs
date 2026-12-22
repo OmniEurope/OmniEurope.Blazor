@@ -8,7 +8,7 @@ namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
 /// Where the parts of a chart land relative to each other, and the gauge's arc. Each test pins a
-/// defect the OE Demo review found: gauges standing on their edge, a line series filled as a polygon,
+/// defect the demo review found: gauges standing on their edge, a line series filled as a polygon,
 /// column series covering each other, labels beside the wrong column, bars drawn on unturned axes.
 /// </summary>
 public sealed class ChartLayoutTests : LyraBunitContext

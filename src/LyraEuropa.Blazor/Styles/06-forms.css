@@ -173,6 +173,17 @@ select.lyra-input.lyra-input--large:not([multiple]):not([size]) { block-size: ca
    of the icon (21 px under a 28 px field, measured on 2026-09-21). An application that changes the
    height of the fields sets --lyra-password-toggle-size. */
 .lyra-password__toggle--icon { align-items: center; aspect-ratio: 1; display: inline-flex; flex: 0 0 auto; inline-size: var(--lyra-password-toggle-size, var(--lyra-control-height)); justify-content: center; padding: 0; }
+/* The criteria of a new password (LyraPasswordStrength), as many side by side as fit, then the bar between its
+   name and its level. A criterion met changes its icon as well as its colour. */
+.lyra-password-strength { display: grid; font-size: var(--lyra-font-size-sm); gap: var(--lyra-space-sm); min-inline-size: 0; }
+.lyra-password-strength__criteria { display: grid; gap: var(--lyra-space-xs) var(--lyra-space-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); list-style: none; margin: 0; padding: 0; }
+.lyra-password-strength__criterion { --lyra-icon-size: 1rem; align-items: center; color: var(--lyra-color-text-muted); display: flex; gap: var(--lyra-space-xs); }
+.lyra-password-strength__criterion .lyra-icon { flex: none; }
+.lyra-password-strength__criterion--met { color: var(--lyra-color-success); }
+.lyra-password-strength__meter { --lyra-progress-thickness: 0.375rem; align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-xs) var(--lyra-space-sm); }
+.lyra-password-strength__meter--empty { visibility: hidden; }
+.lyra-password-strength__meter .lyra-progress { flex: 1 1 10rem; }
+.lyra-password-strength__meter .lyra-progress__label { font-weight: 600; }
 .lyra-text-area { display: grid; gap: var(--lyra-space-xs); }
 .lyra-text-area__input { line-height: 1.45; min-height: calc(var(--lyra-control-height) * 2.3); resize: vertical; }
 .lyra-text-area__count { color: var(--lyra-color-text-muted); font-size: var(--lyra-font-size-sm); justify-self: end; }
@@ -403,7 +414,7 @@ select.lyra-input.lyra-input--large:not([multiple]):not([size]) { block-size: ca
 .lyra-selectable-card--selected .lyra-selectable-card__box { background: var(--lyra-color-accent-fill); border-color: var(--lyra-color-accent-fill); }
 .lyra-selectable-card--selected .lyra-selectable-card__box::before { opacity: 1; }
 /* LyraSelectableCard.Tone: one set of five colours per tone, read by the rules that follow. An untoned card never meets
-   them and keeps the rules above. The card shows its colour at rest too: the icon on a square tinted with it, as on an
+   them and keeps the rules above. The card shows its colour at rest too: the icon on a square tinted with it, as on a
    LyraNavTile. Once chosen the card itself wears the tint, so the square takes the surface to stay visible. */
 .lyra-selectable-card--neutral { --lyra-selectable-card-tone: var(--lyra-color-text-muted); --lyra-selectable-card-tint: var(--lyra-color-surface-muted); --lyra-selectable-card-fill: var(--lyra-color-neutral-fill); --lyra-selectable-card-ink: var(--lyra-color-text); }
 .lyra-selectable-card--accent { --lyra-selectable-card-tone: var(--lyra-color-accent-strong); --lyra-selectable-card-tint: var(--lyra-color-accent-subtle); --lyra-selectable-card-fill: var(--lyra-color-accent-fill); --lyra-selectable-card-ink: var(--lyra-color-on-accent-fill); }

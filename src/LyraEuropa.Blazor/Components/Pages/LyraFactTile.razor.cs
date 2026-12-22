@@ -3,7 +3,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// A tile of facts about one thing (a run's source, its status and timing): a title, then rows of icon, label
-/// and value that line up, from one row to the next and from one tile to the next in an <see cref="LyraTileGrid"/>
+/// and value that line up, from one row to the next and from one tile to the next in a <see cref="LyraTileGrid"/>
 /// (the icon and the label columns have a width of their own, the value takes the rest). In a tile narrower than
 /// 18rem of content (four tiles on a row of a tile grid) a row leaves those columns and puts its term and its value on one
 /// line whenever they fit together; only a row whose value does not fit beside its term puts the value on a second
@@ -36,7 +36,7 @@ public partial class LyraFactTile : IAsyncDisposable
     [Parameter, EditorRequired]
     public string Title { get; set; } = string.Empty;
 
-    /// <summary>A decorative icon before the title, in general an <see cref="LyraIcon"/>. None when not given.</summary>
+    /// <summary>A decorative icon before the title, in general a <see cref="LyraIcon"/>. None when not given.</summary>
     [Parameter]
     public RenderFragment? Icon { get; set; }
 
@@ -49,7 +49,7 @@ public partial class LyraFactTile : IAsyncDisposable
 
     /// <summary>
     /// Makes the tile a button, named by its content. Cannot be combined with <see cref="Href"/>. A row of the tile cannot
-    /// then have an <see cref="LyraFactTileRow.Href"/>, and no interactive element may sit in its rows or its
+    /// then have a <see cref="LyraFactTileRow.Href"/>, and no interactive element may sit in its rows or its
     /// <see cref="Icon"/>: nesting it in a button is invalid and is not detected.
     /// </summary>
     [Parameter]
@@ -58,13 +58,13 @@ public partial class LyraFactTile : IAsyncDisposable
     /// <summary>
     /// Makes the tile a link to this path or address (relative, http, https, mailto or tel; any other scheme is
     /// refused), named and drawn like the button of <see cref="OnClick"/>. Null, the default, leaves a plain group.
-    /// Cannot be combined with <see cref="OnClick"/>; a row of the tile cannot then have an <see cref="LyraFactTileRow.Href"/>.
+    /// Cannot be combined with <see cref="OnClick"/>; a row of the tile cannot then have a <see cref="LyraFactTileRow.Href"/>.
     /// </summary>
     [Parameter]
     public string? Href { get; set; }
 
     /// <summary>
-    /// In an <see cref="LyraTileGrid"/>, the tile spans two columns instead of one where the grid has two or
+    /// In a <see cref="LyraTileGrid"/>, the tile spans two columns instead of one where the grid has two or
     /// more. Ignored elsewhere. False by default.
     /// </summary>
     [Parameter]

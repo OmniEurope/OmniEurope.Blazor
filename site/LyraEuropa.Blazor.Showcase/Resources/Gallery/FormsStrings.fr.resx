@@ -130,4 +130,21 @@
   <data name="ValidationInlineKeysTitle" xml:space="preserve"><value>Touches d&apos;une ligne en place</value></data>
   <data name="ValidationInlineKeysDescription" xml:space="preserve"><value>LyraInlineFormKeyHost enregistre les éditeurs qu&apos;il entoure sur Ctrl+Entrée (Cmd+Entrée sur Mac) et annule sur Échap ; une Entrée seule ajoute toujours une ligne dans la zone de texte.</value></data>
   <data name="NumbersDurationTitle" xml:space="preserve"><value>Durée</value></data>
+  <data name="PasswordStrengthTitle" xml:space="preserve"><value>Robustesse du mot de passe</value></data>
+  <data name="PasswordStrengthDescription" xml:space="preserve"><value>Les critères d&apos;un nouveau mot de passe, remplis ou non pendant la frappe, avec une barre et un niveau. Ils reprennent la politique du serveur.</value></data>
+  <data name="PasswordStrengthSettingsTitle" xml:space="preserve"><value>Politique de mot de passe</value></data>
+  <data name="PasswordStrengthSettingsDescription" xml:space="preserve"><value>Chaque critère se désactive, pour que la liste dise exactement ce que le serveur demande.</value></data>
+  <data name="PasswordStrengthLength" xml:space="preserve"><value>Longueur minimale</value></data>
+  <data name="PasswordStrengthLengthDescription" xml:space="preserve"><value>Le nombre de caractères demandé ; aucune retire le critère.</value></data>
+  <data name="PasswordStrengthLengthNone" xml:space="preserve"><value>Aucune</value></data>
+  <data name="PasswordStrengthUppercase" xml:space="preserve"><value>Lettre majuscule</value></data>
+  <data name="PasswordStrengthUppercaseDescription" xml:space="preserve"><value>Demande une lettre de A à Z.</value></data>
+  <data name="PasswordStrengthLowercase" xml:space="preserve"><value>Lettre minuscule</value></data>
+  <data name="PasswordStrengthLowercaseDescription" xml:space="preserve"><value>Demande une lettre de a à z.</value></data>
+  <data name="PasswordStrengthDigit" xml:space="preserve"><value>Chiffre</value></data>
+  <data name="PasswordStrengthDigitDescription" xml:space="preserve"><value>Demande un chiffre de 0 à 9.</value></data>
+  <data name="PasswordStrengthNonAlphanumeric" xml:space="preserve"><value>Caractère spécial</value></data>
+  <data name="PasswordStrengthNonAlphanumericDescription" xml:space="preserve"><value>Demande un caractère qui n&apos;est ni une lettre ni un chiffre, comme une espace ou une lettre accentuée.</value></data>
+  <data name="PasswordStrengthPreviewTitle" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="PasswordStrengthLengthOnlyTitle" xml:space="preserve"><value>Longueur seule</value></data>
 </root>

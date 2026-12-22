@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What the helpers of an <see cref="LyraMindMap"/> (editor, viewport, context menu, keyboard,
+/// What the helpers of a <see cref="LyraMindMap"/> (editor, viewport, context menu, keyboard,
 /// gestures) need from the component: its parameters, its texts, and the notifications it raises.
 /// Taking this rather than the component keeps the helpers from depending on it.
 /// </summary>

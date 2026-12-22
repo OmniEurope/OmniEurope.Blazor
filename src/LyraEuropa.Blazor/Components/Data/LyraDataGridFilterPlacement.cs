@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>Where an <see cref="LyraDataGrid{TItem}"/> puts the filter editor of its columns (its <c>FilterPlacement</c> parameter).</summary>
+/// <summary>Where a <see cref="LyraDataGrid{TItem}"/> puts the filter editor of its columns (its <c>FilterPlacement</c> parameter).</summary>
 public enum LyraDataGridFilterPlacement
 {
     /// <summary>

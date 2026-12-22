@@ -157,7 +157,7 @@
   <data name="ContrastPair44" xml:space="preserve"><value>warning fill / surface</value></data>
   <data name="ContrastPair45" xml:space="preserve"><value>danger fill / surface</value></data>
   <data name="ContrastPair46" xml:space="preserve"><value>accent / surface</value></data>
-  <data name="ContrastPair47" xml:space="preserve"><value>border / surface (OE floor 1.7)</value></data>
+  <data name="ContrastPair47" xml:space="preserve"><value>border / surface (library floor 1.7)</value></data>
   <data name="LoadingContent" xml:space="preserve"><value>Loading the content</value></data>
   <!-- Demo texts: batch C -->
   <!-- Demo texts: batch A -->

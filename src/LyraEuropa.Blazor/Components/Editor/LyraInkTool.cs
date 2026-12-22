@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>What the pointer does on an <see cref="LyraInkCanvas"/>.</summary>
+/// <summary>What the pointer does on a <see cref="LyraInkCanvas"/>.</summary>
 public enum LyraInkTool
 {
     /// <summary>The pointer draws a stroke, in the colour and width of the pen.</summary>

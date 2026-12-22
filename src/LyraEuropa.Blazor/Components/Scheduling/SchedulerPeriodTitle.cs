@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The title of the period an <see cref="LyraScheduler"/> shows, in the patterns of its culture: the long date of a
+/// The title of the period a <see cref="LyraScheduler"/> shows, in the patterns of its culture: the long date of a
 /// day, the year and month of a month, and the first and last days of a week joined by the library's range text.
 /// Both days of a week are written in full, without the weekday, and the start drops the words it shares with the
 /// end: its shared tail where the culture writes the day first ("2 au 8 novembre 2026", "2 – 8 de noviembre de

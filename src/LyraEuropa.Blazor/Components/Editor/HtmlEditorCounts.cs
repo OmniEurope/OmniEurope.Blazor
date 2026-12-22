@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The word and character counts of the value of an <see cref="LyraHtmlEditor"/>, computed again only
+/// The word and character counts of the value of a <see cref="LyraHtmlEditor"/>, computed again only
 /// when the value changes: a render reads them several times, and counting parses the markup.
 /// </summary>
 internal sealed class HtmlEditorCounts

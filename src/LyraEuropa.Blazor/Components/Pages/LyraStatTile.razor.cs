@@ -3,7 +3,7 @@ namespace LyraEuropa.Blazor.Components;
 /// <summary>
 /// A key figure on a tile: an icon, the value, what it measures and an optional detail line. Given
 /// <see cref="OnClick"/>, the whole tile becomes one button that opens the figure's detail; given
-/// <see cref="Href"/>, one link to it. Either keeps the tile's place in an <see cref="LyraTileGrid"/> (same
+/// <see cref="Href"/>, one link to it. Either keeps the tile's place in a <see cref="LyraTileGrid"/> (same
 /// size as its neighbours, <see cref="DoubleWidth"/> honoured). The tile is built of spans, valid in a
 /// button and in a link; it never holds an interactive element of its own, with one supported exception:
 /// <see cref="Help"/>. A help mark is focusable, so it cannot sit inside the button or the link; with
@@ -64,7 +64,7 @@ public partial class LyraStatTile
     /// A help text for the tile, behind a "?" in its top inline-end corner, drawn and behaving as
     /// <see cref="LyraHeading.Help"/> and <see cref="LyraFormField.Help"/>: it shows on hover and on keyboard
     /// focus (the mark is in the Tab order) and is the mark's accessible description, never a part of the name
-    /// of the tile. The value keeps clear of the mark. Given an <see cref="LyraComponentBase.Id"/>, the mark has
+    /// of the tile. The value keeps clear of the mark. Given a <see cref="LyraComponentBase.Id"/>, the mark has
     /// the id <c>{Id}-help</c> and the text <c>{Id}-help-content</c>. With <see cref="OnClick"/> or
     /// <see cref="Href"/>, the tile is a <c>div</c> holding the button or the link (see the class remarks), and a
     /// click or Enter on the mark never raises <see cref="OnClick"/> nor follows <see cref="Href"/>. Null or
@@ -74,7 +74,7 @@ public partial class LyraStatTile
     public string? Help { get; set; }
 
     /// <summary>
-    /// In an <see cref="LyraTileGrid"/>, the tile spans two columns instead of one where the grid has two or
+    /// In a <see cref="LyraTileGrid"/>, the tile spans two columns instead of one where the grid has two or
     /// more. Ignored elsewhere. False by default.
     /// </summary>
     [Parameter]
@@ -83,7 +83,7 @@ public partial class LyraStatTile
     /// <summary>
     /// Lets the <see cref="Title"/> wrap onto as many lines as it needs, at the normal caption size, instead of
     /// keeping it on one line that shrinks, then is cut with an ellipsis. For a long caption such as
-    /// "Longest streak of correct answers". The tile grows taller, and in an <see cref="LyraTileGrid"/> with
+    /// "Longest streak of correct answers". The tile grows taller, and in a <see cref="LyraTileGrid"/> with
     /// equal heights (the default) every tile of the grid takes the height of the tallest, as with a detail
     /// line; with <c>EqualHeights="false"</c> only the tiles of that row do. Long words break rather than
     /// overflow. False by default: the caption stays on one line.

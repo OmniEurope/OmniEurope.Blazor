@@ -390,6 +390,19 @@
   <data name="PanelMenuNoMatch" xml:space="preserve"><value>Mikään kohta ei täsmää.</value></data>
   <data name="PasswordRevealLabel" xml:space="preserve"><value>Näytä salasana</value></data>
   <data name="PasswordHideLabel" xml:space="preserve"><value>Piilota salasana</value></data>
+  <data name="PasswordStrengthLabel" xml:space="preserve"><value>Salasanan vahvuus</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>Heikko</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>Kohtalainen</value></data>
+  <data name="PasswordStrengthGood" xml:space="preserve"><value>Hyvä</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>Vahva</value></data>
+  <data name="PasswordStrengthStatus" xml:space="preserve"><value>Täyttyneet ehdot: {0}/{1}</value></data>
+  <data name="PasswordCriterionLength" xml:space="preserve"><value>Vähintään {0, plural, one {# merkki} other {# merkkiä}}</value></data>
+  <data name="PasswordCriterionUppercase" xml:space="preserve"><value>Vähintään yksi iso kirjain</value></data>
+  <data name="PasswordCriterionLowercase" xml:space="preserve"><value>Vähintään yksi pieni kirjain</value></data>
+  <data name="PasswordCriterionDigit" xml:space="preserve"><value>Vähintään yksi numero</value></data>
+  <data name="PasswordCriterionNonAlphanumeric" xml:space="preserve"><value>Vähintään yksi erikoismerkki (ei kirjain eikä numero)</value></data>
+  <data name="PasswordCriterionMet" xml:space="preserve"><value>täyttyy</value></data>
+  <data name="PasswordCriterionUnmet" xml:space="preserve"><value>ei täyty</value></data>
   <data name="ProfileMenuLabel" xml:space="preserve"><value>Profiilivalikko</value></data>
   <data name="ProgressLabel" xml:space="preserve"><value>Edistyminen</value></data>
   <data name="ProgressValue" xml:space="preserve"><value>{0:0} %</value></data>

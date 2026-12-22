@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>Which rules separate the cells of an <see cref="LyraDataGrid{TItem}"/>.</summary>
+/// <summary>Which rules separate the cells of a <see cref="LyraDataGrid{TItem}"/>.</summary>
 public enum LyraDataGridLines
 {
     /// <summary>A rule under each row, the default.</summary>

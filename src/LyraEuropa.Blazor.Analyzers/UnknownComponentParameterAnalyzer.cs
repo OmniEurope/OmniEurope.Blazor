@@ -14,7 +14,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace LyraEuropa.Blazor.Analyzers;
 
 /// <summary>
-/// OE0001: an LyraEuropa.Blazor component given an attribute it cannot take. Three cases: a PascalCase
+/// OE0001: a LyraEuropa.Blazor component given an attribute it cannot take. Three cases: a PascalCase
 /// attribute it has no parameter for (the components capture unmatched attributes, so a removed or
 /// misspelled parameter would compile and silently become an HTML attribute); any attribute it has no
 /// parameter for, even lowercase, on a component that captures none (it would only fail at render);
@@ -396,7 +396,7 @@ internal static class UnknownComponentParameterRules
 
     internal static readonly DiagnosticDescriptor LowercaseRule = new(
         DiagnosticId,
-        "Lowercase class or id on an LyraEuropa.Blazor component",
+        "Lowercase class or id on a LyraEuropa.Blazor component",
         "{0} takes '{2}', not '{1}': write {2}=\"...\"",
         "LyraEuropa.Usage",
         DiagnosticSeverity.Error,

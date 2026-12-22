@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Whether an <see cref="LyraChart"/> keeps a minimum width (<see cref="LyraChart.MinWidth"/>): in a
+/// Whether a <see cref="LyraChart"/> keeps a minimum width (<see cref="LyraChart.MinWidth"/>): in a
 /// narrower card, a phone, the chart keeps it and scrolls sideways in its card, as a grid does, instead
 /// of shrinking until its text cannot be read.
 /// </summary>

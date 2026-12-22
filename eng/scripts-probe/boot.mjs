@@ -1,4 +1,4 @@
-// PLAN-001 recette line 1: the boot of an OE application from the package's own preference cache. The showcase
+// The boot of an application of the library from the package's own preference cache. The showcase
 // head loads lyra-boot.js in its documented default form (no attribute, no key of the host); a dark theme with a
 // non-default text size, control size and density is stored through the real appearance window, which writes
 // LyraPreferences' cache under omni:pref: and, through the outermost theme scope, the boot copy in that same

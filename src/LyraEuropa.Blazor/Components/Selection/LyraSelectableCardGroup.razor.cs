@@ -65,7 +65,7 @@ public partial class LyraSelectableCardGroup<TValue, TSelection> : ILyraSelectab
     public bool ShowCheckBox { get; set; } = true;
 
     /// <summary>
-    /// A number of columns, from 1 to 6, lays the cards out as an <see cref="LyraTileGrid"/> does: equal
+    /// A number of columns, from 1 to 6, lays the cards out as a <see cref="LyraTileGrid"/> does: equal
     /// widths, one height, <see cref="LyraSelectableCard.DoubleWidth"/> on two columns. Null, the default,
     /// stacks the cards one under the other, as before.
     /// </summary>

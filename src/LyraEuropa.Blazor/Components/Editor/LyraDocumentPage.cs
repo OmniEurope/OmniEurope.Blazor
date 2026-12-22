@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One page of an <see cref="LyraDocumentViewer"/>: a rendering of the host's document, in exactly one of three
+/// One page of a <see cref="LyraDocumentViewer"/>: a rendering of the host's document, in exactly one of three
 /// forms, an image served by address, a PNG held in memory, or HTML.
 /// </summary>
 /// <param name="Number">The number of the page in the document, from 1. It names the page for assistive technology.</param>

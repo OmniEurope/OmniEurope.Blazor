@@ -32,7 +32,7 @@ internal sealed class GanttBar(double x, double y, double width, double height, 
 }
 
 /// <summary>
-/// Everything an <see cref="LyraGantt"/> draws, in pixels: the rows, the two header tiers, the
+/// Everything a <see cref="LyraGantt"/> draws, in pixels: the rows, the two header tiers, the
 /// week-end columns, the today line and the dependency arrows. Pure, so every placement rule is tested
 /// without a render. Pixels rather than percentages because an arrow's path cannot mix the two, and
 /// because a zoom is a width per day: the chart grows and its container scrolls.

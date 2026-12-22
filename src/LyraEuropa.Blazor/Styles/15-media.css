@@ -72,7 +72,7 @@
 
 /* LyraMediaTile: a live video on a dark stage, 16:9 by default (--lyra-media-tile-aspect, as a ratio: 4 / 3). The video
    fills the stage and object-fit draws the picture in it (contain keeps all of it, cover fills the stage). The drawing
-   layer, an LyraInkCanvas, sits in .lyra-media-tile__picture, whose box lyra-media-tile.js sets from the picture
+   layer, a LyraInkCanvas, sits in .lyra-media-tile__picture, whose box lyra-media-tile.js sets from the picture
    the video really shows: --lyra-media-picture-left, -top, -width and -height, through the CSSOM (no style attribute).
    Without a picture the four are unset and the box has no size, so it shows nothing and takes no pointer. In cover the
    box is larger than the stage and the stage clips it. The ink frame is transparent over the video and has no border,

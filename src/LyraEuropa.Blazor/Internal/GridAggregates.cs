@@ -3,7 +3,7 @@ using System.Globalization;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The figures of the columns that declare an <see cref="LyraDataGridAggregate"/>: computed over every row the
+/// The figures of the columns that declare a <see cref="LyraDataGridAggregate"/>: computed over every row the
 /// grid holds for its footer row, over the rows of a group for that group's footer row, and written with the
 /// column's aggregate format.
 /// </summary>

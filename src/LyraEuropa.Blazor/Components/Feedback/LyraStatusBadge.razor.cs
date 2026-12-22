@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The badge of a status value: its colour, label, icon and explanation come from an
+/// The badge of a status value: its colour, label, icon and explanation come from a
 /// <see cref="LyraStatusMap{TValue}"/> the host builds once per status type. Given a
 /// <see cref="Timestamp"/> and a <see cref="StaleAfter"/> threshold, it also says when the value is
 /// stale, and turns stale on its own when the threshold passes while it is on screen.

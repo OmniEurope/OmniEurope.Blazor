@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>A key combination that runs a command of an <see cref="LyraHtmlEditor"/> in its visual face.</summary>
+/// <summary>A key combination that runs a command of a <see cref="LyraHtmlEditor"/> in its visual face.</summary>
 /// <param name="Keys">
 /// The combination, modifiers first and joined by <c>+</c>: <c>Ctrl+Shift+M</c>, <c>Alt+F</c>, <c>F9</c>.
 /// <c>Ctrl</c> also matches the Command key on a Mac. The history keys (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z) and

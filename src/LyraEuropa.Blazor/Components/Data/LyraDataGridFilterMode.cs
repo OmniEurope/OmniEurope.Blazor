@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>How an <see cref="LyraDataGrid{TItem}"/> builds a column filter (its <c>FilterMode</c> parameter).</summary>
+/// <summary>How a <see cref="LyraDataGrid{TItem}"/> builds a column filter (its <c>FilterMode</c> parameter).</summary>
 public enum LyraDataGridFilterMode
 {
     /// <summary>One input per filterable column, using the operator declared on the column.</summary>

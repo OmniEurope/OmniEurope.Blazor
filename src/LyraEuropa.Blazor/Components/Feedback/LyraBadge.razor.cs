@@ -11,7 +11,7 @@ public partial class LyraBadge
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
-    /// Icon drawn before the text, in general an <see cref="LyraIcon"/>, like the <c>Icon</c> of the other
+    /// Icon drawn before the text, in general a <see cref="LyraIcon"/>, like the <c>Icon</c> of the other
     /// components. The badge sizes it to its own text; a size set on the icon wins. Without text, the
     /// badge is a square as tall as a text badge.
     /// </summary>
@@ -75,7 +75,7 @@ public partial class LyraBadge
     /// Makes the badge one real <c>&lt;button type="button"&gt;</c>, called when it is activated: a count
     /// that opens the list it counts, a tag that filters. It is focusable, Enter and Space activate it, and
     /// it shows a focus ring and a light hover mark (an underline and a tint, no lift or shadow) so that it
-    /// does not read as an <see cref="LyraButton"/>. Cannot be combined with <see cref="Href"/>. Without
+    /// does not read as a <see cref="LyraButton"/>. Cannot be combined with <see cref="Href"/>. Without
     /// either, the badge stays a plain <c>span</c>. The content should be a short text and an icon.
     /// </summary>
     [Parameter]

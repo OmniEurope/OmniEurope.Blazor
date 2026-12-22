@@ -1,15 +1,24 @@
 @* The loading bar takes no height: it is laid over the bottom edge of what precedes it, here the header,
    so nothing moves when it appears. It follows LyraLoadingState, which AddLyraEuropaBlazor() registers:
    every Track() is a load in progress, and when the last one is disposed the bar runs to the end then
-   fades. The buttons start loads of three lengths, since a real load never announces its own. *@
+   fades. A load shorter than Delay never draws it. The buttons start loads of several lengths, since a real load
+   never announces its own: the quick call shows nothing, nor does the background refresh, however long. *@
 <LyraStack Gap="LyraSpacing.Medium">
     <div>
         <LyraHeader Brand="My application">
             <LyraText Tone="LyraTextTone.Muted">Reports</LyraText>
         </LyraHeader>
-        <LyraLoadingBar Mode="Mode" Label="Page loading" Class="@BarClass" />
+        <LyraLoadingBar Mode="Mode" Delay="Delay" Label="Page loading" Class="@BarClass" />
     </div>
     <LyraRow Gap="LyraSpacing.Small" Wrap="true" Align="LyraAlignment.Center">
+        <LyraButton Size="LyraControlSize.Small" Disabled="@Loading.Loading" OnClick="@(() => LoadAsync(0.2))">
+            <LyraIcon Name="LyraIconName.Lightning" />
+            <span>Quick call</span>
+        </LyraButton>
+        <LyraButton Size="LyraControlSize.Small" Busy="@Refreshing" OnClick="RefreshAsync">
+            <LyraIcon Name="LyraIconName.Refresh" />
+            <span>Background refresh</span>
+        </LyraButton>
         @foreach (var seconds in DemonstrationSeconds)
         {
             <LyraButton Variant="LyraButtonVariant.Primary"

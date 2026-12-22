@@ -1,13 +1,13 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>One term and value pair of an <see cref="LyraDescriptionList"/>.</summary>
+/// <summary>One term and value pair of a <see cref="LyraDescriptionList"/>.</summary>
 public partial class LyraDescriptionItem
 {
     /// <summary>The term: what the value is, "IP address".</summary>
     [Parameter, EditorRequired]
     public string Term { get; set; } = string.Empty;
 
-    /// <summary>An icon before the term, in general an <see cref="LyraIcon"/>; decorative, the term names the value.</summary>
+    /// <summary>An icon before the term, in general a <see cref="LyraIcon"/>; decorative, the term names the value.</summary>
     [Parameter]
     public RenderFragment? Icon { get; set; }
 

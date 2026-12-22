@@ -390,6 +390,19 @@
   <data name="PanelMenuNoMatch" xml:space="preserve"><value>Žiadna položka nezodpovedá.</value></data>
   <data name="PasswordRevealLabel" xml:space="preserve"><value>Zobraziť heslo</value></data>
   <data name="PasswordHideLabel" xml:space="preserve"><value>Skryť heslo</value></data>
+  <data name="PasswordStrengthLabel" xml:space="preserve"><value>Sila hesla</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>Slabé</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>Priemerné</value></data>
+  <data name="PasswordStrengthGood" xml:space="preserve"><value>Dobré</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>Silné</value></data>
+  <data name="PasswordStrengthStatus" xml:space="preserve"><value>Splnené kritériá: {0} z {1}</value></data>
+  <data name="PasswordCriterionLength" xml:space="preserve"><value>Aspoň {0, plural, one {# znak} few {# znaky} other {# znakov}}</value></data>
+  <data name="PasswordCriterionUppercase" xml:space="preserve"><value>Aspoň jedno veľké písmeno</value></data>
+  <data name="PasswordCriterionLowercase" xml:space="preserve"><value>Aspoň jedno malé písmeno</value></data>
+  <data name="PasswordCriterionDigit" xml:space="preserve"><value>Aspoň jedna číslica</value></data>
+  <data name="PasswordCriterionNonAlphanumeric" xml:space="preserve"><value>Aspoň jeden nealfanumerický znak</value></data>
+  <data name="PasswordCriterionMet" xml:space="preserve"><value>splnené</value></data>
+  <data name="PasswordCriterionUnmet" xml:space="preserve"><value>nesplnené</value></data>
   <data name="ProfileMenuLabel" xml:space="preserve"><value>Ponuka profilu</value></data>
   <data name="ProgressLabel" xml:space="preserve"><value>Priebeh</value></data>
   <data name="ProgressValue" xml:space="preserve"><value>{0:0} %</value></data>

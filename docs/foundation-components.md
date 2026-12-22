@@ -405,7 +405,7 @@ The palette of the theme is named in the selector, for example "Océan (default)
 a header menu. The text size is driven by the font tokens
 of the site; the component does not modify the document root behind its host's back (only a `LyraThemeScope` that follows `LyraAppearanceState` sets it, see below). To reproduce
 the scale of a client application without CSS specific to the application, the host sets `data-oe-text-size` (1 to 10) on
-`<html>`: the OE sheet then applies 75% to 131.25% to the root size, 5 being 100%.
+`<html>`: the sheet of the library then applies 75% to 131.25% to the root size, 5 being 100%.
 The module `./_content/LyraEuropa.Blazor/lyra-appearance.js` exposes `setTextSizeLevel(level)` and
 `clearTextSizeLevel()` to set or remove this attribute. The control size follows the same
 principle: `data-oe-control-size` (1 to 10) on `<html>` sets `--lyra-control-scale` from 0.75 to 1.3125,

@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>How a step of an <see cref="LyraStepTimeline"/> ended, or that it has not ended yet.</summary>
+/// <summary>How a step of a <see cref="LyraStepTimeline"/> ended, or that it has not ended yet.</summary>
 public enum LyraStepTimelineStatus
 {
     /// <summary>Ended well; the default status of a step.</summary>

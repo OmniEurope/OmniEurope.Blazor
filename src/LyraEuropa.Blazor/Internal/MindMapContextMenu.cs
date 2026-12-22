@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The context menu of an <see cref="LyraMindMap"/>: where it is open and on what, where it fits on
+/// The context menu of a <see cref="LyraMindMap"/>: where it is open and on what, where it fits on
 /// the canvas, its actions, and the focus moves it asks for (into the menu when it opens, back to the
 /// canvas when an action closes it).
 /// </summary>

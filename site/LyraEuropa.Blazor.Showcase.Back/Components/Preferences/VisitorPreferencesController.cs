@@ -8,7 +8,7 @@ using LyraEuropa.Blazor.Showcase.Shared.Components.Preferences;
 namespace LyraEuropa.Blazor.Showcase.Back.Components.Preferences;
 
 /// <summary>
-/// The OE preferences of anonymous visitors. Public on purpose: the showcase has no account, the
+/// The library preferences of anonymous visitors. Public on purpose: the showcase has no account, the
 /// visitor id of the header is the only key to a visitor's rows, and every write is bounded (body size,
 /// value size, per-visitor quotas, per-address rates and visitor creations, total visitors).
 /// </summary>

@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The corners of an <see cref="LyraBadge"/>, whatever its <see cref="LyraFill"/>: the colours, the border
+/// The corners of a <see cref="LyraBadge"/>, whatever its <see cref="LyraFill"/>: the colours, the border
 /// and the height do not change, only the radius does (client application acceptance review R-3).
 /// </summary>
 public enum LyraBadgeShape

@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>One element of an <see cref="LyraPassTracker"/>: its name and how far its passes have gone.</summary>
+/// <summary>One element of a <see cref="LyraPassTracker"/>: its name and how far its passes have gone.</summary>
 /// <param name="Text">
 /// What the element is called under its marks: "Word 1". Must not be blank: it is also the name announced
 /// for the element.

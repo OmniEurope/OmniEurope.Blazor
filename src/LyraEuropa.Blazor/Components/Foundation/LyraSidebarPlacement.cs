@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The side of the page an <see cref="LyraSidebar"/> sits on, named by inline edge so it holds in a
+/// The side of the page a <see cref="LyraSidebar"/> sits on, named by inline edge so it holds in a
 /// right-to-left reading direction.
 /// </summary>
 public enum LyraSidebarPlacement

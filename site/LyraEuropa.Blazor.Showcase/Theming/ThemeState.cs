@@ -324,7 +324,7 @@ public sealed class ThemeState : IDisposable
     /// </summary>
     /// <remarks>
     /// The stylesheet declares its tokens again on every theme scope (<c>[data-lyra-theme]</c>), so a
-    /// value written on <c>:root</c> alone is shadowed inside an <c>LyraThemeScope</c> and on any
+    /// value written on <c>:root</c> alone is shadowed inside a <c>LyraThemeScope</c> and on any
     /// element carrying the attribute. The export therefore names the scope for each mode, after
     /// the stylesheet so it wins at equal specificity: the light half for <c>:root</c>, the light scope
     /// and the system scope, the dark half for the dark scope and, under a dark system setting, for

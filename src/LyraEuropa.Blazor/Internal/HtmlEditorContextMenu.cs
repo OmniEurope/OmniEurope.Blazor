@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The context menu of an <see cref="LyraHtmlEditor"/>: the package's one menu engine
+/// The context menu of a <see cref="LyraHtmlEditor"/>: the package's one menu engine
 /// (<see cref="LyraMenuController"/>, <c>lyra-focus.js</c>) opened at the pointer over the visual surface
 /// and drawn in place around its <see cref="LyraMenuItem"/> rows, which close it when chosen.
 /// </summary>

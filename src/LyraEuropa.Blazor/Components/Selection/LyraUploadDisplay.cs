@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>How an <see cref="LyraUpload"/> offers the file picker.</summary>
+/// <summary>How a <see cref="LyraUpload"/> offers the file picker.</summary>
 public enum LyraUploadDisplay
 {
     /// <summary>A drop zone that also opens the picker on a click.</summary>

@@ -21,13 +21,13 @@ public sealed partial class ThemeContrastMatrixTests
     private const double Component = 3.0;
 
     /// <summary>
-    /// OE's own floor for the border against the page, the one
+    /// The library's own floor for the border against the page, the one
     /// <see cref="ShowcaseThemeTests.EveryPalette_KeepsItsBordersVisible"/> motivates: a theme's border
     /// must stay at least as visible as the generator's, a third of the text in the surface.
     /// </summary>
     /// <remarks>
     /// Arbitration (PLAN-004 lot 8): WCAG 1.4.11 asks 3.0 for the boundary of a component only when
-    /// that boundary is the one thing that identifies it. The OE controls that draw a border are also
+    /// that boundary is the one thing that identifies it. The library controls that draw a border are also
     /// told apart by their fill, their label or their focus ring, and a 3.0 hairline on every card,
     /// table cell and separator would weigh on every palette. The owner kept 1.7 on 2026-09-18;
     /// raising it is this one constant.
@@ -540,7 +540,7 @@ public sealed partial class ThemeContrastMatrixTests
         }
     }
 
-    /// <summary>A stop the backdrop paints: a <c>var()</c> of an <c>--lyra-backdrop-*</c> token.</summary>
+    /// <summary>A stop the backdrop paints: a <c>var()</c> of a <c>--lyra-backdrop-*</c> token.</summary>
     [GeneratedRegex(@"var\((?<name>--lyra-backdrop-[a-z0-9-]+)\)")]
     private static partial Regex BackdropStop();
 

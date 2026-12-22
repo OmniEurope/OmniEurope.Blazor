@@ -872,7 +872,7 @@
 
 /* Scheduling fidelity */
 
-/* Scheduler: the example marks one appointment apart through the Class of the appointment, with an OE
+/* Scheduler: the example marks one appointment apart through the Class of the appointment, with a library
    utility class; the page makes sure that tint wins over the background the view gives an appointment. */
 .gallery-scheduler .lyra-scheduler__appointment.lyra-u-bg-warning-subtle {
     background: var(--lyra-color-warning-subtle);

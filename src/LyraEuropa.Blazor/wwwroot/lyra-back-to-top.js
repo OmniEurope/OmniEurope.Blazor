@@ -1,8 +1,8 @@
 // LyraBackToTop: shows its button once the content has scrolled past a threshold, and brings the reader back to the
 // top of that content.
 //
-// The content is the element named by the component's TargetId; without one, the content scroller of the OE layout
-// (an LyraMain with Scrollable: the one holding the button, else the first of the page), else the document. It is
+// The content is the element named by the component's TargetId; without one, the content scroller of the library layout
+// (a LyraMain with Scrollable: the one holding the button, else the first of the page), else the document. It is
 // looked up again at every scroll rather than kept: a page that navigates may replace its main area, or make it
 // scrollable later. One capturing scroll listener on the document hears the document and every element that scrolls
 // (a scroll event does not bubble, but it is captured), and the check runs once per animation frame.
@@ -13,7 +13,7 @@
 //
 // Going to the top is instant under prefers-reduced-motion and smooth otherwise ('instant' rather than 'auto', which
 // would follow a host's CSS scroll-behavior). The focus then goes to the top of the content, so the next Tab starts
-// there instead of on a button that hides: the content itself when it is an element (an LyraMain takes the focus from
+// there instead of on a button that hides: the content itself when it is an element (a LyraMain takes the focus from
 // script, tabindex -1, by default), the first main landmark for the document, given tabindex -1 when it could not take
 // the focus, as LyraSkipLink does; with no main landmark the button only lets go of the focus, which leaves the next
 // Tab at the start of the document. The focus is moved with preventScroll, so it never interrupts the scroll.

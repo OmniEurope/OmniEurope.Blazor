@@ -1,4 +1,4 @@
-// Boot script of an LyraEuropa.Blazor application: include it in the head of the page, before
+// Boot script of a LyraEuropa.Blazor application: include it in the head of the page, before
 // Blazor starts, as a plain script file (no module, nothing inline, so it runs under
 // `script-src 'self'`):
 //
@@ -27,7 +27,7 @@
 // data-theme-snapshot-key is replayed instead of the package's copy; the plain keys apply first and the
 // package's copy, when there is one, sets the same root attributes after them.
 //
-// - data-theme-snapshot-key: the snapshot an LyraThemeScope with the same SnapshotKey wrote of what it
+// - data-theme-snapshot-key: the snapshot a LyraThemeScope with the same SnapshotKey wrote of what it
 //   painted (version, appearance, density, backdrop motion, light and dark tokens, and the text and
 //   control size levels of a scope that follows the appearance state). The root takes the
 //   scope's attributes (data-lyra-theme, data-lyra-theme-resolved, data-lyra-density,

@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>The control an <see cref="LyraDynamicField"/> is edited with.</summary>
+/// <summary>The control a <see cref="LyraDynamicField"/> is edited with.</summary>
 public enum LyraDynamicFieldKind
 {
     /// <summary>A line of text.</summary>

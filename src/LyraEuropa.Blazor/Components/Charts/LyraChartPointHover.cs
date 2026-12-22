@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The hover of the lines of an <see cref="LyraChart"/> with <see cref="LyraChart.HighlightOnHover"/>: each
+/// The hover of the lines of a <see cref="LyraChart"/> with <see cref="LyraChart.HighlightOnHover"/>: each
 /// line is cut into one transparent zone per point, from halfway to the previous point to halfway to the
 /// next one, so anywhere on the line the pointer is in the zone of the nearest point. The stylesheet shows
 /// the dot of the zone under the pointer, and the package tooltip shows the text of that point.

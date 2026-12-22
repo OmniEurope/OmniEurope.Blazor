@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>Where the widths of an <see cref="LyraDataGrid{TItem}"/>'s columns come from.</summary>
+/// <summary>Where the widths of a <see cref="LyraDataGrid{TItem}"/>'s columns come from.</summary>
 public enum LyraDataGridColumnSizing
 {
     /// <summary>

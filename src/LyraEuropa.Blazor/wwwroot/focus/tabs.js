@@ -65,7 +65,7 @@ export function configureScrollOverflow(strip) {
     configureOverflow(strip, ':scope > .lyra-stack-scroll__viewport', ':scope > .lyra-stack-scroll__button--start', ':scope > .lyra-stack-scroll__button--end');
 }
 
-// The menu of an LyraSidebar taller than the window works the same way upright: no scrollbar, a
+// The menu of a LyraSidebar taller than the window works the same way upright: no scrollbar, a
 // chevron above and below while items are hidden that way, gone at the stop.
 export function configureSidebarOverflow(panel) {
     configureOverflow(panel, ':scope > .lyra-sidebar__viewport', ':scope > .lyra-sidebar__scroll--start', ':scope > .lyra-sidebar__scroll--end', true);

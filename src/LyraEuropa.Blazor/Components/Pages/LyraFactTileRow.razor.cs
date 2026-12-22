@@ -1,8 +1,8 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// One fact of an <see cref="LyraFactTile"/>: an icon, a term and a value, in three columns that every
-/// row of the tile (and every tile of an <see cref="LyraTileGrid"/>) shares. In a tile narrower than 18rem of
+/// One fact of a <see cref="LyraFactTile"/>: an icon, a term and a value, in three columns that every
+/// row of the tile (and every tile of a <see cref="LyraTileGrid"/>) shares. In a tile narrower than 18rem of
 /// content the row is a wrapping line instead: term and value stay on one line when they fit together, the value
 /// goes to a line of its own when they do not. The value is the content; given <see cref="Href"/>, it is a link.
 /// </summary>
@@ -11,7 +11,7 @@ public partial class LyraFactTileRow
     [CascadingParameter]
     private LyraFactTileContext? Tile { get; set; }
 
-    /// <summary>An icon before the term, in general an <see cref="LyraIcon"/>; decorative, the term names the fact. The cell stays when none is given, so the terms keep their column.</summary>
+    /// <summary>An icon before the term, in general a <see cref="LyraIcon"/>; decorative, the term names the fact. The cell stays when none is given, so the terms keep their column.</summary>
     [Parameter]
     public RenderFragment? Icon { get; set; }
 
@@ -21,7 +21,7 @@ public partial class LyraFactTileRow
 
     /// <summary>
     /// The value: text, a link, a badge. One line: a value wider than its column (or, in a narrow tile, than a whole line of
-    /// the tile) is cut with an ellipsis and its whole text is in the tooltip. An <see cref="LyraBadge"/> in it is drawn small. Never put an interactive element in it when the
+    /// the tile) is cut with an ellipsis and its whole text is in the tooltip. A <see cref="LyraBadge"/> in it is drawn small. Never put an interactive element in it when the
     /// tile is a link or a button.
     /// </summary>
     [Parameter]
@@ -42,7 +42,7 @@ public partial class LyraFactTileRow
         base.OnParametersSet();
         if (!string.IsNullOrWhiteSpace(Href) && Tile is { IsAction: true })
         {
-            throw new InvalidOperationException("An LyraFactTileRow cannot have an Href inside an LyraFactTile that has its own Href or OnClick: a link cannot sit in a link or a button.");
+            throw new InvalidOperationException("A LyraFactTileRow cannot have an Href inside a LyraFactTile that has its own Href or OnClick: a link cannot sit in a link or a button.");
         }
     }
 }

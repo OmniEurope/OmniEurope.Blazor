@@ -335,7 +335,7 @@ const CUT_CELL = [
 ].join(', ');
 
 // A cell that holds controls (the actions of a row) is not a cut text: its controls say what they do. Nor is a cell
-// whose content sits in an LyraTooltip: that tooltip speaks for it, and textContent would read both.
+// whose content sits in a LyraTooltip: that tooltip speaks for it, and textContent would read both.
 const CONTROL = 'button, input, select, textarea, [role="button"]';
 const isCut = element => element.scrollWidth > element.clientWidth + 1 && element.querySelector(`${CONTROL}, .lyra-tooltip`) === null;
 
@@ -702,7 +702,7 @@ const onTitleScroll = () => {
 const TAP_TARGET = `${CONTROL}, a[href], area[href], [role="link"], [role="tab"]`;
 
 // What a tap opens: a tip target of the page, other than what the tap activates (a control, a link, a tab,
-// or what they hold) and other than a tip that an LyraTooltip around it already gives.
+// or what they hold) and other than a tip that a LyraTooltip around it already gives.
 const tappedTip = target => {
     const element = tipTarget(target);
     return element !== null && element.closest(TAP_TARGET) === null && !element.closest('.lyra-tooltip') ? element : null;

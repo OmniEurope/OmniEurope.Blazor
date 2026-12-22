@@ -432,8 +432,8 @@ public partial class LyraUpload
 
     /// <summary>
     /// The accessible name of the file control, which wins over any label. Left unset, the host's own
-    /// <c>aria-label</c> names it; with neither, a control given an <see cref="LyraComponentBase.Id"/> is named
-    /// by the label that points at that id (an <see cref="LyraFormField"/> whose <c>For</c> is the id, or an
+    /// <c>aria-label</c> names it; with neither, a control given a <see cref="LyraComponentBase.Id"/> is named
+    /// by the label that points at that id (a <see cref="LyraFormField"/> whose <c>For</c> is the id, or a
     /// <see cref="LyraLabel"/> <c>For</c>), and a control without an id, which no label can point at, by the
     /// text it shows ("Browse" for the field, the drop prompt for the zone). With <see cref="ReadOnly"/>, which
     /// draws no file control, the same name goes to the group that lists the files: this value, else the

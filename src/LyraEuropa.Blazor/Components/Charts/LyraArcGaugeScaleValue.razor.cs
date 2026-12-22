@@ -1,7 +1,7 @@
 
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>A value drawn on an <see cref="LyraArcGaugeScale"/>: an arc from the left end, and the value written in the middle.</summary>
+/// <summary>A value drawn on a <see cref="LyraArcGaugeScale"/>: an arc from the left end, and the value written in the middle.</summary>
 /// <remarks>
 /// A chart part: it derives from <see cref="ComponentBase"/>, not <see cref="LyraComponentBase"/>, on
 /// purpose. It draws SVG inside its gauge, so it takes no <c>Id</c>, <c>Class</c> or extra attributes.

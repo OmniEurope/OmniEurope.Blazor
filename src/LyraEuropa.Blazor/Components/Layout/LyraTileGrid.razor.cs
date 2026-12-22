@@ -8,7 +8,7 @@ namespace LyraEuropa.Blazor.Components;
 /// by default exactly the same height (the height of the tallest tile, on every row; <see cref="EqualHeights"/>
 /// turns this off), and never spill: a long word wraps or is cut inside its tile and the body of a card
 /// scrolls. A tile with <c>DoubleWidth</c> spans two columns. From a window 40rem wide the grid has at most two
-/// columns, from 64rem all of <see cref="Columns"/>, as the columns of an <see cref="LyraRow"/>; narrower, one
+/// columns, from 64rem all of <see cref="Columns"/>, as the columns of a <see cref="LyraRow"/>; narrower, one
 /// column, where a double-width tile is as wide as the others.
 /// </summary>
 /// <remarks>

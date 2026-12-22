@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an <see cref="LyraWizard"/> and its <see cref="LyraWizardContext"/> read from, or ask of, a
+/// What a <see cref="LyraWizard"/> and its <see cref="LyraWizardContext"/> read from, or ask of, a
 /// registered step: its title, its gate, and a redraw when the wizard moves.
 /// </summary>
 internal interface ILyraWizardStepView

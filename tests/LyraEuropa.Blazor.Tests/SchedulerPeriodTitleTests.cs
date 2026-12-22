@@ -4,7 +4,7 @@ using LyraEuropa.Blazor.Components;
 
 namespace LyraEuropa.Blazor.Tests;
 
-/// <summary>The title of the period an <see cref="LyraScheduler"/> shows, asked with ShowPeriodTitle.</summary>
+/// <summary>The title of the period a <see cref="LyraScheduler"/> shows, asked with ShowPeriodTitle.</summary>
 public sealed class SchedulerPeriodTitleTests : LyraBunitContext
 {
     private IRenderedComponent<LyraScheduler> RenderScheduler(DateTimeOffset date, LyraCalendarView view, string culture, bool show = true) =>

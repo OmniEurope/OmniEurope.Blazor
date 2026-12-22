@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>One field of an <see cref="LyraDynamicForm"/>, described by data rather than markup.</summary>
+/// <summary>One field of a <see cref="LyraDynamicForm"/>, described by data rather than markup.</summary>
 /// <param name="Name">The key of its value in <see cref="LyraDynamicForm.Values"/>.</param>
 /// <param name="Label">What the field is called on screen.</param>
 /// <param name="Kind">The control it is edited with.</param>

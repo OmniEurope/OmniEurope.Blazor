@@ -4,7 +4,7 @@ using System.Net;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an <see cref="LyraHtmlEditor"/> does with the panels under its toolbar: it opens and applies the
+/// What a <see cref="LyraHtmlEditor"/> does with the panels under its toolbar: it opens and applies the
 /// link field, picks a special character from the character panel or the palette, and reads and inserts an
 /// imported table. The state of the panels is <see cref="HtmlEditorPanels"/>; the work reaches the document
 /// through the editor, on whichever face is showing.

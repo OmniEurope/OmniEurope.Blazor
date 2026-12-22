@@ -6,7 +6,7 @@ using LyraEuropa.Blazor.Components;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// What a host can let the reader do on an <see cref="LyraMap"/> beyond panning and zooming: layers of tiles over the base
+/// What a host can let the reader do on a <see cref="LyraMap"/> beyond panning and zooming: layers of tiles over the base
 /// ones, markers moved by drag or keys, lines clicked or pulled. Here the markup each one needs (layer elements,
 /// attributions, the flags the script reads, the hit band, the move help), the checks of the layers, what the component
 /// tells its module, and the reports of the script turned into the host's events. The gestures themselves are the script's

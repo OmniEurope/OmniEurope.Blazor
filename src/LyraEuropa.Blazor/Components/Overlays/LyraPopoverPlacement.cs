@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>Where the panel of an <see cref="LyraPopover"/> opens, relative to its trigger.</summary>
+/// <summary>Where the panel of a <see cref="LyraPopover"/> opens, relative to its trigger.</summary>
 public enum LyraPopoverPlacement
 {
     /// <summary>Below the trigger, its end edge aligned on the trigger's end edge.</summary>

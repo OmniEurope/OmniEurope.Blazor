@@ -31,7 +31,7 @@ public sealed record LyraConfirmRequest(string Title, string Message)
     public LyraIconName ConfirmIcon { get; init; } = LyraIconName.Check;
 
     /// <summary>
-    /// The action's icon as markup (in general an <see cref="LyraIcon"/>, decorative), for a host that draws
+    /// The action's icon as markup (in general a <see cref="LyraIcon"/>, decorative), for a host that draws
     /// its own glyph. Takes the place of <see cref="ConfirmIcon"/> when set; null, the default, keeps it.
     /// </summary>
     public RenderFragment? ConfirmIconContent { get; init; }

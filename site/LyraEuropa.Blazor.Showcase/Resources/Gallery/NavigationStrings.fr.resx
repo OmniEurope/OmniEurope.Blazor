@@ -100,7 +100,7 @@
   <data name="SiteSearchIcons" xml:space="preserve"><value>Icônes</value></data>
   <data name="SiteSearchIconsDescription" xml:space="preserve"><value>Icon : un pictogramme devant le nom de chaque page.</value></data>
   <data name="BackToTopTitle" xml:space="preserve"><value>Retour en haut</value></data>
-  <data name="BackToTopDescription" xml:space="preserve"><value>Un bouton fixé dans le coin de fin de la fenêtre : il apparaît quand le contenu a défilé au-delà d’un seuil et le ramène en haut, en douceur ou d’un coup quand le mouvement est réduit, puis place le focus au début du contenu. Par défaut, il suit la zone principale qui défile de la mise en page OE, sinon le document.</value></data>
+  <data name="BackToTopDescription" xml:space="preserve"><value>Un bouton fixé dans le coin de fin de la fenêtre : il apparaît quand le contenu a défilé au-delà d’un seuil et le ramène en haut, en douceur ou d’un coup quand le mouvement est réduit, puis place le focus au début du contenu. Par défaut, il suit la zone principale qui défile de la mise en page de la bibliothèque, sinon le document.</value></data>
   <data name="BackToTopPreviewTitle" xml:space="preserve"><value>Un long article</value></data>
   <data name="BackToTopSettingsTitle" xml:space="preserve"><value>Bouton</value></data>
   <data name="BackToTopSettingsDescription" xml:space="preserve"><value>Quand le bouton apparaît et comment il s’appelle.</value></data>

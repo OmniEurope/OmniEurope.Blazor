@@ -1,7 +1,7 @@
 /* LyraDocumentEditor: a structured document edited in place, paragraph by paragraph.
    A run of text is a span made editable by the contenteditable attribute the component writes (plaintext-only), so it is
    plain text on one line (pre-wrap keeps the spaces the reader types); an empty run still has a width and a caret thanks to
-   the zero-width space of :empty. A field is a chip (an LyraPopover trigger) that shows its label and its value; a drawing is
+   the zero-width space of :empty. A field is a chip (a LyraPopover trigger) that shows its label and its value; a drawing is
    an inline SVG sized by its width and height attributes and kept inside the editor by max-inline-size. Colours are tokens, so
    the dark theme needs nothing of its own. */
 .lyra-document-editor { background: var(--lyra-card-background, var(--lyra-color-surface)); border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-sizing: border-box; color: var(--lyra-color-text); display: grid; gap: var(--lyra-space-md); min-inline-size: 0; padding: var(--lyra-space-md); }

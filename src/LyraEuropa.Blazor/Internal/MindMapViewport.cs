@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Where an <see cref="LyraMindMap"/> is looked at from: the pan and zoom, the canvas size, and the
+/// Where a <see cref="LyraMindMap"/> is looked at from: the pan and zoom, the canvas size, and the
 /// moves of the view (fit, zoom, centre, a resized canvas), each reported through
 /// <see cref="LyraMindMap.ViewStateChanged"/>.
 /// </summary>

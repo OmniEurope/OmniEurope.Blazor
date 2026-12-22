@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>Where an <see cref="LyraLegend"/> sits relative to the plot of its chart.</summary>
+/// <summary>Where a <see cref="LyraLegend"/> sits relative to the plot of its chart.</summary>
 public enum LyraLegendPlacement
 {
     /// <summary>

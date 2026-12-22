@@ -4,7 +4,7 @@ namespace LyraEuropa.Blazor.Components;
 /// A card the user picks, for a choice that deserves more than a radio button: an icon, a title and a
 /// line of explanation. Alone, it binds a <see cref="bool"/>: <see cref="Multiple"/> false (the default)
 /// makes it one choice among several (<c>role="radio"</c>), true an option of its own
-/// (<c>role="checkbox"</c>). Inside an <see cref="LyraSelectableCardGroup{TValue, TSelection}"/> it stands
+/// (<c>role="checkbox"</c>). Inside a <see cref="LyraSelectableCardGroup{TValue, TSelection}"/> it stands
 /// for its <see cref="Choice"/> and the group binds the selection: <see cref="Value"/>,
 /// <see cref="ValueChanged"/> and <see cref="Multiple"/> are then the group's. The card is one button:
 /// Enter or Space picks it.
@@ -30,7 +30,7 @@ public partial class LyraSelectableCard : ILyraSelectableCardEntry
     [Parameter]
     public string? Description { get; set; }
 
-    /// <summary>The icon before the text, in general an <see cref="LyraIcon"/>; decorative.</summary>
+    /// <summary>The icon before the text, in general a <see cref="LyraIcon"/>; decorative.</summary>
     [Parameter]
     public RenderFragment? Icon { get; set; }
 
@@ -73,7 +73,7 @@ public partial class LyraSelectableCard : ILyraSelectableCardEntry
     public bool ReadOnly { get; set; }
 
     /// <summary>
-    /// The value the card stands for inside an <see cref="LyraSelectableCardGroup{TValue, TSelection}"/>,
+    /// The value the card stands for inside a <see cref="LyraSelectableCardGroup{TValue, TSelection}"/>,
     /// of the group's value type. Ignored on a card on its own.
     /// </summary>
     [Parameter]
@@ -90,7 +90,7 @@ public partial class LyraSelectableCard : ILyraSelectableCardEntry
     public bool ShowCheckBox { get; set; } = true;
 
     /// <summary>
-    /// In an <see cref="LyraTileGrid"/> (or a group laid out in <c>Columns</c>), the card spans two columns
+    /// In a <see cref="LyraTileGrid"/> (or a group laid out in <c>Columns</c>), the card spans two columns
     /// instead of one where the grid has two or more. Ignored elsewhere. False by default.
     /// </summary>
     [Parameter]
@@ -98,7 +98,7 @@ public partial class LyraSelectableCard : ILyraSelectableCardEntry
 
     /// <summary>
     /// The colour of the card, to tell the cards of a group apart: the icon sits on a square tinted with it,
-    /// as on an <see cref="LyraNavTile"/>, and the hover, the frame, the tint and the box of the chosen card
+    /// as on a <see cref="LyraNavTile"/>, and the hover, the frame, the tint and the box of the chosen card
     /// take it. Null, the default, keeps the muted icon and the accent choice of an untoned card. The tone
     /// never carries the choice alone: the frame, the box and <c>aria-checked</c> stay.
     /// </summary>

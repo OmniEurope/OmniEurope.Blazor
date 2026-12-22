@@ -6,8 +6,8 @@ using LyraEuropa.Blazor.Components;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// Clickable tiles (recette R1-20): an <see cref="LyraCard"/> with Href or OnClick and an
-/// <see cref="LyraStatTile"/> with Href stay tiles of an <see cref="LyraTileGrid"/> (same classes on the
+/// Clickable tiles (recette R1-20): a <see cref="LyraCard"/> with Href or OnClick and a
+/// <see cref="LyraStatTile"/> with Href stay tiles of a <see cref="LyraTileGrid"/> (same classes on the
 /// root, so the grid rule and DoubleWidth reach them) and become one real link or one real button. The
 /// markup, the callback and the refusals are proved here; the measured sizes and the focus ring are
 /// proved in a real browser.

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The caption buttons of a borderless desktop window, placed last in an <see cref="LyraHeader"/>: minimize to
+/// The caption buttons of a borderless desktop window, placed last in a <see cref="LyraHeader"/>: minimize to
 /// the tray, minimize, maximize or restore, and close. Each button is 2.875rem wide, as a system caption, and fills the header's height; the
 /// buttons touch, and close takes the top-right corner and turns red on hover like a system caption. A button
 /// is drawn only when its callback is set. <see cref="ActionsContent"/> holds extra header buttons (a theme toggle),

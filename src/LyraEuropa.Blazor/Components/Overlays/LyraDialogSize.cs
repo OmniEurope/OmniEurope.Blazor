@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// How wide an <see cref="LyraDialog"/> may grow. Every width is a ceiling, capped by the viewport;
+/// How wide a <see cref="LyraDialog"/> may grow. Every width is a ceiling, capped by the viewport;
 /// below a 40rem viewport a dialog takes the full width whatever its size.
 /// </summary>
 public enum LyraDialogSize

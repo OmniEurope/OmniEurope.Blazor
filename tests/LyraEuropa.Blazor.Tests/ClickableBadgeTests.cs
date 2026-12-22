@@ -5,8 +5,8 @@ namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
 /// A client application's acceptance review: a badge that is never narrower than it is tall (R-5), a badge
-/// told from a button (R-3) and a count that opens what it counts, without an <see cref="LyraButton"/>
-/// wrapped around an <see cref="LyraBadge"/> (R-67). The markup, the callback, the refusals and the shipped
+/// told from a button (R-3) and a count that opens what it counts, without a <see cref="LyraButton"/>
+/// wrapped around a <see cref="LyraBadge"/> (R-67). The markup, the callback, the refusals and the shipped
 /// rules are proved here; the measured sizes, the hover and the focus ring are proved in a real browser.
 /// </summary>
 public sealed class ClickableBadgeTests : LyraBunitContext

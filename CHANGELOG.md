@@ -2,10 +2,62 @@
 
 Notable changes to this project are documented here, following the Keep a Changelog format.
 
-## [Unreleased]
+## [1.0.0]
+
+Formerly OmniEurope.Blazor. The package is renamed LyraEuropa.Blazor and its version restarts at 1.0.0. It holds the
+components of OmniEurope.Blazor 1.15.5, its last published version, under new names, plus the changes listed below.
+
+### Renamed
+
+For a host that used OmniEurope.Blazor, every public name changes with its prefix, and nothing else:
+
+- Namespaces, assemblies and package id: `OmniEurope.Blazor*` becomes `LyraEuropa.Blazor*`
+  (`@using LyraEuropa.Blazor.Components`).
+- Components, types and extension methods: `Omni*` becomes `Lyra*` (`OmniButton` is `LyraButton`, `OmniDataGrid`
+  is `LyraDataGrid`, `IOmniPreferenceStore` is `ILyraPreferenceStore`, `AddOmniEuropeBlazor` is
+  `AddLyraEuropaBlazor`, `AddOmniEuropePreferences` is `AddLyraEuropaPreferences`, `AddOmniEuropeTextOverrides` is
+  `AddLyraEuropaTextOverrides`, `AddOmniEuropePreset` is `AddLyraEuropaPreset`).
+- Static assets: the stylesheet `_content/OmniEurope.Blazor/omnieurope.blazor.css` is
+  `_content/LyraEuropa.Blazor/lyraeuropa.blazor.css`, the scripts `omni-*.js` are `lyra-*.js` (the service worker
+  imports `lyra-new-version-worker.js` and calls `LyraNewVersion`), and the boot global `OmniBoot` is `LyraBoot`.
+- CSS: the classes `omni-*` are `lyra-*`, the custom properties `--omni-*` are `--lyra-*` (a host palette or theme
+  stylesheet renames its variables), and the attributes `data-omni-*` are `data-lyra-*` (`data-lyra-theme`,
+  `data-lyra-density`).
+- Text overrides: the default key prefix of `AddLyraEuropaTextOverrides` is `Lyra_` instead of `Omni_`.
+- MSBuild: `OmniEuropeConsumerId` is `LyraEuropaConsumerId`.
+
+### Kept
+
+- The preference keys already stored by hosts and browsers (`omni.appearance`, `omni.grid.*`, `omni.density` and
+  the browser cache keys `omni:pref*`) keep their names, so the appearance and grid layouts saved by users survive
+  the rename.
+- The analyzer id `OE0001`, the `data-oe-text-size` and `data-oe-control-size` attributes of the document root, and the
+  `data-oe-field*` attributes read from documents converted by LyraEuropa.Documents.
 
 ### Added
 
+- `LyraLoadingState.Background()`: loads tracked inside this scope count for nothing, so an automatic refresh never shows
+  `LyraLoadingBar`. The mark follows the asynchronous call down to an HTTP handler that tracks every request, which does
+  not change.
+- Automatic update of the tabs left open during a deployment. `LyraNewVersionBanner.AutoReload` (`false` by default)
+  reloads an outdated tab by itself at the first moment nothing typed is unsaved and `HoldReload` is `false`, once per
+  deployed version. A typed field counts as unsaved, even after a submission or once it has left the page, until its value
+  comes back, a navigation to another path finds it out of the page, or the host reports its save with `BeginSaveAsync()`
+  and `MarkSavedAsync()` or `MarkSavedAsync(region, since)`.
+- Release notes. With `AddLyraEuropaReleaseNotes()` (`LyraReleaseNotesOptions.Url`, `release-notes.json` by default), the
+  first load of a new version shows an "Updated to version X" alert and a "What's new" window with the entries the reader
+  has not seen, once per version (`LyraNewVersionBanner.UpdatedTo`), and the version of `LyraAppMenu` becomes a button that
+  opens the release notes. The service `LyraReleaseNotes` reads the document; its format is `LyraReleaseInfo` (`Version`,
+  `DeployedAt`, `Entries` of `LyraReleaseNote`), read by `Parse` and written by `ToJson` for a server, which sends it with
+  `LyraReleaseInfo.ContentType` and `LyraReleaseInfo.CacheControl` (`no-store`); `EntriesSince` gives what a reader has not
+  seen and `SameVersion` compares two versions without their build metadata. Texts in the 24 languages of the package.
+- A public hook on the reload button of `LyraNewVersionBanner`: the `lyra-new-version:reload` event on `window`
+  (`CustomEvent`, `detail.version` is the deployed version), dispatched once per press before the service worker is asked
+  and before the page reloads, and `OnReload` (`EventCallback<string>`) at the same moment for a .NET host. The automatic
+  reload raises neither.
+- `LyraPieSeries.InsideLabels` (`LyraPieLabels`, `None` by default) writes the name of each slice, alone or with its value
+  or its percentage, in the slice itself, in black or white, whichever contrasts better with its colour. A slice too thin
+  for its text writes nothing. It combines with `OutsideLabels`.
 - `LyraCronEditor` and `LyraCronFormat`: an editor for a cron expression bound to a string. Simple choices (every
   day, chosen weekdays, every N hours, a day of the month) write the expression, and the one they replace comes back
   until a setting is edited; an advanced field takes the raw expression, shows its error without overwriting the bound
@@ -19,6 +71,13 @@ Notable changes to this project are documented here, following the Keep a Change
   the clock changes are those of Cronos, with no new dependency; `L`, `W`, `#` and macros are kept but have no preview.
   `Format` selects five fields or six with the seconds, `TimeZoneLabel` names the zone. Texts in the 24 languages of the
   package.
+- `LyraPasswordStrength`: the criteria of a new password, each met or not while it is typed, with a bar and a level (weak,
+  fair, good, strong). `MinimumLength`, `RequireUppercase`, `RequireLowercase`, `RequireDigit` and `RequireNonAlphanumeric`
+  repeat the policy of ASP.NET Core Identity and read the characters the same way, white space alone meeting no length;
+  each can be switched off. `RequiredUniqueChars` has no criterion: a server that asks for several different characters
+  can still refuse a password that meets all of these.
+  `SatisfiedChanged` tells the host when all are met. It sits beside a `LyraPassword`, which does not change. Texts in the
+  24 languages of the package.
 - `LyraNewVersion.respond(event, fallback, { everyNavigation: true })` in `lyra-new-version-worker.js`: the application's
   service worker asks the network first for every navigation, so a load, a reload or a return to the link runs the build
   the server holds, and each page keeps the build it started with: a page of the build the worker holds gets its files,
@@ -33,6 +92,18 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ### Changed
 
+- `LyraLoadingBar` is drawn only once a load has lasted `Delay` (`TimeSpan`, 400 ms by default, new), so a quick call no
+  longer flashes it; `TimeSpan.Zero` draws it at once, as before. Calls awaited one after the other count as one load. Once
+  drawn it stays one second at the least, and a quick call during its finish no longer starts it again. It also follows a
+  load already running when it is first rendered.
+- The full frames and the top, bottom and end lines that 1.14.4 and 1.15.0 had removed are drawn again, with the
+  highlights on the top edge of buttons and layers, as in 1.14.3: header, sidebar, card, accordion, dialog, wizard, lists,
+  data grid, editors, viewers, date pickers, split button and progress segments, and the themes Galet, Octet, Velours,
+  Givre and Trou noir. The tints, stripes, shadows and margins that stood in for them are gone, and
+  `--lyra-elevation-highlight` is read again. Nothing draws a bar on the left side of an element.
+- `LyraScheduler`: the first slot of a new date (`DayEnd` before `DayStart`) is marked by a stronger line again, at the
+  top of its row or, in `Horizontal`, at the end of the slot before it, instead of a tinted background.
+- `HtmlSanitizer`, a dependency of the package, goes from 11.0.88 to 11.0.90.
 - `LyraTextBox` keeps an `aria-invalid` passed by its host when it is outside any form, where it used to be dropped.
   In a form (an `EditContext`) the messages of the form alone decide, as before: Blazor removes the attribute of the host.
 - `LyraNewVersionBanner` also reads the deployed version at once when the window gets the focus back and when the
@@ -50,9 +121,16 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ### Fixed
 
+- `LyraHeader` stays on one line in a narrow window, where it wrapped and pushed the user menu to a second line. The brand
+  gives way first: its name is cut by an ellipsis, then leaves the screen under 40rem when a logo or `BrandContent` stands
+  for it, and remains the accessible name of the home link. A header that holds a `LyraSiteSearch` still wraps.
+- The package's tooltips on chart parts, `title` attributes and cut texts work under a finger or a pen: a tap opens the
+  tooltip where it lands, and it stays until a tap elsewhere, a second tap, a scroll or Escape. A tap on a button, a field,
+  a link or a tab only activates it. Mouse hover is unchanged.
 - A WebAssembly host no longer keeps the previous version of the library after an upgrade, or after a change from a
   project reference to the package, when the files of the new one are older than its earlier webcil conversion: the
-  package drops those conversions for a publish too, and for a .NET 10 build, not only for a .NET 11 build.
+  package drops those conversions when a file of the library changes path or date, for a build and a publish, on
+  .NET 10 and on .NET 11, and the marker of the trimming with them so a publish trims again.
 - `LyraSelectBar`: in a place too narrow for its options, the chosen one is scrolled into view, clear of the chevrons, when
   the bar is first shown and when the choice changes. Neither the page nor the focus moves.
 - `LyraNewVersion.respond`: when the network fails and the worker's fallback finds nothing for a navigation (`/` or a deep
@@ -60,37 +138,3 @@ Notable changes to this project are documented here, following the Keep a Change
   example now gives the worker's own rules as the fallback.
 - `LyraNewVersion.respond`: a fallback that ends in `fetch(request)` no longer asks the server a second time after a
   network failure or a 502, 503 or 504; the request it receives is then already aborted.
-
-## [1.0.0]
-
-Formerly OmniEurope.Blazor. The package is renamed LyraEuropa.Blazor and its version restarts at 1.0.0. The
-components, their parameters and their behavior are those of OmniEurope.Blazor 1.15.6 plus its unreleased changes;
-only the names change.
-
-### Renamed
-
-For a host that used OmniEurope.Blazor, every public name changes with its prefix, and nothing else:
-
-- Namespaces, assemblies and package id: `OmniEurope.Blazor*` becomes `LyraEuropa.Blazor*`
-  (`@using LyraEuropa.Blazor.Components`).
-- Components, types and extension methods: `Omni*` becomes `Lyra*` (`OmniButton` is `LyraButton`, `OmniDataGrid`
-  is `LyraDataGrid`, `IOmniPreferenceStore` is `ILyraPreferenceStore`, `AddOmniEuropeBlazor` is
-  `AddLyraEuropaBlazor`, `AddOmniEuropePreferences` is `AddLyraEuropaPreferences`, `AddOmniEuropeReleaseNotes` is
-  `AddLyraEuropaReleaseNotes`, `AddOmniEuropeTextOverrides` is `AddLyraEuropaTextOverrides`, `AddOmniEuropePreset`
-  is `AddLyraEuropaPreset`).
-- Static assets: the stylesheet `_content/OmniEurope.Blazor/omnieurope.blazor.css` is
-  `_content/LyraEuropa.Blazor/lyraeuropa.blazor.css`, the scripts `omni-*.js` are `lyra-*.js` (the service worker
-  imports `lyra-new-version-worker.js` and calls `LyraNewVersion`), and the boot global `OmniBoot` is `LyraBoot`.
-- CSS: the classes `omni-*` are `lyra-*`, the custom properties `--omni-*` are `--lyra-*` (a host palette or theme
-  stylesheet renames its variables), and the attributes `data-omni-*` are `data-lyra-*` (`data-lyra-theme`,
-  `data-lyra-density`).
-- Browser event: `omni-new-version:reload` is `lyra-new-version:reload`.
-- Text overrides: the default key prefix of `AddLyraEuropaTextOverrides` is `Lyra_` instead of `Omni_`.
-- MSBuild: `OmniEuropeConsumerId` is `LyraEuropaConsumerId`.
-
-### Kept
-
-- The preference keys already stored by hosts and browsers (`omni.appearance`, `omni.grid.*`, `omni.density` and
-  the browser cache keys `omni:pref*`) keep their names, so the appearance and grid layouts saved by users survive
-  the rename.
-- The analyzer id `OE0001` and the `data-oe-field*` attributes read from documents converted by LyraEuropa.Documents.

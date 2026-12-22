@@ -30,7 +30,7 @@ public partial class LyraPopover
 
     /// <summary>
     /// Icon of the trigger button, drawn before <see cref="TriggerContent"/>: the trigger's
-    /// <see cref="LyraButton.Icon"/>, in general an <see cref="LyraIcon"/>. None by default.
+    /// <see cref="LyraButton.Icon"/>, in general a <see cref="LyraIcon"/>. None by default.
     /// </summary>
     [Parameter]
     public RenderFragment? TriggerIcon { get; set; }

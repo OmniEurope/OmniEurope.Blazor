@@ -3,7 +3,7 @@ using System.Collections.Frozen;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// How the commands of an <see cref="LyraHtmlEditor"/> are drawn: their groups, resource keys, icons,
+/// How the commands of a <see cref="LyraHtmlEditor"/> are drawn: their groups, resource keys, icons,
 /// pressed and disabled states, the choices of its lists, and the name the surface script knows each
 /// built-in action by.
 /// </summary>

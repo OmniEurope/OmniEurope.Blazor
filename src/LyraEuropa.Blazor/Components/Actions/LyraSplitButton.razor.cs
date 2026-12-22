@@ -48,7 +48,7 @@ public partial class LyraSplitButton
     public LyraButtonVariant Variant { get; set; } = LyraButtonVariant.Secondary;
 
     /// <summary>
-    /// Icon drawn before <see cref="Text"/> in the main part, in general an <see cref="LyraIcon"/>, like the
+    /// Icon drawn before <see cref="Text"/> in the main part, in general a <see cref="LyraIcon"/>, like the
     /// <c>Icon</c> of the other components. None by default; the menu part keeps its chevron either way.
     /// The split button sizes it to its own size (small in a small split button, medium otherwise); a
     /// size set on the icon wins.

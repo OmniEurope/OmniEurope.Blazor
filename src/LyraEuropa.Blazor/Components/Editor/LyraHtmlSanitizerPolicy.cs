@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an <see cref="LyraHtmlEditor"/> accepts beyond its own allow-list: extra elements, attributes
+/// What a <see cref="LyraHtmlEditor"/> accepts beyond its own allow-list: extra elements, attributes
 /// and classes that a host's markup needs to survive typing, pasting, inserting and commands.
 /// </summary>
 /// <remarks>

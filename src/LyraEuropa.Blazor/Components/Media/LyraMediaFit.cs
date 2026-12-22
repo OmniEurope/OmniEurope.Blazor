@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>How the picture of an <see cref="LyraMediaTile"/> fills the tile (the CSS <c>object-fit</c> of its video).</summary>
+/// <summary>How the picture of a <see cref="LyraMediaTile"/> fills the tile (the CSS <c>object-fit</c> of its video).</summary>
 public enum LyraMediaFit
 {
     /// <summary>

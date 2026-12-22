@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>One task of an <see cref="LyraGantt"/>: a bar from its first day to its last.</summary>
+/// <summary>One task of a <see cref="LyraGantt"/>: a bar from its first day to its last.</summary>
 public sealed record LyraGanttTask
 {
     /// <summary>Identifies the task, for <see cref="DependsOn"/> and for the host's own lookups.</summary>

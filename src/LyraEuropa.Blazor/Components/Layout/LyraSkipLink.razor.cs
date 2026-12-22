@@ -4,7 +4,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// The skip link (WCAG 2.4.1): the first element of the page, shown only while it has the focus, which
-/// moves the focus past the header and the navigation to the content, an <see cref="LyraMain"/> by
+/// moves the focus past the header and the navigation to the content, a <see cref="LyraMain"/> by
 /// default. Place it first in the layout, before the header.
 /// </summary>
 /// <remarks>
@@ -24,7 +24,7 @@ public partial class LyraSkipLink
 
     /// <summary>
     /// The id of the element that receives the focus; null, the default, takes the first <c>main</c>
-    /// landmark of the page (an <see cref="LyraMain"/>, focusable from script by default). A target that
+    /// landmark of the page (a <see cref="LyraMain"/>, focusable from script by default). A target that
     /// cannot take the focus is given <c>tabindex="-1"</c>.
     /// </summary>
     [Parameter]

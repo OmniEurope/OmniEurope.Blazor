@@ -7,7 +7,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// The markup of the column chooser (<see cref="GridColumnChooser{TItem}"/>), at the end of the grid's header
-/// bar: an <see cref="LyraPopover"/> whose icon trigger opens a list of one row per column, an
+/// bar: a <see cref="LyraPopover"/> whose icon trigger opens a list of one row per column, a
 /// <see cref="LyraCheckBox{TValue}"/> named by the column (<c>AllowColumnHide</c>), its two arrow
 /// <see cref="LyraButton"/>s (<c>AllowColumnReorder</c>), its freeze <see cref="LyraToggleButton"/>
 /// (<c>AllowColumnFreeze</c>), then the reset of the layout (<c>ShowResetLayout</c>).

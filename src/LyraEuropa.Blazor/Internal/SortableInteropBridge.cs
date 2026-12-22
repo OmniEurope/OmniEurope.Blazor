@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The only .NET object <c>lyra-sortable.js</c> can call: it forwards the keys, presses and pointer drags of an
+/// The only .NET object <c>lyra-sortable.js</c> can call: it forwards the keys, presses and pointer drags of a
 /// <see cref="LyraSortableList{TItem}"/>. Kept apart from the component so that the callable surface is internal rather
 /// than public API.
 /// </summary>

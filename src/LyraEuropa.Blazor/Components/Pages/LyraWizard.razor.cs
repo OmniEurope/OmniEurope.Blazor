@@ -4,7 +4,7 @@ namespace LyraEuropa.Blazor.Components;
 /// A guided sequence of <see cref="LyraWizardStep"/>: progress, the list of steps, the current step,
 /// then Previous, Next or Finish. Going back is always allowed; going forward asks the current step
 /// first, through its <see cref="LyraWizardStep.CanContinue"/> and <see cref="LyraWizardStep.Validate"/>.
-/// A step already reached can be clicked in the list. The wizard draws no overlay: inside an
+/// A step already reached can be clicked in the list. The wizard draws no overlay: inside a
 /// <see cref="LyraDialog"/>, closing and Escape belong to the dialog.
 /// </summary>
 public partial class LyraWizard

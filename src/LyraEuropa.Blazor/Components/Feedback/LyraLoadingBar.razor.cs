@@ -4,8 +4,8 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// A thin bar laid over the bottom edge of what precedes it, drawn while <see cref="LyraLoadingState"/>
-/// reports a load (<c>role="progressbar"</c>) and for a one second finish after it. It takes no height
-/// of its own, so it moves nothing when it appears.
+/// reports a load that lasts longer than <see cref="Delay"/> (<c>role="progressbar"</c>) and for a one second
+/// finish after it. It takes no height of its own, so it moves nothing when it appears.
 /// </summary>
 public partial class LyraLoadingBar
 {
@@ -17,6 +17,15 @@ public partial class LyraLoadingBar
     [Parameter]
     public string? Label { get; set; }
 
+    /// <summary>
+    /// How long a load runs before the bar is drawn; 400 ms by default, so a quick call never shows it, and
+    /// <see cref="TimeSpan.Zero"/> draws it at once. Loads that follow one another without a pause count as one. Once
+    /// drawn the bar stays one second at the least, the length of its finish, so it never blinks. A load started
+    /// inside <see cref="LyraLoadingState.Background"/> never draws it.
+    /// </summary>
+    [Parameter]
+    public TimeSpan Delay { get; set; } = TimeSpan.FromMilliseconds(400);
+
     private string EffectiveLabel => LocalizeOr(Label, "LoadingLabel");
 
     /// <summary>
@@ -25,7 +34,7 @@ public partial class LyraLoadingBar
     /// </summary>
     private bool Unmeasured => State.Unmeasured;
 
-    private string? ValueNow => State.Loading && !Unmeasured
+    private string? ValueNow => Active && !Unmeasured
         ? State.Value.ToString("0.##", CultureInfo.InvariantCulture)
         : null;
 
@@ -64,85 +73,172 @@ public partial class LyraLoadingBar
     /// </summary>
     internal static readonly TimeSpan FinishDuration = TimeSpan.FromMilliseconds(1000);
 
-    private bool _wasLoading;
+    /// <summary>
+    /// The longest pause between two loads that still count as one: a page that awaits its calls one by one ends
+    /// a load and starts the next in the same breath, and the reader waits for the whole.
+    /// </summary>
+    private static readonly TimeSpan JoinedPause = TimeSpan.FromMilliseconds(50);
+
+    private bool _disposed;
+    private bool _loading;
+    private bool _shown;
     private bool _finishing;
     private int? _lastBucket;
+    private DateTimeOffset _startedAt;
+    private DateTimeOffset _endedAt = DateTimeOffset.MinValue;
+    private CancellationTokenSource? _delay;
     private CancellationTokenSource? _finish;
 
     /// <summary>
-    /// The bar is drawn while a load runs and for the short finish after it. Removing it the moment
-    /// the load ended cut a filling bar wherever it had got to, two thirds of the way on a short
-    /// load, which read as an interrupted load rather than a finished one.
+    /// The bar is drawn (<c>_shown</c>) from the end of the delay to the end of the short finish after the load, and
+    /// active before that finish only. Removing it the moment the load ended cut a filling bar wherever it had got
+    /// to, two thirds of the way on a short load, which read as an interrupted load rather than a finished one.
     /// </summary>
-    private bool Visible => State.Loading || _finishing;
+    private bool Active => _shown && !_finishing;
 
-    /// <summary>Subscribes to <see cref="LyraLoadingState.Changed"/> so the bar follows every load.</summary>
-    protected override void OnInitialized() => State.Changed += OnStateChanged;
-
-    private void OnStateChanged() => _ = InvokeAsync(HandleStateChangedAsync);
-
-    private async Task HandleStateChangedAsync()
+    /// <summary>Subscribes to <see cref="LyraLoadingState.Changed"/> so the bar follows every load, one already running included.</summary>
+    protected override void OnInitialized()
     {
-        var loading = State.Loading;
-        var justEnded = _wasLoading && !loading;
-        var justStarted = loading && !_wasLoading;
-        _wasLoading = loading;
-
-        if (!justEnded)
+        State.Changed += OnStateChanged;
+        if (State.Loading)
         {
-            // A load starting during a finish takes the bar back rather than letting it fade.
-            if (loading)
-            {
-                CancelFinish();
-                if (justStarted)
-                {
-                    _lastBucket = null;
-                }
+            OnStateChanged();
+        }
+    }
 
-                // The store resets its figure the moment the load ends, so the last one is kept
-                // here while it is still there to read.
-                if (!State.Unmeasured)
-                {
-                    _lastBucket = Bucket(State.Value);
-                }
-            }
+    /// <summary>Refuses a negative <see cref="Delay"/>.</summary>
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        ArgumentOutOfRangeException.ThrowIfLessThan(Delay, TimeSpan.Zero);
+    }
 
-            StateHasChanged();
+    private void OnStateChanged() => _ = InvokeAsync(Follow);
+
+    /// <summary>
+    /// Brings the bar in line with <see cref="LyraLoadingState.Loading"/> as it is now, whatever was announced and in
+    /// whatever order. Runs on the renderer's thread without an await, so nothing comes between a decision and its effect.
+    /// </summary>
+    private void Follow()
+    {
+        if (_disposed)
+        {
             return;
         }
 
-        CancelFinish();
-        _finishing = true;
-        var finish = new CancellationTokenSource();
-        _finish = finish;
-        StateHasChanged();
+        if (State.Loading == _loading)
+        {
+            // Another load joined, or a figure was reported: a bar still in its delay has nothing to draw yet.
+            if (Active)
+            {
+                Draw();
+            }
 
+            return;
+        }
+
+        _loading = !_loading;
+        var now = Clock.GetUtcNow();
+        if (!_loading)
+        {
+            _endedAt = now;
+            Cancel(ref _delay);
+            if (Active)
+            {
+                _finishing = true;
+                StateHasChanged();
+                _ = AfterAsync(FinishDuration, Restart(ref _finish), Remove);
+            }
+
+            return;
+        }
+
+        // Either way round, so a clock set back during the pause starts a new count.
+        if ((now - _endedAt).Duration() > JoinedPause)
+        {
+            _startedAt = now;
+        }
+
+        // A finish in progress goes on meanwhile: only a load that outlasts the delay takes the bar back.
+        var left = Delay - (now - _startedAt);
+        if (left > TimeSpan.Zero)
+        {
+            _ = AfterAsync(left, Restart(ref _delay), Show);
+        }
+        else
+        {
+            Show();
+        }
+    }
+
+    private void Show()
+    {
+        Cancel(ref _finish);
+        _finishing = false;
+        _lastBucket = null;
+        _shown = true;
+        Draw();
+    }
+
+    private void Remove()
+    {
+        _finishing = false;
+        _shown = false;
+        StateHasChanged();
+    }
+
+    // The store resets its figure the moment the load ends, so the last one is kept here while it is still there to read.
+    private void Draw()
+    {
+        if (!Unmeasured)
+        {
+            _lastBucket = Bucket(State.Value);
+        }
+
+        StateHasChanged();
+    }
+
+    // Through the clock of the host, so a test or a host with its own clock decides when the wait ends. A busy renderer
+    // resumes it late: cancelling a wait that has already elapsed does nothing, so its token is read again here, after
+    // Follow has caught up with a load that began or ended meanwhile, and with no await left before the effect.
+    private async Task AfterAsync(TimeSpan duration, CancellationToken cancellation, Action effect)
+    {
         try
         {
-            // Through the clock of the host, so a test or a host with its own clock decides when the finish ends.
-            await Task.Delay(FinishDuration, Clock, finish.Token);
+            await Task.Delay(duration, Clock, cancellation);
         }
         catch (TaskCanceledException)
         {
             return;
         }
 
-        _finishing = false;
-        StateHasChanged();
+        Follow();
+        if (!cancellation.IsCancellationRequested)
+        {
+            effect();
+        }
     }
 
-    private void CancelFinish()
+    private static CancellationToken Restart(ref CancellationTokenSource? source)
     {
-        _finishing = false;
-        _finish?.Cancel();
-        _finish?.Dispose();
-        _finish = null;
+        Cancel(ref source);
+        source = new CancellationTokenSource();
+        return source.Token;
     }
 
-    /// <summary>Unsubscribes from <see cref="LyraLoadingState.Changed"/> and cancels a finish in progress.</summary>
+    private static void Cancel(ref CancellationTokenSource? source)
+    {
+        source?.Cancel();
+        source?.Dispose();
+        source = null;
+    }
+
+    /// <summary>Unsubscribes from <see cref="LyraLoadingState.Changed"/> and cancels a delay or a finish in progress.</summary>
     public void Dispose()
     {
+        _disposed = true;
         State.Changed -= OnStateChanged;
-        CancelFinish();
+        Cancel(ref _delay);
+        Cancel(ref _finish);
     }
 }

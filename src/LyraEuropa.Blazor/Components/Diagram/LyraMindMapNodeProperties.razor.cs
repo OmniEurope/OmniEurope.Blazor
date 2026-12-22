@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The properties of the node selected in an <see cref="LyraMindMap"/>: its text, colour, font
+/// The properties of the node selected in a <see cref="LyraMindMap"/>: its text, colour, font
 /// size, bold and italic, and a fixed width and height (0 sizes the box to the text).
 /// </summary>
 /// <remarks>
@@ -27,7 +27,7 @@ public partial class LyraMindMapNodeProperties : IDisposable
     private LyraMindMap? Owner { get; set; }
 
     private LyraMindMap Map => Owner
-        ?? throw new InvalidOperationException($"{nameof(LyraMindMapNodeProperties)} must be placed inside the PanelContent of an {nameof(LyraMindMap)}.");
+        ?? throw new InvalidOperationException($"{nameof(LyraMindMapNodeProperties)} must be placed inside the PanelContent of a {nameof(LyraMindMap)}.");
 
     private string BaseId => Id ?? _generatedId;
 
@@ -62,7 +62,7 @@ public partial class LyraMindMapNodeProperties : IDisposable
     }
 
     /// <summary>Subscribes to the changes and rename requests of the enclosing map, leaving a previous map first.</summary>
-    /// <exception cref="InvalidOperationException">The panel is not inside an <see cref="LyraMindMap"/>.</exception>
+    /// <exception cref="InvalidOperationException">The panel is not inside a <see cref="LyraMindMap"/>.</exception>
     protected override void OnParametersSet()
     {
         base.OnParametersSet();

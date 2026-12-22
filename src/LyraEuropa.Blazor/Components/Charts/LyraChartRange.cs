@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The categories one <see cref="LyraChart"/> shows, set by an <see cref="LyraRangeNavigator"/>: a first
+/// The categories one <see cref="LyraChart"/> shows, set by a <see cref="LyraRangeNavigator"/>: a first
 /// and a last index, both included, counted like the category axis and the data table (index <c>i</c>
 /// is the point of index <c>i</c> of every series). Without a window every category is shown.
 /// </summary>

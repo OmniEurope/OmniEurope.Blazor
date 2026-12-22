@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The undo and redo history of an <see cref="LyraMindMap"/>: the documents it went through, the
+/// The undo and redo history of a <see cref="LyraMindMap"/>: the documents it went through, the
 /// current one last, at most <see cref="LyraMindMap.MaxHistory"/> of them.
 /// </summary>
 internal sealed class MindMapHistory

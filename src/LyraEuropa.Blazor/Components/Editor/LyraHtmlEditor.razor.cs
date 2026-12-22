@@ -62,7 +62,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     /// The accessible name of the editor. In the source face it is the <c>aria-label</c> of the text area,
     /// written only when set, so that the <c>label</c> of an enclosing <see cref="LyraFormField"/> names
     /// it otherwise. The visual face is an editable <c>div</c>, which a <c>label for</c> cannot name: inside
-    /// an <see cref="LyraFormField"/> whose <c>For</c> is <see cref="LyraInputBase{TValue}.Id"/>, it and
+    /// a <see cref="LyraFormField"/> whose <c>For</c> is <see cref="LyraInputBase{TValue}.Id"/>, it and
     /// the region around the toolbar are named by that field's label (<c>aria-labelledby</c>); elsewhere
     /// they fall back to the localized "HTML editor", or "word processor" when <see cref="Sheet"/> is set.
     /// </summary>
@@ -180,7 +180,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
 
     /// <summary>
     /// The special characters offered under the editing surface (the letters of the language being typed: the
-    /// accented letters of French, the umlauts of German), one character or grapheme per item, drawn by an <see cref="LyraCharacterPalette"/>.
+    /// accented letters of French, the umlauts of German), one character or grapheme per item, drawn by a <see cref="LyraCharacterPalette"/>.
     /// A click types the character at the caret as one undo step, exactly like typing it. Shown on the visual
     /// face only, while the editor is editable (neither <see cref="ReadOnly"/> nor <see cref="Disabled"/>) and
     /// the list is not empty. Null, the default: no palette.
@@ -289,7 +289,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
 
     /// <summary>
     /// Rebuilds the extension set when <see cref="Extensions"/> holds other instances, then checks the
-    /// merged sanitiser policy, that every custom command has an <see cref="LyraHtmlEditorCommand.Execute"/>
+    /// merged sanitiser policy, that every custom command has a <see cref="LyraHtmlEditorCommand.Execute"/>
     /// handler and that every shortcut names a command the editor holds.
     /// </summary>
     /// <exception cref="InvalidOperationException">A custom command has no handler, or a shortcut names an unknown command.</exception>

@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A range navigator under an <see cref="LyraChart"/>: an overview of every category of the chart in
+/// A range navigator under a <see cref="LyraChart"/>: an overview of every category of the chart in
 /// small columns, with a start handle and an end handle that choose the categories the chart above
 /// shows. The chart redraws while a handle moves: its series, category axis, hover bands and data table
 /// keep the categories of the range, and an automatic value axis fits them.

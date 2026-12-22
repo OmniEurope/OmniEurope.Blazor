@@ -1,8 +1,8 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The span of time a calendar shows at once: the view of an <see cref="LyraScheduler"/> and the zoom
-/// of an <see cref="LyraGantt"/>.
+/// The span of time a calendar shows at once: the view of a <see cref="LyraScheduler"/> and the zoom
+/// of a <see cref="LyraGantt"/>.
 /// </summary>
 public enum LyraCalendarView
 {

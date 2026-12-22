@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The visual face of an <see cref="LyraHtmlEditor"/> as <c>lyra-html-editor.js</c> drives it: the module
+/// The visual face of a <see cref="LyraHtmlEditor"/> as <c>lyra-html-editor.js</c> drives it: the module
 /// and the script's reference to the editor, the mounting of the surface and the options pushed to it,
 /// and every read or change made through the script. What the surface gives back is sanitised and
 /// committed through the editor, so the history and <c>ValueChanged</c> stay the editor's.

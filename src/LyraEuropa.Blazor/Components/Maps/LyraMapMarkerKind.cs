@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>What a marker of an <see cref="LyraMap"/> stands for: each kind has its own icon and colour.</summary>
+/// <summary>What a marker of a <see cref="LyraMap"/> stands for: each kind has its own icon and colour.</summary>
 public enum LyraMapMarkerKind
 {
     /// <summary>A place: a map pin on the accent colour. The default.</summary>

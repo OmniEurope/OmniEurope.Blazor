@@ -444,7 +444,7 @@
     .lyra-badge__text { text-box: trim-both cap alphabetic; }
 }
 /* A clickable badge (OnClick: a button, Href: a link) keeps the badge's shape and colours: the browser's
-   own button and link looks are reset, and it is told from a plain one, and from an LyraButton, by an
+   own button and link looks are reset, and it is told from a plain one, and from a LyraButton, by an
    underline and a light tint of its own ink on hover, with no lift, no shadow and no fill change. */
 .lyra-badge--action { cursor: pointer; font-family: inherit; margin: 0; text-decoration: none; }
 .lyra-badge.lyra-badge--action:hover { background-image: linear-gradient(color-mix(in srgb, currentColor 14%, transparent), color-mix(in srgb, currentColor 14%, transparent)); text-decoration: underline; }

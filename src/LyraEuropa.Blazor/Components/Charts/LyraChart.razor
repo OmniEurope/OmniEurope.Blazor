@@ -38,7 +38,7 @@
         @* The shared tooltip comes last: its bands lie over the series, and it renders after the
            parts have registered their points and the value axis its format. *@
         @* The hover of the points of the lines comes after the parts too, over the markers. *@
-        @* While an LyraRangeNavigator shows a range, the parts are clipped a little outside the view box:
+        @* While a LyraRangeNavigator shows a range, the parts are clipped a little outside the view box:
            a decoration that walks every point of its own (data labels) has those outside the range sent
            far above it. The group is always there, so the parts keep their place when the range starts. *@
         @if (ClipId is not null)
@@ -47,7 +47,7 @@
         }
         <g class="lyra-chart__parts" clip-path="@ClipReference"><CascadingValue Value="_context" IsFixed="false">@ChildContent@PointHoverLayer@SharedTooltipLayer</CascadingValue></g>
     </svg>
-    @* HTML parts under the drawing, such as an LyraRangeNavigator: they share the layout of the chart
+    @* HTML parts under the drawing, such as a LyraRangeNavigator: they share the layout of the chart
        under a name of their own, so a part written in the drawing by mistake can tell. *@
     @if (FooterContent is not null)
     {
@@ -91,7 +91,7 @@
                         <tbody>
                             @for (var row = 0; row < rows; row++)
                             {
-                                @* The table follows the range an LyraRangeNavigator shows, like the drawing. *@
+                                @* The table follows the range a LyraRangeNavigator shows, like the drawing. *@
                                 if (!_context.InRange(row))
                                 {
                                     continue;

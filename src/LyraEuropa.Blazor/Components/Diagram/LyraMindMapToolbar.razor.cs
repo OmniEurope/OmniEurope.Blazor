@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The action bar of an <see cref="LyraMindMap"/>: add a node, delete the selection, duplicate,
+/// The action bar of a <see cref="LyraMindMap"/>: add a node, delete the selection, duplicate,
 /// draw a link, centre on the selected node, reorganize the map and fit it in the canvas.
 /// </summary>
 /// <remarks>
@@ -21,12 +21,12 @@ public partial class LyraMindMapToolbar : IDisposable
     private LyraMindMap? Owner { get; set; }
 
     private LyraMindMap Map => Owner
-        ?? throw new InvalidOperationException($"{nameof(LyraMindMapToolbar)} must be placed inside the ToolbarContent of an {nameof(LyraMindMap)}.");
+        ?? throw new InvalidOperationException($"{nameof(LyraMindMapToolbar)} must be placed inside the ToolbarContent of a {nameof(LyraMindMap)}.");
 
     private string EffectiveLabel => string.IsNullOrWhiteSpace(Label) ? Localize("MindMapToolbarLabel") : Label;
 
     /// <summary>Subscribes to the changes of the enclosing map, leaving a previous map first.</summary>
-    /// <exception cref="InvalidOperationException">The toolbar is not inside an <see cref="LyraMindMap"/>.</exception>
+    /// <exception cref="InvalidOperationException">The toolbar is not inside a <see cref="LyraMindMap"/>.</exception>
     protected override void OnParametersSet()
     {
         base.OnParametersSet();

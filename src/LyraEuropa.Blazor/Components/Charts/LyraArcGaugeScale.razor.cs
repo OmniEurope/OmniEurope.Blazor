@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>The track of an <see cref="LyraArcGauge"/> with its bounds written under both ends; its values take these bounds.</summary>
+/// <summary>The track of a <see cref="LyraArcGauge"/> with its bounds written under both ends; its values take these bounds.</summary>
 /// <remarks>
 /// A chart part: it derives from <see cref="ComponentBase"/>, not <see cref="LyraComponentBase"/>, on
 /// purpose. It draws SVG inside its gauge, so it takes no <c>Id</c>, <c>Class</c> or extra attributes.

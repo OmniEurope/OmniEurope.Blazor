@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Components;
 
-/// <summary>An item of an <see cref="LyraTree{TValue}"/>, with its child items declared or loaded on demand.</summary>
+/// <summary>An item of a <see cref="LyraTree{TValue}"/>, with its child items declared or loaded on demand.</summary>
 /// <typeparam name="TValue">The type of the value the item stands for; the same as its tree's.</typeparam>
 public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
 {

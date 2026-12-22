@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// How an <see cref="LyraPreferences"/> reads a key against the browser cache and the store: the cached
+/// How a <see cref="LyraPreferences"/> reads a key against the browser cache and the store: the cached
 /// value at once, what a read owes the store (a refresh, a first read nothing caches, the wait for one
 /// already under way), and the read with no cache open. The service keeps the opening of the cache, the
 /// writes and the synchronization; this collaborator calls back into it to track and raise.

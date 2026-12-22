@@ -2,7 +2,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// Items in a list or a grid of tiles that the reader puts in another order, one at a time or several selected together,
-/// with the mouse, a finger, a pen or entirely from the keyboard, and can drop on an <see cref="LyraDropZone"/>.
+/// with the mouse, a finger, a pen or entirely from the keyboard, and can drop on a <see cref="LyraDropZone"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -92,7 +92,7 @@ public partial class LyraSortableList<TItem>
     [Parameter]
     public EventCallback<LyraSortableMove<TItem>> OnItemsMove { get; set; }
 
-    /// <summary>Raised when items are dropped on an <see cref="LyraDropZone"/> of the <see cref="Group"/>.</summary>
+    /// <summary>Raised when items are dropped on a <see cref="LyraDropZone"/> of the <see cref="Group"/>.</summary>
     [Parameter]
     public EventCallback<LyraSortableDrop<TItem>> OnDropToZone { get; set; }
 

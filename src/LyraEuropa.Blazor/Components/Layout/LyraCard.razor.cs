@@ -3,7 +3,7 @@ namespace LyraEuropa.Blazor.Components;
 /// <summary>
 /// A bordered surface (<c>section</c>) that groups related content, with an optional header and footer.
 /// Given <see cref="Href"/> or <see cref="OnClick"/>, the whole card becomes one link or one button, and
-/// keeps its place in an <see cref="LyraTileGrid"/> (same width and height as its neighbours, a
+/// keeps its place in a <see cref="LyraTileGrid"/> (same width and height as its neighbours, a
 /// <see cref="DoubleWidth"/> card spans two columns).
 /// </summary>
 /// <remarks>
@@ -59,7 +59,7 @@ public partial class LyraCard
     public EventCallback<MouseEventArgs> OnClick { get; set; }
 
     /// <summary>
-    /// In an <see cref="LyraTileGrid"/>, the card spans two columns instead of one where the grid has two or
+    /// In a <see cref="LyraTileGrid"/>, the card spans two columns instead of one where the grid has two or
     /// more. Ignored elsewhere. False by default.
     /// </summary>
     [Parameter]

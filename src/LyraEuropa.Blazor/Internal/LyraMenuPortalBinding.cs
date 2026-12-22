@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an <see cref="LyraMenuController"/> needs from the menu component that owns it to keep that
+/// What a <see cref="LyraMenuController"/> needs from the menu component that owns it to keep that
 /// menu in the overlay portal: the owner and the kind of its portal entry, and how to read its current
 /// coordinator, popup fragment and <c>Open</c> state, raise <c>OpenChanged</c>, re-render and run work
 /// on its renderer. Read through delegates, because the owner's parameters change between renders.

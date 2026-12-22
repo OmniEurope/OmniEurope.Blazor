@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What the reader has selected on an <see cref="LyraMindMap"/>: one node, several nodes (a lasso),
+/// What the reader has selected on a <see cref="LyraMindMap"/>: one node, several nodes (a lasso),
 /// or one link, plus the link being drawn, if any. Plain state: the map decides when it changes.
 /// </summary>
 internal sealed class MindMapSelection

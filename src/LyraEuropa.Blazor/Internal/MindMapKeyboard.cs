@@ -2,7 +2,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The keyboard commands of an <see cref="LyraMindMap"/> canvas: arrows select the nearest node in
+/// The keyboard commands of a <see cref="LyraMindMap"/> canvas: arrows select the nearest node in
 /// their direction (Shift moves the selection), Home the root, Enter or F2 renames or ends a link,
 /// Escape closes, cancels or clears, Delete removes, + - 0 zoom and fit, Ctrl+Z / Ctrl+Y undo and
 /// redo, N D C add, duplicate and centre, and the menu key or Shift+F10 opens the context menu.

@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// Elements of an <see cref="LyraHtmlEditor"/> document that act when clicked in the visual face: a note
+/// Elements of a <see cref="LyraHtmlEditor"/> document that act when clicked in the visual face: a note
 /// that opens its editor, a formula, a reference. The click does not move the caret into the element.
 /// </summary>
 /// <param name="Selector">
@@ -11,7 +11,7 @@ namespace LyraEuropa.Blazor.Components;
 /// <param name="Activate">What to do with it; its context can replace or remove the element.</param>
 public sealed record LyraHtmlEditorInlineElement(string Selector, Func<LyraHtmlEditorElementContext, Task> Activate);
 
-/// <summary>The element an <see cref="LyraHtmlEditorInlineElement"/> activated, and what can be done with it.</summary>
+/// <summary>The element a <see cref="LyraHtmlEditorInlineElement"/> activated, and what can be done with it.</summary>
 public sealed class LyraHtmlEditorElementContext
 {
     private readonly IHtmlEditorDocument _editor;

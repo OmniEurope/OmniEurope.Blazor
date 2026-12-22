@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A line of an <see cref="LyraMap"/> the reader pulled (<see cref="LyraMapLine.Draggable"/>), raised by
+/// A line of a <see cref="LyraMap"/> the reader pulled (<see cref="LyraMapLine.Draggable"/>), raised by
 /// <see cref="LyraMap.OnLineDrag"/> when the drag ends: the host typically inserts a waypoint at <see cref="To"/> after
 /// the point <see cref="Segment"/> of the line and draws the new route.
 /// </summary>

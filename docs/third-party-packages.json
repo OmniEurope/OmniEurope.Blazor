@@ -609,6 +609,62 @@
       ]
     },
     {
+      "id": "Microsoft.AspNetCore.Cryptography.Internal",
+      "version": "10.0.16",
+      "license": {
+        "kind": "expression",
+        "value": "MIT",
+        "url": null,
+        "localFile": null,
+        "localFileSha256": null
+      },
+      "lockFiles": [
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+      ]
+    },
+    {
+      "id": "Microsoft.AspNetCore.Cryptography.Internal",
+      "version": "11.0.1",
+      "license": {
+        "kind": "expression",
+        "value": "MIT",
+        "url": null,
+        "localFile": null,
+        "localFileSha256": null
+      },
+      "lockFiles": [
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+      ]
+    },
+    {
+      "id": "Microsoft.AspNetCore.Cryptography.KeyDerivation",
+      "version": "10.0.16",
+      "license": {
+        "kind": "expression",
+        "value": "MIT",
+        "url": null,
+        "localFile": null,
+        "localFileSha256": null
+      },
+      "lockFiles": [
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+      ]
+    },
+    {
+      "id": "Microsoft.AspNetCore.Cryptography.KeyDerivation",
+      "version": "11.0.1",
+      "license": {
+        "kind": "expression",
+        "value": "MIT",
+        "url": null,
+        "localFile": null,
+        "localFileSha256": null
+      },
+      "lockFiles": [
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+      ]
+    },
+    {
       "id": "Microsoft.AspNetCore.Metadata",
       "version": "10.0.16",
       "license": {
@@ -1501,6 +1557,34 @@
       ]
     },
     {
+      "id": "Microsoft.Extensions.Identity.Core",
+      "version": "10.0.16",
+      "license": {
+        "kind": "expression",
+        "value": "MIT",
+        "url": null,
+        "localFile": null,
+        "localFileSha256": null
+      },
+      "lockFiles": [
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+      ]
+    },
+    {
+      "id": "Microsoft.Extensions.Identity.Core",
+      "version": "11.0.1",
+      "license": {
+        "kind": "expression",
+        "value": "MIT",
+        "url": null,
+        "localFile": null,
+        "localFileSha256": null
+      },
+      "lockFiles": [
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
+      ]
+    },
+    {
       "id": "Microsoft.Extensions.Localization",
       "version": "10.0.16",
       "license": {
@@ -1576,7 +1660,7 @@
     },
     {
       "id": "Microsoft.Extensions.Logging",
-      "version": "10.0.13",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",

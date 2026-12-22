@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A line drawn on an <see cref="LyraMap"/> through its <see cref="Points"/>, in order: a route, or one stretch of it. Its
+/// A line drawn on a <see cref="LyraMap"/> through its <see cref="Points"/>, in order: a route, or one stretch of it. Its
 /// colour comes from <see cref="Tone"/>, or from <see cref="Color"/> when that is a valid CSS colour; a light casing under it
 /// keeps it readable on any tile. Several lines with different tones draw a route in stretches (one per weather, per
 /// mode of transport...).
@@ -41,7 +41,7 @@ public sealed record LyraMapLine
     public string? Text { get; init; }
 
     /// <summary>
-    /// Whether the reader can pull the line, when the map has an <see cref="LyraMap.OnLineDrag"/> handler: a drag that
+    /// Whether the reader can pull the line, when the map has a <see cref="LyraMap.OnLineDrag"/> handler: a drag that
     /// starts on the line stretches it from the grabbed stretch to the pointer, the map staying still, and its release
     /// raises <see cref="LyraMap.OnLineDrag"/>. A pointer gesture only: the host also offers another way to add a waypoint
     /// (a draggable marker, a click on the map, a form). False by default.

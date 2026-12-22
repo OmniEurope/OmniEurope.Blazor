@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// What an <see cref="LyraAccordion"/> hands down to its items: its settings, and the registry that
+/// What a <see cref="LyraAccordion"/> hands down to its items: its settings, and the registry that
 /// lets an item closing its peers (single mode) reach them.
 /// </summary>
 internal sealed class LyraAccordionContext

@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The shared tooltip of an <see cref="LyraChart"/> with <see cref="LyraChart.SharedTooltip"/>: one
+/// The shared tooltip of a <see cref="LyraChart"/> with <see cref="LyraChart.SharedTooltip"/>: one
 /// transparent band per category, across the whole plot, whose SVG title names the category and then
 /// the value of every series at that category, one line per series in the order they registered.
 /// </summary>
@@ -71,7 +71,7 @@ internal sealed class LyraChartSharedTooltip : ComponentBase
         var (start, end) = horizontal
             ? (LyraChartContext.PlotTop, LyraChartContext.PlotBottom)
             : (Context.PlotLeft, Context.PlotRight);
-        // While an LyraRangeNavigator shows a range, only its categories have a band, its first and
+        // While a LyraRangeNavigator shows a range, only its categories have a band, its first and
         // last reaching the edges of the plot.
         var (first, last) = Context.Range is { } range ? (range.First, Math.Min(range.Last, count - 1)) : (0, count - 1);
         for (var index = first; index <= last; index++)

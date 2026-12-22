@@ -51,7 +51,7 @@ public sealed class ShippedLookDensityTests : LyraBunitContext
     [InlineData("--lyra-card-pad", "0.875rem", "0.5rem", "1.125rem")]
     [InlineData("--lyra-switch-h", "1.25rem", "1rem", "1.5rem")]
     [InlineData("--lyra-icon-box", "2.25rem", "1.625rem", "2.75rem")]
-    // The height floor of a tile row of an LyraTileGrid with UniformSize: 10rem comfortable, the compact and
+    // The height floor of a tile row of a LyraTileGrid with UniformSize: 10rem comfortable, the compact and
     // spacious levels scaled by 0.85 and 1.15, in rem so the text size follows.
     [InlineData("--lyra-tile-height", "10rem", "8.5rem", "11.5rem")]
     public void DensityLevels_TakeTheValuesOfTheMockup(string token, string comfortable, string compact, string spacious)

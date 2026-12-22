@@ -298,7 +298,7 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
     /// <summary>
     /// What puts a row in edit mode: <see cref="LyraDataGridEditTrigger.Action"/> (the default) leaves it to the
     /// edit button and <see cref="EditRowAsync"/>; <see cref="LyraDataGridEditTrigger.Cell"/> adds a single click
-    /// anywhere in a cell whose column has an <see cref="LyraDataGridColumn{TItem}.EditTemplate"/>, which opens the
+    /// anywhere in a cell whose column has a <see cref="LyraDataGridColumn{TItem}.EditTemplate"/>, which opens the
     /// row the same way and gives the focus to the field of that cell. A control inside the cell (button, link,
     /// field) keeps its click. Each such cell also holds a button named after its column, so the keyboard
     /// reaches it and Enter or Space starts the edit. Saving and cancelling stay with the edit column
@@ -350,7 +350,7 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
     public bool ShowExpandColumn { get; set; } = true;
 
     /// <summary>
-    /// Whether the grid appends its own edit, save and cancel column as soon as a column carries an
+    /// Whether the grid appends its own edit, save and cancel column as soon as a column carries a
     /// <see cref="LyraDataGridColumn{TItem}.EditTemplate"/>. Set to false when the consumer places
     /// those controls in a column of its own: otherwise every row shows a second, unlabelled set
     /// beside them, and there was no way to take it away.
@@ -822,7 +822,7 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
     /// then derived from the current route (query left out, integer and GUID segments replaced by <c>*</c>)
     /// and the grid's <see cref="LyraComponentBase.Id"/>, else a signature of its declared column keys. False
     /// keeps nothing, <see cref="StateKey"/> included. Two grids of one page without an id and with the same
-    /// columns share a derived key: give them an <see cref="LyraComponentBase.Id"/> or a <see cref="StateKey"/>.
+    /// columns share a derived key: give them a <see cref="LyraComponentBase.Id"/> or a <see cref="StateKey"/>.
     /// </summary>
     [Parameter]
     public bool? PersistState { get; set; }

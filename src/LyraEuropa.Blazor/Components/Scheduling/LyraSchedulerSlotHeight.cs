@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The height of one slot of the time grid of an <see cref="LyraScheduler"/>; an appointment drawn on its
+/// The height of one slot of the time grid of a <see cref="LyraScheduler"/>; an appointment drawn on its
 /// duration follows it.
 /// </summary>
 public enum LyraSchedulerSlotHeight

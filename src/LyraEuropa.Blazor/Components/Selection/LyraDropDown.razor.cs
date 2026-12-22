@@ -3,7 +3,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// A choice of one option in a closed list: a native <c>select</c>, or, with <see cref="Filterable"/>,
-/// an <see cref="LyraAutocomplete{TValue}"/> that narrows <see cref="Options"/> as the user types.
+/// a <see cref="LyraAutocomplete{TValue}"/> that narrows <see cref="Options"/> as the user types.
 /// </summary>
 /// <typeparam name="TValue">The value of each option.</typeparam>
 public partial class LyraDropDown<TValue>

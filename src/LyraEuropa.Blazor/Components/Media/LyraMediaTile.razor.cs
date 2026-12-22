@@ -23,7 +23,7 @@ namespace LyraEuropa.Blazor.Components;
 /// of a remote peer (the browser may then wait for the first press or key before it plays the sound).
 /// </para>
 /// <para>
-/// The drawing layer (<see cref="Drawing"/>) is an <see cref="LyraInkCanvas"/> the tile's script places over the picture
+/// The drawing layer (<see cref="Drawing"/>) is a <see cref="LyraInkCanvas"/> the tile's script places over the picture
 /// the video really shows, from the size of the video and the element: in <see cref="LyraMediaFit.Contain"/> the picture
 /// without the bands beside it, in <see cref="LyraMediaFit.Cover"/> the whole picture, cut off by the tile. A stroke
 /// coordinate is 0 to 1 of that picture, so a stroke means the same on every tile size and a host can send it to a tile
@@ -240,7 +240,7 @@ public partial class LyraMediaTile
     /// editing (same place on the picture, same export), but the pointer and the keyboard neither draw, erase, undo nor
     /// clear, so <see cref="StrokeAdded"/>, <see cref="StrokesChanged"/> and <see cref="StrokesRemoved"/> are never raised;
     /// the drawing toolbar is not shown, and the pointer passes through the layer to the tile (a click still selects it in
-    /// an <see cref="LyraMediaStage{TItem}"/>). Off by default.
+    /// a <see cref="LyraMediaStage{TItem}"/>). Off by default.
     /// </summary>
     [Parameter]
     public bool DrawingReadOnly { get; set; }
@@ -248,7 +248,7 @@ public partial class LyraMediaTile
     /// <summary>
     /// Whether the picture can be zoomed and dragged, to read the details of a shared screen. Off by default. With it on,
     /// Ctrl and the wheel (or a trackpad pinch) zoom around the pointer; <c>+</c>, <c>-</c> and <c>0</c> zoom in, out and
-    /// back to 100 % while the focus is in the tile (which then takes the focus itself) or on the main item of an
+    /// back to 100 % while the focus is in the tile (which then takes the focus itself) or on the main item of a
     /// <see cref="LyraMediaStage{TItem}"/> that holds it; the action bar holds zoom out, 100 % and zoom in
     /// (<see cref="ShowZoom"/>). A zoomed picture is dragged with the pointer, never leaving an empty edge (over an
     /// editable drawing layer, whose drag draws, with the middle button), and pinched and dragged with two fingers; at

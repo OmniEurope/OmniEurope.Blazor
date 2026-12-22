@@ -23,7 +23,7 @@ export async function boardSteps(session, results) {
   await mouse('mouseMoved', { x: 5, y: 5 }, { button: 'none' });
   step('cellule coupée lue en bulle');
 
-  // A cut cell whose content an LyraTooltip wraps (R1-41): that tooltip alone, never the box of the cut text on top of
+  // A cut cell whose content a LyraTooltip wraps (R1-41): that tooltip alone, never the box of the cut text on top of
   // it, which would read the text and the tooltip together. The markup is the one LyraTooltip renders, put in by hand
   // because no grid of the showcase wraps a cell; the grid renders the cell again when the page is left.
   await waitFor('la bulle de cellule fermée', "document.querySelector('.lyra-title-tooltip--visible') === null");
