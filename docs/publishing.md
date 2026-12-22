@@ -38,7 +38,7 @@ Consequence: a package can be published only if it comes from a successful CI ru
 
    https://github.com/LyraEuropa/LyraEuropa.Blazor/releases/new
 
-   Tag: the exact version of the `.csproj`, without a prefix (`1.0.0`). Target: `main`. The workflow refuses to publish if this tag is not a version number, if it does not point to the published commit, or if this commit is not on `main`; it then compares the tag with the package version and fails on a mismatch. Each published version thus keeps its tag on `main` (exception, for the former `OmniEurope.Blazor` package only: `0.1.0-alpha.1` and `1.0.0`, published before the history rewrite of 2026-09-07, whose commits are not on `main`).
+   Tag: the exact version of the `.csproj`, without a prefix (`1.0.0`). Target: `main`. The workflow refuses to publish if this tag is not a version number, if it does not point to the published commit, or if this commit is not on `main`; it then compares the tag with the package version and fails on a mismatch. Each published version thus keeps its tag on `main`.
 
 4. **Follow the publication.**
 

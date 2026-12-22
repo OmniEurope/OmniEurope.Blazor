@@ -69,7 +69,7 @@ public sealed class LayoutThemingEdgeTests : LyraBunitContext
     [Fact]
     public void Header_DrawsItsLogo()
     {
-        var header = Render<LyraHeader>(parameters => parameters.Add(component => component.Brand, "OE").Add(component => component.BrandLogo, "/logo.svg"));
+        var header = Render<LyraHeader>(parameters => parameters.Add(component => component.Brand, "LE").Add(component => component.BrandLogo, "/logo.svg"));
 
         Assert.NotEmpty(header.FindAll("img"));
     }

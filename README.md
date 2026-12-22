@@ -34,15 +34,15 @@ More than 150 components, one static stylesheet, no inline style, no `unsafe-eva
 
 | Family | Highlights |
 | --- | --- |
-| Actions | Buttons, split buttons, toggle buttons, overflow menus; one `LyraMenuItem` for every menu of the package |
+| Actions | Buttons, split buttons, toggle buttons, copy-to-clipboard button, overflow menus; one `LyraMenuItem` for every menu of the package |
 | Layout | Application shell (layout, header, sidebar, body), rows and columns, stacks, cards, accordions, tile grids, fieldsets, settings sections with a danger zone, boot splash, scoped themes |
 | Theming | Appearance settings and a movable appearance window (mode, theme, palette, font, backdrop, text size, density, control size, content width), remembered per user |
 | Preferences | User preferences service with a browser cache, optional sync to your own database and across tabs; appearance and grid layouts use it |
 | Typography | Headings and text with consistent scale and tone |
-| Forms | Text, multi-line, numeric and password inputs, checkboxes and switches (nullable too), labels, form fields, template forms with an unsaved-changes guard, form action rows, schema-driven forms, validators |
+| Forms | Text, multi-line, numeric and password inputs, checkboxes and switches (nullable too), labels, form fields, template forms with an unsaved-changes guard, form action rows, schema-driven forms, duration picker, cron expression editor, validators |
 | Selection | Dropdowns, list boxes, multi-select, autocomplete, radio and checkbox lists, select bars, selectable cards and card groups, rating, sliders, date, time and date-time pickers, colour picker, upload |
 | Data | Data grid with virtualisation, sorting, filtering, grouping, paging, frozen columns, column reorder, hide and reset, editing and a loading bar; data lists, trees, pagers, spreadsheet, kanban board, sortable lists and drop zones, log viewer, Markdown export |
-| Navigation | Panel menus, profile menus, application menu, sidebars, tabs, steps, breadcrumbs, links |
+| Navigation | Panel menus, profile menus, application menu, sidebars, tabs, steps, breadcrumbs, links, site search, back-to-top button |
 | Overlays | Dialogs, notifications, tooltips, popovers, context and overflow menus |
 | Feedback | Alerts, badges, status badges and strips, icons, images, country flags, progress and loading bars, logo loader, page veil, skeletons, new-version banner |
 | Charts | Line, area, column and horizontal bar series (stackable), pie and donut, arc gauges, with axes, legends, markers, data labels and an accessible data table |
@@ -93,7 +93,7 @@ Use a component:
 
 The components capture the attributes they do not declare and write them on their markup, so a parameter that was removed or misspelled would otherwise become an HTML attribute without a word. Two guards stop it:
 
-- **At build time**, the package ships a Roslyn analyzer. `OE0001` is an error, reported at its line in the `.razor` file, for a PascalCase attribute that an LyraEuropa.Blazor component has no parameter for: `LyraBadge has no parameter 'IconName'`. It also reports a lowercase `class` or `id` (write `Class` and `Id`) and any unknown attribute on a component that captures none. Other lowercase HTML attributes (`aria-*`, `data-*`) and `@attributes` splats are never reported.
+- **At build time**, the package ships a Roslyn analyzer. `OE0001` is an error, reported at its line in the `.razor` file, for a PascalCase attribute that a LyraEuropa.Blazor component has no parameter for: `LyraBadge has no parameter 'IconName'`. It also reports a lowercase `class` or `id` (write `Class` and `Id`) and any unknown attribute on a component that captures none. Other lowercase HTML attributes (`aria-*`, `data-*`) and `@attributes` splats are never reported.
 - **At render time**, the component throws `InvalidOperationException` with the same message for such an attribute, including one that only exists at run time (a dictionary given to `@attributes`), and refuses `class` and `id` in any casing.
 
 A `ProjectReference` to the library does not bring the analyzer packed in the NuGet package. A project that references the source adds one line beside that reference:
@@ -102,7 +102,7 @@ A `ProjectReference` to the library does not bring the analyzer packed in the Nu
 <ProjectReference Include="path/to/src/LyraEuropa.Blazor.Analyzers/LyraEuropa.Blazor.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 ```
 
-Several checkouts (or worktrees) that build the same LyraEuropa.Blazor sources at once do not share its `obj` and `bin`: built from a consumer's `.sln` or `.slnx`, each OE project writes under `obj/consumers/<solution>-<hash>/` and `bin/consumers/<solution>-<hash>/`, keyed by the consumer's solution directory, so there is nothing to set. A build without a solution (`dotnet build App.csproj`) keeps the shared `obj` and `bin`; such a consumer passes `-p:LyraEuropaConsumerId=<name>` to get its own folders.
+Several checkouts (or worktrees) that build the same LyraEuropa.Blazor sources at once do not share its `obj` and `bin`: built from a consumer's `.sln` or `.slnx`, each project of the library writes under `obj/consumers/<solution>-<hash>/` and `bin/consumers/<solution>-<hash>/`, keyed by the consumer's solution directory, so there is nothing to set. A build without a solution (`dotnet build App.csproj`) keeps the shared `obj` and `bin`; such a consumer passes `-p:LyraEuropaConsumerId=<name>` to get its own folders.
 
 ## New version banner
 
@@ -112,9 +112,7 @@ Several checkouts (or worktrees) that build the same LyraEuropa.Blazor sources a
 <LyraNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" />
 ```
 
-It reads the address on its first render (every load or reload of the page), then every minute (`CheckInterval`) while the tab is visible and at once when the reader comes back to the tab, and shows its Reload button as soon as another version is read. Under a service worker, the button asks the running worker to serve that reload from the network, so the page leaves at once on the new build. The application's worker imports the package's worker script and lets it go first:
-
-A script of the application that must know the button's reload is about to happen (for example to note that the next load comes from the network) listens to the public `lyra-new-version:reload` event on `window`, never to the banner's CSS classes: `window.addEventListener('lyra-new-version:reload', event => { /* event.detail.version: the deployed version */ });`. It is a `CustomEvent` dispatched synchronously, once per button press, before the service worker is asked and before the page reloads; `OnReload` (`EventCallback<string>`) is raised at the same moment for a .NET host. An automatic reload (`AutoReload`) does not dispatch it.
+It reads the address on its first render (every load or reload of the page), then every minute (`CheckInterval`) while the tab is visible and at once when the reader comes back to the tab (visible again, focused, or shown again from the back-forward cache), and shows its Reload button as soon as another version is read. Under a service worker, the button asks the running worker to serve that reload from the network, so the page leaves at once on the new build. The application's worker imports the package's worker script and lets it go first; in a worker that already listens to `fetch`, as the one of the Blazor template does, this listener replaces that one:
 
 ```js
 self.importScripts('_content/LyraEuropa.Blazor/lyra-new-version-worker.js');
@@ -123,8 +121,8 @@ self.addEventListener('message', event => LyraNewVersion.handleMessage(event));
 // The worker's own rules, in one function: the network for the addresses the server answers itself, the shell for every
 // other navigation ('/', '/orders/42'), the build's files from the cache, the network for what the cache does not hold.
 const SERVER_PATHS = ['/api/', '/signin-'];
-// The cache the worker's install filled, under the name it gave it (the Blazor template already declares `cacheName`).
-const cacheName = `offline-cache-${self.assetsManifest.version}`;
+// `cacheName` is the cache the worker's install filled, under the name it gave it. The worker of the Blazor template
+// already declares it, and a second `const` would stop the script; a worker of your own declares it once, above.
 async function ownAnswer(request) {
     if (SERVER_PATHS.some(path => new URL(request.url).pathname.startsWith(path))) return fetch(request);
     const cached = await caches.match(request.mode === 'navigate' ? 'index.html' : request, { cacheName });
@@ -137,6 +135,8 @@ self.addEventListener('fetch', event => {
     }
 });
 ```
+
+A script of the application that must know the button's reload is about to happen (for example to note that the next load comes from the network) listens to the public `lyra-new-version:reload` event on `window`, never to the banner's CSS classes: `window.addEventListener('lyra-new-version:reload', event => { /* event.detail.version: the deployed version */ });`. It is a `CustomEvent` dispatched synchronously, once per button press, before the service worker is asked and before the page reloads; `OnReload` (`EventCallback<string>`) is raised at the same moment for a .NET host. An automatic reload (`AutoReload`) does not dispatch it.
 
 `respond` returns the promise of an answer, or null when the worker's own rules answer. Its second argument is those same rules, for when the network does not answer; `caches.match(request)` alone is not enough, a cache that holds `index.html` finds nothing for `/` or `/orders/42`.
 
@@ -160,8 +160,6 @@ Limits, with the option:
 - the record of a page of another build (a cache named `lyra-new-version-other-pages`) lost with the storage full or cleared, once the browser has stopped the worker, makes that page count as of the worker's build; so does a frame or a worker without an address of its own (`srcdoc`, `blob:`).
 
 Browsers: the worker script needs Chrome 80, Firefox 74 or Safari 13.1 (its syntax). The option also needs Safari 16 (`FetchEvent.resultingClientId`) and `crypto.subtle`; without one of them it is ignored, and the worker's own rules answer.
-
-The banner also reads the version at once on every load and whenever the reader comes back to the tab (visible again, focused, or shown again from the back-forward cache).
 
 Without a service worker, nothing more is needed. Details: [docs/feedback-components.md](docs/feedback-components.md).
 

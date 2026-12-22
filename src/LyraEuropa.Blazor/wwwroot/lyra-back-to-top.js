@@ -1,7 +1,7 @@
 // LyraBackToTop: shows its button once the content has scrolled past a threshold, and brings the reader back to the
 // top of that content.
 //
-// The content is the element named by the component's TargetId; without one, the content scroller of the OE layout
+// The content is the element named by the component's TargetId; without one, the content scroller of the library layout
 // (an LyraMain with Scrollable: the one holding the button, else the first of the page), else the document. It is
 // looked up again at every scroll rather than kept: a page that navigates may replace its main area, or make it
 // scrollable later. One capturing scroll listener on the document hears the document and every element that scrolls

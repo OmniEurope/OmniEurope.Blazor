@@ -8,7 +8,7 @@ namespace LyraEuropa.Blazor.Components;
 /// in a long page.
 /// </summary>
 /// <remarks>
-/// The content is, by default, the content scroller of the OE layout, the <see cref="LyraMain"/> with
+/// The content is, by default, the content scroller of the library layout, the <see cref="LyraMain"/> with
 /// <see cref="LyraMain.Scrollable"/> that holds the button (or else the first of the page), and the document when
 /// no main area scrolls; <see cref="TargetId"/> names another element. Going to the top is smooth, and instant
 /// when the reader asks for reduced motion (<c>prefers-reduced-motion</c>). The focus then moves to the top of the
@@ -40,7 +40,7 @@ public partial class LyraBackToTop : IAsyncDisposable
     public string? Label { get; set; }
 
     /// <summary>
-    /// The id of the element that scrolls the content; null, the default, takes the content scroller of the OE layout
+    /// The id of the element that scrolls the content; null, the default, takes the content scroller of the library layout
     /// (a scrollable <see cref="LyraMain"/>), or the document when no main area scrolls. While the id names no
     /// element, the button stays hidden.
     /// </summary>

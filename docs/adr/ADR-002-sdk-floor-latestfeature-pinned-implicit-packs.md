@@ -65,7 +65,7 @@ Recorded on 2026-09-25 with the pin in place:
   WebAssembly (`eng/Test-WasmHost.ps1`), Interactive Auto (`eng/Test-AutoHost.ps1`) and Catalog
   (`eng/Test-CatalogHost.ps1`) hosts;
 - a consuming repository through `ProjectReference` (a client application) compiles with no `CS9057` and no
-  restore error coming from OE.
+  restore error coming from the library.
 
 No `10.0.1xx` SDK is installed on the machine: the exact floor was not exercised locally.
 CI derives it through `global-json-file` and is authoritative on it.

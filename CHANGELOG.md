@@ -2,7 +2,39 @@
 
 Notable changes to this project are documented here, following the Keep a Changelog format.
 
-## [Unreleased]
+## [1.0.0]
+
+Formerly OmniEurope.Blazor. The package is renamed LyraEuropa.Blazor and its version restarts at 1.0.0. It holds the
+components of OmniEurope.Blazor 1.15.6 under new names, plus the changes listed below.
+
+### Renamed
+
+For a host that used OmniEurope.Blazor, every public name changes with its prefix, and nothing else:
+
+- Namespaces, assemblies and package id: `OmniEurope.Blazor*` becomes `LyraEuropa.Blazor*`
+  (`@using LyraEuropa.Blazor.Components`).
+- Components, types and extension methods: `Omni*` becomes `Lyra*` (`OmniButton` is `LyraButton`, `OmniDataGrid`
+  is `LyraDataGrid`, `IOmniPreferenceStore` is `ILyraPreferenceStore`, `AddOmniEuropeBlazor` is
+  `AddLyraEuropaBlazor`, `AddOmniEuropePreferences` is `AddLyraEuropaPreferences`, `AddOmniEuropeReleaseNotes` is
+  `AddLyraEuropaReleaseNotes`, `AddOmniEuropeTextOverrides` is `AddLyraEuropaTextOverrides`, `AddOmniEuropePreset`
+  is `AddLyraEuropaPreset`).
+- Static assets: the stylesheet `_content/OmniEurope.Blazor/omnieurope.blazor.css` is
+  `_content/LyraEuropa.Blazor/lyraeuropa.blazor.css`, the scripts `omni-*.js` are `lyra-*.js` (the service worker
+  imports `lyra-new-version-worker.js` and calls `LyraNewVersion`), and the boot global `OmniBoot` is `LyraBoot`.
+- CSS: the classes `omni-*` are `lyra-*`, the custom properties `--omni-*` are `--lyra-*` (a host palette or theme
+  stylesheet renames its variables), and the attributes `data-omni-*` are `data-lyra-*` (`data-lyra-theme`,
+  `data-lyra-density`).
+- Browser event: `omni-new-version:reload` is `lyra-new-version:reload`.
+- Text overrides: the default key prefix of `AddLyraEuropaTextOverrides` is `Lyra_` instead of `Omni_`.
+- MSBuild: `OmniEuropeConsumerId` is `LyraEuropaConsumerId`.
+
+### Kept
+
+- The preference keys already stored by hosts and browsers (`omni.appearance`, `omni.grid.*`, `omni.density` and
+  the browser cache keys `omni:pref*`) keep their names, so the appearance and grid layouts saved by users survive
+  the rename.
+- The analyzer id `OE0001`, the `data-oe-text-size` and `data-oe-control-size` attributes of the document root, and the
+  `data-oe-field*` attributes read from documents converted by LyraEuropa.Documents.
 
 ### Added
 
@@ -52,7 +84,8 @@ Notable changes to this project are documented here, following the Keep a Change
 
 - A WebAssembly host no longer keeps the previous version of the library after an upgrade, or after a change from a
   project reference to the package, when the files of the new one are older than its earlier webcil conversion: the
-  package drops those conversions for a publish too, and for a .NET 10 build, not only for a .NET 11 build.
+  package drops those conversions when a file of the library changes path or date, for a build and a publish, on
+  .NET 10 and on .NET 11, and the marker of the trimming with them so a publish trims again.
 - `LyraSelectBar`: in a place too narrow for its options, the chosen one is scrolled into view, clear of the chevrons, when
   the bar is first shown and when the choice changes. Neither the page nor the focus moves.
 - `LyraNewVersion.respond`: when the network fails and the worker's fallback finds nothing for a navigation (`/` or a deep
@@ -60,37 +93,3 @@ Notable changes to this project are documented here, following the Keep a Change
   example now gives the worker's own rules as the fallback.
 - `LyraNewVersion.respond`: a fallback that ends in `fetch(request)` no longer asks the server a second time after a
   network failure or a 502, 503 or 504; the request it receives is then already aborted.
-
-## [1.0.0]
-
-Formerly OmniEurope.Blazor. The package is renamed LyraEuropa.Blazor and its version restarts at 1.0.0. The
-components, their parameters and their behavior are those of OmniEurope.Blazor 1.15.6 plus its unreleased changes;
-only the names change.
-
-### Renamed
-
-For a host that used OmniEurope.Blazor, every public name changes with its prefix, and nothing else:
-
-- Namespaces, assemblies and package id: `OmniEurope.Blazor*` becomes `LyraEuropa.Blazor*`
-  (`@using LyraEuropa.Blazor.Components`).
-- Components, types and extension methods: `Omni*` becomes `Lyra*` (`OmniButton` is `LyraButton`, `OmniDataGrid`
-  is `LyraDataGrid`, `IOmniPreferenceStore` is `ILyraPreferenceStore`, `AddOmniEuropeBlazor` is
-  `AddLyraEuropaBlazor`, `AddOmniEuropePreferences` is `AddLyraEuropaPreferences`, `AddOmniEuropeReleaseNotes` is
-  `AddLyraEuropaReleaseNotes`, `AddOmniEuropeTextOverrides` is `AddLyraEuropaTextOverrides`, `AddOmniEuropePreset`
-  is `AddLyraEuropaPreset`).
-- Static assets: the stylesheet `_content/OmniEurope.Blazor/omnieurope.blazor.css` is
-  `_content/LyraEuropa.Blazor/lyraeuropa.blazor.css`, the scripts `omni-*.js` are `lyra-*.js` (the service worker
-  imports `lyra-new-version-worker.js` and calls `LyraNewVersion`), and the boot global `OmniBoot` is `LyraBoot`.
-- CSS: the classes `omni-*` are `lyra-*`, the custom properties `--omni-*` are `--lyra-*` (a host palette or theme
-  stylesheet renames its variables), and the attributes `data-omni-*` are `data-lyra-*` (`data-lyra-theme`,
-  `data-lyra-density`).
-- Browser event: `omni-new-version:reload` is `lyra-new-version:reload`.
-- Text overrides: the default key prefix of `AddLyraEuropaTextOverrides` is `Lyra_` instead of `Omni_`.
-- MSBuild: `OmniEuropeConsumerId` is `LyraEuropaConsumerId`.
-
-### Kept
-
-- The preference keys already stored by hosts and browsers (`omni.appearance`, `omni.grid.*`, `omni.density` and
-  the browser cache keys `omni:pref*`) keep their names, so the appearance and grid layouts saved by users survive
-  the rename.
-- The analyzer id `OE0001` and the `data-oe-field*` attributes read from documents converted by LyraEuropa.Documents.
