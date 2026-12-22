@@ -135,14 +135,18 @@ public sealed class JournalPartsTests : LyraBunitContext
     public async Task ASignalReceivedWhileSuspended_GivesNoTurn()
     {
         var turns = 0;
-        var follower = new JournalFollower(_ => { turns++; return Task.CompletedTask; }, TimeSpan.FromSeconds(5), new ManualTimeProvider());
+        var first = new TaskCompletionSource();
+        var follower = new JournalFollower(_ => { Interlocked.Increment(ref turns); return first.Task; }, TimeSpan.FromSeconds(5), new ManualTimeProvider());
         follower.UseSignal();
+        follower.Signal();
+        await Eventually.UntilAsync(() => Volatile.Read(ref turns) == 1);
         follower.Suspend(true);
         follower.Signal();
 
-        // Long enough for the turn that must not come.
-        await Task.Delay(100, Xunit.TestContext.Current.CancellationToken);
-        Assert.Equal(0, turns);
+        // The end of the turn in progress runs what follows it at once: the waiting signal is weighed before this returns.
+        first.SetResult();
+
+        Assert.Equal(1, Volatile.Read(ref turns));
         follower.Dispose();
     }
 
