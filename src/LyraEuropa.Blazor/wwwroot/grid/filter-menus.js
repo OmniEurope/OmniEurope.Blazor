@@ -75,6 +75,13 @@ export function attachFilterMenus(viewport, hideOnSelect) {
 
     const onKeyDown = event => {
         if (event.key === 'Escape' && viewport.querySelector(`${popoverSelector}[open]`)) {
+            // Back to the button that opened the outermost one, before the field is hidden: a field that disappears
+            // under the key drops the focus on the page, and the browser scrolls the grid away looking for it.
+            const active = document.activeElement;
+            const opened = active && viewport.contains(active)
+                ? Array.from(viewport.querySelectorAll(`${popoverSelector}[open]`)).find(popover => popover.contains(active))
+                : null;
+            opened?.querySelector(':scope > summary')?.focus({ preventScroll: true });
             close(null);
         }
     };
