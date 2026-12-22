@@ -6,7 +6,7 @@ namespace LyraEuropa.Blazor.Components;
 /// the reference mockup (constant <c>THEMES</c>); Relief,
 /// Givre, Aplat and Épure recreate four interface styles (neumorphism, glassmorphism, flat design and
 /// minimalism) from our own tokens, Trou noir is a black page lit by its accent alone in dark mode, the same disc drawn in ink on a light page in light mode. Relief, Givre and Aplat declare a <see cref="ThemeDefinition.ContrastWaiver"/>:
-/// their style wins over the contrast thresholds (owner decision of 2026-09-28), Épure keeps them.
+/// their style wins over the contrast thresholds, Épure keeps them.
 /// </summary>
 /// <remarks>
 /// A shape writes no colour of its own: a coloured shadow or border is drawn from a colour token, so it
@@ -40,7 +40,7 @@ internal static class ThemeCatalog
                 // Button elevation reads two mode tokens: a denser black shadow in dark mode, where
                 // 22 % no longer shows, and a light top-edge highlight that only exists there.
                 ("--lyra-button-shadow", "inset 0 1px 0 var(--lyra-elevation-highlight), 0 0.0625rem 0.125rem var(--lyra-elevation-shadow)"),
-                // Trial (PLAN-004 T14), removable as a block: the layer of cards, tiles, alerts,
+                // Trial, removable as a block: the layer of cards, tiles, alerts,
                 // notifications, dialogs and menus.
                 ("--lyra-card-radius", DefaultRadius), ("--lyra-alert-radius", DefaultRadius),
                 ("--lyra-card-background", "var(--lyra-layer-fill)"),
@@ -416,10 +416,10 @@ internal static class ThemeCatalog
             Shape(("--lyra-color-border", "color-mix(in srgb, var(--lyra-color-text) 36%, var(--lyra-color-surface))")),
             defaultBackdrop: "Épure"),
 
-        // A black hole, the same in both modes but turned over (owner decision of 2026-10-09: its light half is
-        // the white hole tried in review R1-3, no theme of its own). High on the right, the horizon is a disc
+        // A black hole, the same in both modes but turned over (its light half is
+        // the white hole, no theme of its own). High on the right, the horizon is a disc
         // ringed by a thin photon ring, its accretion disc tilted down to the left and bent by the hole, the
-        // far side arching over the horizon (its own backdrop, TrouNoirBackdrop, review R1-2). Dark, the page is the
+        // far side arching over the horizon (its own backdrop, TrouNoirBackdrop). Dark, the page is the
         // palette's surface taken three quarters of the way to black and the disc is drawn in light, white
         // hot at the inner edge then the accent; light, the page is the surface a quarter of the way to
         // white and the shader draws the same disc in ink, its colours inverted (black-hole and white-hole,
@@ -458,7 +458,7 @@ internal static class ThemeCatalog
                 ("--lyra-button-press-shadow", "inset 0 0 0.75rem rgb(0 0 0 / 55%)"),
                 ("--lyra-color-border", "color-mix(in srgb, var(--lyra-color-text) 36%, var(--lyra-color-surface))"),
                 // A deep black page whatever the palette: its dark surface three quarters of the way to black
-                // (owner decision of 2026-10-02), a neutral black as the shadows are.
+                // a neutral black as the shadows are.
                 ("--lyra-scope-page", "color-mix(in srgb, var(--lyra-color-surface) 25%, rgb(0 0 0 / 100%))"),
                 ("--lyra-card-background", "color-mix(in srgb, var(--lyra-color-text) 4%, transparent)"),
                 ("--lyra-card-border-color", "color-mix(in srgb, var(--lyra-color-text) 13%, transparent)"),

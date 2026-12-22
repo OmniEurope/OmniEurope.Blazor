@@ -63,6 +63,8 @@ Install the package:
 <PackageReference Include="LyraEuropa.Blazor" Version="1.0.0" />
 ```
 
+A host that used the package under its former name finds every rename in the [changelog](https://github.com/LyraEuropa/LyraEuropa.Blazor/blob/main/CHANGELOG.md).
+
 Register the services:
 
 ```csharp
@@ -161,7 +163,7 @@ Limits, with the option:
 
 Browsers: the worker script needs Chrome 80, Firefox 74 or Safari 13.1 (its syntax). The option also needs Safari 16 (`FetchEvent.resultingClientId`) and `crypto.subtle`; without one of them it is ignored, and the worker's own rules answer.
 
-Without a service worker, nothing more is needed. Details: [docs/feedback-components.md](docs/feedback-components.md).
+Without a service worker, nothing more is needed. Details: [docs/feedback-components.md](https://github.com/LyraEuropa/LyraEuropa.Blazor/blob/main/docs/feedback-components.md).
 
 ### Application updates and release notes
 
@@ -184,8 +186,8 @@ One module brings the tabs left open during a deployment onto the new version, w
 
 The library targets, at minimum, a policy that grants neither `'unsafe-inline'` to `style-src` nor `'unsafe-eval'` to `script-src`. WebAssembly and Interactive Auto hosts add `'wasm-unsafe-eval'` to `script-src` for the .NET runtime itself; nothing broader is required by the rest of the library.
 
-One opt-in exception: `LyraCodeEditor` and `LyraDiffViewer` with their default `Monaco` engine load a Monaco editor served by the host, and Monaco writes `style` elements at runtime, so that page needs `style-src 'unsafe-inline'`. Under the strict policy, `Engine="LyraCodeEditorEngine.PlainText"` keeps a plain text area without Monaco, which is also the fallback when Monaco fails to load. See [docs/contracts/csp-contract.md](docs/contracts/csp-contract.md).
+One opt-in exception: `LyraCodeEditor` and `LyraDiffViewer` with their default `Monaco` engine load a Monaco editor served by the host, and Monaco writes `style` elements at runtime, so that page needs `style-src 'unsafe-inline'`. Under the strict policy, `Engine="LyraCodeEditorEngine.PlainText"` keeps a plain text area without Monaco, which is also the fallback when Monaco fails to load. See [docs/contracts/csp-contract.md](https://github.com/LyraEuropa/LyraEuropa.Blazor/blob/main/docs/contracts/csp-contract.md).
 
 ## License
 
-LyraEuropa.Blazor is distributed under the [EUPL-1.2](LICENSE).
+LyraEuropa.Blazor is distributed under the [EUPL-1.2](https://github.com/LyraEuropa/LyraEuropa.Blazor/blob/main/LICENSE). The third-party components and their licenses are listed in [NOTICE.md](https://github.com/LyraEuropa/LyraEuropa.Blazor/blob/main/NOTICE.md).

@@ -15,8 +15,8 @@ body:has(.lyra-overlay) { overflow: hidden; }
    the dialog already sits on the modal scrim, so the opaque fill replaces the blurred one. A theme
    whose cards are translucent gives the dialog an opaque fill of its own (--lyra-dialog-background). */
 .lyra-dialog { background: var(--lyra-dialog-background, var(--lyra-card-background, var(--lyra-color-surface))); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-shadow: inset 0 0 0 var(--lyra-border-width) var(--lyra-card-border-color, transparent), var(--lyra-overlay-shadow, var(--lyra-shadow-lg)); color: var(--lyra-color-text); display: flex; flex-direction: column; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); max-width: 40rem; overflow: hidden; width: 100%; }
-/* Never taller than the window that shows it, whatever the size (client application acceptance review
-   R-60): the ceiling is in dvh, after a vh fallback for a browser without it, since on a phone 100vh
+/* Never taller than the window that shows it, whatever the size:
+   the ceiling is in dvh, after a vh fallback for a browser without it, since on a phone 100vh
    counts the room under the address bar and a centred dialog lost its title and its buttons past both
    edges. The header and the footer keep their
    height and stay whole; only the content scrolls between them. */
@@ -63,8 +63,8 @@ body:has(.lyra-overlay) { overflow: hidden; }
    no ring, so nothing looks selected until the reader clicks or presses Tab. */
 .lyra-dialog[tabindex="-1"]:focus { outline: none; }
 /* An intention leads the title with a round mark carrying its icon, on the tint of the intention:
-   the bands stay on the surface of the dialog, which reads neutral whatever its gravity (recette
-   R2-029, the tinted bands read as an odd brown under a warning). Only the palette's own tokens, so
+   the bands stay on the surface of the dialog, which reads neutral whatever its gravity (tinted
+   bands read as an odd brown under a warning). Only the palette's own tokens, so
    every theme follows. */
 .lyra-dialog--intent-accent { --lyra-dialog-band: var(--lyra-color-accent-subtle); --lyra-dialog-intent-ink: var(--lyra-color-accent-strong); }
 .lyra-dialog--intent-info { --lyra-dialog-band: var(--lyra-color-info-subtle); --lyra-dialog-intent-ink: var(--lyra-color-info); }
@@ -191,7 +191,7 @@ body:has(.lyra-overlay) { overflow: hidden; }
 .lyra-tooltip__content:popover-open { block-size: auto; border: 0; margin: 0; overflow: visible; }
 /* At rest the hidden bubble keeps within its trigger: centred and up to 18rem wide, a hidden bubble
    still counts in the page's scrollable width, and one near the edge of a 375 px screen made the page
-   scroll sideways (RET-002 n°28, PLAN-004 lot 10). Border-box, so its padding does not reach past the trigger
+   scroll sideways. Border-box, so its padding does not reach past the trigger
    either. It hides at once, so the jump back is never seen. */
 .lyra-tooltip:not(:hover):not(:focus-within):not([data-lyra-tooltip-placed]) .lyra-tooltip__content { box-sizing: border-box; inset-inline-start: 0; max-width: 100%; transform: none; }
 .lyra-tooltip:hover .lyra-tooltip__content,

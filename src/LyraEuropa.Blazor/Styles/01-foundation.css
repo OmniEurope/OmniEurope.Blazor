@@ -77,8 +77,8 @@
     /* The eight categorical series colours are generated with the palette (block below): series 5 to 7
        are picked so their hue stays clear of the accent and the severities. */
     --lyra-shadow-md-strong: 0 0.5rem 1.5rem rgb(0 0 0 / 25%);
-    /* Public contract for host components, read by no rule of this stylesheet and kept on purpose (PLAN-007
-       decision): --lyra-shadow-md-dark here, and in the generated block the hover and press shades of the
+    /* Public contract for host components, read by no rule of this stylesheet and kept on purpose:
+       --lyra-shadow-md-dark here, and in the generated block the hover and press shades of the
        info, success, warning and danger fills (--lyra-color-<severity>-fill-hover, -fill-active), the inks
        --lyra-color-on-<severity> and --lyra-color-on-<severity>-fill, and --lyra-color-info-subtle. A host
        drawing its own control on the palette finds there the shades our own controls are built from. */

@@ -1,4 +1,4 @@
-// The editor a row takes the focus in when it enters edit mode (recette R1-5): the editable field of the
+// The editor a row takes the focus in when it enters edit mode: the editable field of the
 // cell that was just pressed in that row, otherwise the first editable field of the row, its text selected
 // whole so that typing replaces it. Enter and Escape typed in that row then save and cancel it (below).
 

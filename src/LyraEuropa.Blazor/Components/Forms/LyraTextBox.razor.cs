@@ -25,7 +25,7 @@ public partial class LyraTextBox
     /// <summary>
     /// The browser autofill hint (<c>autocomplete</c>), a WHATWG token such as <c>name</c>, <c>organization</c>,
     /// <c>email</c>, <c>username</c> or <c>off</c>. Null, the default, writes no attribute and leaves the browser's
-    /// own behaviour: it keeps the history of the values typed under the field's <c>name</c> (recette R-13), and
+    /// own behaviour: it keeps the history of the values typed under the field's <c>name</c>, and
     /// may guess a profile type from the label (a field labelled "Nom" reads as a full name); give a token to say
     /// what the field holds. Never an invented token: accessibility audits (axe <c>autocomplete-valid</c>) reject it.
     /// </summary>

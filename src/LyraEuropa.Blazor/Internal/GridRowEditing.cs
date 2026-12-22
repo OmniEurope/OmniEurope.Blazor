@@ -6,7 +6,7 @@ internal sealed class GridRowEditing<TItem>(IGridHost<TItem> grid) : IGridRowEdi
 {
     private readonly HashSet<object> _editedKeys = [];
 
-    // The row last put in edit mode, whose editor takes the focus after the next render (recette R1-5).
+    // The row last put in edit mode, whose editor takes the focus after the next render.
     private object? _focusKey;
 
     // The column whose editor takes that focus, when the entry named one (a cell trigger); otherwise the

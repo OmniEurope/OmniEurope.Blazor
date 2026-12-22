@@ -1,7 +1,7 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// A navigation tile, the home of an administration area or a hub of sections (recette R-036):
+/// A navigation tile, the home of an administration area or a hub of sections:
 /// an icon on a square tinted with <see cref="Tone"/>, a title and an optional description, the whole
 /// tile one link to <see cref="Href"/>. Hovered, its border, background and shadow take its tone; it never moves. Place several
 /// in a <see cref="LyraRow"/> of <see cref="LyraColumn"/>: a tile fills the height of its column, so a

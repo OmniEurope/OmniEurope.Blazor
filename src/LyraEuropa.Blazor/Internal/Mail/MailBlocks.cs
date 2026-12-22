@@ -153,7 +153,7 @@ internal sealed class MailBlocks(IReadOnlyDictionary<string, string?> blocks, Ma
 
         var holder = body.Owner!.CreateElement("div");
         holder.InnerHtml = html;
-        if (theme.BlockBorder is null || holder.ChildNodes.Length == 0)
+        if (theme.BlockBorder is not { } border || holder.ChildNodes.Length == 0)
         {
             Put(container, [.. holder.ChildNodes]);
             return;
@@ -162,7 +162,7 @@ internal sealed class MailBlocks(IReadOnlyDictionary<string, string?> blocks, Ma
         var owner = body.Owner!;
         var table = Element(owner, "table", lookAttribute, "width:100%;margin:0 0 16px 0;border-collapse:separate",
             ("role", "presentation"), ("width", "100%"), ("cellpadding", "0"), ("cellspacing", "0"), ("border", "0"));
-        var cell = Element(owner, "td", lookAttribute, $"padding:12px 16px;{Frame(theme)}border-radius:4px");
+        var cell = Element(owner, "td", lookAttribute, $"padding:12px 16px;border:1px solid {border};border-radius:4px");
         while (holder.FirstChild is { } child)
         {
             cell.AppendChild(child);
@@ -171,10 +171,6 @@ internal sealed class MailBlocks(IReadOnlyDictionary<string, string?> blocks, Ma
         Nest(owner, table, lookAttribute, cell);
         Put(container, [table]);
     }
-
-    /// <summary>The frame of a zone, <see cref="LyraMailTheme.BlockBorder"/>, as declarations; none without it.</summary>
-    private static string Frame(LyraMailTheme theme) =>
-        theme.BlockBorder is { } color ? $"border:1px solid {color};" : string.Empty;
 
     /// <summary>
     /// The button of a marked paragraph: its text, on one line, as the label; the address the marker names, kept only

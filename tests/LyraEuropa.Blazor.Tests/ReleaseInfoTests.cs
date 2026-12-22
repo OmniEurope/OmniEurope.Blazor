@@ -59,6 +59,26 @@ public sealed class ReleaseInfoTests
         Assert.Empty(LyraReleaseInfo.Parse("{}").Entries);
     }
 
+    [Fact]
+    public void ABlankTitleOrDate_IsReadAsNone()
+    {
+        var entry = Assert.Single(LyraReleaseInfo.Parse("""{ "entries": [ { "version": "1.0.0", "title": "  ", "date": "", "changes": [ "a" ] } ] }""").Entries);
+
+        Assert.Null(entry.Title);
+        Assert.Null(entry.Date);
+    }
+
+    [Theory]
+    [InlineData("2.4.0", "2.4.0+abc123", true)]
+    [InlineData("2.4.0-RC1", " 2.4.0-rc1 ", true)]
+    [InlineData("2.4.0", "2.4.1", false)]
+    [InlineData(null, "2.4.0", false)]
+    [InlineData("2.4.0", null, false)]
+    [InlineData(" ", " ", false)]
+    [InlineData(null, null, false)]
+    public void TwoVersions_AreTheSameRelease_WhateverTheirBuildAndCase_NeverWhenOneIsMissing(string? left, string? right, bool expected) =>
+        Assert.Equal(expected, LyraReleaseInfo.SameVersion(left, right));
+
     [Theory]
     [InlineData("not json")]
     [InlineData("[]")]

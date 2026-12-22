@@ -41,7 +41,7 @@ public partial class LyraLegend
     /// <summary>
     /// Whether a click on an entry that names a series hides that series, or shows it again: the chart
     /// redraws without it (axis, stacks and columns), the entry stays, dimmed and struck through. True by
-    /// default (recette R-011); false keeps the legend a plain key. Each entry is a button of the pointer
+    /// default; false keeps the legend a plain key. Each entry is a button of the pointer
     /// and of the keyboard (Tab, Enter or Space, <c>aria-pressed</c>): an HTML button below or above the
     /// chart, a focusable entry of the drawing on the right, where assistive technologies read the chart
     /// as one image and its data table. Pie slices and entries past the last series never toggle.

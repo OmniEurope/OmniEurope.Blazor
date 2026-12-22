@@ -58,8 +58,8 @@ internal static class AppearanceChoices
     /// The random look of the appearance window and of the application menu: a theme other than the one in
     /// force, and with it a palette and a font other than those in force when their change is bound (any
     /// palette paints any theme, any font sets it). What equals the new theme's own comes back as null, as
-    /// when it is picked in the list. The backdrop is drawn too when its change is bound (owner decision of
-    /// 2026-11-12): any of those the new theme offers, "None" (the plain page) included, other than the one
+    /// when it is picked in the list. The backdrop is drawn too when its change is bound:
+    /// any of those the new theme offers, "None" (the plain page) included, other than the one
     /// in force when the list holds another. The mode, the density, the sizes and the width are never drawn.
     /// </summary>
     internal static async Task RandomLookAsync(

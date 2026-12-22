@@ -40,7 +40,7 @@
 .lyra-column--span-11 { flex: 0 0 calc(100% * 11 / 12 - var(--lyra-row-gap, 0px) * 1 / 12); max-width: calc(100% * 11 / 12 - var(--lyra-row-gap, 0px) * 1 / 12); }
 .lyra-column--span-12 { flex: 0 0 calc(100% * 12 / 12 - var(--lyra-row-gap, 0px) * 0 / 12); max-width: calc(100% * 12 / 12 - var(--lyra-row-gap, 0px) * 0 / 12); }
 
-/* The tile rule (LyraTileGrid, recette R1-20). A grid of tiles gives every tile the same width (equal
+/* The tile rule (LyraTileGrid). A grid of tiles gives every tile the same width (equal
    columns) and every row the same height, that of the tallest tile (grid-auto-rows: 1fr); a tile marked
    lyra-tile--double (DoubleWidth) spans two columns. Nothing spills: a tile can shrink under its content
    (min-inline-size: 0), its words wrap inside, and the body of a card scrolls. Columns follow the
@@ -680,7 +680,7 @@ body:has(.lyra-layout > .lyra-body > .lyra-main-scroll) { margin: 0; }
     font-size: var(--lyra-font-size-base);
     /* Long words (German, Finnish, Hungarian compounds) break inside their box instead of leaving it:
        a word longer than its line is cut there. No automatic hyphenation: its result depends on the
-       dictionaries of each browser and was never observed (PLAN-010). Code keeps its lines (below). */
+       dictionaries of each browser and was never observed. Code keeps its lines (below). */
     overflow-wrap: break-word;
 }
 .lyra-theme-scope :is(pre, code, kbd, samp) { overflow-wrap: normal; }
@@ -701,7 +701,7 @@ body:has(.lyra-layout > .lyra-body > .lyra-main-scroll) { margin: 0; }
    lensed black hole, lyra-black-hole.js): fixed to the viewport under the content of the isolated
    scope, taking no pointer. While it draws, the scope drops the CSS field it replaces and isolates, so the
    canvas sits above its page whatever the theme the backdrop is drawn under (Trou noir's own isolates
-   already, review R1-2); without WebGL the canvas stays empty and that field shows. */
+   already); without WebGL the canvas stays empty and that field shows. */
 .lyra-theme-scope__canvas { block-size: 100vh; inline-size: 100vw; inset: 0; pointer-events: none; position: fixed; z-index: -1; }
 .lyra-theme-scope--canvas { background-image: none; isolation: isolate; }
 /* The field stands still when the scope asks for it (LyraThemeScope.BackdropMotion) and whenever the
@@ -715,7 +715,7 @@ body:has(.lyra-layout > .lyra-body > .lyra-main-scroll) { margin: 0; }
 /* Two axes: reveal (push takes width, overlay floats) and collapse (nothing, or an icon rail). The
    aside is the slot in the flow, the panel what is painted. */
 .lyra-sidebar {
-    /* 12.5rem: the open menu takes 30 % less than the former 18rem (recette R-001, 2026-10-07). */
+    /* 12.5rem: the width of the open menu. */
     --lyra-sidebar-width: 12.5rem;
     /* The rail is the icon column of the open menu, not a wider band: an entry's start inset on
        both sides of its icon, so an icon stays where it was when the menu folds into the rail. The
@@ -744,7 +744,7 @@ body:has(.lyra-layout > .lyra-body > .lyra-main-scroll) { margin: 0; }
 /* The menu scrolls in its viewport without a scrollbar: the chevrons above and below are the
    affordance (lyra-focus.js, configureSidebarOverflow), as on a tab strip. The chevrons lie over the
    edges of the scroller, out of the flow: the viewport keeps its size whether they show or not, so the
-   menu never moves when one comes or goes (recette R1-22). Slightly transparent, still readable. */
+   menu never moves when one comes or goes. Slightly transparent, still readable. */
 .lyra-sidebar__scroller { display: flex; flex: 1 1 auto; flex-direction: column; min-block-size: 0; position: relative; }
 .lyra-sidebar__viewport { flex: 1 1 auto; min-block-size: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .lyra-sidebar__viewport::-webkit-scrollbar { display: none; }

@@ -1,5 +1,5 @@
-// The toolbar of the HTML editor held to a number of rows (LyraHtmlEditor.ToolbarRows, recette
-// R-042). Every command is rendered in the bar; this script hides, from the end, the buttons that would
+// The toolbar of the HTML editor held to a number of rows (LyraHtmlEditor.ToolbarRows).
+// Every command is rendered in the bar; this script hides, from the end, the buttons that would
 // open a row beyond the limit (data-lyra-overflow, an attribute .NET never renders, so a render never
 // undoes it) and reports their names to .NET, which lists them in the "more" menu at the end of the bar.
 // The lists (block, size, case) always stay in the bar. The bar is fitted again when its width changes,

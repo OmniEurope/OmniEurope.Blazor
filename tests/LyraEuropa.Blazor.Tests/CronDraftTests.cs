@@ -52,6 +52,8 @@ public sealed class CronDraftTests
     [InlineData("0 1 15 * 1", "Custom")]
     [InlineData("0 0 1 * 0-6", "Monthly")]
     [InlineData("0 1 1,15 * *", "Custom")]
+    [InlineData("0 */12 1 * *", "Custom")]
+    [InlineData("0 */12 * * 1", "Custom")]
     public void An_expression_is_recognised_as_the_kind_it_is_equivalent_to(string expression, string expected)
     {
         Assert.Equal(Enum.Parse<CronPreset>(expected), From(expression).Preset);
@@ -78,6 +80,17 @@ public sealed class CronDraftTests
         Assert.Equal(CronPreset.Custom, draft.Preset);
         Assert.Equal((5, 30, 13), (draft.Hour, draft.Minute, draft.DayOfMonth));
         Assert.Equal([false, false, false, false, false, true, false], draft.Weekdays);
+    }
+
+    [Fact]
+    public void An_expression_whose_weekdays_hold_no_day_is_not_a_weekly_one()
+    {
+        // From Sunday as 7, a step of five days passes the end of the range at once: no day is left.
+        var draft = From("30 1 * * 7-1/5");
+
+        Assert.Equal(CronPreset.Custom, draft.Preset);
+        Assert.Equal(new CronDraft().Weekdays, draft.Weekdays);
+        Assert.Equal((1, 30), (draft.Hour, draft.Minute));
     }
 
     [Fact]

@@ -93,7 +93,7 @@ internal sealed class LyraChartContext : IChartBandSource
     /// <summary>
     /// Left edge of the plot; the value labels and a vertical axis title live to its left. The margin is
     /// <see cref="MinimumLeftMargin"/>, widened on a vertical chart with a value axis to its longest
-    /// graduation, so a long amount ("100 000,00 €") is never drawn outside the chart (recette R-010).
+    /// graduation, so a long amount ("100 000,00 €") is never drawn outside the chart.
     /// </summary>
     internal double PlotLeft => ViewLeft + Math.Max(MinimumLeftMargin, ValueLabelWidth);
 

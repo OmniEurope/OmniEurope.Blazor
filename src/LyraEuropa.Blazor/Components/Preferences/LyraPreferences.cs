@@ -759,7 +759,7 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
     /// <summary>
     /// The entries an earlier page left unconfirmed (a reload that interrupted a write): the first read of
     /// such a key keeps it, being later than the store's value, without sending it, so until the periodic
-    /// synchronization another device read the old value (client application request). Read during the
+    /// synchronization another device read the old value. Read during the
     /// opening, before any write of this page reaches the cache, so a write made now is never taken for one of
     /// them; a cache that cannot be read sends nothing now and leaves them to the next synchronization.
     /// </summary>

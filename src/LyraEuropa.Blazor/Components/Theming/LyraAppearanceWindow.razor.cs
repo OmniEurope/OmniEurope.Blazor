@@ -201,8 +201,8 @@ public partial class LyraAppearanceWindow : IDisposable, ILyraAppearanceTarget
     }
 
     /// <summary>
-    /// The close button and Escape only close the window, keeping the look tried as Apply does (owner
-    /// decision of 2026-10-02, review point 88): only Restore puts back the look it opened on.
+    /// The close button and Escape only close the window, keeping the look tried as Apply does:
+    /// only Restore puts back the look it opened on.
     /// LyraDialog reports only its closing.
     /// </summary>
     private Task OnDialogOpenChangedAsync(bool _) => CloseAsync();
@@ -230,7 +230,7 @@ public partial class LyraAppearanceWindow : IDisposable, ILyraAppearanceTarget
 
     /// <summary>
     /// Every bound setting back to its default, each one raised even when it already holds it, the theme included
-    /// (owner decision of 2026-11-12, R1-7), the content width to <see cref="DefaultFullWidth"/>: a host that clears its own extras when the theme changes then resets
+    /// the content width to <see cref="DefaultFullWidth"/>: a host that clears its own extras when the theme changes then resets
     /// everything, whatever the theme in force. The window stays open, Cancel can still undo it.
     /// </summary>
     private Task ResetAllAsync() => InBatchAsync(() => ApplyLookCoreAsync(Look.Default with { FullWidth = DefaultFullWidth }, everything: true));

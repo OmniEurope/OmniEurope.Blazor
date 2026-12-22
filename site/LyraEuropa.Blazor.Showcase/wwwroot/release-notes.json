@@ -7,15 +7,8 @@
         "OmniEurope.Blazor is renamed LyraEuropa.Blazor and its version starts again at 1.0.0: components, stylesheets and scripts take the Lyra prefix, and the appearance and grid layouts already saved are kept.",
         "A tab left open can reload on its own on the version just deployed, never over something being typed, and the version in the application menu opens these release notes.",
         "A slice of a pie or donut chart can carry its own label inside it.",
-        "The application header stays on one line in a narrow window."
-      ]
-    },
-    {
-      "version": "1.15.6",
-      "date": "2026-12-16",
-      "title": "Lines and highlights are back",
-      "changes": [
-        "The lines and the top highlights removed in 1.14.4 and 1.15.0 return; only a bar on the left side of an element stays out.",
+        "The application header stays on one line in a narrow window.",
+        "The lines and the top highlights that recent versions had removed return; only a bar on the left side of an element stays out.",
         "Tooltips of charts, of titles and of shortened texts open under a finger."
       ]
     },
