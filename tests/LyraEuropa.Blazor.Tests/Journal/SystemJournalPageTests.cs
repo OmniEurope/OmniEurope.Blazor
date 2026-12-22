@@ -242,6 +242,25 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     }
 
     [Fact]
+    public async Task HiddenBeforeTheSourceAnswered_ThePageStartsSuspended()
+    {
+        _source.With(1);
+        _source.CapabilitiesGate = new TaskCompletionSource();
+        var page = RenderPage();
+        page.WaitForAssertion(() => Assert.Single(_script.Invocations["attach"]));
+        await TellAsync(page, visible: false, atTop: true);
+
+        await page.InvokeAsync(_source.CapabilitiesGate.SetResult);
+        page.WaitForAssertion(() => Assert.Single(Rows(page)));
+        page.WaitForAssertion(() => Assert.NotNull(_source.Changed));
+        _source.Changed!();
+        Assert.Equal(0, _source.VersionReads);
+
+        await TellAsync(page, visible: true, atTop: true);
+        page.WaitForAssertion(() => Assert.True(_source.VersionReads > 0));
+    }
+
+    [Fact]
     public void ASourceWithoutAVersion_IsReadAtEveryTurn()
     {
         _source.Version = null;
