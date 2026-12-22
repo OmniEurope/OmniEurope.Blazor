@@ -80,11 +80,11 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
         var stage = RenderStage();
         if (member == nameof(ILyraJournalSource.GetVersionAsync))
         {
-            stage.WaitForAssertion(() => Assert.NotNull(_journal.Changed));
+            await Eventually.UntilAsync(() => _journal.Changed is not null);
             _journal.Changed!();
         }
 
-        stage.WaitForAssertion(() => Assert.Contains(member, _source.Asked));
+        await Eventually.UntilAsync(() => _source.Asked.Contains(member));
         stage.Render(parameters => parameters.Add(component => component.Shown, false));
         await stage.InvokeAsync(() => late.SetException(new HttpRequestException("gone")));
 
@@ -96,11 +96,11 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
     {
         _source.Holds[HeldJournalSource.Unwatch] = _ => throw new HttpRequestException("gone");
         var stage = RenderStage();
-        stage.WaitForAssertion(() => Assert.Contains(nameof(ILyraJournalSource.WatchAsync), _source.Asked));
+        await Eventually.UntilAsync(() => _source.Asked.Contains(nameof(ILyraJournalSource.WatchAsync)));
 
         stage.Render(parameters => parameters.Add(component => component.Shown, false));
 
-        await stage.WaitForAssertionAsync(() => Assert.Contains(HeldJournalSource.Unwatch, _source.Asked));
+        await Eventually.UntilAsync(() => _source.Asked.Contains(HeldJournalSource.Unwatch));
         await NothingEscapesAsync(stage);
     }
 
@@ -111,7 +111,7 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
         _source.Holds[nameof(ILyraJournalSource.PreviewPurgeAsync)] = HeldJournalSource.WrapCancellationAsync;
         var stage = RenderStage();
         var purge = await ChooseAsync(stage, "Purge old files");
-        stage.WaitForAssertion(() => Assert.Contains(nameof(ILyraJournalSource.PreviewPurgeAsync), _source.Asked));
+        await Eventually.UntilAsync(() => _source.Asked.Contains(nameof(ILyraJournalSource.PreviewPurgeAsync)));
         stage.Render(parameters => parameters.Add(component => component.Shown, false));
 
         await NothingEscapesAsync(stage);
@@ -172,7 +172,7 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
         _source.Holds[nameof(ILyraJournalSource.GetRulesAsync)] = HeldJournalSource.WrapCancellationAsync;
         var stage = RenderStage();
         var rules = await ChooseAsync(stage, "Exclusion rules");
-        stage.WaitForAssertion(() => Assert.Contains(nameof(ILyraJournalSource.GetRulesAsync), _source.Asked));
+        await Eventually.UntilAsync(() => _source.Asked.Contains(nameof(ILyraJournalSource.GetRulesAsync)));
 
         await Button(stage, "Close").ClickAsync(new());
 
@@ -218,7 +218,7 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
         if (!refused)
         {
             // The lines the rule filters out leave the page without waiting for the next live update.
-            stage.WaitForAssertion(() => Assert.True(_journal.Queries.Count > read));
+            await Eventually.UntilAsync(() => _journal.Queries.Count > read);
         }
 
         await NothingEscapesAsync(stage);
@@ -236,7 +236,7 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
         _journal.Version = "2";
         var asked = _journal.Queries.Count;
         _journal.Changed!();
-        stage.WaitForAssertion(() => Assert.True(_journal.Queries.Count > asked));
+        await Eventually.UntilAsync(() => _journal.Queries.Count > asked);
 
         var filtered = new TaskCompletionSource();
         _source.Holds[nameof(ILyraJournalSource.ReadAsync)] = token => filtered.Task.WaitAsync(token);
@@ -266,7 +266,7 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
         _journal.Version = "2";
         var asked = _journal.Queries.Count;
         _journal.Changed!();
-        stage.WaitForAssertion(() => Assert.True(_journal.Queries.Count > asked));
+        await Eventually.UntilAsync(() => _journal.Queries.Count > asked);
 
         _source.Holds.Clear();
         // Nothing of the level chosen: compared with it, the count of the previous lines would announce them all.
@@ -310,7 +310,7 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
         var other = new JournalTestSource().With(2);
 
         stage.Render(parameters => parameters.Add(component => component.Source, other));
-        stage.WaitForAssertion(() => Assert.NotNull(other.Changed));
+        await Eventually.UntilAsync(() => other.Changed is not null);
         stage.WaitForAssertion(() => Assert.Equal(2, Rows(stage).Length));
         other.Lines.Add(JournalTestSource.Line(3, message: "fresh"));
         other.Version = "2";
@@ -333,7 +333,7 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
 
         stage.Render(parameters => parameters.Add(component => component.Source, other));
 
-        stage.WaitForAssertion(() => Assert.NotEmpty(other.Queries));
+        await Eventually.UntilAsync(() => other.Queries.Count > 0);
         var first = other.Queries[0];
         Assert.Equal((null, null, null), (first.Level, first.Text, first.To));
         Assert.Equal(JournalTestSource.Now.AddHours(-72), first.From);
@@ -342,17 +342,17 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
     [Theory]
     [InlineData(nameof(ILyraJournalSource.GetVersionAsync))]
     [InlineData(HeldJournalSource.Unwatch)]
-    public void ASourceThatNeverAnswers_DoesNotDelayTheNextOne(string member)
+    public async Task ASourceThatNeverAnswers_DoesNotDelayTheNextOne(string member)
     {
         _journal.With(1);
         _source.Holds[member] = _ => Task.Delay(Timeout.Infinite, CancellationToken.None);
         var stage = RenderStage();
-        stage.WaitForAssertion(() => Assert.NotNull(_journal.Changed));
+        await Eventually.UntilAsync(() => _journal.Changed is not null);
         stage.WaitForAssertion(() => Assert.NotEmpty(Rows(stage)));
         if (member != HeldJournalSource.Unwatch)
         {
             _journal.Changed!();
-            stage.WaitForAssertion(() => Assert.Contains(member, _source.Asked));
+            await Eventually.UntilAsync(() => _source.Asked.Contains(member));
         }
 
         var other = new JournalTestSource().With(2);
@@ -406,14 +406,14 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
     }
 
     [Fact]
-    public void ASourceWithoutRules_IsNeverAskedForTheFilteredLines()
+    public async Task ASourceWithoutRules_IsNeverAskedForTheFilteredLines()
     {
         _journal.Capabilities = new LyraJournalCapabilities();
         _journal.With(1);
 
         var stage = RenderStage(new() { [nameof(LyraSystemJournalPage.Excluded)] = true });
 
-        stage.WaitForAssertion(() => Assert.NotEmpty(_journal.Queries));
+        await Eventually.UntilAsync(() => _journal.Queries.Count > 0);
         Assert.All(_journal.Queries, query => Assert.False(query.Excluded));
     }
 
@@ -447,13 +447,13 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
     }
 
     [Fact]
-    public void APeriodWithoutEnd_IsNoPeriod()
+    public async Task APeriodWithoutEnd_IsNoPeriod()
     {
         _journal.With(1);
 
         var stage = RenderStage(new() { [nameof(LyraSystemJournalPage.Period)] = TimeSpan.MaxValue });
 
-        stage.WaitForAssertion(() => Assert.NotEmpty(_journal.Queries));
+        await Eventually.UntilAsync(() => _journal.Queries.Count > 0);
         Assert.Null(_journal.Queries[0].From);
     }
 

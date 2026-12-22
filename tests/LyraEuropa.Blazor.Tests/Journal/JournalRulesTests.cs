@@ -63,7 +63,7 @@ public sealed class JournalRulesTests : LyraBunitContext
         var deleted = Button(page, "Delete the rule").ClickAsync(new());
         await Button(page, "Delete").ClickAsync(new());
         await deleted;
-        page.WaitForAssertion(() => Assert.Empty(_source.Rules));
+        await Eventually.UntilAsync(() => _source.Rules.Count == 0);
         // The form described the rule that is gone.
         page.WaitForAssertion(() => Assert.True(Button(page, "Add the rule").HasAttribute("disabled")));
         // Added, changed twice, saved and deleted: each time the button pressed is gone or disabled, and the focus stays in the dialog.
@@ -83,7 +83,7 @@ public sealed class JournalRulesTests : LyraBunitContext
         await Button(page, "Delete").ClickAsync(new());
         await deleted;
 
-        page.WaitForAssertion(() => Assert.Single(_source.Rules));
+        await Eventually.UntilAsync(() => _source.Rules.Count == 1);
         Assert.Equal("first", page.FindComponents<LyraTextBox>()[0].Instance.Value);
         await Button(page, "Cancel").ClickAsync(new());
         Assert.Null(page.FindComponents<LyraTextBox>()[0].Instance.Value);

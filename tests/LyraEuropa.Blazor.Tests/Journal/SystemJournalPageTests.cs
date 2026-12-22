@@ -144,7 +144,7 @@ public sealed class SystemJournalPageTests : LyraBunitContext
             .Add(component => component.Source, _source)
             .Add(component => component.Excluded, true)
             .Add(component => component.ExcludedChanged, chosen.Add));
-        page.WaitForAssertion(() => Assert.True(_source.Queries[^1].Excluded));
+        await Eventually.UntilAsync(() => _source.Queries[^1].Excluded);
         await OpenRowMenuAsync(page);
         Assert.DoesNotContain("Exclude lines like this one", page.Markup, StringComparison.Ordinal);
 
@@ -153,7 +153,7 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         Assert.False(_source.Queries[^1].Excluded);
 
         page.Render(parameters => parameters.Add(component => component.Excluded, true));
-        page.WaitForAssertion(() => Assert.True(_source.Queries[^1].Excluded));
+        await Eventually.UntilAsync(() => _source.Queries[^1].Excluded);
     }
 
     [Fact]
@@ -258,21 +258,21 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         _source.With(1);
         _source.CapabilitiesGate = new TaskCompletionSource();
         var page = RenderPage();
-        page.WaitForAssertion(() => Assert.Single(_script.Invocations["attach"]));
+        await Eventually.UntilAsync(() => _script.Invocations["attach"].Count == 1);
         await TellAsync(page, visible: false, atTop: true);
 
         await page.InvokeAsync(_source.CapabilitiesGate.SetResult);
         page.WaitForAssertion(() => Assert.Single(Rows(page)));
-        page.WaitForAssertion(() => Assert.NotNull(_source.Changed));
+        await Eventually.UntilAsync(() => _source.Changed is not null);
         _source.Changed!();
         Assert.Equal(0, _source.VersionReads);
 
         await TellAsync(page, visible: true, atTop: true);
-        page.WaitForAssertion(() => Assert.True(_source.VersionReads > 0));
+        await Eventually.UntilAsync(() => _source.VersionReads > 0);
     }
 
     [Fact]
-    public void ASourceWithoutAVersion_IsReadAtEveryTurn()
+    public async Task ASourceWithoutAVersion_IsReadAtEveryTurn()
     {
         _source.Version = null;
         _source.With(1);
@@ -283,12 +283,12 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         {
             var read = _source.Queries.Count;
             _source.Changed!();
-            page.WaitForAssertion(() => Assert.True(_source.Queries.Count > read));
+            await Eventually.UntilAsync(() => _source.Queries.Count > read);
         }
     }
 
     [Fact]
-    public void AnInterruption_IsLoggedOnce_WhateverItsLength()
+    public async Task AnInterruption_IsLoggedOnce_WhateverItsLength()
     {
         using var culture = CultureScope.Use("en-IE");
         _source.With(1);
@@ -300,7 +300,7 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         {
             var asked = _source.VersionReads;
             _source.Changed!();
-            page.WaitForAssertion(() => Assert.True(_source.VersionReads > asked));
+            await Eventually.UntilAsync(() => _source.VersionReads > asked);
         }
 
         page.WaitForAssertion(() => Assert.Contains("Live updates interrupted", page.Markup, StringComparison.Ordinal));
@@ -419,7 +419,7 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         page.WaitForAssertion(() => Assert.Equal("Order failed", page.FindComponent<LyraJournalRules>().Instance.InitialPattern));
         var asked = _source.Queries.Count;
         await ClickAsync(page, "Add the rule");
-        page.WaitForAssertion(() => Assert.True(_source.Queries.Count > asked));
+        await Eventually.UntilAsync(() => _source.Queries.Count > asked);
         await ClickAsync(page, "Close");
         await excluding;
     }
@@ -478,7 +478,7 @@ public sealed class SystemJournalPageTests : LyraBunitContext
         page.WaitForAssertion(() => Assert.Contains("Log files deleted: 2.", page.Markup, StringComparison.Ordinal));
         Assert.Equal(["PurgeAsync 14"], _source.Writes);
         // The file being read is gone: every file again.
-        page.WaitForAssertion(() => Assert.Null(_source.Queries[^1].File));
+        await Eventually.UntilAsync(() => _source.Queries[^1].File is null);
     }
 
     [Fact]
@@ -550,7 +550,7 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     {
         _source.With(1);
         var page = Render<LyraSystemJournalPage>(parameters => parameters.Add(component => component.Source, _source));
-        page.WaitForAssertion(() => Assert.NotEmpty(_source.Queries));
+        await Eventually.UntilAsync(() => _source.Queries.Count > 0);
 
         await page.Instance.DisposeAsync();
         var asked = _source.VersionReads;
@@ -562,18 +562,18 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     }
 
     [Fact]
-    public void AnotherSource_StartsThePageOver()
+    public async Task AnotherSource_StartsThePageOver()
     {
         _source.With(1);
         var page = Render<LyraSystemJournalPage>(parameters => parameters.Add(component => component.Source, _source));
-        page.WaitForAssertion(() => Assert.NotEmpty(_source.Queries));
+        await Eventually.UntilAsync(() => _source.Queries.Count > 0);
         var other = new JournalTestSource().With(2);
 
         page.Render(parameters => parameters.Add(component => component.Source, other));
 
         page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("tbody tr[data-lyra-row-index]").Count));
         Assert.True(_source.Unwatched);
-        page.WaitForAssertion(() => Assert.NotNull(other.Changed));
+        await Eventually.UntilAsync(() => other.Changed is not null);
     }
 
     [Fact]
@@ -581,13 +581,13 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     {
         _source.With(1);
         var page = Render<LyraSystemJournalPage>(parameters => parameters.Add(component => component.Source, _source));
-        page.WaitForAssertion(() => Assert.NotEmpty(_source.Queries));
+        await Eventually.UntilAsync(() => _source.Queries.Count > 0);
         var browser = (DotNetObjectReference<JournalBrowser>)_script.Invocations["attach"][0].Arguments[1]!;
         await page.InvokeAsync(() => browser.Value.OnBrowserChangedAsync(true, false));
         var other = new JournalTestSource().With(2);
         other.Failures[nameof(ILyraJournalSource.ReadAsync)] = new HttpRequestException("gone");
         page.Render(parameters => parameters.Add(component => component.Source, other));
-        page.WaitForAssertion(() => Assert.NotNull(other.Changed));
+        await Eventually.UntilAsync(() => other.Changed is not null);
         // Another source is shown from its top: the reader goes down again.
         await page.InvokeAsync(() => browser.Value.OnBrowserChangedAsync(true, false));
 
@@ -617,7 +617,7 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     {
         _source.WatchGate = new TaskCompletionSource();
         var page = Render<LyraSystemJournalPage>(parameters => parameters.Add(component => component.Source, _source));
-        page.WaitForAssertion(() => Assert.NotNull(_source.Changed));
+        await Eventually.UntilAsync(() => _source.Changed is not null);
 
         await page.Instance.DisposeAsync();
         Assert.False(_source.Unwatched);
@@ -648,27 +648,27 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     }
 
     [Fact]
-    public void ANewSource_HasTheBrowserSayWhereItsLinesStand()
+    public async Task ANewSource_HasTheBrowserSayWhereItsLinesStand()
     {
         _source.With(1);
         var page = Render<LyraSystemJournalPage>(parameters => parameters.Add(component => component.Source, _source));
-        page.WaitForAssertion(() => Assert.NotNull(_source.Changed));
+        await Eventually.UntilAsync(() => _source.Changed is not null);
         var asked = _script.Invocations["look"].Count;
         var other = new JournalTestSource().With(2);
 
         page.Render(parameters => parameters.Add(component => component.Source, other));
 
-        page.WaitForAssertion(() => Assert.Equal(asked + 1, _script.Invocations["look"].Count));
+        await Eventually.UntilAsync(() => _script.Invocations["look"].Count == asked + 1);
     }
 
     [Fact]
-    public void ThePage_CanStartWithoutPeriod_AndWithATextToSearchFor()
+    public async Task ThePage_CanStartWithoutPeriod_AndWithATextToSearchFor()
     {
         _source.Capabilities = JournalTestSource.Everything with { MaxTextLength = 5 };
 
         var page = RenderPage(parameters => parameters.Add(component => component.Period, null).Add(component => component.InitialText, "corr-42"));
 
-        page.WaitForAssertion(() => Assert.NotEmpty(_source.Queries));
+        await Eventually.UntilAsync(() => _source.Queries.Count > 0);
         // Never longer than what the source accepts, which the field only imposes on what is typed.
         Assert.Equal((null, "corr-"), (_source.Queries[0].From, _source.Queries[0].Text));
         Assert.Equal("corr-42", page.FindComponent<LyraTextBox>().Instance.Value);
@@ -678,14 +678,14 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     public async Task AnotherInitialText_ReplacesTheOneTyped_AndTheSameOneLeavesIt()
     {
         var page = Render<LyraSystemJournalPage>(parameters => parameters.Add(component => component.Source, _source).Add(component => component.InitialText, "first"));
-        page.WaitForAssertion(() => Assert.NotEmpty(_source.Queries));
+        await Eventually.UntilAsync(() => _source.Queries.Count > 0);
         await page.InvokeAsync(() => page.FindComponent<LyraTextBox>().Instance.ValueChanged.InvokeAsync("typed"));
 
         page.Render(parameters => parameters.Add(component => component.InitialText, "first"));
         Assert.Equal("typed", _source.Queries[^1].Text);
 
         page.Render(parameters => parameters.Add(component => component.InitialText, "second"));
-        page.WaitForAssertion(() => Assert.Equal("second", _source.Queries[^1].Text));
+        await Eventually.UntilAsync(() => _source.Queries[^1].Text == "second");
     }
 
     [Fact]
