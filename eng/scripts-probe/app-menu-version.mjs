@@ -7,6 +7,8 @@
 // - its box reaches past the start of the panel and stays inside the window;
 // - a real screenshot shows the tooltip's own background at a point left of the panel, inside its box (the part that was cut);
 // - its text is the whole localized sentence.
+// Then a real click on the version: the menu closes and the release notes published with the showcase
+// (release-notes.json, read from the host) open in their dialog, their newest entry being the version shown.
 
 import { probeOptions, screenPixels } from '../ShowcaseCdp.mjs';
 
@@ -80,17 +82,31 @@ export async function appMenuVersionSteps(session, results) {
       // The keyboard reaches the same tooltip: the pointer is taken away first, the focus then shows it alone.
       await session.mouse('mouseMoved', { x: 200, y: 700 }, { button: 'none' });
       await pause(200);
-      await evaluate("document.querySelector('.lyra-app-menu .lyra-tooltip__trigger').focus()");
+      await evaluate("document.querySelector('.lyra-app-menu button.lyra-app-menu__release-notes').focus()");
       await whole(mode, 'au focus');
 
       await key('Escape', 'Escape', 27);
       await waitFor("le menu d'application refermé", "document.querySelector('.lyra-app-menu .lyra-app-menu__version') === null");
       step(`menu d'application à 1024 px en ${mode} : infobulle de la version entière dans la couche supérieure, au survol et au focus (« ${pointer.text} », de ${Math.round(pointer.box.left)} à ${Math.round(pointer.box.right)} px, panneau à partir de ${Math.round(pointer.panel.left)} px), son fond relevé à gauche du panneau`);
     }
+
+    await clickOn('.lyra-header .lyra-app-menu__trigger');
+    await waitFor('la version cliquable', "document.querySelector('.lyra-app-menu button.lyra-app-menu__release-notes') !== null");
+    await pause(400);
+    const version = await evaluate("document.querySelector('.lyra-app-menu button.lyra-app-menu__release-notes').textContent.trim()");
+    await clickOn('.lyra-app-menu button.lyra-app-menu__release-notes');
+    await waitFor("l'historique des versions", "document.querySelectorAll('.lyra-release-notes-dialog .lyra-release-notes__entry').length > 0");
+    const published = await evaluate("fetch('/release-notes.json').then(response => response.json()).then(notes => JSON.stringify(notes.entries.map(entry => `${entry.version} : ${entry.title}`)))");
+    const shown = await evaluate("JSON.stringify([...document.querySelectorAll('.lyra-release-notes-dialog .lyra-timeline__title')].map(title => title.textContent.trim()))");
+    check(shown === published, `L'historique ouvert depuis la version n'est pas celui que la vitrine publie (${shown} au lieu de ${published}).`);
+    check(version.endsWith(` ${JSON.parse(shown)[0].split(' ')[0]}`), `La plus récente entrée de l'historique n'est pas la version affichée (« ${version} », ${shown}).`);
+    check(await evaluate("document.querySelector('.lyra-app-menu .lyra-app-menu__version') === null"), "Le menu est resté ouvert derrière l'historique.");
+    step(`menu d'application : un clic sur la version (« ${version} ») ouvre l'historique publié avec la vitrine, ${JSON.parse(shown).length} versions, la plus récente étant celle affichée`);
   } finally {
     stop();
     await send('Fetch.disable').catch(error => console.warn(`Nettoyage : Fetch.disable refusé : ${error.message}`));
-    // A failed check leaves the menu open: Escape closes it (and does nothing to a closed one), so the restoring
+    // The release notes are left open, and a failed check leaves the menu open: Escape closes either (and does nothing
+    // to a closed one), so the restoring
     // of the mode below does not end in an error of its own that would hide the check's message.
     await key('Escape', 'Escape', 27);
     await waitFor("le menu d'application refermé", "document.querySelector('.lyra-app-menu .lyra-app-menu__version') === null");

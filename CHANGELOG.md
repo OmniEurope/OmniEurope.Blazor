@@ -19,16 +19,38 @@ Notable changes to this project are documented here, following the Keep a Change
   the clock changes are those of Cronos, with no new dependency; `L`, `W`, `#` and macros are kept but have no preview.
   `Format` selects five fields or six with the seconds, `TimeZoneLabel` names the zone. Texts in the 24 languages of the
   package.
+- `LyraNewVersion.respond(event, fallback, { everyNavigation: true })` in `lyra-new-version-worker.js`: the application's
+  service worker asks the network first for every navigation, so a load, a reload or a return to the link runs the build
+  the server holds, and each page keeps the build it started with: a page of the build the worker holds gets its files,
+  hashed or not, from the worker's cache after a newer build is deployed, a page of another build from the network, whatever
+  the number of tabs and after the browser stopped the idle worker. The build is named by the Blazor assets manifest, or by
+  the `build` option, compared whole. The first files of a page wait one second at the most for its build to be known.
+  What is not guaranteed is listed in the README.
+- `LyraNewVersion.respond`: a navigation the server leaves without an answer for 5 seconds gets the page the worker's rules
+  hold for it, while one those rules send to the network (a report, a sign-in return) is waited for and never cut; a file the server declares `immutable` comes from the HTTP cache without a request; a file the server no longer has
+  and that a cache holds as `immutable` is given from there.
+- The showcase opens the release notes of the library from the version of its application menu.
 
 ### Changed
 
 - `LyraTextBox` keeps an `aria-invalid` passed by its host when it is outside any form, where it used to be dropped.
   In a form (an `EditContext`) the messages of the form alone decide, as before: Blazor removes the attribute of the host.
+- `LyraNewVersionBanner` also reads the deployed version at once when the window gets the focus back and when the
+  browser shows the page again from its back-forward cache (`pageshow` with `persisted`, read without the 5 s spacing),
+  besides the first render, the timer, a visible tab, coming back online and a new service worker.
+- `LyraNewVersion.respond` shows an HTTP error as the server sent it (404 and 500 included) instead of the cached page;
+  a network failure, or 502, 503 or 504 (a deployment in progress), still falls back to the worker's own answer. The host
+  must therefore answer the application's deep links with its shell.
 
 ### Fixed
 
 - `LyraSelectBar`: in a place too narrow for its options, the chosen one is scrolled into view, clear of the chevrons, when
   the bar is first shown and when the choice changes. Neither the page nor the focus moves.
+- `LyraNewVersion.respond`: when the network fails and the worker's fallback finds nothing for a navigation (`/` or a deep
+  link, with a cache that holds `index.html`), the cached `index.html` answers instead of a network error. The documented
+  example now gives the worker's own rules as the fallback.
+- `LyraNewVersion.respond`: a fallback that ends in `fetch(request)` no longer asks the server a second time after a
+  network failure or a 502, 503 or 504; the request it receives is then already aborted.
 
 ## [1.0.0]
 
