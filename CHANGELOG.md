@@ -42,6 +42,12 @@ Notable changes to this project are documented here, following the Keep a Change
   a network failure, or 502, 503 or 504 (a deployment in progress), still falls back to the worker's own answer. The host
   must therefore answer the application's deep links with its shell.
 
+### Removed
+
+- `LyraMailTheme.BannerRule`: a mail banner no longer draws a coloured bar at its start. It keeps the pale background of
+  its tone and is framed on all four sides in the tone's colour, or in `BlockBorder` when given; a quotation in a mail
+  is set apart by a muted panel instead of a bar.
+
 ### Fixed
 
 - `LyraSelectBar`: in a place too narrow for its options, the chosen one is scrolled into view, clear of the chevrons, when

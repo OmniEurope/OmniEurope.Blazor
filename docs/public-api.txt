@@ -3836,7 +3836,6 @@ property public LyraEuropa.Blazor.Components.LyraMailTemplateEditor.Value : Syst
 property public LyraEuropa.Blazor.Components.LyraMailTemplateEditor.ValueChanged : Microsoft.AspNetCore.Components.EventCallback<System.String?> {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraMailTemplateEditor.Variables : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraMailVariable>? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraMailTheme.Accent : System.String {get(public);init(public)}
-property public LyraEuropa.Blazor.Components.LyraMailTheme.BannerRule : System.Boolean {get(public);init(public)}
 property public LyraEuropa.Blazor.Components.LyraMailTheme.BlockBorder : System.String? {get(public);init(public)}
 property public LyraEuropa.Blazor.Components.LyraMailTheme.Border : System.String {get(public);init(public)}
 property public LyraEuropa.Blazor.Components.LyraMailTheme.CodeBackground : System.String {get(public);init(public)}

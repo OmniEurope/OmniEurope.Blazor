@@ -442,7 +442,7 @@ The package sends nothing: `LyraMailRenderResult` goes to the sender of the appl
   `--lyra-*` tokens; an absent or non-literal token (`var()`, `color-mix()`) keeps the default value. The font
   is followed by Arial, Helvetica, sans-serif. A theme set by hand with a non-literal value makes
   the rendering throw `ArgumentException`.
-  The banners take `Info`, `Success`, `Warning`, `Danger` (the rule, see `BannerRule`) and their `…Subtle` (the background), read from
+  The banners take `Info`, `Success`, `Warning`, `Danger` (the frame) and their `…Subtle` (the background), read from
   `--lyra-color-info`, `--lyra-color-success`, `--lyra-color-warning`, `--lyra-color-danger` and their `-subtle` tokens.
 
 ### The blocks
@@ -453,7 +453,7 @@ written on its element, without script: Outlook (Word engine), Gmail and web cli
 | Block | Writing in the template | Rendering |
 | --- | --- | --- |
 | Action button | A paragraph that contains `{{#button nom}}`; its text (variables written) is the label. | One-cell table with `Accent` background, padded `display:inline-block` link in the `OnAccent` colour, radius of the theme; alignment of the editor (centred, right) carried over by `align`. The address is the value of `nom`, kept only as absolute `http`, `https` or `mailto` (otherwise the button loses its link, like a link). Empty label: no button. Plain text: "label (address)". |
-| Banner | A paragraph that contains `{{#banner ton}}`, `ton` being `info` (default), `success`, `warning` or `danger`. | Table over the full width of the card, `…Subtle` background of the tone, 4 px rule of the tone at the start (none with `LyraMailTheme.BannerRule = false`), `Text` text; the content of the paragraph (formatting and links) is kept. Empty paragraph: no banner. |
+| Banner | A paragraph that contains `{{#banner ton}}`, `ton` being `info` (default), `success`, `warning` or `danger`. | Table over the full width of the card, `…Subtle` background of the tone, 1 px frame of the tone on all four sides, `Text` text; the content of the paragraph (formatting and links) is kept. Empty paragraph: no banner. |
 | Block variable | `{{nom}}` alone in its paragraph (or list item, cell, quote), `nom` being a key of `LyraMailRenderOptions.Blocks`. | The HTML fragment of the host, sanitised, in place of the paragraph (or inside the list item, the cell, the quote). Written in the middle of a line, the token takes the plain text of the fragment. |
 
 - Declaration: the host passes its fragments in `LyraMailRenderOptions.Blocks` (`IReadOnlyDictionary<string, string?>`);
@@ -475,17 +475,15 @@ written on its element, without script: Outlook (Word engine), Gmail and web cli
   `{{#banner danger}}` is written as text.
 - `FindVariables` also lists the block variables and the button addresses (not the banner tones).
   `MissingVariables` follows the order of appearance in the subject, the preheader then the body.
-- Banner without rule: `LyraMailTheme.BannerRule` (`bool`, `true`) set to `false` draws each banner as a simple strip of
-  the pale colour of its tone, without a coloured border on any side; placed in the first paragraph, it makes the header
-  of the mail. The backgrounds are set per tone with `InfoSubtle`, `SuccessSubtle`, `WarningSubtle` and `DangerSubtle`
-  (`LyraMailTheme.Default with { BannerRule = false, WarningSubtle = "#fff3e0" }`).
-- Block frame: `LyraMailTheme.BlockBorder` (`string?`, null by default, hence no frame) is the colour of a
-  1 px line with rounded corners, with padding, around each block that delimits an area: the
-  banner and the fragment of a block variable alone in its paragraph, then placed in a full-width presentation
-  table. The action button and the fragment written in the middle of a line are not framed.
-  With the rule, the latter replaces the frame at the start of the banner. A non-literal colour makes
-  `ArgumentException` be thrown. Both settings go through the theme, so the preview of `LyraMailTemplateEditor` (`Theme`)
-  shows them too.
+- Banner colours: a banner placed in the first paragraph makes the header of the mail. The backgrounds are set per tone
+  with `InfoSubtle`, `SuccessSubtle`, `WarningSubtle` and `DangerSubtle`, the frames with `Info`, `Success`, `Warning`
+  and `Danger` (`LyraMailTheme.Default with { WarningSubtle = "#fff3e0" }`).
+- Block frame: `LyraMailTheme.BlockBorder` (`string?`, null by default) is the colour of a 1 px line with rounded corners,
+  with padding, around each block that delimits an area: the banner and the fragment of a block variable alone in its
+  paragraph, then placed in a full-width presentation table. Null, a banner keeps the frame of its tone and a block
+  variable has none. The action button and the fragment written in the middle of a line are not framed. A non-literal
+  colour makes `ArgumentException` be thrown. The theme carries these settings, so the preview of
+  `LyraMailTemplateEditor` (`Theme`) shows them too.
 
 ```csharp
 // A mail in the colours of the appearance of its recipient (their LyraAppearanceState, or their preferences read from the database).

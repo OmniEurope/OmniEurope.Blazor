@@ -96,7 +96,8 @@ public sealed class MailBlocksTests
         var cell = Content(result).QuerySelector("table td")!;
         Assert.Equal(subtle, cell.GetAttribute("bgcolor"));
         Assert.Contains($"background-color:{subtle}", cell.GetAttribute("style"), StringComparison.Ordinal);
-        Assert.Contains($"border-left:4px solid {strong}", cell.GetAttribute("style"), StringComparison.Ordinal);
+        Assert.Contains($"border:1px solid {strong};", cell.GetAttribute("style"), StringComparison.Ordinal);
+        Assert.DoesNotContain("border-left", cell.GetAttribute("style"), StringComparison.Ordinal);
         Assert.Equal("100%", cell.Closest("table")!.GetAttribute("width"));
         Assert.Equal("<b>x</b>", cell.QuerySelector("strong")!.TextContent);
         Assert.Null(cell.QuerySelector("b"));
@@ -302,7 +303,7 @@ public sealed class MailBlocksTests
 
         var cell = Assert.Single(content.QuerySelectorAll("table td"));
         Assert.Equal("Bon  état", cell.TextContent.Trim());
-        Assert.Contains($"border-left:4px solid {LyraMailTheme.Default.Success}", cell.GetAttribute("style"), StringComparison.Ordinal);
+        Assert.Contains($"border:1px solid {LyraMailTheme.Default.Success}", cell.GetAttribute("style"), StringComparison.Ordinal);
         Assert.DoesNotContain("{{", content.InnerHtml, StringComparison.Ordinal);
     }
 
@@ -361,34 +362,36 @@ public sealed class MailBlocksTests
     }
 
     [Theory]
-    [InlineData("info", "InfoSubtle")]
-    [InlineData("success", "SuccessSubtle")]
-    [InlineData("warning", "WarningSubtle")]
-    [InlineData("danger", "DangerSubtle")]
-    public void ABannerWithoutItsRule_IsAPlainBandOfTheTonesColour_WithNoEdge(string tone, string subtleProperty)
+    [InlineData("info", "Info", "InfoSubtle")]
+    [InlineData("success", "Success", "SuccessSubtle")]
+    [InlineData("warning", "Warning", "WarningSubtle")]
+    [InlineData("danger", "Danger", "DangerSubtle")]
+    public void ABanner_IsItsTonesPaleColourFramedOnAllSides_WithNoSideBar(string tone, string strongProperty, string subtleProperty)
     {
-        var theme = LyraMailTheme.Default with { BannerRule = false, InfoSubtle = "#dde7ff" };
+        var theme = LyraMailTheme.Default with { InfoSubtle = "#dde7ff" };
+        var strong = (string)typeof(LyraMailTheme).GetProperty(strongProperty)!.GetValue(theme)!;
         var subtle = (string)typeof(LyraMailTheme).GetProperty(subtleProperty)!.GetValue(theme)!;
         var cell = Content(Render($"<p>{{{{#banner {tone}}}}} Maintenance ce soir.</p>", theme: theme)).QuerySelector("table td")!;
 
         var style = cell.GetAttribute("style")!;
         Assert.Equal(subtle, cell.GetAttribute("bgcolor"));
         Assert.Contains($"background-color:{subtle}", style, StringComparison.Ordinal);
+        Assert.Contains($"border:1px solid {strong};", style, StringComparison.Ordinal);
         Assert.DoesNotContain("border-left", style, StringComparison.Ordinal);
-        Assert.DoesNotContain("border:", style, StringComparison.Ordinal);
         Assert.Equal("Maintenance ce soir.", cell.TextContent.Trim());
     }
 
     [Fact]
     public void WithoutBlockBorder_NoBlockIsFramed()
     {
-        Assert.True(LyraMailTheme.Default.BannerRule);
         Assert.Null(LyraMailTheme.Default.BlockBorder);
         var content = Content(Render("<p>{{#banner info}} Note</p><p>{{steps}}</p>", blocks: new() { ["steps"] = "<p>trois</p>" }));
 
         Assert.Single(content.QuerySelectorAll("table"));
         Assert.Equal("trois", content.QuerySelector("p")!.TextContent);
-        Assert.DoesNotContain("border:1px", content.InnerHtml, StringComparison.Ordinal);
+        // The one frame of the mail is the banner's own, in its tone's colour.
+        Assert.Equal(2, content.InnerHtml.Split("border:1px").Length);
+        Assert.Contains($"border:1px solid {LyraMailTheme.Default.Info};", content.QuerySelector("table td")!.GetAttribute("style"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -415,19 +418,15 @@ public sealed class MailBlocksTests
         Assert.Equal(1, result.Html.Split("1px solid #8a8a8a").Length - 1);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void BlockBorder_FramesABanner_ItsRuleKeptOnTheStartSideWhenDrawn(bool rule)
+    [Fact]
+    public void BlockBorder_FramesABanner_InPlaceOfTheTonesColour()
     {
-        var theme = LyraMailTheme.Default with { BlockBorder = "#8a8a8a", BannerRule = rule };
+        var theme = LyraMailTheme.Default with { BlockBorder = "#8a8a8a" };
         var style = Content(Render("<p>{{#banner danger}} Échec</p>", theme: theme)).QuerySelector("table td")!.GetAttribute("style")!;
 
-        var frame = style.IndexOf("border:1px solid #8a8a8a", StringComparison.Ordinal);
-        Assert.True(frame >= 0, style);
-        var start = style.IndexOf($"border-left:4px solid {theme.Danger}", StringComparison.Ordinal);
-        Assert.Equal(rule, start > frame);
-        Assert.Equal(rule, style.Contains("border-left", StringComparison.Ordinal));
+        Assert.Contains("border:1px solid #8a8a8a;", style, StringComparison.Ordinal);
+        Assert.DoesNotContain(theme.Danger, style, StringComparison.Ordinal);
+        Assert.DoesNotContain("border-left", style, StringComparison.Ordinal);
     }
 
     [Fact]

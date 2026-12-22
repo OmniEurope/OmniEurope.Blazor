@@ -231,7 +231,7 @@ internal static class MailDocument
         ["h5"] = SmallHeading,
         ["h6"] = SmallHeading,
         ["a"] = theme => $"color:{theme.Link};text-decoration:underline",
-        ["blockquote"] = theme => $"margin:0 0 16px 0;padding:0 0 0 12px;border-left:3px solid {theme.Accent};color:{theme.MutedText}",
+        ["blockquote"] = theme => $"margin:0 0 16px 0;padding:8px 12px;background-color:{theme.CodeBackground};border-radius:4px;color:{theme.MutedText}",
         ["pre"] = theme => $"margin:0 0 16px 0;padding:12px;background-color:{theme.CodeBackground};font-family:{Monospace};font-size:14px;line-height:1.45;white-space:pre-wrap",
         ["code"] = theme => $"font-family:{Monospace};font-size:14px;background-color:{theme.CodeBackground};padding:1px 4px",
         ["ul"] = _ => "margin:0 0 16px 0;padding:0 0 0 24px",

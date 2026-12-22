@@ -18,9 +18,9 @@ namespace LyraEuropa.Blazor.Components;
 /// paragraph's text (its variables written) is the label, the value of <c>name</c> the address, kept under the
 /// same rule as a link's, the fill <see cref="LyraMailTheme.Accent"/> and the label <see cref="LyraMailTheme.OnAccent"/>.
 /// A paragraph holding <c>{{#banner tone}}</c> (<c>info</c>, the default, <c>success</c>, <c>warning</c> or
-/// <c>danger</c>) becomes a banner across the card, its content kept, on the tone's pale colour with the tone's rule at
-/// its start (none when <see cref="LyraMailTheme.BannerRule"/> is false). <see cref="LyraMailTheme.BlockBorder"/>, when given,
-/// frames each banner and each block variable alone in its paragraph. Both are presentation tables with their look on each element, the label a link padded inside its cell, so
+/// <c>danger</c>) becomes a banner across the card, its content kept, on the tone's pale colour inside a frame of the
+/// tone's colour. <see cref="LyraMailTheme.BlockBorder"/>, when given, is the colour of that frame and also frames each
+/// block variable alone in its paragraph. Both are presentation tables with their look on each element, the label a link padded inside its cell, so
 /// Outlook draws them as the web clients do; the marker writes nothing itself. A block variable, a name given in
 /// <see cref="LyraMailRenderOptions.Blocks"/>, inserts the host's HTML fragment, sanitised through an allow-list of its
 /// own: text, list and table elements, links to http, https and mailto, and inline declarations of colour, weight,
