@@ -1196,6 +1196,7 @@ method protected LyraEuropa.Blazor._Imports.Execute() : System.Void
 method protected abstract LyraEuropa.Blazor.Components.LyraValidatorBase<TValue>.GetValidationError(TValue value) : System.String?
 method protected override LyraEuropa.Blazor.Components.Journal.LyraJournalEntryView.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.Journal.LyraJournalRules.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override LyraEuropa.Blazor.Components.Journal.LyraJournalRules.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
 method protected override LyraEuropa.Blazor.Components.Journal.LyraJournalRules.OnInitializedAsync() : System.Threading.Tasks.Task
 method protected override LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
