@@ -75,6 +75,17 @@ public sealed class CronEditorTests : LyraBunitContext
         return new Restore(culture, uiCulture);
     }
 
+    /// <summary>
+    /// The expected text with the space that the en-US culture of this machine writes before AM: a plain space, or a
+    /// narrow no-break space (U+202F) with the globalization data of Linux.
+    /// </summary>
+    private static string AsFormattedHere(string text)
+    {
+        var time = new TimeOnly(1, 30).ToString("t", CultureInfo.GetCultureInfo("en-US"));
+        Assert.Matches(@"^1:30\sAM$", time);
+        return text.Replace(" AM", time[4..], StringComparison.Ordinal);
+    }
+
     private sealed class Restore(CultureInfo culture, CultureInfo uiCulture) : IDisposable
     {
         public void Dispose()
@@ -366,14 +377,14 @@ public sealed class CronEditorTests : LyraBunitContext
 
         var editor = RenderEditor("0 30 1 * * 1,5", parameters => parameters.Add(component => component.Format, LyraCronFormat.WithSeconds));
 
-        Assert.Equal("Every week: Monday, Friday, at 1:30 AM.", editor.Find(".lyra-cron__description").TextContent);
+        Assert.Equal(AsFormattedHere("Every week: Monday, Friday, at 1:30 AM."), editor.Find(".lyra-cron__description").TextContent);
         Assert.Equal("Time zone: UTC", editor.Find(".lyra-cron__zone").TextContent);
         var runs = editor.FindAll(".lyra-cron__next time");
         Assert.Equal(5, runs.Count);
         Assert.Equal(
             ["2026-01-05T01:30:00+00:00", "2026-01-09T01:30:00+00:00", "2026-01-12T01:30:00+00:00", "2026-01-16T01:30:00+00:00", "2026-01-19T01:30:00+00:00"],
             runs.Select(run => run.GetAttribute("datetime")).ToArray());
-        Assert.Equal("Mon 1/5/2026 1:30:00 AM", runs[0].TextContent);
+        Assert.Equal(AsFormattedHere("Mon 1/5/2026 1:30:00 AM"), runs[0].TextContent);
         Assert.Equal(editor.Find(".lyra-cron__next").GetAttribute("aria-labelledby"), editor.FindAll("p.lyra-cron__caption")[0].Id);
         Assert.Equal("0 30 1 * * 1,5", editor.Find(".lyra-cron__expression code").TextContent);
     }
@@ -431,9 +442,9 @@ public sealed class CronEditorTests : LyraBunitContext
     {
         using var _ = English();
 
-        Assert.Equal("Every day at 1:30 AM.", RenderEditor("30 1 * * *").Find(".lyra-cron__description").TextContent);
+        Assert.Equal(AsFormattedHere("Every day at 1:30 AM."), RenderEditor("30 1 * * *").Find(".lyra-cron__description").TextContent);
         Assert.Equal("Every 6 h, at minute 15.", RenderEditor("15 */6 * * *").Find(".lyra-cron__description").TextContent);
-        Assert.Equal("Every month, on day 15, at 4:30 AM.", RenderEditor("30 4 15 * *").Find(".lyra-cron__description").TextContent);
+        Assert.Equal(AsFormattedHere("Every month, on day 15, at 4:30 AM."), RenderEditor("30 4 15 * *").Find(".lyra-cron__description").TextContent);
     }
 
     [Fact]
@@ -623,7 +634,7 @@ public sealed class CronEditorTests : LyraBunitContext
         Pick(editor, 0);
 
         Assert.Equal("0 0 * * *", _value);
-        Assert.Equal("Every day at 12:00 AM.", editor.Find(".lyra-cron__description").TextContent);
+        Assert.Equal(AsFormattedHere("Every day at 12:00 AM."), editor.Find(".lyra-cron__description").TextContent);
         // Nothing was replaced: the raw expression shows the choice just made.
         Pick(editor, 4);
         Assert.Equal("0 0 * * *", editor.Find("input.lyra-text-box").GetAttribute("value"));
@@ -815,7 +826,7 @@ public sealed class CronEditorTests : LyraBunitContext
 
         Assert.Equal("0 3 * * *", host.Find(".lyra-cron__expression code").TextContent);
         Assert.Equal("true", host.FindAll("button[role=radio]")[0].GetAttribute("aria-checked"));
-        Assert.Equal("Every day at 3:00 AM.", host.Find(".lyra-cron__description").TextContent);
+        Assert.Equal(AsFormattedHere("Every day at 3:00 AM."), host.Find(".lyra-cron__description").TextContent);
         Assert.Equal("0 3 * * *", host.Instance.Value);
         var throws = answer is HostAnswer.ThrowsAtOnce or HostAnswer.ThrowsLate;
         Assert.Equal(throws ? ["not saved: 0 3 * * 1"] : [], _failures);
@@ -1363,7 +1374,7 @@ public sealed class CronEditorTests : LyraBunitContext
 
         Assert.Equal("0 3 * * 1", host.Instance.Value);
         Assert.Null(Contradiction(host, null));
-        Assert.Equal("Every week: Monday, at 3:00 AM.", host.Find(".lyra-cron__description").TextContent);
+        Assert.Equal(AsFormattedHere("Every week: Monday, at 3:00 AM."), host.Find(".lyra-cron__description").TextContent);
         Assert.Equal(["0 3 * * 1"], host.Instance.Submitted);
     }
 
