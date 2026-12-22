@@ -1,7 +1,7 @@
-# Tests désactivés
+# Disabled tests
 
-Registre des tests désactivés (règle « Running tests and failing tests ») : chaque test porte un `Skip` qui renvoie ici. Réactiver un test retire sa ligne.
+Register of disabled tests ("Running tests and failing tests" rule): each test carries a `Skip` that points here. Re-enabling a test removes its line.
 
-| Test | Erreur | Date | Cause supposée |
+| Test | Error | Date | Suspected cause |
 | --- | --- | --- | --- |
-| `AppBarComponentTests.TextBoxDebounce_RaisesOnlyTheLastValue_AfterThePause` | `Assert.Empty() Failure: Collection was not empty, Collection: ["a"]` (net10.0, suite complète, 3,1 s) ; vert au rejeu ciblé | 2026-12-09 | Le debounce d'`LyraTextBox` attend sur l'horloge système (`Task.Delay(Debounce)`) : sous une suite chargée, plus de 150 ms passent entre deux saisies et la première est levée. Correction attendue : faire passer le debounce par `TimeProvider` (comme `LyraCopyButton`) et piloter le temps dans le test. |
+| `AppBarComponentTests.TextBoxDebounce_RaisesOnlyTheLastValue_AfterThePause` | `Assert.Empty() Failure: Collection was not empty, Collection: ["a"]` (net10.0, full suite, 3.1 s); green on targeted rerun | 2026-12-09 | The debounce of `LyraTextBox` waits on the system clock (`Task.Delay(Debounce)`): under a loaded suite, more than 150 ms pass between two inputs and the first one is raised. Expected fix: route the debounce through `TimeProvider` (like `LyraCopyButton`) and drive time in the test. |

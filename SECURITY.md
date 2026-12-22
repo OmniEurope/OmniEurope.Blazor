@@ -1,14 +1,14 @@
-# Sécurité
+# Security
 
-## Versions prises en charge
+## Supported versions
 
-Seule la dernière version publiée reçoit des correctifs de sécurité. Les versions antérieures doivent être mises à niveau avant l'analyse d'un rapport.
+Only the latest published version receives security fixes. Earlier versions must be upgraded before a report is analyzed.
 
-## Signaler une vulnérabilité
+## Reporting a vulnerability
 
-Ne publiez jamais une vulnérabilité dans une issue ou une discussion publique. Utilisez le formulaire privé permanent [Signaler une vulnérabilité](https://github.com/LyraEuropa/LyraEuropa.Blazor/security/advisories/new). Si GitHub n'affiche pas ce formulaire, n'exposez aucun détail : ouvrez uniquement une issue publique demandant l'activation du canal privé, puis attendez la réponse du mainteneur avant de transmettre le rapport.
+Never publish a vulnerability in a public issue or discussion. Use the permanent private form [Report a vulnerability](https://github.com/LyraEuropa/LyraEuropa.Blazor/security/advisories/new). If GitHub does not display this form, expose no detail: only open a public issue asking for the private channel to be enabled, then wait for the maintainer's reply before sending the report.
 
-Le mainteneur accuse réception sous 3 jours ouvrés, fournit une première évaluation sous 10 jours ouvrés et communique ensuite au moins tous les 7 jours jusqu'à la résolution. La publication coordonnée intervient après disponibilité du correctif, sauf nécessité de protéger immédiatement les utilisateurs.
+The maintainer acknowledges receipt within 3 business days, provides an initial assessment within 10 business days and then communicates at least every 7 days until resolution. Coordinated publication happens after the fix is available, unless users need to be protected immediately.
 
-Les régressions CSP, les injections de balisage, les URI actives et les contournements des garde-fous d'attributs sont traités comme des problèmes de sécurité.
+CSP regressions, markup injections, active URIs and bypasses of the attribute safeguards are treated as security problems.
 

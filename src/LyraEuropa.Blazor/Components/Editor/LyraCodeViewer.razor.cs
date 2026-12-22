@@ -329,7 +329,17 @@ public partial class LyraCodeViewer : IAsyncDisposable
         GC.SuppressFinalize(this);
     }
 
-    private sealed record CodeLink(string Name, string Target, int LineNumber, string Tooltip);
+    private sealed class CodeLink(string name, string target, int lineNumber, string tooltip)
+    {
+        public string Name { get; } = name;
+        public string Target { get; } = target;
+        public int LineNumber { get; } = lineNumber;
+        public string Tooltip { get; } = tooltip;
+    }
 
-    private readonly record struct CodeSegment(string Text, CodeLink? Link);
+    private readonly struct CodeSegment(string text, CodeLink? link)
+    {
+        public string Text { get; } = text;
+        public CodeLink? Link { get; } = link;
+    }
 }

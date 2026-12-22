@@ -6,10 +6,13 @@ namespace LyraEuropa.Blazor.Components;
 /// editable <c>div</c>, a radio group, a fieldset without legend), which a <c>label for</c> cannot name,
 /// points <c>aria-labelledby</c> at the label instead.
 /// </summary>
-/// <param name="ControlId">The id the label names.</param>
-/// <param name="LabelId">The id of the label element.</param>
-internal sealed record LyraFormFieldLabel(string ControlId, string LabelId)
+/// <param name="controlId">The id the label names.</param>
+/// <param name="labelId">The id of the label element.</param>
+internal sealed class LyraFormFieldLabel(string controlId, string labelId)
 {
+    public string ControlId { get; } = controlId;
+    public string LabelId { get; } = labelId;
+
     /// <summary>
     /// The label id when <paramref name="controlId"/> is the control the label names, else null: a
     /// control only takes the name of a label written for it.

@@ -46,7 +46,7 @@ body:has(.lyra-overlay) { overflow: hidden; }
 .lyra-dialog > [data-focus-sentinel] { inset-block-start: 0; inset-inline-start: 0; }
 .lyra-dialog--draggable[data-lyra-dialog-drag-ready] .lyra-dialog__header { cursor: move; touch-action: none; user-select: none; }
 .lyra-dialog__content { padding: calc(var(--lyra-card-pad) + 2px); }
-/* Boutons de dialogue : au bout du pied, l'action puis Annuler (Secondary, neutre), chacun avec son icône. */
+/* Dialog buttons: at the end of the footer, the action then Cancel (Secondary, neutral), each with its icon. */
 .lyra-dialog__footer { align-items: center; border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); display: flex; flex-wrap: wrap; gap: var(--lyra-space-sm); justify-content: end; padding: calc(var(--lyra-card-pad) - 2px) calc(var(--lyra-card-pad) + 2px); }
 /* Header and footer are two bands of one height, the footer's: the close button is as tall as a
    footer button (the control height) instead of the 2.75rem square that made the header taller, and
@@ -78,7 +78,7 @@ body:has(.lyra-overlay) { overflow: hidden; }
 .lyra-confirm__message { margin: 0; }
 /* What a confirmation asks of the user under its question (LyraConfirmRequest.Details): a field, a box. */
 .lyra-confirm__details { display: grid; gap: var(--lyra-space-sm); margin-block-start: var(--lyra-space-md); }
-/* La pile se pose sur un coin ou un bord, nommés en logique (lecture de droite à gauche). */
+/* The stack sits on a corner or an edge, named logically (right-to-left reading). */
 /* --lyra-notification-top: a host with a fixed top bar starts the top regions under it. */
 .lyra-notification-region { display: grid; gap: var(--lyra-space-sm); max-width: min(24rem, 90vw); position: fixed; z-index: var(--lyra-z-toast); }
 .lyra-notification-region--topstart { inset-block-start: var(--lyra-notification-top, var(--lyra-space-md)); inset-inline-start: var(--lyra-space-md); }
@@ -88,14 +88,14 @@ body:has(.lyra-overlay) { overflow: hidden; }
 .lyra-notification-region--bottomcenter { inset-block-end: var(--lyra-space-md); inset-inline: 0; justify-self: center; margin-inline: auto; }
 .lyra-notification-region--bottomend { inset-block-end: var(--lyra-space-md); inset-inline-end: var(--lyra-space-md); }
 
-/* Pile en cascade : la plus ancienne derrière, chaque plus récente posée par-dessus juste sous le
-   titre de la précédente, la plus récente devant, entière. Trois titres au plus restent visibles
-   derrière elle, les autres sont cachés sous le plus ancien. La cascade descend toujours vers la carte
-   de devant : en haut, la plus ancienne tient le bord ; en bas, la zone ancrée pousse les titres vers
-   le haut et la plus récente tient le bord. Survol ou focus : la pile s'ouvre en liste. Les erreurs
-   restent hors de la pile, entières. */
-/* Un pas de cascade découvre le titre (marge haute plus la ligne du titre, haute comme la marque) avec
-   2 px de marge, et couvre le message qui commence 4 px plus bas : 38 px en confortable, dans chaque densité. */
+/* Cascading stack: the oldest behind, each more recent one laid over it just below the
+   title of the previous one, the most recent in front, whole. At most three titles stay visible
+   behind it, the others are hidden under the oldest. The cascade always descends towards the front
+   card: at the top, the oldest holds the edge; at the bottom, the anchored zone pushes the titles
+   upwards and the most recent holds the edge. Hover or focus: the stack opens as a list. The errors
+   stay out of the stack, whole. */
+/* One cascade step uncovers the title (top padding plus the title line, as tall as the mark) with
+   2 px to spare, and covers the message that starts 4 px lower: 38 px in comfortable, in each density. */
 .lyra-notification-region__pile { --lyra-pile-step: calc(var(--lyra-alert-pad-y) + var(--lyra-alert-icon) + 2px); display: grid; gap: var(--lyra-space-sm); }
 .lyra-notification-region__pile--stacked { --lyra-pile-depth: 1; gap: 0; }
 .lyra-notification-region__pile--stacked:has(> :nth-child(3)) { --lyra-pile-depth: 2; }
@@ -104,17 +104,17 @@ body:has(.lyra-overlay) { overflow: hidden; }
 .lyra-notification-region__pile--stacked > .lyra-notification:last-child { --lyra-pile-back: 0; }
 .lyra-notification-region__pile--stacked > .lyra-notification:nth-last-child(2) { --lyra-pile-back: 1; }
 .lyra-notification-region__pile--stacked > .lyra-notification:nth-last-child(3) { --lyra-pile-back: 2; }
-/* Une carte de derrière ne montre que son titre : plus haute, elle dépasserait sous celle de devant. */
+/* A card behind shows only its title: any taller, it would stick out below the one in front. */
 .lyra-notification-region__pile--stacked > .lyra-notification:not(:last-child) { max-block-size: calc(var(--lyra-pile-step) + 1rem); }
 .lyra-notification-region__pile--stacked > .lyra-notification:nth-last-child(n+5) { opacity: 0; }
-/* Empilée, chaque carte posée sur une autre y jette une ombre par son bord haut : la cascade se lit
-   comme des cartes superposées, pas comme des bandeaux collés. */
+/* Stacked, each card laid on another casts a shadow on it through its top edge: the cascade reads
+   as overlapping cards, not as bands stuck together. */
 .lyra-notification-region__pile--stacked:not(:hover,:focus-within) > .lyra-notification:nth-last-child(-n+3):not(:first-child) { box-shadow: var(--lyra-shadow-stack), var(--lyra-overlay-shadow, var(--lyra-shadow-md)); }
 @media (prefers-reduced-motion: reduce) { .lyra-notification-region__pile--stacked > .lyra-notification { transition: none; } }
 .lyra-notification-region__pile--stacked:is(:hover,:focus-within) { gap: var(--lyra-space-sm); }
 .lyra-notification-region__pile--stacked:is(:hover,:focus-within) > .lyra-notification { grid-area: auto; margin-block: 0; max-block-size: none; opacity: 1; }
-/* Le compteur ferme la zone, erreurs comprises : tout en bas quand la pile part du haut, tout en haut
-   quand elle part du bas. Une erreur arrive du côté opposé au bord d'ancrage : la pile ne bouge pas. */
+/* The counter closes the zone, errors included: at the very bottom when the stack starts from the top, at the
+   very top when it starts from the bottom. An error arrives on the side opposite the anchor edge: the stack does not move. */
 .lyra-notification-region__count { order: 3; }
 .lyra-notification-region:is(.lyra-notification-region--bottomstart,.lyra-notification-region--bottomcenter,.lyra-notification-region--bottomend) .lyra-notification-region__count { order: -3; }
 .lyra-notification-region--grouped > .lyra-notification { order: 2; }
@@ -128,9 +128,9 @@ body:has(.lyra-overlay) { overflow: hidden; }
     margin: 0;
     padding: 0 var(--lyra-space-sm);
 }
-/* Teinte du rôle vidée par la droite sur la vie de la carte, tenue au survol et au focus. */
-/* Une pile, une largeur : la zone prend celle de son message le plus long et chaque carte la remplit, en pile
-   regroupée ou non. Posée à la main hors d'une zone, une carte garde la sienne (16,25rem, 22,5rem si longue). */
+/* Tint of the role, emptied from the right over the life of the card, held on hover and on focus. */
+/* One stack, one width: the zone takes that of its longest message and each card fills it, in a grouped
+   stack or not. Placed by hand outside a zone, a card keeps its own (16.25rem, 22.5rem when long). */
 .lyra-notification-region { justify-items: stretch; width: 16.25rem; }
 .lyra-notification-region--wide { width: 22.5rem; }
 .lyra-notification { --lyra-notification-ink: var(--lyra-color-accent); --lyra-notification-tint: color-mix(in srgb, var(--lyra-notification-ink) 16%, var(--lyra-color-surface)); align-items: start; backdrop-filter: var(--lyra-overlay-filter, none); background: var(--lyra-overlay-background, var(--lyra-color-surface)); border: var(--lyra-border-width) solid var(--lyra-card-border-color, var(--lyra-color-border)); border-radius: var(--lyra-card-radius, var(--lyra-radius)); box-shadow: var(--lyra-overlay-shadow, var(--lyra-shadow-md)); box-sizing: border-box; display: grid; gap: 0.625rem; grid-template-columns: auto 1fr auto; inline-size: 16.25rem; max-inline-size: 90vw; overflow: hidden; padding: var(--lyra-alert-pad-y) 0.5rem var(--lyra-alert-pad-y) var(--lyra-alert-pad-x); position: relative; }
@@ -220,8 +220,8 @@ body:has(.lyra-overlay) { overflow: hidden; }
 .lyra-tooltip__text { display: block; }
 .lyra-tooltip__more { background: none; border: 0; border-radius: var(--lyra-radius); color: inherit; cursor: pointer; display: block; font: inherit; font-weight: 650; margin-block-start: var(--lyra-space-xs); padding: 0; text-decoration: underline; text-underline-offset: 0.15em; }
 .lyra-tooltip__more:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
-/* Le pointeur doit se poser avant que l'infobulle paraisse ; elle part aussitôt qu'il s'en va. Le
-   focus clavier, lui, la montre sans attendre. */
+/* The pointer must settle before the tooltip appears; it goes as soon as the pointer leaves. Keyboard
+   focus shows it without waiting. */
 .lyra-tooltip { --lyra-tooltip-delay: 300ms; }
 /* Title tooltips (LyraTitleTooltips): one floating box for every title attribute of the page. */
 .lyra-title-tooltip { background: var(--lyra-color-inverse-surface); border-radius: var(--lyra-radius); box-shadow: var(--lyra-shadow-md); color: var(--lyra-color-on-inverse); font-size: var(--lyra-font-size-sm); inset-block-start: var(--lyra-title-tooltip-y, 0); inset-inline-start: var(--lyra-title-tooltip-x, 0); line-height: 1.35; max-width: 12rem; opacity: 0; overflow-wrap: anywhere; padding: 0.3125rem 0.5rem; pointer-events: none; position: fixed; transform: translateX(-50%); transition: opacity var(--lyra-duration-fast) ease; visibility: hidden; white-space: pre-line; width: max-content; z-index: var(--lyra-z-tooltip); }
@@ -231,7 +231,7 @@ body:has(.lyra-overlay) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .lyra-title-tooltip { transition: none; } }
 .lyra-tooltip:hover .lyra-tooltip__content { transition: opacity var(--lyra-duration-fast) ease var(--lyra-tooltip-delay), visibility 0s linear var(--lyra-tooltip-delay); }
 .lyra-tooltip:focus-within .lyra-tooltip__content { transition: opacity var(--lyra-duration-fast) ease; }
-/* Animations réduites : le délai reste (ce n'est pas un mouvement), le fondu disparaît. */
+/* Reduced motion: the delay stays (it is not a movement), the fade goes. */
 @media (prefers-reduced-motion: reduce) {
     .lyra-tooltip__content,
     .lyra-tooltip:focus-within .lyra-tooltip__content { transition: none; }
@@ -370,8 +370,8 @@ body:has(.lyra-overlay) { overflow: hidden; }
 .lyra-panel-menu__chevron { height: 1.25em; transition: transform var(--lyra-duration-medium) ease; width: 1.25em; }
 .lyra-panel-menu__group--open > .lyra-panel-menu__summary .lyra-panel-menu__chevron { transform: rotate(180deg); }
 .lyra-panel-menu__children { background: color-mix(in srgb, var(--lyra-color-accent) 6%, transparent); border-radius: var(--lyra-radius); display: grid; margin-inline-start: var(--lyra-space-md); padding-inline-start: var(--lyra-space-sm); }
-/* display:grid l'emporterait sur le display:none implicite de [hidden] : le groupe replié doit
-   rester monté, ses enfants étant seuls à savoir qu'ils sont la page courante. */
+/* display:grid would win over the implicit display:none of [hidden]: the folded group must
+   stay mounted, since only its children know that they are the current page. */
 .lyra-panel-menu__children[hidden] { display: none; }
 /* The filter: an entry it leaves out stays mounted, and hidden, so the groups can still ask it whether
    it matches. Their display would beat the implicit display:none of [hidden], hence the rule. */

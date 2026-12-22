@@ -36,7 +36,7 @@ public sealed record LyraMailTheme
     /// <summary>Quotations and table captions.</summary>
     public string MutedText { get; init; } = "#5c5c5c";
 
-    /// <summary>The rule beside a quotation, and the fill of an action button.</summary>
+    /// <summary>The fill of an action button.</summary>
     public string Accent { get; init; } = "#4340d2";
 
     /// <summary>Text drawn on <see cref="Accent"/>: the label of an action button.</summary>
@@ -54,25 +54,25 @@ public sealed record LyraMailTheme
     /// <summary>Behind code, code blocks and table headers.</summary>
     public string CodeBackground { get; init; } = FallbackPage;
 
-    /// <summary>The rule at the start of an information banner (<c>--lyra-color-info</c>).</summary>
+    /// <summary>The frame of an information banner (<c>--lyra-color-info</c>).</summary>
     public string Info { get; init; } = "#1565c0";
 
     /// <summary>Behind an information banner (<c>--lyra-color-info-subtle</c>).</summary>
     public string InfoSubtle { get; init; } = "#e3eefa";
 
-    /// <summary>The rule at the start of a success banner (<c>--lyra-color-success</c>).</summary>
+    /// <summary>The frame of a success banner (<c>--lyra-color-success</c>).</summary>
     public string Success { get; init; } = "#2e7d32";
 
     /// <summary>Behind a success banner (<c>--lyra-color-success-subtle</c>).</summary>
     public string SuccessSubtle { get; init; } = "#e6f2e7";
 
-    /// <summary>The rule at the start of a warning banner (<c>--lyra-color-warning</c>).</summary>
+    /// <summary>The frame of a warning banner (<c>--lyra-color-warning</c>).</summary>
     public string Warning { get; init; } = "#b26a00";
 
     /// <summary>Behind a warning banner (<c>--lyra-color-warning-subtle</c>).</summary>
     public string WarningSubtle { get; init; } = "#fbf0dd";
 
-    /// <summary>The rule at the start of a danger banner (<c>--lyra-color-danger</c>).</summary>
+    /// <summary>The frame of a danger banner (<c>--lyra-color-danger</c>).</summary>
     public string Danger { get; init; } = "#c62828";
 
     /// <summary>Behind a danger banner (<c>--lyra-color-danger-subtle</c>).</summary>
@@ -88,17 +88,10 @@ public sealed record LyraMailTheme
     public bool Dark { get; init; }
 
     /// <summary>
-    /// Whether a banner (<c>{{#banner tone}}</c>) draws the tone's rule at its start; true by default. False draws the banner
-    /// as a plain band of the tone's pale colour (<see cref="InfoSubtle"/>, <see cref="SuccessSubtle"/>,
-    /// <see cref="WarningSubtle"/>, <see cref="DangerSubtle"/>), with no coloured edge on any side.
-    /// </summary>
-    public bool BannerRule { get; init; } = true;
-
-    /// <summary>
     /// The colour of a frame drawn around each block that holds a zone of the mail: a banner and the fragment of a block
     /// variable alone in its paragraph (not an action button, nor a fragment written inside a line), a 1px line with
-    /// rounded corners and some inner space. Null, the default, draws no frame. With <see cref="BannerRule"/>, the
-    /// banner's rule replaces the frame on its start side.
+    /// rounded corners and some inner space. Null, the default, frames each banner in the colour of its tone
+    /// (<see cref="Info"/>, <see cref="Success"/>, <see cref="Warning"/>, <see cref="Danger"/>) and no block variable.
     /// </summary>
     public string? BlockBorder { get; init; }
 

@@ -13,7 +13,7 @@ using LyraEuropa.Blazor.Showcase.Theming;
 namespace LyraEuropa.Blazor.Tests;
 
 /// <summary>
-/// The shell of the showcase (STD-SHELL): the layout renders the library's own pieces, the sidebar toggle,
+/// The shell of the showcase: the layout renders the library's own pieces, the sidebar toggle,
 /// the application menu at the end of the header and the appearance window, and they write the same
 /// <see cref="ThemeState"/> as the customizer. A bUnit render proves the markup and the wiring to the state,
 /// not the browser: the push or overlay of the sidebar and the breakpoint are checked in a real browser.

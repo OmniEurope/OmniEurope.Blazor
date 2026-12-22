@@ -3,7 +3,12 @@ using Microsoft.AspNetCore.Components;
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>A run of a displayed line: its text, the attributes it is drawn with, and whether it matches the searched text.</summary>
-internal readonly record struct AnsiPiece(string Text, LyraAnsiSegment? Style, bool Matched);
+internal readonly struct AnsiPiece(string text, LyraAnsiSegment? style, bool matched)
+{
+    public string Text { get; } = text;
+    public LyraAnsiSegment? Style { get; } = style;
+    public bool Matched { get; } = matched;
+}
 
 /// <summary>
 /// Turns a line that may hold ANSI sequences into what is displayed for an <see cref="LyraAnsiMode"/>,

@@ -145,7 +145,7 @@
 @media (max-width: 39.99rem) { .lyra-diff-viewer__panes { grid-template-columns: minmax(0, 1fr); } .lyra-diff-viewer--fill .lyra-diff-viewer__panes { grid-template-rows: repeat(2, minmax(0, 1fr)); } }
 
 
-/* Busy veil (STD-BUSY). A busy control keeps its exact size and content: a dark layer breathes over
+/* Busy veil. A busy control keeps its exact size and content: a dark layer breathes over
    it (--lyra-busy-veil-color), from a quarter to over half, so it reads as occupied in both
    appearances. .btn-busy is the same rule under the application-kit name. No cursor: with pointer
    events off the pointer never reaches the button. The veil covers the border too, with its own
@@ -176,7 +176,7 @@
     .btn-busy::after { animation: none; opacity: 0.4; }
 }
 
-/* Réglages : une carte par thème, chaque réglage en encadré. */
+/* Settings: one card per theme, each setting in a box. */
 .lyra-settings-section > .lyra-card__body { display: flex; flex-direction: column; gap: calc(var(--lyra-form-gap) - 4px); padding: var(--lyra-section-pad); }
 .lyra-settings-section__heading { display: grid; gap: 0.25rem; }
 /* Paired tiles (LyraSettingsSection.Paired): two per row, each at least about 24rem or the whole row
@@ -422,8 +422,8 @@ button.lyra-nav-tile__favorite--on, button.lyra-nav-tile__favorite--on:hover { c
 .lyra-settings-tile__icon { align-items: center; background: var(--lyra-color-accent-subtle); block-size: var(--lyra-icon-box); border-radius: var(--lyra-radius); color: var(--lyra-color-accent-strong); display: inline-flex; flex: 0 0 auto; inline-size: var(--lyra-icon-box); justify-content: center; }
 .lyra-settings-tile__text { display: flex; flex: 1 1 12rem; flex-direction: column; gap: 0.25rem; }
 .lyra-settings-tile__title { font-weight: 600; }
-/* Tuile à interrupteur : le libellé couvre la tuile ; contrôle et détails, positionnés après lui, passent
-   au-dessus sans z-index ni contexte d'empilement. L'indice n'a pas d'opacité, qui le passerait devant. */
+/* Tile with a switch: the label covers the tile; control and details, positioned after it, come
+   above it without z-index or stacking context. The hint has no opacity, which would bring it in front. */
 .lyra-settings-tile--toggle { cursor: pointer; position: relative; }
 .lyra-settings-tile--toggle .lyra-settings-tile__title { cursor: pointer; }
 .lyra-settings-tile--toggle .lyra-settings-tile__title::after { content: ""; inset: 0; position: absolute; }

@@ -194,7 +194,12 @@ public partial class LyraAutocomplete<TValue>
     private bool IsUnavailable(LyraOption<TValue> option) => option.Disabled || Disabled;
 
     /// <summary>A stretch of consecutive suggestions sharing one group heading (<see cref="Group"/> null: none).</summary>
-    private readonly record struct ResultRun(string? Group, int Start, int Count);
+    private readonly struct ResultRun(string? group, int start, int count)
+    {
+        public string? Group { get; } = group;
+        public int Start { get; } = start;
+        public int Count { get; } = count;
+    }
 
     // The suggestions in source order, cut into runs of consecutive options of the same group. A group
     // that comes back later gets a second heading rather than a reordering. A null or blank group means

@@ -134,8 +134,14 @@ public partial class LyraProgressBar
         return parts;
     }
 
-    private sealed record SegmentPart(LyraProgressSegment Segment, double Amount, double StartPercent, double LengthPercent, int WidthBucket)
+    private sealed class SegmentPart(LyraProgressSegment segment, double amount, double startPercent, double lengthPercent, int widthBucket)
     {
+        public LyraProgressSegment Segment { get; } = segment;
+        public double Amount { get; } = amount;
+        public double StartPercent { get; } = startPercent;
+        public double LengthPercent { get; } = lengthPercent;
+        public int WidthBucket { get; } = widthBucket;
+
         public string ToneName => Segment.Tone.ToString().ToLowerInvariant();
 
         public string Text => $"{Segment.Label} {Number(Amount, CultureInfo.CurrentCulture)}";

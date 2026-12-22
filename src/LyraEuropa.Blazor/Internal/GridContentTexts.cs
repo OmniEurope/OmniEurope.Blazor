@@ -5,7 +5,11 @@ namespace LyraEuropa.Blazor.Components;
 /// What <see cref="GridContentTexts{TItem}"/> hands the script: the texts by column key, and whether they are
 /// added to the ones it holds (<see cref="Append"/>) or replace them.
 /// </summary>
-internal sealed record GridContentTextsUpdate(IReadOnlyDictionary<string, string[]> Texts, bool Append);
+internal sealed class GridContentTextsUpdate(IReadOnlyDictionary<string, string[]> texts, bool append)
+{
+    public IReadOnlyDictionary<string, string[]> Texts { get; } = texts;
+    public bool Append { get; } = append;
+}
 
 /// <summary>
 /// The texts the script measures when the grid sizes its columns to their content

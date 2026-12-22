@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           global-json-file: global.json
-          # STD-SDKPIN exception (owner decision 2026-11-11): 10.0.x only brings the .NET 10 runtime the
+          # SDK floor exception (owner decision 2026-11-11): 10.0.x only brings the .NET 10 runtime the
           # net10.0 library suite runs on; global.json still selects the SDK (Test-SdkBand checks it).
           dotnet-version: 10.0.x
       - name: Verify the SDK feature band

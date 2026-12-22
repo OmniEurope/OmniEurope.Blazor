@@ -4,4 +4,9 @@ namespace LyraEuropa.Blazor.Components;
 /// A measured label size and what was measured: when the text, size or weight changes the
 /// signature no longer matches and the estimate is used until the browser measures again.
 /// </summary>
-internal sealed record MindMapMeasuredLabel(string Signature, double Width, double Height);
+internal sealed class MindMapMeasuredLabel(string signature, double width, double height)
+{
+    public string Signature { get; } = signature;
+    public double Width { get; } = width;
+    public double Height { get; } = height;
+}

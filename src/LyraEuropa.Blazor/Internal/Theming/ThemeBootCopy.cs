@@ -9,17 +9,27 @@ namespace LyraEuropa.Blazor.Components;
 /// plus <see cref="Value"/>, the preference it was drawn for: a copy drawn for another look than the entry holds is
 /// left out by the boot script.
 /// </summary>
-internal sealed record ThemeBootCopy(
-    int Version,
-    string Value,
-    string Appearance,
-    string Density,
-    bool BackdropMotion,
-    IReadOnlyDictionary<string, string>? Light,
-    IReadOnlyDictionary<string, string>? Dark,
-    int TextSize,
-    int ControlSize)
+internal sealed class ThemeBootCopy(
+    int version,
+    string value,
+    string appearance,
+    string density,
+    bool backdropMotion,
+    IReadOnlyDictionary<string, string>? light,
+    IReadOnlyDictionary<string, string>? dark,
+    int textSize,
+    int controlSize)
 {
+    public int Version { get; } = version;
+    public string Value { get; } = value;
+    public string Appearance { get; } = appearance;
+    public string Density { get; } = density;
+    public bool BackdropMotion { get; } = backdropMotion;
+    public IReadOnlyDictionary<string, string>? Light { get; } = light;
+    public IReadOnlyDictionary<string, string>? Dark { get; } = dark;
+    public int TextSize { get; } = textSize;
+    public int ControlSize { get; } = controlSize;
+
     /// <summary>The JSON the boot script reads (web defaults: camel case members, token names as they are).</summary>
     internal string ToJson() => PreferenceJson.Serialize(this);
 }

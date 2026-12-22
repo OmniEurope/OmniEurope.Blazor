@@ -2,7 +2,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// The palettes of the library. Any palette paints any theme. The first ten are those of the
-/// reference mockup (<c>docs/plans/archive/PLAN-004-maquette-themes.html</c>, constant <c>PALETTES</c>); the next four
+/// reference mockup (constant <c>PALETTES</c>); the next four
 /// (Nuage, Opale, Pastel, Encre) go with the themes Relief, Givre, Aplat and Épure, and Horizon with
 /// Trou noir. Each palette carries
 /// its dark accent as its own value: equal to the light one by default (recette R-053, a

@@ -1,72 +1,72 @@
-# Sélecteurs et entrées avancées
+# Selectors and advanced inputs
 
-Ce lot fournit des contrôles typés reliés à `EditContext`, avec sémantique native et styles exclusivement statiques.
+This lot provides typed controls bound to `EditContext`, with native semantics and exclusively static styles.
 
-## Options et sélections
+## Options and selections
 
-`LyraRating` lie une valeur entière nullable par `Value`/`ValueChanged`/`ValueExpression`.
-`Maximum` vaut cinq et doit être positif ; cliquer une étoile choisit son rang et remplit les
-étoiles précédentes. La notation est un groupe radio natif (`role="radiogroup"`, un `input type="radio"`
-masqué derrière chaque étoile) : un seul arrêt de tabulation, les flèches déplacent et cochent sans
-script, `aria-invalid` suit la validation. `ReadOnly` rend une seule image (`role="img"`) qui annonce la
-valeur (« Note : 3 sur 5 »), hors de l'ordre de tabulation, et dessine ses étoiles sans les estomper ;
-`Disabled` garde les boutons radio, désactivés et estompés, et l'emporte sur `ReadOnly`. `Label`
-(`string?`) nomme le groupe, « Note » localisé par défaut, ou le libellé d'un `LyraFormField` englobant
-(`aria-labelledby`). L'édition participe à `EditContext`.
+`LyraRating` binds a nullable integer value through `Value`/`ValueChanged`/`ValueExpression`.
+`Maximum` is five and must be positive; clicking a star chooses its rank and fills the
+previous stars. The rating is a native radio group (`role="radiogroup"`, an `input type="radio"`
+hidden behind each star): a single tab stop, the arrows move and check without
+script, `aria-invalid` follows validation. `ReadOnly` renders a single image (`role="img"`) that announces the
+value ("Note : 3 sur 5"), out of the tab order, and draws its stars without fading them;
+`Disabled` keeps the radio buttons, disabled and faded, and wins over `ReadOnly`. `Label`
+(`string?`) names the group, localized "Rating" by default, or the label of an enclosing `LyraFormField`
+(`aria-labelledby`). Editing takes part in `EditContext`.
 
-`ReadOnly` (faux par défaut) existe sur chaque composant de saisie de la famille : `LyraDropDown`, `LyraAutocomplete`, `LyraMultiSelect`, `LyraListBox`, `LyraCheckBoxList`, `LyraRadioButtonList`, `LyraSelectBar`, `LyraSelectableCard` et `LyraSelectableCardGroup`, `LyraSlider`, `LyraColorPicker` et `LyraUpload`. Le contrôle garde son aspect, sa sélection et le focus, et aucun clic, aucune touche ni aucun fichier déposé ne change la valeur ni ne lève `ValueChanged`. Un `select` natif ne sait pas être en lecture seule : `LyraDropDown` montre alors le texte choisi dans un champ en lecture seule, `LyraListBox` dessine ses lignes comme les options d'une liste (`role="listbox"`, `aria-readonly`) et `LyraUpload` liste ses fichiers sans sélecteur ni bouton de retrait.
+`ReadOnly` (false by default) exists on each input component of the family: `LyraDropDown`, `LyraAutocomplete`, `LyraMultiSelect`, `LyraListBox`, `LyraCheckBoxList`, `LyraRadioButtonList`, `LyraSelectBar`, `LyraSelectableCard` and `LyraSelectableCardGroup`, `LyraSlider`, `LyraColorPicker` and `LyraUpload`. The control keeps its look, its selection and the focus, and no click, key or dropped file changes the value or raises `ValueChanged`. A native `select` cannot be read-only: `LyraDropDown` then shows the chosen text in a read-only field, `LyraListBox` draws its rows as the options of a list (`role="listbox"`, `aria-readonly`) and `LyraUpload` lists its files without a picker or a remove button.
 
-`LyraUpload` lève `OnFilesSelect` quand le navigateur remet des fichiers et `OnFileRemove` quand l'un est retiré ; `Files` / `FilesChanged` est la liste des fichiers tenus.
+`LyraUpload` raises `OnFilesSelect` when the browser hands over files and `OnFileRemove` when one is removed; `Files` / `FilesChanged` is the list of the held files.
 
-`LyraOption<TValue>` porte la valeur, le texte, l'état désactivé et le groupe éventuel. Ce modèle alimente :
+`LyraOption<TValue>` carries the value, the text, the disabled state and the optional group. This model feeds:
 
-- `LyraDropDown<TValue>` (seule source des choix, par `Options` ; `Filterable` ajoute une recherche, avec le chevron des listes au bout du champ (`LyraAutocomplete.ShowToggle`) qui ouvre la liste complète et la referme, tout comme un clic ou le focus du champ, un clic sur son libellé compris, `Label` le nomme, rendu en `aria-label` seulement s'il est posé ; avec `Filterable`, `Size` s'applique au champ, la recherche ignore casse et accents et `AllowEmpty` place le choix vide en tête de la liste complète ; sans `Filterable` c'est un `<select>` natif, que le clic sur son libellé ouvre (`showPicker()`, appelé par le module de focus sur le clic même), et dont la liste ouverte est habillée comme un menu du paquet là où le navigateur le permet, `appearance: base-select`, Chromium 135 et suivants, et dessinée par le système ailleurs) et `LyraMultiSelect<TValue>` ;
-- `LyraDropDown.AllowEmpty` (faux par défaut) ajoute une première option vide qui remet la valeur à `default` (`null` pour un `TValue` nullable) ;
-- `LyraCheckBoxList.Columns` (`int?`, de 1 à 6) range les cases en colonnes équilibrées, lues de haut en bas, de 5rem au moins chacune : une liste étroite en dessine moins. La ligne d'erreur reste sous toutes les colonnes.
-- `LyraListBox<TValue, TSelection>`, et `LyraCheckBoxList<TValue>`, dont `Error` marque la liste `aria-invalid` et la fait décrire par l'erreur ;
-- `LyraRadioButtonList<TValue>`, qui dessine lui-même chaque bouton radio ; `Error` (facultatif) dessine sous les choix, dans le `fieldset`, la ligne d'erreur d'`LyraFormField` (glyphe décoratif, dans une région live polie, identifiant `{Id}-error`, ou `{Name}-error` sans identifiant), marque le groupe `aria-invalid="true"` (aussi quand l'`EditContext` porte une erreur), le fait décrire par cette ligne après `AriaDescribedBy` et borde chaque bouton radio de la couleur de danger ; les options désactivées sont marquées comme telles ;
-- `LyraSelectBar<TValue>`, qui dessine lui-même chaque option ; `IconTemplate` (`RenderFragment<TValue>`) dessine une icône avant le texte de chacune, d'après sa valeur. Trop étroite pour ses options, la barre défile et amène l'option choisie en vue, hors des chevrons, à l'affichage puis à chaque changement de choix ; ni la page ni le focus ne bougent.
+- `LyraDropDown<TValue>` (sole source of the choices, through `Options`; `Filterable` adds a search, with the chevron of the lists at the end of the field (`LyraAutocomplete.ShowToggle`) which opens the full list and closes it again, just like a click or the focus of the field, a click on its label included, `Label` names it, rendered as `aria-label` only if set; with `Filterable`, `Size` applies to the field, the search ignores case and accents and `AllowEmpty` places the empty choice at the head of the full list; without `Filterable` it is a native `<select>`, which a click on its label opens (`showPicker()`, called by the focus module on the click itself), and whose open list is styled like a package menu where the browser allows it, `appearance: base-select`, Chromium 135 and later, and drawn by the system elsewhere) and `LyraMultiSelect<TValue>`;
+- `LyraDropDown.AllowEmpty` (false by default) adds a first empty option that resets the value to `default` (`null` for a nullable `TValue`);
+- `LyraCheckBoxList.Columns` (`int?`, from 1 to 6) arranges the checkboxes in balanced columns, read from top to bottom, of at least 5rem each: a narrow list draws fewer of them. The error line stays under all the columns.
+- `LyraListBox<TValue, TSelection>`, and `LyraCheckBoxList<TValue>`, whose `Error` marks the list `aria-invalid` and makes it described by the error;
+- `LyraRadioButtonList<TValue>`, which draws each radio button itself; `Error` (optional) draws under the choices, inside the `fieldset`, the error line of `LyraFormField` (decorative glyph, in a polite live region, identifier `{Id}-error`, or `{Name}-error` without an identifier), marks the group `aria-invalid="true"` (also when the `EditContext` carries an error), makes it described by this line after `AriaDescribedBy` and borders each radio button with the danger colour; disabled options are marked as such;
+- `LyraSelectBar<TValue>`, which draws each option itself; `IconTemplate` (`RenderFragment<TValue>`) draws an icon before the text of each one, according to its value. Too narrow for its options, the bar scrolls and brings the chosen option into view, clear of the chevrons, at display then at each change of choice; neither the page nor the focus moves.
 
-`LyraListBox` est une liste native toujours ouverte (`select` à `size`) dont la hauteur est donnée
-par `VisibleRows`. Elle choisit une option ; avec `Multiple="true"`, elle devient un `select multiple`
-et en choisit plusieurs (Ctrl ou Maj avec un clic). `TSelection` est déduit de `@bind-Value` : une
-valeur (`TValue`, ou sa forme nullable) pour une seule option, une collection (`IReadOnlyList<TValue>`,
-un tableau) avec `Multiple` ; une liaison qui ne correspond pas au mode lève `InvalidOperationException`.
-Les options désactivées ne sont jamais retenues.
+`LyraListBox` is an always-open native list (`select` with `size`) whose height is given
+by `VisibleRows`. It chooses one option; with `Multiple="true"`, it becomes a `select multiple`
+and chooses several (Ctrl or Shift with a click). `TSelection` is inferred from `@bind-Value`: a
+value (`TValue`, or its nullable form) for a single option, a collection (`IReadOnlyList<TValue>`,
+an array) with `Multiple`; a binding that does not match the mode throws `InvalidOperationException`.
+Disabled options are never retained.
 
-`LyraMultiSelect<TValue>` tient sur une seule ligne, ouvre sa liste de cases à cocher à la demande et
-résume la sélection : `Placeholder` quand rien n'est choisi, le texte de l'option quand il n'y en a
-qu'une, le décompte au-delà. Les libellés de repli et le bouton de désélection proviennent des
-ressources `MultiSelectEmpty`, `MultiSelectSelected` et `MultiSelectClear`. `Label` nomme le contrôle (le résumé seul,
-un décompte ou le texte choisi, ne dit pas de quel champ il s'agit) ; sans lui, le libellé d'un `LyraFormField` dont
-`For` est l'`Id` le nomme, et le panneau garde le résumé pour nom en dernier recours. La recherche ignore la casse et
-les accents, comme la mise en évidence des correspondances d'`LyraAutocomplete`.
+`LyraMultiSelect<TValue>` holds on a single line, opens its checkbox list on demand and
+summarizes the selection: `Placeholder` when nothing is chosen, the option text when there is only
+one, the count beyond that. The collapse labels and the clear button come from the
+`MultiSelectEmpty`, `MultiSelectSelected` and `MultiSelectClear` resources. `Label` names the control (the summary alone,
+a count or the chosen text, does not say which field it is); without it, the label of a `LyraFormField` whose
+`For` is the `Id` names it, and the panel keeps the summary as name as a last resort. The search ignores case and
+accents, like the match highlighting of `LyraAutocomplete`.
 
-Il accepte en plus une recherche et deux templates. `Filterable` ajoute un champ qui réduit la liste
-aux options dont le texte contient la saisie ; `FilterText` se lie dans les deux sens pour que la
-page sache ce qui a été tapé, et la remise à `null` vide le champ ; `FilterPlaceholder` remplace le
-libellé et le texte indicatif du champ de recherche. `FilterTextChanged` est levé avec le nouveau texte à chaque saisie. `OptionTemplate` dessine
-une option à côté de sa case à cocher, `FooterContent` occupe le bas du panneau, hors de la zone
-défilante : ensemble, ils donnent le sélecteur d'étiquettes qui propose de créer celle que la recherche
-n'a pas trouvée. Le filtre porte toujours sur le texte de l'option, quoi que dessine le template, et
-`MultiSelectNoMatch` est affiché lorsque la recherche ne laisse rien, un panneau vide se lisant comme
-un contrôle qui n'a pas chargé ses options.
+It also accepts a search and two templates. `Filterable` adds a field that narrows the list
+to the options whose text contains the input; `FilterText` binds both ways so that the
+page knows what has been typed, and resetting it to `null` empties the field; `FilterPlaceholder` replaces the
+label and the hint text of the search field. `FilterTextChanged` is raised with the new text at each input. `OptionTemplate` draws
+an option next to its checkbox, `FooterContent` occupies the bottom of the panel, outside the
+scrolling area: together, they give the tag selector that offers to create the one that the search
+did not find. The filter always applies to the option text, whatever the template draws, and
+`MultiSelectNoMatch` is displayed when the search leaves nothing, an empty panel reading like
+a control that has not loaded its options.
 
-Le panneau se ferme sur Échap (le focus revient au résumé, la touche ne remonte pas : un dialogue qui contient le contrôle reste ouvert, et le texte tapé dans le champ de recherche reste, le navigateur ne le vide pas) et, tant que `CloseOnOutsideClick`
-reste à `true`, sa valeur par défaut, sur un appui ailleurs dans la page. Un appui dans un élément
-marqué `data-lyra-keep-open` ne compte jamais comme extérieur : une colonne de réglages qui modifie le
-champ ouvert porte cet attribut et ne le referme pas. La fermeture passe par `lyra-focus.js`, le seul
-à voir un appui hors du composant ; l'écouteur de document n'existe que pendant que le panneau est
-ouvert. Désactivé (`Disabled`), le résumé ne s'ouvre plus et sort de l'ordre de tabulation.
+The panel closes on Escape (the focus returns to the summary, the key does not bubble up: a dialog that contains the control stays open, and the text typed in the search field remains, the browser does not empty it) and, as long as `CloseOnOutsideClick`
+stays `true`, its default value, on a press elsewhere in the page. A press in an element
+marked `data-lyra-keep-open` never counts as outside: a settings column that modifies the
+open field carries this attribute and does not close it. Closing goes through `lyra-focus.js`, the only one
+to see a press outside the component; the document listener exists only while the panel is
+open. Disabled (`Disabled`), the summary no longer opens and leaves the tab order.
 
-Une option désactivée (`LyraOption.Disabled`) se lit comme telle avant qu'on essaie de la choisir :
-atténuée avec un curseur interdit dans les listes de choix, la sélection multiple et les suggestions,
-hachurée dans `LyraSelectBar`. Une barre entièrement désactivée porte `.lyra-select-bar--disabled` et
-`aria-disabled`, et garde son option choisie d'un accent pâli. Trop large pour sa place, la barre
-défile sous un chevron de chaque côté qui cache encore des options, comme les onglets, sans barre de
-défilement ; les chevrons sont hors de l'ordre de tabulation. Groupe radio, la barre est un seul arrêt de
-tabulation (l'option choisie, sinon la première qu'on peut choisir) : les flèches passent à l'option voisine
-et la choisissent, Début et Fin à la première et à la dernière, les options désactivées étant sautées.
+A disabled option (`LyraOption.Disabled`) reads as such before anyone tries to choose it:
+muted with a forbidden cursor in the choice lists, the multiple selection and the suggestions,
+hatched in `LyraSelectBar`. An entirely disabled bar carries `.lyra-select-bar--disabled` and
+`aria-disabled`, and keeps its chosen option in a faded accent. Too wide for its place, the bar
+scrolls under a chevron on each side that still hides options, like the tabs, without a
+scrollbar; the chevrons are out of the tab order. As a radio group, the bar is a single tab
+stop (the chosen option, otherwise the first one that can be chosen): the arrows go to the neighbouring option
+and choose it, Home and End to the first and the last, disabled options being skipped.
 
 ```razor
 <LyraMultiSelect TValue="Guid" Options="tags" @bind-Value="selectedTagIds"
@@ -86,9 +86,9 @@ et la choisissent, Début et Fin à la première et à la dernière, les options
 </LyraMultiSelect>
 ```
 
-`LyraAutocomplete<TValue>` reçoit une fonction asynchrone annulable, applique un délai (`Debounce`, un `TimeSpan`, 250 ms par défaut) et annonce le nombre de résultats dans une région live. Une option n'est engagée dans le modèle qu'après sélection explicite (sauf avec `AllowFreeText`, voir plus bas). Le clavier est celui d'une liste déroulante combinée : flèches, Début et Fin parcourent les suggestions (`aria-activedescendant`, options en `li role="option"`), Entrée choisit, Échap ferme la liste ouverte (et ne vide jamais le champ : le champ natif de recherche se vide de lui-même à Échap dans les navigateurs Chromium, `lyra-focus.js` annule ce vidage, liste fermée comprise). Dans un `LyraDialog`, le premier Échap ferme la liste ouverte et le dialogue reste ouvert (la liste arrête la touche tant qu'elle est ouverte), le second ferme le dialogue ; la liste fermée, la touche continue d'atteindre la page. Il en va de même de `LyraDropDown` avec `Filterable` (qui est un `LyraAutocomplete`) et du combo de filtre de `LyraDataGrid`. Un échec de recherche lève `OnSearchError` avec l'exception et affiche `SearchErrorMessage` (texte localisé par défaut).
+`LyraAutocomplete<TValue>` receives a cancellable asynchronous function, applies a delay (`Debounce`, a `TimeSpan`, 250 ms by default) and announces the number of results in a live region. An option is committed to the model only after explicit selection (except with `AllowFreeText`, see below). The keyboard is that of a combo box: arrows, Home and End walk through the suggestions (`aria-activedescendant`, options as `li role="option"`), Enter chooses, Escape closes the open list (and never empties the field: the native search field empties itself on Escape in Chromium browsers, `lyra-focus.js` cancels this emptying, closed list included). In a `LyraDialog`, the first Escape closes the open list and the dialog stays open (the list stops the key as long as it is open), the second closes the dialog; with the list closed, the key keeps reaching the page. The same goes for `LyraDropDown` with `Filterable` (which is a `LyraAutocomplete`) and for the filter combo of `LyraDataGrid`. A search failure raises `OnSearchError` with the exception and displays `SearchErrorMessage` (localized text by default).
 
-`MinimumLength` (`int`, 1 par défaut) est le nombre de caractères à taper avant qu'une recherche parte ; 0 cherche aussi dans un champ vide.
+`MinimumLength` (`int`, 1 by default) is the number of characters to type before a search is sent; 0 also searches in an empty field.
 
 ```razor
 <LyraAutocomplete TValue="Guid"
@@ -97,152 +97,152 @@ et la choisissent, Début et Fin à la première et à la dernière, les options
                   @bind-Value="personId" />
 ```
 
-`HighlightMatches`, vrai par défaut, marque dans chaque suggestion les lettres qui correspondent à la
-saisie (`mark.lyra-autocomplete__match`), sans tenir compte de la casse ni des accents dans la culture
-courante : « liege » marque « Liège ». Le texte lu par un lecteur d'écran reste celui de l'option.
+`HighlightMatches`, true by default, marks in each suggestion the letters that match the
+input (`mark.lyra-autocomplete__match`), ignoring case and accents in the current
+culture: "liege" marks "Liège". The text read by a screen reader stays that of the option.
 
-`OptionIconTemplate` dessine, avant le texte de chaque suggestion, une icône ou un drapeau qui dit ce qu'est
-l'entrée ; il est décoratif (`aria-hidden`), le texte et son surlignage nommant toujours l'option.
+`OptionIconTemplate` draws, before the text of each suggestion, an icon or a flag that says what the
+entry is; it is decorative (`aria-hidden`), the text and its highlighting still naming the option.
 
-`AllowFreeText` (`bool`, `false`) prend le texte tapé pour valeur, pour un champ dont les suggestions aident
-sans fermer le choix (une liste connue plus tout nom qu'elle ignore). Le texte est pris à la sortie du
-champ, et à Entrée quand aucune suggestion n'est en surbrillance ; une suggestion en surbrillance reste
-choisie par Entrée, et une suggestion dont le texte est celui tapé, casse ignorée, donne sa propre valeur.
-Un champ vidé (ou laissé en espaces) donne la valeur par défaut ; un texte inchangé ne relève rien.
-`ParseFreeText` (`Func<string, TValue>?`) convertit le texte, obligatoire sauf pour `string` (sinon
-`InvalidOperationException` au rendu) ; une `FormatException`, `OverflowException` ou `ArgumentException`
-qu'il lève laisse la valeur inchangée et marque le champ invalide dans son formulaire, avec le message
-localisé de valeur invalide.
+`AllowFreeText` (`bool`, `false`) takes the typed text as the value, for a field whose suggestions help
+without closing the choice (a known list plus any name it does not know). The text is taken on leaving the
+field, and on Enter when no suggestion is highlighted; a highlighted suggestion is still
+chosen by Enter, and a suggestion whose text is the typed one, case ignored, gives its own value.
+An emptied field (or one left with spaces) gives the default value; an unchanged text raises nothing.
+`ParseFreeText` (`Func<string, TValue>?`) converts the text, required except for `string` (otherwise
+`InvalidOperationException` at render); a `FormatException`, `OverflowException` or `ArgumentException`
+that it throws leaves the value unchanged and marks the field invalid in its form, with the localized
+invalid value message.
 
 ```razor
-<LyraAutocomplete TValue="string" @bind-Value="modele" Search="ChercherModelesAsync"
+<LyraAutocomplete TValue="string" @bind-Value="model" Search="SearchModelsAsync"
                   MinimumLength="0" ShowToggle="true" AllowFreeText="true" />
 ```
 
-`ReplaceTextOnType` (`bool`, `false`) fait remplacer le texte du champ par ce qu'on tape, comme la liste déroulante
-combinée d'un traitement de texte : entrer dans le champ en sélectionne le texte (le relâchement de la souris ne
-défait pas cette sélection), et une fois une suggestion choisie (clic dessus, ou Entrée sur celle en surbrillance) le
-premier texte inséré, frappé, collé, dicté ou composé, remplace le texte choisi au lieu de s'y ajouter. Une flèche
-gauche ou droite, Début, Fin, un appui dans le champ ou sa sortie mettent fin à cet état : le texte tapé ensuite
-s'ajoute au texte. Faux par défaut, car la sélection à l'entrée change le comportement des champs existants ; le
-comportement vient du script du champ (`lyra-focus.js`) et n'a pas d'effet sans lui. Démonstration : page
-Autocomplete de la vitrine, « Remplacer en tapant » ; preuve en navigateur : partie `combo` de la sonde des scripts.
+`ReplaceTextOnType` (`bool`, `false`) makes what is typed replace the field text, like the combo
+box of a word processor: entering the field selects its text (releasing the mouse does not
+undo this selection), and once a suggestion is chosen (click on it, or Enter on the highlighted one) the
+first inserted text, typed, pasted, dictated or composed, replaces the chosen text instead of adding to it. A Left or
+Right arrow, Home, End, a press in the field or leaving it end this state: the text typed afterwards
+is added to the text. False by default, because selection on entry changes the behaviour of existing fields; the
+behaviour comes from the field script (`lyra-focus.js`) and has no effect without it. Demo: Autocomplete page
+of the showcase, "Remplacer en tapant"; proof in a browser: `combo` part of the script probe.
 
 ```razor
-<LyraAutocomplete TValue="string" @bind-Value="modele" Search="ChercherModelesAsync"
+<LyraAutocomplete TValue="string" @bind-Value="model" Search="SearchModelsAsync"
                   MinimumLength="0" ShowToggle="true" AllowFreeText="true" ReplaceTextOnType="true" />
 ```
 
-## Menus : profil et contextuel
+## Menus: profile and context
 
-Tous les menus du paquet prennent les mêmes entrées, `LyraMenuItem` (`Icon`, `Href`, `Disabled`, `Tone`, `OnClick` en `EventCallback<MouseEventArgs>`, contenu enfant obligatoire), et le même moteur (`lyra-focus.js`, voir [accessibility-contract.md](contracts/accessibility-contract.md)) : rendus dans le portail d'`LyraComponentsHost`, flèches, Début et Fin, Échap qui rend le focus au déclencheur, Tab qui ferme. Une entrée destructrice prend `Tone="LyraTone.Danger"`. Un menu à déclencheur (`LyraOverflowMenu`, `LyraSplitButton`, `LyraProfileMenu`) se pilote par `Open` (`bool?`, `null` = état propre) et `OpenChanged` ; `Label` nomme le déclencheur, `MenuLabel` la liste.
+All the menus of the package take the same entries, `LyraMenuItem` (`Icon`, `Href`, `Disabled`, `Tone`, `OnClick` as `EventCallback<MouseEventArgs>`, required child content), and the same engine (`lyra-focus.js`, see [accessibility-contract.md](contracts/accessibility-contract.md)): rendered in the portal of `LyraComponentsHost`, arrows, Home and End, Escape which returns the focus to the trigger, Tab which closes. A destructive entry takes `Tone="LyraTone.Danger"`. A menu with a trigger (`LyraOverflowMenu`, `LyraSplitButton`, `LyraProfileMenu`) is driven by `Open` (`bool?`, `null` = own state) and `OpenChanged`; `Label` names the trigger, `MenuLabel` the list.
 
-`LyraProfileMenu` est un bouton (`lyra-profile-menu__trigger`, qui porte `Id`) qui ouvre son menu dans le portail. Il se ferme sur Échap, une fois une entrée
-choisie et, avec `CloseOnOutsideClick` (vrai par défaut), sur un appui ailleurs dans la page, avec la
-même exception `data-lyra-keep-open` que la sélection multiple. `Disabled` désactive le bouton.
+`LyraProfileMenu` is a button (`lyra-profile-menu__trigger`, which carries `Id`) that opens its menu in the portal. It closes on Escape, once an entry is
+chosen and, with `CloseOnOutsideClick` (true by default), on a press elsewhere in the page, with the
+same `data-lyra-keep-open` exception as the multiple selection. `Disabled` disables the button.
 
-Sans `SummaryContent`, le déclencheur est l'avatar : un disque du gris de la palette qui porte `Initials` (quelques lettres, dans le texte de la page) ou, sans elles, le glyphe d'utilisateur. Il est décoratif, le déclencheur est nommé par `Label`, qui doit donc nommer le compte ; sa cible atteint 44 px par une zone transparente autour du disque, et le focus y dessine l'anneau sur le cercle. `HeaderContent` (facultatif) place l'identité en haut du menu ouvert, à côté d'un grand avatar : son premier élément se lit comme le nom, les suivants en détails atténués (rôle, organisation, lien vers le profil). L'en-tête est rendu hors de la liste `role="menu"`, qui ne contient que des entrées ; le panneau `lyra-profile-menu__popup--header` porte alors la surface flottante. Chaque entrée est un `LyraMenuItem` ; une ligne secondaire va dans son contenu enfant.
+Without `SummaryContent`, the trigger is the avatar: a disc in the grey of the palette that carries `Initials` (a few letters, in the page text) or, without them, the user glyph. It is decorative, the trigger is named by `Label`, which must therefore name the account; its target reaches 44 px through a transparent area around the disc, and the focus draws the ring on the circle there. `HeaderContent` (optional) places the identity at the top of the open menu, next to a large avatar: its first element reads as the name, the following ones as muted details (role, organization, link to the profile). The header is rendered outside the `role="menu"` list, which contains only entries; the `lyra-profile-menu__popup--header` panel then carries the floating surface. Each entry is a `LyraMenuItem`; a secondary line goes in its child content.
 
-`LyraContextMenu` s'ouvre au pointeur sur un clic droit (lié ou non : `Open` est un `bool?`, `null` laissant le menu tenir son état ; `Disabled` le désactive), sous son déclencheur à la touche Menu ou à
-Maj+F10, et un second clic droit le déplace. `lyra-focus.js` pose sa position par le CSSOM
-(`--lyra-menu-x`, `--lyra-menu-y`, attribut `data-lyra-placed`) et le ramène dans la fenêtre près
-d'un bord. Rendu par le portail d'`LyraComponentsHost`, le menu est retrouvé par son identifiant
-(`{Id}-menu`) et non par une référence d'élément ; chaque entrée du portail est indexée par son
-propriétaire et suit les entrées du menu quand elles changent pendant qu'il est ouvert. Flèches,
-Début et Fin parcourent les entrées `role="menuitem"`, Échap ferme et rend le focus au déclencheur ;
-un appui ailleurs ferme le menu et laisse le focus là où il a été posé.
+`LyraContextMenu` opens at the pointer on a right click (bound or not: `Open` is a `bool?`, `null` letting the menu hold its state; `Disabled` disables it), under its trigger on the Menu key or
+Shift+F10, and a second right click moves it. `lyra-focus.js` sets its position through the CSSOM
+(`--lyra-menu-x`, `--lyra-menu-y`, `data-lyra-placed` attribute) and brings it back into the window near
+an edge. Rendered by the portal of `LyraComponentsHost`, the menu is found by its identifier
+(`{Id}-menu`) and not by an element reference; each portal entry is indexed by its
+owner and follows the menu entries when they change while it is open. Arrows,
+Home and End walk through the `role="menuitem"` entries, Escape closes and returns the focus to the trigger;
+a press elsewhere closes the menu and leaves the focus where it was put.
 
-`LyraOverflowMenu` est le menu « ⋮ » d'une ligne, d'une carte ou d'un en-tête : trois points seuls, sans
-cadre (bouton `Ghost`, nommé par `Label`, « Plus d'actions » par défaut), qui ouvrent une liste verticale
-d'`LyraMenuItem` (`Icon` dans une colonne fixe, puis le libellé ; `Disabled`, `Tone`), nommée par
-`MenuLabel`. `Id` est posé sur le déclencheur. Le
-déclencheur ouvre et ferme le menu sur son propre clic (`aria-haspopup="menu"`, `aria-expanded`) ; un
-appui sur lui ne compte pas comme un appui extérieur, qui rouvrait le menu. Le menu est rendu par le
-portail d'`LyraComponentsHost` (aucune zone défilante ni `container-type` de la page ne le coupe ou ne
-devient le bloc contenant de sa position fixe), posé sous le déclencheur, bord de fin contre bord de fin,
-et ramené dans la fenêtre : décalé sur le côté près d'un bord, ouvert au-dessus faute de place en bas,
-recalé au défilement et au redimensionnement. Flèches, Début et Fin parcourent les entrées ; Échap
-ferme et rend le focus au déclencheur ; Tab ferme et continue depuis le déclencheur ; flèche bas ou haut
-sur le déclencheur ouvre sur la première ou la dernière entrée. Une entrée choisie ferme d'abord le menu,
-le focus rendu au déclencheur, puis lance son action : un dialogue ouvert par l'action le trouve là et
-l'y rend à sa fermeture. Dans une ligne de grille, le déclencheur prend la hauteur des badges comme les
-autres boutons à icône seule ; les entrées ne sont pas des boutons et gardent leur géométrie de menu.
+`LyraOverflowMenu` is the "⋮" menu of a row, a card or a header: three dots alone, without a
+frame (`Ghost` button, named by `Label`, "More actions" by default), which open a vertical list
+of `LyraMenuItem` (`Icon` in a fixed column, then the label; `Disabled`, `Tone`), named by
+`MenuLabel`. `Id` is set on the trigger. The
+trigger opens and closes the menu on its own click (`aria-haspopup="menu"`, `aria-expanded`); a
+press on it does not count as an outside press, which reopened the menu. The menu is rendered by the
+portal of `LyraComponentsHost` (no scrolling area or `container-type` of the page cuts it or
+becomes the containing block of its fixed position), placed under the trigger, end edge against end edge,
+and brought back into the window: shifted sideways near an edge, opened above for lack of room below,
+realigned on scroll and resize. Arrows, Home and End walk through the entries; Escape
+closes and returns the focus to the trigger; Tab closes and continues from the trigger; Down or Up arrow
+on the trigger opens on the first or last entry. A chosen entry first closes the menu,
+the focus returned to the trigger, then runs its action: a dialog opened by the action finds it there and
+returns it there on closing. In a grid row, the trigger takes the height of the badges like the
+other icon-only buttons; the entries are not buttons and keep their menu geometry.
 
-## Cartes à choisir : `LyraSelectableCard` et `LyraSelectableCardGroup`
+## Cards to choose: `LyraSelectableCard` and `LyraSelectableCardGroup`
 
-`LyraSelectableCard` est un choix qui mérite plus qu'un bouton radio : `Icon`, `Title` (obligatoire),
-`Description` en ligne atténuée, `ChildContent` en texte complémentaire (du texte et des badges, rien
-d'interactif : la carte est un bouton). `Multiple="false"` (par défaut) en fait un choix parmi plusieurs
-(`role="radio"`) ; seule, elle se lie par `Value`/`ValueChanged` (`bool`), et `ValueChanged` reçoit toujours
-`true`, même sur la carte déjà choisie, pour que l'hôte puisse enchaîner (passer à l'étape suivante).
-`Multiple="true"` en fait une option (`role="checkbox"`) qui bascule. Le choix se lit à l'encadré et à la
-teinte d'accent : le cadre garde 2 px dans tous les états, le texte ne bouge jamais. Une carte à cocher
-dessine en plus une vraie case visible avant son contenu, cochée quand la carte est choisie (demande d'une
-application cliente, R2-4) ; la case est décorative (`aria-hidden`, ni `input` ni `tabindex`, jamais un second
-contrôle) : l'unique contrôle reste la carte, avec son `role="checkbox"` et son `aria-checked`, annoncés une
-seule fois, et un clic sur la case est un clic sur la carte. Elle garde sa taille cochée ou non, donc le texte ne
-bouge pas. `ShowCheckBox="false"` (sur la carte ou sur le groupe) ne garde que le cadre et la teinte ; une carte
-radio ne dessine jamais de case. Le survol penche le cadre et le fond vers l'accent, en clair comme en sombre.
-Mise en page, la même pour toute carte et sans paramètre : une grille d'une colonne. La première ligne est
-l'en-tête (`lyra-selectable-card__head`), qui réunit la case (carte à cocher), l'icône (si elle existe) et le
-titre, centrés sur une ligne ; la `Description` et le `ChildContent` (`lyra-selectable-card__extra`) viennent
-dessous, à partir du bord de début de la carte (sous la case) et sur toute la largeur de son contenu, jamais
-dans une colonne étroite à côté de la case et de l'icône. Le bouton reste unique et ne contient que des `span` ;
-le nom accessible reste le titre puis la description. `Disabled` garde l'état
-(une option imposée par une autre), laisse la carte focalisable et l'annonce indisponible
+`LyraSelectableCard` is a choice that deserves more than a radio button: `Icon`, `Title` (required),
+`Description` as a muted line, `ChildContent` as additional text (text and badges, nothing
+interactive: the card is a button). `Multiple="false"` (by default) makes it one choice among several
+(`role="radio"`); on its own, it binds through `Value`/`ValueChanged` (`bool`), and `ValueChanged` always receives
+`true`, even on the already chosen card, so that the host can chain (move to the next step).
+`Multiple="true"` makes it an option (`role="checkbox"`) that toggles. The choice reads from the frame and the
+accent tint: the frame keeps 2 px in all states, the text never moves. A checkable card
+also draws a real visible checkbox before its content, checked when the card is chosen (request from a
+client application, R2-4); the checkbox is decorative (`aria-hidden`, neither `input` nor `tabindex`, never a second
+control): the only control remains the card, with its `role="checkbox"` and its `aria-checked`, announced only
+once, and a click on the checkbox is a click on the card. It keeps its size checked or not, so the text does not
+move. `ShowCheckBox="false"` (on the card or on the group) keeps only the frame and the tint; a radio
+card never draws a checkbox. Hover leans the frame and the backdrop towards the accent, in light as in dark.
+Layout, the same for every card and without a parameter: a one-column grid. The first row is
+the header (`lyra-selectable-card__head`), which gathers the checkbox (checkable card), the icon (if it exists) and the
+title, centered on one line; the `Description` and the `ChildContent` (`lyra-selectable-card__extra`) come
+below, from the start edge of the card (under the checkbox) and over the full width of its content, never
+in a narrow column next to the checkbox and the icon. The button stays single and contains only `span` elements;
+the accessible name stays the title then the description. `Disabled` keeps the state
+(an option imposed by another), leaves the card focusable and announces it as unavailable
 (`aria-disabled`).
 
-`LyraSelectableCard.Tone` (`LyraTone?`, `null` par défaut) distingue les cartes d'un groupe par la couleur : l'icône se pose sur un carré teinté, comme sur `LyraNavTile`, et le survol, le cadre, la teinte et la case de la carte choisie prennent le ton. Le ton ne porte jamais seul le choix : le cadre, la case et `aria-checked` restent.
+`LyraSelectableCard.Tone` (`LyraTone?`, `null` by default) distinguishes the cards of a group by colour: the icon sits on a tinted square, as on `LyraNavTile`, and the hover, the frame, the tint and the checkbox of the chosen card take the tone. The tone never carries the choice alone: the frame, the checkbox and `aria-checked` remain.
 
-`LyraSelectableCardGroup<TValue, TSelection>` lie la sélection de plusieurs cartes par `@bind-Value` : les cartes viennent d'`Options` (le texte devient le titre), ou sont écrites dans le groupe avec leur `Choice`, ou les deux (options d'abord). Choix unique par défaut (`role="radiogroup"`, `TSelection` étant une valeur) : une seule carte est dans l'ordre de tabulation (la choisie, sinon la première disponible) et les flèches, Début et Fin déplacent le choix et le focus, comme un groupe radio natif. Dans une page `dir="rtl"`, les flèches gauche et droite suivent le sens de lecture (la flèche gauche va à la carte suivante) : le groupe porte `data-lyra-mirror-arrows`, que le module de focus lit pour échanger les deux touches avant qu'elles n'atteignent .NET, et il le charge au premier focus du groupe. `Multiple="true"` en fait un groupe de cases (`role="group"`, `TSelection` une collection). `Label` nomme le groupe (à défaut, le libellé d'un `LyraFormField` englobant par `aria-labelledby`) ; `Disabled` désactive toutes les cartes. Dans un groupe, `Value`, `ValueChanged`, `Multiple` et `ShowCheckBox` de chaque carte sont ceux du groupe. `Columns` (de 1 à 6, nul par défaut : les cartes s'empilent) range les cartes comme une `LyraTileGrid` : colonnes de même largeur, une seule hauteur, `DoubleWidth` d'une carte sur deux colonnes (règle des tuiles de [layout-components.md](layout-components.md), mode par défaut : le groupe n'a ni `MinColumnWidth` ni `UniformSize`).
+`LyraSelectableCardGroup<TValue, TSelection>` binds the selection of several cards through `@bind-Value`: the cards come from `Options` (the text becomes the title), or are written inside the group with their `Choice`, or both (options first). Single choice by default (`role="radiogroup"`, `TSelection` being a value): a single card is in the tab order (the chosen one, otherwise the first available one) and the arrows, Home and End move the choice and the focus, like a native radio group. In a `dir="rtl"` page, the Left and Right arrows follow the reading direction (the Left arrow goes to the next card): the group carries `data-lyra-mirror-arrows`, which the focus module reads to swap the two keys before they reach .NET, and it loads it at the first focus of the group. `Multiple="true"` makes it a checkbox group (`role="group"`, `TSelection` a collection). `Label` names the group (failing that, the label of an enclosing `LyraFormField` through `aria-labelledby`); `Disabled` disables all the cards. In a group, `Value`, `ValueChanged`, `Multiple` and `ShowCheckBox` of each card are those of the group. `Columns` (from 1 to 6, null by default: the cards stack) arranges the cards like a `LyraTileGrid`: columns of equal width, a single height, `DoubleWidth` of a card over two columns (tile rule of [layout-components.md](layout-components.md), default mode: the group has neither `MinColumnWidth` nor `UniformSize`).
 
-## Entrées spécialisées
+## Specialized inputs
 
-- `LyraDatePicker` (`DateOnly?`), `LyraTimePicker` (`TimeOnly?`) et `LyraDateTimePicker` (`DateTime?`, heure locale) sont un champ texte et un bouton qui ouvre un panneau maison sur le calque des surfaces flottantes (jetons `--lyra-overlay-*`), sous le champ. Le panneau est fixé à la fenêtre et placé par `lyra-focus.js` (au-dessus du champ faute de place en dessous, toujours entier dans la fenêtre, replacé à chaque défilement) : dans un dialogue, une carte ou une grille, il s'ouvre par-dessus et n'y crée pas de barre de défilement. Le contrôle natif de date dessinait sa fenêtre lui-même, sans style possible ; il n'est plus utilisé. Dans la grille des jours, les flèches gauche et droite suivent le sens de lecture : dans une page `dir="rtl"`, la flèche gauche va au jour suivant (la grille porte `data-lyra-mirror-arrows`, lu par le module de focus).
-- Saisie : la date suit l'ordre et les séparateurs de la date courte de la culture, sur deux chiffres (`21/09/2026` en français, `09/21/2026` en anglais américain) ; l'heure est toujours sur 24 heures (`HH:mm` ; `HH:mm:ss` avec `ShowSeconds`, que seul `LyraDateTimePicker` propose). La lecture accepte aussi la forme ISO (`yyyy-MM-dd`, `yyyy-MM-ddTHH:mm`) et ce que l'analyseur de la culture comprend. Le texte indicatif vient du motif (`jj/mm/aaaa`, `hh:mm`), remplaçable par `Placeholder`.
-- `Culture` (`CultureInfo?`, nulle par défaut : la culture de la page) sur `LyraDatePicker` écrit et lit la date dans cette culture, et le calendrier en prend les noms de mois, les noms de jours et le premier jour de la semaine. Les textes localisés du paquet (bouton, « Aujourd'hui », « Effacer ») gardent la langue de la page. `LyraTimePicker` n'a pas de culture (24 heures fixes) ; `LyraDateTimePicker` suit la culture de la page.
-- Calendrier : semaine commençant au premier jour de la culture (lundi en français), mois nommés dans sa langue, six semaines toujours, aujourd'hui entouré (`aria-current="date"`), jour choisi plein à l'accent (`aria-selected`), mois précédent et suivant. `role="grid"` nommé par le titre du mois, rangées `role="row"`, en-têtes `columnheader` au nom complet du jour. Un seul jour est dans l'ordre de tabulation ; les flèches déplacent d'un jour ou d'une semaine, Page précédente et suivante d'un mois (d'un an avec Maj), Début et Fin vont au début et à la fin de la semaine, Entrée et Espace choisissent. Pied : Aujourd'hui et Effacer ; choisir un jour, Aujourd'hui ou Effacer ferme le panneau et rend le focus au bouton.
-- Heure : deux colonnes qui défilent (`listbox`), heures de 00 à 23 et minutes par `Step` (un `TimeSpan` de minutes entières, 5 minutes par défaut, de 1 à 30), et une troisième colonne de secondes pour un `LyraDateTimePicker` à `ShowSeconds` ; un choix s'applique aussitôt, les flèches, Début et Fin parcourent une colonne, Tab passe à la suivante. Pied : Maintenant (l'heure du `TimeProvider` enregistré par l'hôte, l'horloge système sinon, arrondie au pas inférieur ; `TimeZone`, vide par défaut, lit « aujourd'hui » et « maintenant » dans un autre fuseau que celui de l'horloge) et Valider, qui ferme et rend le focus au bouton. La date et heure met le calendrier et les colonnes côte à côte : un jour garde l'heure (minuit s'il n'y en a pas), une heure garde le jour (aujourd'hui s'il n'y en a pas).
-- Premier et dernier jour : le calendrier s'ouvre sur le 1er janvier de l'an 1 comme sur le 31 décembre 9999 ; les boutons de mois et les touches s'arrêtent au premier et au dernier jour qui existent, et les cases au-delà restent vides (`aria-hidden`).
-- Bornes : `Minimum` et `Maximum` désactivent les jours, heures et minutes hors bornes et arrêtent le clavier à la borne ; une saisie hors bornes est refusée et marque le champ invalide, sans être ramenée à la borne. Dans la date et heure, un choix du panneau qui sortirait des bornes (un jour dont l'heure gardée dépasse) est ramené à la borne la plus proche.
-- Fermeture : un appui hors du sélecteur ferme le panneau et laisse le focus où il a été posé ; Échap le ferme, rend le focus au bouton et ne remonte pas (un dialogue qui contient le sélecteur reste ouvert). Un seul panneau de sélecteur est ouvert à la fois dans la page. Ce câblage est dans `lyra-focus.js` (`attachPicker`, `detachPicker`, `focusPickerItem`) ; il n'écrit aucun style, seul `scrollTop` des colonnes est posé pour centrer la valeur choisie.
-- Densité : les cases du calendrier mesurent `--lyra-cal-cell`, la marge du panneau `--lyra-pop-pad`, le champ et son bouton suivent `--lyra-control-height`, les éléments des colonnes `--lyra-item-pad-y`. Les cases et les éléments des colonnes restent sous 44 px en densité compacte et confortable, comme la maquette les dessine ; le bouton du champ atteint 44 px de cible par une zone invisible.
-- Écart assumé avec la maquette : dans la date seule, choisir un jour ferme le panneau (la maquette le laissait ouvert, faute de bouton Valider dans ce pied).
-- `LyraSlider` expose `Orientation` (`LyraOrientation` : `Horizontal` par défaut, `Vertical`), `Minimum`, `Maximum`, `Step`, valeur ARIA et `aria-invalid`. `SelectableMinimum` (nul par défaut) place le plus petit
-  choix au-dessus de `Minimum` : la piste part de `Minimum`, donc le curseur est à sa vraie proportion (5 sur une échelle de 0 à 10 est au milieu),
-  mais un glissement ou une touche sous cette valeur est ramené à elle (`ValueChanged` et `OnValueCommit` ne la dépassent jamais vers le bas) et
-  `aria-valuemin` annonce la valeur qui peut être choisie. Une valeur hors des bornes (sous `SelectableMinimum` ou `Minimum`, au-dessus de
-  `Maximum`, ou qui n’est pas un nombre) se dessine et s’annonce à la borne la plus proche, comme `LyraProgressBar`, et le modèle garde sa valeur tant que
-  l’utilisateur ne bouge pas le curseur. Une configuration fausse (`Maximum` sous `Minimum`, `Step` nul ou négatif, `SelectableMinimum` hors de
-  `Minimum` et `Maximum`) lève toujours `ArgumentOutOfRangeException`. La fenêtre d’apparence s’en sert pour ses curseurs de taille (échelle 0 à 10, niveaux 1 à 10). `ValueChanged` suit chaque pas du
-  glissement ; `OnValueCommit` est levé une seule fois au relâchement, avec la valeur finale (recherche
-  d'une position dans un média), et sans lui aucun gestionnaire `change` n'est posé.
-- `LyraColorPicker` accepte exclusivement le format hexadécimal `#RRGGBB` sans générer de style inline.
-- `LyraUpload` valide nombre, taille et types MIME avant d'appeler le délégué applicatif ; `Id` est posé sur le champ fichier. Nom accessible du champ fichier : `Label` (`string?`) quand il est donné ; sinon l'`aria-label` passé au composant, posé sur le champ fichier et plus sur la racine ; sinon, avec un `Id`, le libellé qui pointe sur cet `Id` (`LyraFormField` `For` ou `LyraLabel` `For`, à fournir) ; sans `Id`, aucun libellé ne pouvant le viser, le texte qu'il montre (« Parcourir » en `Display="Field"`, l'invite de dépôt pour la zone). En `ReadOnly`, où aucun champ fichier n'est dessiné, le groupe focalisable qui liste les fichiers prend ce nom : `Label`, sinon l'`aria-label` passé au composant, sinon « Fichiers joints » (un `<label for>` ne nomme pas un groupe). En `Display="Field"`, le champ et le bouton « Parcourir » (bleu, action principale du champ) forment un seul contrôle : bordure partagée, champ jamais plus étroit que `min(12rem, 40%)` (le bouton, long dans une langue longue sous un thème en capitales espacées, garde son texte entier et le champ cède la place plutôt que la page ne défile de côté).
+- `LyraDatePicker` (`DateOnly?`), `LyraTimePicker` (`TimeOnly?`) and `LyraDateTimePicker` (`DateTime?`, local time) are a text field and a button that opens a home-made panel on the floating surfaces layer (tokens `--lyra-overlay-*`), under the field. The panel is fixed to the window and placed by `lyra-focus.js` (above the field for lack of room below, always entirely inside the window, repositioned at each scroll): in a dialog, a card or a grid, it opens on top and creates no scrollbar there. The native date control drew its window itself, with no possible styling; it is no longer used. In the day grid, the Left and Right arrows follow the reading direction: in a `dir="rtl"` page, the Left arrow goes to the next day (the grid carries `data-lyra-mirror-arrows`, read by the focus module).
+- Entry: the date follows the order and separators of the culture's short date, on two digits (`21/09/2026` in French, `09/21/2026` in American English); the time is always on 24 hours (`HH:mm`; `HH:mm:ss` with `ShowSeconds`, which only `LyraDateTimePicker` offers). Reading also accepts the ISO form (`yyyy-MM-dd`, `yyyy-MM-ddTHH:mm`) and what the culture's parser understands. The hint text comes from the pattern (`jj/mm/aaaa`, `hh:mm`), replaceable through `Placeholder`.
+- `Culture` (`CultureInfo?`, null by default: the page culture) on `LyraDatePicker` writes and reads the date in that culture, and the calendar takes from it the month names, the day names and the first day of the week. The localized texts of the package (button, "Today", "Clear") keep the page language. `LyraTimePicker` has no culture (fixed 24 hours); `LyraDateTimePicker` follows the page culture.
+- Calendar: week starting on the first day of the culture (Monday in French), months named in its language, always six weeks, today circled (`aria-current="date"`), chosen day filled with the accent (`aria-selected`), previous and next month. `role="grid"` named by the month title, `role="row"` rows, `columnheader` headers with the full day name. A single day is in the tab order; the arrows move by a day or a week, Page Up and Page Down by a month (by a year with Shift), Home and End go to the start and end of the week, Enter and Space choose. Footer: "Today" and "Clear"; choosing a day, "Today" or "Clear" closes the panel and returns the focus to the button.
+- Time: two scrolling columns (`listbox`), hours from 00 to 23 and minutes by `Step` (a `TimeSpan` of whole minutes, 5 minutes by default, from 1 to 30), and a third column of seconds for a `LyraDateTimePicker` with `ShowSeconds`; a choice applies at once, the arrows, Home and End walk through a column, Tab moves to the next. Footer: "Now" (the time of the `TimeProvider` registered by the host, the system clock otherwise, rounded down to the lower step; `TimeZone`, empty by default, reads "today" and "now" in a time zone other than that of the clock) and "Confirm", which closes and returns the focus to the button. The date and time picker puts the calendar and the columns side by side: a day keeps the time (midnight if there is none), a time keeps the day (today if there is none).
+- First and last day: the calendar opens on January 1 of year 1 as well as on December 31, 9999; the month buttons and the keys stop at the first and last day that exist, and the cells beyond stay empty (`aria-hidden`).
+- Bounds: `Minimum` and `Maximum` disable the days, hours and minutes out of bounds and stop the keyboard at the bound; an out-of-bounds entry is refused and marks the field invalid, without being brought back to the bound. In the date and time picker, a panel choice that would leave the bounds (a day whose kept time exceeds them) is brought back to the closest bound.
+- Closing: a press outside the picker closes the panel and leaves the focus where it was put; Escape closes it, returns the focus to the button and does not bubble up (a dialog that contains the picker stays open). Only one picker panel is open at a time in the page. This wiring is in `lyra-focus.js` (`attachPicker`, `detachPicker`, `focusPickerItem`); it writes no style, only the `scrollTop` of the columns is set to center the chosen value.
+- Density: the calendar cells measure `--lyra-cal-cell`, the panel margin `--lyra-pop-pad`, the field and its button follow `--lyra-control-height`, the column items `--lyra-item-pad-y`. The cells and column items stay under 44 px in compact and comfortable density, as the mockup draws them; the field button reaches a 44 px target through an invisible area.
+- Accepted deviation from the mockup: in the date-only picker, choosing a day closes the panel (the mockup left it open, for lack of a "Confirm" button in that footer).
+- `LyraSlider` exposes `Orientation` (`LyraOrientation`: `Horizontal` by default, `Vertical`), `Minimum`, `Maximum`, `Step`, ARIA value and `aria-invalid`. `SelectableMinimum` (null by default) places the smallest
+  choice above `Minimum`: the track starts from `Minimum`, so the thumb is at its true proportion (5 on a scale from 0 to 10 is in the middle),
+  but a drag or a key below this value is brought back to it (`ValueChanged` and `OnValueCommit` never go below it) and
+  `aria-valuemin` announces the value that can be chosen. A value out of bounds (below `SelectableMinimum` or `Minimum`, above
+  `Maximum`, or that is not a number) is drawn and announced at the closest bound, like `LyraProgressBar`, and the model keeps its value as long as
+  the user does not move the thumb. A wrong configuration (`Maximum` below `Minimum`, `Step` zero or negative, `SelectableMinimum` outside
+  `Minimum` and `Maximum`) still throws `ArgumentOutOfRangeException`. The appearance window uses it for its size sliders (scale 0 to 10, levels 1 to 10). `ValueChanged` follows each step of the
+  drag; `OnValueCommit` is raised only once on release, with the final value (seeking
+  a position in a media), and without it no `change` handler is set.
+- `LyraColorPicker` accepts exclusively the hexadecimal format `#RRGGBB` without generating inline style.
+- `LyraUpload` validates number, size and MIME types before calling the application delegate; `Id` is set on the file field. Accessible name of the file field: `Label` (`string?`) when it is given; otherwise the `aria-label` passed to the component, set on the file field and no longer on the root; otherwise, with an `Id`, the label that points to that `Id` (`LyraFormField` `For` or `LyraLabel` `For`, to be provided); without an `Id`, as no label can target it, the text it shows ("Browse" in `Display="Field"`, the drop prompt for the zone). In `ReadOnly`, where no file field is drawn, the focusable group that lists the files takes this name: `Label`, otherwise the `aria-label` passed to the component, otherwise "Attached files" (a `<label for>` does not name a group). In `Display="Field"`, the field and the "Browse" button (blue, main action of the field) form a single control: shared border, field never narrower than `min(12rem, 40%)` (the button, long in a long language under a theme with spaced capitals, keeps its whole text and the field gives way rather than the page scrolling sideways).
 
-## Téléversement
+## Upload
 
-Les propriétés `MaximumFiles`, `MaximumFileSize` et `AllowedContentTypes` filtrent l'interface à partir de métadonnées fournies par le client. Elles ne constituent jamais une validation de sécurité du contenu reçu.
+The `MaximumFiles`, `MaximumFileSize` and `AllowedContentTypes` properties filter the interface from metadata supplied by the client. They never constitute a security validation of the received content.
 
-`Accept` fixe l'attribut `accept` du champ fichier (`.csv,text/csv`) : il ne filtre que la fenêtre de sélection du système, les fichiers restant contrôlés par `AllowedContentTypes`. Sans lui, l'attribut est tiré de `AllowedContentTypes`, comme avant. Une famille s'écrit avec un sous-type joker (`image/*`), comme dans l'attribut `accept`. Une fenêtre fermée sans choix ne déclenche rien.
+`Accept` sets the `accept` attribute of the file field (`.csv,text/csv`): it filters only the system selection window, the files still being checked by `AllowedContentTypes`. Without it, the attribute is derived from `AllowedContentTypes`, as before. A family is written with a wildcard subtype (`image/*`), as in the `accept` attribute. A window closed without a choice triggers nothing.
 
-Le champ est une zone de dépôt : le contrôle natif la couvre, invisible, si bien qu'un clic ouvre le sélecteur et qu'un fichier déposé n'importe où sur la zone y arrive sans script. La zone annonce ses limites (types, taille par fichier, nombre) et les relie au champ par `aria-describedby`.
+The field is a drop zone: the native control covers it, invisible, so that a click opens the picker and a file dropped anywhere on the zone arrives there without script. The zone announces its limits (types, size per file, number) and links them to the field through `aria-describedby`.
 
-Lié par `@bind-Files`, le champ tient une liste d'`LyraUploadFile` (nom, taille, type) : les fichiers que l'application a déjà, puis ceux que l'utilisateur ajoute. Chaque ligne a son icône, sa taille et un bouton de retrait qui lève `OnFileRemove` avec l'entrée, puis `FilesChanged` avec la liste sans elle. Une sélection acceptée s'ajoute à la liste avec `Multiple`, la remplace sinon, et seulement après la réussite d'`Upload` quand ce délégué est fourni ; `MaximumFiles` compte alors la liste entière. Non lié, le champ montre la dernière sélection, sans retrait.
+Bound through `@bind-Files`, the field holds a list of `LyraUploadFile` (name, size, type): the files that the application already has, then those that the user adds. Each row has its icon, its size and a remove button that raises `OnFileRemove` with the entry, then `FilesChanged` with the list without it. An accepted selection is added to the list with `Multiple`, replaces it otherwise, and only after `Upload` succeeds when this delegate is provided; `MaximumFiles` then counts the whole list. Unbound, the field shows the last selection, without removal.
 
-`ReducedList` (faux par défaut) garde une longue liste courte : seuls les trois fichiers les plus récents sont montrés, et sous la liste figurent toujours le décompte, quand il y a plus de fichiers un bouton pour tout afficher ou réduire, et un bouton pour tout retirer. `UploadErrorMessage` (`string?`) est le message montré quand `Upload` lève ; nul, le texte localisé par défaut.
+`ReducedList` (false by default) keeps a long list short: only the three most recent files are shown, and under the list always appear the count, when there are more files a button to show all or collapse, and a button to remove all. `UploadErrorMessage` (`string?`) is the message shown when `Upload` throws; null, the default localized text.
 
 ```razor
 <LyraUpload Multiple="true" MaximumFiles="5" @bind-Files="attachments" OnFileRemove="DeleteAsync" />
 
 @code {
-    private IReadOnlyList<LyraUploadFile> attachments = [new("rapport.pdf", 1_258_291, "application/pdf")];
+    private IReadOnlyList<LyraUploadFile> attachments = [new("report.pdf", 1_258_291, "application/pdf")];
 
     private Task DeleteAsync(LyraUploadFile file) => storage.DeleteAsync(file.Name);
 }
 ```
 
-Le délégué `Upload` reçoit un `LyraUploadRequest`. L'hôte y ouvre chaque fichier avec `request.OpenReadStream(file)`, contrôle sa signature réelle, son format, sa taille effectivement lue et les règles métier, et refuse le lot par `request.Reject("message public")` : le champ affiche alors ce message comme erreur, sans proposer de nouvel essai ni ajouter les fichiers à sa liste. `OpenReadStream` applique la limite configurée et le jeton d'annulation ; la même requête porte `CancellationToken` et `ReportProgress`. Le composant n'envoie rien seul et la validation doit être répétée à la frontière serveur qui persiste le contenu.
+The `Upload` delegate receives a `LyraUploadRequest`. The host opens each file there with `request.OpenReadStream(file)`, checks its real signature, its format, its actually read size and the business rules, and refuses the batch with `request.Reject("message public")`: the field then displays this message as an error, without offering a retry or adding the files to its list. `OpenReadStream` applies the configured limit and the cancellation token; the same request carries `CancellationToken` and `ReportProgress`. The component sends nothing by itself and the validation must be repeated at the server boundary that persists the content.
 
 ```razor
 <LyraUpload Multiple="true"
@@ -258,7 +258,7 @@ Le délégué `Upload` reçoit un `LyraUploadRequest`. L'hôte y ouvre chaque fi
     {
         if (request.Files.Any(file => file.Size == 0))
         {
-            request.Reject("Un fichier est vide.");
+            request.Reject("A file is empty.");
             return;
         }
 
@@ -276,4 +276,4 @@ Le délégué `Upload` reçoit un `LyraUploadRequest`. L'hôte y ouvre chaque fi
 }
 ```
 
-L'exemple utilise un nom temporaire généré ; une application choisit son propre stockage durable. `IBrowserFile.ContentType` provient du client et ne remplace jamais une validation serveur du contenu réel, notamment par signature de fichier. Le nom fourni par le client ne doit pas être utilisé directement comme chemin de destination.
+The example uses a generated temporary name; an application chooses its own durable storage. `IBrowserFile.ContentType` comes from the client and never replaces a server validation of the actual content, notably by file signature. The name supplied by the client must not be used directly as a destination path.

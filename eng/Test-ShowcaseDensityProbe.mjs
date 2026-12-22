@@ -22,7 +22,7 @@ const EXEMPT = [
   // Text: a line of text keeps the height of its font, and density sets fonts on controls, not on
   // prose. Text for screen readers only is one pixel by construction.
   ['.lyra-visually-hidden', 'texte réservé aux technologies d\'assistance, 1 px par construction'],
-  // Icon glyphs are text marks: the mockup (docs/plans/archive/PLAN-004-maquette-themes.html) sizes every glyph
+  // Icon glyphs are text marks: the reference mockup sizes every glyph
   // in fixed rem outside the density blocks (button, tab, menu, upload, dialog close, date toggle at
   // 1.05rem), the alert glyph being the one token of its own, while the box around a glyph (disc,
   // button, toggle) follows the density. LyraIcon's size is also the consumer's explicit choice.
@@ -65,12 +65,12 @@ const EXEMPT = [
   ['.lyra-progress, .lyra-loading-bar, [role="progressbar"]', 'barre de progression : épaisseur fixe par dessin'],
   // Separators: a rule of one border width.
   ['hr, [role="separator"]','séparateur : un trait d\'une épaisseur de bordure'],
-  // STD-BTN: this target keeps 44 px whatever the density, by rule (audited by
+  // This target keeps 44 px whatever the density, by rule (audited by
   // ConventionGuardTests.AuditedInteractiveTargets_MeetTheMinimumTouchSize). Only the one named here:
   // an element that merely measures 44 px in both densities is not exempted, it is a size to derive.
   // The pager and the tree follow the density since PLAN-007 lot 5, their 44 px target drawn by a
   // transparent layer, so they are measured like every other control.
-  ['.lyra-notification__dismiss', 'cible de 44 px exigée par STD-BTN'],
+  ['.lyra-notification__dismiss', 'cible de 44 px exigée par la règle des boutons'],
   // A height the consumer sets through a Height parameter (applied by the component's module as an
   // inline custom property) is the consumer's explicit length, as a Density of its own would be: the
   // page density must not override it. Only such an explicit height is exempted; without it the

@@ -13,7 +13,7 @@
 # runtime settings and errors, no-cache for the rest.
 # =============================================================================
 
-# STD-SDKPIN: the SDK version is derived from global.json by the deployment pipeline (build arg),
+# The SDK version is derived from global.json by the deployment pipeline (build arg),
 # never written here. The default only serves a bare `docker build` and must match the floor. The digest pins
 # the image of that SDK; it moves with the floor.
 ARG DOTNET_SDK_VERSION=11.0.101
@@ -22,7 +22,7 @@ ARG DOTNET_SDK_VERSION=11.0.101
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_VERSION}@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
 WORKDIR /src
 
-# STD-WASMOPT: the SDK image does NOT ship the wasm-tools workload, and its absence is silent (the publish
+# The SDK image does NOT ship the wasm-tools workload, and its absence is silent (the publish
 # prints "Publishing without optimizations", succeeds, and emits an unoptimized dotnet.native.wasm). Installed
 # before the restore so it stays in a cached layer. The relink runs Emscripten, whose emcc is a Python script:
 # python3 stays in this Linux build stage only. Directory.Build.targets re-pins the Mono runtime pack the

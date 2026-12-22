@@ -1,45 +1,45 @@
-# Analyseurs de conventions
+# Convention analyzers
 
-Le projet `eng/LyraEuropa.Analyzers` fournit les diagnostics `GEN*` compilés avec la RCL ; `src/LyraEuropa.Blazor.Analyzers` fournit `OE0001`, livré dans le paquet (voir plus bas). `.editorconfig` porte la sévérité des `GEN*` (`OE0001` est une erreur par son descripteur) et `tests/LyraEuropa.Blazor.Tests/ConventionGuardTests.cs` protège les conventions qui nécessitent une vue dépôt.
+The `eng/LyraEuropa.Analyzers` project provides the `GEN*` diagnostics compiled with the RCL; `src/LyraEuropa.Blazor.Analyzers` provides `OE0001`, shipped in the package (see below). `.editorconfig` carries the severity of the `GEN*` (`OE0001` is an error by its descriptor) and `tests/LyraEuropa.Blazor.Tests/ConventionGuardTests.cs` protects the conventions that need a repository-wide view.
 
-| Diagnostic | Contrat | Sévérité (`.editorconfig`) | Applicabilité à la RCL |
+| Diagnostic | Contract | Severity (`.editorconfig`) | Applicability to the RCL |
 | --- | --- | --- | --- |
-| `GEN001` | pas d'injection directe de contexte de données | erreur | actif, aucun contexte attendu |
-| `GEN002` | accès aux données via dépôt | erreur | actif en prévention |
-| `GEN003` | horloge injectée via `TimeProvider` | erreur | actif |
-| `GEN004` | aucun bloc `@code` dans les fichiers Razor livrés | erreur (`*.razor`, `*.cshtml`) | actif |
-| `GEN005` | ordre correct des opérations de requête | erreur | actif en prévention |
-| `GEN006` | matérialisation potentiellement non bornée | avertissement, donc erreur sous `TreatWarningsAsErrors` | actif |
-| `GEN007` | autorisation explicite des contrôleurs | erreur | actif en prévention, aucun contrôleur attendu |
-| `GEN008` | types partiels limités aux raisons autorisées | erreur | actif ; les code-behind Razor sont reconnus |
+| `GEN001` | no direct injection of a data context | error | active, no context expected |
+| `GEN002` | data access through a repository | error | active as prevention |
+| `GEN003` | clock injected through `TimeProvider` | error | active |
+| `GEN004` | no `@code` block in the shipped Razor files | error (`*.razor`, `*.cshtml`) | active |
+| `GEN005` | correct order of query operations | error | active as prevention |
+| `GEN006` | potentially unbounded materialization | warning, hence error under `TreatWarningsAsErrors` | active |
+| `GEN007` | explicit authorization of controllers | error | active as prevention, no controller expected |
+| `GEN008` | partial types limited to the allowed reasons | error | active; Razor code-behind files are recognized |
 
-Les descripteurs déclarent une sévérité par défaut plus basse (`GEN001` erreur, `GEN006` information, les autres avertissement) ; `.editorconfig` les relève comme ci-dessus pour ce dépôt, et les dossiers `Migrations` éteignent `GEN003` et `GEN008`.
+The descriptors declare a lower default severity (`GEN001` error, `GEN006` information, the others warning); `.editorconfig` raises them as above for this repository, and the `Migrations` folders turn off `GEN003` and `GEN008`.
 
-Règle de l'analyseur Blazor du SDK 11 éteinte : `BL0016` (garder chaque appel d'interopérabilité JavaScript par un `try/catch`) est à `none` dans `.editorconfig`, par décision de l'utilisateur du 2026-11-11 valable pour tous les projets, car elle contredit la règle « pas de `try/catch` sauf obligation » ; un échec JavaScript remonte à l'`ErrorBoundary` et aux journaux.
+SDK 11 Blazor analyzer rule turned off: `BL0016` (guard each JavaScript interop call with a `try/catch`) is at `none` in `.editorconfig`, by decision of the user on 2026-11-11 valid for all projects, because it contradicts the rule "no `try/catch` unless required"; a JavaScript failure reaches the `ErrorBoundary` and the logs.
 
-La suite dédiée `eng/LyraEuropa.Analyzers.Tests` exécute chaque diagnostic contre un cas positif et un cas négatif au moyen d'une compilation Roslyn réelle. Les règles sémantiques lient les symboles BCL, LINQ, EF et ASP.NET Core au lieu de se fier à leur texte ou à un nom homonyme. `GEN008` n'accepte comme preuve de génération que les attributs de générateurs connus; une méthode `partial` utilisateur sans corps ne constitue pas une exemption.
+The dedicated `eng/LyraEuropa.Analyzers.Tests` suite runs each diagnostic against a positive case and a negative case through a real Roslyn compilation. The semantic rules bind the BCL, LINQ, EF and ASP.NET Core symbols instead of relying on their text or on a homonymous name. `GEN008` accepts as proof of generation only the attributes of known generators; a user `partial` method without a body does not constitute an exemption.
 
-Les règles non applicables restent des garde-fous préventifs; elles ne justifient ni couche applicative, ni dépôt, ni contrôleur fictif.
+The non-applicable rules remain preventive safeguards; they justify no application layer, repository or fictitious controller.
 
-## Analyseur livré dans le paquet : `OE0001`
+## Analyzer shipped in the package: `OE0001`
 
-Les règles `GEN*` ne servent qu'à la construction de ce dépôt. `src/LyraEuropa.Blazor.Analyzers` est au contraire livré aux consommateurs : le paquet NuGet porte `analyzers/dotnet/cs/LyraEuropa.Blazor.Analyzers.dll`, seule entrée admise sous `analyzers/` par `eng/Test-Package.ps1` (le compilateur qui charge l'analyseur fournit Roslyn, le paquet n'en embarque aucune copie). Il référence `Microsoft.CodeAnalysis.CSharp` `5.0.0` (`VersionOverride`), la Roslyn du SDK 10.0.100 : le paquet accepte les consommateurs net10.0 sur tout SDK .NET 10, et un compilateur refuse un analyseur qui référence une Roslyn plus récente que la sienne (CS9057). Les analyseurs `GEN*` du dépôt suivent la version centrale (5.9.0). `eng/Test-Package.ps1` vérifie cette borne dans le paquet.
+The `GEN*` rules serve only the build of this repository. `src/LyraEuropa.Blazor.Analyzers`, by contrast, is shipped to consumers: the NuGet package carries `analyzers/dotnet/cs/LyraEuropa.Blazor.Analyzers.dll`, the only entry allowed under `analyzers/` by `eng/Test-Package.ps1` (the compiler that loads the analyzer provides Roslyn, the package embeds no copy of it). It references `Microsoft.CodeAnalysis.CSharp` `5.0.0` (`VersionOverride`), the Roslyn of SDK 10.0.100: the package accepts net10.0 consumers on any .NET 10 SDK, and a compiler refuses an analyzer that references a Roslyn newer than its own (CS9057). The repository's `GEN*` analyzers follow the central version (5.9.0). `eng/Test-Package.ps1` checks this bound in the package.
 
-| Diagnostic | Sévérité | Contrat |
+| Diagnostic | Severity | Contract |
 | --- | --- | --- |
-| `OE0001` | erreur | un composant LyraEuropa.Blazor ne reçoit aucun attribut en PascalCase qu'il n'a pas pour paramètre (`LyraBadge has no parameter 'IconName'`) ; sur un composant qui ne capture aucun attribut (`LyraComponentsHost`, `LyraBootSplash`, validateurs, `LyraUnsavedChangesGuard`), aucun attribut inconnu, même en minuscules ; et jamais `class` ni `id` en minuscules, à écrire `Class` et `Id` (PLAN-007) |
+| `OE0001` | error | a LyraEuropa.Blazor component receives no PascalCase attribute that it does not have as a parameter (`LyraBadge has no parameter 'IconName'`); on a component that captures no attribute (`LyraComponentsHost`, `LyraBootSplash`, validators, `LyraUnsavedChangesGuard`), no unknown attribute, even in lowercase; and never `class` or `id` in lowercase, to be written `Class` and `Id` (PLAN-007) |
 
-Les composants capturent les attributs qu'ils ne déclarent pas ; sans cette règle, un paramètre retiré ou mal orthographié compilait et devenait un attribut HTML. L'analyseur lit le code que le générateur Razor émet (bloc `OpenComponent<T>` ... `CloseComponent`) : un paramètre reconnu y est écrit `AddComponentParameter(n, nameof(T.Nom), valeur)`, un attribut inconnu garde son nom en littéral, `AddComponentParameter(n, "Nom", valeur)`. Un littéral qui commence par une majuscule ASCII, sur un composant de l'assemblage `LyraEuropa.Blazor` qui n'a ni lui ni ses types de base de propriété publique `[Parameter]` de ce nom (sans tenir compte de la casse, comme Blazor), est une erreur signalée à sa ligne dans le fichier `.razor`. `class` et `id` sont refusés en minuscules : employer `Class` et `Id`. Les autres attributs en minuscules, dont `aria-*` et `data-*`, sont admis seulement si le composant capture les attributs supplémentaires ; les composants sans capture refusent tout attribut inconnu. Les `@attributes` (`AddMultipleAttributes`) ne sont pas inspectés statiquement et restent soumis au garde d'exécution. Le générateur laisse ce littéral dans une zone `#line hidden` : l'emplacement est retrouvé dans le `.razor` lui-même, à partir de la dernière position que le générateur y a reliée.
+Components capture the attributes they do not declare; without this rule, a removed or misspelled parameter compiled and became an HTML attribute. The analyzer reads the code that the Razor generator emits (`OpenComponent<T>` ... `CloseComponent` block): a recognized parameter is written there as `AddComponentParameter(n, nameof(T.Name), value)`, an unknown attribute keeps its name as a literal, `AddComponentParameter(n, "Name", value)`. A literal that starts with an ASCII uppercase letter, on a component of the `LyraEuropa.Blazor` assembly where neither it nor its base types have a public `[Parameter]` property of that name (ignoring case, like Blazor), is an error reported at its line in the `.razor` file. `class` and `id` are refused in lowercase: use `Class` and `Id`. The other lowercase attributes, including `aria-*` and `data-*`, are allowed only if the component captures additional attributes; components without capture refuse any unknown attribute. `@attributes` (`AddMultipleAttributes`) are not inspected statically and remain subject to the runtime guard. The generator leaves this literal in a `#line hidden` area: the location is found again in the `.razor` itself, from the last position the generator tied to it.
 
-Au rendu, `CspAttributeGuard` sert de filet : un attribut capturé en PascalCase lève `InvalidOperationException` (`LyraBadge has no parameter 'IconName'.`), y compris quand il n'existe qu'à l'exécution ; il refuse de même `class` et `id` en toute casse.
+At render time, `CspAttributeGuard` serves as a safety net: a captured PascalCase attribute throws `InvalidOperationException` (`LyraBadge has no parameter 'IconName'.`), including when it exists only at runtime; it likewise refuses `class` and `id` in any case.
 
-Consommation :
+Consumption:
 
-- par le paquet NuGet, rien à faire : l'analyseur accompagne la bibliothèque ;
-- par `ProjectReference` vers la RCL, l'analyseur empaqueté n'arrive pas. Le projet consommateur ajoute une ligne à côté de sa référence :
+- through the NuGet package, nothing to do: the analyzer comes with the library;
+- through a `ProjectReference` to the RCL, the packaged analyzer does not arrive. The consuming project adds one line next to its reference:
 
   ```xml
   <ProjectReference Include="chemin/vers/src/LyraEuropa.Blazor.Analyzers/LyraEuropa.Blazor.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   ```
 
-Dans ce dépôt, `Directory.Build.props` pose cette ligne sur la RCL, le showcase, les échantillons et les tests. La suite `tests/LyraEuropa.Blazor.Analyzers.Tests` exécute la règle sur la sortie réelle du générateur Razor (fichiers `Fixtures/*.razor.g.cs.txt`, chemins neutralisés), y compris les composants génériques à type inféré que le générateur écrit dans des méthodes `TypeInference`.
+In this repository, `Directory.Build.props` puts this line on the RCL, the showcase, the samples and the tests. The `tests/LyraEuropa.Blazor.Analyzers.Tests` suite runs the rule on the real output of the Razor generator (`Fixtures/*.razor.g.cs.txt` files, paths neutralized), including the generic components with inferred type that the generator writes in `TypeInference` methods.

@@ -895,7 +895,11 @@ public partial class LyraScheduler
         Func<DateTimeOffset, DateTimeOffset, CancellationToken, Task<IReadOnlyList<LyraSchedulerAppointment>>>? Loader);
 
     /// <summary>An appointment being moved: as drawn (in the scheduler's time zone) and as the host gave it.</summary>
-    private sealed record Carried(LyraSchedulerAppointment Local, LyraSchedulerAppointment Original);
+    private sealed class Carried(LyraSchedulerAppointment local, LyraSchedulerAppointment original)
+    {
+        public LyraSchedulerAppointment Local { get; } = local;
+        public LyraSchedulerAppointment Original { get; } = original;
+    }
 
     /// <summary>
     /// An appointment placed in the time grid: the cell it starts in, its offset in that slot and its span,

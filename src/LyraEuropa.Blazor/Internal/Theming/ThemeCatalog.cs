@@ -3,7 +3,7 @@ namespace LyraEuropa.Blazor.Components;
 /// <summary>
 /// The themes of the library, drawn for this project. A theme decides the shape only: radii,
 /// borders, shadows, fonts and the way buttons are drawn and pressed. The first ten take the values of
-/// the reference mockup (<c>docs/plans/archive/PLAN-004-maquette-themes.html</c>, constant <c>THEMES</c>); Relief,
+/// the reference mockup (constant <c>THEMES</c>); Relief,
 /// Givre, Aplat and Épure recreate four interface styles (neumorphism, glassmorphism, flat design and
 /// minimalism) from our own tokens, Trou noir is a black page lit by its accent alone in dark mode, the same disc drawn in ink on a light page in light mode. Relief, Givre and Aplat declare a <see cref="ThemeDefinition.ContrastWaiver"/>:
 /// their style wins over the contrast thresholds (owner decision of 2026-09-28), Épure keeps them.
@@ -68,7 +68,7 @@ internal static class ThemeCatalog
                 ("--lyra-font-family", Sans)),
             Shape(
                 ("--lyra-color-border", "color-mix(in srgb, var(--lyra-color-text) 36%, var(--lyra-color-surface))")),
-            DefaultBackdrop: "Quadrillage"),
+            defaultBackdrop: "Quadrillage"),
 
         new("Galet", "ThemeDescriptionGalet", "Forêt",
             Shape(
@@ -88,7 +88,7 @@ internal static class ThemeCatalog
                 ("--lyra-color-border", "color-mix(in srgb, var(--lyra-color-text) 36%, var(--lyra-color-surface))"),
                 ("--lyra-card-background", "color-mix(in srgb, var(--lyra-color-text) 5%, var(--lyra-color-surface))"),
                 ("--lyra-card-shadow", "0 0 0 1px color-mix(in srgb, var(--lyra-color-text) 12%, transparent), 0 0.5rem 1.5rem rgb(0 0 0 / 45%)")),
-            DefaultBackdrop: "Ricochets"),
+            defaultBackdrop: "Ricochets"),
 
         new("Halo", "ThemeDescriptionHalo", "Lavande",
             Shape(
@@ -108,7 +108,7 @@ internal static class ThemeCatalog
                 ("--lyra-button-shadow", "0 0.25rem 1rem color-mix(in srgb, var(--lyra-color-accent) 45%, transparent)"),
                 // At night the bokeh lights the page: the lit accent outlines the fields.
                 ("--lyra-color-border", "color-mix(in srgb, var(--lyra-color-accent-strong) 62%, var(--lyra-color-surface))")),
-            DefaultBackdrop: "Bokeh"),
+            defaultBackdrop: "Bokeh"),
 
         new("Néon", "ThemeDescriptionNeon", "Électrique",
             Shape(
@@ -128,7 +128,7 @@ internal static class ThemeCatalog
                 ("--lyra-card-shadow", "0 0 1.5rem color-mix(in srgb, var(--lyra-color-accent) 22%, transparent)"),
                 // A deep accent (Encre) cannot outline a field at night: the lit accent does.
                 ("--lyra-color-border", "color-mix(in srgb, var(--lyra-color-accent-strong) 55%, var(--lyra-color-surface))")),
-            DefaultBackdrop: "Horizon"),
+            defaultBackdrop: "Horizon"),
 
         new("Papier", "ThemeDescriptionPapier", "Or ancien",
             Shape(
@@ -147,7 +147,7 @@ internal static class ThemeCatalog
                 ("--lyra-card-background", "color-mix(in srgb, var(--lyra-color-text) 4%, var(--lyra-color-surface))"),
                 ("--lyra-color-border", "color-mix(in srgb, var(--lyra-color-text) 58%, var(--lyra-color-surface))"),
                 ("--lyra-button-border-color", "color-mix(in srgb, var(--lyra-color-text) 58%, var(--lyra-color-surface))")),
-            DefaultBackdrop: "Aquarelle"),
+            defaultBackdrop: "Aquarelle"),
 
         new("Rétro", "ThemeDescriptionRetro", "Braise",
             Shape(
@@ -166,7 +166,7 @@ internal static class ThemeCatalog
                 ("--lyra-button-text-transform", "uppercase"), ("--lyra-button-font-weight", "800"),
                 ("--lyra-font-family", Geometric), ("--lyra-heading-font-weight", "800")),
             Shape(),
-            DefaultBackdrop: "Rayons"),
+            defaultBackdrop: "Rayons"),
 
         new("Octet", "ThemeDescriptionOctet", "Mono",
             Shape(
@@ -184,7 +184,7 @@ internal static class ThemeCatalog
                 ("--lyra-font-family", Screen), ("--lyra-heading-font-family", Console),
                 ("--lyra-heading-text-transform", "uppercase"), ("--lyra-heading-letter-spacing", "0.04em")),
             Shape(),
-            DefaultBackdrop: "Étoiles"),
+            defaultBackdrop: "Étoiles"),
 
         new("Nénuphar", "ThemeDescriptionNenuphar", "Lagune",
             Shape(
@@ -206,7 +206,7 @@ internal static class ThemeCatalog
                 ("--lyra-card-background", "color-mix(in srgb, var(--lyra-color-accent) 6%, var(--lyra-color-surface))"),
                 ("--lyra-card-shadow", "0 0 0 1px color-mix(in srgb, var(--lyra-color-accent) 32%, transparent), 0 0.75rem 1.75rem rgb(0 0 0 / 40%), 0 0 2rem color-mix(in srgb, var(--lyra-color-accent) 10%, transparent)"),
                 ("--lyra-button-shadow", "0 0.25rem 0.875rem color-mix(in srgb, var(--lyra-color-accent) 40%, transparent)")),
-            DefaultBackdrop: "Nénuphar"),
+            defaultBackdrop: "Nénuphar"),
 
         new("Velours", "ThemeDescriptionVelours", "Prune",
             Shape(
@@ -228,7 +228,7 @@ internal static class ThemeCatalog
                 ("--lyra-color-border", "color-mix(in srgb, var(--lyra-color-text) 36%, var(--lyra-color-surface))"),
                 // The bright top edge of the light card would be a white line at night.
                 ("--lyra-card-shadow", "inset 0 1px 0 rgb(255 255 255 / 10%), 0 0 0 1px color-mix(in srgb, var(--lyra-color-text) 9%, transparent), 0 1.25rem 2.5rem rgb(0 0 0 / 45%)")),
-            DefaultBackdrop: "Velours"),
+            defaultBackdrop: "Velours"),
 
         // Neumorphism: the surfaces are the colour of the page and stand out by a pair of soft shadows,
         // a light one up and to the left, a dark one down and to the right; a press turns them inward.
@@ -266,8 +266,8 @@ internal static class ThemeCatalog
                 ("--lyra-button-shadow", "-0.3125rem -0.3125rem 0.75rem rgb(255 255 255 / 10%), 0.3125rem 0.3125rem 0.75rem rgb(0 0 0 / 70%)"),
                 ("--lyra-input-shadow", "inset 0.1875rem 0.1875rem 0.4375rem rgb(0 0 0 / 55%), inset -0.1875rem -0.1875rem 0.4375rem rgb(255 255 255 / 7%)"),
                 ("--lyra-overlay-shadow", "-0.375rem -0.375rem 1rem rgb(255 255 255 / 6%), 0.625rem 0.75rem 1.75rem rgb(0 0 0 / 60%)")),
-            ContrastWaiver: "Relief par ombres douces : bordures et marques non textuelles sous les seuils WCAG.",
-            DefaultBackdrop: "Relief"),
+            contrastWaiver: "Relief par ombres douces : bordures et marques non textuelles sous les seuils WCAG.",
+            defaultBackdrop: "Relief"),
 
         // Glassmorphism, airy glass: frosted panes over a colour field painted by the theme scope. The
         // field is four very large orbs of the palette with no hard core (the accent as lavender, the
@@ -337,8 +337,8 @@ internal static class ThemeCatalog
                 ("--lyra-overlay-background", "color-mix(in srgb, var(--lyra-color-surface) 76%, transparent)"),
                 ("--lyra-color-overlay", "rgb(0 0 0 / 45%)"),
                 ("--lyra-overlay-shadow", "inset 0 1px 0 rgb(255 255 255 / 12%), 0 1.25rem 3rem rgb(0 0 0 / 48%)")),
-            ContrastWaiver: "Panneaux translucides sur un fond coloré : la lisibilité dépend du fond, les seuils WCAG ne sont pas garantis.",
-            DefaultBackdrop: "Givre"),
+            contrastWaiver: "Panneaux translucides sur un fond coloré : la lisibilité dépend du fond, les seuils WCAG ne sont pas garantis.",
+            defaultBackdrop: "Givre"),
 
         // Flat design: no shadow, no gradient, no relief anywhere; solid colour fields, pill buttons,
         // large rounded cards told apart by their fill alone, and a press that only changes the fill. Below the
@@ -381,8 +381,8 @@ internal static class ThemeCatalog
                 ("--lyra-color-accent-fill-active", "color-mix(in srgb, var(--lyra-color-accent) 30%, var(--lyra-color-text))"),
                 ("--lyra-color-neutral-fill-hover", "color-mix(in srgb, var(--lyra-color-info-fill) 40%, var(--lyra-color-surface))"),
                 ("--lyra-color-neutral-fill-active", "color-mix(in srgb, var(--lyra-color-info-fill) 46%, var(--lyra-color-surface))")),
-            ContrastWaiver: "Aplats de couleur vifs : certaines paires de texte et de fond passent sous les seuils WCAG.",
-            DefaultBackdrop: "Aplat"),
+            contrastWaiver: "Aplats de couleur vifs : certaines paires de texte et de fond passent sous les seuils WCAG.",
+            defaultBackdrop: "Aplat"),
 
         // Minimalism: black on white, no shadow, no radius, hairlines, very large bold headings. The
         // primary action is drawn in ink and the palette's accent is kept for one discreet place: the
@@ -414,7 +414,7 @@ internal static class ThemeCatalog
                 ("--lyra-button-font-weight", "500"),
                 ("--lyra-font-family", Humanist)),
             Shape(("--lyra-color-border", "color-mix(in srgb, var(--lyra-color-text) 36%, var(--lyra-color-surface))")),
-            DefaultBackdrop: "Épure"),
+            defaultBackdrop: "Épure"),
 
         // A black hole, the same in both modes but turned over (owner decision of 2026-10-09: its light half is
         // the white hole tried in review R1-3, no theme of its own). High on the right, the horizon is a disc
@@ -471,7 +471,7 @@ internal static class ThemeCatalog
                 // read there.
                 ("--lyra-grid-background", "color-mix(in srgb, var(--lyra-color-text) 3%, var(--lyra-color-surface))"),
                 ("--lyra-dialog-background", "color-mix(in srgb, var(--lyra-color-text) 5%, var(--lyra-color-surface))")),
-            DefaultBackdrop: "Trou noir"),
+            defaultBackdrop: "Trou noir"),
     ];
 
     /// <summary>

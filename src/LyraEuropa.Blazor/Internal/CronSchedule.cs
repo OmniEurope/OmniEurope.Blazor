@@ -24,10 +24,15 @@ internal enum CronErrorKind
 }
 
 /// <summary>The reason a text was refused: the kind, the field that holds the fault and the number of fields expected.</summary>
-/// <param name="Kind">What is wrong.</param>
-/// <param name="Field">The faulty field when <paramref name="Kind"/> is <see cref="CronErrorKind.Field"/>.</param>
-/// <param name="ExpectedFields">The number of fields the format asks for when <paramref name="Kind"/> is <see cref="CronErrorKind.FieldCount"/>.</param>
-internal readonly record struct CronError(CronErrorKind Kind, CronField Field = default, int ExpectedFields = 0);
+/// <param name="kind">What is wrong.</param>
+/// <param name="field">The faulty field when <paramref name="kind"/> is <see cref="CronErrorKind.Field"/>.</param>
+/// <param name="expectedFields">The number of fields the format asks for when <paramref name="kind"/> is <see cref="CronErrorKind.FieldCount"/>.</param>
+internal readonly struct CronError(CronErrorKind kind, CronField field = default, int expectedFields = 0)
+{
+    public CronErrorKind Kind { get; } = kind;
+    public CronField Field { get; } = field;
+    public int ExpectedFields { get; } = expectedFields;
+}
 
 /// <summary>
 /// A parsed cron expression of five fields (minute, hour, day of the month, month, day of the week) or six
@@ -112,7 +117,7 @@ internal sealed class CronSchedule
 
         if (parts.Length != expected)
         {
-            error = new CronError(CronErrorKind.FieldCount, ExpectedFields: expected);
+            error = new CronError(CronErrorKind.FieldCount, expectedFields: expected);
             return false;
         }
 

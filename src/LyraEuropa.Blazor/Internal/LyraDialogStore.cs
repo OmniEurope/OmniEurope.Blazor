@@ -67,10 +67,13 @@ internal sealed class LyraDialogStore
     }
 
     /// <summary>The dialogs open at one moment, with the render key of each, unique to its opening.</summary>
-    /// <param name="Requests">The dialogs, oldest first.</param>
-    /// <param name="Keys">The render key of the dialog at the same place in <paramref name="Requests"/>.</param>
-    internal sealed record DialogSnapshot(IReadOnlyList<LyraDialogRequest> Requests, IReadOnlyList<object> Keys)
+    /// <param name="requests">The dialogs, oldest first.</param>
+    /// <param name="keys">The render key of the dialog at the same place in <paramref name="requests"/>.</param>
+    internal sealed class DialogSnapshot(IReadOnlyList<LyraDialogRequest> requests, IReadOnlyList<object> keys)
     {
+        public IReadOnlyList<LyraDialogRequest> Requests { get; } = requests;
+        public IReadOnlyList<object> Keys { get; } = keys;
+
         internal static DialogSnapshot Empty { get; } = new([], []);
     }
 }

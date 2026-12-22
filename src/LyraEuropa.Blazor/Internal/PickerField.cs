@@ -1,27 +1,48 @@
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>The text input of a picker field, as the picker that draws it computed it.</summary>
-internal readonly record struct PickerFieldInput(
-    IReadOnlyDictionary<string, object>? Attributes,
-    string? Id,
-    string Class,
-    string Placeholder,
-    string? Value,
-    bool Disabled,
-    bool ReadOnly,
-    string? AriaInvalid,
-    string? AriaDescribedBy,
-    EventCallback<ChangeEventArgs> OnChange);
+internal readonly struct PickerFieldInput(
+    IReadOnlyDictionary<string, object>? attributes,
+    string? id,
+    string @class,
+    string placeholder,
+    string? value,
+    bool disabled,
+    bool readOnly,
+    string? ariaInvalid,
+    string? ariaDescribedBy,
+    EventCallback<ChangeEventArgs> onChange)
+{
+    public IReadOnlyDictionary<string, object>? Attributes { get; } = attributes;
+    public string? Id { get; } = id;
+    public string Class { get; } = @class;
+    public string Placeholder { get; } = placeholder;
+    public string? Value { get; } = value;
+    public bool Disabled { get; } = disabled;
+    public bool ReadOnly { get; } = readOnly;
+    public string? AriaInvalid { get; } = ariaInvalid;
+    public string? AriaDescribedBy { get; } = ariaDescribedBy;
+    public EventCallback<ChangeEventArgs> OnChange { get; } = onChange;
+}
 
 /// <summary>The button of a picker field that opens its panel, and the icon it shows.</summary>
-internal readonly record struct PickerFieldToggle(
-    string Label,
-    bool Expanded,
-    string PanelId,
-    string IconMarkup,
-    Action<ElementReference> Capture,
-    EventCallback<MouseEventArgs> OnClick,
-    EventCallback<KeyboardEventArgs> OnKeyDown);
+internal readonly struct PickerFieldToggle(
+    string label,
+    bool expanded,
+    string panelId,
+    string iconMarkup,
+    Action<ElementReference> capture,
+    EventCallback<MouseEventArgs> onClick,
+    EventCallback<KeyboardEventArgs> onKeyDown)
+{
+    public string Label { get; } = label;
+    public bool Expanded { get; } = expanded;
+    public string PanelId { get; } = panelId;
+    public string IconMarkup { get; } = iconMarkup;
+    public Action<ElementReference> Capture { get; } = capture;
+    public EventCallback<MouseEventArgs> OnClick { get; } = onClick;
+    public EventCallback<KeyboardEventArgs> OnKeyDown { get; } = onKeyDown;
+}
 
 /// <summary>
 /// The field shared by <c>LyraDatePicker</c>, <c>LyraTimePicker</c> and <c>LyraDateTimePicker</c>: the text

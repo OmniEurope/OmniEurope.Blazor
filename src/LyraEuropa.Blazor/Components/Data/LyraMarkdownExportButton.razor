@@ -3,7 +3,7 @@
 @inherits LyraComponentBase
 @implements IAsyncDisposable
 
-@* Busy, not disabled, while the rows are read: the button keeps its size (STD-BUSY). *@
+@* Busy, not disabled, while the rows are read: the button keeps its size. *@
 <LyraButton @attributes="AdditionalAttributes" Id="@Id" Class="@Class" Variant="Variant" Size="Size" Disabled="Disabled" Busy="_busy"
             OnClick="ExportAsync">
     <Icon><LyraIcon Name="LyraIconName.Download" /></Icon>

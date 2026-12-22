@@ -211,8 +211,8 @@ internal sealed class MailBlocks(IReadOnlyDictionary<string, string?> blocks, Ma
     }
 
     /// <summary>
-    /// The banner of a marked paragraph: its content, formatting and links kept, on the tone's pale fill, with the tone's
-    /// rule at its start unless <see cref="LyraMailTheme.BannerRule"/> is false, framed by <see cref="LyraMailTheme.BlockBorder"/> when given.
+    /// The banner of a marked paragraph: its content, formatting and links kept, on the tone's pale fill, inside a 1px
+    /// frame of the tone's colour, or of <see cref="LyraMailTheme.BlockBorder"/> when given.
     /// </summary>
     private static IElement? Banner(IElement container, string? tone, LyraMailTheme theme, string lookAttribute)
     {
@@ -233,7 +233,7 @@ internal sealed class MailBlocks(IReadOnlyDictionary<string, string?> blocks, Ma
             ("role", "presentation"), ("width", "100%"), ("cellpadding", "0"), ("cellspacing", "0"), ("border", "0"));
         var alignment = Alignment(container) is { } align ? $";text-align:{align}" : string.Empty;
         var cell = Element(owner, "td", lookAttribute,
-            $"padding:12px 16px;background-color:{subtle};{Frame(theme)}{(theme.BannerRule ? $"border-left:4px solid {strong};" : string.Empty)}"
+            $"padding:12px 16px;background-color:{subtle};border:1px solid {theme.BlockBorder ?? strong};"
             + $"border-radius:4px;color:{theme.Text}{alignment}",
             ("bgcolor", subtle));
         while (container.FirstChild is { } child)

@@ -105,7 +105,7 @@
 /* Workflows page of the gallery: the sign-in page in miniature, a muted dashed frame sets it apart from the rest of the preview. */
 .gallery-workflows-login { background: var(--lyra-color-surface-muted); border: var(--lyra-border-width) dashed var(--lyra-color-border); border-radius: var(--lyra-radius); padding-inline: var(--lyra-space-md); }
 
-/* Personnalisateur : la barre de réglages de la maquette, puis l'aperçu et son rail de contrastes. */
+/* Customizer: the settings bar of the mockup, then the preview and its contrast rail. */
 .showcase-workshop-bar { align-items: end; background: var(--lyra-color-surface-muted); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius); display: flex; flex-wrap: wrap; gap: var(--lyra-space-md) var(--lyra-space-lg); margin-block: var(--lyra-space-lg); padding: var(--lyra-space-md) var(--lyra-space-lg); }
 .showcase-workshop-bar > * { min-inline-size: 10rem; }
 .showcase-workshop-bar__field { display: grid; gap: var(--lyra-field-gap); }
@@ -114,8 +114,8 @@
 .showcase-workshop__stage { min-inline-size: 0; }
 .showcase-workshop__rail { display: grid; gap: var(--lyra-space-md); min-inline-size: 0; }
 .showcase-stage { display: grid; gap: var(--lyra-space-lg); grid-template-columns: minmax(0, 1fr); }
-/* L'aperçu est plus étroit que la galerie : ses rangées de boutons et de badges passent à la ligne,
-   comme dans la maquette, au lieu de courir sous le rail des contrastes. */
+/* The preview is narrower than the gallery: its rows of buttons and badges wrap onto the next line,
+   as in the mockup, instead of running under the contrast rail. */
 .showcase-stage .lyra-stack--horizontal { flex-wrap: wrap; }
 /* One track that may shrink: an auto track took the widest demo's minimum width and widened the page on
    a phone under the themes with spaced capitals. No fill of its own: the block lies on the theme scope,
@@ -126,8 +126,8 @@
 .showcase-stage__head .lyra-heading { margin: 0; }
 .showcase-stage__density { align-items: center; display: inline-flex; gap: var(--lyra-space-sm); }
 
-/* « Forcer le survol » : un navigateur ne fige pas :hover, ces règles rejouent celles du paquet sur
-   l'aperçu, avec les mêmes jetons, le temps de comparer les survols d'un thème d'un coup d'œil. */
+/* "Force hover": a browser does not freeze :hover, so these rules replay the package's own on the
+   preview, with the same tokens, long enough to compare the hovers of a theme at a glance. */
 .showcase-force-hover .lyra-button:not(:disabled),
 .showcase-force-hover .lyra-split-button > :is(.lyra-split-button__main, .lyra-split-button__toggle):not(:disabled) { background: var(--lyra-button-fill-hover); }
 .showcase-force-hover .lyra-tabs__tab { background: var(--lyra-color-surface-hover); color: var(--lyra-color-text); }

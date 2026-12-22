@@ -429,15 +429,23 @@ public partial class LyraAppearanceWindow : IDisposable, ILyraAppearanceTarget
     }
 
     /// <summary>What differs between the scale rows: ids, icon, texts, level and change.</summary>
-    private sealed record ScaleSetting(
-        string Key,
-        LyraIconName Icon,
-        string NameKey,
-        string DecreaseKey,
-        string IncreaseKey,
-        int Level,
-        EventCallback<int> Changed)
+    private sealed class ScaleSetting(
+        string key,
+        LyraIconName icon,
+        string nameKey,
+        string decreaseKey,
+        string increaseKey,
+        int level,
+        EventCallback<int> changed)
     {
+        public string Key { get; } = key;
+        public LyraIconName Icon { get; } = icon;
+        public string NameKey { get; } = nameKey;
+        public string DecreaseKey { get; } = decreaseKey;
+        public string IncreaseKey { get; } = increaseKey;
+        public int Level { get; } = level;
+        public EventCallback<int> Changed { get; } = changed;
+
         /// <summary>The level as a slider value, for the range input.</summary>
         public double LevelValue => Level;
     }

@@ -19,7 +19,7 @@
 // repository root is the folder holding global.json, found by walking up from the test binary, so no
 // path constant is needed.
 // Keep the first line of this file in the copy: it tells the kit's verify-rules.ps1 which version of
-// the model the copy implements (STD-KITCOPY).
+// the model the copy implements.
 
 using System;
 using System.Collections.Generic;

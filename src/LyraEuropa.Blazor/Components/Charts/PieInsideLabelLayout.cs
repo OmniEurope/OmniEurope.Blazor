@@ -17,7 +17,14 @@ internal static class PieInsideLabelLayout
     private const double FullCircle = 359.99;
 
     /// <summary>One label kept: the slice it names, where its middle is, its size and its text.</summary>
-    internal sealed record Label(int Index, double X, double Y, double FontSize, string Text);
+    internal sealed class Label(int index, double x, double y, double fontSize, string text)
+    {
+        public int Index { get; } = index;
+        public double X { get; } = x;
+        public double Y { get; } = y;
+        public double FontSize { get; } = fontSize;
+        public string Text { get; } = text;
+    }
 
     /// <summary>The size of the text for a ring or disc of <paramref name="radius"/>: a share of the thickness of the ring.</summary>
     internal static double FontSize(double radius) =>

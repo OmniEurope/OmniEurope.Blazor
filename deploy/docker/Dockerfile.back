@@ -10,7 +10,7 @@
 # ConnectionStrings__DefaultConnection, Cors__Origins__0, ForwardedHeaders__Enabled.
 # =============================================================================
 
-# STD-SDKPIN: the SDK version is derived from global.json by the deployment pipeline (build arg),
+# The SDK version is derived from global.json by the deployment pipeline (build arg),
 # never written here. The default only serves a bare `docker build` and must match the floor. The digest pins
 # the image of that SDK; it moves with the floor.
 ARG DOTNET_SDK_VERSION=11.0.101

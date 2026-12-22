@@ -123,9 +123,11 @@ self.addEventListener('message', event => LyraNewVersion.handleMessage(event));
 // The worker's own rules, in one function: the network for the addresses the server answers itself, the shell for every
 // other navigation ('/', '/orders/42'), the build's files from the cache, the network for what the cache does not hold.
 const SERVER_PATHS = ['/api/', '/signin-'];
+// The cache the worker's install filled, under the name it gave it (the Blazor template already declares `cacheName`).
+const cacheName = `offline-cache-${self.assetsManifest.version}`;
 async function ownAnswer(request) {
     if (SERVER_PATHS.some(path => new URL(request.url).pathname.startsWith(path))) return fetch(request);
-    const cached = await caches.match(request.mode === 'navigate' ? 'index.html' : request);
+    const cached = await caches.match(request.mode === 'navigate' ? 'index.html' : request, { cacheName });
     return cached ?? fetch(request);
 }
 
@@ -154,6 +156,7 @@ Limits, with the option:
 - a page of another build that loses the network gets its later files from the worker's cache;
 - a document still arriving one second after its beginning (sent as a stream, or a very slow network) counts as of another build: its files come from the server;
 - when the worker's script does not answer within that second, or without a name for the build, and with the same `index.html` in both builds, a navigation after a deployment may start the cached build, whole, until the browser has found the new worker; the banner's button does not;
+- while a new worker is taking over, a reload can give the previous build once, whole, the button included; the next reload gives the new one;
 - the record of a page of another build (a cache named `lyra-new-version-other-pages`) lost with the storage full or cleared, once the browser has stopped the worker, makes that page count as of the worker's build; so does a frame or a worker without an address of its own (`srcdoc`, `blob:`).
 
 Browsers: the worker script needs Chrome 80, Firefox 74 or Safari 13.1 (its syntax). The option also needs Safari 16 (`FetchEvent.resultingClientId`) and `crypto.subtle`; without one of them it is ignored, and the worker's own rules answer.
@@ -177,7 +180,7 @@ One module brings the tabs left open during a deployment onto the new version, w
    A server that prefers an endpoint answers the same format, with the running version and its deployment moment, from `new LyraReleaseInfo(version, deployedAt, entries).ToJson()`.
 2. **Register them**: `builder.Services.AddLyraEuropaReleaseNotes();` (after `AddLyraEuropaBlazor`; `options => options.Url = "..."` for another address).
 3. **Reload on its own**: `<LyraNewVersionBanner CurrentVersion="@AppVersion" VersionUrl="appsettings.json" VersionProperty="App.Version" AutoReload="true" />`. A newer deployment then reloads the tab at the first safe moment: no field the user typed into is still unsaved, and the host does not set `HoldReload` (for unsaved work no field shows). Submitting a form does not count as saving (a validation error or a failed save keep the typed value), and neither does a field leaving the DOM (a wizard step not shown, a collapsed section, a dialog closed: its value often waits in the model). A typed field stops counting only when its value, in the page, comes back to the one it had (a save that empties the form), when a navigation to another path finds it out of the page (a change of query or fragment only keeps the page), or when the host tells its save succeeded: `await banner.MarkSavedAsync()` forgets the fields out of the page, and `var mark = await banner.BeginSaveAsync();` before the save then `await banner.MarkSavedAsync(region, mark)` after it forgets the fields of that region (an `ElementReference` around a wizard, a form, a dialog), still shown or not; a field elsewhere in the page, or a key pressed during the save, still counts. `LyraCodeEditor` with the Monaco engine reports its own changes. A tab reloads on its own once per deployed version: a page that comes back still running an older build (a stale cache, a deployment not finished) keeps the banner and its button instead of reloading again. Otherwise the tab waits, at worst until the user presses the button. Out of reach, so covered by `HoldReload`: fields inside an iframe or a closed shadow root; on Blazor Server a `HoldReload` set on the server reaches the page one render later, so an attempt already under way in that short window may still reload. The banner and its button stay meanwhile. On the first load of a new version the banner shows a success alert and a small "Quoi de neuf" window listing the entries the user has not seen, once per version (the browser remembers the version it last ran).
-4. **Show the history**: keep `Version` and `DeployedAt` on `LyraAppMenu`. With the release notes registered, the version becomes a button ("Déployé le ..." stays its tooltip) that opens a dialog listing every entry.
+4. **Show the history**: keep `Version` and `DeployedAt` on `LyraAppMenu`. With the release notes registered, the version becomes a button ("Deployed on ..." stays its tooltip) that opens a dialog listing every entry.
 
 ## Content Security Policy
 

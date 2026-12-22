@@ -1,344 +1,347 @@
-# Planification (famille Scheduling)
+# Scheduling (Scheduling family)
 
-La famille Scheduling réunit ce qui place des éléments dans le temps : l'agenda (`LyraScheduler`, qui
-dessine lui-même ses trois vues jour, semaine et mois), la frise `LyraTimeline`, le diagramme de Gantt `LyraGantt`, le déroulement d'étapes
-`LyraStepTimeline` et l'éditeur d'expression cron `LyraCronEditor`. Tout est dessiné en HTML et en SVG ; aucune position n'est posée par un attribut
-`style` ni par un script : la frise se place par des classes, le Gantt et le déroulement par des
-attributs géométriques SVG.
+The Scheduling family gathers what places items in time: the calendar (`LyraScheduler`, which
+itself draws its three day, week and month views), the `LyraTimeline` timeline, the `LyraGantt` Gantt chart, the step progression
+`LyraStepTimeline` and the cron expression editor `LyraCronEditor`. Everything is drawn in HTML and SVG; no position is set by the attribute
+`style` or by a script: the timeline is placed by classes, the Gantt and the progression by
+SVG geometry attributes.
 
-## Agenda : `LyraScheduler`
+## Calendar: `LyraScheduler`
 
 ```razor
-<LyraScheduler Items="Rendezvous" @bind-Date="Jour" @bind-View="Vue"
+<LyraScheduler Items="Appointments" @bind-Date="Day" @bind-View="View"
                DayStart="new TimeOnly(6, 0)" DayEnd="new TimeOnly(22, 0)"
-               OnAppointmentClick="Ouvrir" OnAppointmentMove="Deplacer" />
+               OnAppointmentClick="Open" OnAppointmentMove="Move" />
 ```
 
-Un rendez-vous est un `LyraSchedulerAppointment` : `Id`, `Title`, `Start`, `End` (`DateTimeOffset`),
-`Description` (sous le titre, dans la liste du jour) et `Class` (classes ajoutées à son élément,
-pour qu'un hôte en distingue certains, par exemple les heures facturables).
+An appointment is a `LyraSchedulerAppointment`: `Id`, `Title`, `Start`, `End` (`DateTimeOffset`),
+`Description` (under the title, in the day list) and `Class` (classes added to its element,
+so that a host distinguishes some of them, for example billable hours).
 
-| Paramètre | Rôle |
+| Parameter | Role |
 | --- | --- |
-| `Items` ou `Load` | Les rendez-vous, donnés en liste ou chargés pour la période visible (annulable, chargement et échec affichés, bouton Réessayer). `LoadingContent` et `ErrorContent` (`RenderFragment<Exception>`) remplacent l'indicateur et le message d'échec ; `OnLoadError` reçoit l'exception. |
-| `Date` / `DateChanged`, `View` / `ViewChanged` | Le jour affiché et la vue (`LyraCalendarView` : `Day`, `Week`, `Month`, défaut `Month`) ; les boutons de l'en-tête les changent. L'agenda tient son propre état, recopié depuis ces paramètres quand l'hôte les change : sans liaison, la navigation fonctionne quand même. Les boutons précédent et suivant avancent d'un jour, de sept jours ou d'un mois du calendrier dans `TimeZone` (l'heure murale est conservée), jamais de 24 heures : un jour de changement d'heure en compte 23 ou 25. |
-| `ShowViewPicker` | Le choix jour, semaine, mois de l'en-tête (`true` par défaut, même paramètre que `LyraGantt`). `false` le retire, garde les boutons précédent, aujourd'hui et suivant, et laisse `View` à l'hôte qui a sa propre barre. |
-| `TimeZone`, `Culture` | Le fuseau où les rendez-vous sont dessinés, et la culture (`CultureInfo?`) des dates, du premier jour de la semaine et des textes ; nulle, la culture courante. |
-| `DayStart`, `DayEnd`, `SlotDuration` | Avec les deux bornes, les vues jour et semaine deviennent une grille horaire de créneaux de `SlotDuration` (`TimeSpan`, une heure par défaut). Un `DayEnd` antérieur à `DayStart` traverse minuit ; deux bornes égales ne dessinent pas de grille. |
-| `OnAppointmentClick` | Fait de chaque rendez-vous un bouton ; reçoit le rendez-vous tel que l'hôte l'a donné. |
-| `OnAppointmentMove` | Rend les rendez-vous déplaçables ; reçoit un `LyraSchedulerAppointmentMove` (le rendez-vous d'origine, son nouveau début et sa nouvelle fin). |
-| `OnSlotClick` | Fait de la partie libre de chaque créneau (grille horaire) ou de chaque jour (semaine en liste, mois, jour en liste) un bouton ; reçoit un `LyraSchedulerSlot` (`Start`, `End`, `Duration`), pour que l'hôte ouvre son dialogue de création. Non posé par défaut : aucun créneau n'est un bouton. |
-| `MarkPastSlots` | Hachure ce qui est déjà passé et atténue sa date : un créneau de la grille dès que sa fin est passée, un jour (semaine en liste, mois, jour en liste) dès qu'il précède aujourd'hui. `false` par défaut. |
-| `SlotHeight` | La hauteur d’un créneau de la grille horaire (`LyraSchedulerSlotHeight` : `Standard`, défaut, ou `Compact`, la moitié, pour voir une longue journée sur un grand écran). Une classe de la racine pose `--lyra-scheduler-slot-height`, que lisent les cellules ; les rendez-vous se dessinent en pourcentage de leur cellule de départ, donc suivent sans autre réglage. En `Compact`, un bloc garde l’aspect qu’il a à la même hauteur en pixels : son titre seul sous deux créneaux, son heure et une ligne de titre sous quatre (son heure reste alors lue par les technologies d’assistance et dans le `title` du bloc), sans marge verticale. |
-| `Orientation` | Le sens de l’axe du temps de la grille horaire des vues jour et semaine (`LyraOrientation` : `Vertical`, défaut, le temps de haut en bas et une colonne par jour ; `Horizontal`, le temps le long de la ligne, les heures des créneaux en têtes de colonnes et une ligne par jour, chaque rendez-vous dessiné de son début à sa fin le long de sa ligne). La racine porte alors la classe `lyra-scheduler--horizontal`. Une ligne a la hauteur de sa chaîne de rendez-vous la plus chargée (une voie par rendez-vous simultané, huit au plus) ; `SlotHeight` règle alors la largeur d’un créneau, et une grille plus large que son écran défile dans sa boîte, les jours restant en vue, jamais la page. La vue mois et les listes sans grille horaire ne changent pas. Le glissé et le déplacement par bouton visent les mêmes cellules dans les deux sens : un dépôt lit le jour et le créneau de la cellule sous le pointeur, donc `OnAppointmentMove` reçoit le même début. Le planificateur n’a pas de déplacement aux flèches : l’ordre de tabulation suit la ligne (jour après jour, créneau après créneau). |
-| `DayHeaderFormat` | Le format .NET (`string?`, par exemple `"dddd d MMM"`) de l’en-tête de chaque jour de la grille horaire et de chaque jour de la semaine en liste, appliqué avec `Culture`. Nul par défaut : jour abrégé et numéro (`ddd d`), comme avant. Les colonnes du mois et la date de la liste du jour ne changent pas. |
-| `ShowPeriodTitle` | Écrit dans l’en-tête, entre la navigation et le choix de vue, la période affichée dans les formats de `Culture` : la date longue d’un jour (« mardi 3 novembre 2026 »), le premier et le dernier jour d’une semaine (« 2 au 8 novembre 2026 » ; le début perd l’année qu’il partage avec la fin, et le mois dans les langues qui l’écrivent après le jour), le mois (« novembre 2026 »). Le titre est annoncé (`aria-live="polite"`) à chaque navigation. Faux par défaut : l’en-tête ne change pas. |
+| `Items` or `Load` | The appointments, given as a list or loaded for the visible period (cancellable, loading and failure displayed, Retry button). `LoadingContent` and `ErrorContent` (`RenderFragment<Exception>`) replace the indicator and the failure message; `OnLoadError` receives the exception. |
+| `Date` / `DateChanged`, `View` / `ViewChanged` | The displayed day and the view (`LyraCalendarView`: `Day`, `Week`, `Month`, default `Month`); the header buttons change them. The calendar holds its own state, copied from these parameters when the host changes them: without binding, navigation works all the same. The previous and next buttons move forward by one day, seven days or one calendar month in `TimeZone` (the wall clock time is kept), never by 24 hours: a daylight saving change day counts 23 or 25. |
+| `ShowViewPicker` | The day, week, month choice of the header (`true` by default, same parameter as `LyraGantt`). `false` removes it, keeps the previous, today and next buttons, and leaves `View` to the host that has its own bar. |
+| `TimeZone`, `Culture` | The time zone where the appointments are drawn, and the culture (`CultureInfo?`) of the dates, of the first day of the week and of the texts; when null, the current culture. |
+| `DayStart`, `DayEnd`, `SlotDuration` | With both bounds, the day and week views become a time grid of slots of `SlotDuration` (`TimeSpan`, one hour by default). A `DayEnd` earlier than `DayStart` crosses midnight; two equal bounds draw no grid. |
+| `OnAppointmentClick` | Makes each appointment a button; receives the appointment as the host gave it. |
+| `OnAppointmentMove` | Makes the appointments movable; receives a `LyraSchedulerAppointmentMove` (the original appointment, its new start and its new end). |
+| `OnSlotClick` | Makes the free part of each slot (time grid) or of each day (week as a list, month, day as a list) a button; receives a `LyraSchedulerSlot` (`Start`, `End`, `Duration`), so that the host opens its creation dialog. Not set by default: no slot is a button. |
+| `MarkPastSlots` | Hatches what is already past and dims its date: a slot of the grid as soon as its end has passed, a day (week as a list, month, day as a list) as soon as it precedes today. `false` by default. |
+| `SlotHeight` | The height of a slot of the time grid (`LyraSchedulerSlotHeight`: `Standard`, default, or `Compact`, half, to see a long day on a large screen). A class of the root sets `--lyra-scheduler-slot-height`, which the cells read; the appointments are drawn as a percentage of their starting cell, so they follow without any other setting. In `Compact`, a block keeps the look it has at the same height in pixels: its title alone under two slots, its time and one title line under four (its time is then still read by assistive technologies and in the `title` of the block), without vertical margin. |
+| `Orientation` | The direction of the time axis of the time grid of the day and week views (`LyraOrientation`: `Vertical`, default, time from top to bottom and one column per day; `Horizontal`, time along the line, the slot times as column headers and one line per day, each appointment drawn from its start to its end along its line). The root then carries the `lyra-scheduler--horizontal` class. A line has the height of its busiest chain of appointments (one lane per simultaneous appointment, eight at most); `SlotHeight` then sets the width of a slot, and a grid wider than its screen scrolls inside its box, the days staying in view, never the page. The month view and the lists without time grid do not change. Dragging and moving by button target the same cells in both directions: a drop reads the day and the slot of the cell under the pointer, so `OnAppointmentMove` receives the same start. The scheduler has no move by arrow keys: the tab order follows the line (day after day, slot after slot). |
+| `DayHeaderFormat` | The .NET format (`string?`, for example `"dddd d MMM"`) of the header of each day of the time grid and of each day of the week as a list, applied with `Culture`. Null by default: abbreviated day and number (`ddd d`), as before. The month columns and the date of the day list do not change. |
+| `ShowPeriodTitle` | Writes in the header, between the navigation and the view choice, the displayed period in the formats of `Culture`: the long date of a day ("mardi 3 novembre 2026"), the first and last days of a week ("2 au 8 novembre 2026"; the start loses the year it shares with the end, and the month in the languages that write it after the day), the month ("novembre 2026"). The title is announced (`aria-live="polite"`) at each navigation. False by default: the header does not change. |
 
-Les boutons précédent et suivant de l’en-tête portent un `title` qui nomme la période où ils mènent selon la vue (jour, semaine ou mois précédent ou suivant), dans la culture de l’agenda ; leur `aria-label` reste « Période précédente » et « Période suivante ».
+The previous and next buttons of the header carry a `title` that names the period they lead to according to the view (previous or next day, week or month), in the culture of the calendar; their `aria-label` remains "Previous period" and "Next period".
 
-La grille horaire est un tableau : une ligne par créneau, une colonne par jour. Un rendez-vous reste
-dans la cellule où il commence et s'y dessine sur sa durée, à la minute près, en descendant sur les
-lignes suivantes (la position est calculée sur l'heure murale, alignée sur les heures des lignes). Il
-est coupé aux bords de la grille ; celui qui en sort entièrement garde un bloc court dans le premier ou
-le dernier créneau, et celui qui court sur un jour suivant affiché reprend en haut de cette colonne (avec
-`Load`, l'hôte renvoie donc aussi ceux qui commencent avant la plage demandée et s'y prolongent), rien
-n'est caché. Un bloc mesure au moins un demi-créneau pour rester lisible, et
-aucune ligne n'y est coupée en hauteur : sous un créneau il n'affiche que son titre sur une ligne, sous
-deux créneaux son heure et une ligne de titre, avec points de suspension. L'heure reste lue par les
-technologies d'assistance, et le `title` du bloc donne l'horaire et le titre complet. Le
-jour courant est teinté et porte `aria-current="date"` dans toutes les vues.
+The time grid is a table: one line per slot, one column per day. An appointment stays
+in the cell where it starts and is drawn there over its duration, to the minute, going down over the
+following lines (the position is computed on the wall clock time, aligned with the times of the lines). It
+is cut at the edges of the grid; one that lies entirely outside keeps a short block in the first or
+the last slot, and one that runs over a following displayed day resumes at the top of that column (with
+`Load`, the host therefore also returns those that start before the requested range and extend into it), nothing
+is hidden. A block measures at least half a slot to stay readable, and
+no line in it is cut in height: under one slot it only displays its title on one line, under
+two slots its time and one title line, with an ellipsis. The time is still read by
+assistive technologies, and the `title` of the block gives the time range and the full title. The
+current day is tinted and carries `aria-current="date"` in all views.
 
-Sous la CSP stricte, aucun attribut `style` : la position et la hauteur sont écrites chiffre par
-chiffre en centièmes de créneau par des classes (`lyra-scheduler__at-*`, `lyra-scheduler__len-*`),
-un ensemble fini que la feuille additionne. Les rendez-vous qui partagent du temps se placent côte à
-côte (`lyra-scheduler__lanes-*`, `lyra-scheduler__lane-*`, huit colonnes au plus, la dernière étant
-partagée au-delà). Un bloc très court qui ne chevauche rien mais occuperait la même hauteur qu'un
-voisin prend aussi une colonne, sans la marque de chevauchement.
+Under the strict CSP, no `style` attribute: the position and the height are written digit by
+digit in hundredths of a slot by classes (`lyra-scheduler__at-*`, `lyra-scheduler__len-*`),
+a finite set that the stylesheet adds up. The appointments that share time are placed side by
+side (`lyra-scheduler__lanes-*`, `lyra-scheduler__lane-*`, eight columns at most, the last one being
+shared beyond that). A very short block that overlaps nothing but would occupy the same height as a
+neighbor also takes a column, without the overlap mark.
 
-Un rendez-vous qui en chevauche un autre porte `lyra-scheduler__appointment--overlapping` (un contour
-tireté d'alerte) et un texte masqué qui nomme les autres, entendu par les technologies
-d'assistance. L'hôte obtient les mêmes paires avec `LyraSchedulerOverlap.Find(appointments)`, qui
-compare des instants : deux rendez-vous qui se touchent ne se chevauchent pas. Ce calcul est pur et ne
-dépend pas du rendu ; l'hôte l'appelle sur ses données, et `Class` lui permet de marquer lui-même un
-rendez-vous selon sa propre règle. Aucun événement n'est levé pendant un glissé : le déplacement n'est
-rapporté qu'au dépôt, et un chevauchement se constate après que l'hôte l'a appliqué.
+An appointment that overlaps another carries `lyra-scheduler__appointment--overlapping` (a dashed
+warning outline) and a hidden text that names the others, heard by assistive
+technologies. The host obtains the same pairs with `LyraSchedulerOverlap.Find(appointments)`, which
+compares instants: two appointments that touch do not overlap. This calculation is pure and does
+not depend on rendering; the host calls it on its data, and `Class` allows it to mark an
+appointment itself according to its own rule. No event is raised during a drag: the move is only
+reported on drop, and an overlap is observed after the host has applied it.
 
-`ShowOverlaps="false"` retire cette marque et ce texte (les colonnes côte à côte restent), pour un
-hôte dont la règle du chevauchement diffère, par exemple une capacité d'exécuteurs. L'hôte qui
-calcule ses chevauchements renseigne `LyraSchedulerAppointment.OverlapText` : ce texte remplace celui
-du planificateur et marque le rendez-vous, quel que soit `ShowOverlaps` (nul ou blanc : marque du
-planificateur).
+`ShowOverlaps="false"` removes this mark and this text (the side by side columns remain), for a
+host whose overlap rule differs, for example a capacity of runners. The host that
+computes its own overlaps fills in `LyraSchedulerAppointment.OverlapText`: this text replaces that
+of the scheduler and marks the appointment, whatever `ShowOverlaps` (null or blank: mark of the
+scheduler).
 
-Pendant un glissé ou un déplacement au clavier, les blocs laissent passer le pointeur : un dépôt vise
-la cellule sous le pointeur, même couverte par un bloc.
+During a drag or a keyboard move, the blocks let the pointer through: a drop targets
+the cell under the pointer, even when covered by a block.
 
-Avec `DayEnd` antérieur à `DayStart`, par exemple de 20:00 à 08:00, la colonne d'un jour porte sa
-soirée et le matin suivant : un rendez-vous de 01:00 le mardi est dans la colonne du lundi, et la
-premier créneau de la nouvelle date est précédé d'un filet plus marqué (le trait du haut de sa ligne, ou le trait de fin du créneau qui le précède en `Horizontal`). Le matin du premier jour affiché
-appartient à la colonne précédente, qui n'est pas affichée. `Load` reçoit une fin de plage prolongée
-jusqu'à `DayEnd` le lendemain du dernier jour, `OnSlotClick` et `OnAppointmentMove` rapportent la
-vraie date. Le jour de la vue reste le jour calendaire : à 02:00, « Aujourd'hui » va à la nuit qui
-commence le soir même, pas à celle en cours.
+With `DayEnd` earlier than `DayStart`, for example from 20:00 to 08:00, the column of a day carries its
+evening and the following morning: an appointment at 01:00 on Tuesday is in Monday's column, and the
+first slot of the new date is preceded by a heavier line (the top stroke of its line, or the end stroke of the preceding slot in `Horizontal`). The morning of the first displayed day
+belongs to the previous column, which is not displayed. `Load` receives a range end extended
+up to `DayEnd` on the day after the last day, `OnSlotClick` and `OnAppointmentMove` report the
+real date. The day of the view remains the calendar day: at 02:00, "Today" goes to the night that
+starts that same evening, not to the one in progress.
 
-Avec `OnSlotClick`, chaque créneau porte, sous ses rendez-vous, un bouton transparent qui couvre sa
-cellule : un clic sur un rendez-vous reste le sien, un clic ailleurs dans la cellule (la date
-comprise) active le créneau. Le bouton est un vrai `<button>`, atteint par Tab et activé par Entrée
-ou Espace, nommé par la date et l'heure (« Nouveau rendez-vous : mardi 9 juin 2026 09:00 », la date
-seule pour un jour entier) ; survolé ou focalisé, il se teinte et montre une marque +. Un créneau de
-la grille va de son début à son début plus `SlotDuration`, le dernier s'arrêtant à `DayEnd` ; un jour
-entier va de minuit à minuit. Les bornes portent le décalage du fuseau de l'agenda ce jour-là, comme
-un déplacement. Les boutons disparaissent pendant qu'un rendez-vous est saisi pour être déplacé, et
-reviennent ensuite. Chaque créneau étant un arrêt de tabulation, une semaine de 8 h à 18 h en compte
-70 : il n'y a pas de navigation par flèches entre créneaux.
+With `OnSlotClick`, each slot carries, under its appointments, a transparent button that covers its
+cell: a click on an appointment remains its own, a click elsewhere in the cell (the date
+included) activates the slot. The button is a real `<button>`, reached by Tab and activated by Enter
+or Space, named by the date and time ("Nouveau rendez-vous : mardi 9 juin 2026 09:00", the date
+alone for a whole day); hovered or focused, it takes a tint and shows a + mark. A slot of
+the grid goes from its start to its start plus `SlotDuration`, the last one stopping at `DayEnd`; a whole
+day goes from midnight to midnight. The bounds carry the offset of the calendar time zone on that day, like
+a move. The buttons disappear while an appointment is picked up to be moved, and
+come back afterwards. Since each slot is a tab stop, a week from 8 h to 18 h counts
+70: there is no arrow key navigation between slots.
 
-Avec `MarkPastSlots`, le passé porte la classe `lyra-scheduler__past` : des hachures diagonales,
-un motif et non une couleur seule, lisibles par une personne qui ne distingue pas les teintes, posées
-par-dessus la teinte du jour courant ou d'une cible de dépôt. L'instant présent est lu sur le
-`TimeProvider` de l'hôte (l'horloge système sinon), dans le fuseau de l'agenda : un test fixe
-l'heure en enregistrant son propre `TimeProvider`. Le créneau en cours n'est pas marqué. Le marquage
-est visuel : les boutons de créneau restent actifs dans le passé, l'hôte décide s'il accepte une
-création à une date passée.
+With `MarkPastSlots`, the past carries the `lyra-scheduler__past` class: diagonal hatching,
+a pattern and not a color alone, readable by a person who does not distinguish hues, laid
+over the tint of the current day or of a drop target. The present instant is read from the
+host's `TimeProvider` (the system clock otherwise), in the calendar time zone: a test fixes
+the time by registering its own `TimeProvider`. The slot in progress is not marked. The marking
+is visual: the slot buttons stay active in the past, the host decides whether it accepts a
+creation at a past date.
 
-L'agenda ne modifie jamais `Items` : un déplacement est rapporté et l'hôte l'applique (et
-l'enregistre), le rendez-vous restant à sa place sinon. Il se fait de deux façons :
+The calendar never modifies `Items`: a move is reported and the host applies it (and
+saves it), the appointment staying in its place otherwise. It is done in two ways:
 
-- **Glisser-déposer** sur un créneau de la grille, ou sur un jour de la semaine en liste ou du mois.
-- **Sans glisser**, au clavier, au doigt ou à la souris : le bouton ⇄ du rendez-vous (« Déplacer
-  Revue ») le saisit, chaque créneau ou jour affiche alors un bouton « Placer ici » (nommé « Placer
-  ici : Revue, mercredi 10 juin 2026 10:00 ») qui l'y dépose ; Échap ou « Annuler le déplacement » le remet. La saisie reste active quand on change de
-  période, si bien qu'un rendez-vous peut changer de semaine. Chaque étape est annoncée par une
-  région live.
+- **Drag and drop** onto a slot of the grid, or onto a day of the week as a list or of the month.
+- **Without dragging**, with the keyboard, finger or mouse: the ⇄ button of the appointment ("Move
+  Review") picks it up, each slot or day then displays a "Place here" button (named "Place
+  here: Review, Wednesday 10 June 2026 10:00") that drops it there; Escape or "Cancel the move" puts it back. The appointment stays picked up when the
+  period changes, so that an appointment can change week. Each step is announced by a
+  live region.
 
-Un créneau donne le nouveau début ; un jour garde l'heure du rendez-vous. La durée ne change jamais,
-et un dépôt à l'endroit où il commence déjà ne rapporte rien. La vue jour sans grille n'offre pas de
-destination. `lyra-scheduler.js` n'est chargé que si `OnAppointmentMove` est posé, et ne fait que
-donner au glisser les données que certains navigateurs exigent pour le commencer, puis marquer la
-racine de `data-lyra-scheduler-carrying` à la tâche qui suit le `dragstart`, jusqu'au `dragend` ou au
-dépôt ; il n'écrit aucun style. Les blocs ne laissent passer le pointeur vers les cellules que sous
-cette marque : un bloc devenu transparent au pointeur pendant son `dragstart` voit son glisser
-abandonné par certains Chromium (celui de Playwright 1.63), et un bloc d'une heure ne pourrait alors
-pas être posé sur sa propre demi-heure.
+A slot gives the new start; a day keeps the time of the appointment. The duration never changes,
+and a drop at the place where it already starts reports nothing. The day view without grid offers no
+destination. `lyra-scheduler.js` is loaded only if `OnAppointmentMove` is set, and only
+gives the drag the data that some browsers require to start it, then marks the
+root with `data-lyra-scheduler-carrying` in the task that follows `dragstart`, until `dragend` or the
+drop; it writes no style. The blocks let the pointer through to the cells only under
+this mark: a block that became transparent to the pointer during its `dragstart` sees its drag
+abandoned by some Chromium builds (that of Playwright 1.63), and a one-hour block could then
+not be placed on its own half hour.
 
-Dans la grille horaire (vues jour et semaine, les deux orientations), la cellule visée par un glissé porte le
-tireté habituel (`lyra-scheduler__drop`) et, quand le dépôt y déplacerait vraiment le rendez-vous, une ligne
-d'atterrissage : un élément à part (`lyra-scheduler__drop-line`, posé en absolu dans la cellule, sans bordure d'un
-seul côté ni attribut `style`), à l'heure de début du créneau, sur toute la largeur de la colonne du jour (sur toute
-la hauteur de la ligne du jour en `Horizontal`), avec l'heure à côté (`lyra-scheduler__drop-time`, formatée comme
-les en-têtes de créneaux, avec `Culture`). Elle suit le pointeur créneau par créneau, avec le même arrondi que le
-dépôt, et disparaît au dépôt et quand le glissé s'arrête sans dépôt (Échap, dépôt hors des cellules). Un créneau où le
-dépôt ne changerait rien (celui où le rendez-vous commence déjà) ne montre pas de ligne, comme il n'offre pas de
-bouton « Placer ici » ; la région live dit alors que le rendez-vous reste à sa place. La couleur lit les jetons
-`--lyra-color-accent-fill` et `--lyra-color-on-accent-fill`, claire comme sombre. Quand le glissé sort du planificateur,
-`lyra-scheduler.js` pose `data-lyra-scheduler-outside` sur la racine (retirée au prochain `dragover` dedans ou à la fin
-du glissé) et la feuille de style masque la ligne : la dernière cellule entrée reste la cible tant que le glissé dure.
-Un navigateur qui ne donne pas la destination d'un `dragleave` fait aussi clignoter la ligne entre deux cellules,
-jusqu'au `dragover` qui suit. À chaque nouveau créneau, la région live annonce « Relâchez pour déplacer Revue au mardi 9
-juin 2026 11:00 » (texte `SchedulerDropAt`, dans les 24 langues), ou que le rendez-vous reste à sa place ; un glissé
-interrompu l'annonce aussi. Aucun paramètre public : la ligne est toujours là. Les vues sans grille horaire (liste, mois)
-gardent le seul tireté.
+In the time grid (day and week views, both orientations), the cell targeted by a drag carries the
+usual dashed outline (`lyra-scheduler__drop`) and, when the drop would really move the appointment there, a
+landing line: a separate element (`lyra-scheduler__drop-line`, positioned absolutely in the cell, without a one-sided
+border or a `style` attribute), at the start time of the slot, across the whole width of the day column (across
+the whole height of the day line in `Horizontal`), with the time next to it (`lyra-scheduler__drop-time`, formatted like
+the slot headers, with `Culture`). It follows the pointer slot by slot, with the same rounding as the
+drop, and disappears on drop and when the drag stops without a drop (Escape, drop outside the cells). A slot where the
+drop would change nothing (the one where the appointment already starts) shows no line, just as it offers no
+"Place here" button; the live region then says that the appointment stays in its place. The color reads the tokens
+`--lyra-color-accent-fill` and `--lyra-color-on-accent-fill`, light and dark alike. When the drag leaves the scheduler,
+`lyra-scheduler.js` sets `data-lyra-scheduler-outside` on the root (removed at the next `dragover` inside or at the end
+of the drag) and the stylesheet masks the line: the last cell entered remains the target as long as the drag lasts.
+A browser that does not give the destination of a `dragleave` also makes the line flicker between two cells,
+until the `dragover` that follows. At each new slot, the live region announces "Release to move Review to Tuesday 9
+June 2026 11:00" (text `SchedulerDropAt`, in the 24 languages), or that the appointment stays in its place; an
+interrupted drag announces it too. No public parameter: the line is always there. The views without time grid (list, month)
+keep the dashed outline only.
 
-## Frise : `LyraTimeline`
+## Timeline: `LyraTimeline`
 
-| Paramètre | Rôle |
+| Parameter | Role |
 | --- | --- |
-| `Layout` | `End` (défaut) : la ligne court sur le bord de début, les entrées après elle. `Start` : la ligne sur le bord de fin, les entrées avant elle, alignées contre elle. `AlternateEnd` : la ligne au milieu, les entrées de part et d'autre, chacune son tour, la première du côté de fin. `AlternateStart` : de même, la première du côté de début. |
-| `Label` | Nom accessible de la frise (`string?`, texte localisé par défaut). |
+| `Layout` | `End` (default): the line runs along the start edge, the entries after it. `Start`: the line along the end edge, the entries before it, aligned against it. `AlternateEnd`: the line in the middle, the entries on either side, each in turn, the first on the end side. `AlternateStart`: likewise, the first on the start side. |
+| `Label` | Accessible name of the timeline (`string?`, localized text by default). |
 
-Chaque entrée est un `LyraTimelineItem` : un titre (`Title`, `string?`, niveau de titre réglable par `Level`), une date, ou un texte de date à sa place, et un contenu libre.
+Each entry is a `LyraTimelineItem`: a title (`Title`, `string?`, heading level adjustable through `Level`), a date, or a date text in its place, and free content.
 
-`ChildContent` d'`LyraTimeline` reçoit les `LyraTimelineItem` ; celui d'`LyraTimelineItem` est le corps de l'entrée. `DateText` (`string?`) est la date telle que l'hôte la dit (« hier »), montrée à la place de la `Date` mise en forme.
+`ChildContent` of `LyraTimeline` receives the `LyraTimelineItem`s; that of `LyraTimelineItem` is the body of the entry. `DateText` (`string?`) is the date as the host says it ("yesterday"), shown in place of the formatted `Date`.
 
-Les côtés suivent le sens de lecture : `Start` est à gauche en français, à droite dans une langue lue
-de droite à gauche. L'alternance est tirée du rang de l'entrée dans la liste par la feuille de style,
-si bien qu'une entrée insérée au milieu décale les suivantes sans rendu supplémentaire. La frise
-alternée est son propre conteneur (`container-type: inline-size`) : plus étroite que 30rem, elle
-empile ses entrées après la ligne, quelle que soit la largeur de la fenêtre.
+The sides follow the reading direction: `Start` is on the left in French, on the right in a language read
+from right to left. The alternation is derived from the rank of the entry in the list by the stylesheet,
+so that an entry inserted in the middle shifts the following ones without an extra rendering. The alternating
+timeline is its own container (`container-type: inline-size`): narrower than 30rem, it
+stacks its entries after the line, whatever the width of the window.
 
-## Gantt : `LyraGantt`
+## Gantt: `LyraGantt`
 
 ```razor
-<LyraGantt Tasks="Taches" @bind-View="Vue" @bind-Value="Choisie" OnTaskClick="Ouvrir" />
+<LyraGantt Tasks="Tasks" @bind-View="View" @bind-Value="Selected" OnTaskClick="Open" />
 ```
 
-Une tâche est un `LyraGanttTask` : `Id`, `Title`, `Start` et `End` (`DateOnly`, le dernier jour
-inclus), `Progress` (0 à 1), `Group`, `DependsOn` (identifiants des tâches à finir avant elle) et
-`ColorIndex` (rang dans la palette des graphiques).
+A task is a `LyraGanttTask`: `Id`, `Title`, `Start` and `End` (`DateOnly`, the last day
+included), `Progress` (0 to 1), `Group`, `DependsOn` (identifiers of the tasks to finish before it) and
+`ColorIndex` (rank in the chart palette).
 
-| Paramètre | Rôle |
+| Parameter | Role |
 | --- | --- |
-| `Tasks` | Les tâches, dans l'ordre des lignes. |
-| `View` / `ViewChanged` | Zoom (`LyraCalendarView`, comme `LyraScheduler.View`) : `Day` (une colonne par jour, fins de semaine grisées), `Week` (défaut, semaines ISO, du lundi) ou `Month`. |
-| `ShowViewPicker` | Le choix jour, semaine, mois au-dessus du graphique ; sans liaison, le graphique garde le zoom choisi. |
-| `ShowGroups` | Range les tâches sous leur groupe, chacun avec une barre qui couvre ses tâches ; les tâches sans groupe viennent d'abord. |
-| `ShowDependencies` | Une flèche de la fin de chaque tâche attendue au début de la tâche qui l'attend ; quand la seconde commence trop tôt, la flèche revient par l'intervalle entre les deux lignes. Un identifiant inconnu est ignoré. |
-| `ShowToday` | Un trait pointillé au milieu de la colonne du jour, lu sur le `TimeProvider` de l'hôte (l'horloge système sinon) et converti dans `TimeZone`. |
-| `TimeZone` | Le fuseau qui décide quel jour est aujourd'hui (`TimeZoneInfo`, le fuseau local du processus par défaut, donc celui du serveur en rendu serveur : à renseigner avec celui du lecteur, comme `LyraScheduler.TimeZone`). Jamais nul. |
-| `Value` / `ValueChanged` | L'identifiant (`string?`) de la tâche choisie : sa barre est contournée et `aria-pressed`. Un clic, Entrée ou Espace sur une autre tâche la choisit et lève `ValueChanged` ; sans liaison, le graphique garde la tâche cliquée. |
-| `OnTaskClick` | La tâche activée par clic, Entrée ou Espace, qu'elle soit déjà choisie ou non. |
-| `Label`, `Culture` | Nom accessible (`string?`, « Diagramme de Gantt » par défaut) et culture (`CultureInfo?`) des mois, numéros et en-têtes de semaine et dates. |
+| `Tasks` | The tasks, in row order. |
+| `View` / `ViewChanged` | Zoom (`LyraCalendarView`, like `LyraScheduler.View`): `Day` (one column per day, weekends greyed), `Week` (default, ISO weeks, starting Monday) or `Month`. |
+| `ShowViewPicker` | The day, week, month choice above the chart; without binding, the chart keeps the chosen zoom. |
+| `ShowGroups` | Arranges the tasks under their group, each with a bar that covers its tasks; the tasks without a group come first. |
+| `ShowDependencies` | An arrow from the end of each awaited task to the start of the task that awaits it; when the second one starts too early, the arrow comes back through the gap between the two rows. An unknown identifier is ignored. |
+| `ShowToday` | A dotted line in the middle of today's column, read from the host's `TimeProvider` (the system clock otherwise) and converted into `TimeZone`. |
+| `TimeZone` | The time zone that decides which day is today (`TimeZoneInfo`, the local time zone of the process by default, therefore that of the server in server rendering: to be filled in with that of the reader, like `LyraScheduler.TimeZone`). Never null. |
+| `Value` / `ValueChanged` | The identifier (`string?`) of the chosen task: its bar is outlined and `aria-pressed`. A click, Enter or Space on another task chooses it and raises `ValueChanged`; without binding, the chart keeps the clicked task. |
+| `OnTaskClick` | The task activated by click, Enter or Space, whether it is already chosen or not. |
+| `Label`, `Culture` | Accessible name (`string?`, "Gantt chart" by default) and culture (`CultureInfo?`) of the months, week numbers and headers, and dates. |
 
-Le graphique refuse, par une `ArgumentException` dont le message nomme le défaut, ce qu'il ne saurait
-dessiner : deux tâches de même `Id` (l’identifiant désigne une tâche pour `Value` et `DependsOn`) et un intervalle de plus de 36 500 jours entre la
-première et la dernière date (une date de remplacement `0001-01-01` à côté de dates réelles en est la
-cause habituelle : son en-tête compterait des millions de cellules). Des dates proches des bornes du calendrier
-(`0001-01-01`, `9999-12-31`) se dessinent : l’axe et ses marges s’arrêtent au premier et au dernier jour, et une barre
-qui touche le dernier jour finit au bord du graphique.
+The chart refuses, with an `ArgumentException` whose message names the fault, what it could not
+draw: two tasks with the same `Id` (the identifier designates a task for `Value` and `DependsOn`) and a span of more than 36,500 days between the
+first and the last date (a placeholder date `0001-01-01` next to real dates is the
+usual cause: its header would count millions of cells). Dates close to the bounds of the calendar
+(`0001-01-01`, `9999-12-31`) are drawn: the axis and its margins stop at the first and last day, and a bar
+that touches the last day ends at the edge of the chart.
 
-L'axe couvre les tâches avec une marge : deux jours avant et deux après au zoom jour, une semaine
-entière de part et d'autre au zoom semaine, les mois entiers au zoom mois. Un jour mesure 32, 14 ou
-4 pixels selon le zoom : le graphique s'élargit et défile en largeur dans son cadre, la colonne des
-noms restant en place. Les deux colonnes partagent une hauteur de ligne fixe en pixels (36, en-tête
-44), reprise dans la feuille de style. Un libellé tient dans sa barre quand il y entre, sinon il suit
-la barre ; un halo de la couleur de surface le garde lisible sur la partie remplie comme sur la grille.
+The axis covers the tasks with a margin: two days before and two after at day zoom, a whole
+week on either side at week zoom, whole months at month zoom. A day measures 32, 14 or
+4 pixels depending on the zoom: the chart widens and scrolls horizontally in its frame, the column of
+names staying in place. The two columns share a fixed row height in pixels (36, header
+44), repeated in the stylesheet. A label stays in its bar when it fits in it, otherwise it follows
+the bar; a halo in the surface color keeps it readable on the filled part as on the grid.
 
-Accessibilité : chaque barre porte un vrai `<button>` placé par un `foreignObject`, atteint par Tab,
-activé nativement par Entrée et Espace, nommé par son titre, ses dates, son avancement et ce qu'il
-attend (« Serveur, du 14 septembre 2026 au 30 septembre 2026, 20 % fait, après Entretiens
-utilisateurs »). Le dessin lui-même est masqué aux technologies d'assistance.
+Accessibility: each bar carries a real `<button>` placed by a `foreignObject`, reached by Tab,
+activated natively by Enter and Space, named by its title, its dates, its progress and what it
+awaits ("Server, from 14 September 2026 to 30 September 2026, 20% done, after User
+interviews"). The drawing itself is hidden from assistive technologies.
 
-## Déroulement : `LyraStepTimeline`
+## Step progression: `LyraStepTimeline`
 
-Le déroulement d'une exécution, sur le modèle de celui des pipelines d'une application cliente : une ligne par étape,
-son nom à gauche, une piste grise sur toute la durée de l'exécution, une barre colorée à l'endroit et
-sur la durée où l'étape a tourné, la durée à droite, et sous les barres la liste des étapes jamais
-démarrées (« Jamais démarrées : Confirm, Record release »), nommées plutôt que dessinées puisqu'elles
-n'ont occupé aucun temps. L'en-tête porte `0s` et la durée totale (`20m15`).
+The progression of a run, modelled on that of the pipelines of a consuming application: one line per step,
+its name on the left, a grey track over the whole duration of the run, a colored bar at the place and
+over the duration where the step ran, the duration on the right, and under the bars the list of the steps never
+started ("Never started: Confirm, Record release"), named rather than drawn since they
+took no time. The header carries `0s` and the total duration (`20m15`).
 
-`Steps` (`IReadOnlyList<LyraStepTimelineStep>`) liste les étapes, dans l'ordre où les lignes les montrent.
+`Steps` (`IReadOnlyList<LyraStepTimelineStep>`) lists the steps, in the order in which the lines show them.
 
-Une étape est un `LyraStepTimelineStep(Name, StartedAt, CompletedAt, Status, Secondary)` :
-`StartedAt` nul la range parmi les jamais démarrées, `CompletedAt` nul avec le statut `Running` la fait
-courir jusqu'à l'instant présent (le `TimeProvider` de l'hôte, l'horloge système sinon), `Secondary` met son nom en italique et en gris
-(préparation, nettoyage). `LyraStepTimelineStatus` donne la couleur : `Success` succès, `Failed`
-danger, `Running` accent, `Skipped` et
-`Cancelled` bordure.
+A step is a `LyraStepTimelineStep(Name, StartedAt, CompletedAt, Status, Secondary)`:
+a null `StartedAt` puts it among those never started, a null `CompletedAt` with the `Running` status makes it
+run up to the present instant (the host's `TimeProvider`, the system clock otherwise), `Secondary` puts its name in italics and grey
+(preparation, cleanup). `LyraStepTimelineStatus` gives the color: `Success` success, `Failed`
+danger, `Running` accent, `Skipped` and
+`Cancelled` border.
 
-`Columns` ajoute à droite des durées des colonnes de valeurs alignées d'une ligne à l'autre
-(`LyraStepTimelineColumn(Title, Value)`, avec `Description` en infobulle de l'en-tête) : la durée
-habituelle d'une étape, sa dernière durée, ce qu'elle a consommé. Une cellule sans valeur reste vide à sa
-place ; une colonne qu'aucune étape ne remplit n'est pas dessinée. L'en-tête étant masqué aux
-technologies d'assistance, chaque valeur est lue avec son titre (« Habituelle : 1m40 »).
-`LyraStepTimelineStep.ExpectedDuration` fait remplir la barre d'une étape en cours jusqu'à sa durée
-habituelle, puis une seconde couche repartant de la gauche mesure le dépassement, pleine au double ; la
-proportion est lue (« 50 % de la durée habituelle écoulés », « au-delà de la durée habituelle »). Une
-étape terminée n'a pas de remplissage.
+`Columns` adds, to the right of the durations, columns of values aligned from one line to another
+(`LyraStepTimelineColumn(Title, Value)`, with `Description` as a tooltip of the header): the usual
+duration of a step, its last duration, what it consumed. A cell without a value stays empty in its
+place; a column that no step fills is not drawn. Since the header is hidden from
+assistive technologies, each value is read with its title ("Usual: 1m40").
+`LyraStepTimelineStep.ExpectedDuration` makes the bar of a running step fill up to its usual
+duration, then a second layer starting again from the left measures the overrun, full at twice the duration; the
+proportion is read ("50% of the usual duration elapsed", "beyond the usual duration"). A
+finished step has no fill.
 
-L'axe va du premier début à la dernière fin. Une étape trop brève garde 0,6 % de largeur pour rester
-visible, une fin antérieure à son début (horloges en désaccord) est ramenée à une durée nulle, et une
-exécution sans durée donne à chaque barre toute la largeur. Les durées s'écrivent comme dans un
-journal : `42s`, `3m05`, `1h20`. Chaque ligne annonce son statut et son départ par un texte réservé
-aux lecteurs d'écran (« en échec, démarrée à 1m00, durée 2m00 »).
+The axis goes from the first start to the last end. A step that is too brief keeps 0.6% of the width to stay
+visible, an end earlier than its start (clocks in disagreement) is brought back to a zero duration, and a
+run without duration gives each bar the whole width. Durations are written as in a
+log: `42s`, `3m05`, `1h20`. Each line announces its status and its start through a text reserved
+for screen readers ("failed, started at 1m00, lasting 2m00").
 
-## Expression cron : `LyraCronEditor`
+## Cron expression: `LyraCronEditor`
 
 ```razor
-<LyraCronEditor @bind-Value="Planification" Format="LyraCronFormat.WithSeconds" TimeZoneLabel="UTC" />
+<LyraCronEditor @bind-Value="Schedule" Format="LyraCronFormat.WithSeconds" TimeZoneLabel="UTC" />
 ```
 
-Un éditeur d'expression cron lié à un `string` (`Value`/`ValueChanged`/`ValueExpression`, donc dans un `EditForm`
-comme les autres champs). Il sert à planifier un redémarrage de serveur ou des pipelines de nuit
-(`0 30 1 * * 1,5`, six champs avec secondes, en UTC) : on règle une planification sans connaître la syntaxe,
-et la syntaxe reste disponible.
+A cron expression editor bound to a `string` (`Value`/`ValueChanged`/`ValueExpression`, therefore in an `EditForm`
+like the other fields). It is used to schedule a server restart or nightly pipelines
+(`0 30 1 * * 1,5`, six fields with seconds, in UTC): a schedule is set without knowing the syntax,
+and the syntax remains available.
 
-| Paramètre | Rôle |
+| Parameter | Role |
 | --- | --- |
-| `Value` / `ValueChanged` | L'expression. Nulle ou vide : aucune planification, aucun choix n'est sélectionné, l'éditeur montre « Aucune planification définie » et la valeur ne change pas tant qu'un choix n'est pas fait ; « Tous les jours » écrit alors minuit (`0 0 * * *`). L'éditeur montre ce que l'hôte détient : voir « Refuser une valeur » ci-dessous. |
-| `Format` | `LyraCronFormat.Standard` (défaut) : cinq champs (minute, heure, jour du mois, mois, jour de la semaine). `LyraCronFormat.WithSeconds` : six champs, les secondes d'abord. Un changement de format montre aussitôt la dernière valeur passée par l'hôte, lue dans le nouveau format, même pendant un enregistrement ou à la place d'un texte inachevé ; une expression de l'autre format est une erreur affichée, jamais réécrite. |
-| `TimeZone` | Le fuseau (`TimeZoneInfo?`, UTC si nul) dans lequel les champs sont lus, donc celui des prochaines exécutions. |
-| `TimeZoneLabel` | Le nom du fuseau écrit sous le sens de la planification (`string?`) ; l'identifiant de `TimeZone` (`UTC` par défaut) si nul. |
-| `Label` | Nomme le groupe ; nul, le libellé de l'`LyraFormField` englobant (par `aria-labelledby`), sinon « Planification ». |
-| `Disabled`, `ReadOnly` | Désactive tous les champs ; ou montre la planification, son sens et ses exécutions sans laisser l'expression changer. |
+| `Value` / `ValueChanged` | The expression. Null or empty: no schedule, no choice is selected, the editor shows "No schedule set" and the value does not change until a choice is made; "Every day" then writes midnight (`0 0 * * *`). The editor shows what the host holds: see "Refusing a value" below. |
+| `Format` | `LyraCronFormat.Standard` (default): five fields (minute, hour, day of month, month, day of week). `LyraCronFormat.WithSeconds`: six fields, seconds first. A change of format immediately shows the last value passed by the host, read in the new format, even during a save or in place of an unfinished text; an expression of the other format is a displayed error, never rewritten. |
+| `TimeZone` | The time zone (`TimeZoneInfo?`, UTC if null) in which the fields are read, therefore that of the next runs. |
+| `TimeZoneLabel` | The name of the time zone written under the meaning of the schedule (`string?`); the identifier of `TimeZone` (`UTC` by default) if null. |
+| `Label` | Names the group; when null, the label of the enclosing `LyraFormField` (through `aria-labelledby`), otherwise "Schedule". |
+| `Disabled`, `ReadOnly` | Disables all the fields; or shows the schedule, its meaning and its runs without letting the expression change. |
 
-`Id`, `Class`, `Size` et `PresetName` sont ceux de `LyraInputBase` ([public-api-conventions.md](public-api-conventions.md)).
+`Id`, `Class`, `Size` and `PresetName` are those of `LyraInputBase` ([public-api-conventions.md](public-api-conventions.md)).
 
-- **Choix simples** (une barre de sélection) : tous les jours à HH:MM ; des jours de la semaine choisis (sept boutons
-  à bascule, dans l'ordre de la culture, au moins un reste choisi) à HH:MM ; toutes les N heures à la minute voulue ; un jour
-  du mois (1 à 31) à HH:MM. Chacun n'affiche que ses réglages et écrit son expression dès qu'il est choisi (`30 1 * * 1,5`,
-  `0 */6 * * *`) ; avec `WithSeconds` le champ des secondes vaut 0. N vaut 1, 2, 3, 4, 6, 8 ou 12, les diviseurs de 24 :
-  `*/7` tourne à 0, 7, 14 et 21 h puis à minuit, trois heures après, ce n'est pas « toutes les 7 heures ». Un nombre
-  hors bornes est ramené à la borne et le champ montre le nombre retenu.
-- **Parcourir les choix ne perd rien** : les flèches du clavier sélectionnent chaque choix au passage, comme dans tout
-  groupe de boutons radio, et chacun écrit son expression. Tant qu'aucun réglage n'est modifié, l'expression de départ est
-  gardée : revenir sur « Avancé », ou sur le choix dont elle venait, la remet telle qu'elle était écrite. Modifier un réglage
-  (une heure, un jour) ou taper une expression valide en fait la nouvelle expression de départ ; un nombre ramené à celui qui
-  était déjà retenu ne modifie rien.
-- **Avancé** : le champ de l'expression brute, avec les noms des champs dans l'ordre. Chaque frappe est relue ;
-  tant que le texte n'est pas une expression valide du format, l'erreur s'affiche sous le champ (`role="alert"`, relié
-  par `aria-describedby`, champ marqué `aria-invalid`) et **la valeur liée n'est pas modifiée**. L'`EditContext` du formulaire porte
-  alors l'erreur : `EditForm` ne soumet pas l'ancienne valeur à la place du texte affiché. Une valeur liée invalide est
-  montrée telle quelle, avec son erreur, conservée, et retient aussi le formulaire ; un éditeur désactivé ou en lecture
-  seule ne le retient pas. Un choix simple fait après une frappe part des réglages de la dernière expression valide tapée, ou de
-  la valeur que l'hôte a passée depuis (il a refusé l'expression, ou changé la valeur pendant qu'un texte restait inachevé).
-- **Ce qui est montré est ce que l'hôte détient** : quand aucun enregistrement ne court et que l'hôte s'est rendu, le choix, ses
-  réglages, l'expression, son sens et les prochaines exécutions décrivent tous la valeur de l'hôte ; seul un texte inachevé fait
-  exception : il est montré sans sens ni exécutions et retient le formulaire. Prendre un choix écrit donc toujours
-  l'expression des réglages montrés (ou celle de départ, d'où ils viennent), et la passe à l'hôte si elle diffère de la sienne.
-- **Refuser une valeur** : l'hôte ne l'affecte pas, ou son `ValueChanged` échoue. Quand le dernier `ValueChanged` en cours a fini,
-  l'éditeur montre la dernière valeur que l'hôte lui a passée depuis le choix ou la frappe : l'ancienne s'il a refusé, une autre s'il
-  l'a normalisée. Un hôte qui ne s'est pas rendu depuis n'a rien refusé : son prochain rendu décide, ou l'échec de son gestionnaire.
-  Rien n'est écrit à l'écran pour dire pourquoi : le message est à l'hôte.
-  - Un hôte asynchrone **rend sa tâche** (`async Task`). Tant qu'un enregistrement court, l'éditeur garde ce qui est choisi ou tapé,
-    quelle que soit la valeur que l'hôte passe (au même `Format`) : l'ancienne, celle d'un enregistrement précédent
-    (normalisée, ou remise après un échec), ou une valeur venue d'ailleurs, qui n'est donc montrée qu'à la fin, si l'hôte la détient encore. La fin du dernier
-    enregistrement décide, dans quelque ordre qu'ils finissent.
-  - Un hôte optimiste (il affecte, enregistre, puis remet l'ancienne valeur en cas d'échec) ne remet l'ancienne que si sa valeur est encore
-    celle de l'enregistrement qui échoue, ou réaffecte la sienne quand le suivant réussit : l'éditeur montre à la fin ce que l'hôte détient.
-  - Sans la tâche (`async void`, ou une tâche lancée sans être attendue), `ValueChanged` finit aussitôt : la valeur pas encore affectée
-    passe pour un refus et l'ancienne revient. Affectée plus tard, elle est montrée comme une valeur venue d'ailleurs : si un choix simple
-    l'écrit (`0 4 * * *`), l'éditeur **quitte « Avancé » pour ce choix** et le champ où l'on tapait disparaît.
-  - Une exception du gestionnaire, immédiate ou tardive, va à l'`ErrorBoundary` englobant, sinon au moteur de rendu (sur Blazor Server, elle
-    ferme alors le circuit, comme celle d'un clic) : un hôte qui veut garder la page l'attrape et affiche son message.
-- **Un texte inachevé n'est jamais coupé par une valeur de l'hôte** : un texte tapé qui n'est pas encore une expression reste dans son
-  champ et retient le formulaire, que l'hôte repasse la même valeur ou une autre, pendant un enregistrement ou non. Choisir un choix
-  simple en sort. Un éditeur verrouillé (`Disabled` ou `ReadOnly`), où personne ne peut le finir, montre à sa place la valeur
-  de l'hôte (pendant un enregistrement, l'expression en cours d'enregistrement) ; le texte ne revient pas au déverrouillage. Un
-  changement de `Format` remplace aussi le texte par la valeur de l'hôte. Sans texte inachevé ni enregistrement en cours, une
-  valeur changée par l'hôte est montrée aussitôt.
-- **Remettre la valeur de l'hôte** à la place d'un texte inachevé : l'hôte appelle `EditContext.MarkAsUnmodified()` (ou
-  `MarkAsUnmodified(champ)`) et se rend ; l'éditeur reprend la valeur et libère le formulaire. Sans `EditContext`, ou pour passer à un autre
-  enregistrement, il change la `@key` de l'éditeur.
-  - Appelé **pendant un enregistrement**, `MarkAsUnmodified` ne remplace pas le texte inachevé : un gestionnaire qui vient d'enregistrer
-    l'appelle aussi, et rien ne distingue les deux. À la fin du dernier enregistrement l'éditeur garde le texte et marque de nouveau son
-    champ comme modifié (`OnFieldChanged` est donc levé) ; un `MarkAsUnmodified` appelé ensuite est suivi. Pour annuler sans
-    attendre, l'hôte change la `@key`. Sans texte inachevé, le champ reste non modifié.
-- **Lecture d'une expression existante** : une expression qu'un choix simple écrirait (aux équivalences près :
-  `*/6`, `0,6,12,18` ou `0-23/6` sont « toutes les 6 h »), est montrée avec ce choix et ses réglages ; toute autre expression
-  sélectionne « Avancé ». Rien n'est réécrit à la lecture.
-- **Pas pour un crontab Linux** : l'éditeur suit Cronos, où un jour doit convenir **aux deux** champs de jours. Le cron d'Unix
-  se contente de l'un des deux : `0 0 13 * 5` y tourne tous les 13 **et** tous les vendredis, alors que l'éditeur annonce les seuls
-  vendredis 13. Ne pas s'en servir pour écrire ou relire un crontab : le sens et les prochaines exécutions affichés y seraient faux.
-- **Syntaxe lue**, celle de Cronos (comparée à Cronos 0.13.0) : `*` et son synonyme `?`, seuls ou avec un pas (`*/n`), dans tous
-  les champs ; valeurs, plages `a-b`, listes, pas (`a-b/n`, `a/n`) ; une plage à l'envers fait le tour (`22-2`, `FRI-MON`,
-  `NOV-FEB`) ; noms anglais à trois lettres des mois et des jours, `7` pour dimanche. Une étoile ne se mélange pas à une liste
-  (`*,5` est refusé). Les champs sont séparés par des espaces ou des tabulations ; une espace insécable tapée ou collée est
-  remplacée par une espace ordinaire. Quand les deux champs de jours sont restreints, un jour doit convenir **aux deux** :
-  `0 0 13 * 5` est le vendredi 13, `0 3 1-7 * 0` le premier dimanche du mois. La lecture champ par champ le rappelle en toutes lettres.
-- **Syntaxe non lue** : `L`, `L-3`, `LW`, `15W` (jour du mois), `5L`, `5#2` (jour de la semaine) et les macros
-  (`@every_second`, `@every_minute`, `@hourly`, `@daily`, `@midnight`, `@weekly`, `@monthly`, `@yearly`, `@annually`). Cronos les
-  comprend : l'éditeur ne dit donc pas qu'elles sont fausses, il dit que l'aperçu est indisponible. Déjà liée, une telle
-  expression est conservée et le formulaire se soumet ; tapée, elle n'est pas écrite dans la valeur et retient le
-  formulaire. Le `H` de Cronos (répartition), qui exige une graine, est une erreur.
-- **Sens et prochaines exécutions** : une phrase dans la langue de l'interface (une phrase complète pour les quatre choix,
-  une lecture champ par champ pour une expression libre) et les cinq prochaines exécutions (`<time datetime>`), calculées par
-  l'éditeur sans dépendance (un lecteur interne, aucun paquet ajouté) à partir de l'horloge de l'hôte (`TimeProvider`),
-  dans `TimeZone`. La recherche porte sur environ neuf ans : une planification plus rare en montre moins de cinq (deux pour
-  `0 0 29 2 *`), ou aucune. Les changements d'heure suivent Cronos. Une heure locale qui n'existe pas (à Paris, le dernier
-  dimanche de mars) a lieu au premier instant après le saut. Dans l'heure répétée (le dernier dimanche d'octobre), une heure fixe
-  (`30 2 * * *`) n'a lieu qu'une fois, à son premier instant, et un intervalle (une étoile, une plage ou un pas dans les
-  secondes, les minutes ou les heures : `30 * * * *`, `0 */2 * * *`) a lieu aux deux passages. Les dates et les noms
-  de jours suivent `CurrentCulture`, les textes `CurrentUICulture` (les 24 langues du paquet).
-- **Accessibilité** : un groupe nommé, la barre de sélection et celle des N heures en `radiogroup`, des champs numériques nommés (« Heures »,
-  « Minutes »), des boutons de jour à `aria-pressed` et au nom complet du jour, une phrase en `role="status"`.
-  Aucun style en ligne ; la mise en page passe à la ligne dans un conteneur étroit.
+- **Simple choices** (a selection bar): every day at HH:MM; chosen days of the week (seven toggle
+  buttons, in the order of the culture, at least one stays chosen) at HH:MM; every N hours at the wanted minute; one day
+  of the month (1 to 31) at HH:MM. Each one displays only its settings and writes its expression as soon as it is chosen (`30 1 * * 1,5`,
+  `0 */6 * * *`); with `WithSeconds` the seconds field is 0. N is 1, 2, 3, 4, 6, 8 or 12, the divisors of 24:
+  `*/7` runs at 0, 7, 14 and 21 h then at midnight, three hours later, which is not "every 7 hours". A number
+  out of bounds is brought back to the bound and the field shows the number retained.
+- **Browsing the choices loses nothing**: the keyboard arrows select each choice on the way, as in any
+  radio button group, and each one writes its expression. As long as no setting is modified, the starting expression is
+  kept: coming back to "Advanced", or to the choice it came from, puts it back as it was written. Modifying a setting
+  (an hour, a day) or typing a valid expression makes it the new starting expression; a number brought back to the one that
+  was already retained modifies nothing.
+- **Advanced**: the field of the raw expression, with the names of the fields in order. Each keystroke is read again;
+  as long as the text is not a valid expression of the format, the error is displayed under the field (`role="alert"`, linked
+  by `aria-describedby`, field marked `aria-invalid`) and **the bound value is not modified**. The `EditContext` of the form then carries
+  the error: `EditForm` does not submit the old value in place of the displayed text. An invalid bound value is
+  shown as is, with its error, kept, and also holds the form; a disabled or read-only editor
+  does not hold it. A simple choice made after a keystroke starts from the settings of the last valid expression typed, or from
+  the value that the host has passed since (it refused the expression, or changed the value while a text remained unfinished).
+  After an unfinished text, a simple choice made during a save starts from the expression being saved.
+- **What is shown is what the host holds**: when no save is running and the host has rendered, the choice, its
+  settings, the expression, its meaning and the next runs all describe the value of the host; only an unfinished text is an
+  exception: it is shown without meaning or runs and holds the form. Taking a choice therefore always writes
+  the expression of the settings shown (or the starting one, which they come from), and passes it to the host if it differs from the host's.
+- **Refusing a value**: the host does not assign it, or its `ValueChanged` fails. When the last `ValueChanged` in progress has finished,
+  the editor shows the last value that the host passed to it since the choice or the keystroke: the old one if it refused, another one if it
+  normalized it. A host that has not rendered since has refused nothing: its next rendering decides, or the failure of its handler.
+  Nothing is written on the screen to say why: the message is up to the host.
+  - An asynchronous host **returns its task** (`async Task`). As long as a save is running, the editor keeps what is chosen or typed,
+    whatever the value that the host passes (with the same `Format`): the old one, that of an earlier save
+    (normalized, or put back after a failure), or a value from elsewhere, which is therefore only shown at the end, if the host still holds it. The end of the last
+    save decides, in whatever order they finish.
+  - While a save is in progress, a host that assigns the value only at the end still holds the old one, and submitting the form
+    then submits that old value: the host disables submission until the save has finished.
+  - An optimistic host (it assigns, saves, then puts the old value back in case of failure) puts the old one back only if its value is still
+    that of the save that fails, or reassigns its own when the next one succeeds: the editor shows at the end what the host holds.
+  - Without the task (`async void`, or a task started without being awaited), `ValueChanged` finishes immediately: the value not yet assigned
+    passes for a refusal and the old one comes back. Assigned later, it is shown as a value from elsewhere: if a simple choice
+    writes it (`0 4 * * *`), the editor **leaves "Advanced" for that choice** and the field being typed in disappears.
+  - An exception from the handler, immediate or late, goes to the enclosing `ErrorBoundary`, otherwise to the renderer (on Blazor Server, it
+    then closes the circuit, like that of a click): a host that wants to keep the page catches it and displays its message.
+- **An unfinished text is never cut off by a value from the host**: a typed text that is not yet an expression stays in its
+  field and holds the form, whether the host passes the same value again or another one, during a save or not. Choosing a simple
+  choice leaves it. A locked editor (`Disabled` or `ReadOnly`), where nobody can finish it, shows the value
+  of the host in its place (during a save, the expression being saved); the text does not come back on unlocking. A
+  change of `Format` also replaces the text with the value of the host. Without an unfinished text or a save in progress, a
+  value changed by the host is shown immediately.
+- **Putting the value of the host back** in place of an unfinished text: the host calls `EditContext.MarkAsUnmodified()` (or
+  `MarkAsUnmodified(champ)`) and renders; the editor takes the value back and releases the form. Without `EditContext`, or to move to another
+  record, it changes the `@key` of the editor.
+  - Called **during a save**, `MarkAsUnmodified` does not replace the unfinished text: a handler that has just saved
+    calls it too, and nothing distinguishes the two. At the end of the last save the editor keeps the text and marks its
+    field as modified again (`OnFieldChanged` is therefore raised); a `MarkAsUnmodified` called afterwards is followed. To cancel without
+    waiting, the host changes the `@key`. Without an unfinished text, the field stays unmodified.
+- **Reading an existing expression**: an expression that a simple choice would write (give or take equivalences:
+  `*/6`, `0,6,12,18` or `0-23/6` are "every 6 h"), is shown with that choice and its settings; any other expression
+  selects "Advanced". Nothing is rewritten on reading.
+- **Not for a Linux crontab**: the editor follows Cronos, where a day must match **both** day fields. Unix cron
+  is satisfied with either one: `0 0 13 * 5` runs there every 13th **and** every Friday, whereas the editor announces only
+  Fridays the 13th. Do not use it to write or review a crontab: the meaning and the next runs displayed would be wrong there.
+- **Syntax read**, that of Cronos (compared with Cronos 0.13.0): `*` and its synonym `?`, alone or with a step (`*/n`), in all
+  the fields; values, ranges `a-b`, lists, steps (`a-b/n`, `a/n`); a reversed range wraps around (`22-2`, `FRI-MON`,
+  `NOV-FEB`); three-letter English names of months and days, `7` for Sunday. A star cannot be mixed into a list
+  (`*,5` is refused). The fields are separated by spaces or tabs; a typed or pasted non-breaking space is
+  replaced with an ordinary space. When both day fields are restricted, a day must match **both**:
+  `0 0 13 * 5` is Friday the 13th, `0 3 1-7 * 0` the first Sunday of the month. The field by field reading says so in full words.
+- **Syntax not read**: `L`, `L-3`, `LW`, `15W` (day of month), `5L`, `5#2` (day of week) and the macros
+  (`@every_second`, `@every_minute`, `@hourly`, `@daily`, `@midnight`, `@weekly`, `@monthly`, `@yearly`, `@annually`). Cronos
+  understands them: the editor therefore does not say that they are wrong, it says that the preview is unavailable. When already bound, such an
+  expression is kept and the form submits; when typed, it is not written into the value and holds the
+  form. The Cronos `H` (spreading), which requires a seed, is an error.
+- **Meaning and next runs**: one sentence in the language of the interface (a complete sentence for the four choices,
+  a field by field reading for a free expression) and the next five runs (`<time datetime>`), computed by
+  the editor without a dependency (an internal reader, no added package) from the host's clock (`TimeProvider`),
+  in `TimeZone`. The search covers about nine years: a rarer schedule shows fewer than five (two for
+  `0 0 29 2 *`), or none. Daylight saving changes follow Cronos. A local time that does not exist (in Paris, the last
+  Sunday of March) occurs at the first instant after the jump. In the repeated hour (the last Sunday of October), a fixed time
+  (`30 2 * * *`) occurs only once, at its first instant, and an interval (a star, a range or a step in the
+  seconds, minutes or hours: `30 * * * *`, `0 */2 * * *`) occurs on both passes. Dates and day
+  names follow `CurrentCulture`, texts `CurrentUICulture` (the 24 languages of the package).
+- **Accessibility**: a named group, the selection bar and the N hours one as `radiogroup`, named numeric fields ("Hours",
+  "Minutes"), day buttons with `aria-pressed` and the full name of the day, a sentence in `role="status"`.
+  No inline style; the layout wraps in a narrow container.
 
-## Preuves et limites
+## Proofs and limits
 
-- Tests bUnit : `TimelineLayoutTests`, `GanttComponentTests` (plage, lignes et groupes, barres,
-  flèches, en-têtes, ligne du jour, boutons nommés, zoom non lié), `StepTimelineComponentTests`
-  (placement, largeur minimale, cas dégénérés, formats, rendu), `StepTimelineColumnsTests` (colonnes,
-  remplissage et dépassement, statuts).
-- Rendus vérifiés dans Chromium sans serveur, sur des pages statiques produites par bUnit avec la
-  feuille réelle : les quatre dispositions de la frise (et leur repli sous 30rem), le Gantt au zoom
-  semaine en clair et en sombre, le déroulement réussi.
-- Le Gantt ne fait pas défiler son cadre jusqu'à aujourd'hui à l'ouverture, faute de script ; ses
-  libellés sont placés sur une largeur de caractère estimée, pas mesurée.
+- bUnit tests: `TimelineLayoutTests`, `GanttComponentTests` (range, rows and groups, bars,
+  arrows, headers, today line, named buttons, unbound zoom), `StepTimelineComponentTests`
+  (placement, minimum width, degenerate cases, formats, rendering), `StepTimelineColumnsTests` (columns,
+  fill and overrun, statuses).
+- Renderings checked in Chromium without a server, on static pages produced by bUnit with the
+  real stylesheet: the four layouts of the timeline (and their fallback below 30rem), the Gantt at week
+  zoom in light and dark, the successful progression.
+- The Gantt does not scroll its frame to today on opening, for lack of a script; its
+  labels are placed on an estimated character width, not a measured one.

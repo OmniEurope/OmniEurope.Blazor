@@ -14,7 +14,12 @@ internal static class AplatBackdrop
     private const string Turn = "var(--lyra-scope-turn)";
 
     /// <summary>One shape: its image, the tile that holds it, and where the tile floats.</summary>
-    private readonly record struct Shape(string Image, string Size, string Position);
+    private readonly struct Shape(string image, string size, string position)
+    {
+        public string Image { get; } = image;
+        public string Size { get; } = size;
+        public string Position { get; } = position;
+    }
 
     /// <summary>The place of a tile: its anchor in the window and the reach of its drift, each axis at its own speed.</summary>
     private static string Drift(int x, int reachX, int y, int reachY, int speed) =>

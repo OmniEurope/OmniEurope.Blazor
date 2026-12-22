@@ -213,7 +213,9 @@ public sealed class MailRendererTests
         Assert.Contains("font-weight:700", Look("h6"), StringComparison.Ordinal);
         Assert.Contains("margin:0 0 16px 0", Look("div"), StringComparison.Ordinal);
         Assert.Contains("padding:0 0 0 24px", Look("ol"), StringComparison.Ordinal);
-        Assert.Contains("border-left:3px solid #aa0000", Look("blockquote"), StringComparison.Ordinal);
+        Assert.Contains("background-color:#eeeeee", Look("blockquote"), StringComparison.Ordinal);
+        Assert.DoesNotContain("border:", Look("blockquote"), StringComparison.Ordinal);
+        Assert.DoesNotContain("border-left", result.Html, StringComparison.Ordinal);
         Assert.Contains("white-space:pre-wrap", Look("pre"), StringComparison.Ordinal);
         Assert.Contains("background-color:#eeeeee", Look("code"), StringComparison.Ordinal);
         Assert.Contains("background-color:#ffee00", Look("mark"), StringComparison.Ordinal);

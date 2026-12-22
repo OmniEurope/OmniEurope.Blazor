@@ -806,7 +806,12 @@ internal sealed class LyraChartContext : IChartBandSource
     /// series, the colour index of that series, which a click on the entry hides or shows (null for a
     /// pie slice or an entry past the last series).
     /// </summary>
-    internal readonly record struct LegendEntry(string Text, int ColorSlot, int? SeriesColor);
+    internal readonly struct LegendEntry(string text, int colorSlot, int? seriesColor)
+    {
+        public string Text { get; } = text;
+        public int ColorSlot { get; } = colorSlot;
+        public int? SeriesColor { get; } = seriesColor;
+    }
 
     /// <summary>Whether a click on <paramref name="entry"/> of <paramref name="legend"/> hides or shows its series.</summary>
     internal static bool CanToggle(LegendRegistration legend, LegendEntry entry) => legend.AllowToggle && entry.SeriesColor is not null;
@@ -815,13 +820,36 @@ internal sealed class LyraChartContext : IChartBandSource
     internal bool IsEntryHidden(LegendEntry entry) => entry.SeriesColor is { } color && IsHidden(color);
 
     /// <summary>A drawn series as a legend and a data table see it.</summary>
-    internal sealed record ChartSeriesView(string? Title, int ColorIndex, IReadOnlyList<LyraChartPoint> Data);
+    internal sealed class ChartSeriesView(string? title, int colorIndex, IReadOnlyList<LyraChartPoint> data)
+    {
+        public string? Title { get; } = title;
+        public int ColorIndex { get; } = colorIndex;
+        public IReadOnlyList<LyraChartPoint> Data { get; } = data;
+    }
 
     /// <summary>The size of a column or bar in the drawing, and the colour it is filled with.</summary>
-    internal readonly record struct ChartBar(double Width, double Height, int ColorIndex);
+    internal readonly struct ChartBar(double width, double height, int colorIndex)
+    {
+        public double Width { get; } = width;
+        public double Height { get; } = height;
+        public int ColorIndex { get; } = colorIndex;
+    }
 
     /// <summary>A pie or donut series: its title and its slices, positive values only, in the order they are drawn.</summary>
-    internal sealed record PieRegistration(object Owner, string? Title, IReadOnlyList<LyraChartSlice> Slices);
+    internal sealed class PieRegistration(object owner, string? title, IReadOnlyList<LyraChartSlice> slices)
+    {
+        public object Owner { get; } = owner;
+        public string? Title { get; } = title;
+        public IReadOnlyList<LyraChartSlice> Slices { get; } = slices;
+    }
 
-    internal sealed record SeriesRegistration(object Owner, LyraChartSeriesKind Kind, IReadOnlyList<LyraChartPoint> Data, string? Title, int ColorIndex, bool ColorByPoint = false);
+    internal sealed class SeriesRegistration(object owner, LyraChartSeriesKind kind, IReadOnlyList<LyraChartPoint> data, string? title, int colorIndex, bool colorByPoint = false)
+    {
+        public object Owner { get; } = owner;
+        public LyraChartSeriesKind Kind { get; } = kind;
+        public IReadOnlyList<LyraChartPoint> Data { get; } = data;
+        public string? Title { get; } = title;
+        public int ColorIndex { get; } = colorIndex;
+        public bool ColorByPoint { get; } = colorByPoint;
+    }
 }
