@@ -34,6 +34,24 @@ public sealed class PasswordIgnoreManagersTests : LyraBunitContext
         Assert.Equal("text", field.Find("input").GetAttribute("type"));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Input_IsMarkedSensitive_MaskedOrRevealed(bool ignoreManagers)
+    {
+        var field = Render<LyraPassword>(parameters => parameters
+            .Add(component => component.Value, _value)
+            .Add(component => component.ValueExpression, () => _value)
+            .Add(component => component.IgnorePasswordManagers, ignoreManagers));
+
+        Assert.True(field.Find("input").HasAttribute("data-lyra-sensitive"));
+
+        field.Find(".lyra-password__toggle").Click();
+
+        Assert.Equal("text", field.Find("input").GetAttribute("type"));
+        Assert.True(field.Find("input").HasAttribute("data-lyra-sensitive"));
+    }
+
     [Fact]
     public void ByDefault_StaysAPasswordField()
     {

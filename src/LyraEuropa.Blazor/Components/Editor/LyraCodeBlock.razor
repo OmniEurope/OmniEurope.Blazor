@@ -5,9 +5,10 @@
 @* A command, a snippet or a secret to copy. The copy always takes the real value, even while a
    secret is masked on screen; the result is announced in words, never by a colour change alone. The
    header (title, language, copy button) is the one LyraCodeViewer draws. AnsiMode decides what the
-   code does with the escape sequences of a command output; the copy carries them only in Raw. *@
+   code does with the escape sequences of a command output; the copy carries them only in Raw. A secret
+   is marked data-lyra-sensitive, masked or not: a bug report's capture blanks it. *@
 <figure @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-code-block", Inline ? "lyra-code-block--inline" : null, Wrap ? "lyra-code-block--wrap" : null)">
     @Header
-    <pre class="lyra-code-block__pre" tabindex="0"><code class="@CodeClass">@CodeContent</code></pre>
+    <pre class="lyra-code-block__pre" tabindex="0" data-lyra-sensitive="@Secret"><code class="@CodeClass">@CodeContent</code></pre>
     <span class="lyra-visually-hidden" role="status" aria-live="polite">@CopyAnnouncement</span>
 </figure>

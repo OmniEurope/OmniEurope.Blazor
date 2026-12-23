@@ -669,7 +669,7 @@ the copy always takes the whole value. `Title` names the block (class `lyra-code
 `OnCopy` reports each copy. The copy goes through `lyraInterop.js`: the asynchronous clipboard
 API, or a hidden text area and the copy command when it is refused.
 
-`Secret` (false by default) masks the value on screen until the button that reveals it, the copy always taking the whole value; `VisibleCharacters` (4 by default) says how many characters stay visible at each end while it is masked; `CopiedFeedbackDuration` (`TimeSpan`, 2 seconds by default) sets how long the button shows the check mark after a copy.
+`Secret` (false by default) masks the value on screen until the button that reveals it, the copy always taking the whole value, and marks the code `data-lyra-sensitive`, which makes the capture of a bug report blank it, shown in clear or not; `VisibleCharacters` (4 by default) says how many characters stay visible at each end while it is masked; `CopiedFeedbackDuration` (`TimeSpan`, 2 seconds by default) sets how long the button shows the check mark after a copy.
 
 `AnsiMode` (`LyraAnsiMode`, `Render` by default, as on `LyraLogViewer`) says what the block does with the ANSI sequences of a command output
 (`systemctl`, `docker`): `Render` draws the colours and attributes, `Hide` removes the sequences without drawing anything, `Raw` shows the text as written.
