@@ -102,6 +102,9 @@ export function takeHeldInput(element) {
     return element.value;
 }
 
+// The source face of LyraHtmlEditor announces what the toolbar, undo and redo write in its text area.
+export { announceEdit } from './shared/unsaved-input.js';
+
 export function restoreTextSelection(element, start, end) {
     if (!(element instanceof HTMLTextAreaElement)) {
         throw new TypeError('A textarea is required.');

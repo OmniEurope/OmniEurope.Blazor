@@ -523,20 +523,29 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
 
         await CaptureVisualAsync();
         var clean = Clean(html);
-        if (!string.Equals(CurrentValue, clean, StringComparison.Ordinal))
+        if (string.Equals(CurrentValue, clean, StringComparison.Ordinal))
         {
-            MarkReaderEdit();
+            await CommitAsync(clean);
+            return;
         }
 
-        await CommitAsync(clean);
+        await ReaderEditAsync(() => CommitAsync(clean));
     }
 
-    // The next value pushed to the surface is the reader's doing: the script announces it as unsaved input.
-    private void MarkReaderEdit()
+    // A value written here but the reader's doing: the script of the face shown announces it as unsaved input, the
+    // visual one with the value pushed to its surface, the source one once its text area holds it.
+    private async Task ReaderEditAsync(Func<Task> change)
     {
-        if (_mode == LyraHtmlEditorMode.Visual)
+        var source = _mode == LyraHtmlEditorMode.Source;
+        if (!source)
         {
-            _visual?.MarkReaderEdit();
+            Visual.MarkReaderEdit();
+        }
+
+        await change();
+        if (source)
+        {
+            await SourceFace.AnnounceEditAsync();
         }
     }
 
@@ -563,9 +572,12 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         await CaptureVisualAsync();
         if (_undo.TryPop(out var previous))
         {
-            MarkReaderEdit();
-            _redo.Push(CurrentValue ?? string.Empty);
-            CurrentValue = previous;
+            await ReaderEditAsync(() =>
+            {
+                _redo.Push(CurrentValue ?? string.Empty);
+                CurrentValue = previous;
+                return Task.CompletedTask;
+            });
         }
     }
 
@@ -579,9 +591,12 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         await CaptureVisualAsync();
         if (_redo.TryPop(out var next))
         {
-            MarkReaderEdit();
-            _undo.Push(CurrentValue ?? string.Empty);
-            CurrentValue = next;
+            await ReaderEditAsync(() =>
+            {
+                _undo.Push(CurrentValue ?? string.Empty);
+                CurrentValue = next;
+                return Task.CompletedTask;
+            });
         }
     }
 

@@ -62,3 +62,14 @@ test('a change the host made in the surface is announced when it is read, a valu
     assert.equal(surface.announced.length, 2);
     dispose(surface);
 });
+
+test('the source face announces from its text area what the toolbar, undo and redo wrote there', async () => {
+    const { announceEdit } = await import(packageScriptUrl('lyraInterop.js'));
+    const announced = [];
+    announceEdit({ dispatchEvent: event => announced.push(event) });
+    announceEdit(null);
+
+    assert.equal(announced.length, 1, 'a text area already gone announces nothing');
+    assert.equal(announced[0].type, UNSAVED_INPUT_EVENT);
+    assert.equal(announced[0].bubbles && announced[0].composed, true);
+});

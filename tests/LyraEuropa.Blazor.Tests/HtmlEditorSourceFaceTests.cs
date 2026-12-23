@@ -168,4 +168,52 @@ public sealed class HtmlEditorSourceFaceTests : LyraBunitContext
         await editor.InvokeAsync(() => editor.Instance.RunBuiltInAsync(LyraHtmlEditorAction.Italic, null));
         Assert.Equal(string.Empty, changed);
     }
+
+    private int Announced => _module.Invocations["announceEdit"].Count;
+
+    private IRenderedComponent<LyraHtmlEditor> RenderBoundSource(string value)
+    {
+        _module.SetupVoid("announceEdit", _ => true).SetVoidResult();
+        return Render<LyraHtmlEditor>(parameters => parameters
+            .Add(editor => editor.Mode, LyraHtmlEditorMode.Source)
+            .BindValue(() => value, updated => value = updated));
+    }
+
+    [Fact]
+    public async Task ToolbarUndoAndRedo_AnnounceTheirChangeAsUnsavedInput_AndNothingWhenTheTextStays()
+    {
+        var editor = RenderBoundSource("<p>texte</p>");
+        Assert.Equal(0, Announced);
+
+        await editor.InvokeAsync(() => editor.Instance.RunBuiltInAsync(LyraHtmlEditorAction.Undo, null));
+        await editor.InvokeAsync(() => editor.Instance.RunBuiltInAsync(LyraHtmlEditorAction.Bold, null));
+        Assert.Equal(0, Announced);
+
+        Answer("<p><strong>texte</strong></p>");
+        await editor.InvokeAsync(() => editor.Instance.RunBuiltInAsync(LyraHtmlEditorAction.Bold, null));
+        Assert.Equal(1, Announced);
+
+        await editor.InvokeAsync(() => editor.Instance.RunBuiltInAsync(LyraHtmlEditorAction.Undo, null));
+        Assert.Equal(2, Announced);
+
+        await editor.InvokeAsync(() => editor.Instance.RunBuiltInAsync(LyraHtmlEditorAction.Redo, null));
+        Assert.Equal(3, Announced);
+        Assert.Equal("<p><strong>texte</strong></p>", editor.Instance.Value);
+    }
+
+    [Fact]
+    public async Task OutdentAndAValueSetByACommand_AnnounceTheirChange_AndNothingWhenTheTextStays()
+    {
+        var editor = RenderBoundSource("<blockquote><p>cité</p></blockquote>");
+
+        await editor.InvokeAsync(() => editor.Instance.RunBuiltInAsync(LyraHtmlEditorAction.Outdent, null));
+        Assert.Equal(1, Announced);
+        await editor.InvokeAsync(() => editor.Instance.RunBuiltInAsync(LyraHtmlEditorAction.Outdent, null));
+        Assert.Equal(1, Announced);
+
+        await editor.InvokeAsync(() => editor.Instance.ReplaceHtmlAsync("<p>neuf</p>"));
+        Assert.Equal(2, Announced);
+        await editor.InvokeAsync(() => editor.Instance.ReplaceHtmlAsync("<p>neuf</p>"));
+        Assert.Equal(2, Announced);
+    }
 }
