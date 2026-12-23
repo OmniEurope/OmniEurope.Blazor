@@ -14,6 +14,13 @@ Notable changes to this project are documented here, following the Keep a Change
   package to use with it: the documentation gives a complete adapter for its JSON API (`docs/system-journal.md`).
   `LyraJournalRules` and `LyraJournalEntryView` are usable on their own.
 
+### Changed
+
+- The loading bar of `LyraDataGrid` waits as `LyraLoadingBar` does: it is drawn only once a load has lasted 400 ms, so a
+  quick page, sort or filter no longer flashes it, and once drawn it runs to its end before it leaves. Over rows that stay
+  in place, `aria-busy` follows the bar; a grid with no row yet still reads as busy from the start, and tells the reader
+  that it loads only with the bar. `ShowLoadingBar="false"` changes nothing: the loading row replaces the rows at once.
+
 ### Fixed
 
 - The rows of a `LyraDataGrid` given `KeyOf` belong to their item. When rows came in above, a menu open in a row, the focus

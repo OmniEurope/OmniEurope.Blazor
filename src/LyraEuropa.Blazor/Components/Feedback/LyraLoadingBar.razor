@@ -9,13 +9,13 @@
    covers nothing of what follows. *@
 <div @attributes="AdditionalAttributes"
      id="@Id"
-     class="@Css("lyra-loading-bar", $"lyra-loading-bar--{Mode.ToString().ToLowerInvariant()}", Active ? "lyra-loading-bar--active" : null, _finishing ? "lyra-loading-bar--done" : null)"
+     class="@Css("lyra-loading-bar", $"lyra-loading-bar--{Mode.ToString().ToLowerInvariant()}", Active ? "lyra-loading-bar--active" : null, _timeline.Finishing ? "lyra-loading-bar--done" : null)"
      role="@(Active ? "progressbar" : null)"
      aria-label="@(Active ? EffectiveLabel : null)"
      aria-valuemin="@(Active && !Unmeasured ? "0" : null)"
      aria-valuemax="@(Active && !Unmeasured ? "100" : null)"
      aria-valuenow="@ValueNow">
-    @if (_shown)
+    @if (_timeline.Shown)
     {
         <span class="lyra-loading-bar__track" aria-hidden="true">
             <span class="@IndicatorClass"></span>

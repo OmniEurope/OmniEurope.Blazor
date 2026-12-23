@@ -6,6 +6,7 @@
       "changes": [
         "The system logs page shows the lines of any log source, with filters, exclusion rules, the detail of a line, the download of a file, the export of the lines and the purge of the old files; new lines come in by themselves.",
         "In a grid whose rows change while they are read, an open menu and the focus stay with their row: the action chosen is never done to another one.",
+        "The loading bar of a grid shows only when the wait is real: a quick page, sort or filter no longer makes it flash.",
         "A grid whose server does not answer keeps the failure on screen instead of asking again without end.",
         "Escape in the filter of a column gives the focus back to its button, and the grid stays where it is.",
         "The options of a column filter follow the chosen density."

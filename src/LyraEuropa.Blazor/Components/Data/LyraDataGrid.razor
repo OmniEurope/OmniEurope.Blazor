@@ -391,13 +391,13 @@
                 {
                     @footerRow
                 }
-                @* A load is running, the grid's own request or the host's (Busy): a bar drawn over the foot of
-                   the headers, on the table only, in a row of no height, so nothing moves when it comes or goes
-                   and the rows already there stay readable under it. *@
+                @* A load that lasts, the grid's own request or the host's (Busy), and the short finish after it: a bar
+                   drawn over the foot of the headers, on the table only, in a row of no height, so nothing moves when
+                   it comes or goes and the rows already there stay readable under it. *@
                 @if (View.ShowsLoadingBar)
                 {
                     <tr class="lyra-data-grid__progress" aria-hidden="true">
-                        <td colspan="@ColumnSet.ColumnSpan"><div class="@Classes.LoadingBarClass"><span class="lyra-loading-bar__track"><span class="lyra-loading-bar__indicator"></span></span></div></td>
+                        <td colspan="@ColumnSet.ColumnSpan"><div class="@Classes.LoadingBarClass(View.LoadingBarFinishing)"><span class="lyra-loading-bar__track"><span class="lyra-loading-bar__indicator"></span></span></div></td>
                     </tr>
                 }
             </thead>
@@ -416,7 +416,7 @@
                    rather than announcing an empty grid the rows are about to fill. *@
                 @if (View.ShowPendingRow || ColumnSet.AwaitingColumns)
                 {
-                    <tr class="lyra-data-grid__pending"><td colspan="@ColumnSet.ColumnSpan" class="lyra-data-grid__state lyra-data-grid__state--loading" role="status">@if (LoadingContent is not null) { @LoadingContent } else { <span class="lyra-visually-hidden">@Localize("Loading")</span> }</td></tr>
+                    <tr class="lyra-data-grid__pending"><td colspan="@ColumnSet.ColumnSpan" class="lyra-data-grid__state lyra-data-grid__state--loading" role="status">@if (LoadingContent is not null) { @LoadingContent } else if (View.AnnouncesLoading) { <span class="lyra-visually-hidden">@Localize("Loading")</span> }</td></tr>
                 }
                 else if (View.ShowLoadingRow)
                 {
@@ -574,7 +574,7 @@
 
 <CascadingValue Value="_context" IsFixed="true">@Columns</CascadingValue>
 
-<div @attributes="AdditionalAttributes" id="@Id" class="@Classes.GridClass()" data-lyra-density="@LyraDensityAttribute.Of(Density)" aria-busy="@(View.Loading ? "true" : "false")">
+<div @attributes="AdditionalAttributes" id="@Id" class="@Classes.GridClass()" data-lyra-density="@LyraDensityAttribute.Of(Density)" aria-busy="@(View.ShowsLoading ? "true" : "false")">
     @if (View.Failure is not null)
     {
         <div class="lyra-data-grid__state" role="alert">

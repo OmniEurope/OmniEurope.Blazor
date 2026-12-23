@@ -58,7 +58,7 @@ public sealed class ApiLoadingHandler(LyraLoadingState loading) : DelegatingHand
 
   `Track`, `Begin`, `Report` and `End` do nothing inside the scope, down to the last call made under it; a load of the reader running at the same time is counted as usual. The mark follows the asynchronous flow, so dispose the scope in the method that opened it (`using`), and start a timer outside it: what is started inside and not awaited keeps the mark.
 
-The bar inside a `LyraDataGrid` (`ShowLoadingBar`) does not follow this state: it shows the load of that grid alone.
+The bar inside a `LyraDataGrid` (`ShowLoadingBar`) does not follow this state: it shows the load of that grid alone, after the same 400 ms and with the same finish.
 
 ## New version available: `LyraNewVersionBanner`
 
