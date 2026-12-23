@@ -144,9 +144,9 @@ test('a press begun inside the dialog and released on the backdrop sends the bac
     };
 
     assert.equal(click(), false, 'a click without any press closes as before');
-    backdrop.fire('mousedown', { target: field });
+    backdrop.fire('pointerdown', { target: field });
     assert.equal(click(), true, 'the selection dragged out of the field keeps the dialog');
-    backdrop.fire('mousedown', { target: backdrop, preventDefault() { } });
+    backdrop.fire('pointerdown', { target: backdrop });
     assert.equal(click(), false, 'a press on the backdrop closes');
 
     // A host that kept the dialog open has had its focus restored: the backdrop stays guarded.
@@ -154,6 +154,77 @@ test('a press begun inside the dialog and released on the backdrop sends the bac
     const restored = restoreFocus('drag');
     dom.runFrames();
     await restored;
-    backdrop.fire('mousedown', { target: field });
+    backdrop.fire('pointerdown', { target: field });
     assert.equal(click(), true);
+});
+
+test('a frame is a tab stop but never takes the focus as the dialog opens, whatever the initial focus asked', async () => {
+    for (const initialFocus of [undefined, 'content']) {
+        const dom = installDom();
+        const { activateDialog, focusableElements } = await import(pathToFileURL(path.join(wwwroot, 'focus/dialog.js')).href);
+        const frame = dom.el('iframe', { id: 'frame' });
+        const after = dom.el('button', { id: 'after' });
+        const dialog = dom.el('section', { role: 'dialog' }, dom.el('div', { class: 'lyra-dialog__content', tabindex: '-1' }, frame, after));
+        dom.body.append(dom.el('div', {}, dialog));
+
+        activateDialog(dialog, `frame-${initialFocus}`, false, initialFocus);
+
+        assert.ok(after.focused && !frame.focused, String(initialFocus));
+        assert.deepEqual(ids(focusableElements(dialog)), ['frame', 'after']);
+    }
+});
+
+test('a dialog holding nothing but a frame puts the focus on its content area, or on itself when it can take it', async () => {
+    const { activateDialog } = await import(pathToFileURL(path.join(wwwroot, 'focus/dialog.js')).href);
+    for (const [key, attributes, own] of [['frame-only', {}, false], ['frame-only-panel', { tabindex: '-1' }, true]]) {
+        const dom = installDom();
+        const content = dom.el('div', { class: 'lyra-dialog__content', tabindex: '-1' }, dom.el('iframe', {}));
+        const dialog = dom.el('section', { role: 'dialog', ...attributes }, content);
+        dom.body.append(dom.el('div', {}, dialog));
+
+        activateDialog(dialog, key, false);
+
+        assert.equal(content.focused, !own);
+        assert.equal(dialog.focused, own);
+    }
+});
+
+test('a popover opens on its first control, never on a frame, and on its panel when it holds nothing else', async () => {
+    const { attachPopover, detachPopover } = await import(pathToFileURL(path.join(wwwroot, 'focus/popover.js')).href);
+    for (const withButton of [true, false]) {
+        const dom = installDom();
+        const frame = dom.el('iframe', {});
+        const button = dom.el('button', {});
+        const panel = dom.el('div', { tabindex: '-1' }, frame, ...(withButton ? [button] : []));
+        const root = dom.el('div', {}, panel);
+        dom.body.append(root);
+
+        attachPopover(root, panel, {}, `popover-${withButton}`);
+        detachPopover(`popover-${withButton}`, false);
+
+        assert.equal(frame.focused, false);
+        assert.equal(button.focused, withButton);
+        assert.equal(panel.focused, !withButton);
+    }
+});
+
+test('a Tab the content already handled moves the focus nowhere else, any other goes to the next stop', async () => {
+    const dom = installDom();
+    const { activateDialog } = await import(pathToFileURL(path.join(wwwroot, 'focus/dialog.js')).href);
+    const editor = dom.el('div', { contenteditable: 'true' });
+    const next = dom.el('button', {});
+    const dialog = dom.el('div', { role: 'dialog' }, editor, next);
+    dom.body.append(dom.el('div', {}, dialog));
+    activateDialog(dialog, 'handled-tab', false);
+    document.activeElement = editor;
+    let taken = 0;
+    const tab = defaultPrevented => dialog.fire('keydown', { key: 'Tab', defaultPrevented, preventDefault: () => { taken++; }, stopPropagation() { } });
+
+    tab(true);
+    assert.equal(next.focused, false);
+    assert.equal(taken, 0);
+
+    tab(false);
+    assert.equal(next.focused, true);
+    assert.equal(taken, 1);
 });

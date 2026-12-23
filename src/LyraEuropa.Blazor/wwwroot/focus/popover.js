@@ -1,7 +1,7 @@
 // Part of lyra-focus.js, which re-exports attachPopover and detachPopover: the non-modal popover.
 import { giveFocusBack, rememberTarget } from './shared.js';
 import { notify } from '../shared/notify.js';
-import { focusableElements } from './dialog.js';
+import { initialFocusCandidates } from './dialog.js';
 import { placeFloating } from '../shared/placement.js';
 import { onPressOutside } from '../shared/outside-press.js';
 
@@ -48,8 +48,7 @@ export function attachPopover(root, panel, dotnet, key) {
     keepInViewport(panel);
     // A control of the panel that already holds the focus (autofocus, a focus moved by the host) keeps it.
     if (!panel?.contains(document.activeElement)) {
-        const items = focusableElements(panel);
-        (items[0] ?? panel)?.focus({ preventScroll: true });
+        (initialFocusCandidates(panel)[0] ?? panel)?.focus({ preventScroll: true });
     }
 
     const onResize = () => keepInViewport(panel);

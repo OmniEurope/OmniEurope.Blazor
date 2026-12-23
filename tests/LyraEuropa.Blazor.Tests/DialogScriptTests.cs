@@ -105,7 +105,12 @@ public sealed class DialogScriptTests : LyraBunitContext
         var runtime = ManualJSRuntime.LosingTheCircuitOn("focusBoundary", "restoreFocus");
         Services.AddSingleton<IJSRuntime>(runtime);
         var closed = false;
-        var dialog = RenderDialog(parameters => parameters.Add(component => component.OpenChanged, (bool open) => closed = !open));
+        IRenderedComponent<LyraDialog>? shown = null;
+        var dialog = shown = RenderDialog(parameters => parameters.Add(component => component.OpenChanged, (bool open) =>
+        {
+            closed = !open;
+            shown!.Render(changed => changed.Add(component => component.Open, open));
+        }));
 
         await dialog.Find("[data-focus-sentinel]").FocusAsync(new Microsoft.AspNetCore.Components.Web.FocusEventArgs());
         await dialog.Find(".lyra-dialog__close").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
@@ -113,6 +118,31 @@ public sealed class DialogScriptTests : LyraBunitContext
         Assert.True(closed);
         Assert.Contains("focusBoundary", runtime.Module.Calls);
         Assert.Contains("restoreFocus", runtime.Module.Calls);
+    }
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task CloseTheHostRefuses_GivesNoFocusBack_AndAModalKeepsIt(bool modal, int kept)
+    {
+        var module = JSInterop.SetupModule(LyraModules.Focus);
+        module.Mode = JSRuntimeMode.Loose;
+        var asked = 0;
+        var dialog = RenderDialog(parameters => parameters
+            .Add(component => component.Modal, modal)
+            .Add(component => component.OpenChanged, (bool _) => asked++));
+
+        await dialog.Find(".lyra-dialog").KeyDownAsync(new Microsoft.AspNetCore.Components.Web.KeyboardEventArgs { Key = "Escape" });
+
+        Assert.Equal(1, asked);
+        Assert.Empty(module.Invocations["restoreFocus"]);
+        Assert.Equal(kept, module.Invocations["keepFocus"].Count);
+
+        dialog.Render(parameters => parameters.Add(component => component.Title, "Préférences"));
+        Assert.Equal(kept, module.Invocations["keepFocus"].Count);
+
+        dialog.Render(parameters => parameters.Add(component => component.Open, false));
+        Assert.Single(module.Invocations["restoreFocus"]);
     }
 
     [Fact]

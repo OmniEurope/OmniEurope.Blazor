@@ -1,6 +1,6 @@
 // Part of lyra-focus.js, which re-exports activateDialog, activateWindow, focusBoundary and
-// restoreFocus: the focus trap and the focus return of dialogs and windows.
-import { returnTargets, rememberTarget } from './shared.js';
+// restoreFocus, keepFocus: the focus trap and the focus return of dialogs and windows.
+import { returnTargets, rememberTarget, lastFocusedIn } from './shared.js';
 import { focusNearRow } from '../shared/grid-rows.js';
 
 // The summary of a closed <details> is its one visible stop; whatever the panel holds (the filter field and
@@ -56,14 +56,24 @@ export function focusableElements(container) {
 
 const dialogHandlers = new Map();
 
+// What may take the focus as a surface opens. A frame stays a tab stop but is never chosen here: the keys pressed
+// inside it go to its own document, so Escape would no longer reach the surface around it.
+export function initialFocusCandidates(container) {
+    return focusableElements(container).filter(element => element.localName !== 'iframe');
+}
+
 // Where a dialog puts the focus as it opens: the panel itself ('panel'), the first element of its
 // content that takes the focus ('content'), or by default the first in the dialog (the close button).
+// With no such element, the panel when it can take the focus, else its content area (tabindex -1): left outside,
+// the focus would keep Escape and Tab from reaching the dialog.
 function focusInitial(dialog, initialFocus) {
-    const items = focusableElements(dialog);
+    const content = dialog?.querySelector('.lyra-dialog__content');
     const target = initialFocus === 'panel'
         ? dialog
-        : (initialFocus === 'content' ? focusableElements(dialog?.querySelector('.lyra-dialog__content'))[0] : null)
-            ?? items[0] ?? dialog;
+        : (initialFocus === 'content' ? initialFocusCandidates(content)[0] : null)
+            ?? initialFocusCandidates(dialog)[0]
+            ?? (dialog?.hasAttribute('tabindex') ? dialog : content)
+            ?? dialog;
     target?.focus({ preventScroll: true });
 }
 
@@ -72,7 +82,8 @@ const guardedBackdrops = new WeakSet();
 // A press that starts inside the dialog and is released on the backdrop (a text selection dragged too far, a
 // resize) makes the browser send a click to the backdrop, the element holding both ends: it must not close the
 // dialog and lose what was typed. The click is stopped there, before the component hears it. The listeners live
-// as long as the backdrop itself, which a closed dialog removes from the page.
+// as long as the backdrop itself, which a closed dialog removes from the page. The press is read from pointerdown:
+// content that cancels it (a drawing pad, a drag handle) sends no mousedown, yet the browser still sends the click.
 function keepDragsFromClosing(backdrop) {
     if (!backdrop || guardedBackdrops.has(backdrop)) {
         return;
@@ -80,7 +91,7 @@ function keepDragsFromClosing(backdrop) {
 
     guardedBackdrops.add(backdrop);
     let pressedInside = false;
-    backdrop.addEventListener('mousedown', event => {
+    backdrop.addEventListener('pointerdown', event => {
         pressedInside = event.target !== backdrop;
     }, true);
     backdrop.addEventListener('click', event => {
@@ -98,7 +109,8 @@ export function activateDialog(dialog, key, holdBackdrop, initialFocus) {
     focusInitial(dialog, initialFocus);
 
     const handler = event => {
-        if (event.key !== 'Tab') {
+        // A Tab the content already used (the next cell of a table of the HTML editor or of a spreadsheet) moves nothing more.
+        if (event.key !== 'Tab' || event.defaultPrevented) {
             return;
         }
 
@@ -132,7 +144,24 @@ export function activateDialog(dialog, key, holdBackdrop, initialFocus) {
         }
     };
     overlay?.addEventListener('mousedown', onBackdropDown);
-    dialogHandlers.set(key, { dialog, handler, overlay, onBackdropDown });
+    dialogHandlers.set(key, { dialog, handler, overlay, onBackdropDown, initialFocus });
+}
+
+// The application was asked to close the dialog and kept it open. A press on the backdrop took the focus to the
+// body, where Escape and Tab no longer reach the dialog: it goes back to where it was inside. A focus held by
+// anything else (the dialog itself, a confirmation opened over it) is left alone.
+export function keepFocus(key) {
+    const state = dialogHandlers.get(key);
+    if (!state || (document.activeElement && document.activeElement !== document.body)) {
+        return;
+    }
+
+    const last = lastFocusedIn(state.dialog);
+    if (last) {
+        last.focus({ preventScroll: true });
+    } else {
+        focusInitial(state.dialog, state.initialFocus);
+    }
 }
 
 // Explicitly opened modeless windows restore focus, but let Tab leave and the page remain usable.

@@ -18,6 +18,7 @@ public partial class LyraDialog
     private IJSObjectReference? _dialogModule;
     private bool _focusActivated;
     private bool _attached;
+    private bool _closeAsked;
     private bool _disposed;
     private string? _appliedWidth;
 
@@ -182,12 +183,10 @@ public partial class LyraDialog
 
     private async Task CloseAsync()
     {
+        // The host owns Open and may refuse: the focus is given back by the render that closes the dialog, or by its
+        // disposal, never here. The render that follows this event tells which (SyncFocusAsync).
         await OpenChanged.InvokeAsync(false);
-        if (_focusModule is { } focus)
-        {
-            // A lost circuit, or a dialog the host removed as it closed: no focus is left to give back.
-            _ = await ScriptCall.RunAsync(async () => await focus.InvokeVoidAsync("restoreFocus", _focusKey), () => _disposed);
-        }
+        _closeAsked = true;
     }
 
     /// <summary>
@@ -302,10 +301,13 @@ public partial class LyraDialog
 
     /// <summary>
     /// Moves focus into the dialog as it opens (a modal traps it, a modeless window lets Tab leave), and
-    /// gives it back to where it was when it closes.
+    /// gives it back to where it was when it closes. A modal the host kept open after a request to close it
+    /// takes back a focus the press on the veil had moved to the page.
     /// </summary>
     private async Task SyncFocusAsync(IJSObjectReference focus)
     {
+        var keptOpen = _closeAsked && Open && Modal;
+        _closeAsked = false;
         if (Open && !_focusActivated)
         {
             _focusActivated = true;
@@ -337,6 +339,10 @@ public partial class LyraDialog
         {
             _focusActivated = false;
             await focus.InvokeVoidAsync("restoreFocus", _focusKey);
+        }
+        else if (keptOpen)
+        {
+            await focus.InvokeVoidAsync("keepFocus", _focusKey);
         }
     }
 

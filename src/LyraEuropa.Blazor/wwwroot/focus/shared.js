@@ -18,6 +18,11 @@ if (typeof document !== 'undefined') {
     }, true);
 }
 
+// The last element that held the focus, when it is still inside container; null otherwise.
+export function lastFocusedIn(container) {
+    return lastFocused?.isConnected && container.contains(lastFocused) ? lastFocused : null;
+}
+
 export function rememberTarget(key) {
     if (returnTargets.has(key)) {
         return;
