@@ -98,6 +98,83 @@ public sealed class DataAnnotationsValidatorTests : LyraBunitContext
         protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) => new(null);
     }
 
+    public sealed class Booking : IValidatableObject
+    {
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+            [ValidationResult.Success!, new ValidationResult("Dates inversées"), ValidationResult.Success!];
+    }
+
+    public sealed class Own
+    {
+        [Even]
+        public int Seats { get; set; } = 3;
+
+        [Unwritten]
+        public int Rooms { get; set; }
+
+        [Formatted]
+        public int Beds { get; set; }
+
+        [CustomValidation(typeof(Own), nameof(Refuse))]
+        public string Code { get; set; } = "x";
+
+        [CustomValidation(typeof(Own), nameof(RefuseWithoutMessage))]
+        public string Other { get; set; } = "x";
+
+        public static ValidationResult? Refuse(string value) => new("Code refusé : " + value);
+
+        public static ValidationResult? RefuseWithoutMessage(string value) => new(null);
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class EvenAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) =>
+            new("Un nombre pair de places est attendu.", [validationContext.MemberName!]);
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class UnwrittenAttribute : ValidationAttribute
+    {
+        public override bool IsValid(object? value) => false;
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class FormattedAttribute : ValidationAttribute
+    {
+        public override bool IsValid(object? value) => false;
+
+        public override string FormatErrorMessage(string name) => name + " : lits insuffisants";
+    }
+
+    [Fact]
+    public async Task ValidatableObject_ReturningSuccess_DoesNotFailTheSubmit()
+    {
+        var model = new Booking();
+        var context = new EditContext(model);
+        RenderValidator(context);
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(["Dates inversées"], context.GetValidationMessages());
+    }
+
+    [Fact]
+    public async Task AttributeOfTheApplication_KeepsItsOwnMessage_AndOneWithoutGetsThePackageMessage()
+    {
+        var model = new Own();
+        var context = new EditContext(model);
+        RenderValidator(context, new DictionaryStringLocalizer(new Dictionary<string, string> { ["Code refusé : x"] = "Ce code est refusé." }));
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal("Un nombre pair de places est attendu.", Single(context, model, nameof(Own.Seats)));
+        Assert.Equal("Le champ Rooms n'est pas valide.", Single(context, model, nameof(Own.Rooms)));
+        Assert.Equal("Beds : lits insuffisants", Single(context, model, nameof(Own.Beds)));
+        Assert.Equal("Ce code est refusé.", Single(context, model, nameof(Own.Code)));
+        Assert.Equal("Le champ Other n'est pas valide.", Single(context, model, nameof(Own.Other)));
+    }
+
     private IRenderedComponent<LyraDataAnnotationsValidator> RenderValidator(EditContext context, IStringLocalizer? localizer = null) =>
         Render<LyraDataAnnotationsValidator>(parameters => parameters
             .AddCascadingValue(context)

@@ -20,7 +20,9 @@ namespace LyraEuropa.Blazor.Components;
 /// <remarks>
 /// An attribute with its own <c>ErrorMessage</c> keeps it, looked up first in <see cref="Localizer"/>
 /// when one is given (so a bare resource key is translated). An attribute with an
-/// <c>ErrorMessageResourceType</c> is already localized by DataAnnotations and passes through.
+/// <c>ErrorMessageResourceType</c> is already localized by DataAnnotations and passes through. An
+/// attribute written outside DataAnnotations keeps the message its own code answers with, looked up the
+/// same way; one that answers none gets the package's "invalid" message.
 /// Field names come from <see cref="DisplayAttribute"/> or <see cref="DisplayNameAttribute"/>, then the
 /// property name, each looked up in <see cref="Localizer"/>. A <see cref="ValidationAttribute"/> on
 /// the model type itself (a <see cref="CustomValidationAttribute"/> comparing two dates, say) and the
@@ -83,7 +85,8 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
         AddModelErrors(model);
         if (model is IValidatableObject validatable)
         {
-            foreach (var result in validatable.Validate(new ValidationContext(model)))
+            // ValidationResult.Success is null: a model may return it among its results, as Validator allows.
+            foreach (var result in validatable.Validate(new ValidationContext(model)).Where(result => result is not null))
             {
                 // A message written as a resource key of the host is translated, as an attribute's is.
                 var message = result.ErrorMessage ?? string.Empty;
@@ -206,9 +209,31 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
             UrlAttribute => Strings["DataAnnotationsUrl", displayName],
             CompareAttribute compare => Strings["DataAnnotationsCompare", displayName, OtherFieldName(model, compare)],
             RegularExpressionAttribute => Strings["DataAnnotationsPattern", displayName],
-            _ => Strings["DataAnnotationsInvalid", displayName],
+            _ => RuleMessage(attribute, result, displayName),
         };
     }
+
+    // An attribute of the application (or of another library) keeps the message it answers with. The package's
+    // "invalid" message replaces only a default nobody chose: that of the framework's other attributes, and the
+    // one DataAnnotations fills in for a rule that answers without any.
+    private string RuleMessage(ValidationAttribute attribute, ValidationResult result, string displayName)
+    {
+        var message = result.ErrorMessage!;
+        var unwritten = attribute switch
+        {
+            // A copy that validated nothing yet: the attribute itself formats the message its method last returned.
+            CustomValidationAttribute custom =>
+                message == new CustomValidationAttribute(custom.ValidatorType, custom.Method).FormatErrorMessage(displayName),
+            _ when attribute.GetType().Assembly == typeof(ValidationAttribute).Assembly => true,
+            _ => message == new UnwrittenRuleAttribute().FormatErrorMessage(displayName),
+        };
+
+        return unwritten ? Strings["DataAnnotationsInvalid", displayName] : Lookup(message) ?? message;
+    }
+
+    // A rule with nothing of its own: its message is the framework's default, in the culture of the moment.
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class UnwrittenRuleAttribute : ValidationAttribute;
 
     // The DataType-based attributes (e-mail, URL, phone, credit card) fill ErrorMessage with their own
     // English default in their constructor, so a non-empty ErrorMessage alone does not mean the model
