@@ -420,6 +420,10 @@ The controls of `Combo`, `MultiSelect`, `Date` and `DateRange` are also public, 
 
 Placed by hand, their parameters are as follows. `LyraDataGridFilterCombo.Suggestions` (`IReadOnlyList<string>`) lists the candidates under the input, reduced to those that contain the typed text (case and accents ignored); `MaxSuggestions` (50 by default) bounds the number of rendered suggestions and `Placeholder` is the hint text of the input. `LyraDataGridFilterMultiSelect.Suggestions` lists the values of the checkable list; `MaxSuggestions` (200 by default) bounds the number of options rendered at once and `Placeholder` is the text of the search box, repeated in the collapsed summary as long as nothing is checked. `LyraDataGridFilterDateRange.IncludesTime` (false by default) makes the reader choose the hours in addition to the day.
 
+The distinct values of `Select`, `Combo` and `MultiSelect` are read from `Items` and kept, so a large grid does not
+read every row at each render. They are read again when the host renders the grid again (rows changed inside the same
+list included), when `Items` changes list or count, when the columns change, and when a row edit is saved or cancelled.
+
 `FilterSearchable` adds a search box above a `MultiSelect` list (the `Filterable` of
 that list), for a column whose catalogue is too long to scan by eye. The other shapes
 ignore it. `FormatFilterValue` gives the text displayed for each candidate value (the translated name of an
@@ -478,6 +482,9 @@ like any other filter.
   a change of `AllGroupsExpanded` by the host takes over again. A paginated grid counts its pages in data
   rows: closing the groups does not change the number of pages. A virtualized grid recomputes its slots (a closed
   group is only a header slot).
+- A group naming a column the grid no longer has (an old saved state) groups nothing; its chip shows the key and
+  removes it. Group values need no order of their own: values of one comparable type keep it, any other values, and
+  values of several types in one column, are ordered by their texts.
 - `GroupLabel` (`Func<object?, int, string>?`) writes the text of a group header from the group value and its row count; null, the header shows `Title : value (count)`.
 
 ### Aggregates and group footers

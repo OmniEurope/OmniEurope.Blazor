@@ -154,6 +154,8 @@ internal sealed class GridDataView<TItem>(IGridHost<TItem> grid) : IGridDataView
     /// <summary>Takes a new item list from the host, comparing it with a refresh baseline when one is held.</summary>
     internal void ObserveItems()
     {
+        // Called at each pass of the host's parameters: it may have changed rows inside the same list.
+        grid.FilterEditor.ForgetValues();
         if (!ReferenceEquals(_observedItems, grid.Items))
         {
             _observedItems = grid.Items;

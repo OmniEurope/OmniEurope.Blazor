@@ -9,6 +9,9 @@ namespace LyraEuropa.Blazor.Components;
 /// </summary>
 internal sealed class GridFilterEditor<TItem>(IGridHost<TItem> grid) : IGridFilterEditor<TItem>
 {
+    // The values offered by the list filters of the columns that derive them from the rows, by column key.
+    private readonly Dictionary<string, DerivedValues> _derivedValues = new(StringComparer.Ordinal);
+
     private bool UsesAdvancedFilter => grid.FilterMode == LyraDataGridFilterMode.Advanced;
 
     private bool ShowsOperatorSelector => grid.FilterMode != LyraDataGridFilterMode.Simple;
@@ -202,13 +205,49 @@ internal sealed class GridFilterEditor<TItem>(IGridHost<TItem> grid) : IGridFilt
     /// </summary>
     private IReadOnlyList<string> DerivedFilterValues(LyraDataGridColumnDefinition<TItem> column) => column.EnumType is { } enumType
         ? Enum.GetNames(enumType)
-        : grid.Items
-        .Select(item => column.Value(item)?.ToString())
-        .Where(value => !string.IsNullOrEmpty(value))
-        .Select(value => value!)
-        .Distinct(StringComparer.OrdinalIgnoreCase)
-        .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
-        .ToArray();
+        : ValuesOfRows(column);
+
+    /// <summary>
+    /// The distinct texts the column reads from the rows, sorted. Reading every row at each render is what
+    /// made a large grid slow, so they are kept until the rows may have changed: another list or another
+    /// count, or <see cref="ForgetValues"/>.
+    /// </summary>
+    private IReadOnlyList<string> ValuesOfRows(LyraDataGridColumnDefinition<TItem> column)
+    {
+        var items = grid.Items;
+        var reread = false;
+        if (_derivedValues.TryGetValue(column.Key, out var held) && ReferenceEquals(held.Items, items) && held.Count == items.Count)
+        {
+            // A column hands over the accessor of a new host render after the filter was drawn with the
+            // previous one, so another accessor reads the rows once more. Once only: a column declared in a
+            // loop brings a new one at every render of the grid.
+            if (held.Reread || held.Read.Equals(column.Value))
+            {
+                return held.Values;
+            }
+
+            reread = true;
+        }
+
+        var values = items
+            .Select(item => column.Value(item)?.ToString())
+            .Where(value => !string.IsNullOrEmpty(value))
+            .Select(value => value!)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        _derivedValues[column.Key] = new(items, items.Count, column.Value, reread, values);
+        return values;
+    }
+
+    /// <summary>
+    /// The values are read from the rows again: new parameters of the host (rows changed in place), another
+    /// set of columns, or a row edit saved or cancelled. A sort, a filter or a page change nothing to them.
+    /// </summary>
+    public void ForgetValues() => _derivedValues.Clear();
+
+    private sealed record DerivedValues(
+        IReadOnlyList<TItem> Items, int Count, Func<TItem, object?> Read, bool Reread, IReadOnlyList<string> Values);
 
     internal Task FilterValueChangedAsync(LyraDataGridColumnDefinition<TItem> column, string value) =>
         StageAsync(column, DraftOf(column) with { Value = value });

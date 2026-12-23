@@ -90,6 +90,20 @@ internal sealed class GridGrouping<TItem>(IGridHost<TItem> grid) : IGridGrouping
             groups.Add(new LyraDataGridGroup(column.Key));
         }
 
+        await ApplyGroupsAsync(groups);
+    }
+
+    /// <summary>
+    /// Removes a group from the group panel. It goes by its key alone: a saved state or the host may name
+    /// a column the grid no longer has. A chip pressed again before the grid has drawn does not add it back.
+    /// </summary>
+    internal Task UngroupAsync(LyraDataGridGroup group) => IsGrouped(group.Key)
+        ? ApplyGroupsAsync([.. ActiveGroups.Where(active => active.Key != group.Key)])
+        : Task.CompletedTask;
+
+    /// <summary>Takes the groups the reader set: the rows are drawn with them, the host told and the state saved.</summary>
+    private async Task ApplyGroupsAsync(List<LyraDataGridGroup> groups)
+    {
         _groups = groups;
         _chosenGroups = groups;
         grid.View.InvalidateLocalProjection();
@@ -97,10 +111,6 @@ internal sealed class GridGrouping<TItem>(IGridHost<TItem> grid) : IGridGrouping
         await grid.GroupsChanged.InvokeAsync(groups);
         await grid.Persistence.SaveAsync();
     }
-
-    /// <summary>Removes a group from the group panel.</summary>
-    internal Task UngroupAsync(LyraDataGridGroup group) =>
-        ToggleGroupingAsync(grid.ColumnSet.EffectiveColumns.First(column => column.Key == group.Key));
 
     internal string GroupTitle(LyraDataGridGroup group) =>
         grid.ColumnSet.Find(group.Key)?.Title ?? group.Key;
@@ -235,9 +245,11 @@ internal sealed class GridGrouping<TItem>(IGridHost<TItem> grid) : IGridGrouping
             .OrderBy(entry => 0);
         foreach (var (group, accessor) in levels)
         {
+            var values = items.Select(accessor.Value).ToArray();
+            var order = GridObjectComparer.For(values);
             ordered = group.Descending
-                ? ordered.ThenByDescending(entry => accessor.Value(entry.Item), Comparer<object?>.Default)
-                : ordered.ThenBy(entry => accessor.Value(entry.Item), Comparer<object?>.Default);
+                ? ordered.ThenByDescending(entry => values[entry.Index], order)
+                : ordered.ThenBy(entry => values[entry.Index], order);
         }
 
         return ordered.ThenBy(entry => entry.Index).Select(entry => entry.Item).ToArray();

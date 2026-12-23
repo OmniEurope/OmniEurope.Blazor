@@ -29,6 +29,13 @@ Notable changes to this project are documented here, following the Keep a Change
 - The automatic reload of `LyraNewVersionBanner` no longer reloads over unsaved work in editable content: a change that
   leaves the text alone (an empty line, bold, an image) counts, and so does what `LyraHtmlEditor` writes itself
   (tables and the other commands, paste and drop, undo and redo), in its visual face and in its HTML source.
+- Removing from the group panel of `LyraDataGrid` a group whose column no longer exists (an old saved state, a column
+  removed by the application) no longer raises an unhandled error.
+- Grouping a `LyraDataGrid` by a column whose values have no order (your own objects) or are of several types no longer
+  crashes the grid: those are grouped by their texts. The `Min` and `Max` of a footer no longer crash on such values
+  either.
+- A large `LyraDataGrid` with `Select`, `Combo` or `MultiSelect` filters no longer reads every row again at each render
+  to list their values.
 
 ## [1.1.0]
 
