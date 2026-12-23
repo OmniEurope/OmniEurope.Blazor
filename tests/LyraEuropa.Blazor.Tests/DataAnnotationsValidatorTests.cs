@@ -115,6 +115,15 @@ public sealed class DataAnnotationsValidatorTests : LyraBunitContext
         [Formatted]
         public int Beds { get; set; }
 
+        [Display(Name = "Nombre de lits"), ByMemberName]
+        public int Bunks { get; set; }
+
+        [Display(Name = "Nombre de places"), ByTemplate]
+        public int Places { get; set; }
+
+        [Display(Name = "Nombre de tables"), ByDisplayName]
+        public int Tables { get; set; }
+
         [CustomValidation(typeof(Own), nameof(Refuse))]
         public string Code { get; set; } = "x";
 
@@ -145,6 +154,41 @@ public sealed class DataAnnotationsValidatorTests : LyraBunitContext
         public override bool IsValid(object? value) => false;
 
         public override string FormatErrorMessage(string name) => name + " : lits insuffisants";
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class ByMemberNameAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) =>
+            new(FormatErrorMessage(validationContext.MemberName!));
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class ByTemplateAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) => new(ErrorMessageString);
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class ByDisplayNameAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) =>
+            new(FormatErrorMessage(validationContext.DisplayName));
+    }
+
+    [Theory]
+    [InlineData(nameof(Own.Bunks), "Le champ Nombre de lits n'est pas valide.")]
+    [InlineData(nameof(Own.Places), "Le champ Nombre de places n'est pas valide.")]
+    [InlineData(nameof(Own.Tables), "Le champ Nombre de tables n'est pas valide.")]
+    public async Task AttributeFormattingTheFrameworkDefaultItself_GetsThePackageMessage(string property, string expected)
+    {
+        var model = new Own();
+        var context = new EditContext(model);
+        RenderValidator(context);
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, Single(context, model, property));
     }
 
     [Fact]

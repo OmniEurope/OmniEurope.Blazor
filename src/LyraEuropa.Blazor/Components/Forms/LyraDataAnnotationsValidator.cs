@@ -137,7 +137,7 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
             var requiredResult = required.GetValidationResult(value, context);
             if (requiredResult is not null)
             {
-                _messages.Add(field, Message(required, requiredResult, displayName, model));
+                _messages.Add(field, Message(required, requiredResult, displayName, property.Name, model));
                 return;
             }
         }
@@ -150,7 +150,7 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
                 continue;
             }
 
-            _messages.Add(field, Message(attribute, result, displayName, model));
+            _messages.Add(field, Message(attribute, result, displayName, property.Name, model));
         }
     }
 
@@ -184,7 +184,7 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
         }
     }
 
-    private string Message(ValidationAttribute attribute, ValidationResult result, string displayName, object model)
+    private string Message(ValidationAttribute attribute, ValidationResult result, string displayName, string property, object model)
     {
         if (attribute.ErrorMessageResourceType is not null)
         {
@@ -209,14 +209,14 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
             UrlAttribute => Strings["DataAnnotationsUrl", displayName],
             CompareAttribute compare => Strings["DataAnnotationsCompare", displayName, OtherFieldName(model, compare)],
             RegularExpressionAttribute => Strings["DataAnnotationsPattern", displayName],
-            _ => RuleMessage(attribute, result, displayName),
+            _ => RuleMessage(attribute, result, displayName, property),
         };
     }
 
     // An attribute of the application (or of another library) keeps the message it answers with. The package's
     // "invalid" message replaces only a default nobody chose: that of the framework's other attributes, and the
-    // one DataAnnotations fills in for a rule that answers without any.
-    private string RuleMessage(ValidationAttribute attribute, ValidationResult result, string displayName)
+    // one DataAnnotations fills in for a rule that answers without any, or that the rule itself formats.
+    private string RuleMessage(ValidationAttribute attribute, ValidationResult result, string displayName, string property)
     {
         var message = result.ErrorMessage!;
         var unwritten = attribute switch
@@ -225,10 +225,20 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
             CustomValidationAttribute custom =>
                 message == new CustomValidationAttribute(custom.ValidatorType, custom.Method).FormatErrorMessage(displayName),
             _ when attribute.GetType().Assembly == typeof(ValidationAttribute).Assembly => true,
-            _ => message == new UnwrittenRuleAttribute().FormatErrorMessage(displayName),
+            _ => IsDefaultMessage(message, displayName, property),
         };
 
         return unwritten ? Strings["DataAnnotationsInvalid", displayName] : Lookup(message) ?? message;
+    }
+
+    // The framework's default for this field: with its displayed name, with the name of the property (a rule answering
+    // FormatErrorMessage(context.MemberName)), or not filled in at all (a rule answering ErrorMessageString).
+    private static bool IsDefaultMessage(string message, string displayName, string property)
+    {
+        var rule = new UnwrittenRuleAttribute();
+        return message == rule.FormatErrorMessage(displayName)
+            || message == rule.FormatErrorMessage(property)
+            || message == rule.FormatErrorMessage("{0}");
     }
 
     // A rule with nothing of its own: its message is the framework's default, in the culture of the moment.
