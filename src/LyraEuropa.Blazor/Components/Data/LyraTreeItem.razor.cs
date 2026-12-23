@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>An item of a <see cref="LyraTree{TValue}"/>, with its child items declared or loaded on demand.</summary>
@@ -12,6 +14,7 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
     private CancellationTokenSource? _loadCancellation;
     private bool? _observedExpanded;
     private Func<CancellationToken, Task>? _observedLoader;
+    private TValue? _loaderValue;
 
     [CascadingParameter]
     private LyraTreeContext<TValue>? Context { get; set; }
@@ -47,7 +50,11 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
 
     /// <summary>
     /// Loads the child items the first time the item opens (the host then renders them in
-    /// <see cref="ChildContent"/>); a newer opening cancels a load still running.
+    /// <see cref="ChildContent"/>); a newer opening cancels a load still running. Another method, or the
+    /// same method of another object, is another loader, which loads again. A lambda that captures a local
+    /// variable is a new delegate at each render of the host: it stays the same loader as long as it comes
+    /// from the same place in the code and <see cref="Value"/> does not change, so a host that wants other
+    /// children for the same value gives the item another <c>@key</c>.
     /// </summary>
     [Parameter]
     public Func<CancellationToken, Task>? LoadChildren { get; set; }
@@ -75,7 +82,8 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
     /// Takes <see cref="Expanded"/> when it differs from the value last received, and a new
     /// <see cref="LoadChildren"/> (cancelling a load still running and forgetting the loaded children).
     /// A branch opened this way, or given another loader while open, starts loading its children
-    /// without waiting for the load to finish.
+    /// without waiting for the load to finish. A branch the reader has just opened is loading already:
+    /// the <see cref="Expanded"/> its host sends back asks for nothing.
     /// </summary>
     protected override void OnParametersSet()
     {
@@ -85,20 +93,23 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
         {
             // Rendered under a tree being expanded as a whole: opens too, and says so to its host.
             var openedByTree = _observedExpanded is null && !Expanded && Context?.ExpandAll == true && HasChildren;
+            var wasOpen = _expanded;
             _expanded = Expanded || openedByTree;
             _observedExpanded = Expanded;
-            load = _expanded;
+            load = _expanded && !wasOpen;
             if (openedByTree)
             {
                 _ = ReportExpandedAsync(true);
             }
         }
-        if (!Equals(_observedLoader, LoadChildren))
+        var newLoader = !IsSameLoader(_observedLoader, LoadChildren);
+        _observedLoader = LoadChildren;
+        _loaderValue = Value;
+        if (newLoader)
         {
             _loadCancellation?.Cancel();
             _loaded = false;
             _loadError = false;
-            _observedLoader = LoadChildren;
             load |= _expanded;
         }
 
@@ -109,6 +120,18 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
             _ = LoadOpenedBranchAsync();
         }
     }
+
+    /// <summary>
+    /// Equal delegates, or two closures of one lambda written over the same <see cref="Value"/>: the host
+    /// makes a new one at each of its renders, which must not load the branch again.
+    /// </summary>
+    private bool IsSameLoader(Delegate? observed, Delegate? received) =>
+        Equals(observed, received)
+        || (observed is not null
+            && received is not null
+            && observed.Method == received.Method
+            && received.Target?.GetType().IsDefined(typeof(CompilerGeneratedAttribute), false) == true
+            && EqualityComparer<TValue>.Default.Equals(_loaderValue, Value));
 
     /// <summary>
     /// Loads the children of a branch opened through its parameters, then renders them. A failure of

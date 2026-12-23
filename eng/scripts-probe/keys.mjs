@@ -26,6 +26,33 @@ export async function keySteps(session, results) {
   await waitFor('Antwerp rebasculé une fois par Espace', `(${anversSelected}) === ${before}`);
   step('arborescence : Entrée puis Espace basculent une seule fois');
 
+  // 1b. The same tree is one tab stop: the arrows go to the item above and back, Home and End to the ends,
+  // Right into the open first branch and Left back to it.
+  await evaluate(`window.lyraProbeTree = ${anvers}.closest('[role=tree]')`);
+  const items = "[...window.lyraProbeTree.querySelectorAll('[role=treeitem]')]";
+  const anversItem = `${anvers}.closest('[role=treeitem]')`;
+  const stops = "window.lyraProbeTree.querySelectorAll('[role=treeitem][tabindex=\"0\"]').length";
+  await waitFor('un seul arrêt de tabulation dans l\'arbre', `${stops} === 1`);
+  await key('ArrowUp', 'ArrowUp', 38);
+  await waitFor('la flèche haute monte à l\'entrée précédente', `document.activeElement === ${items}[${items}.indexOf(${anversItem}) - 1]`);
+  await key('ArrowDown', 'ArrowDown', 40);
+  await waitFor('la flèche basse redescend', `document.activeElement === ${anversItem}`);
+  await key('End', 'End', 35);
+  await waitFor('Fin atteint la dernière entrée', `document.activeElement === ${items}.at(-1)`);
+  await key('Home', 'Home', 36);
+  await waitFor('Début atteint la première entrée', `document.activeElement === ${items}[0]`);
+  await key('ArrowRight', 'ArrowRight', 39);
+  await waitFor('la flèche droite entre dans la branche ouverte', `document.activeElement === ${items}[1]`);
+  // An open branch closes first and keeps the focus; a leaf or a closed one goes straight up.
+  if (await evaluate(`${items}[1].getAttribute('aria-expanded') === 'true'`)) {
+    await key('ArrowLeft', 'ArrowLeft', 37);
+    await waitFor('la flèche gauche referme la branche', `${items}[1].getAttribute('aria-expanded') === 'false' && document.activeElement === ${items}[1]`);
+  }
+  await key('ArrowLeft', 'ArrowLeft', 37);
+  await waitFor('la flèche gauche revient au parent', `document.activeElement === ${items}[0]`);
+  check(await evaluate(`${stops} === 1`), 'L\'arbre a plus d\'un arrêt de tabulation après les flèches.');
+  step('arborescence : un arrêt de tabulation, flèches, Début et Fin');
+
   // 2. Select bar: one tab stop; the arrows pick the next and the previous option, End the last, Home the first.
   await session.visit('/components/select-bar', '#selectbar-period');
   const bar = "document.querySelector('#selectbar-period[data-lyra-roving]')";

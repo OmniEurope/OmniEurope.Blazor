@@ -899,11 +899,21 @@ Chromium: drag, Escape, frozen boundary, keyboard and focus, hiding, reload, res
 (`aria-multiselectable`), the selection being bound by `Value`/`ValueChanged`; `Label` (`string?`) names it.
 Each entry (`role="treeitem"`) declares its children in its content or loads them on demand at its
 first opening (loading state announced, failure signalled and reported through `OnLoadError`), including
-when it is open from the start. With the keyboard, Right expands, Left
-collapses (the reverse in a right-to-left page: Left expands and Right collapses, the script
-reading the actual direction of the tree before .NET receives the key), Enter and Space select without bubbling up to the ancestor ([accessibility-contract.md](contracts/accessibility-contract.md)).
+when it is open from the start.
+
+**Keyboard** (the WAI-ARIA tree pattern, [accessibility-contract.md](contracts/accessibility-contract.md)). The tree is a
+single tab stop: Tab enters on the selected entry (the first one without a selection), then on the entry last left, and
+the buttons of a row are not tab stops of their own. Up and Down move to the previous and next entry on screen, Home and
+End to the first and last. Right opens a closed branch, then enters its first child; Left closes an open branch, and
+otherwise goes to the parent entry (the two are swapped in a right-to-left page). Enter and Space select, without bubbling
+up to the ancestor. `lyra-tree.js` moves the focus: without it, every entry stays a tab stop, and Right and Left still
+open and close.
 
 `LyraTreeItem.LoadChildren` (`Func<CancellationToken, Task>?`) loads the children at the first opening of the entry, which the host then renders in `ChildContent`; a newer opening cancels a load still in progress.
+The branch is loaded once. It is loaded again when the entry receives another loader (another method, or another
+object's) or stands for another `Value`. A lambda written in the markup of a loop, `token => LoadAsync(node, token)`,
+is a new delegate at each render of the host: for the same `Value` it counts as the same loader. To load a branch again
+because something else the lambda captures has changed (a search text, for example), give the entry a new `@key`.
 
 ### Enriched row
 
@@ -939,8 +949,9 @@ new parent in its data, then renders the tree again (one `@key` per entry keeps 
   root carries `lyra-tree--dragging` during the drag. No `style` attribute.
 - **Script and CSP.** `lyra-tree.js` (`attachTreeDrag`, `detachTreeDrag`) only gives the drag the
   data that some browsers require to start it; the state stays in .NET, without an inline
-  handler. It also swaps the two horizontal arrows of a right-to-left page before .NET
-  receives them (`attachTreeKeys`, `detachTreeKeys`), and is therefore loaded for any tree, drag and drop or not.
+  handler. It also moves the focus with the arrows, Home and End, keeps the tree a single tab stop and swaps the two
+  horizontal arrows of a right-to-left page before .NET receives them (`attachTreeKeys`, `detachTreeKeys`), and is
+  therefore loaded for any tree, drag and drop or not.
 - **Limits.** No keyboard equivalent: a host that needs one offers its own "Move to" action.
   No drop between two entries nor at the root: the drop is made on an entry, which becomes the parent.
   Verified in Chromium; a drag that starts on the button of the row is not guaranteed in all

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { installDom } from './dom-stub.mjs';
+import { installDom, installMutationObserver } from './dom-stub.mjs';
 
 // The horizontal arrows of the components that handle them in .NET (LyraSpreadsheet, LyraTree) follow the
 // direction of the page: a capturing listener swaps the two keys on the event before Blazor, which reads the
@@ -95,6 +95,7 @@ test('spreadsheet, left to right: the arrows reach .NET as pressed', async () =>
 
 test('tree, right to left: ArrowLeft reaches .NET as ArrowRight (expand) and ArrowRight as ArrowLeft (collapse)', async () => {
     const dom = installDom();
+    installMutationObserver();
     const item = dom.el('div', { role: 'treeitem' });
     const { root, press } = rootOf(dom, 'rtl', item);
     const { attachTreeKeys, detachTreeKeys } = await import(pathToFileURL(path.join(wwwroot, 'lyra-tree.js')).href);
@@ -110,6 +111,7 @@ test('tree, right to left: ArrowLeft reaches .NET as ArrowRight (expand) and Arr
 
 test('tree, left to right: the arrows reach .NET as pressed', async () => {
     const dom = installDom();
+    installMutationObserver();
     const item = dom.el('div', { role: 'treeitem' });
     const { root, press } = rootOf(dom, 'ltr', item);
     const { attachTreeKeys } = await import(pathToFileURL(path.join(wwwroot, 'lyra-tree.js')).href);

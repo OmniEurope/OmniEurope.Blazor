@@ -36,6 +36,13 @@ Notable changes to this project are documented here, following the Keep a Change
   either.
 - A large `LyraDataGrid` with `Select`, `Combo` or `MultiSelect` filters no longer reads every row again at each render
   to list their values.
+- A `LyraTree` used without `Value`/`ValueChanged` now shows a single selected item: selecting another one left the
+  previous one selected.
+- A branch of `LyraTree` loaded on demand is loaded once: opening it with `@bind-Expanded`, or `ExpandAllAsync`, loaded
+  it twice, and a `LoadChildren` written as a lambda that captures the item of a loop loaded it again at each render of
+  the page. To reload a branch for another captured value, give its item a new `@key`.
+- `LyraTree` follows the keyboard pattern of a tree: Up, Down, Home and End move between the items, Right and Left also
+  go into a branch and back to its parent, and Tab stops once on the tree instead of on every item and button.
 
 ## [1.1.0]
 
