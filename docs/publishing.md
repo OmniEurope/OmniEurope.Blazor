@@ -2,7 +2,7 @@
 
 Operational procedure to publish `LyraEuropa.Blazor` on NuGet.org. The versioning policy is in [versioning.md](versioning.md); this guide describes only the actions and the links.
 
-Repository: `LyraEuropa/LyraEuropa.Blazor`. Version declared in `src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj`: `1.0.0`.
+Repository: `LyraEuropa/LyraEuropa.Blazor`. Version declared in `src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj`: `1.1.0`.
 
 ## Principle
 
@@ -38,7 +38,7 @@ Consequence: a package can be published only if it comes from a successful CI ru
 
    https://github.com/LyraEuropa/LyraEuropa.Blazor/releases/new
 
-   Tag: the exact version of the `.csproj`, without a prefix (`1.0.0`). Target: `main`. The workflow refuses to publish if this tag is not a version number, if it does not point to the published commit, or if this commit is not on `main`; it then compares the tag with the package version and fails on a mismatch. Each published version thus keeps its tag on `main`.
+   Tag: the exact version of the `.csproj`, without a prefix (`1.1.0`). Target: `main`. The workflow refuses to publish if this tag is not a version number, if it does not point to the published commit, or if this commit is not on `main`; it then compares the tag with the package version and fails on a mismatch. Each published version thus keeps its tag on `main`.
 
 4. **Follow the publication.**
 

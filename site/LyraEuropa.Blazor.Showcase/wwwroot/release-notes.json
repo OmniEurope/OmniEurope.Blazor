@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "1.1.0",
+      "title": "A ready-made page for the logs of an application",
+      "changes": [
+        "The system logs page shows the lines of any log source, with filters, exclusion rules, the detail of a line, the download of a file, the export of the lines and the purge of the old files; new lines come in by themselves.",
+        "A grid whose server does not answer keeps the failure on screen instead of asking again without end.",
+        "Escape in the filter of a column gives the focus back to its button, and the grid stays where it is.",
+        "The options of a column filter follow the chosen density."
+      ]
+    },
+    {
       "version": "1.0.0",
       "title": "The package is now LyraEuropa.Blazor",
       "changes": [

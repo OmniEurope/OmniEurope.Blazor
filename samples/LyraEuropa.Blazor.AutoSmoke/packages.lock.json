@@ -44,7 +44,7 @@
       "lyraeuropa.blazor.autosmoke.client": {
         "type": "Project",
         "dependencies": {
-          "LyraEuropa.Blazor": "[1.0.0, )",
+          "LyraEuropa.Blazor": "[1.1.0, )",
           "Microsoft.AspNetCore.Components.WebAssembly": "[11.0.1, )"
         }
       },

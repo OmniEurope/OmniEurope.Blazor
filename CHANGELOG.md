@@ -2,6 +2,26 @@
 
 Notable changes to this project are documented here, following the Keep a Changelog format.
 
+## [1.1.0]
+
+### Added
+
+- `LyraSystemJournalPage`, the first ready-made page of the package: the logs of an application, with their filters, the
+  lines set aside by exclusion rules, the detail of a line, the rules, the download of a file, the export of every
+  filtered line and the purge, and new lines that come in by themselves without a visible reload. It works with any
+  `ILyraJournalSource` the application provides, can start with a text to search for (`InitialText`) and takes the host's
+  own content in its header and above its rules (`Subtitle`, `ActionsContent`, `RulesContent`). LyraEuropa.Diagnostics is the
+  package to use with it: the documentation gives a complete adapter for its JSON API (`docs/system-journal.md`).
+  `LyraJournalRules` and `LyraJournalEntryView` are usable on their own.
+
+### Fixed
+
+- A virtual `LyraDataGrid` with a `Load` that fails no longer asks again at each render, without end: the failure stays on
+  screen, and the reader (Retry, a scroll) or a refresh asks again.
+- Escape in a column filter of `LyraDataGrid` gives the focus back to the button of the filter, where it fell on the page
+  and the browser scrolled the grid away.
+- The options of a checkable column filter of `LyraDataGrid` follow the density, as those of `LyraMultiSelect` do.
+
 ## [1.0.0]
 
 Formerly OmniEurope.Blazor. The package is renamed LyraEuropa.Blazor and its version restarts at 1.0.0. It holds the
@@ -36,13 +56,6 @@ For a host that used OmniEurope.Blazor, every public name changes with its prefi
 
 ### Added
 
-- `LyraSystemJournalPage`, the first ready-made page of the package: the logs of an application, with their filters, the
-  lines set aside by exclusion rules, the detail of a line, the rules, the download of a file, the export of every
-  filtered line and the purge, and new lines that come in by themselves without a visible reload. It works with any
-  `ILyraJournalSource` the application provides, can start with a text to search for (`InitialText`) and takes the host's
-  own content in its header and above its rules (`ActionsContent`, `RulesContent`). LyraEuropa.Diagnostics is the package to
-  use with it: the documentation gives a complete adapter for its JSON API (`docs/system-journal.md`). `LyraJournalRules`
-  and `LyraJournalEntryView` are usable on their own.
 - `LyraLoadingState.Background()`: loads tracked inside this scope count for nothing, so an automatic refresh never shows
   `LyraLoadingBar`. The mark follows the asynchronous call down to an HTTP handler that tracks every request, which does
   not change.
@@ -128,11 +141,6 @@ For a host that used OmniEurope.Blazor, every public name changes with its prefi
 
 ### Fixed
 
-- A virtual `LyraDataGrid` with a `Load` that fails no longer asks again at each render, without end: the failure stays on
-  screen, and the reader (Retry, a scroll) or a refresh asks again.
-- Escape in a column filter of `LyraDataGrid` gives the focus back to the button of the filter, where it fell on the page
-  and the browser scrolled the grid away.
-- The options of a checkable column filter of `LyraDataGrid` follow the density, as those of `LyraMultiSelect` do.
 - `LyraHeader` stays on one line in a narrow window, where it wrapped and pushed the user menu to a second line. The brand
   gives way first: its name is cut by an ellipsis, then leaves the screen under 40rem when a logo or `BrandContent` stands
   for it, and remains the accessible name of the home link. A header that holds a `LyraSiteSearch` still wraps.
