@@ -228,3 +228,32 @@ test('a Tab the content already handled moves the focus nowhere else, any other 
     assert.equal(next.focused, true);
     assert.equal(taken, 1);
 });
+
+// A dialog whose only stops are frames. A key pressed inside a frame never reaches the dialog: the focus that leaves
+// the frames has to land on the dialog itself, or Escape is never heard again.
+for (const [direction, shiftKey, reached] of [['Tab', false, 'first-frame'], ['Shift+Tab', true, 'last-frame']]) {
+    test(`${direction} out of the frames of a dialog that holds nothing else stops on the dialog, then goes on to them`, async () => {
+        const { activateDialog, focusBoundary } = await import(pathToFileURL(path.join(wwwroot, 'focus/dialog.js')).href);
+        for (const [key, attributes] of [['content', {}], ['panel', { tabindex: '-1' }]]) {
+            const dom = installDom();
+            const frames = ['first-frame', 'last-frame'].map(id => dom.el('iframe', { id }));
+            const content = dom.el('div', { class: 'lyra-dialog__content', tabindex: '-1' }, ...frames);
+            const dialog = dom.el('section', { role: 'dialog', ...attributes }, content);
+            dom.body.append(dom.el('div', {}, dialog));
+            activateDialog(dialog, `frames-${direction}-${key}`, false);
+            const rest = key === 'panel' ? dialog : content;
+            const landing = act => {
+                [dialog, content, ...frames].forEach(element => { element.focused = false; });
+                act();
+                return [dialog, content, ...frames].filter(element => element.focused);
+            };
+            const press = () => dialog.fire('keydown', { key: 'Tab', shiftKey, defaultPrevented: false, preventDefault() { }, stopPropagation() { } });
+
+            assert.deepEqual(landing(() => focusBoundary(dialog, shiftKey)), [rest], 'the browser left the last frame for the sentinel');
+            document.activeElement = shiftKey ? frames[0] : frames[1];
+            assert.deepEqual(landing(press), [rest], 'from the frame at the edge');
+            document.activeElement = rest;
+            assert.deepEqual(ids(landing(press)), [reached], 'from the dialog');
+        }
+    });
+}

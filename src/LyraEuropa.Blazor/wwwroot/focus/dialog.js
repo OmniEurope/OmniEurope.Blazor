@@ -56,24 +56,34 @@ export function focusableElements(container) {
 
 const dialogHandlers = new Map();
 
+// Every open dialog and window, keyed like its return target, with its rank in the order they opened.
+const openSurfaces = new Map();
+let openings = 0;
+
+const isFrame = element => element.localName === 'iframe';
+
 // What may take the focus as a surface opens. A frame stays a tab stop but is never chosen here: the keys pressed
 // inside it go to its own document, so Escape would no longer reach the surface around it.
 export function initialFocusCandidates(container) {
-    return focusableElements(container).filter(element => element.localName !== 'iframe');
+    return focusableElements(container).filter(element => !isFrame(element));
+}
+
+// Where the focus rests in a dialog that offers nothing better: the panel when it can take the focus, else its
+// content area (tabindex -1).
+function restingPlace(dialog) {
+    return (dialog?.hasAttribute('tabindex') ? dialog : dialog?.querySelector('.lyra-dialog__content')) ?? dialog;
 }
 
 // Where a dialog puts the focus as it opens: the panel itself ('panel'), the first element of its
 // content that takes the focus ('content'), or by default the first in the dialog (the close button).
-// With no such element, the panel when it can take the focus, else its content area (tabindex -1): left outside,
-// the focus would keep Escape and Tab from reaching the dialog.
+// With no such element, its resting place: left outside, the focus would keep Escape and Tab from reaching the dialog.
 function focusInitial(dialog, initialFocus) {
     const content = dialog?.querySelector('.lyra-dialog__content');
     const target = initialFocus === 'panel'
         ? dialog
         : (initialFocus === 'content' ? initialFocusCandidates(content)[0] : null)
             ?? initialFocusCandidates(dialog)[0]
-            ?? (dialog?.hasAttribute('tabindex') ? dialog : content)
-            ?? dialog;
+            ?? restingPlace(dialog);
     target?.focus({ preventScroll: true });
 }
 
@@ -105,6 +115,7 @@ function keepDragsFromClosing(backdrop) {
 
 export function activateDialog(dialog, key, holdBackdrop, initialFocus) {
     rememberTarget(key);
+    openSurfaces.set(key, { dialog, rank: ++openings });
     keepDragsFromClosing(dialog.parentElement);
     focusInitial(dialog, initialFocus);
 
@@ -116,11 +127,10 @@ export function activateDialog(dialog, key, holdBackdrop, initialFocus) {
 
         event.preventDefault();
         event.stopPropagation();
-        const currentItems = focusableElements(dialog);
-        if (currentItems.length === 0) {
-            dialog?.focus();
-            return;
-        }
+        const items = focusableElements(dialog);
+        // The keys pressed in a frame never reach the dialog: with frames alone (or nothing), its resting place is
+        // a stop too, where Escape is heard.
+        const currentItems = items.every(isFrame) ? [restingPlace(dialog), ...items] : items;
 
         // From the panel itself (or anything out of the cycle), Tab goes to the first element and
         // Shift+Tab to the last, as the browser does from the start of a page.
@@ -167,15 +177,22 @@ export function keepFocus(key) {
 // Explicitly opened modeless windows restore focus, but let Tab leave and the page remain usable.
 export function activateWindow(dialog, key, initialFocus) {
     rememberTarget(key);
+    openSurfaces.set(key, { dialog, rank: ++openings });
     focusInitial(dialog, initialFocus);
 }
 
 // The sentinel at an edge of a modal dialog took the focus (it came in from the browser's own controls): it
-// goes to the last or the first element of the dialog, and to the dialog itself when it holds none, never
-// staying on the sentinel, which is no stop of the dialog.
+// goes to the last or the first element of the dialog, and to its resting place when it holds none, never
+// staying on the sentinel, which is no stop of the dialog. With frames alone it goes there as well: the focus
+// that leaves a frame would otherwise come straight back into one, and Escape would never reach the dialog again.
 export function focusBoundary(dialog, last) {
     const items = focusableElements(dialog);
-    ((last ? items.at(-1) : items[0]) ?? dialog)?.focus();
+    (items.every(isFrame) ? restingPlace(dialog) : items.at(last ? -1 : 0))?.focus();
+}
+
+// The dialog or window opened after the one of that rank that holds the focus now, as [key, surface].
+function laterFocusHolder(rank) {
+    return [...openSurfaces].find(([, surface]) => surface.rank > rank && surface.dialog.contains(document.activeElement));
 }
 
 export function restoreFocus(key) {
@@ -186,6 +203,8 @@ export function restoreFocus(key) {
         dialogHandlers.delete(key);
     }
 
+    const rank = openSurfaces.get(key)?.rank;
+    openSurfaces.delete(key);
     const target = returnTargets.get(key);
     returnTargets.delete(key);
     if (!target) {
@@ -195,6 +214,19 @@ export function restoreFocus(key) {
     return new Promise(resolve => {
         let attempts = 0;
         const restore = () => {
+            // Another dialog opened meanwhile and took the focus: it keeps it. Opened while the focus was on no
+            // element of the page, it has nowhere to give it back to: it receives this target for its own closing.
+            const holder = laterFocusHolder(rank);
+            if (holder) {
+                const theirs = returnTargets.get(holder[0]);
+                if (!theirs?.isConnected || theirs === document.body) {
+                    returnTargets.set(holder[0], target);
+                }
+
+                resolve();
+                return;
+            }
+
             if (target.isConnected && !target.closest('[inert]')) {
                 target.focus({ preventScroll: true });
                 resolve();

@@ -22,7 +22,8 @@ namespace LyraEuropa.Blazor.Components;
 /// when one is given (so a bare resource key is translated). An attribute with an
 /// <c>ErrorMessageResourceType</c> is already localized by DataAnnotations and passes through. An
 /// attribute written outside DataAnnotations keeps the message its own code answers with, looked up the
-/// same way; one that answers none gets the package's "invalid" message.
+/// same way; one that answers none gets the package's "invalid" message, or, when it derives from one of
+/// the standard attributes, the package's message of that attribute.
 /// Field names come from <see cref="DisplayAttribute"/> or <see cref="DisplayNameAttribute"/>, then the
 /// property name, each looked up in <see cref="Localizer"/>. A <see cref="ValidationAttribute"/> on
 /// the model type itself (a <see cref="CustomValidationAttribute"/> comparing two dates, say) and the
@@ -196,6 +197,11 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
             return Lookup(attribute.ErrorMessage!) ?? result.ErrorMessage!;
         }
 
+        if (AnswersItsOwnText(attribute, result.ErrorMessage!, displayName, property))
+        {
+            return Lookup(result.ErrorMessage!) ?? result.ErrorMessage!;
+        }
+
         return attribute switch
         {
             RequiredAttribute => Strings["DataAnnotationsRequired", displayName],
@@ -209,37 +215,47 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
             UrlAttribute => Strings["DataAnnotationsUrl", displayName],
             CompareAttribute compare => Strings["DataAnnotationsCompare", displayName, OtherFieldName(model, compare)],
             RegularExpressionAttribute => Strings["DataAnnotationsPattern", displayName],
-            _ => RuleMessage(attribute, result, displayName, property),
+            _ => Strings["DataAnnotationsInvalid", displayName],
         };
     }
 
-    // An attribute of the application (or of another library) keeps the message it answers with. The package's
-    // "invalid" message replaces only a default nobody chose: that of the framework's other attributes, and the
-    // one DataAnnotations fills in for a rule that answers without any, or that the rule itself formats.
-    private string RuleMessage(ValidationAttribute attribute, ValidationResult result, string displayName, string property)
+    // An attribute of the application (or of another library) keeps the message it answers with, one built on a
+    // framework rule (EvenRange : RangeAttribute) included. A default nobody chose is not its own: the framework's
+    // for any rule, the one DataAnnotations fills in for a rule that answers without any, or, unless the attribute
+    // formats its messages itself, that of the framework rule it derives from. The package's message replaces those.
+    private static bool AnswersItsOwnText(ValidationAttribute attribute, string message, string displayName, string property)
     {
-        var message = result.ErrorMessage!;
-        var unwritten = attribute switch
+        if (attribute is CustomValidationAttribute custom)
         {
             // A copy that validated nothing yet: the attribute itself formats the message its method last returned.
-            CustomValidationAttribute custom =>
-                message == new CustomValidationAttribute(custom.ValidatorType, custom.Method).FormatErrorMessage(displayName),
-            _ when attribute.GetType().Assembly == typeof(ValidationAttribute).Assembly => true,
-            _ => IsDefaultMessage(message, displayName, property),
-        };
+            return message != new CustomValidationAttribute(custom.ValidatorType, custom.Method).FormatErrorMessage(displayName);
+        }
 
-        return unwritten ? Strings["DataAnnotationsInvalid", displayName] : Lookup(message) ?? message;
+        var framework = typeof(ValidationAttribute).Assembly;
+        if (attribute.GetType().Assembly == framework || IsDefaultMessage(new UnwrittenRuleAttribute(), message, displayName, property))
+        {
+            return false;
+        }
+
+        var rule = attribute.GetType();
+        while (rule.Assembly != framework)
+        {
+            rule = rule.BaseType!;
+        }
+
+        // Which class the messages are formatted by: the attribute's own code, or the framework's.
+        Func<string, string> format = attribute.FormatErrorMessage;
+        return rule == typeof(ValidationAttribute)
+            || format.Method.DeclaringType!.Assembly != framework
+            || !IsDefaultMessage(attribute, message, displayName, property);
     }
 
-    // The framework's default for this field: with its displayed name, with the name of the property (a rule answering
+    // The default of a rule for this field: with its displayed name, with the name of the property (a rule answering
     // FormatErrorMessage(context.MemberName)), or not filled in at all (a rule answering ErrorMessageString).
-    private static bool IsDefaultMessage(string message, string displayName, string property)
-    {
-        var rule = new UnwrittenRuleAttribute();
-        return message == rule.FormatErrorMessage(displayName)
-            || message == rule.FormatErrorMessage(property)
-            || message == rule.FormatErrorMessage("{0}");
-    }
+    private static bool IsDefaultMessage(ValidationAttribute rule, string message, string displayName, string property) =>
+        message == rule.FormatErrorMessage(displayName)
+        || message == rule.FormatErrorMessage(property)
+        || message == rule.FormatErrorMessage("{0}");
 
     // A rule with nothing of its own: its message is the framework's default, in the culture of the moment.
     [AttributeUsage(AttributeTargets.Property)]

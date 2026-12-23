@@ -9,14 +9,18 @@ Notable changes to this project are documented here, following the Keep a Change
 - A form validated by `LyraDataAnnotationsValidator` no longer crashes on submit when the `Validate` of its model returns
   `ValidationResult.Success` among its results.
 - A validation attribute of your own now shows the message it answers with, instead of "The field is invalid." (a message
-  written as a resource key of your `Localizer` is translated). One that answers no message, or only the framework's
-  default ("The field Rooms is invalid."), keeps the package's.
+  written as a resource key of your `Localizer` is translated). So does one that derives from a framework attribute, such as
+  an `EvenRange` built on `RangeAttribute`, instead of the range message. One that answers no message, or only the
+  framework's default ("The field Rooms is invalid."), keeps the package's.
 - A dialog no longer closes, losing what was typed, when a press begun inside it (a text selection, a resize) is released
   on the veil around it.
 - In a modal dialog, Tab now reaches editable content (the surface of `LyraHtmlEditor`), frames and audio or video
   controls, which the keyboard could not get to. A Tab the content uses itself (the next cell of a table in
   `LyraHtmlEditor`) no longer leaves it at the same time.
-- A dialog or a popover never puts the focus in a frame as it opens, where Escape would not close it.
+- A dialog or a popover never puts the focus in a frame as it opens, where Escape would not close it. In a modal dialog
+  that holds nothing else, Tab and Shift+Tab come back from the frame to the dialog, where Escape closes it.
+- A dialog opened just as another one closes (two `LyraOverlayService.ConfirmAsync` in a row) keeps the focus, so Escape
+  works at once; when it closes, the focus goes back to where it was before the first one.
 - A dialog your application keeps open when the reader asks to close it keeps the focus and its Tab trap, instead of
   giving the focus back to the page behind it.
 - A bug report's capture blanks the field of `LyraPassword`, and the value of a `LyraCodeBlock` marked `Secret`, even while
