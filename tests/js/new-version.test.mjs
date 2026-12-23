@@ -1322,6 +1322,30 @@ test('a field typed into is unsaved until its value is put back or it leaves the
     assert.equal(page.hasUnsavedInput(), false, 'a field the navigation took out of the page holds nothing');
 });
 
+test('editable content is compared by its markup: a change that leaves its text alone stays unsaved', () => {
+    page.trackInput();
+    const content = innerHTML => {
+        const editor = { tagName: 'DIV', innerHTML, get textContent() { return this.innerHTML.replace(/<[^>]*>/g, ''); }, isConnected: true, closest: () => editor };
+        return editor;
+    };
+    const edit = (editor, markup) => {
+        document.dispatch('beforeinput', { isTrusted: true, target: editor });
+        editor.innerHTML = markup;
+        document.dispatch('input', { isTrusted: true, target: editor });
+    };
+
+    const bold = content('Bonjour');
+    edit(bold, '<b>Bonjour</b>');
+    assert.equal(page.hasUnsavedInput(), true, 'a word made bold has the same text and is not saved');
+    edit(bold, 'Bonjour');
+    assert.equal(page.hasUnsavedInput(), false, 'the markup put back is nothing to lose');
+
+    const emptied = content('');
+    edit(emptied, 'x');
+    edit(emptied, '<br>');
+    assert.equal(page.hasUnsavedInput(), false, 'the line break a browser leaves in emptied content is no value');
+});
+
 test('a submitted form keeps its typed fields unsaved: a refused or failed save loses nothing', () => {
     page.trackInput();
     const form = { tagName: 'FORM', isConnected: true };

@@ -25,6 +25,7 @@ import { startDrag, endDrag, placeDrop } from './html-editor/dragging.js';
 import { moveBetweenCells } from './html-editor/tables.js';
 import { requestSuggestion, clearSuggestion, acceptSuggestion } from './html-editor/suggestions.js';
 import { circuitDown, notify } from './shared/notify.js';
+import { UNSAVED_INPUT_EVENT } from './shared/unsaved-input.js';
 import { requestProofreading, proofreadAgain, clearProofreading, issueAt, replaceIssue, ignoreIssue } from './html-editor/proofreading.js';
 // The toolbar held to a number of rows, and the package tooltips of its controls.
 export { fitToolbar, unfit as unfitToolbar } from './html-editor/toolbar.js';
@@ -125,10 +126,12 @@ export function read(surface) {
     }
 
     state.sent = html;
+    announceEdit(surface);
     return html;
 }
 
-export function setHtml(surface, html) {
+// edited: the new value is the reader's doing (undo, redo, a command of the host), not a value the host chose.
+export function setHtml(surface, html, edited = false) {
     const state = editors.get(surface);
     if (!state) {
         return;
@@ -145,6 +148,10 @@ export function setHtml(surface, html) {
     state.range = null;
     if (offset >= 0) {
         placeCaret(surface, offset);
+    }
+
+    if (edited) {
+        announceEdit(surface);
     }
 
     report(state, true);
@@ -242,6 +249,7 @@ export function proofreadReplace(surface, text) {
     const state = editors.get(surface);
     if (state && replaceIssue(state, text ?? '')) {
         surface.focus({ preventScroll: true });
+        announceEdit(surface);
         schedule(state);
         requestProofreading(state, true);
     }
@@ -359,6 +367,11 @@ function settle(state) {
     tidy(state.surface);
     window.clearTimeout(state.timer);
     state.timer = 0;
+    // A command that changed nothing (copy) is no unsaved input.
+    if (state.surface.innerHTML !== state.sent) {
+        announceEdit(state.surface);
+    }
+
     state.sent = state.surface.innerHTML;
     remember(state);
     report(state, true);
@@ -514,6 +527,12 @@ function prepareDocument() {
     document.execCommand('styleWithCSS', false, false);
 }
 
+// What a script writes raises no input event: the update banner's automatic reload (lyra-new-version.js) is told
+// from the surface, or it would reload over the change.
+function announceEdit(surface) {
+    surface.dispatchEvent(new CustomEvent(UNSAVED_INPUT_EVENT, { bubbles: true, composed: true }));
+}
+
 function schedule(state) {
     window.clearTimeout(state.timer);
     state.timer = window.setTimeout(() => send(state), inputDelay);
@@ -597,6 +616,7 @@ async function insertTransfer(state, html, text, source = null) {
     insertHtmlAt(state.surface, range, clean);
 
     tidy(state.surface);
+    announceEdit(state.surface);
     schedule(state);
     requestProofreading(state);
 }
@@ -606,6 +626,7 @@ function keydown(state, event) {
         if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
             event.preventDefault();
             acceptSuggestion(state);
+            announceEdit(state.surface);
             schedule(state);
             return;
         }

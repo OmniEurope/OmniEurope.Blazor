@@ -18,6 +18,7 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
     private bool _tracking;
     private HtmlEditorExtensionSet? _set;
     private bool _locked;
+    private bool _readerEdit;
 
     /// <summary>
     /// Whether the script has mounted the surface: until then the surface is not editable, so nothing typed
@@ -125,7 +126,16 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
             if (!string.Equals(owner.EditorValue, _value, StringComparison.Ordinal))
             {
                 _value = owner.EditorValue;
-                await _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, owner.Clean(owner.EditorValue));
+                var clean = owner.Clean(owner.EditorValue);
+                if (_readerEdit)
+                {
+                    _readerEdit = false;
+                    await _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean, true);
+                }
+                else
+                {
+                    await _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean);
+                }
             }
 
             // The policy belongs to the extension set: the same set is the same policy.
@@ -175,6 +185,9 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
             await CommitResultAsync(html);
         }
     }
+
+    /// <summary>The next value pushed to the surface comes from the reader (undo, redo, a command of the host).</summary>
+    internal void MarkReaderEdit() => _readerEdit = true;
 
     /// <summary>
     /// Takes in what was typed in the visual surface and not yet reported, so a command, the history

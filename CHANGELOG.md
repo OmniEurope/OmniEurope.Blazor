@@ -2,6 +2,23 @@
 
 Notable changes to this project are documented here, following the Keep a Changelog format.
 
+## [Unreleased]
+
+### Fixed
+
+- A form validated by `LyraDataAnnotationsValidator` no longer crashes on submit when the `Validate` of its model returns
+  `ValidationResult.Success` among its results.
+- A validation attribute of your own now shows the message it answers with, instead of "The field is invalid." (a message
+  written as a resource key of your `Localizer` is translated). One that answers no message keeps the package's.
+- A dialog no longer closes, losing what was typed, when a press begun inside it (a text selection, a resize) is released
+  on the veil around it.
+- In a modal dialog, Tab now reaches editable content (the surface of `LyraHtmlEditor`), frames and audio or video
+  controls, which the keyboard could not get to.
+- A Blazor Server connection lost while a dialog opens or closes no longer raises an unhandled error.
+- The automatic reload of `LyraNewVersionBanner` no longer reloads over unsaved work in editable content: a change that
+  leaves the text alone (an empty line, bold, an image) counts, and so does what `LyraHtmlEditor` writes itself in its
+  visual face (tables and the other commands, paste and drop, undo and redo).
+
 ## [1.1.0]
 
 ### Added

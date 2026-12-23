@@ -522,7 +522,22 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         }
 
         await CaptureVisualAsync();
-        await CommitAsync(Clean(html));
+        var clean = Clean(html);
+        if (!string.Equals(CurrentValue, clean, StringComparison.Ordinal))
+        {
+            MarkReaderEdit();
+        }
+
+        await CommitAsync(clean);
+    }
+
+    // The next value pushed to the surface is the reader's doing: the script announces it as unsaved input.
+    private void MarkReaderEdit()
+    {
+        if (_mode == LyraHtmlEditorMode.Visual)
+        {
+            _visual?.MarkReaderEdit();
+        }
     }
 
     /// <summary>Takes a sanitised value as the new one, recorded as one undo step when it differs.</summary>
@@ -548,6 +563,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         await CaptureVisualAsync();
         if (_undo.TryPop(out var previous))
         {
+            MarkReaderEdit();
             _redo.Push(CurrentValue ?? string.Empty);
             CurrentValue = previous;
         }
@@ -563,6 +579,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         await CaptureVisualAsync();
         if (_redo.TryPop(out var next))
         {
+            MarkReaderEdit();
             _undo.Push(CurrentValue ?? string.Empty);
             CurrentValue = next;
         }
