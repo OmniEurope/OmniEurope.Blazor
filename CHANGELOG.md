@@ -2,6 +2,39 @@
 
 Notable changes to this project are documented here, following the Keep a Changelog format.
 
+## [1.1.0]
+
+### Added
+
+- `LyraSystemJournalPage`, the first ready-made page of the package: the logs of an application, with their filters, the
+  lines set aside by exclusion rules, the detail of a line, the rules, the download of a file, the export of every
+  filtered line and the purge, and new lines that come in by themselves without a visible reload. It works with any
+  `ILyraJournalSource` the application provides, can start with a text to search for (`InitialText`) and takes the host's
+  own content in its header and above its rules (`Subtitle`, `ActionsContent`, `RulesContent`). LyraEuropa.Diagnostics is the
+  package to use with it: the documentation gives a complete adapter for its JSON API (`docs/system-journal.md`).
+  `LyraJournalRules` and `LyraJournalEntryView` are usable on their own.
+
+### Changed
+
+- The loading bar of `LyraDataGrid` waits as `LyraLoadingBar` does: it is drawn only once a load has lasted 400 ms, so a
+  quick page, sort or filter no longer flashes it, and once drawn it runs to its end before it leaves. Over rows that stay
+  in place, `aria-busy` follows the bar; a grid with no row yet still reads as busy from the start, and tells the reader
+  that it loads only with the bar. `ShowLoadingBar="false"` changes nothing: the loading row replaces the rows at once.
+
+### Fixed
+
+- The rows of a `LyraDataGrid` given `KeyOf` belong to their item. When rows came in above, a menu open in a row, the focus
+  on one of its buttons and its open detail passed to the item that took its place, and the action chosen was done to that
+  other item. They now follow their item, and leave with it: the menu closes, and the focus goes to the nearest row in view
+  instead of falling on the page, also when a dialog or a menu was to give it back to a row that is gone. A grid without
+  `KeyOf` has nothing to tell its rows apart and keeps them by place, as before: give `KeyOf` to any grid that refreshes
+  while it is read.
+- A virtual `LyraDataGrid` with a `Load` that fails no longer asks again at each render, without end: the failure stays on
+  screen, and the reader (Retry, a scroll) or a refresh asks again.
+- Escape in a column filter of `LyraDataGrid` gives the focus back to the button of the filter, where it fell on the page
+  and the browser scrolled the grid away.
+- The options of a checkable column filter of `LyraDataGrid` follow the density, as those of `LyraMultiSelect` do.
+
 ## [1.0.0]
 
 Formerly OmniEurope.Blazor. The package is renamed LyraEuropa.Blazor and its version restarts at 1.0.0. It holds the

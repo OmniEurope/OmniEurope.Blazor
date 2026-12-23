@@ -1,12 +1,12 @@
+using LyraEuropa.Blazor.Components;
+using LyraEuropa.Blazor.Localization;
+using LyraEuropa.Blazor.Resources;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
-using LyraEuropa.Blazor.Components;
-using LyraEuropa.Blazor.Localization;
-using LyraEuropa.Blazor.Resources;
 
 namespace Microsoft.Extensions.DependencyInjection;
 

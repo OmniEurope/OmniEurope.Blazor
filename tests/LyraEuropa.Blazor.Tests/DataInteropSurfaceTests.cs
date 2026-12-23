@@ -1,7 +1,7 @@
 using System.Reflection;
-using Microsoft.JSInterop;
 using LyraEuropa.Blazor.Components;
 using LyraEuropa.Blazor.Tests.Guards;
+using Microsoft.JSInterop;
 
 namespace LyraEuropa.Blazor.Tests;
 

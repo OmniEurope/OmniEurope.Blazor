@@ -1,0 +1,78 @@
+@namespace LyraEuropa.Blazor.Components.Journal
+@inherits LyraComponentBase
+@implements IDisposable
+
+<div @attributes="AdditionalAttributes" @ref="_root" id="@Id" class="@Css("lyra-journal-rules")" role="group" aria-label="@Localize("JournalRules")" tabindex="-1">
+    <LyraText Tone="LyraTextTone.Muted">@Localize("JournalRulesHelp")</LyraText>
+    <LyraFormField For="@_patternId" Label="@Localize("JournalRulePattern")" Required="true">
+        <LyraTextBox Id="@_patternId" Value="@_pattern" ValueChanged="PatternChangedAsync" ValueExpression="@(() => _pattern)"
+                     Debounce="@TypingPause" maxlength="@Capabilities.MaxRulePatternLength" />
+    </LyraFormField>
+    <LyraFormField For="@_categoryId" Label="@Localize(_match == LyraJournalRuleMatch.Exact ? "JournalRuleCategoryExact" : "JournalRuleCategoryContains")"
+                   Description="@Localize("JournalRuleCategoryHelp")">
+        <LyraTextBox Id="@_categoryId" Value="@_category" ValueChanged="CategoryChangedAsync" ValueExpression="@(() => _category)"
+                     Debounce="@TypingPause" maxlength="@Capabilities.MaxRuleCategoryLength" />
+    </LyraFormField>
+    <LyraStack Orientation="LyraOrientation.Horizontal" Gap="LyraSpacing.Small" Align="LyraAlignment.Center" Wrap="true">
+        <LyraButton Disabled="@(Draft is null)" Busy="@_busy" OnClick="SaveAsync">
+            <Icon><LyraIcon Name="@(_edited is null ? LyraIconName.Add : LyraIconName.Check)" /></Icon>
+            <ChildContent>@Localize(_edited is null ? "JournalRuleAdd" : "Save")</ChildContent>
+        </LyraButton>
+        @if (_edited is not null)
+        {
+            <LyraButton Variant="LyraButtonVariant.Secondary" OnClick="StopEditingAsync">
+                <Icon><LyraIcon Name="LyraIconName.Close" /></Icon>
+                <ChildContent>@Localize("Cancel")</ChildContent>
+            </LyraButton>
+        }
+        <span role="status">@(_list?.PreviewCount is { } count ? Localize("JournalRuleMatches", count) : null)</span>
+    </LyraStack>
+    @if (_failure is not null)
+    {
+        <LyraAlert Severity="LyraSeverity.Danger" Live="true">@Localize(_failure)</LyraAlert>
+    }
+    @if (_list is { } list)
+    {
+        @if (list.Failed)
+        {
+            <LyraAlert Severity="LyraSeverity.Warning">@Localize("JournalRulesFailed")</LyraAlert>
+        }
+        else if (list.Rules.Count == 0)
+        {
+            <LyraEmptyState Title="@Localize("JournalRulesEmpty")"><Icon><LyraIcon Name="LyraIconName.Filter" /></Icon></LyraEmptyState>
+        }
+        @if (list.Truncated)
+        {
+            <LyraAlert Severity="LyraSeverity.Warning">@Localize("JournalTruncated")</LyraAlert>
+        }
+        <ul class="lyra-journal-rules__list">
+            @foreach (var rule in list.Rules)
+            {
+                <li @key="rule.Id" class="lyra-journal-rules__rule">
+                    <LyraSwitch TValue="bool" Value="@rule.Rule.Enabled" ValueChanged="@(enabled => SwitchAsync(rule, enabled))" ValueExpression="@(() => rule.Rule.Enabled)"
+                                aria-label="@Localize("JournalRuleSwitch", rule.Rule.Pattern)" />
+                    <span class="lyra-journal-rules__text">
+                        <span>@rule.Rule.Pattern</span>
+                        @if (rule.Rule.Category is { } category)
+                        {
+                            <LyraText Tone="LyraTextTone.Muted">@Localize(rule.Rule.CategoryMatch == LyraJournalRuleMatch.Exact ? "JournalRuleOnCategory" : "JournalRuleOnCategories", category)</LyraText>
+                        }
+                        @if (rule.MatchCount is { } matches)
+                        {
+                            <LyraText Tone="LyraTextTone.Muted">@Localize("JournalRuleMatches", matches)</LyraText>
+                        }
+                    </span>
+                    @if (Capabilities.RuleEditing)
+                    {
+                        <LyraButton Variant="LyraButtonVariant.Secondary" Label="@Localize("JournalRuleEdit")" title="@Localize("JournalRuleEdit")" OnClick="@(() => EditAsync(rule))">
+                            <Icon><LyraIcon Name="LyraIconName.Edit" /></Icon>
+                        </LyraButton>
+                    }
+                    <LyraButton Variant="LyraButtonVariant.Danger" Label="@Localize("JournalRuleDelete")" title="@Localize("JournalRuleDelete")" OnClick="@(() => DeleteAsync(rule))">
+                        <Icon><LyraIcon Name="LyraIconName.Delete" /></Icon>
+                    </LyraButton>
+                </li>
+            }
+        </ul>
+    }
+</div>

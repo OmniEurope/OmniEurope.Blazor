@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Elke {0} {1}, op minuut {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Elke maand, op dag {0}, om {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Een dag moet aan beide dagvelden voldoen.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Systeemlogboeken</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Logbestand</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Alle bestanden</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Niveau</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Logboek</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Uitgefilterd</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Tijdstip</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Categorie</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Bericht</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Correlatie-ID</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Correlatie-ID kopiëren</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Acties</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Regel bekijken</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Bericht kopiëren</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Regels zoals deze uitsluiten</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Geen logregels.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Geen enkele regel voldoet aan deze periode en deze filters.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Downloaden</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Regels exporteren</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Uitsluitingsregels</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Oude bestanden opschonen</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Live</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Gepauzeerd</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Live bijwerken onderbroken</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Live bijwerken pauzeren</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Live bijwerken hervatten</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Nieuwe regels: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Slechts een deel van de logboeken is gelezen: er ontbreken regels en de totalen zijn onvolledig. Verklein de periode of kies een bestand.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Sommige bestanden konden niet volledig worden gelezen.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: kon niet worden gelezen.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: onleesbare regels: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>De uitsluitingsregels konden niet worden gelezen: er wordt geen regel uitgefilterd.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>De logboeken konden niet worden gelezen.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>De logboekdienst antwoordde niet zoals verwacht.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>U hebt hier geen rechten voor.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>De logboekdienst biedt deze actie niet aan.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Dit item bestaat niet meer.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Deze uitsluitingsregel bestaat al.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>De logboekdienst heeft dit verzoek geweigerd.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Uitzondering</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Berichtsjabloon</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Verzoek</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Uitgefilterd door de uitsluitingsregel</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Regels waarvan het bericht de tekst van een uitsluitingsregel bevat, gaan naar het tabblad "Uitgefilterd". Er wordt niets verwijderd.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Bericht bevat</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Categorie bevat (optioneel)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Categorie is precies (optioneel)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Laat leeg voor alle categorieën.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Uitsluitingsregel toevoegen</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Uitsluitingsregel bewerken</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Uitsluitingsregel verwijderen</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>De uitsluitingsregel "{0}" verwijderen? De regels die werden uitgefilterd, keren terug in het logboek.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Nog geen uitsluitingsregel.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Uitsluitingsregel toegevoegd.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Uitsluitingsregel opgeslagen.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Uitsluitingsregel ingeschakeld.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Uitsluitingsregel uitgeschakeld.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Uitsluitingsregel verwijderd.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Overeenkomende regels: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Uitsluitingsregel actief: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Categorie bevat: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Categorie: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Logbestanden die ouder zijn dan het onderstaande aantal dagen worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Bestanden verwijderen die ouder zijn dan (dagen)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Bestanden ouder dan {0, plural, one {# dag} other {# dagen}} die definitief worden verwijderd: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Geen enkel bestand is ouder dan {0, plural, one {# dag} other {# dagen}}: niets te verwijderen.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Verwijderde logbestanden: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Verwijderde logbestanden: {0}. Bestanden die niet konden worden verwijderd: {1}.</value></data>
 </root>

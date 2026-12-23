@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Joka {0} {1}, minuutilla {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Joka kuukausi, päivänä {0}, klo {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Päivän on vastattava molempia päiväkenttiä.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Järjestelmälokit</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Lokitiedosto</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Kaikki tiedostot</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Taso</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Loki</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Suodatetut</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Aikaleima</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Luokka</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Viesti</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Korrelaatiotunnus</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Kopioi korrelaatiotunnus</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Toiminnot</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Näytä rivi</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Kopioi viesti</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Sulje pois tämän kaltaiset rivit</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Ei lokirivejä.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Mikään rivi ei vastaa tätä ajanjaksoa ja näitä suodattimia.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Lataa</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Vie rivit</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Poissulkusäännöt</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Poista vanhat tiedostot</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Reaaliaikainen</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Keskeytetty</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Reaaliaikainen päivitys katkesi</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Keskeytä reaaliaikainen päivitys</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Jatka reaaliaikaista päivitystä</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Uusia rivejä: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Vain osa lokeista luettiin: rivejä puuttuu ja summat ovat vajaita. Rajaa ajanjaksoa tai valitse tiedosto.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Joitakin tiedostoja ei voitu lukea kokonaan.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: lukeminen epäonnistui.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: lukukelvottomia rivejä: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Poissulkusääntöjä ei voitu lukea: yhtään riviä ei suodateta pois.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Lokeja ei voitu lukea.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Lokipalvelu ei vastannut odotetusti.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Sinulla ei ole oikeutta tähän.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Lokipalvelu ei tarjoa tätä toimintoa.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Tätä kohdetta ei enää ole.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Tämä sääntö on jo olemassa.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Lokipalvelu hylkäsi tämän pyynnön.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Poikkeus</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Viestin malli</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Pyyntö</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Suodattanut sääntö</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Rivit, joiden viesti sisältää säännön tekstin, siirtyvät välilehdelle ”Suodatetut”. Mitään ei poisteta.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Viesti sisältää</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Luokka sisältää (valinnainen)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Luokka on täsmälleen (valinnainen)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Jätä tyhjäksi, jos haluat kaikki luokat.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Lisää sääntö</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Muokkaa sääntöä</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Poista sääntö</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Poistetaanko sääntö ”{0}”? Sen suodattamat rivit palaavat lokiin.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Ei vielä poissulkusääntöjä.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Poissulkusääntö lisätty.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Poissulkusääntö tallennettu.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Poissulkusääntö otettu käyttöön.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Poissulkusääntö poistettu käytöstä.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Poissulkusääntö poistettu.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Vastaavia rivejä: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Sääntö käytössä: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Luokka sisältää: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Luokka: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Alla annettua päivien määrää vanhemmat lokitiedostot poistetaan pysyvästi. Toimintoa ei voi kumota.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Poista tiedostot, jotka ovat vanhempia kuin (päivää)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Yli {0, plural, one {# päivän} other {# päivää}} vanhat tiedostot, jotka poistetaan pysyvästi: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Mikään tiedosto ei ole yli {0, plural, one {# päivän} other {# päivää}} vanha: ei poistettavaa.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Poistettuja lokitiedostoja: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Poistettuja lokitiedostoja: {0}. Tiedostoja, joita ei voitu poistaa: {1}.</value></data>
 </root>

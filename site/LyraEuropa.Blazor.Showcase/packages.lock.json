@@ -210,7 +210,7 @@
       "lyraeuropa.blazor.showcase.examples": {
         "type": "Project",
         "dependencies": {
-          "LyraEuropa.Blazor": "[1.0.0, )"
+          "LyraEuropa.Blazor": "[1.1.0, )"
         }
       },
       "lyraeuropa.blazor.showcase.shared": {

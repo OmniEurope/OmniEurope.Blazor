@@ -1,6 +1,6 @@
 using Bunit;
-using Microsoft.Extensions.DependencyInjection;
 using LyraEuropa.Blazor.Showcase.Theming;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LyraEuropa.Blazor.Tests;
 

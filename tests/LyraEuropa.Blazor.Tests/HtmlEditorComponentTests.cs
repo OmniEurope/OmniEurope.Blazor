@@ -1,6 +1,6 @@
+using System.Text.Json;
 using Bunit;
 using LyraEuropa.Blazor.Components;
-using System.Text.Json;
 
 namespace LyraEuropa.Blazor.Tests;
 

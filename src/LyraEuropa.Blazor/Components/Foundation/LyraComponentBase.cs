@@ -1,8 +1,8 @@
+using LyraEuropa.Blazor.Localization;
+using LyraEuropa.Blazor.Resources;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
-using LyraEuropa.Blazor.Localization;
-using LyraEuropa.Blazor.Resources;
 
 namespace LyraEuropa.Blazor.Components;
 

@@ -1,0 +1,10 @@
+@* The journal page over a demonstration source: every line is invented in the browser and nothing is read from a server.
+   An application gives its own source, whatever its logs (LyraEuropa.Diagnostics is the package to use with it: an
+   adapter is in docs/system-journal.md), and puts the component in a page of its own, with its address and its
+   authorization. Another source given to the same page starts it over. Needs a LyraComponentsHost. *@
+@using LyraEuropa.Blazor.Components.Journal
+
+<LyraAlert Severity="LyraSeverity.Info" Title="Demonstration source">
+    These lines are invented in this page: no server log is read, and a rule or a purge only changes this page.
+</LyraAlert>
+<LyraSystemJournalPage Source="Journal" Subtitle="Logs of a demonstration application" InitialText="@Search" />

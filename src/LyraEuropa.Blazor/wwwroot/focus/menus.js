@@ -1,5 +1,6 @@
 // Part of lyra-focus.js, which re-exports openMenu, closeMenu, moveMenuFocus, openSubMenu and leaveSubMenu.
 import { returnTargets, rememberTarget } from './shared.js';
+import { focusNearRow } from '../shared/grid-rows.js';
 import { notify } from '../shared/notify.js';
 import { placeBeside, placeFloating } from '../shared/placement.js';
 import { onPressOutside } from '../shared/outside-press.js';
@@ -319,6 +320,8 @@ export function closeMenu(key, restore) {
     const target = state?.options.placement === 'pointer' ? before ?? trigger : trigger ?? before;
     if (target?.isConnected && !target.closest('[inert]')) {
         target.focus({ preventScroll: true });
+    } else if (target) {
+        focusNearRow(target);
     }
 }
 

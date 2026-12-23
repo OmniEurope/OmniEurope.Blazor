@@ -4,8 +4,8 @@ namespace LyraEuropa.Blazor.Components;
 /// The footer of a confirmation: the action, then cancelling in <see cref="LyraConfirmRequest.CancelVariant"/>,
 /// each with an icon and a label. Internal and built in code, so the convention ships with the
 /// service rather than as one more public component to place by hand. The action is disabled while the
-/// request's <see cref="LyraConfirmRequest.CanConfirm"/> says no, and the footer redraws when the request
-/// is refreshed.
+/// request's <see cref="LyraConfirmRequest.CanConfirm"/> says no (or only told as unavailable, see
+/// <see cref="LyraConfirmRequest.KeepsConfirmFocusable"/>), and the footer redraws when the request is refreshed.
 /// </summary>
 internal sealed class LyraConfirmFooter : LyraComponentBase, IDisposable
 {
@@ -79,7 +79,11 @@ internal sealed class LyraConfirmFooter : LyraComponentBase, IDisposable
             content.AddContent(1, text);
             content.CloseElement();
         }));
-        if (confirmed)
+        if (confirmed && Request.KeepsConfirmFocusable)
+        {
+            builder.AddComponentParameter(sequence + 7, "aria-disabled", Request.IsConfirmAllowed ? null : "true");
+        }
+        else if (confirmed)
         {
             builder.AddComponentParameter(sequence + 6, nameof(LyraButton.Disabled), !Request.IsConfirmAllowed);
         }

@@ -1,11 +1,11 @@
 using System.Collections.Immutable;
 using System.Text;
+using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
-using LyraEuropa.Blazor.Components;
 
 namespace LyraEuropa.Blazor.Analyzers.Tests;
 

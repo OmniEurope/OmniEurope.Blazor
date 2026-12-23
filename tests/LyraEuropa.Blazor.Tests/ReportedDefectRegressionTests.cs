@@ -1,10 +1,10 @@
 using System.Linq.Expressions;
 using Bunit;
+using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.JSInterop;
-using LyraEuropa.Blazor.Components;
 
 namespace LyraEuropa.Blazor.Tests;
 

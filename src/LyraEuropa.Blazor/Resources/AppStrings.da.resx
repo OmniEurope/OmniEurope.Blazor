@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Hver {0} {1}, i minut {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Hver måned, på dag {0}, kl. {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>En dag skal passe til begge dagfelter.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Systemlogge</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Logfil</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Alle filer</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Niveau</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Log</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Filtreret fra</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Tidsstempel</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Kategori</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Meddelelse</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Korrelations-id</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Kopiér korrelations-id</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Handlinger</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Vis linjen</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Kopiér meddelelsen</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Udeluk linjer som denne</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Ingen loglinjer.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Ingen linje svarer til denne periode og disse filtre.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Eksportér linjerne</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Udelukkelsesregler</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Slet gamle filer</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Live</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>På pause</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Liveopdatering afbrudt</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Sæt liveopdatering på pause</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Genoptag liveopdatering</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Nye linjer: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Kun en del af loggene blev læst: der mangler linjer, og totalerne er ufuldstændige. Afkort perioden, eller vælg en fil.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Nogle filer kunne ikke læses fuldt ud.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: kunne ikke læses.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: ulæselige linjer: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Udelukkelsesreglerne kunne ikke læses: ingen linje filtreres fra.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Loggene kunne ikke læses.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Logtjenesten svarede ikke som forventet.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Du har ikke ret til at gøre dette.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Logtjenesten tilbyder ikke denne handling.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Dette element findes ikke længere.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Denne regel findes allerede.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Logtjenesten afviste denne anmodning.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Undtagelse</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Meddelelsesskabelon</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Anmodning</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Filtreret fra af reglen</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Linjer, hvis meddelelse indeholder teksten i en regel, flyttes til fanen "Filtreret fra". Intet slettes.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Meddelelsen indeholder</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Kategorien indeholder (valgfrit)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Kategorien er præcis (valgfrit)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Lad feltet være tomt for alle kategorier.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Tilføj reglen</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Rediger reglen</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Slet reglen</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Slet reglen "{0}"? De linjer, den filtrerede fra, vender tilbage til loggen.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Ingen udelukkelsesregel endnu.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Udelukkelsesregel tilføjet.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Udelukkelsesregel gemt.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Udelukkelsesregel slået til.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Udelukkelsesregel slået fra.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Udelukkelsesregel slettet.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Matchende linjer: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Regel aktiv: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Kategorien indeholder: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategori: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Logfiler, der er ældre end antallet af dage nedenfor, slettes permanent. Det kan ikke fortrydes.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Slet filer ældre end (dage)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Filer ældre end {0, plural, one {# dag} other {# dage}}, som slettes permanent: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ingen fil er ældre end {0, plural, one {# dag} other {# dage}}: intet at slette.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Slettede logfiler: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Slettede logfiler: {0}. Filer, der ikke kunne slettes: {1}.</value></data>
 </root>

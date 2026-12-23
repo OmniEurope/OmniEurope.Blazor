@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Kull {0} {1}, fil-minuta {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Kull xahar, fil-jum {0}, fil-{1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Jum irid jaqbel maż-żewġ oqsma tal-jiem.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Reġistri tas-sistema</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Fajl tar-reġistru</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Il-fajls kollha</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Livell</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Reġistru</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Iffiltrati</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Timbru tal-ħin</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Kategorija</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Messaġġ</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>ID ta' korrelazzjoni</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Ikkopja l-ID ta' korrelazzjoni</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Azzjonijiet</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Ara l-linja</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Ikkopja l-messaġġ</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Eskludi linji bħal din</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>L-ebda linja tar-reġistru.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>L-ebda linja ma taqbel ma' dan il-perjodu u ma' dawn il-filtri.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Niżżel</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Esporta l-linji</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Regoli ta' esklużjoni</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Ħassar il-fajls qodma</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Dirett</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Wieqaf</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>L-aġġornament dirett ġie interrott</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Waqqaf l-aġġornament dirett</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Kompli l-aġġornament dirett</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Linji ġodda: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Inqrat parti biss mir-reġistri: hemm linji nieqsa u t-totali mhumiex kompluti. Naqqas il-perjodu jew agħżel fajl.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Xi fajls ma setgħux jinqraw kollha.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: ma setax jinqara.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: linji li ma jinqrawx: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Ir-regoli ta' esklużjoni ma setgħux jinqraw: l-ebda linja mhi ffiltrata.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Ir-reġistri ma setgħux jinqraw.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Is-servizz tar-reġistri ma weġibx kif mistenni.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>M'għandekx id-dritt tagħmel dan.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Is-servizz tar-reġistri ma joffrix din l-azzjoni.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Dan l-element m'għadux jeżisti.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Din ir-regola diġà teżisti.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Is-servizz tar-reġistri rrifjuta din it-talba.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Eċċezzjoni</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Mudell tal-messaġġ</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Talba</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Iffiltrata mir-regola</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Il-linji li l-messaġġ tagħhom fih it-test ta' regola jgħaddu għat-tab "Iffiltrati". Xejn ma jitħassar.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Il-messaġġ fih</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Il-kategorija fiha (mhux obbligatorju)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Il-kategorija hija eżattament (mhux obbligatorju)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Ħallih vojt għall-kategoriji kollha.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Żid ir-regola</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Editja r-regola</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Ħassar ir-regola</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Tħassar ir-regola "{0}"? Il-linji li kienet tiffiltra jerġgħu lura fir-reġistru.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Għad m'hemmx regola ta' esklużjoni.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Ir-regola ta' esklużjoni żdiedet.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Ir-regola ta' esklużjoni ġiet issejvjata.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Ir-regola ta' esklużjoni nxtegħlet.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Ir-regola ta' esklużjoni ntfiet.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Ir-regola ta' esklużjoni tħassret.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Linji li jaqblu: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Regola attiva: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Il-kategorija fiha: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategorija: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Il-fajls tar-reġistru eqdem min-numru ta' jiem ta' hawn taħt jitħassru għal dejjem. Dan ma jistax jitreġġa' lura.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Ħassar il-fajls eqdem minn (jiem)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Fajls eqdem minn {0, plural, one {# jum} two {# jumejn} few {# ijiem} many {#-il jum} other {# jum}} li se jitħassru għal dejjem: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>L-ebda fajl mhu eqdem minn {0, plural, one {# jum} two {# jumejn} few {# ijiem} many {#-il jum} other {# jum}}: m'hemm xejn x'jitħassar.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Fajls tar-reġistru mħassra: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Fajls tar-reġistru mħassra: {0}. Fajls li ma setgħux jitħassru: {1}.</value></data>
 </root>

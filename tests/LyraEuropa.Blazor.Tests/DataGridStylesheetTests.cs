@@ -37,4 +37,14 @@ public sealed class DataGridStylesheetTests
     {
         Assert.Equal("0", ShippedLookTests.Value(ShippedLookTests.Body(".lyra-data-grid__row > td .lyra-data-grid__icon-button"), "min-block-size"));
     }
+
+    [Fact]
+    public void TheOptionsOfACheckableFilter_FollowTheDensity_LikeThoseOfAMultiSelect()
+    {
+        // A fixed padding kept them at one height in the three densities, which only the showcase density probe saw.
+        var filter = ShippedLookTests.Value(ShippedLookTests.Body(".lyra-multi-select__label"), "padding");
+
+        Assert.Contains("var(--lyra-item-pad-y)", filter, StringComparison.Ordinal);
+        Assert.Equal(ShippedLookTests.Value(ShippedLookTests.Body(".lyra-multi-select-compact__empty"), "padding"), filter);
+    }
 }

@@ -1,6 +1,6 @@
 using Bunit;
-using Microsoft.AspNetCore.Components;
 using LyraEuropa.Blazor.Components;
+using Microsoft.AspNetCore.Components;
 using Row = LyraEuropa.Blazor.Tests.DataGridExportTestHost.Row;
 
 namespace LyraEuropa.Blazor.Tests;

@@ -21,6 +21,8 @@
   <ItemGroup>
     <Compile Include="../Shared/CallbackLogger.cs" Link="Support/CallbackLogger.cs" />
     <Compile Include="../Shared/ForwardOnlyReadStream.cs" Link="Support/ForwardOnlyReadStream.cs" />
+    <!-- The adapter docs/system-journal.md shows, compiled here and replayed against recorded answers of the real API. -->
+    <Compile Include="../../samples/Shared/DiagnosticsJournalSource.cs" Link="Journal/DiagnosticsJournalSource.cs" />
   </ItemGroup>
 
   <ItemGroup>

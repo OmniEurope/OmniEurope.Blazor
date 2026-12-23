@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Gach {0} {1}, ag nóiméad {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Gach mí, ar lá {0}, ag {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Ní mór do lá a bheith ag teacht leis an dá réimse lae.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Logaí an chórais</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Comhad loga</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Gach comhad</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Leibhéal</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Loga</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Scagtha amach</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Stampa ama</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Catagóir</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Teachtaireacht</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Aitheantas comhghaoil</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Cóipeáil an t-aitheantas comhghaoil</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Gníomhartha</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Féach ar an líne</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Cóipeáil an teachtaireacht</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Fág línte mar seo as</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Níl aon línte loga ann.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Ní mheaitseálann líne ar bith an tréimhse seo agus na scagairí seo.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Íoslódáil</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Easpórtáil na línte</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Rialacha eisiaimh</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Scrios seanchomhaid</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Beo</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Ar sos</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Cuireadh isteach ar an nuashonrú beo</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Cuir an nuashonrú beo ar sos</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Lean den nuashonrú beo</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Línte nua: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Níor léadh ach cuid de na logaí: tá línte ar iarraidh agus tá na hiomláin neamhiomlán. Laghdaigh an tréimhse nó roghnaigh comhad.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Níorbh fhéidir roinnt comhad a léamh ina n-iomláine.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: níorbh fhéidir é a léamh.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: línte doléite: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Níorbh fhéidir na rialacha eisiaimh a léamh: níl líne ar bith scagtha amach.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Níorbh fhéidir na logaí a léamh.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Níor fhreagair an tseirbhís loga mar a bhíothas ag súil leis.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Níl cead agat é seo a dhéanamh.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Ní thairgeann an tseirbhís loga an gníomh seo.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Níl an mhír seo ann a thuilleadh.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Tá an riail seo ann cheana.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Dhiúltaigh an tseirbhís loga don iarratas seo.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Eisceacht</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Teimpléad na teachtaireachta</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Iarratas</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Scagtha amach ag an riail</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Bogann línte a bhfuil téacs rialach ina dteachtaireacht go dtí an cluaisín "Scagtha amach". Ní scriostar aon rud.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Tá sa teachtaireacht</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Tá sa chatagóir (roghnach)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Is í an chatagóir go beacht (roghnach)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Fág folamh é le haghaidh gach catagóire.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Cuir an riail leis</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Cuir an riail in eagar</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Scrios an riail</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>An bhfuil fonn ort an riail "{0}" a scriosadh? Fillfidh na línte a scag sí amach ar an loga.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Níl aon riail eisiaimh ann fós.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Cuireadh an riail eisiaimh leis.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Sábháladh an riail eisiaimh.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Cuireadh an riail eisiaimh ar siúl.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Múchadh an riail eisiaimh.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Scriosadh an riail eisiaimh.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Línte a mheaitseálann: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Riail ghníomhach: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Tá sa chatagóir: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Catagóir: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Scriostar go buan comhaid loga atá níos sine ná an líon laethanta thíos. Ní féidir é seo a chealú.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Scrios comhaid níos sine ná (laethanta)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Comhaid níos sine ná {0} lá a scriosfar go buan: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Níl comhad ar bith níos sine ná {0} lá: níl aon rud le scriosadh.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Comhaid loga a scriosadh: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Comhaid loga a scriosadh: {0}. Comhaid nárbh fhéidir a scriosadh: {1}.</value></data>
 </root>

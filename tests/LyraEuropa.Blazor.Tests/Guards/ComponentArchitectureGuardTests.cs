@@ -4,15 +4,16 @@
 //   one of its responsibilities, is declared under the Internal/ folder like the Grid* and MindMap* ones; and
 //   an Internal class that is not such an adapter, a pure engine, holds no public component either. The
 //   Internal/ folder shares the LyraEuropa.Blazor.Components namespace (owner decision of 2026-11-23, which
-//   broke the Components <-> Internal namespace cycle), so the tier is read from the source folder and every
+//   broke the Components <-> Internal namespace cycle), as Internal/Journal shares the one of the journal
+//   page, so the tier is read from the source folder and every
 //   type declared there stays non-public;
 // - every public input component carries ReadOnly (bool, false by default), with the two documented
 //   exceptions and the one documented default of true.
 
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Microsoft.AspNetCore.Components;
 using LyraEuropa.Blazor.Components;
+using Microsoft.AspNetCore.Components;
 
 namespace LyraEuropa.Blazor.Tests.Guards;
 
@@ -53,7 +54,8 @@ public sealed class ComponentArchitectureGuardTests
             .ToHashSet(StringComparer.Ordinal));
 
     private static bool IsDeclaredInInternalFolder(Type type) =>
-        !type.IsNested && type.Namespace == "LyraEuropa.Blazor.Components" && InternalFolderTypeNames.Value.Contains(StemOf(type));
+        !type.IsNested && type.Namespace is "LyraEuropa.Blazor.Components" or "LyraEuropa.Blazor.Components.Journal"
+        && InternalFolderTypeNames.Value.Contains(StemOf(type));
 
     [Fact]
     public void InternalFolderTypes_AreFoundInThePackage_AndStayNonPublic()
@@ -63,7 +65,7 @@ public sealed class ComponentArchitectureGuardTests
         var unresolved = InternalFolderTypeNames.Value.Where(name => !found.Contains(name)).Order(StringComparer.Ordinal).ToArray();
 
         Assert.True(unresolved.Length == 0,
-            "Every type declared under src/LyraEuropa.Blazor/Internal is a top-level type of LyraEuropa.Blazor.Components in the package; the source scan found names the assembly does not hold:\n"
+            "Every type declared under src/LyraEuropa.Blazor/Internal is a top-level type of LyraEuropa.Blazor.Components, or of its Journal namespace, in the package; the source scan found names the assembly does not hold:\n"
             + string.Join('\n', unresolved));
 
         var publicOffenders = packageTypes.Where(type => type.IsPublic).Select(type => type.FullName!).Order(StringComparer.Ordinal).ToArray();

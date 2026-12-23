@@ -1,5 +1,5 @@
-using LyraEuropa.Blazor.Components;
 using System.Text.RegularExpressions;
+using LyraEuropa.Blazor.Components;
 using LyraEuropa.Blazor.Showcase.Theming;
 
 namespace LyraEuropa.Blazor.Tests;

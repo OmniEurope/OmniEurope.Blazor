@@ -1,6 +1,6 @@
 using Bunit;
-using Microsoft.Extensions.DependencyInjection;
 using LyraEuropa.Blazor.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LyraEuropa.Blazor.Tests;
 
@@ -228,7 +228,7 @@ public sealed class LoadingBarTests : LyraBunitContext
         {
             OnAnotherThread(() =>
             {
-                _clock.Advance(LyraLoadingBar.FinishDuration);
+                _clock.Advance(LoadingBarTimeline.FinishDuration);
                 if (!startsOnTheRenderer)
                 {
                     State.Begin();
@@ -279,7 +279,7 @@ public sealed class LoadingBarTests : LyraBunitContext
 
         await bar.InvokeAsync(() =>
         {
-            OnAnotherThread(() => _clock.Advance(LyraLoadingBar.FinishDuration));
+            OnAnotherThread(() => _clock.Advance(LoadingBarTimeline.FinishDuration));
             State.Track().Dispose();
         });
         await CatchUpAsync(bar);
@@ -414,7 +414,7 @@ public sealed class LoadingBarTests : LyraBunitContext
         Assert.Equal("lyra-loading-bar__indicator", bar.Find(".lyra-loading-bar__indicator").ClassName);
 
         bar.WaitForAssertion(() => Assert.Equal(1, _clock.Pending));
-        _clock.Advance(LyraLoadingBar.FinishDuration);
+        _clock.Advance(LoadingBarTimeline.FinishDuration);
 
         bar.WaitForAssertion(() => Assert.Empty(bar.FindAll(".lyra-loading-bar__track")));
         Assert.DoesNotContain("lyra-loading-bar--done", bar.Find(".lyra-loading-bar").ClassName, StringComparison.Ordinal);

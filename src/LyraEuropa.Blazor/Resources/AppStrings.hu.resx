@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Minden {0} {1}, perc: {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Minden hónap {0}. napján, időpont: {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>A napnak mindkét napmezőnek meg kell felelnie.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Rendszernaplók</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Naplófájl</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Minden fájl</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Szint</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Napló</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Kiszűrt</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Időbélyeg</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Kategória</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Üzenet</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Korrelációs azonosító</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Korrelációs azonosító másolása</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Műveletek</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Sor megtekintése</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Üzenet másolása</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Az ilyen sorok kizárása</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Nincsenek naplósorok.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Egyetlen sor sem felel meg ennek az időszaknak és ezeknek a szűrőknek.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Letöltés</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Sorok exportálása</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Kizárási szabályok</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Régi fájlok törlése</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Élő</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Szüneteltetve</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Az élő frissítés megszakadt</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Élő frissítés szüneteltetése</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Élő frissítés folytatása</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Új sorok: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>A naplóknak csak egy része lett beolvasva: sorok hiányoznak, és az összesítések hiányosak. Szűkítse az időszakot, vagy válasszon egy fájlt.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Néhány fájlt nem sikerült teljesen beolvasni.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: nem sikerült beolvasni.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: olvashatatlan sorok: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>A kizárási szabályokat nem sikerült beolvasni: egyetlen sor sincs kiszűrve.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>A naplókat nem sikerült beolvasni.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>A naplószolgáltatás nem a várt módon válaszolt.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Ehhez nincs jogosultsága.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>A naplószolgáltatás nem kínálja ezt a műveletet.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Ez az elem már nem létezik.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Ez a szabály már létezik.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>A naplószolgáltatás elutasította ezt a kérést.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Kivétel</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Üzenetsablon</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Kérés</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Kiszűrő szabály</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Azok a sorok, amelyek üzenete tartalmazza egy szabály szövegét, a „Kiszűrt” lapra kerülnek. Semmi sem törlődik.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Az üzenet tartalmazza</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>A kategória tartalmazza (nem kötelező)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>A kategória pontosan (nem kötelező)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Hagyja üresen minden kategóriához.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Szabály hozzáadása</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Szabály szerkesztése</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Szabály törlése</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Törli a(z) „{0}” szabályt? Az általa kiszűrt sorok visszakerülnek a naplóba.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Még nincs kizárási szabály.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Kizárási szabály hozzáadva.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Kizárási szabály mentve.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Kizárási szabály bekapcsolva.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Kizárási szabály kikapcsolva.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Kizárási szabály törölve.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Egyező sorok: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Szabály aktív: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>A kategória tartalmazza: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategória: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Az alábbi napszámnál régebbi naplófájlok véglegesen törlődnek. Ez nem vonható vissza.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Ennél régebbi fájlok törlése (nap)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>{0} napnál régebbi, véglegesen törlendő fájlok: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Nincs {0} napnál régebbi fájl: nincs mit törölni.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Törölt naplófájlok: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Törölt naplófájlok: {0}. Nem törölhető fájlok: {1}.</value></data>
 </root>

@@ -10,6 +10,7 @@ internal sealed class GridDataView<TItem>(IGridHost<TItem> grid) : IGridDataView
 {
     private readonly GridRemoteState<TItem> _remote = new();
     private readonly GridVirtualDataSource<TItem> _virtualSource = new();
+    private LoadingBarTimeline? _loadingBar;
     private GridProjectionResult<TItem>? _localProjection;
     private IReadOnlyList<TItem>? _virtualLocalItems;
     private IReadOnlyList<TItem>? _observedItems;
@@ -72,11 +73,42 @@ internal sealed class GridDataView<TItem>(IGridHost<TItem> grid) : IGridDataView
 
     // The bar follows every load: the grid's own requests, also the blocks a virtualized grid fetches while
     // rows are already shown, and a host load signalled by Busy. A live refresh keeps the rows and shows no
-    // loading state, so it shows no bar either.
-    internal bool ShowsLoadingBar => grid.ShowLoadingBar
-        && (grid.Busy || InitialLoadPending || _remote.Loading || (Virtualized && _virtualSource.Loading));
+    // loading state, so it shows no bar either. It is drawn when the page's bar would be: once the load has lasted.
+    private LoadingBarTimeline LoadingBar => _loadingBar ??= new(
+        () => grid.ShowLoadingBar && (grid.Busy || InitialLoadPending || _remote.Loading || (Virtualized && _virtualSource.Loading)),
+        () => LoadingBarTimeline.DefaultDelay,
+        () => grid.TimeSource,
+        work => grid.DispatchAsync(() =>
+        {
+            work();
+            return Task.CompletedTask;
+        }),
+        grid.Render);
 
-    internal Exception? Failure => Virtualized ? _virtualSource.Error : _remote.Error;
+    /// <summary>Whether the bar is drawn, its finish after the load included.</summary>
+    internal bool ShowsLoadingBar => grid.ShowLoadingBar && LoadingBar.Shown;
+
+    /// <summary>Whether the bar drawn is running to its end, the load being over.</summary>
+    internal bool LoadingBarFinishing => LoadingBar.Finishing;
+
+    /// <summary>
+    /// Whether the grid shows that it loads, which is what it tells assistive technologies: the bar is drawn, or there is
+    /// no row to read (none yet, or the loading row in their place). A load still in the delay of the bar over rows that
+    /// stay says nothing.
+    /// </summary>
+    internal bool ShowsLoading => (grid.ShowLoadingBar && LoadingBar.Active) || (Loading && (!grid.ShowLoadingBar || HoldsNoRow));
+
+    /// <summary>Whether the reader is told of the load of a grid with no row yet: with the bar, never for a quick load.</summary>
+    internal bool AnnouncesLoading => ShowsLoadingBar && LoadingBar.Active;
+
+    // A virtualized grid whose total the host gives has no row either before its first block.
+    private bool HoldsNoRow => Virtualized && grid.Load is not null ? _virtualSource.CachedItemCount == 0 : IsEmpty;
+
+    /// <summary>Brings the bar in line with a load that began or ended.</summary>
+    /// <returns>Whether what is drawn changed, the grid having to render.</returns>
+    internal bool FollowLoadingBar() => LoadingBar.Follow();
+
+    public Exception? Failure => Virtualized ? _virtualSource.Error : _remote.Error;
 
     internal string EmptyMessage => grid.Query.HasActiveFilter()
         ? grid.Text("GridEmptyFiltered")
@@ -232,16 +264,17 @@ internal sealed class GridDataView<TItem>(IGridHost<TItem> grid) : IGridDataView
         var count = Math.Max(1, range.Count);
         var failedBefore = _virtualSource.Error;
         var pending = _virtualSource.EnsureRangeAsync(range.StartIndex, count, BlockSize, LoadWindowAsync);
-        // A block still on its way: draw the loading bar now, not only once the rows are in.
-        var showedBar = !pending.IsCompleted && ShowsLoadingBar;
-        if (showedBar)
+        // A block still on its way: draw the window it is for now, not only once the rows are in; the bar counts its delay.
+        var drewWindow = !pending.IsCompleted && grid.ShowLoadingBar;
+        if (drewWindow)
         {
+            FollowLoadingBar();
             grid.Render();
         }
 
         var changed = await pending;
         await ReportLoadErrorAsync(failedBefore, _virtualSource.Error);
-        if (changed || showedBar)
+        if (FollowLoadingBar() || changed || drewWindow)
         {
             grid.Virtual.Sync();
             grid.Render();
@@ -316,12 +349,14 @@ internal sealed class GridDataView<TItem>(IGridHost<TItem> grid) : IGridDataView
         // event of the grid, which would render it: the loading state is drawn here, then the result.
         if (!load.IsCompleted)
         {
+            FollowLoadingBar();
             grid.Render();
         }
 
         await load;
         await ReportLoadErrorAsync(null, _remote.Error);
         grid.RebuildRenderSnapshot();
+        FollowLoadingBar();
         grid.Render();
     }
 
@@ -377,9 +412,10 @@ internal sealed class GridDataView<TItem>(IGridHost<TItem> grid) : IGridDataView
     private Task ReportLoadErrorAsync(Exception? before, Exception? after) =>
         after is not null && !ReferenceEquals(before, after) ? grid.OnLoadError.InvokeAsync(after) : Task.CompletedTask;
 
-    /// <summary>Cancels the loads still running; a late answer is then ignored.</summary>
+    /// <summary>Cancels the loads still running, and the wait of their bar, as the grid leaves; a late answer is then ignored.</summary>
     internal void CancelLoads()
     {
+        LoadingBar.Dispose();
         _remote.Reset();
         _virtualSource.Reset();
     }

@@ -4,10 +4,6 @@ namespace LyraEuropa.Blazor.Components;
 /// <summary>The classes a grid's markup puts on its root, viewport, rows, cells and controls.</summary>
 internal sealed class GridCssClasses<TItem>(IGridHost<TItem> grid) : IGridCssClasses
 {
-    internal string LoadingBarClass => grid.LoadingBarMode == LyraLoadingBarMode.Continuous
-        ? "lyra-loading-bar lyra-loading-bar--continuous lyra-loading-bar--active lyra-data-grid__loading-bar"
-        : "lyra-loading-bar lyra-loading-bar--sweep lyra-loading-bar--active lyra-data-grid__loading-bar";
-
     /// <summary>The root classes, followed by the host's <c>Class</c>.</summary>
     internal string GridClass() => CssClassBuilder.Combine([
         "lyra-data-grid",

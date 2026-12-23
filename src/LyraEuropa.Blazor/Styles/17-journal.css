@@ -1,0 +1,24 @@
+/* The ready-made system journal page (LyraSystemJournalPage) and its two parts, the rules and the line in full.
+   Everything else on them is a component of the library. */
+.lyra-journal { block-size: 100%; display: flex; flex-direction: column; gap: var(--lyra-space-md); min-inline-size: 0; }
+/* The tabs hold no panel: the grid under them is the content of the tab, and the empty panel only added its padding. */
+.lyra-journal__tabs > .lyra-tabs__panel { display: none; }
+/* The filters share one line while there is room, each at least as wide as its content needs. */
+.lyra-journal__filters { display: grid; gap: var(--lyra-space-sm); grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.lyra-journal__filters > * { min-inline-size: 0; }
+/* Two by two on a phone, the search on a line of its own, so that the lines start on the first screen. */
+@media (max-width: 39.99rem) {
+    .lyra-journal__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lyra-journal__search { grid-column: 1 / -1; }
+}
+.lyra-journal__issues { margin: 0; padding-inline-start: var(--lyra-space-md); }
+/* Always there for a screen reader to hear the new lines, without a gap of its own while it is empty. */
+.lyra-journal__waiting { align-self: center; }
+.lyra-journal__waiting:empty { block-size: 0; margin-block-end: calc(-1 * var(--lyra-space-md)); }
+.lyra-journal__actions { align-items: center; display: inline-flex; gap: var(--lyra-space-xs); max-inline-size: 100%; }
+.lyra-journal-entry, .lyra-journal-rules { display: flex; flex-direction: column; gap: var(--lyra-space-md); min-inline-size: 0; }
+/* It takes the focus only when the button pressed in it is gone (a rule added or deleted). */
+.lyra-journal-rules:focus { outline: none; }
+.lyra-journal-rules__list { display: flex; flex-direction: column; gap: var(--lyra-space-xs); list-style: none; margin: 0; padding: 0; }
+.lyra-journal-rules__rule { align-items: center; background: var(--lyra-color-surface-muted); border-radius: var(--lyra-radius-sm); display: flex; gap: var(--lyra-space-sm); padding: var(--lyra-space-sm); }
+.lyra-journal-rules__text { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; overflow-wrap: anywhere; }

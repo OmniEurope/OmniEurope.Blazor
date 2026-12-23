@@ -3,11 +3,11 @@ using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
+using LyraEuropa.Blazor.Localization;
+using LyraEuropa.Blazor.Resources;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.Localization;
-using LyraEuropa.Blazor.Localization;
-using LyraEuropa.Blazor.Resources;
 
 namespace LyraEuropa.Blazor.Components;
 

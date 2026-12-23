@@ -116,7 +116,13 @@ internal sealed class GridScriptBridge<TItem>(IGridHost<TItem> grid) : IGridScri
         await layout.ApplyMaxHeightAsync();
         await layout.ApplyColumnLayoutAsync();
         await layout.ApplyRowHeightAsync(viewport.FixedHeight);
-        await grid.View.EnsureVirtualDataAsync();
+        // A block that failed is asked again by the reader (Retry, scroll) or by a refresh, never by a render: the one
+        // that shows the failure would ask at once, and a server that is down would be asked without end.
+        if (grid.View.Failure is null)
+        {
+            await grid.View.EnsureVirtualDataAsync();
+        }
+
         if (moved || previous != viewport.Range)
         {
             grid.Render();

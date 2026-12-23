@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Vsakih {0} {1}, ob minuti {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Vsak mesec, na dan {0}, ob {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Dan mora ustrezati obema poljema dni.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Sistemski dnevniki</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Dnevniška datoteka</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Vse datoteke</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Raven</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Dnevnik</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Izločene</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Časovni žig</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Kategorija</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Sporočilo</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>ID korelacije</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Kopiraj ID korelacije</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Dejanja</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Prikaži vrstico</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Kopiraj sporočilo</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Izloči vrstice, kot je ta</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Ni dnevniških vrstic.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Nobena vrstica ne ustreza temu obdobju in tem filtrom.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Prenesi</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Izvozi vrstice</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Pravila izločanja</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Izbriši stare datoteke</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>V živo</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Zaustavljeno</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Posodabljanje v živo je prekinjeno</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Zaustavi posodabljanje v živo</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Nadaljuj posodabljanje v živo</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Nove vrstice: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Prebran je bil le del dnevnikov: manjkajo vrstice in vsote so nepopolne. Skrajšajte obdobje ali izberite datoteko.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Nekaterih datotek ni bilo mogoče v celoti prebrati.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: ni bilo mogoče prebrati.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: neberljive vrstice: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Pravil izločanja ni bilo mogoče prebrati: nobena vrstica ni izločena.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Dnevnikov ni bilo mogoče prebrati.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Storitev dnevnikov se ni odzvala po pričakovanjih.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Za to nimate pravic.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Storitev dnevnikov ne ponuja tega dejanja.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Ta element ne obstaja več.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>To pravilo že obstaja.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Storitev dnevnikov je zavrnila to zahtevo.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Izjema</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Predloga sporočila</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Zahteva</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Izločeno s pravilom</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Vrstice, katerih sporočilo vsebuje besedilo pravila, se premaknejo na zavihek »Izločene«. Nič se ne izbriše.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Sporočilo vsebuje</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Kategorija vsebuje (neobvezno)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Kategorija je natanko (neobvezno)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Za vse kategorije pustite prazno.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Dodaj pravilo</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Uredi pravilo</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Izbriši pravilo</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Izbrišem pravilo »{0}«? Vrstice, ki jih je izločilo, se vrnejo v dnevnik.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Pravil izločanja še ni.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Pravilo izločanja je dodano.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Pravilo izločanja je shranjeno.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Pravilo izločanja je vklopljeno.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Pravilo izločanja je izklopljeno.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Pravilo izločanja je izbrisano.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Ujemajoče se vrstice: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Pravilo aktivno: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Kategorija vsebuje: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategorija: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Dnevniške datoteke, starejše od spodnjega števila dni, se trajno izbrišejo. Tega ni mogoče razveljaviti.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Izbriši datoteke, starejše od (dni)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Datoteke, starejše od {0, plural, one {# dneva} two {# dni} few {# dni} other {# dni}}, ki bodo trajno izbrisane: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Nobena datoteka ni starejša od {0, plural, one {# dneva} two {# dni} few {# dni} other {# dni}}: ni česa izbrisati.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Izbrisane dnevniške datoteke: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Izbrisane dnevniške datoteke: {0}. Datoteke, ki jih ni bilo mogoče izbrisati: {1}.</value></data>
 </root>

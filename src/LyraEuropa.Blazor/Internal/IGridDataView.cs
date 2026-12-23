@@ -30,6 +30,9 @@ internal interface IGridDataView<TItem>
 
     bool TryGetVirtualItem(int index, out TItem item);
 
+    /// <summary>The failure of the last load, null once another one succeeded or started.</summary>
+    Exception? Failure { get; }
+
     Task EnsureVirtualDataAsync();
 
     Task QueryChangedAsync();

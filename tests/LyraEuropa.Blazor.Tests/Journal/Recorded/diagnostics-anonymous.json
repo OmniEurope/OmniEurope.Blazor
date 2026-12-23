@@ -1,0 +1,16 @@
+[
+  {
+    "request": "GET capabilities",
+    "antiforgery": false,
+    "status": 401,
+    "contentType": null,
+    "body": ""
+  },
+  {
+    "request": "GET antiforgery",
+    "antiforgery": false,
+    "status": 401,
+    "contentType": null,
+    "body": ""
+  }
+]

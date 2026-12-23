@@ -1,10 +1,10 @@
+using System.Globalization;
 using Bunit;
+using LyraEuropa.Blazor.Components;
+using LyraEuropa.Blazor.Resources;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
-using LyraEuropa.Blazor.Components;
-using LyraEuropa.Blazor.Resources;
-using System.Globalization;
 
 namespace LyraEuropa.Blazor.Tests;
 

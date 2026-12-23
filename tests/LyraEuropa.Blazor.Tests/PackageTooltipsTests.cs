@@ -1,5 +1,5 @@
-using Microsoft.JSInterop;
 using LyraEuropa.Blazor.Components;
+using Microsoft.JSInterop;
 
 namespace LyraEuropa.Blazor.Tests;
 

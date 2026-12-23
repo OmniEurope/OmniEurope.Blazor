@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Every {0} {1}, at minute {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Every month, on day {0}, at {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>A day must match both day fields.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>System logs</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Log file</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>All files</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Level</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Journal</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Filtered out</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Timestamp</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Correlation ID</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Copy the correlation ID</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="JournalView" xml:space="preserve"><value>View the line</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Copy the message</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Exclude lines like this one</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>No log lines.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>No line matches this period and these filters.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Export the lines</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Exclusion rules</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Purge old files</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Live</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Paused</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Live updates interrupted</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Pause live updates</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Resume live updates</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>New lines: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Only part of the log was read: lines and counts are missing. Narrow the period or choose a file.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Some files could not be read in full.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: could not be read.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: unreadable lines: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>The exclusion rules could not be read: no line is filtered out.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>The logs could not be read.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>The log service did not answer as expected.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>You do not have the right to do this.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>The log service does not offer this action.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>This item no longer exists.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>This rule already exists.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>The log service refused this request.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Exception</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Message template</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Request</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Filtered out by the rule</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Lines whose message contains the text of a rule move to the "Filtered out" tab. Nothing is deleted.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Message contains</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Category contains (optional)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Category is exactly (optional)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Leave empty to match every category.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Add the rule</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Edit the rule</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Delete the rule</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Delete the rule "{0}"? The lines it filtered out return to the journal.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>No exclusion rule yet.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Exclusion rule added.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Exclusion rule saved.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Exclusion rule switched on.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Exclusion rule switched off.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Exclusion rule deleted.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Matching lines: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Rule active: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Category contains: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Category: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Log files older than the number of days below are deleted for good. This cannot be undone.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Delete files older than (days)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Files older than {0, plural, one {# day} other {# days}} that will be deleted for good: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>No file is older than {0, plural, one {# day} other {# days}}: nothing to delete.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Log files deleted: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Log files deleted: {0}. Files that could not be deleted: {1}.</value></data>
 </root>

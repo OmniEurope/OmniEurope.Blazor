@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Alle {0} {1}, in Minute {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Jeden Monat am Tag {0}, um {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Ein Tag muss beiden Tagesfeldern entsprechen.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Systemprotokolle</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Protokolldatei</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Alle Dateien</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Stufe</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Protokoll</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Ausgefiltert</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Zeitstempel</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Meldung</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Korrelations-ID</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Korrelations-ID kopieren</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Aktionen</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Zeile anzeigen</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Meldung kopieren</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Zeilen wie diese ausschließen</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Keine Protokollzeilen.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Keine Zeile entspricht diesem Zeitraum und diesen Filtern.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Herunterladen</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Zeilen exportieren</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Ausschlussregeln</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Alte Dateien löschen</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Live</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Angehalten</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Live-Aktualisierung unterbrochen</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Live-Aktualisierung anhalten</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Live-Aktualisierung fortsetzen</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Neue Zeilen: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Nur ein Teil der Protokolle wurde gelesen: Zeilen fehlen und die Summen sind unvollständig. Verkürzen Sie den Zeitraum oder wählen Sie eine Datei.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Einige Dateien konnten nicht vollständig gelesen werden.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: konnte nicht gelesen werden.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: unlesbare Zeilen: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Die Ausschlussregeln konnten nicht gelesen werden: Es wird keine Zeile ausgefiltert.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Die Protokolle konnten nicht gelesen werden.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Der Protokolldienst hat nicht wie erwartet geantwortet.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Sie haben dazu keine Berechtigung.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Der Protokolldienst bietet diese Aktion nicht an.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Dieses Element existiert nicht mehr.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Diese Regel existiert bereits.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Der Protokolldienst hat diese Anfrage abgelehnt.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Ausnahme</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Meldungsvorlage</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Anfrage</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Ausgefiltert durch die Regel</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Zeilen, deren Meldung den Text einer Regel enthält, wechseln in den Reiter „Ausgefiltert“. Nichts wird gelöscht.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Meldung enthält</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Kategorie enthält (optional)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Kategorie ist genau (optional)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Leer lassen für alle Kategorien.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Regel hinzufügen</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Regel bearbeiten</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Regel löschen</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Regel „{0}“ löschen? Die von ihr ausgefilterten Zeilen kehren in das Protokoll zurück.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Noch keine Ausschlussregel.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Ausschlussregel hinzugefügt.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Ausschlussregel gespeichert.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Ausschlussregel eingeschaltet.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Ausschlussregel ausgeschaltet.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Ausschlussregel gelöscht.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Passende Zeilen: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Regel aktiv: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Kategorie enthält: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategorie: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Protokolldateien, die älter sind als die unten angegebene Anzahl Tage, werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Dateien löschen, die älter sind als (Tage)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Dateien, die älter als {0, plural, one {# Tag} other {# Tage}} sind und endgültig gelöscht werden: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Keine Datei ist älter als {0, plural, one {# Tag} other {# Tage}}: nichts zu löschen.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Gelöschte Protokolldateien: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Gelöschte Protokolldateien: {0}. Nicht löschbare Dateien: {1}.</value></data>
 </root>

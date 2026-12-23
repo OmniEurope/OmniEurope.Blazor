@@ -28,6 +28,16 @@ internal sealed class GridRowBuilder<TItem>(IGridHost<TItem> grid) : IGridRowBui
     internal string? SlotAttribute(GridRenderRow<TItem> row) =>
         row.Slot >= 0 ? row.Slot.ToString(CultureInfo.InvariantCulture) : null;
 
+    /// <summary>
+    /// What ties the element of a row, with the components of its cells, to its item: the menu open in it, the focus on one
+    /// of its buttons and its detail follow the item when others come in above, and leave with it, instead of passing to the
+    /// item that takes its place. Null, a row that keeps its place whatever item is there, without a
+    /// <see cref="LyraDataGrid{TItem}.KeyOf"/> (a reload that hands new instances would draw every row again) and for a key
+    /// already in <paramref name="taken"/>, which Blazor refuses.
+    /// </summary>
+    internal object? ElementKey(GridRenderRow<TItem> row, HashSet<object> taken) =>
+        row.HasItem && grid.KeyOf?.Invoke(row.Item) is { } key && taken.Add(key) ? key : null;
+
     private IReadOnlyList<GridRenderRow<TItem>> BuildSlots()
     {
         var items = grid.View.VirtualLocalItems;

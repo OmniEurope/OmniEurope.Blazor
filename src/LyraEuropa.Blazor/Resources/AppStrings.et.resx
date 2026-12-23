@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Iga {0} {1} järel, minutil {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Igal kuul, päeval {0}, kell {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Päev peab vastama mõlemale päevaväljale.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Süsteemilogid</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Logifail</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Kõik failid</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Tase</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Logi</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Välja filtreeritud</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Ajatempel</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Kategooria</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Sõnum</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Korrelatsiooni ID</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Kopeeri korrelatsiooni ID</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Toimingud</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Vaata rida</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Kopeeri sõnum</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Välista sellised read</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Logiridu pole.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Ükski rida ei vasta sellele ajavahemikule ja neile filtritele.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Laadi alla</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Ekspordi read</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Välistamisreeglid</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Kustuta vanad failid</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Reaalajas</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Peatatud</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Reaalajas uuendamine katkes</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Peata reaalajas uuendamine</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Jätka reaalajas uuendamist</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Uusi ridu: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Loeti ainult osa logidest: ridu on puudu ja kogusummad on poolikud. Lühendage ajavahemikku või valige fail.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Mõnda faili ei õnnestunud täielikult lugeda.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: lugemine ebaõnnestus.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: loetamatuid ridu: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Välistamisreegleid ei õnnestunud lugeda: ühtegi rida ei filtreerita välja.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Logisid ei õnnestunud lugeda.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Logiteenus ei vastanud ootuspäraselt.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Teil pole selleks õigust.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Logiteenus ei paku seda toimingut.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Seda elementi enam pole.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>See reegel on juba olemas.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Logiteenus lükkas selle päringu tagasi.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Erand</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Sõnumi mall</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Päring</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Välja filtreerinud reegel</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Read, mille sõnum sisaldab reegli teksti, liiguvad vahekaardile „Välja filtreeritud“. Midagi ei kustutata.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Sõnum sisaldab</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Kategooria sisaldab (valikuline)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Kategooria on täpselt (valikuline)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Kõigi kategooriate jaoks jätke tühjaks.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Lisa reegel</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Muuda reeglit</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Kustuta reegel</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Kas kustutada reegel „{0}“? Selle välja filtreeritud read naasevad logisse.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Välistamisreegleid veel pole.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Välistamisreegel lisatud.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Välistamisreegel salvestatud.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Välistamisreegel sisse lülitatud.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Välistamisreegel välja lülitatud.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Välistamisreegel kustutatud.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Vastavaid ridu: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Reegel aktiivne: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Kategooria sisaldab: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategooria: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Logifailid, mis on vanemad kui allpool märgitud päevade arv, kustutatakse jäädavalt. Seda ei saa tagasi võtta.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Kustuta failid, mis on vanemad kui (päeva)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Üle {0} päeva vanused failid, mis kustutatakse jäädavalt: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ükski fail pole vanem kui {0, plural, one {# päev} other {# päeva}}: pole midagi kustutada.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Kustutatud logifaile: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Kustutatud logifaile: {0}. Faile, mida ei õnnestunud kustutada: {1}.</value></data>
 </root>

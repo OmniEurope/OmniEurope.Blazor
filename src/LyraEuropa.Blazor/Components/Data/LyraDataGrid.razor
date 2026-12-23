@@ -391,15 +391,8 @@
                 {
                     @footerRow
                 }
-                @* A load is running, the grid's own request or the host's (Busy): a bar drawn over the foot of
-                   the headers, on the table only, in a row of no height, so nothing moves when it comes or goes
-                   and the rows already there stay readable under it. *@
-                @if (View.ShowsLoadingBar)
-                {
-                    <tr class="lyra-data-grid__progress" aria-hidden="true">
-                        <td colspan="@ColumnSet.ColumnSpan"><div class="@Classes.LoadingBarClass"><span class="lyra-loading-bar__track"><span class="lyra-loading-bar__indicator"></span></span></div></td>
-                    </tr>
-                }
+                @* A load that lasts, the grid's own request or the host's (Busy), and the short finish after it. *@
+                @if (View.ShowsLoadingBar) { @GridLoadingBarRow.Draw(LoadingBarMode, View.LoadingBarFinishing, ColumnSet.ColumnSpan) }
             </thead>
             <tbody>
                 @if (View.Virtualized)
@@ -416,7 +409,7 @@
                    rather than announcing an empty grid the rows are about to fill. *@
                 @if (View.ShowPendingRow || ColumnSet.AwaitingColumns)
                 {
-                    <tr class="lyra-data-grid__pending"><td colspan="@ColumnSet.ColumnSpan" class="lyra-data-grid__state lyra-data-grid__state--loading" role="status">@if (LoadingContent is not null) { @LoadingContent } else { <span class="lyra-visually-hidden">@Localize("Loading")</span> }</td></tr>
+                    <tr class="lyra-data-grid__pending"><td colspan="@ColumnSet.ColumnSpan" class="lyra-data-grid__state lyra-data-grid__state--loading" role="status">@if (LoadingContent is not null) { @LoadingContent } else if (View.AnnouncesLoading) { <span class="lyra-visually-hidden">@Localize("Loading")</span> }</td></tr>
                 }
                 else if (View.ShowLoadingRow)
                 {
@@ -430,8 +423,10 @@
                 {
                     var renderedRows = Rows.RenderRows();
                     var tabStopKey = RowFocus.TabStopKey(renderedRows);
+                    var elementKeys = new HashSet<object>();
                     @foreach (var row in renderedRows)
                     {
+                        var elementKey = Rows.ElementKey(row, elementKeys);
                         @foreach (var header in row.Headers)
                         {
                             <tr class="lyra-data-grid__group" data-lyra-group-level="@header.Level" data-lyra-slot="@Rows.SlotAttribute(row)">
@@ -457,7 +452,8 @@
                         else
                         {
                             var editing = Editing.IsRowEditing(row.Item);
-                            <tr class="@Classes.RowClass(row)"
+                            <tr @key="elementKey"
+                                class="@Classes.RowClass(row)"
                                 data-lyra-row-index="@row.Index"
                                 data-lyra-slot="@Rows.SlotAttribute(row)"
                                 aria-rowindex="@Virtual.RowIndexAttribute(row.Index)"
@@ -530,7 +526,7 @@
                         }
                         @if (row.ShowDetail && DetailTemplate is not null)
                         {
-                            <tr class="lyra-data-grid__detail" data-lyra-slot="@Rows.SlotAttribute(row)"><td colspan="@ColumnSet.ColumnSpan">@DetailTemplate(row.Item)</td></tr>
+                            <tr @key="@(elementKey is null ? null : (elementKey, true))" class="lyra-data-grid__detail" data-lyra-slot="@Rows.SlotAttribute(row)"><td colspan="@ColumnSet.ColumnSpan">@DetailTemplate(row.Item)</td></tr>
                         }
                         @* The footer rows of the groups this entry closes, innermost first: a column's template or aggregate. *@
                         @foreach (var footer in row.Footers)
@@ -571,7 +567,7 @@
 
 <CascadingValue Value="_context" IsFixed="true">@Columns</CascadingValue>
 
-<div @attributes="AdditionalAttributes" id="@Id" class="@Classes.GridClass()" data-lyra-density="@LyraDensityAttribute.Of(Density)" aria-busy="@(View.Loading ? "true" : "false")">
+<div @attributes="AdditionalAttributes" id="@Id" class="@Classes.GridClass()" data-lyra-density="@LyraDensityAttribute.Of(Density)" aria-busy="@(View.ShowsLoading ? "true" : "false")">
     @if (View.Failure is not null)
     {
         <div class="lyra-data-grid__state" role="alert">

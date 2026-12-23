@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Κάθε {0} {1}, στο λεπτό {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Κάθε μήνα, την ημέρα {0}, στις {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Μια ημέρα πρέπει να ταιριάζει και στα δύο πεδία ημερών.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Αρχεία καταγραφής συστήματος</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Αρχείο καταγραφής</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Όλα τα αρχεία</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Επίπεδο</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Καταγραφή</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Φιλτραρισμένες</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Χρονική σήμανση</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Κατηγορία</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Μήνυμα</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Αναγνωριστικό συσχέτισης</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Αντιγραφή αναγνωριστικού συσχέτισης</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Ενέργειες</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Προβολή γραμμής</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Αντιγραφή μηνύματος</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Εξαίρεση γραμμών όπως αυτή</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Δεν υπάρχουν γραμμές καταγραφής.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Καμία γραμμή δεν αντιστοιχεί σε αυτή την περίοδο και σε αυτά τα φίλτρα.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Λήψη</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Εξαγωγή των γραμμών</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Κανόνες εξαίρεσης</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Διαγραφή παλιών αρχείων</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Ζωντανά</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Σε παύση</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Η ζωντανή ενημέρωση διακόπηκε</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Παύση ζωντανής ενημέρωσης</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Συνέχιση ζωντανής ενημέρωσης</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Νέες γραμμές: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Διαβάστηκε μόνο ένα μέρος των αρχείων καταγραφής: λείπουν γραμμές και τα σύνολα είναι ελλιπή. Περιορίστε την περίοδο ή επιλέξτε ένα αρχείο.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Ορισμένα αρχεία δεν ήταν δυνατό να διαβαστούν πλήρως.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: δεν ήταν δυνατή η ανάγνωση.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: μη αναγνώσιμες γραμμές: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των κανόνων εξαίρεσης: καμία γραμμή δεν φιλτράρεται.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των αρχείων καταγραφής.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Η υπηρεσία καταγραφής δεν απάντησε όπως αναμενόταν.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Δεν έχετε δικαίωμα να το κάνετε αυτό.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Η υπηρεσία καταγραφής δεν προσφέρει αυτή την ενέργεια.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Αυτό το στοιχείο δεν υπάρχει πλέον.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Αυτός ο κανόνας υπάρχει ήδη.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Η υπηρεσία καταγραφής απέρριψε αυτό το αίτημα.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Εξαίρεση</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Πρότυπο μηνύματος</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Αίτημα</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Φιλτραρίστηκε από τον κανόνα</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Οι γραμμές των οποίων το μήνυμα περιέχει το κείμενο ενός κανόνα μεταφέρονται στην καρτέλα «Φιλτραρισμένες». Τίποτα δεν διαγράφεται.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Το μήνυμα περιέχει</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Η κατηγορία περιέχει (προαιρετικό)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Η κατηγορία είναι ακριβώς (προαιρετικό)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Αφήστε το κενό για όλες τις κατηγορίες.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Προσθήκη κανόνα</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Επεξεργασία κανόνα</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Διαγραφή κανόνα</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Να διαγραφεί ο κανόνας «{0}»; Οι γραμμές που φίλτραρε επιστρέφουν στην καταγραφή.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Δεν υπάρχει ακόμη κανόνας εξαίρεσης.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Ο κανόνας εξαίρεσης προστέθηκε.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Ο κανόνας εξαίρεσης αποθηκεύτηκε.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Ο κανόνας εξαίρεσης ενεργοποιήθηκε.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Ο κανόνας εξαίρεσης απενεργοποιήθηκε.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Ο κανόνας εξαίρεσης διαγράφηκε.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Γραμμές που αντιστοιχούν: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Κανόνας ενεργός: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Η κατηγορία περιέχει: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Κατηγορία: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Τα αρχεία καταγραφής που είναι παλαιότερα από τον παρακάτω αριθμό ημερών διαγράφονται οριστικά. Αυτό δεν μπορεί να αναιρεθεί.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Διαγραφή αρχείων παλαιότερων από (ημέρες)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Αρχεία παλαιότερα {0, plural, one {της # ημέρας} other {των # ημερών}} που θα διαγραφούν οριστικά: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Κανένα αρχείο δεν είναι παλαιότερο {0, plural, one {της # ημέρας} other {των # ημερών}}: δεν υπάρχει τίποτα για διαγραφή.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Αρχεία καταγραφής που διαγράφηκαν: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Αρχεία καταγραφής που διαγράφηκαν: {0}. Αρχεία που δεν ήταν δυνατό να διαγραφούν: {1}.</value></data>
 </root>

@@ -1,10 +1,10 @@
 using Bunit;
-using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using LyraEuropa.Blazor.Showcase.Components.Layout;
 using LyraEuropa.Blazor.Showcase.Localization;
 using LyraEuropa.Blazor.Showcase.Theming;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LyraEuropa.Blazor.Tests;
 

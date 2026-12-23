@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Cada {0} {1}, en el minuto {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Cada mes, el día {0}, a las {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Un día debe cumplir los dos campos de días.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Registros del sistema</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Archivo de registro</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Todos los archivos</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Nivel</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Registro</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Filtradas</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Fecha y hora</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Categoría</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Mensaje</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>ID de correlación</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Copiar el ID de correlación</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Acciones</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Ver la línea</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Copiar el mensaje</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Excluir las líneas como esta</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>No hay líneas de registro.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Ninguna línea corresponde a este período y a estos filtros.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Descargar</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Exportar las líneas</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Reglas de exclusión</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Purgar los archivos antiguos</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>En directo</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>En pausa</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Actualización en directo interrumpida</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Pausar la actualización en directo</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Reanudar la actualización en directo</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Líneas nuevas: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Solo se ha leído una parte de los registros: faltan líneas y los totales están incompletos. Reduzca el período o elija un archivo.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Algunos archivos no se han podido leer por completo.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: no se ha podido leer.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: líneas ilegibles: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>No se han podido leer las reglas de exclusión: no se filtra ninguna línea.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>No se han podido leer los registros.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>El servicio de registros no ha respondido como se esperaba.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>No tiene derecho a hacer esto.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>El servicio de registros no ofrece esta acción.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Este elemento ya no existe.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Esta regla ya existe.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>El servicio de registros ha rechazado esta solicitud.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Excepción</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Plantilla del mensaje</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Solicitud</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Filtrada por la regla</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Las líneas cuyo mensaje contiene el texto de una regla pasan a la pestaña «Filtradas». No se elimina nada.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>El mensaje contiene</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>La categoría contiene (opcional)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>La categoría es exactamente (opcional)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Dejar vacío para todas las categorías.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Añadir la regla</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Editar la regla</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Eliminar la regla</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>¿Eliminar la regla «{0}»? Las líneas que filtraba vuelven al registro.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Todavía no hay ninguna regla de exclusión.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Regla de exclusión añadida.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Regla de exclusión guardada.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Regla de exclusión activada.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Regla de exclusión desactivada.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Regla de exclusión eliminada.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Líneas coincidentes: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Regla activa: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>La categoría contiene: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Categoría: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Los archivos de registro más antiguos que el número de días indicado abajo se eliminan definitivamente. Esta acción no se puede deshacer.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Eliminar los archivos de más de (días)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Archivos de más de {0, plural, one {# día} other {# días}} que se eliminarán definitivamente: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ningún archivo tiene más de {0, plural, one {# día} other {# días}}: no hay nada que eliminar.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Archivos de registro eliminados: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Archivos de registro eliminados: {0}. Archivos que no se han podido eliminar: {1}.</value></data>
 </root>

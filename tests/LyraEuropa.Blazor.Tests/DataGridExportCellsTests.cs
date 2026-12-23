@@ -1,10 +1,10 @@
 using System.Globalization;
 using Bunit;
+using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.JSInterop;
-using LyraEuropa.Blazor.Components;
 using Row = LyraEuropa.Blazor.Tests.DataGridExportTestHost.Row;
 
 namespace LyraEuropa.Blazor.Tests;

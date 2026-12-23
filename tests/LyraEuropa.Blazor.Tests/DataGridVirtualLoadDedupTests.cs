@@ -1,6 +1,6 @@
 using Bunit;
-using Microsoft.AspNetCore.Components;
 using LyraEuropa.Blazor.Components;
+using Microsoft.AspNetCore.Components;
 
 namespace LyraEuropa.Blazor.Tests;
 
@@ -99,6 +99,34 @@ public sealed class DataGridVirtualLoadDedupTests : LyraBunitContext
             Assert.True(body.IndexOf("Bob", StringComparison.Ordinal) is >= 0 and var bob && bob < body.IndexOf("Alice", StringComparison.Ordinal), body);
         });
         Assert.Equal(2, requests.Count);
+    }
+
+    [Fact]
+    public async Task A_block_that_failed_is_asked_again_by_the_reader_only()
+    {
+        var calls = 0;
+        TaskCompletionSource<LyraDataGridResult<Row>>? answer = null;
+        var failures = new List<Exception>();
+        var grid = Render<LyraDataGrid<Row>>(parameters => parameters
+            .Add(component => component.ScrollMode, LyraDataGridScrollMode.Virtual)
+            .Add(component => component.Columns, (RenderFragment)(builder => DataGridTestSetup.PropertyColumn<Row>(builder, 0, nameof(Row.Name), "Nom")))
+            .Add(component => component.OnLoadError, failures.Add)
+            .Add(component => component.Load, _ =>
+            {
+                calls++;
+                answer = new TaskCompletionSource<LyraDataGridResult<Row>>();
+                return answer.Task;
+            }));
+        grid.WaitForAssertion(() => Assert.Equal(1, calls));
+
+        await grid.InvokeAsync(() => answer!.SetException(new InvalidOperationException("down")));
+        grid.WaitForAssertion(() => Assert.NotEmpty(failures));
+        // The render that shows the failure, and any other after it, used to ask again: a server that is down was asked without end.
+        grid.Render();
+        Assert.Equal(1, calls);
+
+        grid.Find(".lyra-data-grid__state button").Click();
+        Assert.Equal(2, calls);
     }
 
     private sealed record Row(string Name);

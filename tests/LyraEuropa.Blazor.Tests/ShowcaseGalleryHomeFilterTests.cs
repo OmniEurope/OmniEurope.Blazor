@@ -1,10 +1,10 @@
 using Bunit;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Localization;
 using LyraEuropa.Blazor.Showcase.Components.Gallery;
 using LyraEuropa.Blazor.Showcase.Gallery;
 using LyraEuropa.Blazor.Showcase.Resources;
 using LyraEuropa.Blazor.Showcase.Theming;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace LyraEuropa.Blazor.Tests;
 

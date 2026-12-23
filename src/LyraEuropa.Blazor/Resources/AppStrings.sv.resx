@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Var {0} {1}, vid minut {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Varje månad, dag {0}, kl. {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>En dag måste stämma med båda dagfälten.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Systemloggar</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Loggfil</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Alla filer</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Nivå</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Logg</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Bortfiltrerade</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Tidpunkt</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Kategori</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Meddelande</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Korrelations-ID</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Kopiera korrelations-ID</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Åtgärder</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Visa raden</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Kopiera meddelandet</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Uteslut rader som denna</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Inga loggrader.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Ingen rad motsvarar denna period och dessa filter.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Ladda ned</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Exportera raderna</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Uteslutningsregler</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Rensa gamla filer</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Live</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Pausad</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Liveuppdateringen avbröts</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Pausa liveuppdateringen</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Återuppta liveuppdateringen</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Nya rader: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Endast en del av loggarna lästes: rader saknas och summorna är ofullständiga. Förkorta perioden eller välj en fil.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Vissa filer kunde inte läsas i sin helhet.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: kunde inte läsas.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: oläsliga rader: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Uteslutningsreglerna kunde inte läsas: ingen rad filtreras bort.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Loggarna kunde inte läsas.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Loggtjänsten svarade inte som väntat.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Du har inte rätt att göra detta.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Loggtjänsten erbjuder inte denna åtgärd.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Detta objekt finns inte längre.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Denna regel finns redan.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Loggtjänsten avvisade denna begäran.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Undantag</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Meddelandemall</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Begäran</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Bortfiltrerad av regeln</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Rader vars meddelande innehåller texten i en regel flyttas till fliken "Bortfiltrerade". Inget tas bort.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Meddelandet innehåller</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Kategorin innehåller (valfritt)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Kategorin är exakt (valfritt)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Lämna tomt för alla kategorier.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Lägg till regeln</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Redigera regeln</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Ta bort regeln</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Ta bort regeln "{0}"? Raderna som den filtrerade bort återkommer i loggen.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Ingen uteslutningsregel ännu.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Uteslutningsregeln har lagts till.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Uteslutningsregeln har sparats.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Uteslutningsregeln har aktiverats.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Uteslutningsregeln har inaktiverats.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Uteslutningsregeln har tagits bort.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Matchande rader: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Regel aktiv: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Kategorin innehåller: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategori: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Loggfiler som är äldre än antalet dagar nedan tas bort permanent. Det går inte att ångra.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Ta bort filer äldre än (dagar)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Filer äldre än {0, plural, one {# dag} other {# dagar}} som tas bort permanent: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ingen fil är äldre än {0, plural, one {# dag} other {# dagar}}: inget att ta bort.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Borttagna loggfiler: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Borttagna loggfiler: {0}. Filer som inte kunde tas bort: {1}.</value></data>
 </root>

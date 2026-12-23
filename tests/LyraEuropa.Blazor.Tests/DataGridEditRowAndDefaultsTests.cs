@@ -1,9 +1,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Bunit;
-using Microsoft.AspNetCore.Components;
 using LyraEuropa.Blazor.Components;
-
+using Microsoft.AspNetCore.Components;
 using Row = LyraEuropa.Blazor.Tests.NamedRow;
 
 namespace LyraEuropa.Blazor.Tests;

@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using LyraEuropa.Blazor.Showcase.Back.Data;
 using LyraEuropa.Blazor.Showcase.Back.Models;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace LyraEuropa.Blazor.Showcase.Back.Tests.Integration;
 

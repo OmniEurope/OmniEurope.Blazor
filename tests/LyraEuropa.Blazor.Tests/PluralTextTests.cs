@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Xml.Linq;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Localization;
 using LyraEuropa.Blazor.Localization;
 using LyraEuropa.Blazor.Resources;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace LyraEuropa.Blazor.Tests;
 
@@ -201,6 +201,68 @@ public sealed class PluralTextTests : LyraBunitContext
     public void A_counted_text_agrees_with_its_number_in_its_language(string language, string key, int count, string expected)
     {
         var text = InCulture(language, () => PluralMessage.Localize(Services.GetRequiredService<IStringLocalizer<AppStrings>>(), key, [count]));
+
+        Assert.Equal(expected, text);
+    }
+
+    // The age a purge of the logs speaks of follows "older than": the noun takes the case that asks for, 1 included.
+    [Theory]
+    [InlineData("fr", 1, "Aucun fichier n'a plus de 1 jour : rien à supprimer.")]
+    [InlineData("fr", 2, "Aucun fichier n'a plus de 2 jours : rien à supprimer.")]
+    [InlineData("en", 1, "No file is older than 1 day: nothing to delete.")]
+    [InlineData("en", 30, "No file is older than 30 days: nothing to delete.")]
+    [InlineData("bg", 1, "Няма файл, по-стар от 1 ден: няма нищо за изтриване.")]
+    [InlineData("cs", 1, "Žádný soubor není starší než 1 den: není co mazat.")]
+    [InlineData("cs", 3, "Žádný soubor není starší než 3 dny: není co mazat.")]
+    [InlineData("cs", 5, "Žádný soubor není starší než 5 dnů: není co mazat.")]
+    [InlineData("da", 1, "Ingen fil er ældre end 1 dag: intet at slette.")]
+    [InlineData("de", 1, "Keine Datei ist älter als 1 Tag: nichts zu löschen.")]
+    [InlineData("el", 1, "Κανένα αρχείο δεν είναι παλαιότερο της 1 ημέρας: δεν υπάρχει τίποτα για διαγραφή.")]
+    [InlineData("el", 5, "Κανένα αρχείο δεν είναι παλαιότερο των 5 ημερών: δεν υπάρχει τίποτα για διαγραφή.")]
+    [InlineData("es", 1, "Ningún archivo tiene más de 1 día: no hay nada que eliminar.")]
+    [InlineData("et", 1, "Ükski fail pole vanem kui 1 päev: pole midagi kustutada.")]
+    [InlineData("et", 5, "Ükski fail pole vanem kui 5 päeva: pole midagi kustutada.")]
+    [InlineData("fi", 1, "Mikään tiedosto ei ole yli 1 päivän vanha: ei poistettavaa.")]
+    [InlineData("fi", 5, "Mikään tiedosto ei ole yli 5 päivää vanha: ei poistettavaa.")]
+    // Four languages write every number alike there: "1 lá", "1 dana", "1 napnál", and an abbreviation in Lithuanian.
+    [InlineData("ga", 1, "Níl comhad ar bith níos sine ná 1 lá: níl aon rud le scriosadh.")]
+    [InlineData("hr", 1, "Nijedna datoteka nije starija od 1 dana: nema se što izbrisati.")]
+    [InlineData("hu", 1, "Nincs 1 napnál régebbi fájl: nincs mit törölni.")]
+    [InlineData("lt", 1, "Nėra failų, senesnių nei 1 d.: nėra ko šalinti.")]
+    [InlineData("it", 1, "Nessun file è più vecchio di 1 giorno: nulla da eliminare.")]
+    [InlineData("lv", 1, "Neviens fails nav vecāks par 1 dienu: nav ko dzēst.")]
+    [InlineData("lv", 30, "Neviens fails nav vecāks par 30 dienām: nav ko dzēst.")]
+    [InlineData("mt", 2, "L-ebda fajl mhu eqdem minn 2 jumejn: m'hemm xejn x'jitħassar.")]
+    [InlineData("nl", 1, "Geen enkel bestand is ouder dan 1 dag: niets te verwijderen.")]
+    [InlineData("pl", 1, "Żaden plik nie jest starszy niż 1 dzień: nie ma czego usuwać.")]
+    [InlineData("pl", 5, "Żaden plik nie jest starszy niż 5 dni: nie ma czego usuwać.")]
+    [InlineData("pt", 1, "Nenhum ficheiro tem mais de 1 dia: nada a eliminar.")]
+    [InlineData("ro", 1, "Niciun fișier nu este mai vechi de 1 zi: nimic de șters.")]
+    [InlineData("ro", 30, "Niciun fișier nu este mai vechi de 30 de zile: nimic de șters.")]
+    [InlineData("sk", 1, "Žiadny súbor nie je starší ako 1 deň: nie je čo odstrániť.")]
+    [InlineData("sk", 3, "Žiadny súbor nie je starší ako 3 dni: nie je čo odstrániť.")]
+    [InlineData("sl", 1, "Nobena datoteka ni starejša od 1 dneva: ni česa izbrisati.")]
+    [InlineData("sl", 5, "Nobena datoteka ni starejša od 5 dni: ni česa izbrisati.")]
+    [InlineData("sv", 1, "Ingen fil är äldre än 1 dag: inget att ta bort.")]
+    public void The_age_of_the_logs_to_purge_agrees_with_its_number_in_every_language(string language, int days, string expected)
+    {
+        var text = InCulture(language, () => PluralMessage.Localize(Services.GetRequiredService<IStringLocalizer<AppStrings>>(), "JournalPurgeNothing", [days]));
+
+        Assert.Equal(expected, text);
+    }
+
+    [Theory]
+    [InlineData("en", "Files older than 1 day that will be deleted for good: 2 (4 KB).")]
+    [InlineData("fr", "Fichiers de plus de 1 jour qui seront supprimés définitivement : 2 (4 KB).")]
+    [InlineData("el", "Αρχεία παλαιότερα της 1 ημέρας που θα διαγραφούν οριστικά: 2 (4 KB).")]
+    // "Üle" takes the genitive, which is the same for one day and for several.
+    [InlineData("et", "Üle 1 päeva vanused failid, mis kustutatakse jäädavalt: 2 (4 KB).")]
+    [InlineData("fi", "Yli 1 päivän vanhat tiedostot, jotka poistetaan pysyvästi: 2 (4 KB).")]
+    [InlineData("lv", "Par 1 dienu vecāki faili, kas tiks neatgriezeniski dzēsti: 2 (4 KB).")]
+    [InlineData("sl", "Datoteke, starejše od 1 dneva, ki bodo trajno izbrisane: 2 (4 KB).")]
+    public void What_a_purge_of_the_logs_would_delete_agrees_with_its_days(string language, string expected)
+    {
+        var text = InCulture(language, () => PluralMessage.Localize(Services.GetRequiredService<IStringLocalizer<AppStrings>>(), "JournalPurgePlan", [1, 2, "4 KB"]));
 
         Assert.Equal(expected, text);
     }

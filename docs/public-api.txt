@@ -1,3 +1,6 @@
+component LyraEuropa.Blazor.Components.Journal.LyraJournalEntryView
+component LyraEuropa.Blazor.Components.Journal.LyraJournalRules
+component LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage
 component LyraEuropa.Blazor.Components.LyraAccordion
 component LyraEuropa.Blazor.Components.LyraAccordionItem
 component LyraEuropa.Blazor.Components.LyraAlert
@@ -184,6 +187,24 @@ ctor protected LyraEuropa.Blazor.Components.LyraHtmlEditorExtension()
 ctor protected LyraEuropa.Blazor.Components.LyraHtmlEditorProofreader()
 ctor protected LyraEuropa.Blazor.Components.LyraInputBase<TValue>()
 ctor protected LyraEuropa.Blazor.Components.LyraValidatorBase<TValue>()
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer()
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities()
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry()
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalEntryView()
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalException(LyraEuropa.Blazor.Components.Journal.LyraJournalError error, System.String? message = null, System.Exception? innerException = null)
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalExport(System.String FileName, System.String ContentType, System.IO.Stream Content)
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalFile(System.String Name, System.Int64 SizeBytes, System.DateTimeOffset LastModified)
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalFilter(LyraEuropa.Blazor.Components.Journal.LyraJournalField Field, LyraEuropa.Blazor.Components.LyraDataGridFilterOperator Operator, System.String? Value, LyraEuropa.Blazor.Components.LyraDataGridLogicalOperator Logic = LyraEuropa.Blazor.Components.LyraDataGridLogicalOperator.And, LyraEuropa.Blazor.Components.LyraDataGridFilterOperator? SecondOperator = null, System.String? SecondValue = null)
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalIssue(System.String File, System.Boolean Failed, System.Int32 UnreadableLines)
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalProperty(System.String Name, System.String? Value)
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan(System.Int32 FileCount, System.Int64 Bytes)
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult(System.Int32 Deleted, System.Int32 Failed)
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery()
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalRule(System.String Id, LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft Rule, System.Int32? MatchCount = null)
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft(System.String Pattern, System.String? Category = null, LyraEuropa.Blazor.Components.Journal.LyraJournalRuleMatch CategoryMatch = LyraEuropa.Blazor.Components.Journal.LyraJournalRuleMatch.Contains, System.Boolean Enabled = true)
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList(System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.Journal.LyraJournalRule> Rules, System.Boolean Failed = false, System.Boolean Truncated = false, System.Int32? PreviewCount = null)
+ctor public LyraEuropa.Blazor.Components.Journal.LyraJournalRules()
+ctor public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage()
 ctor public LyraEuropa.Blazor.Components.LyraAccordion()
 ctor public LyraEuropa.Blazor.Components.LyraAccordionItem()
 ctor public LyraEuropa.Blazor.Components.LyraAlert()
@@ -485,6 +506,19 @@ event public LyraEuropa.Blazor.Components.LyraAppearanceState.Changed : System.A
 event public LyraEuropa.Blazor.Components.LyraBreadcrumbService.Changed : System.Action?
 event public LyraEuropa.Blazor.Components.LyraLoadingState.Changed : System.Action?
 event public LyraEuropa.Blazor.Components.LyraPreferences.Changed : System.Func<LyraEuropa.Blazor.Components.LyraPreferenceChangedEventArgs,System.Threading.Tasks.Task>?
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalError.Conflict : LyraEuropa.Blazor.Components.Journal.LyraJournalError const = 4
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalError.Forbidden : LyraEuropa.Blazor.Components.Journal.LyraJournalError const = 1
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalError.NotFound : LyraEuropa.Blazor.Components.Journal.LyraJournalError const = 3
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalError.Refused : LyraEuropa.Blazor.Components.Journal.LyraJournalError const = 5
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalError.Unavailable : LyraEuropa.Blazor.Components.Journal.LyraJournalError const = 0
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalError.Unsupported : LyraEuropa.Blazor.Components.Journal.LyraJournalError const = 2
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalField.Category : LyraEuropa.Blazor.Components.Journal.LyraJournalField const = 2
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalField.CorrelationId : LyraEuropa.Blazor.Components.Journal.LyraJournalField const = 4
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalField.Level : LyraEuropa.Blazor.Components.Journal.LyraJournalField const = 1
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalField.Message : LyraEuropa.Blazor.Components.Journal.LyraJournalField const = 3
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalField.Timestamp : LyraEuropa.Blazor.Components.Journal.LyraJournalField const = 0
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalRuleMatch.Contains : LyraEuropa.Blazor.Components.Journal.LyraJournalRuleMatch const = 0
+field public static LyraEuropa.Blazor.Components.Journal.LyraJournalRuleMatch.Exact : LyraEuropa.Blazor.Components.Journal.LyraJournalRuleMatch const = 1
 field public static LyraEuropa.Blazor.Components.LyraAlignment.Center : LyraEuropa.Blazor.Components.LyraAlignment const = 1
 field public static LyraEuropa.Blazor.Components.LyraAlignment.End : LyraEuropa.Blazor.Components.LyraAlignment const = 2
 field public static LyraEuropa.Blazor.Components.LyraAlignment.Start : LyraEuropa.Blazor.Components.LyraAlignment const = 0
@@ -1161,6 +1195,13 @@ method protected LyraEuropa.Blazor.Components.LyraValidatorBase<TValue>.Validate
 method protected LyraEuropa.Blazor.Components._Imports.Execute() : System.Void
 method protected LyraEuropa.Blazor._Imports.Execute() : System.Void
 method protected abstract LyraEuropa.Blazor.Components.LyraValidatorBase<TValue>.GetValidationError(TValue value) : System.String?
+method protected override LyraEuropa.Blazor.Components.Journal.LyraJournalEntryView.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override LyraEuropa.Blazor.Components.Journal.LyraJournalRules.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override LyraEuropa.Blazor.Components.Journal.LyraJournalRules.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
+method protected override LyraEuropa.Blazor.Components.Journal.LyraJournalRules.OnParametersSetAsync() : System.Threading.Tasks.Task
+method protected override LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
+method protected override LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.OnParametersSetAsync() : System.Threading.Tasks.Task
 method protected override LyraEuropa.Blazor.Components.LyraAccordion.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraAccordion.OnParametersSet() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraAccordionItem.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
@@ -1573,6 +1614,46 @@ method protected override LyraEuropa.Blazor.Components.LyraWizardStep.BuildRende
 method protected override LyraEuropa.Blazor.Components.LyraWizardStep.OnInitialized() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraWizardStep.OnParametersSet() : System.Void
 method protected virtual LyraEuropa.Blazor.Components.LyraDocumentInline.PrintMembers(System.Text.StringBuilder builder) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalEntry
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalEntry? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalExport.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalExport
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalExport.Deconstruct(out System.String FileName, out System.String ContentType, out System.IO.Stream Content) : System.Void
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalExport.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalExport? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalFile.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalFile
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalFile.Deconstruct(out System.String Name, out System.Int64 SizeBytes, out System.DateTimeOffset LastModified) : System.Void
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalFile.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalFile? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalFilter
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.Deconstruct(out LyraEuropa.Blazor.Components.Journal.LyraJournalField Field, out LyraEuropa.Blazor.Components.LyraDataGridFilterOperator Operator, out System.String? Value, out LyraEuropa.Blazor.Components.LyraDataGridLogicalOperator Logic, out LyraEuropa.Blazor.Components.LyraDataGridFilterOperator? SecondOperator, out System.String? SecondValue) : System.Void
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalFilter? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalIssue.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalIssue
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalIssue.Deconstruct(out System.String File, out System.Boolean Failed, out System.Int32 UnreadableLines) : System.Void
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalIssue.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalIssue? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalProperty.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalProperty
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalProperty.Deconstruct(out System.String Name, out System.String? Value) : System.Void
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalProperty.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalProperty? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan.Deconstruct(out System.Int32 FileCount, out System.Int64 Bytes) : System.Void
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult.Deconstruct(out System.Int32 Deleted, out System.Int32 Failed) : System.Void
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalQuery
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalQuery? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalRule.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalRule
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalRule.Deconstruct(out System.String Id, out LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft Rule, out System.Int32? MatchCount) : System.Void
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalRule.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalRule? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.Deconstruct(out System.String Pattern, out System.String? Category, out LyraEuropa.Blazor.Components.Journal.LyraJournalRuleMatch CategoryMatch, out System.Boolean Enabled) : System.Void
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.<Clone>$() : LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.Deconstruct(out System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.Journal.LyraJournalRule> Rules, out System.Boolean Failed, out System.Boolean Truncated, out System.Int32? PreviewCount) : System.Void
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.Equals(LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.Journal.LyraJournalRules.Dispose() : System.Void
+method public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public LyraEuropa.Blazor.Components.LyraAccordionItem.Dispose() : System.Void
 method public LyraEuropa.Blazor.Components.LyraAnsiSegment.<Clone>$() : LyraEuropa.Blazor.Components.LyraAnsiSegment
 method public LyraEuropa.Blazor.Components.LyraAnsiSegment.Deconstruct(out System.String Text, out System.Boolean Bold, out System.Int32? Foreground, out System.Int32? Background, out System.Boolean Dim, out System.Boolean Italic, out System.Boolean Underline) : System.Void
@@ -2105,8 +2186,53 @@ method public abstract LyraEuropa.Blazor.Components.ILyraPreferenceStore.GetScop
 method public abstract LyraEuropa.Blazor.Components.ILyraPreferenceStore.SaveAsync(LyraEuropa.Blazor.Components.LyraPreference preference, System.Threading.CancellationToken cancellationToken = null) : System.Threading.Tasks.Task<LyraEuropa.Blazor.Components.LyraPreference>
 method public abstract LyraEuropa.Blazor.Components.ILyraTableExportRenderer.RenderAsync(LyraEuropa.Blazor.Components.LyraTableExportDocument document, LyraEuropa.Blazor.Components.LyraTableExportFormat format, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<LyraEuropa.Blazor.Components.LyraTableExportFile>
 method public abstract LyraEuropa.Blazor.Components.ILyraTableExportRenderer.Supports(LyraEuropa.Blazor.Components.LyraTableExportFormat format) : System.Boolean
+method public abstract LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.GetCapabilitiesAsync(System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities>
+method public abstract LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.GetFilesAsync(System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.Journal.LyraJournalFile>>
+method public abstract LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.ReadAsync(LyraEuropa.Blazor.Components.Journal.LyraJournalQuery query, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer>
 method public abstract LyraEuropa.Blazor.Components.LyraDocumentInline.<Clone>$() : LyraEuropa.Blazor.Components.LyraDocumentInline
 method public abstract LyraEuropa.Blazor.Components.LyraHtmlEditorProofreader.CheckAsync(System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraHtmlEditorProofreadingText> texts, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraHtmlEditorProofreadingIssue>>
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalExport.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalExport.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalExport.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalFile.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalFile.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalFile.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalIssue.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalIssue.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalIssue.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalProperty.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalProperty.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalProperty.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalRule.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalRule.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalRule.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.ToString() : System.String
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.Equals(System.Object? obj) : System.Boolean
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.GetHashCode() : System.Int32
+method public override LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.ToString() : System.String
 method public override LyraEuropa.Blazor.Components.LyraAnsiSegment.Equals(System.Object? obj) : System.Boolean
 method public override LyraEuropa.Blazor.Components.LyraAnsiSegment.GetHashCode() : System.Int32
 method public override LyraEuropa.Blazor.Components.LyraAnsiSegment.ToString() : System.String
@@ -2435,6 +2561,34 @@ method public override LyraEuropa.Blazor.Components.LyraUploadFile.GetHashCode()
 method public override LyraEuropa.Blazor.Components.LyraUploadFile.ToString() : System.String
 method public sealed-override LyraEuropa.Blazor.Components.LyraDocumentField.Equals(LyraEuropa.Blazor.Components.LyraDocumentInline? other) : System.Boolean
 method public sealed-override LyraEuropa.Blazor.Components.LyraDocumentRun.Equals(LyraEuropa.Blazor.Components.LyraDocumentInline? other) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer? left, LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer? left, LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities? left, LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities? left, LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalEntry? left, LyraEuropa.Blazor.Components.Journal.LyraJournalEntry? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalEntry? left, LyraEuropa.Blazor.Components.Journal.LyraJournalEntry? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalExport.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalExport? left, LyraEuropa.Blazor.Components.Journal.LyraJournalExport? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalExport.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalExport? left, LyraEuropa.Blazor.Components.Journal.LyraJournalExport? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalFile.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalFile? left, LyraEuropa.Blazor.Components.Journal.LyraJournalFile? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalFile.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalFile? left, LyraEuropa.Blazor.Components.Journal.LyraJournalFile? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalFilter? left, LyraEuropa.Blazor.Components.Journal.LyraJournalFilter? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalFilter? left, LyraEuropa.Blazor.Components.Journal.LyraJournalFilter? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalIssue.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalIssue? left, LyraEuropa.Blazor.Components.Journal.LyraJournalIssue? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalIssue.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalIssue? left, LyraEuropa.Blazor.Components.Journal.LyraJournalIssue? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalProperty.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalProperty? left, LyraEuropa.Blazor.Components.Journal.LyraJournalProperty? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalProperty.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalProperty? left, LyraEuropa.Blazor.Components.Journal.LyraJournalProperty? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan? left, LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan? left, LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult? left, LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult? left, LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalQuery? left, LyraEuropa.Blazor.Components.Journal.LyraJournalQuery? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalQuery? left, LyraEuropa.Blazor.Components.Journal.LyraJournalQuery? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalRule.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalRule? left, LyraEuropa.Blazor.Components.Journal.LyraJournalRule? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalRule.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalRule? left, LyraEuropa.Blazor.Components.Journal.LyraJournalRule? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft? left, LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft? left, LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.op_Equality(LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList? left, LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList? right) : System.Boolean
+method public static LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.op_Inequality(LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList? left, LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList? right) : System.Boolean
 method public static LyraEuropa.Blazor.Components.LyraAnsi.Parse(System.String? text) : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraAnsiSegment>
 method public static LyraEuropa.Blazor.Components.LyraAnsi.Strip(System.String? text) : System.String
 method public static LyraEuropa.Blazor.Components.LyraAnsiSegment.op_Equality(LyraEuropa.Blazor.Components.LyraAnsiSegment? left, LyraEuropa.Blazor.Components.LyraAnsiSegment? right) : System.Boolean
@@ -2704,6 +2858,17 @@ method public static Microsoft.Extensions.DependencyInjection.LyraEuropaBlazorSe
 method public static Microsoft.Extensions.DependencyInjection.LyraEuropaBlazorServiceCollectionExtensions.AddLyraEuropaPreset(Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Type componentType, System.String name, System.Collections.Generic.IReadOnlyDictionary<System.String,System.Object?> values, System.Boolean isDefault = false) : Microsoft.Extensions.DependencyInjection.IServiceCollection
 method public static Microsoft.Extensions.DependencyInjection.LyraEuropaBlazorServiceCollectionExtensions.AddLyraEuropaReleaseNotes(Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<LyraEuropa.Blazor.Components.LyraReleaseNotesOptions>? configure = null) : Microsoft.Extensions.DependencyInjection.IServiceCollection
 method public static Microsoft.Extensions.DependencyInjection.LyraEuropaBlazorServiceCollectionExtensions.AddLyraEuropaTextOverrides<THostResource>(Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.String prefix = "Lyra_") : Microsoft.Extensions.DependencyInjection.IServiceCollection
+method public virtual LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.AddRuleAsync(LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft rule, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task
+method public virtual LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.DeleteRuleAsync(System.String id, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task
+method public virtual LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.ExportAsync(LyraEuropa.Blazor.Components.Journal.LyraJournalQuery query, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<LyraEuropa.Blazor.Components.Journal.LyraJournalExport>
+method public virtual LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.GetRulesAsync(LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft? preview, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList>
+method public virtual LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.GetVersionAsync(System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<System.String?>
+method public virtual LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.OpenFileAsync(System.String file, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<System.IO.Stream>
+method public virtual LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.PreviewPurgeAsync(System.Int32 days, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan>
+method public virtual LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.PurgeAsync(System.Int32 days, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult>
+method public virtual LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.SetRuleEnabledAsync(System.String id, System.Boolean enabled, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task
+method public virtual LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.UpdateRuleAsync(System.String id, LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft rule, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task
+method public virtual LyraEuropa.Blazor.Components.Journal.ILyraJournalSource.WatchAsync(System.Action changed, System.Threading.CancellationToken cancellationToken) : System.Threading.Tasks.Task<System.IAsyncDisposable?>
 method public virtual LyraEuropa.Blazor.Components.LyraDocumentField.<Clone>$() : LyraEuropa.Blazor.Components.LyraDocumentField
 method public virtual LyraEuropa.Blazor.Components.LyraDocumentInline.Equals(LyraEuropa.Blazor.Components.LyraDocumentInline? other) : System.Boolean
 method public virtual LyraEuropa.Blazor.Components.LyraDocumentRun.<Clone>$() : LyraEuropa.Blazor.Components.LyraDocumentRun
@@ -2720,6 +2885,95 @@ property protected LyraEuropa.Blazor.Components.LyraValidatorBase<TValue>.Field 
 property protected override LyraEuropa.Blazor.Components.LyraDocumentField.EqualityContract : System.Type {get(protected)}
 property protected override LyraEuropa.Blazor.Components.LyraDocumentRun.EqualityContract : System.Type {get(protected)}
 property protected virtual LyraEuropa.Blazor.Components.LyraDocumentInline.EqualityContract : System.Type {get(protected)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.ExcludedCount : System.Int32? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.FileCount : System.Int32? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.Issues : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.Journal.LyraJournalIssue> {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.JournalCount : System.Int32? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.RulesFailed : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.Truncated : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.Version : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.Download : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.Export : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.FilterFields : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.Journal.LyraJournalField> {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.FollowInterval : System.TimeSpan {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.MaxRuleCategoryLength : System.Int32 {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.MaxRulePatternLength : System.Int32 {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.MaxTextLength : System.Int32 {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.NewRuleMatch : LyraEuropa.Blazor.Components.Journal.LyraJournalRuleMatch {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.Purge : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.RetentionDays : System.Int32? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.RuleEditing : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.Rules : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities.SortFields : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.Journal.LyraJournalField> {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Category : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.CorrelationId : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Exception : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.ExcludedBy : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Line : System.Int64? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Properties : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.Journal.LyraJournalProperty> {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Request : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Template : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalEntryView.Entry : LyraEuropa.Blazor.Components.Journal.LyraJournalEntry {get(public);set(public)} [Parameter, EditorRequired]
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalEntryView.TimeZone : System.TimeZoneInfo? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalException.Error : LyraEuropa.Blazor.Components.Journal.LyraJournalError {get(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalExport.Content : System.IO.Stream {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalExport.ContentType : System.String {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalExport.FileName : System.String {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalFile.LastModified : System.DateTimeOffset {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalFile.Name : System.String {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalFile.SizeBytes : System.Int64 {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.Field : LyraEuropa.Blazor.Components.Journal.LyraJournalField {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.Logic : LyraEuropa.Blazor.Components.LyraDataGridLogicalOperator {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.Operator : LyraEuropa.Blazor.Components.LyraDataGridFilterOperator {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.SecondOperator : LyraEuropa.Blazor.Components.LyraDataGridFilterOperator? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.SecondValue : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalFilter.Value : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalIssue.Failed : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalIssue.File : System.String {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalIssue.UnreadableLines : System.Int32 {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalProperty.Name : System.String {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalProperty.Value : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan.Bytes : System.Int64 {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan.FileCount : System.Int32 {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult.Deleted : System.Int32 {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult.Failed : System.Int32 {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.Descending : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.Excluded : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.File : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.Filters : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.Journal.LyraJournalFilter> {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.From : System.DateTimeOffset? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.Level : LyraEuropa.Blazor.Components.LyraLogLevel? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.Page : System.Int32 {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.PageSize : System.Int32 {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.SortBy : LyraEuropa.Blazor.Components.Journal.LyraJournalField {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.Text : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery.To : System.DateTimeOffset? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRule.Id : System.String {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRule.MatchCount : System.Int32? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRule.Rule : LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.Category : System.String? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.CategoryMatch : LyraEuropa.Blazor.Components.Journal.LyraJournalRuleMatch {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.Enabled : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft.Pattern : System.String {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.Failed : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.PreviewCount : System.Int32? {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.Rules : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.Journal.LyraJournalRule> {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList.Truncated : System.Boolean {get(public);init(public)}
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRules.Capabilities : LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRules.InitialPattern : System.String? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRules.OnChanged : Microsoft.AspNetCore.Components.EventCallback {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraJournalRules.Source : LyraEuropa.Blazor.Components.Journal.ILyraJournalSource {get(public);set(public)} [Parameter, EditorRequired]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.ActionsContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.Excluded : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.ExcludedChanged : Microsoft.AspNetCore.Components.EventCallback<System.Boolean> {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.InitialText : System.String? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.Period : System.TimeSpan? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.RulesContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.Source : LyraEuropa.Blazor.Components.Journal.ILyraJournalSource {get(public);set(public)} [Parameter, EditorRequired]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.StateKey : System.String? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.Subtitle : System.String? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.TimeZone : System.TimeZoneInfo? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.Title : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraAccordion.ChildContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraAccordion.Density : LyraEuropa.Blazor.Components.LyraDensity? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraAccordion.KeepContent : System.Boolean {get(public);set(public)} [Parameter]
@@ -4781,6 +5035,14 @@ property public LyraEuropa.Blazor.Components.LyraWizardStep.Title : System.Strin
 property public LyraEuropa.Blazor.Components.LyraWizardStep.Validate : System.Func<System.Threading.Tasks.Task<System.Boolean>>? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Localization.LyraTextOverrideLocalizer.Item[System.String name, params System.Object[] arguments] : Microsoft.Extensions.Localization.LocalizedString {get(public)}
 property public LyraEuropa.Blazor.Localization.LyraTextOverrideLocalizer.Item[System.String name] : Microsoft.Extensions.Localization.LocalizedString {get(public)}
+property public required LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.Entries : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.Journal.LyraJournalEntry> {get(public);init(public)}
+property public required LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.ReadAt : System.DateTimeOffset {get(public);init(public)}
+property public required LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer.TotalCount : System.Int32 {get(public);init(public)}
+property public required LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.File : System.String {get(public);init(public)}
+property public required LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Level : LyraEuropa.Blazor.Components.LyraLogLevel {get(public);init(public)}
+property public required LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Message : System.String {get(public);init(public)}
+property public required LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Sequence : System.Int64 {get(public);init(public)}
+property public required LyraEuropa.Blazor.Components.Journal.LyraJournalEntry.Timestamp : System.DateTimeOffset {get(public);init(public)}
 property public required LyraEuropa.Blazor.Components.LyraGanttTask.End : System.DateOnly {get(public);init(public)}
 property public required LyraEuropa.Blazor.Components.LyraGanttTask.Id : System.String {get(public);init(public)}
 property public required LyraEuropa.Blazor.Components.LyraGanttTask.Start : System.DateOnly {get(public);init(public)}
@@ -4873,6 +5135,28 @@ property public virtual LyraEuropa.Blazor.Components.LyraHtmlEditorProofreader.C
 type public LyraEuropa.Blazor.Components.ILyraBreadcrumbResolver [interface, abstract]
 type public LyraEuropa.Blazor.Components.ILyraPreferenceStore [interface, abstract]
 type public LyraEuropa.Blazor.Components.ILyraTableExportRenderer [interface, abstract]
+type public LyraEuropa.Blazor.Components.Journal.ILyraJournalSource [interface, abstract]
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalAnswer>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalCapabilities>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalEntry [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalEntry>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalEntryView [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalError [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalException [class, sealed] : System.Exception, System.Runtime.Serialization.ISerializable
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalExport [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalExport>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalField [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalFile [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalFile>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalFilter [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalFilter>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalIssue [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalIssue>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalProperty [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalProperty>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalPurgePlan>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalPurgeResult>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalQuery [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalQuery>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalRule [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalRule>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalRuleDraft>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.Journal.LyraJournalRuleList>
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalRuleMatch [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
+type public LyraEuropa.Blazor.Components.Journal.LyraJournalRules [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
+type public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IAsyncDisposable
 type public LyraEuropa.Blazor.Components.LyraAccordion [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent
 type public LyraEuropa.Blazor.Components.LyraAccordionItem [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraAccordionRow, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public LyraEuropa.Blazor.Components.LyraAlert [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent

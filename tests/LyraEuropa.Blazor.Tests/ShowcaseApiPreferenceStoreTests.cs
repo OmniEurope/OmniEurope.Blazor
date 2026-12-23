@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.JSInterop;
 using LyraEuropa.Blazor.Components;
 using LyraEuropa.Blazor.Showcase.Preferences;
 using LyraEuropa.Blazor.Showcase.Shared.Components.Preferences;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 
 namespace LyraEuropa.Blazor.Tests;
 

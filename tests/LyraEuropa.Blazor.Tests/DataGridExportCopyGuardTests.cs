@@ -1,7 +1,7 @@
 using Bunit;
+using LyraEuropa.Blazor.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using LyraEuropa.Blazor.Components;
 using Row = LyraEuropa.Blazor.Tests.DataGridExportTestHost.Row;
 
 namespace LyraEuropa.Blazor.Tests;

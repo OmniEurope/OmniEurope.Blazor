@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Kas {0} {1}, minutę {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Kiekvieną mėnesį, {0} dieną, {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Diena turi atitikti abu dienų laukus.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Sistemos žurnalai</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Žurnalo failas</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Visi failai</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Lygis</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Žurnalas</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Išfiltruotos</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Laiko žyma</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Kategorija</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Pranešimas</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Koreliacijos ID</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Kopijuoti koreliacijos ID</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Veiksmai</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Peržiūrėti eilutę</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Kopijuoti pranešimą</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Neįtraukti tokių eilučių</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Žurnalo eilučių nėra.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Nė viena eilutė neatitinka šio laikotarpio ir šių filtrų.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Atsisiųsti</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Eksportuoti eilutes</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Neįtraukimo taisyklės</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Šalinti senus failus</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Tiesiogiai</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Pristabdyta</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Tiesioginis naujinimas nutrūko</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Pristabdyti tiesioginį naujinimą</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Tęsti tiesioginį naujinimą</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Naujos eilutės: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Perskaityta tik dalis žurnalų: trūksta eilučių, o sumos neišsamios. Sutrumpinkite laikotarpį arba pasirinkite failą.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Kai kurių failų nepavyko perskaityti iki galo.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: nepavyko perskaityti.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: neįskaitomos eilutės: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Nepavyko perskaityti neįtraukimo taisyklių: neišfiltruojama nė viena eilutė.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Nepavyko perskaityti žurnalų.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Žurnalų paslauga neatsakė taip, kaip tikėtasi.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Neturite teisės to daryti.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Žurnalų paslauga nesiūlo šio veiksmo.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Šio elemento nebėra.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Tokia taisyklė jau yra.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Žurnalų paslauga atmetė šią užklausą.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Išimtis</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Pranešimo šablonas</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Užklausa</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Išfiltravo taisyklė</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Eilutės, kurių pranešime yra taisyklės tekstas, perkeliamos į skirtuką „Išfiltruotos“. Niekas neištrinama.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Pranešime yra</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Kategorijoje yra (neprivaloma)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Kategorija yra tiksliai (neprivaloma)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Palikite tuščią, kad tiktų visos kategorijos.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Pridėti taisyklę</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Redaguoti taisyklę</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Šalinti taisyklę</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Šalinti taisyklę „{0}“? Jos išfiltruotos eilutės grįš į žurnalą.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Neįtraukimo taisyklių dar nėra.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Neįtraukimo taisyklė pridėta.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Neįtraukimo taisyklė įrašyta.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Neįtraukimo taisyklė įjungta.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Neįtraukimo taisyklė išjungta.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Neįtraukimo taisyklė pašalinta.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Atitinkančios eilutės: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Taisyklė aktyvi: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Kategorijoje yra: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategorija: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Žurnalo failai, senesni nei toliau nurodytas dienų skaičius, pašalinami visam laikui. Šio veiksmo anuliuoti negalima.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Šalinti failus, senesnius nei (dienos)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Senesni nei {0} d. failai, kurie bus pašalinti visam laikui: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Nėra failų, senesnių nei {0} d.: nėra ko šalinti.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Pašalinti žurnalo failai: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Pašalinti žurnalo failai: {0}. Failai, kurių nepavyko pašalinti: {1}.</value></data>
 </root>

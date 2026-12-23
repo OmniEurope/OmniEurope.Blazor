@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
-using Microsoft.Extensions.Logging.Abstractions;
 using LyraEuropa.Blazor.Components;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace LyraEuropa.Blazor.Tests;
 

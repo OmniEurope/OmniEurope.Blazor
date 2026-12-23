@@ -1,9 +1,9 @@
 using Bunit;
 using Bunit.TestDoubles;
+using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
-using LyraEuropa.Blazor.Components;
 
 namespace LyraEuropa.Blazor.Tests;
 
@@ -479,11 +479,15 @@ public sealed class FormAndPageAdditionsTests : LyraBunitContext
     // ---- grid loading bar -----------------------------------------------------------------------
 
     [Fact]
-    public void Grid_Loading_DrawsABarBetweenTheHeadersAndTheRows_UnlessTurnedOff()
+    public async Task Grid_Loading_DrawsABarBetweenTheHeadersAndTheRows_UnlessTurnedOff()
     {
+        var clock = new ManualTimeProvider();
+        Services.AddSingleton<TimeProvider>(clock);
         var grid = Render<LyraDataGrid<string>>(parameters => parameters
             .Add(component => component.Items, ["a", "b"])
             .Add(component => component.Busy, true));
+        clock.Advance(LoadingBarTimeline.DefaultDelay);
+        await Eventually.UntilAsync(() => grid.FindAll(".lyra-data-grid__progress").Count == 1);
 
         var row = grid.Find("thead > tr.lyra-data-grid__progress");
         Assert.Equal("true", row.GetAttribute("aria-hidden"));
@@ -501,20 +505,28 @@ public sealed class FormAndPageAdditionsTests : LyraBunitContext
         grid.Render(parameters => parameters
             .Add(component => component.ShowLoadingBar, true)
             .Add(component => component.Busy, false));
+        clock.Advance(LoadingBarTimeline.FinishDuration);
+        await Eventually.UntilAsync(() => grid.FindAll(".lyra-data-grid__progress").Count == 0);
         Assert.Empty(grid.FindAll(".lyra-data-grid__progress"));
     }
 
     [Fact]
-    public void Grid_RemoteLoad_ShowsTheBarWhileTheRequestRuns()
+    public async Task Grid_RemoteLoad_ShowsTheBarWhileTheRequestRuns()
     {
+        var clock = new ManualTimeProvider();
+        Services.AddSingleton<TimeProvider>(clock);
         var pending = new TaskCompletionSource<LyraDataGridResult<int>>(TaskCreationOptions.RunContinuationsAsynchronously);
         var grid = Render<LyraDataGrid<int>>(parameters => parameters
             .Add(component => component.PageSize, 10)
             .Add(component => component.Load, _ => pending.Task));
 
-        grid.WaitForAssertion(() => Assert.Single(grid.FindAll(".lyra-data-grid__progress")));
+        await Eventually.UntilAsync(() => clock.Pending == 1);
+        clock.Advance(LoadingBarTimeline.DefaultDelay);
+        await Eventually.UntilAsync(() => grid.FindAll(".lyra-data-grid__progress").Count == 1);
         pending.SetResult(new LyraDataGridResult<int>([1, 2], 2));
-        grid.WaitForAssertion(() => Assert.Empty(grid.FindAll(".lyra-data-grid__progress")));
+        await Eventually.UntilAsync(() => clock.Pending == 1 && grid.FindAll("tbody tr[data-lyra-row-index]").Count == 2);
+        clock.Advance(LoadingBarTimeline.FinishDuration);
+        await Eventually.UntilAsync(() => grid.FindAll(".lyra-data-grid__progress").Count == 0);
     }
 
     // ---- stylesheet -----------------------------------------------------------------------------

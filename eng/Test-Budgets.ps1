@@ -46,13 +46,14 @@ if ([Text.Encoding]::UTF8.GetString($shippedBytes).Contains('/*')) {
 }
 
 $budgets = @($AssemblyPath | ForEach-Object {
-    @{ Name = "Assembly ($(Split-Path -Leaf (Split-Path -Parent $_)))"; Length = (Read-Bytes $_ 'The library assembly').Length; Maximum = 3MB }
+    @{ Name = "Assembly ($(Split-Path -Leaf (Split-Path -Parent $_)))"; Length = (Read-Bytes $_ 'The library assembly').Length; Maximum = 4MB }
 })
 # The owner raised the package budget to 3 MiB on 2026-10-23, the ceiling of the assembly: 1.9.0 reached
 # 2.01 MiB through real growth (assembly, XML documentation, script modules), with nothing parasitic in it.
 # Since 2026-11-11 (owner decision, net10.0 + net11.0) the package holds one assembly per target framework,
-# so its budget is 3 MiB per framework it ships; each assembly keeps its own 3 MiB budget above.
-if ($PackagePath) { $budgets += @{ Name = "NuGet ($packageFrameworks frameworks)"; Length = (Get-Item -LiteralPath $PackagePath).Length; Maximum = 3MB * $packageFrameworks } }
+# so its budget is counted per framework it ships; each assembly keeps its own budget above.
+# The owner raised both from 3 to 4 MiB on 2026-12-22: the ready-made pages ship in this package, not in a second one.
+if ($PackagePath) { $budgets += @{ Name = "NuGet ($packageFrameworks frameworks)"; Length = (Get-Item -LiteralPath $PackagePath).Length; Maximum = 4MB * $packageFrameworks } }
 
 foreach ($budget in $budgets) {
     if ($budget.Length -gt $budget.Maximum) { throw "$($budget.Name) exceeds its budget: $($budget.Length) > $($budget.Maximum) bytes." }

@@ -220,6 +220,9 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
     /// A stable identity for a row, used by selection, expansion, editing and the new-row highlight. Null
     /// uses the item itself, which then must compare by value (a record) for the selection to survive a
     /// reload that hands new instances.
+    /// With it, what the reader has open or focused in a row stays with its item when rows come in, go or
+    /// change order. Give it to any grid whose rows change while they are read and hold a menu or a button:
+    /// without it a row keeps its place, and an open menu then acts on the item that took that place.
     /// </summary>
     [Parameter]
     public Func<TItem, object>? KeyOf { get; set; }
@@ -690,8 +693,8 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
 
     /// <summary>
     /// The host is loading the grid's data itself (a grid fed through <see cref="Items"/>): the grid
-    /// reads as busy and shows the same loading indicator as for its own requests, the bar of
-    /// <see cref="ShowLoadingBar"/> by default.
+    /// shows the same loading indicator as for its own requests, the bar of <see cref="ShowLoadingBar"/>
+    /// by default, and reads as busy with it.
     /// </summary>
     [Parameter]
     public bool Busy { get; set; }
@@ -700,7 +703,9 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
     /// Whether every load of the grid, its own requests (first load, page, sort, filter, a block while
     /// virtualizing) as well as a host load signalled by <see cref="Busy"/>, shows a bar between the headers
     /// and the first row, on the table only: the rows already there stay in place, and a grid with no row
-    /// yet keeps its body empty under the bar (<see cref="LoadingContent"/> when set). True by default;
+    /// yet keeps its body empty under the bar (<see cref="LoadingContent"/> when set). The bar is drawn when
+    /// <see cref="LyraLoadingBar"/> would draw its own: once the load has lasted 400 ms, so a quick one shows
+    /// nothing, then until the end of its short finish. True by default;
     /// false replaces the rows with a loading row (<see cref="LoadingContent"/> or the localized
     /// "loading") during every load instead.
     /// </summary>
@@ -1120,6 +1125,7 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
         ColumnSet.ResetImplicitColumn();
         View.InvalidateLocalProjection();
         View.ObserveItems();
+        View.FollowLoadingBar();
         await View.ObserveLoaderAsync();
         RebuildRenderSnapshot();
         if (View.Virtualized)
@@ -1174,6 +1180,12 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Whatever began or ended a load rendered the grid: its bar follows here when nothing before did it.
+        if (View.FollowLoadingBar())
+        {
+            StateHasChanged();
+        }
+
         // The columns registered during this first render: the first request of a Load grid waits for
         // it, so it already carries their default filters and sorts.
         if (firstRender)

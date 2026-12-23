@@ -1,6 +1,7 @@
 // Part of lyra-focus.js, which re-exports activateDialog, activateWindow, focusBoundary and
 // restoreFocus: the focus trap and the focus return of dialogs and windows.
 import { returnTargets, rememberTarget } from './shared.js';
+import { focusNearRow } from '../shared/grid-rows.js';
 
 // The summary of a closed <details> is its one visible stop; whatever the panel holds (the filter field and
 // the options of a multiple selection) is not laid out and cannot take the focus until the panel opens.
@@ -136,6 +137,7 @@ export function restoreFocus(key) {
             if (attempts < 5) {
                 requestAnimationFrame(restore);
             } else {
+                focusNearRow(target);
                 resolve();
             }
         };

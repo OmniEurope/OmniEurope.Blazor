@@ -1,6 +1,6 @@
+using LyraEuropa.Blazor.Showcase.Back.Exceptions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using LyraEuropa.Blazor.Showcase.Back.Exceptions;
 
 namespace LyraEuropa.Blazor.Showcase.Back.Tests.Components.Preferences;
 

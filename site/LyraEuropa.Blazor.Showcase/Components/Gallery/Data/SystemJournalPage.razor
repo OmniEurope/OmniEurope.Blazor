@@ -1,0 +1,42 @@
+@page "/components/system-journal"
+@using LyraEuropa.Blazor.Showcase.Examples.Data
+
+<GalleryPageFrame Slug="system-journal">
+    <Settings>
+        <LyraSettingsSection Title="@Text["SystemJournalSettingsTitle"]">
+            <LyraSettingsTile Title="@Text["SystemJournalComplete"]" Description="@Text["SystemJournalCompleteDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Filter" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Complete" aria-label="@Text["SystemJournalComplete"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["SystemJournalArrivals"]" Description="@Text["SystemJournalArrivalsDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Play" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Arrivals" aria-label="@Text["SystemJournalArrivals"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["SystemJournalSlow"]" Description="@Text["SystemJournalSlowDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Timer" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Slow" aria-label="@Text["SystemJournalSlow"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+            <LyraSettingsTile Title="@Text["SystemJournalFailing"]" Description="@Text["SystemJournalFailingDescription"]">
+                <Icon><LyraIcon Name="LyraIconName.Warning" /></Icon>
+                <ChildContent>
+                    <LyraSwitch @bind-Value="Failing" aria-label="@Text["SystemJournalFailing"]" />
+                </ChildContent>
+            </LyraSettingsTile>
+        </LyraSettingsSection>
+    </Settings>
+    <Preview>
+        <SystemJournalExample Complete="Complete" Arrivals="Arrivals" Slow="Slow" Failing="Failing" Search="@Search" />
+        <LyraCard Class="gallery-preview">
+            <HeaderContent>@Text["SystemJournalPartsTitle"]</HeaderContent>
+            <ChildContent>
+                <JournalPartsExample />
+            </ChildContent>
+        </LyraCard>
+    </Preview>
+</GalleryPageFrame>

@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Ik pēc {0} {1}, minūtē {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Katru mēnesi, {0}. dienā, plkst. {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Dienai jāatbilst abiem dienu laukiem.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Sistēmas žurnāli</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Žurnāla fails</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Visi faili</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Līmenis</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Žurnāls</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Izfiltrētās</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Laikspiedols</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Kategorija</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Ziņojums</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>Korelācijas ID</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Kopēt korelācijas ID</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Darbības</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Skatīt rindu</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Kopēt ziņojumu</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Izslēgt šādas rindas</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Nav žurnāla rindu.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Neviena rinda neatbilst šim periodam un šiem filtriem.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Lejupielādēt</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Eksportēt rindas</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Izslēgšanas kārtulas</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Dzēst vecos failus</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Tiešraidē</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Pauzēts</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Tiešā atjaunināšana pārtraukta</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Pauzēt tiešo atjaunināšanu</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Atsākt tiešo atjaunināšanu</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Jaunas rindas: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Nolasīta tikai daļa žurnālu: trūkst rindu, un kopsummas ir nepilnīgas. Sašauriniet periodu vai izvēlieties failu.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Dažus failus neizdevās nolasīt pilnībā.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: neizdevās nolasīt.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: nelasāmas rindas: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Izslēgšanas kārtulas neizdevās nolasīt: neviena rinda netiek izfiltrēta.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Žurnālus neizdevās nolasīt.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Žurnālu pakalpojums neatbildēja, kā paredzēts.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Jums nav tiesību to darīt.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Žurnālu pakalpojums nepiedāvā šo darbību.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Šis elements vairs nepastāv.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Šāda kārtula jau pastāv.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Žurnālu pakalpojums noraidīja šo pieprasījumu.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Izņēmums</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Ziņojuma veidne</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Pieprasījums</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Izfiltrēja kārtula</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Rindas, kuru ziņojumā ir kārtulas teksts, pāriet uz cilni „Izfiltrētās”. Nekas netiek dzēsts.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Ziņojums satur</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Kategorija satur (neobligāti)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Kategorija ir tieši (neobligāti)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Atstājiet tukšu, lai ietvertu visas kategorijas.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Pievienot kārtulu</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Rediģēt kārtulu</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Dzēst kārtulu</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Vai dzēst kārtulu „{0}”? Tās izfiltrētās rindas atgriezīsies žurnālā.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Vēl nav nevienas izslēgšanas kārtulas.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Izslēgšanas kārtula pievienota.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Izslēgšanas kārtula saglabāta.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Izslēgšanas kārtula ieslēgta.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Izslēgšanas kārtula izslēgta.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Izslēgšanas kārtula dzēsta.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Atbilstošas rindas: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Kārtula aktīva: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Kategorija satur: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategorija: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Žurnāla faili, kas ir vecāki par tālāk norādīto dienu skaitu, tiek neatgriezeniski dzēsti. Šo darbību nevar atsaukt.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Dzēst failus, kas vecāki par (dienas)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Par {0, plural, zero {# dienām} one {# dienu} other {# dienām}} vecāki faili, kas tiks neatgriezeniski dzēsti: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Neviens fails nav vecāks par {0, plural, zero {# dienām} one {# dienu} other {# dienām}}: nav ko dzēst.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Dzēsti žurnāla faili: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Dzēsti žurnāla faili: {0}. Faili, kurus neizdevās dzēst: {1}.</value></data>
 </root>

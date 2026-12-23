@@ -8,11 +8,12 @@ The assembly budget went from 1.5 to 2 MiB on 2026-09-18, by decision of the own
 It went from 2 to 3 MiB on 2026-10-09, by decision of the owner: the DLL reached 2,113,024 bytes (101 %) with the range navigator of the charts, the Trou blanc theme and the content width.
 The NuGet package budget went from 2 to 3 MiB on 2026-10-23, by decision of the owner, at the ceiling of the assembly: 1.9.0 reached 2.01 MiB through real growth (assembly, XML documentation, script modules), with no stray content.
 Since 2026-11-11, by decision of the owner, the package targets net10.0 and net11.0 and therefore carries one assembly per framework: its budget becomes 3 MiB per shipped framework (6 MiB today), counted in the package itself, and each assembly keeps its own budget of 3 MiB.
+Both budgets went from 3 to 4 MiB (per shipped framework for the package) on 2026-12-22, by decision of the owner: the ready-made pages, the first being the system journal, ship in this package rather than in a second one.
 
 | Artifact or scenario | Release budget |
 |---|---:|
-| Main assembly (each framework) | 3 MiB |
-| `.nupkg` NuGet package | 3 MiB per shipped framework |
+| Main assembly (each framework) | 4 MiB |
+| `.nupkg` NuGet package | 4 MiB per shipped framework |
 | Rendering of 1,000 bUnit buttons | 5 s and 160 MiB allocated |
 | Local DataGrid, source of 10,000 rows, page of 50 | 3 s and 160 MiB allocated |
 | SVG of 1,000 points | 3 s and 80 MiB allocated |

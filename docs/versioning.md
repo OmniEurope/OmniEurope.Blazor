@@ -10,4 +10,4 @@ No promise of binary compatibility with another component library is made.
 
 ## Numbers before the rename
 
-The numbering restarted at `1.0.0` when the package took its present name (`CHANGELOG.md`). A guide or a comment that cites a version from `1.0.1` to `1.15.5` means the package under its former name, and uses the present names of the components.
+The numbering restarted at `1.0.0` when the package took its present name (`CHANGELOG.md`). A guide or a comment that cites a version from `1.0.1` to `1.15.5` without naming the package means the package under its former name, and uses the present names of the components. The present package goes through some of those numbers again, from `1.1.0` on: such a version is cited with its package, as in LyraEuropa.Blazor 1.1.0.

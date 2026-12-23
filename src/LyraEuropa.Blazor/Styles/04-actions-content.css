@@ -47,6 +47,9 @@
 .lyra-toggle-button:disabled,
 .lyra-split-button__main:disabled,
 .lyra-split-button__toggle:disabled { box-shadow: none; cursor: not-allowed; filter: saturate(0.6); opacity: 0.55; }
+/* Unavailable for now but still reached by Tab: the look of a disabled button with its focus ring, deaf to hover and press. */
+.lyra-button[aria-disabled="true"] { cursor: not-allowed; filter: saturate(0.6); opacity: 0.55; }
+.lyra-button[aria-disabled="true"]:is(:hover, :active) { background: var(--lyra-button-fill); transform: none; }
 
 /* Three distinct sizes (height, padding, font size); the medium one keeps the height of the field beside it.
    --lyra-button-size is also the side of an icon-only button. */

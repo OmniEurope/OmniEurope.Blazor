@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>La fiecare {0} {1}, la minutul {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>În fiecare lună, în ziua {0}, la {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>O zi trebuie să corespundă ambelor câmpuri de zile.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Jurnale de sistem</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Fișier jurnal</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Toate fișierele</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Nivel</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Jurnal</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Filtrate</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Marcă temporală</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Categorie</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>ID de corelare</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Copiază ID-ul de corelare</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Acțiuni</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Vezi linia</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Copiază mesajul</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Exclude liniile ca aceasta</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Nicio linie de jurnal.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Nicio linie nu corespunde acestei perioade și acestor filtre.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Descarcă</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Exportă liniile</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Reguli de excludere</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Șterge fișierele vechi</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>În direct</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>În pauză</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Actualizare în direct întreruptă</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Suspendă actualizarea în direct</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Reia actualizarea în direct</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Linii noi: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>A fost citită doar o parte din jurnale: lipsesc linii, iar totalurile sunt incomplete. Restrânge perioada sau alege un fișier.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Unele fișiere nu au putut fi citite în întregime.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: nu a putut fi citit.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: linii necitibile: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Regulile de excludere nu au putut fi citite: nicio linie nu este filtrată.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Jurnalele nu au putut fi citite.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Serviciul de jurnale nu a răspuns conform așteptărilor.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Nu ai dreptul să faci acest lucru.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Serviciul de jurnale nu oferă această acțiune.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Acest element nu mai există.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Această regulă există deja.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Serviciul de jurnale a refuzat această cerere.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Excepție</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Șablonul mesajului</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Cerere</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Filtrată de regula</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Liniile al căror mesaj conține textul unei reguli trec în fila „Filtrate”. Nimic nu este șters.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Mesajul conține</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Categoria conține (opțional)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Categoria este exact (opțional)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Lasă gol pentru toate categoriile.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Adaugă regula</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Modifică regula</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Șterge regula</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Ștergi regula „{0}”? Liniile pe care le filtra revin în jurnal.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Încă nicio regulă de excludere.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Regulă de excludere adăugată.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Regulă de excludere salvată.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Regulă de excludere activată.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Regulă de excludere dezactivată.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Regulă de excludere ștearsă.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Linii potrivite: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Regulă activă: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Categoria conține: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Categorie: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Fișierele jurnal mai vechi decât numărul de zile de mai jos sunt șterse definitiv. Acțiunea nu poate fi anulată.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Șterge fișierele mai vechi de (zile)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Fișiere mai vechi de {0, plural, one {# zi} few {# zile} other {# de zile}} care vor fi șterse definitiv: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Niciun fișier nu este mai vechi de {0, plural, one {# zi} few {# zile} other {# de zile}}: nimic de șters.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Fișiere jurnal șterse: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Fișiere jurnal șterse: {0}. Fișiere care nu au putut fi șterse: {1}.</value></data>
 </root>

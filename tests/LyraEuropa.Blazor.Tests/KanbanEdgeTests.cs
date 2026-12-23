@@ -1,8 +1,8 @@
 using Bunit;
+using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
-using LyraEuropa.Blazor.Components;
 using Card = LyraEuropa.Blazor.Tests.KanbanComponentTests.Card;
 
 namespace LyraEuropa.Blazor.Tests;

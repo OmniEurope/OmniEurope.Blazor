@@ -23,18 +23,26 @@ The grid accepts two exclusive sources.
   sort makes the rows reload with that default.
 
 `Count` sets the total when the host already knows it. `Busy` says that the host loads the
-data of a grid fed by `Items` itself: the grid reads as busy and shows the same indicator as
-for its own requests.
+data of a grid fed by `Items` itself: the grid shows the same indicator as for its own requests,
+and reads as busy with it.
 
 Loading (R-432, request from the team of a client application): every load, a grid request (first
 load included, page, sort, filter, block of a virtualized grid requested on scroll) or
-a host load signalled by `Busy`, draws a bar between the headers and the first row, over
+a host load signalled by `Busy`, draws, when it lasts, a bar between the headers and the first row, over
 the table only, in a row with no height: nothing moves when it comes or goes, and the rows already
 there stay in place and readable below; a grid with no row yet keeps its empty body under the bar
 (or `LoadingContent`). `ShowLoadingBar` (true by default) set to `false` instead replaces the rows, on
 every load, with the loading row (`LoadingContent` or the localized text). `LoadingBarMode`
 chooses between the sweep (`Sweep`, by default) and the continuous fill (`Continuous`)
-of `LyraLoadingBar`. A live refresh keeps its rows and shows no bar. `NewRowHighlight` (`TimeSpan?`, null by default: nothing is marked) shows in bold, for that duration, a row brought by `RefreshAsync()`; rows are recognized by `KeyOf`, without which nothing is marked either.
+of `LyraLoadingBar`. A live refresh keeps its rows and shows no bar.
+
+The bar appears when the one of the page does (see "When the loading bar appears" in
+[feedback-components.md](feedback-components.md)): once a load has lasted 400 ms, so a quick one shows nothing, then
+until the end of its short finish. Over rows that stay in place, `aria-busy` is `true` with the bar only; a grid with no
+row yet is busy from the start, and its status ("loading") is filled with the bar. `ShowLoadingBar="false"` does not wait:
+the loading row replaces the rows at once.
+
+`NewRowHighlight` (`TimeSpan?`, null by default: nothing is marked) shows in bold, for that duration, a row brought by `RefreshAsync()`; rows are recognized by `KeyOf`, without which nothing is marked either.
 
 Failure: when `Load` throws, the grid displays a localized message followed by a retry button;
 `ErrorContent` (`RenderFragment<Exception>`) replaces the message, the button staying, and `OnLoadError`
@@ -512,6 +520,11 @@ The header, the table footer and the group footer row are set apart by a line on
 - `SelectionMode` and `Value`/`ValueChanged` (chosen rows, `IReadOnlyList<TItem>`); `KeyOf` gives the
   key that recognizes a row from one page to another. The page, the page size and the selection are an
   internal state of the grid, copied from the parameters when the host changes them.
+- A row belongs to its item. With `KeyOf`, the menu open in a row, the focus on one of its controls and its
+  detail follow the item when rows come in, go or change order, and leave with it: the focus then goes to the
+  nearest row in view, never to a control of another row, and a dialog or a menu that was to give it back to a row
+  that is gone does the same. Without `KeyOf`, or for a key that repeats, a row keeps its place and an open menu acts
+  on whatever item is there by then: give `KeyOf` to any grid that refreshes while it is read.
 - In multiple selection, a header checkbox checks or unchecks the selectable rows of the displayed
   page; the selections of the other pages stay in place. It does not exist in virtualization.
 - `OnRowClick`, `OnRowDoubleClick`, `OnRowExpand`, `OnRowCollapse` and

@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>На всеки {0} {1}, в минута {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Всеки месец, на ден {0}, в {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Денят трябва да отговаря и на двете полета за дни.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Системни журнали</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Журнален файл</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Всички файлове</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Ниво</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Журнал</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Филтрирани</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Времеви печат</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Категория</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Съобщение</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>ИД за корелация</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Копиране на ИД за корелация</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Действия</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Преглед на реда</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Копиране на съобщението</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Изключване на редове като този</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Няма редове в журнала.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Нито един ред не отговаря на този период и на тези филтри.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Изтегляне</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Експортиране на редовете</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Правила за изключване</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Изтриване на старите файлове</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>На живо</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>На пауза</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Обновяването на живо е прекъснато</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Пауза на обновяването на живо</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Възобновяване на обновяването на живо</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Нови редове: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Прочетена е само част от журналите: липсват редове и общите стойности са непълни. Стеснете периода или изберете файл.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Някои файлове не можаха да бъдат прочетени изцяло.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: не можа да бъде прочетен.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: нечетими редове: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Правилата за изключване не можаха да бъдат прочетени: нито един ред не е филтриран.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Журналите не можаха да бъдат прочетени.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Услугата за журнали не отговори според очакванията.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Нямате право да правите това.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Услугата за журнали не предлага това действие.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Този елемент вече не съществува.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Това правило вече съществува.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Услугата за журнали отхвърли тази заявка.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Изключение</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Шаблон на съобщението</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Заявка</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Филтриран от правилото</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Редовете, чието съобщение съдържа текста на правило, преминават в раздела „Филтрирани“. Нищо не се изтрива.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Съобщението съдържа</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Категорията съдържа (незадължително)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Категорията е точно (незадължително)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Оставете празно за всички категории.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Добавяне на правилото</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Редактиране на правилото</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Изтриване на правилото</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Да се изтрие ли правилото „{0}“? Филтрираните от него редове се връщат в журнала.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Все още няма правила за изключване.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Правилото за изключване е добавено.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Правилото за изключване е запазено.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Правилото за изключване е включено.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Правилото за изключване е спряно.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Правилото за изключване е изтрито.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Съвпадащи редове: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Активно правило: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Категорията съдържа: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Категория: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Журналните файлове, по-стари от посочения по-долу брой дни, се изтриват окончателно. Това не може да бъде отменено.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Изтриване на файлове, по-стари от (дни)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Файлове, по-стари от {0, plural, one {# ден} other {# дни}}, които ще бъдат изтрити окончателно: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Няма файл, по-стар от {0, plural, one {# ден} other {# дни}}: няма нищо за изтриване.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Изтрити журнални файлове: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Изтрити журнални файлове: {0}. Файлове, които не можаха да бъдат изтрити: {1}.</value></data>
 </root>

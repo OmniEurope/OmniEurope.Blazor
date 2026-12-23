@@ -944,4 +944,72 @@
   <data name="CronDescHours" xml:space="preserve"><value>Každých {0} {1}, v minúte {2}.</value></data>
   <data name="CronDescMonthly" xml:space="preserve"><value>Každý mesiac, v deň {0}, o {1}.</value></data>
   <data name="CronDescBothDays" xml:space="preserve"><value>Deň musí vyhovovať obom poliam dní.</value></data>
+  <data name="JournalTitle" xml:space="preserve"><value>Systémové protokoly</value></data>
+  <data name="JournalFile" xml:space="preserve"><value>Súbor protokolu</value></data>
+  <data name="JournalAllFiles" xml:space="preserve"><value>Všetky súbory</value></data>
+  <data name="JournalLevel" xml:space="preserve"><value>Úroveň</value></data>
+  <data name="JournalTabJournal" xml:space="preserve"><value>Protokol</value></data>
+  <data name="JournalTabExcluded" xml:space="preserve"><value>Odfiltrované</value></data>
+  <data name="JournalTimestamp" xml:space="preserve"><value>Časová pečiatka</value></data>
+  <data name="JournalCategory" xml:space="preserve"><value>Kategória</value></data>
+  <data name="JournalMessage" xml:space="preserve"><value>Správa</value></data>
+  <data name="JournalCorrelationId" xml:space="preserve"><value>ID korelácie</value></data>
+  <data name="JournalCopyCorrelationId" xml:space="preserve"><value>Kopírovať ID korelácie</value></data>
+  <data name="JournalActions" xml:space="preserve"><value>Akcie</value></data>
+  <data name="JournalView" xml:space="preserve"><value>Zobraziť riadok</value></data>
+  <data name="JournalCopyMessage" xml:space="preserve"><value>Kopírovať správu</value></data>
+  <data name="JournalExclude" xml:space="preserve"><value>Vylúčiť riadky ako tento</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Žiadne riadky protokolu.</value></data>
+  <data name="JournalEmptyHelp" xml:space="preserve"><value>Tomuto obdobiu a týmto filtrom nezodpovedá žiadny riadok.</value></data>
+  <data name="JournalDownload" xml:space="preserve"><value>Stiahnuť</value></data>
+  <data name="JournalExport" xml:space="preserve"><value>Exportovať riadky</value></data>
+  <data name="JournalRules" xml:space="preserve"><value>Pravidlá vylúčenia</value></data>
+  <data name="JournalPurge" xml:space="preserve"><value>Odstrániť staré súbory</value></data>
+  <data name="JournalLive" xml:space="preserve"><value>Naživo</value></data>
+  <data name="JournalPaused" xml:space="preserve"><value>Pozastavené</value></data>
+  <data name="JournalInterrupted" xml:space="preserve"><value>Živá aktualizácia prerušená</value></data>
+  <data name="JournalPause" xml:space="preserve"><value>Pozastaviť živú aktualizáciu</value></data>
+  <data name="JournalResume" xml:space="preserve"><value>Obnoviť živú aktualizáciu</value></data>
+  <data name="JournalNewLines" xml:space="preserve"><value>Nové riadky: {0}</value></data>
+  <data name="JournalTruncated" xml:space="preserve"><value>Prečítala sa len časť protokolov: chýbajú riadky a súčty sú neúplné. Skráťte obdobie alebo vyberte súbor.</value></data>
+  <data name="JournalIssues" xml:space="preserve"><value>Niektoré súbory sa nepodarilo prečítať celé.</value></data>
+  <data name="JournalIssueFailed" xml:space="preserve"><value>{0}: nepodarilo sa prečítať.</value></data>
+  <data name="JournalIssueLines" xml:space="preserve"><value>{0}: nečitateľné riadky: {1}.</value></data>
+  <data name="JournalRulesFailed" xml:space="preserve"><value>Pravidlá vylúčenia sa nepodarilo prečítať: žiadny riadok nie je odfiltrovaný.</value></data>
+  <data name="JournalLoadFailed" xml:space="preserve"><value>Protokoly sa nepodarilo prečítať.</value></data>
+  <data name="JournalErrorUnavailable" xml:space="preserve"><value>Služba protokolov neodpovedala podľa očakávania.</value></data>
+  <data name="JournalErrorForbidden" xml:space="preserve"><value>Na túto akciu nemáte oprávnenie.</value></data>
+  <data name="JournalErrorUnsupported" xml:space="preserve"><value>Služba protokolov túto akciu neponúka.</value></data>
+  <data name="JournalErrorNotFound" xml:space="preserve"><value>Táto položka už neexistuje.</value></data>
+  <data name="JournalErrorConflict" xml:space="preserve"><value>Toto pravidlo už existuje.</value></data>
+  <data name="JournalErrorRefused" xml:space="preserve"><value>Služba protokolov túto požiadavku odmietla.</value></data>
+  <data name="JournalException" xml:space="preserve"><value>Výnimka</value></data>
+  <data name="JournalTemplate" xml:space="preserve"><value>Šablóna správy</value></data>
+  <data name="JournalRequest" xml:space="preserve"><value>Požiadavka</value></data>
+  <data name="JournalExcludedBy" xml:space="preserve"><value>Odfiltrované pravidlom</value></data>
+  <data name="JournalRulesHelp" xml:space="preserve"><value>Riadky, ktorých správa obsahuje text pravidla, sa presunú na kartu „Odfiltrované“. Nič sa neodstraňuje.</value></data>
+  <data name="JournalRulePattern" xml:space="preserve"><value>Správa obsahuje</value></data>
+  <data name="JournalRuleCategoryContains" xml:space="preserve"><value>Kategória obsahuje (nepovinné)</value></data>
+  <data name="JournalRuleCategoryExact" xml:space="preserve"><value>Kategória je presne (nepovinné)</value></data>
+  <data name="JournalRuleCategoryHelp" xml:space="preserve"><value>Pre všetky kategórie nechajte prázdne.</value></data>
+  <data name="JournalRuleAdd" xml:space="preserve"><value>Pridať pravidlo</value></data>
+  <data name="JournalRuleEdit" xml:space="preserve"><value>Upraviť pravidlo</value></data>
+  <data name="JournalRuleDelete" xml:space="preserve"><value>Odstrániť pravidlo</value></data>
+  <data name="JournalRuleDeleteConfirm" xml:space="preserve"><value>Odstrániť pravidlo „{0}“? Riadky, ktoré odfiltrovalo, sa vrátia do protokolu.</value></data>
+  <data name="JournalRulesEmpty" xml:space="preserve"><value>Zatiaľ žiadne pravidlo vylúčenia.</value></data>
+  <data name="JournalRuleAdded" xml:space="preserve"><value>Pravidlo vylúčenia bolo pridané.</value></data>
+  <data name="JournalRuleSaved" xml:space="preserve"><value>Pravidlo vylúčenia bolo uložené.</value></data>
+  <data name="JournalRuleOn" xml:space="preserve"><value>Pravidlo vylúčenia bolo zapnuté.</value></data>
+  <data name="JournalRuleOff" xml:space="preserve"><value>Pravidlo vylúčenia bolo vypnuté.</value></data>
+  <data name="JournalRuleDeleted" xml:space="preserve"><value>Pravidlo vylúčenia bolo odstránené.</value></data>
+  <data name="JournalRuleMatches" xml:space="preserve"><value>Zodpovedajúce riadky: {0}</value></data>
+  <data name="JournalRuleSwitch" xml:space="preserve"><value>Pravidlo aktívne: {0}</value></data>
+  <data name="JournalRuleOnCategories" xml:space="preserve"><value>Kategória obsahuje: {0}</value></data>
+  <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategória: {0}</value></data>
+  <data name="JournalPurgeMessage" xml:space="preserve"><value>Súbory protokolu staršie ako nižšie uvedený počet dní sa natrvalo odstránia. Túto akciu nemožno vrátiť späť.</value></data>
+  <data name="JournalPurgeDays" xml:space="preserve"><value>Odstrániť súbory staršie ako (dni)</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Súbory staršie ako {0, plural, one {# deň} few {# dni} other {# dní}}, ktoré sa natrvalo odstránia: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Žiadny súbor nie je starší ako {0, plural, one {# deň} few {# dni} other {# dní}}: nie je čo odstrániť.</value></data>
+  <data name="JournalPurged" xml:space="preserve"><value>Odstránené súbory protokolu: {0}.</value></data>
+  <data name="JournalPurgedPartly" xml:space="preserve"><value>Odstránené súbory protokolu: {0}. Súbory, ktoré sa nepodarilo odstrániť: {1}.</value></data>
 </root>

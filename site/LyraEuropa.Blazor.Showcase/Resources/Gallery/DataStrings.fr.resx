@@ -288,4 +288,16 @@
   <data name="VariantsDownloadHint" xml:space="preserve"><value>LyraFileDownloader remet au navigateur un fichier gardé en mémoire ou lu depuis un flux ; rien n&apos;est envoyé sur le réseau.</value></data>
   <data name="CollectionsGrid" xml:space="preserve"><value>Disposition en grille</value></data>
   <data name="CollectionsSortableDescription" xml:space="preserve"><value>Neuf images à mettre en ordre. Faites-en glisser une à la souris ou au stylet, ou gardez d&apos;abord le doigt dessus un instant ; ou donnez-lui le focus, appuyez sur Espace, portez-la avec les flèches et appuyez de nouveau sur Espace (Échap la remet en place). Ctrl + clic, une touche du doigt ou Ctrl + Espace en sélectionne plusieurs, et une vignette sélectionnée emporte toute la sélection. Les deux zones retirent les images de la liste : déposez-les dessus, ou au clavier portez-les au-delà de la dernière place.</value></data>
+  <data name="SystemJournalTitle" xml:space="preserve"><value>Journal système</value></data>
+  <data name="SystemJournalDescription" xml:space="preserve"><value>Une page prête à l'emploi pour les journaux d'une application : filtres, règles d'exclusion, détail d'une ligne, téléchargement, export, purge, et nouvelles lignes qui arrivent sans rechargement. Elle fonctionne avec toute source que l'application lui donne, LyraEuropa.Diagnostics étant le paquet à utiliser avec elle ; cette source-ci est une démonstration.</value></data>
+  <data name="SystemJournalSettingsTitle" xml:space="preserve"><value>Source de démonstration</value></data>
+  <data name="SystemJournalComplete" xml:space="preserve"><value>Règles, téléchargement, export et purge</value></data>
+  <data name="SystemJournalCompleteDescription" xml:space="preserve"><value>Ce que la source déclare : une action qu'elle n'offre pas n'est pas montrée. Une autre offre est une autre source : la page repart de zéro.</value></data>
+  <data name="SystemJournalArrivals" xml:space="preserve"><value>Nouvelles lignes</value></data>
+  <data name="SystemJournalArrivalsDescription" xml:space="preserve"><value>Une ligne toutes les trois secondes. Descendez dans la liste : les nouvelles lignes attendent derrière un bouton.</value></data>
+  <data name="SystemJournalSlow" xml:space="preserve"><value>Source lente</value></data>
+  <data name="SystemJournalSlowDescription" xml:space="preserve"><value>Chaque réponse prend deux secondes : rien de ce qui est saisi n'est perdu et le focus reste où il est.</value></data>
+  <data name="SystemJournalFailing" xml:space="preserve"><value>Source qui ne répond pas</value></data>
+  <data name="SystemJournalFailingDescription" xml:space="preserve"><value>Les lignes restent à l'écran et la page dit que les mises à jour sont interrompues.</value></data>
+  <data name="SystemJournalPartsTitle" xml:space="preserve"><value>Les règles et une ligne, à part</value></data>
 </root>
