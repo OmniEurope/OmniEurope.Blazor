@@ -36,17 +36,14 @@ internal sealed class JournalBrowser(IJSRuntime javaScript, Func<Task> changed) 
     /// Other lines took the place of those on screen, from their top. The browser is asked where they stand: it only
     /// tells a change, and would compare the first scroll with the lines that are gone.
     /// </summary>
-    internal Task StartOverAsync()
+    internal async Task StartOverAsync()
     {
         AtTop = true;
-        return CallAsync("look");
+        if (_module is { } module)
+        {
+            _ = await ScriptCall.RunAsync(() => module.InvokeVoidAsync("look", _root).AsTask());
+        }
     }
-
-    /// <summary>
-    /// A dialog opened from the page is closed. It gives the focus back to what opened it, unless that went with its line:
-    /// the focus then goes to the lines, not to the document, where no key leads anywhere.
-    /// </summary>
-    internal Task KeepFocusAsync() => CallAsync("keepFocus");
 
     [JSInvokable]
     public Task OnBrowserChangedAsync(bool visible, bool atTop)
@@ -54,14 +51,6 @@ internal sealed class JournalBrowser(IJSRuntime javaScript, Func<Task> changed) 
         Visible = visible;
         AtTop = atTop;
         return changed();
-    }
-
-    private async Task CallAsync(string function)
-    {
-        if (_module is { } module)
-        {
-            _ = await ScriptCall.RunAsync(() => module.InvokeVoidAsync(function, _root).AsTask());
-        }
     }
 
     public async ValueTask DisposeAsync()

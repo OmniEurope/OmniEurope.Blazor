@@ -17,6 +17,8 @@ export { attachList, detachList, syncList, applyListLayout } from './grid/list.j
 export { attachColumnHover, detachColumnHover } from './grid/column-hover.js';
 export { focusEditor } from './grid/edit-focus.js';
 export { attachEditCell, detachEditCell } from './grid/edit-cell.js';
+// The focus of a row that leaves the page goes to the nearest one: the module listens from here on.
+import './shared/grid-rows.js';
 // A text cell cut by its ellipsis shows its whole value in the package tooltip.
 export { installPackageTooltips, uninstallPackageTooltips } from './lyra-tooltip.js';
 

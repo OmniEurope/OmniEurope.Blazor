@@ -220,6 +220,9 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
     /// A stable identity for a row, used by selection, expansion, editing and the new-row highlight. Null
     /// uses the item itself, which then must compare by value (a record) for the selection to survive a
     /// reload that hands new instances.
+    /// With it, what the reader has open or focused in a row stays with its item when rows come in, go or
+    /// change order. Give it to any grid whose rows change while they are read and hold a menu or a button:
+    /// without it a row keeps its place, and an open menu then acts on the item that took that place.
     /// </summary>
     [Parameter]
     public Func<TItem, object>? KeyOf { get; set; }

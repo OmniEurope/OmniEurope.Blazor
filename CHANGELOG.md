@@ -16,6 +16,12 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ### Fixed
 
+- The rows of a `LyraDataGrid` given `KeyOf` belong to their item. When rows came in above, a menu open in a row, the focus
+  on one of its buttons and its open detail passed to the item that took its place, and the action chosen was done to that
+  other item. They now follow their item, and leave with it: the menu closes, and the focus goes to the nearest row in view
+  instead of falling on the page, also when a dialog or a menu was to give it back to a row that is gone. A grid without
+  `KeyOf` has nothing to tell its rows apart and keeps them by place, as before: give `KeyOf` to any grid that refreshes
+  while it is read.
 - A virtual `LyraDataGrid` with a `Load` that fails no longer asks again at each render, without end: the failure stays on
   screen, and the reader (Retry, a scroll) or a refresh asks again.
 - Escape in a column filter of `LyraDataGrid` gives the focus back to the button of the filter, where it fell on the page

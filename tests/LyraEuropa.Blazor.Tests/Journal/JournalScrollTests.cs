@@ -167,29 +167,4 @@ public sealed class JournalScrollTests : JournalStageContext
 
         Assert.Equal(other.Lines[^1].Timestamp, other.Queries[^1].To);
     }
-
-    // The button that opened the dialog may be gone with its line: the script is asked to keep the focus in the page.
-    [Fact]
-    public async Task ADialogOpenedFromTheLines_KeepsTheFocusInThePage_OnceClosed()
-    {
-        using var culture = CultureScope.Use("en-IE");
-        _journal.With(2);
-        var stage = RenderStage();
-        stage.WaitForAssertion(() => Assert.NotEmpty(Rows(stage)));
-
-        var entry = Button(stage, "View the line").ClickAsync(new());
-        stage.WaitForAssertion(() => Assert.Single(stage.FindComponents<LyraJournalEntryView>()));
-        Assert.DoesNotContain(_script.Invocations, call => call.Identifier == "keepFocus");
-        await Button(stage, "Close").ClickAsync(new());
-        await entry;
-        Assert.Single(_script.Invocations, call => call.Identifier == "keepFocus");
-
-        var rules = await ChooseAsync(stage, "Exclusion rules");
-        stage.WaitForAssertion(() => Assert.Single(stage.FindComponents<LyraJournalRules>()));
-        stage.Render(parameters => parameters.Add(component => component.Shown, false));
-        await Button(stage, "Close").ClickAsync(new());
-        await rules;
-        // The page is left: there is nothing to focus in it any more.
-        Assert.Single(_script.Invocations, call => call.Identifier == "keepFocus");
-    }
 }

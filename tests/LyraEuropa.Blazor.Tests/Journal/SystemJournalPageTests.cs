@@ -58,9 +58,10 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     private static async Task OpenRowMenuAsync<TComponent>(IRenderedComponent<TComponent> page)
         where TComponent : IComponent
     {
-        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll(".lyra-journal__actions .lyra-overflow-menu")));
+        // Not WaitForAssertion: it blocks a thread for a second at most, which a busy machine may not give it.
+        await Eventually.UntilAsync(() => page.FindAll(".lyra-journal__actions .lyra-overflow-menu").Count > 0);
         await page.Find(".lyra-journal__actions .lyra-overflow-menu button").ClickAsync(new());
-        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[role=menuitem]")));
+        await Eventually.UntilAsync(() => page.FindAll("[role=menuitem]").Count > 0);
     }
 
     private void Arrive(string message, LyraLogLevel level = LyraLogLevel.Error)

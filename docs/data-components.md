@@ -512,6 +512,11 @@ The header, the table footer and the group footer row are set apart by a line on
 - `SelectionMode` and `Value`/`ValueChanged` (chosen rows, `IReadOnlyList<TItem>`); `KeyOf` gives the
   key that recognizes a row from one page to another. The page, the page size and the selection are an
   internal state of the grid, copied from the parameters when the host changes them.
+- A row belongs to its item. With `KeyOf`, the menu open in a row, the focus on one of its controls and its
+  detail follow the item when rows come in, go or change order, and leave with it: the focus then goes to the
+  nearest row in view, never to a control of another row, and a dialog or a menu that was to give it back to a row
+  that is gone does the same. Without `KeyOf`, or for a key that repeats, a row keeps its place and an open menu acts
+  on whatever item is there by then: give `KeyOf` to any grid that refreshes while it is read.
 - In multiple selection, a header checkbox checks or unchecks the selectable rows of the displayed
   page; the selections of the other pages stay in place. It does not exist in virtualization.
 - `OnRowClick`, `OnRowDoubleClick`, `OnRowExpand`, `OnRowCollapse` and

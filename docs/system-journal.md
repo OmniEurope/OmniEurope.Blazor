@@ -81,8 +81,9 @@ own when the page is shown at several addresses.
   it came from, in a notification otherwise; a refused purge always in a notification.
 - **Said, never hidden**: a part of the log that was not read, the files or lines that could not be, rules that cannot be
   read (nothing is filtered out then), a source that does not answer, with a button to retry.
-- **Focus**: a dialog gives it back to what opened it. When that is gone with its line, filtered out by the rule just added
-  or pushed out by newer lines, it goes to the first line in view, or to the menu of the page when no line is left.
+- **A line stays itself**: the menu open on a line and the focus on one of its buttons stay with that line when new ones come
+  in, and what the reader chooses is done to it. When the line goes, filtered out by the rule just added, purged or out of
+  the window, its menu closes and the focus goes to the nearest line in view (once it has loaded, after a long scroll), or to the box of the lines when none is left.
 
 ### Live updates
 

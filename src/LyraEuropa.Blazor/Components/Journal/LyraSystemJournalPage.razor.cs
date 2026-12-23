@@ -563,32 +563,23 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
 
     // ---- actions ----------------------------------------------------------------------------
 
-    private Task OpenEntryAsync(LyraJournalEntry entry) => OpenDialogAsync<LyraJournalEntryView>(
-        "JournalView",
-        new()
+    private Task OpenEntryAsync(LyraJournalEntry entry) => Overlays.OpenDialogAsync<LyraJournalEntryView>(
+        Localize("JournalView"),
+        new Dictionary<string, object?>
         {
             [nameof(LyraJournalEntryView.Entry)] = entry,
             [nameof(LyraJournalEntryView.TimeZone)] = Zone
-        });
+        },
+        LyraDialogSize.Large);
 
-    private Task OpenRulesAsync(string? message) => OpenDialogAsync<JournalRulesDialog>(
-        "JournalRules",
-        new()
+    private Task OpenRulesAsync(string? message) => Overlays.OpenDialogAsync<JournalRulesDialog>(
+        Localize("JournalRules"),
+        new Dictionary<string, object?>
         {
             [nameof(JournalRulesDialog.Page)] = this,
             [nameof(JournalRulesDialog.InitialPattern)] = message is null ? null : JournalLineText.SuggestPattern(message, Can.MaxRulePatternLength)
-        });
-
-    // While the dialog was open, its line may have left the page: filtered out by a new rule, or pushed out by newer ones.
-    private async Task OpenDialogAsync<TContent>(string title, Dictionary<string, object?> parameters)
-        where TContent : IComponent
-    {
-        await Overlays.OpenDialogAsync<TContent>(Localize(title), parameters, LyraDialogSize.Large);
-        if (!_left.IsCancellationRequested)
-        {
-            await _browser!.KeepFocusAsync();
-        }
-    }
+        },
+        LyraDialogSize.Large);
 
     private async Task PurgeAsync()
     {

@@ -430,8 +430,10 @@
                 {
                     var renderedRows = Rows.RenderRows();
                     var tabStopKey = RowFocus.TabStopKey(renderedRows);
+                    var elementKeys = new HashSet<object>();
                     @foreach (var row in renderedRows)
                     {
+                        var elementKey = Rows.ElementKey(row, elementKeys);
                         @foreach (var header in row.Headers)
                         {
                             <tr class="lyra-data-grid__group" data-lyra-group-level="@header.Level" data-lyra-slot="@Rows.SlotAttribute(row)">
@@ -457,7 +459,8 @@
                         else
                         {
                             var editing = Editing.IsRowEditing(row.Item);
-                            <tr class="@Classes.RowClass(row)"
+                            <tr @key="elementKey"
+                                class="@Classes.RowClass(row)"
                                 data-lyra-row-index="@row.Index"
                                 data-lyra-slot="@Rows.SlotAttribute(row)"
                                 aria-rowindex="@Virtual.RowIndexAttribute(row.Index)"
@@ -530,7 +533,7 @@
                         }
                         @if (row.ShowDetail && DetailTemplate is not null)
                         {
-                            <tr class="lyra-data-grid__detail" data-lyra-slot="@Rows.SlotAttribute(row)"><td colspan="@ColumnSet.ColumnSpan">@DetailTemplate(row.Item)</td></tr>
+                            <tr @key="@(elementKey is null ? null : (elementKey, true))" class="lyra-data-grid__detail" data-lyra-slot="@Rows.SlotAttribute(row)"><td colspan="@ColumnSet.ColumnSpan">@DetailTemplate(row.Item)</td></tr>
                         }
                         @* The footer rows of the groups this entry closes, innermost first: a column's template or aggregate. *@
                         @foreach (var footer in row.Footers)
