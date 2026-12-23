@@ -1,7 +1,7 @@
 using System.Globalization;
 using Bunit;
-using Microsoft.AspNetCore.Components;
 using LyraEuropa.Blazor.Components;
+using Microsoft.AspNetCore.Components;
 using static LyraEuropa.Blazor.Tests.ChartRenderTreeHelpers;
 
 namespace LyraEuropa.Blazor.Tests;

@@ -1,8 +1,8 @@
 using System.Linq.Expressions;
 using System.Text.Json;
 using Bunit;
-using Microsoft.AspNetCore.Components.Web;
 using LyraEuropa.Blazor.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace LyraEuropa.Blazor.Tests;
 

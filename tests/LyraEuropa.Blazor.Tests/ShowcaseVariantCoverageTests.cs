@@ -1,6 +1,6 @@
 using System.Reflection;
-using Microsoft.AspNetCore.Components;
 using LyraEuropa.Blazor.Components;
+using Microsoft.AspNetCore.Components;
 
 namespace LyraEuropa.Blazor.Tests;
 

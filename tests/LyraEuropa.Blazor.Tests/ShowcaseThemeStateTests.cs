@@ -1,9 +1,9 @@
-using LyraEuropa.Blazor.Components;
 using System.Net;
 using System.Text.Json;
+using LyraEuropa.Blazor.Components;
+using LyraEuropa.Blazor.Showcase.Theming;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.JSInterop;
-using LyraEuropa.Blazor.Showcase.Theming;
 
 namespace LyraEuropa.Blazor.Tests;
 

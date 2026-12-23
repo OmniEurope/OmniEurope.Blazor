@@ -1,6 +1,6 @@
+using System.Globalization;
 using Bunit;
 using LyraEuropa.Blazor.Components;
-using System.Globalization;
 
 namespace LyraEuropa.Blazor.Tests;
 

@@ -1,8 +1,8 @@
 using Bunit;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.JSInterop;
 using LyraEuropa.Blazor.Components;
 using LyraEuropa.Blazor.Showcase.Examples.Shell;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 
 namespace LyraEuropa.Blazor.Tests;
 

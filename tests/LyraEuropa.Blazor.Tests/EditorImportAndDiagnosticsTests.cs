@@ -1,12 +1,12 @@
 using System.Text;
 using Bunit;
+using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
-using LyraEuropa.Blazor.Components;
 
 namespace LyraEuropa.Blazor.Tests;
 

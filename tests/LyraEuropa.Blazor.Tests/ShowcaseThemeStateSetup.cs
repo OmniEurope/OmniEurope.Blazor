@@ -1,7 +1,7 @@
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.JSInterop;
 using LyraEuropa.Blazor.Components;
 using LyraEuropa.Blazor.Showcase.Theming;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.JSInterop;
 
 namespace LyraEuropa.Blazor.Tests;
 

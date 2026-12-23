@@ -1,6 +1,6 @@
+using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
-using LyraEuropa.Blazor.Components;
 
 namespace LyraEuropa.Blazor.Tests;
 

@@ -1,8 +1,8 @@
 using System.IO.Compression;
 using System.Xml.Linq;
 using Bunit;
-using Microsoft.Extensions.DependencyInjection;
 using LyraEuropa.Blazor.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LyraEuropa.Blazor.Tests;
 

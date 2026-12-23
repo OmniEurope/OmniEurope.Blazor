@@ -1,15 +1,15 @@
 using System.Net;
 using System.Text.Json;
 using Bunit;
+using LyraEuropa.Blazor.Components;
+using LyraEuropa.Blazor.Showcase.Components.Layout;
+using LyraEuropa.Blazor.Showcase.Localization;
+using LyraEuropa.Blazor.Showcase.Theming;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.JSInterop;
-using LyraEuropa.Blazor.Components;
-using LyraEuropa.Blazor.Showcase.Components.Layout;
-using LyraEuropa.Blazor.Showcase.Localization;
-using LyraEuropa.Blazor.Showcase.Theming;
 
 namespace LyraEuropa.Blazor.Tests;
 

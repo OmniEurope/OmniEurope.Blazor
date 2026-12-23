@@ -1,6 +1,6 @@
+using LyraEuropa.Blazor.Resources;
 using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
-using LyraEuropa.Blazor.Resources;
 
 namespace LyraEuropa.Blazor.Components;
 

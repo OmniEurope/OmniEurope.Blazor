@@ -1,10 +1,9 @@
 using System.Text.Json;
 using Bunit;
+using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
-using LyraEuropa.Blazor.Components;
-
 using Row = LyraEuropa.Blazor.Tests.OrderRow;
 
 namespace LyraEuropa.Blazor.Tests;

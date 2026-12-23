@@ -1,8 +1,8 @@
 using Bunit;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.Components.Web;
-using Microsoft.JSInterop;
 using LyraEuropa.Blazor.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 
 namespace LyraEuropa.Blazor.Tests;
 

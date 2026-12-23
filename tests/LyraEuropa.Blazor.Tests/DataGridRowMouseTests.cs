@@ -1,7 +1,6 @@
 using Bunit;
-using Microsoft.AspNetCore.Components.Web;
 using LyraEuropa.Blazor.Components;
-
+using Microsoft.AspNetCore.Components.Web;
 using Row = LyraEuropa.Blazor.Tests.NamedRow;
 
 namespace LyraEuropa.Blazor.Tests;

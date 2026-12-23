@@ -1,14 +1,14 @@
 using System.Net;
 using Bunit;
 using Bunit.TestDoubles;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Localization;
 using LyraEuropa.Blazor.Components;
 using LyraEuropa.Blazor.Showcase.Components.Layout;
 using LyraEuropa.Blazor.Showcase.Gallery;
 using LyraEuropa.Blazor.Showcase.Localization;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace LyraEuropa.Blazor.Tests;
 

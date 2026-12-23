@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Xml.Linq;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Localization;
 using LyraEuropa.Blazor.Localization;
 using LyraEuropa.Blazor.Resources;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace LyraEuropa.Blazor.Tests;
 

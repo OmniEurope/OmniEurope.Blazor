@@ -1,10 +1,10 @@
 using AngleSharp.Dom;
 using Bunit;
+using LyraEuropa.Blazor.Components;
+using LyraEuropa.Blazor.Resources;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
-using LyraEuropa.Blazor.Components;
-using LyraEuropa.Blazor.Resources;
 
 namespace LyraEuropa.Blazor.Tests;
 

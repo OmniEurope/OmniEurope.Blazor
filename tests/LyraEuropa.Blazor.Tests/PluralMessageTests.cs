@@ -1,6 +1,6 @@
 using System.Globalization;
-using Microsoft.Extensions.Localization;
 using LyraEuropa.Blazor.Localization;
+using Microsoft.Extensions.Localization;
 
 namespace LyraEuropa.Blazor.Tests;
 

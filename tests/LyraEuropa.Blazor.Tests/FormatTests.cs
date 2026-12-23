@@ -1,7 +1,7 @@
-using Microsoft.Extensions.DependencyInjection;
-using Bunit;
 using System.Globalization;
+using Bunit;
 using LyraEuropa.Blazor.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LyraEuropa.Blazor.Tests;
 

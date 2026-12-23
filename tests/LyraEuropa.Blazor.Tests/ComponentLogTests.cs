@@ -1,11 +1,11 @@
+using LyraEuropa.Blazor.Components;
+using LyraEuropa.Blazor.Resources;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using LyraEuropa.Blazor.Components;
-using LyraEuropa.Blazor.Resources;
 
 namespace LyraEuropa.Blazor.Tests;
 

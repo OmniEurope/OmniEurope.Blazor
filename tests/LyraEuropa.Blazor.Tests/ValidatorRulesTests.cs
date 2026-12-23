@@ -1,6 +1,6 @@
+using System.Globalization;
 using Bunit;
 using Microsoft.AspNetCore.Components.Forms;
-using System.Globalization;
 
 namespace LyraEuropa.Blazor.Tests;
 

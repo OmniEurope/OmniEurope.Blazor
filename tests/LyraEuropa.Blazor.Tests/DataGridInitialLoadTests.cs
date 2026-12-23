@@ -1,9 +1,9 @@
 using Bunit;
+using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using LyraEuropa.Blazor.Components;
 using Row = LyraEuropa.Blazor.Tests.DataGridInitialLoadTestHost.Row;
 
 namespace LyraEuropa.Blazor.Tests;

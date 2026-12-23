@@ -1,6 +1,6 @@
 using Bunit;
-using Microsoft.AspNetCore.Components.Web;
 using LyraEuropa.Blazor.Components;
+using Microsoft.AspNetCore.Components.Web;
 using static LyraEuropa.Blazor.Tests.ShippedLookTests;
 
 namespace LyraEuropa.Blazor.Tests;
