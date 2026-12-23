@@ -105,3 +105,55 @@ test('the sentinels of a dialog hand the focus to its last and to its first elem
     focusBoundary(dialog, false);
     assert.ok(first.focused && !dialog.focused);
 });
+
+test('editable content, frames and media controls are tab stops; what is not editable is none', async () => {
+    const dom = installDom();
+    const { focusableElements } = await import(pathToFileURL(path.join(wwwroot, 'focus/dialog.js')).href);
+    const dialog = dom.el('div', { role: 'dialog' },
+        dom.el('div', { id: 'editor', contenteditable: 'true' }, dom.el('span', { id: 'nested', contenteditable: 'true' })),
+        dom.el('div', { id: 'locked', contenteditable: 'false' }, dom.el('span', { id: 'island', contenteditable: 'plaintext-only' })),
+        dom.el('iframe', { id: 'frame' }),
+        dom.el('audio', { id: 'audio', controls: '' }),
+        dom.el('video', { id: 'video', controls: '' }),
+        dom.el('video', { id: 'silent' }),
+        dom.el('div', { id: 'skipped', contenteditable: '', tabindex: '-1' }));
+    dom.body.append(dialog);
+
+    assert.deepEqual(ids(focusableElements(dialog)), ['editor', 'island', 'frame', 'audio', 'video']);
+});
+
+// The click a browser sends the backdrop after a press inside the dialog released on it.
+// The double fire() of the stub copies the event, so what was stopped is recorded on this very object.
+const clickOn = target => {
+    const event = { target, stopped: false, stopPropagation: () => { event.stopped = true; } };
+    return event;
+};
+
+test('a press begun inside the dialog and released on the backdrop sends the backdrop no click', async () => {
+    const dom = installDom();
+    const { activateDialog, restoreFocus } = await import(pathToFileURL(path.join(wwwroot, 'focus/dialog.js')).href);
+    const field = dom.el('input', {});
+    const dialog = dom.el('div', { role: 'dialog' }, field);
+    const backdrop = dom.el('div', {}, dialog);
+    dom.body.append(backdrop);
+    activateDialog(dialog, 'drag', false);
+    const click = () => {
+        const event = clickOn(backdrop);
+        backdrop.fire('click', event);
+        return event.stopped;
+    };
+
+    assert.equal(click(), false, 'a click without any press closes as before');
+    backdrop.fire('mousedown', { target: field });
+    assert.equal(click(), true, 'the selection dragged out of the field keeps the dialog');
+    backdrop.fire('mousedown', { target: backdrop, preventDefault() { } });
+    assert.equal(click(), false, 'a press on the backdrop closes');
+
+    // A host that kept the dialog open has had its focus restored: the backdrop stays guarded.
+    globalThis.requestAnimationFrame = window.requestAnimationFrame;
+    const restored = restoreFocus('drag');
+    dom.runFrames();
+    await restored;
+    backdrop.fire('mousedown', { target: field });
+    assert.equal(click(), true);
+});

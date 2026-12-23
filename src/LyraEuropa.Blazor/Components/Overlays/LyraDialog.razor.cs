@@ -183,9 +183,10 @@ public partial class LyraDialog
     private async Task CloseAsync()
     {
         await OpenChanged.InvokeAsync(false);
-        if (_focusModule is not null)
+        if (_focusModule is { } focus)
         {
-            await _focusModule.InvokeVoidAsync("restoreFocus", _focusKey);
+            // A lost circuit, or a dialog the host removed as it closed: no focus is left to give back.
+            _ = await ScriptCall.RunAsync(async () => await focus.InvokeVoidAsync("restoreFocus", _focusKey), () => _disposed);
         }
     }
 
@@ -197,6 +198,12 @@ public partial class LyraDialog
     /// <param name="firstRender">True on the first render of the component.</param>
     /// <returns>A task that completes once the script calls are done.</returns>
     protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // A circuit lost while the dialog opens takes the page with it: nothing is left to set up there.
+        _ = await ScriptCall.RunAsync(() => SyncScriptsAsync(firstRender), () => _disposed);
+    }
+
+    private async Task SyncScriptsAsync(bool firstRender)
     {
         if (firstRender)
         {
@@ -347,11 +354,10 @@ public partial class LyraDialog
 
     private async Task FocusBoundaryAsync(bool last)
     {
-        if (_focusModule is not null)
+        if (_focusModule is { } focus)
         {
-            await _focusModule.InvokeVoidAsync("focusBoundary", _dialog, last);
+            _ = await ScriptCall.RunAsync(async () => await focus.InvokeVoidAsync("focusBoundary", _dialog, last), () => _disposed);
         }
-
     }
 
     /// <summary>Gives the focus back and detaches the scripts of a dialog still open.</summary>

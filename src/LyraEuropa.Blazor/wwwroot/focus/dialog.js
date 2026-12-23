@@ -19,19 +19,32 @@ function isHiddenByClosedDetails(element) {
     return false;
 }
 
+// Editable content inside editable content is one editing host with it: the browser stops on the outer one only.
+function isEditableWithinEditable(element) {
+    if (!element.hasAttribute('contenteditable') || element.hasAttribute('tabindex')) {
+        return false;
+    }
+
+    const around = element.parentElement?.closest('[contenteditable]');
+    return !!around && around.getAttribute('contenteditable') !== 'false';
+}
+
 export function focusableElements(container) {
     if (!container) {
         return [];
     }
 
+    // Editable content (the surface of the HTML editor), frames and media controls take the focus too:
+    // left out, the trap would jump over them and the keyboard could never reach them.
     return Array.from(container.querySelectorAll(
-        'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'))
+        'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable]:not([contenteditable="false"]), iframe, audio[controls], video[controls], [tabindex]:not([tabindex="-1"])'))
         // An element under a hidden or inert ancestor, or not laid out at all (display: none), cannot
         // take the focus: keeping it would make the trap retry it on every Tab.
         // Out of the tab order too: tabindex -1 on a button (the options of a radio group, which
         // keeps one tab stop) takes it out of the cycle as it does the browser's.
         // A control disabled by its fieldset (no disabled attribute of its own) is out of it as well.
         .filter(element => element.getAttribute('tabindex') !== '-1'
+            && !isEditableWithinEditable(element)
             && !element.matches(':disabled')
             && !element.closest('[hidden], [inert]')
             && !isHiddenByClosedDetails(element)
@@ -54,8 +67,34 @@ function focusInitial(dialog, initialFocus) {
     target?.focus({ preventScroll: true });
 }
 
+const guardedBackdrops = new WeakSet();
+
+// A press that starts inside the dialog and is released on the backdrop (a text selection dragged too far, a
+// resize) makes the browser send a click to the backdrop, the element holding both ends: it must not close the
+// dialog and lose what was typed. The click is stopped there, before the component hears it. The listeners live
+// as long as the backdrop itself, which a closed dialog removes from the page.
+function keepDragsFromClosing(backdrop) {
+    if (!backdrop || guardedBackdrops.has(backdrop)) {
+        return;
+    }
+
+    guardedBackdrops.add(backdrop);
+    let pressedInside = false;
+    backdrop.addEventListener('mousedown', event => {
+        pressedInside = event.target !== backdrop;
+    }, true);
+    backdrop.addEventListener('click', event => {
+        if (pressedInside && event.target === backdrop) {
+            event.stopPropagation();
+        }
+
+        pressedInside = false;
+    }, true);
+}
+
 export function activateDialog(dialog, key, holdBackdrop, initialFocus) {
     rememberTarget(key);
+    keepDragsFromClosing(dialog.parentElement);
     focusInitial(dialog, initialFocus);
 
     const handler = event => {

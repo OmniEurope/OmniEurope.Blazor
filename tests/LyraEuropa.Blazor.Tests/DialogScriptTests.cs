@@ -74,6 +74,48 @@ public sealed class DialogScriptTests : LyraBunitContext
     }
 
     [Fact]
+    public void Opening_OnALostCircuit_ThrowsNothing()
+    {
+        var runtime = new ManualJSRuntime { ImportFailure = new JSDisconnectedException("perdu") };
+        Services.AddSingleton<IJSRuntime>(runtime);
+
+        var dialog = RenderDialog(_ => { });
+
+        Assert.Single(dialog.FindAll(".lyra-dialog"));
+        Assert.Equal(1, runtime.Imports);
+    }
+
+    [Theory]
+    [InlineData("activateDialog")]
+    [InlineData("attach")]
+    public void OpeningCall_OnALostCircuit_ThrowsNothing(string call)
+    {
+        var runtime = ManualJSRuntime.LosingTheCircuitOn(call);
+        Services.AddSingleton<IJSRuntime>(runtime);
+
+        var dialog = RenderDialog(parameters => parameters.Add(component => component.Draggable, true));
+
+        Assert.Contains(call, runtime.Module.Calls);
+        Assert.Single(dialog.FindAll(".lyra-dialog"));
+    }
+
+    [Fact]
+    public async Task ClosingAndFocusSentinel_OnALostCircuit_ThrowNothing()
+    {
+        var runtime = ManualJSRuntime.LosingTheCircuitOn("focusBoundary", "restoreFocus");
+        Services.AddSingleton<IJSRuntime>(runtime);
+        var closed = false;
+        var dialog = RenderDialog(parameters => parameters.Add(component => component.OpenChanged, (bool open) => closed = !open));
+
+        await dialog.Find("[data-focus-sentinel]").FocusAsync(new Microsoft.AspNetCore.Components.Web.FocusEventArgs());
+        await dialog.Find(".lyra-dialog__close").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+
+        Assert.True(closed);
+        Assert.Contains("focusBoundary", runtime.Module.Calls);
+        Assert.Contains("restoreFocus", runtime.Module.Calls);
+    }
+
+    [Fact]
     public async Task Dispose_ReleasesBothScripts_EvenOnALostCircuit()
     {
         var runtime = new ManualJSRuntime { Module = new RecordingModule { DisposeFailure = new JSDisconnectedException("perdu") } };
