@@ -4,33 +4,7 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ## [Unreleased]
 
-### Fixed
-
-- A form validated by `LyraDataAnnotationsValidator` no longer crashes on submit when the `Validate` of its model returns
-  `ValidationResult.Success` among its results.
-- A validation attribute of your own now shows the message it answers with, instead of "The field is invalid." (a message
-  written as a resource key of your `Localizer` is translated). So does one that derives from a framework attribute, such as
-  an `EvenRange` built on `RangeAttribute`, instead of the range message. One that answers no message, or only the
-  framework's default ("The field Rooms is invalid."), keeps the package's.
-- A dialog no longer closes, losing what was typed, when a press begun inside it (a text selection, a resize) is released
-  on the veil around it.
-- In a modal dialog, Tab now reaches editable content (the surface of `LyraHtmlEditor`), frames and audio or video
-  controls, which the keyboard could not get to. A Tab the content uses itself (the next cell of a table in
-  `LyraHtmlEditor`) no longer leaves it at the same time.
-- A dialog or a popover never puts the focus in a frame as it opens, where Escape would not close it. In a modal dialog
-  that holds nothing else, Tab and Shift+Tab come back from the frame to the dialog, where Escape closes it.
-- A dialog opened just as another one closes (two `LyraOverlayService.ConfirmAsync` in a row) keeps the focus, so Escape
-  works at once; when it closes, the focus goes back to where it was before the first one.
-- A dialog your application keeps open when the reader asks to close it keeps the focus and its Tab trap, instead of
-  giving the focus back to the page behind it.
-- A bug report's capture blanks the field of `LyraPassword`, and the value of a `LyraCodeBlock` marked `Secret`, even while
-  the reader shows them in clear: both now carry `data-lyra-sensitive`.
-- A Blazor Server connection lost while a dialog opens or closes no longer raises an unhandled error.
-- The automatic reload of `LyraNewVersionBanner` no longer reloads over unsaved work in editable content: a change that
-  leaves the text alone (an empty line, bold, an image) counts, and so does what `LyraHtmlEditor` writes itself
-  (tables and the other commands, paste and drop, undo and redo), in its visual face and in its HTML source.
-
-## [1.1.0]
+## [1.1.0] - 2026-12-23
 
 ### Added
 
@@ -40,14 +14,20 @@ Notable changes to this project are documented here, following the Keep a Change
   `ILyraJournalSource` the application provides, can start with a text to search for (`InitialText`) and takes the host's
   own content in its header and above its rules (`Subtitle`, `ActionsContent`, `RulesContent`). LyraEuropa.Diagnostics is the
   package to use with it: the documentation gives a complete adapter for its JSON API (`docs/system-journal.md`).
-  `LyraJournalRules` and `LyraJournalEntryView` are usable on their own.
+  `LyraJournalRules` and `LyraJournalEntryView` are usable on their own. All are in the namespace
+  `LyraEuropa.Blazor.Components.Journal`. The page needs a `LyraComponentsHost` for its dialogs and notifications, offers
+  only what its source says it can do, and its live updates can be paused. It declares no route and protects nothing:
+  the address and the authorization are the application's. Texts in the 24 languages of the package.
 
 ### Changed
 
 - The loading bar of `LyraDataGrid` waits as `LyraLoadingBar` does: it is drawn only once a load has lasted 400 ms, so a
-  quick page, sort or filter no longer flashes it, and once drawn it runs to its end before it leaves. Over rows that stay
-  in place, `aria-busy` follows the bar; a grid with no row yet still reads as busy from the start, and tells the reader
-  that it loads only with the bar. `ShowLoadingBar="false"` changes nothing: the loading row replaces the rows at once.
+  quick page, sort or filter no longer flashes it, and once drawn it runs to its end before it leaves. A load the
+  application signals with `Busy` waits the same way. Over rows that stay in place, `aria-busy` follows the bar; a grid
+  with no row yet still reads as busy from the start, and tells the reader that it loads only with the bar.
+  `ShowLoadingBar="false"` changes nothing: the loading row replaces the rows at once.
+- A `LyraButton` given `aria-disabled="true"` now looks like a disabled one, with no hover or press effect, while Tab
+  still reaches it. This is its look only: its click still reaches your handler.
 
 ### Fixed
 
@@ -62,6 +42,44 @@ Notable changes to this project are documented here, following the Keep a Change
 - Escape in a column filter of `LyraDataGrid` gives the focus back to the button of the filter, where it fell on the page
   and the browser scrolled the grid away.
 - The options of a checkable column filter of `LyraDataGrid` follow the density, as those of `LyraMultiSelect` do.
+- A form validated by `LyraDataAnnotationsValidator` no longer crashes on submit when the `Validate` of its model returns
+  `ValidationResult.Success` among its results.
+- A validation attribute of your own now shows the message it answers with, instead of "The field is invalid." (a message
+  written as a resource key of your `Localizer` is translated). So does one that derives from a framework attribute, such as
+  an `EvenRange` built on `RangeAttribute`, instead of the range message. One that answers no message, or only the
+  framework's default ("The field Rooms is invalid."), keeps the package's.
+- A dialog no longer closes, losing what was typed, when a press begun inside it (a text selection, a resize) is released
+  on the veil around it.
+- In a modal dialog, Tab now reaches editable content (the surface of `LyraHtmlEditor`), frames and audio or video
+  controls, which the keyboard could not get to. A Tab the content uses itself (the next cell of a table in
+  `LyraHtmlEditor`) no longer leaves it at the same time. As it opens, a popover or a dialog can now
+  put the focus on editable content or on audio or video controls.
+- A dialog or a popover never puts the focus in a frame as it opens, where Escape would not close it. In a modal dialog
+  that holds nothing else, Tab and Shift+Tab come back from the frame to the dialog, where Escape closes it.
+- A dialog opened just as another one closes (two `LyraOverlayService.ConfirmAsync` in a row) keeps the focus, so Escape
+  works at once; when it closes, the focus goes back to where it was before the first one.
+- A dialog your application keeps open when the reader asks to close it keeps the focus and its Tab trap, instead of
+  giving the focus back to the page behind it.
+- A Blazor Server connection lost while a dialog opens or closes no longer raises an unhandled error.
+- The automatic reload of `LyraNewVersionBanner` no longer reloads over unsaved work in editable content: a change that
+  leaves the text alone (an empty line, bold, an image) counts, and so does what `LyraHtmlEditor` writes itself
+  (tables and the other commands, paste and drop, undo and redo), in its visual face and in its HTML source.
+
+### Security
+
+- A bug report's capture that honours `data-lyra-sensitive`, as that of LyraEuropa.Diagnostics does, now blanks the
+  field of `LyraPassword` and the value of a `LyraCodeBlock` marked `Secret`, even while the reader shows them in clear:
+  both carry the attribute.
+
+### Upgrading
+
+Nothing has to change in the code of an application: no public name is removed or changed. Two behaviours are worth a
+look:
+
+- A validation attribute of your own that answered a message never meant to be read was hidden behind "The field is
+  invalid.". That message is now shown: write it for the reader.
+- A test that waits for a `LyraDataGrid` that already has rows to read `aria-busy="true"` right after an action no
+  longer sees it for a load shorter than 400 ms: wait for the rows you expect instead.
 
 ## [1.0.0]
 
