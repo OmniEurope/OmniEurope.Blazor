@@ -36,7 +36,7 @@ internal sealed class GridRowBuilder<TItem>(IGridHost<TItem> grid) : IGridRowBui
     /// already in <paramref name="taken"/>, which Blazor refuses.
     /// </summary>
     internal object? ElementKey(GridRenderRow<TItem> row, HashSet<object> taken) =>
-        row.HasItem && row.Index >= 0 && grid.KeyOf?.Invoke(row.Item) is { } key && taken.Add(key) ? key : null;
+        row.HasItem && grid.KeyOf?.Invoke(row.Item) is { } key && taken.Add(key) ? key : null;
 
     private IReadOnlyList<GridRenderRow<TItem>> BuildSlots()
     {

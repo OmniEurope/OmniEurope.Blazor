@@ -156,6 +156,42 @@ public sealed class DataGridLoadingContractTests : LyraBunitContext
     }
 
     [Fact]
+    public async Task ALoaderTakenAwayUnderTheBar_EndsItsLoad()
+    {
+        var pending = new TaskCompletionSource<LyraDataGridResult<int>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var grid = Render<LyraDataGrid<int>>(parameters => parameters.Add(component => component.Load, _ => pending.Task));
+        await AdvanceAsync(LoadingBarTimeline.DefaultDelay);
+        await Eventually.UntilAsync(() => Drawn(grid));
+
+        grid.Render(parameters => parameters
+            .Add(component => component.Load, null)
+            .Add(component => component.Items, [1, 2]));
+
+        await Eventually.UntilAsync(() => Reads(grid, "false"));
+        Assert.Equal(2, grid.FindAll("tbody tr[data-lyra-row-index]").Count);
+        await AdvanceAsync(LoadingBarTimeline.FinishDuration);
+        await Eventually.UntilAsync(() => !Drawn(grid));
+    }
+
+    [Fact]
+    public async Task Busy_OnAVirtualizedGridOfItems_ReadsAsBusyWithTheBarOnly()
+    {
+        var grid = Render<LyraDataGrid<int>>(parameters => parameters
+            .Add(component => component.ScrollMode, LyraDataGridScrollMode.Virtual)
+            .Add(component => component.Height, "400px")
+            .Add(component => component.Items, [.. Enumerable.Range(0, 500)])
+            .Add(component => component.Busy, true));
+
+        Assert.NotEmpty(grid.FindAll("tbody tr[data-lyra-row-index]"));
+        Assert.False(Drawn(grid));
+        Assert.True(Reads(grid, "false"));
+
+        await AdvanceAsync(LoadingBarTimeline.DefaultDelay);
+        await Eventually.UntilAsync(() => Drawn(grid));
+        Assert.True(Reads(grid, "true"));
+    }
+
+    [Fact]
     public async Task AGridThatLeavesDuringTheDelay_ReleasesItsTimer()
     {
         var grid = Render<LyraDataGrid<string>>(parameters => parameters

@@ -391,15 +391,8 @@
                 {
                     @footerRow
                 }
-                @* A load that lasts, the grid's own request or the host's (Busy), and the short finish after it: a bar
-                   drawn over the foot of the headers, on the table only, in a row of no height, so nothing moves when
-                   it comes or goes and the rows already there stay readable under it. *@
-                @if (View.ShowsLoadingBar)
-                {
-                    <tr class="lyra-data-grid__progress" aria-hidden="true">
-                        <td colspan="@ColumnSet.ColumnSpan"><div class="@Classes.LoadingBarClass(View.LoadingBarFinishing)"><span class="lyra-loading-bar__track"><span class="lyra-loading-bar__indicator"></span></span></div></td>
-                    </tr>
-                }
+                @* A load that lasts, the grid's own request or the host's (Busy), and the short finish after it. *@
+                @if (View.ShowsLoadingBar) { @GridLoadingBarRow.Draw(LoadingBarMode, View.LoadingBarFinishing, ColumnSet.ColumnSpan) }
             </thead>
             <tbody>
                 @if (View.Virtualized)

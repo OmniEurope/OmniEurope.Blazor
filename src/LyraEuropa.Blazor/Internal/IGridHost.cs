@@ -292,8 +292,6 @@ internal interface IGridHost<TItem>
 
     bool ShowLoadingBar { get; }
 
-    LyraLoadingBarMode LoadingBarMode { get; }
-
     string? Height { get; }
 
     bool FillAvailableHeight { get; }
