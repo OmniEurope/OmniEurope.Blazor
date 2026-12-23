@@ -28,12 +28,19 @@ public sealed class JournalScrollTests : JournalStageContext
         _journal.Version = $"v{sequence}";
     }
 
-    /// <summary>Chooses a level, which waits for the browser to scroll.</summary>
-    private async Task<(Task Change, JSRuntimeInvocationHandler Scroll)> ChooseAndScrollAsync(IRenderedComponent<JournalStage> stage)
+    private HeldScriptCall HoldScroll()
     {
-        var scroll = _grid.SetupVoid("scrollToOffset", _ => true);
+        var scroll = new HeldScriptCall("scrollToOffset");
+        _grid.AddInvocationHandler(scroll);
+        return scroll;
+    }
+
+    /// <summary>Chooses a level, which waits for the browser to scroll.</summary>
+    private async Task<(Task Change, HeldScriptCall Scroll)> ChooseAndScrollAsync(IRenderedComponent<JournalStage> stage)
+    {
+        var scroll = HoldScroll();
         var change = ChooseLevelAsync(stage, LyraLogLevel.Error);
-        await Eventually.UntilAsync(() => scroll.Invocations.Count > 0);
+        await Eventually.UntilAsync(() => scroll.Called);
         return (change, scroll);
     }
 
@@ -47,7 +54,7 @@ public sealed class JournalScrollTests : JournalStageContext
         using var culture = CultureScope.Use("en-IE");
         _journal.With(300);
         var stage = RenderStage();
-        stage.WaitForAssertion(() => Assert.NotEmpty(Rows(stage)));
+        await Eventually.UntilAsync(() => Rows(stage).Length > 0);
         var turn = new TaskCompletionSource();
         _source.Holds[nameof(ILyraJournalSource.ReadAsync)] = _ => turn.Task;
         Arrive(301);
@@ -78,7 +85,7 @@ public sealed class JournalScrollTests : JournalStageContext
     {
         _journal.With(500);
         var stage = RenderStage();
-        stage.WaitForAssertion(() => Assert.NotEmpty(Rows(stage)));
+        await Eventually.UntilAsync(() => Rows(stage).Length > 0);
         var late = new TaskCompletionSource();
         _source.Holds[nameof(ILyraJournalSource.ReadAsync)] = _ => late.Task;
         var asked = _journal.Queries.Count;
@@ -102,7 +109,7 @@ public sealed class JournalScrollTests : JournalStageContext
     {
         _journal.With(5);
         var stage = RenderStage();
-        stage.WaitForAssertion(() => Assert.NotEmpty(Rows(stage)));
+        await Eventually.UntilAsync(() => Rows(stage).Length > 0);
         var (change, scroll) = await ChooseAndScrollAsync(stage);
 
         await stage.InvokeAsync(() => scroll.SetException(new JSException("broken")));
@@ -117,15 +124,15 @@ public sealed class JournalScrollTests : JournalStageContext
     {
         _journal.With(5);
         var stage = RenderStage();
-        stage.WaitForAssertion(() => Assert.NotEmpty(Rows(stage)));
+        await Eventually.UntilAsync(() => Rows(stage).Length > 0);
         await TellAsync(stage, atTop: false);
         Arrive(6);
         _journal.Changed!();
-        stage.WaitForAssertion(() => Assert.NotEmpty(stage.FindAll(".lyra-journal__waiting button")));
+        await Eventually.UntilAsync(() => stage.FindAll(".lyra-journal__waiting button").Count > 0);
         var read = _journal.Queries.Count;
-        var scroll = _grid.SetupVoid("scrollToOffset", _ => true);
+        var scroll = HoldScroll();
         var shown = stage.Find(".lyra-journal__waiting button").ClickAsync(new());
-        await Eventually.UntilAsync(() => scroll.Invocations.Count > 0);
+        await Eventually.UntilAsync(() => scroll.Called);
 
         await stage.InvokeAsync(() =>
         {
@@ -151,11 +158,11 @@ public sealed class JournalScrollTests : JournalStageContext
     {
         _journal.With(5);
         var stage = RenderStage();
-        stage.WaitForAssertion(() => Assert.NotEmpty(Rows(stage)));
+        await Eventually.UntilAsync(() => Rows(stage).Length > 0);
         var (change, scroll) = await ChooseAndScrollAsync(stage);
         var other = new JournalTestSource().With(300);
         stage.Render(parameters => parameters.Add(component => component.Source, other));
-        stage.WaitForAssertion(() => Assert.Contains("line 300", Rows(stage)[0], StringComparison.Ordinal));
+        await Eventually.UntilAsync(() => Rows(stage).FirstOrDefault()?.Contains("line 300", StringComparison.Ordinal) == true);
         await NothingEscapesAsync(stage);
         var read = other.Queries.Count;
 

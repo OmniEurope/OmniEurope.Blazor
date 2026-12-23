@@ -122,7 +122,9 @@ public sealed class SystemJournalRobustnessTests : JournalStageContext
         _source.Holds[nameof(ILyraJournalSource.GetRulesAsync)] = HeldJournalSource.WrapCancellationAsync;
         var stage = RenderStage();
         var rules = await ChooseAsync(stage, "Exclusion rules");
-        await Eventually.UntilAsync(() => _source.Asked.Contains(nameof(ILyraJournalSource.GetRulesAsync)));
+        // The rules are asked for while the dialog is being drawn: its button comes a moment later.
+        await Eventually.UntilAsync(() => _source.Asked.Contains(nameof(ILyraJournalSource.GetRulesAsync))
+            && stage.FindAll("button").Any(button => button.TextContent.Trim() == "Close" || button.GetAttribute("aria-label") == "Close"));
 
         await Button(stage, "Close").ClickAsync(new());
 
