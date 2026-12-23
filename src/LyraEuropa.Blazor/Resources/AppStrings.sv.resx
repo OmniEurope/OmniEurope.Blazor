@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategori: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Loggfiler som är äldre än antalet dagar nedan tas bort permanent. Det går inte att ångra.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Ta bort filer äldre än (dagar)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Filer äldre än {0} dagar som tas bort permanent: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ingen fil är äldre än {0} dagar: inget att ta bort.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Filer äldre än {0, plural, one {# dag} other {# dagar}} som tas bort permanent: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ingen fil är äldre än {0, plural, one {# dag} other {# dagar}}: inget att ta bort.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Borttagna loggfiler: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Borttagna loggfiler: {0}. Filer som inte kunde tas bort: {1}.</value></data>
 </root>

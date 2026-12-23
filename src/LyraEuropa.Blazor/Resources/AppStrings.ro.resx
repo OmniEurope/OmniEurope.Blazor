@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Categorie: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Fișierele jurnal mai vechi decât numărul de zile de mai jos sunt șterse definitiv. Acțiunea nu poate fi anulată.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Șterge fișierele mai vechi de (zile)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Fișiere mai vechi de {0} zile care vor fi șterse definitiv: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Niciun fișier nu este mai vechi de {0} zile: nimic de șters.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Fișiere mai vechi de {0, plural, one {# zi} few {# zile} other {# de zile}} care vor fi șterse definitiv: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Niciun fișier nu este mai vechi de {0, plural, one {# zi} few {# zile} other {# de zile}}: nimic de șters.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Fișiere jurnal șterse: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Fișiere jurnal șterse: {0}. Fișiere care nu au putut fi șterse: {1}.</value></data>
 </root>

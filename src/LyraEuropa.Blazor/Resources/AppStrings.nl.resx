@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Categorie: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Logbestanden die ouder zijn dan het onderstaande aantal dagen worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Bestanden verwijderen die ouder zijn dan (dagen)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Bestanden ouder dan {0} dagen die definitief worden verwijderd: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Geen enkel bestand is ouder dan {0} dagen: niets te verwijderen.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Bestanden ouder dan {0, plural, one {# dag} other {# dagen}} die definitief worden verwijderd: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Geen enkel bestand is ouder dan {0, plural, one {# dag} other {# dagen}}: niets te verwijderen.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Verwijderde logbestanden: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Verwijderde logbestanden: {0}. Bestanden die niet konden worden verwijderd: {1}.</value></data>
 </root>

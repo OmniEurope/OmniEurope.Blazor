@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Categoría: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Los archivos de registro más antiguos que el número de días indicado abajo se eliminan definitivamente. Esta acción no se puede deshacer.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Eliminar los archivos de más de (días)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Archivos de más de {0} días que se eliminarán definitivamente: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ningún archivo tiene más de {0} días: no hay nada que eliminar.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Archivos de más de {0, plural, one {# día} other {# días}} que se eliminarán definitivamente: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ningún archivo tiene más de {0, plural, one {# día} other {# días}}: no hay nada que eliminar.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Archivos de registro eliminados: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Archivos de registro eliminados: {0}. Archivos que no se han podido eliminar: {1}.</value></data>
 </root>

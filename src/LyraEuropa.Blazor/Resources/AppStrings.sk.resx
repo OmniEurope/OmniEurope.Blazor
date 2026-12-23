@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategória: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Súbory protokolu staršie ako nižšie uvedený počet dní sa natrvalo odstránia. Túto akciu nemožno vrátiť späť.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Odstrániť súbory staršie ako (dni)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Súbory staršie ako {0} dní, ktoré sa natrvalo odstránia: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Žiadny súbor nie je starší ako {0} dní: nie je čo odstrániť.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Súbory staršie ako {0, plural, one {# deň} few {# dni} other {# dní}}, ktoré sa natrvalo odstránia: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Žiadny súbor nie je starší ako {0, plural, one {# deň} few {# dni} other {# dní}}: nie je čo odstrániť.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Odstránené súbory protokolu: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Odstránené súbory protokolu: {0}. Súbory, ktoré sa nepodarilo odstrániť: {1}.</value></data>
 </root>

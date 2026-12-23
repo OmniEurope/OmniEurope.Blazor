@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategorija: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Žurnāla faili, kas ir vecāki par tālāk norādīto dienu skaitu, tiek neatgriezeniski dzēsti. Šo darbību nevar atsaukt.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Dzēst failus, kas vecāki par (dienas)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Par {0} dienām vecāki faili, kas tiks neatgriezeniski dzēsti: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Neviens fails nav vecāks par {0} dienām: nav ko dzēst.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Par {0, plural, zero {# dienām} one {# dienu} other {# dienām}} vecāki faili, kas tiks neatgriezeniski dzēsti: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Neviens fails nav vecāks par {0, plural, zero {# dienām} one {# dienu} other {# dienām}}: nav ko dzēst.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Dzēsti žurnāla faili: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Dzēsti žurnāla faili: {0}. Faili, kurus neizdevās dzēst: {1}.</value></data>
 </root>

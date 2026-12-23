@@ -54,6 +54,7 @@ The page fills the height its container gives it, and keeps at least twenty rem 
 |---|---|---|
 | `Source` | required | Where the lines come from. Another source starts the page over (see [Another source](#another-source)). |
 | `Title` | "System logs", localized | Title of the page. |
+| `Subtitle` | none | Line of explanation of the header, the one of `LyraPageHeader`: on the second line of the header, or under it when the application gives the header a breadcrumb to show there ([page-components.md](page-components.md)). |
 | `Period` | 72 hours | How far back the page starts; null for the whole journal. The reader changes the period freely. |
 | `InitialText` | none | Text the page starts by searching for, for a link that leads to the lines of one thing (`?search=corr-42`). Another value given later replaces what the reader typed. The source decides where it looks for it. |
 | `TimeZone` | zone of the machine that runs the component | Zone the times are shown and typed in. In Blazor Server that machine is the server: give the zone of the reader. |
@@ -74,10 +75,14 @@ own when the page is shown at several addresses.
 - **Menu**: export of the lines, exclusion rules, purge of the old files. The export hands over every line the filters
   keep, as the source writes them, never the loaded rows only. The purge asks for a number of days and says how many files
   and bytes go before its button can be used.
-- **Done to the end**: a change of the rules and a confirmed purge are never cancelled by the page. Whether they applied
-  is told in a notification, even when the reader closed the rules or left the page meanwhile.
+- **Done to the end**: a change of the rules and a confirmed purge are never cancelled by the page, and end on the source
+  they were asked on. What applied is told in a notification, even when the reader closed the rules, left the page or saw
+  another source open meanwhile. A change of the rules that is refused is told in the rules when they still show the form
+  it came from, in a notification otherwise; a refused purge always in a notification.
 - **Said, never hidden**: a part of the log that was not read, the files or lines that could not be, rules that cannot be
   read (nothing is filtered out then), a source that does not answer, with a button to retry.
+- **Focus**: a dialog gives it back to what opened it. When that is gone with its line, filtered out by the rule just added
+  or pushed out by newer lines, it goes to the first line in view, or to the menu of the page when no line is left.
 
 ### Live updates
 
@@ -108,16 +113,20 @@ in the two contents of the host.
 `RulesContent` takes the same choice to the dialog of the rules, which follows the source while it is open.
 
 A new source starts the page over: from the top, live, with the filters of a page just opened (`Period`, `InitialText`,
-`Excluded`), its own capabilities and files, and nothing left of what the previous one still had to answer. Only the
-columns, sorts and column filters kept under the `StateKey` come back. The page compares the objects: keep one source per
-choice in a field, since a new object at each render would start the page over each time.
+`Excluded`), its own capabilities and files. What the previous one still had to answer is dropped, but not what the reader
+had asked it to do: a rule being added, a deletion or a purge confirmed only now, a download or an export goes on with the
+source it was asked on, and leaves the lines, the rules and the form of the new one alone. Only the columns, sorts and
+column filters kept under the `StateKey` come back. The page compares the objects: keep one source per choice in a field,
+since a new object at each render would start the page over each time.
 
 ## The parts
 
 `LyraJournalRules` is the content of the dialog of the rules, usable on a settings page: `Source`, `Capabilities` (what the
 source declares: rules changed in place, category compared as a part or whole, longest texts), `InitialPattern`, the text
 the form opens with, and `OnChanged`, raised once a change applies. It counts the lines a rule would match while it is
-typed, and confirms a deletion.
+typed, and confirms a deletion. Another `Source` starts it over, the text being typed included; a change asked before ends
+on the source it was asked on, is told in a notification and raises the `OnChanged` given with that source. It needs the
+`LyraComponentsHost` too, for the confirmation and the notifications.
 
 `LyraJournalEntryView` is a line in full: `Entry` and `TimeZone`. It copies the line as text and as Markdown.
 

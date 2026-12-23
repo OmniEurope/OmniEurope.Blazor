@@ -57,6 +57,24 @@ internal sealed class HeldJournalSource(JournalTestSource inner) : ILyraJournalS
         await inner.AddRuleAsync(rule, cancellationToken);
     }
 
+    public async Task UpdateRuleAsync(string id, LyraJournalRuleDraft rule, CancellationToken cancellationToken)
+    {
+        await HoldAsync(nameof(UpdateRuleAsync), cancellationToken);
+        await inner.UpdateRuleAsync(id, rule, cancellationToken);
+    }
+
+    public async Task SetRuleEnabledAsync(string id, bool enabled, CancellationToken cancellationToken)
+    {
+        await HoldAsync(nameof(SetRuleEnabledAsync), cancellationToken);
+        await inner.SetRuleEnabledAsync(id, enabled, cancellationToken);
+    }
+
+    public async Task DeleteRuleAsync(string id, CancellationToken cancellationToken)
+    {
+        await HoldAsync(nameof(DeleteRuleAsync), cancellationToken);
+        await inner.DeleteRuleAsync(id, cancellationToken);
+    }
+
     public Task<LyraJournalPurgePlan> PreviewPurgeAsync(int days, CancellationToken cancellationToken) =>
         ReadAsync(nameof(PreviewPurgeAsync), () => inner.PreviewPurgeAsync(days, cancellationToken), cancellationToken);
 

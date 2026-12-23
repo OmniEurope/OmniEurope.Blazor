@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategorija: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Dnevniške datoteke, starejše od spodnjega števila dni, se trajno izbrišejo. Tega ni mogoče razveljaviti.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Izbriši datoteke, starejše od (dni)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Datoteke, starejše od {0} dni, ki bodo trajno izbrisane: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Nobena datoteka ni starejša od {0} dni: ni česa izbrisati.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Datoteke, starejše od {0, plural, one {# dneva} two {# dni} few {# dni} other {# dni}}, ki bodo trajno izbrisane: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Nobena datoteka ni starejša od {0, plural, one {# dneva} two {# dni} few {# dni} other {# dni}}: ni česa izbrisati.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Izbrisane dnevniške datoteke: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Izbrisane dnevniške datoteke: {0}. Datoteke, ki jih ni bilo mogoče izbrisati: {1}.</value></data>
 </root>

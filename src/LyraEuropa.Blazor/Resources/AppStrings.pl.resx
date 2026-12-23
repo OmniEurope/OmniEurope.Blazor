@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategoria: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Pliki dziennika starsze niż podana niżej liczba dni są trwale usuwane. Tej operacji nie można cofnąć.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Usuń pliki starsze niż (dni)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Pliki starsze niż {0} dni, które zostaną trwale usunięte: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Żaden plik nie jest starszy niż {0} dni: nie ma czego usuwać.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Pliki starsze niż {0, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}, które zostaną trwale usunięte: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Żaden plik nie jest starszy niż {0, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}: nie ma czego usuwać.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Usunięte pliki dziennika: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Usunięte pliki dziennika: {0}. Pliki, których nie udało się usunąć: {1}.</value></data>
 </root>

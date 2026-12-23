@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Catégorie : {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Les fichiers de log plus anciens que le nombre de jours ci-dessous sont supprimés définitivement. Cette action est irréversible.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Supprimer les fichiers de plus de (jours)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Fichiers de plus de {0} jours qui seront supprimés définitivement : {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Aucun fichier n'a plus de {0} jours : rien à supprimer.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Fichiers de plus de {0, plural, one {# jour} other {# jours}} qui seront supprimés définitivement : {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Aucun fichier n'a plus de {0, plural, one {# jour} other {# jours}} : rien à supprimer.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Fichiers de log supprimés : {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Fichiers de log supprimés : {0}. Fichiers impossibles à supprimer : {1}.</value></data>
 </root>

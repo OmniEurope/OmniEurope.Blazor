@@ -1009,7 +1009,7 @@
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Logifailid, mis on vanemad kui allpool märgitud päevade arv, kustutatakse jäädavalt. Seda ei saa tagasi võtta.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Kustuta failid, mis on vanemad kui (päeva)</value></data>
   <data name="JournalPurgePlan" xml:space="preserve"><value>Üle {0} päeva vanused failid, mis kustutatakse jäädavalt: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ükski fail pole vanem kui {0} päeva: pole midagi kustutada.</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ükski fail pole vanem kui {0, plural, one {# päev} other {# päeva}}: pole midagi kustutada.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Kustutatud logifaile: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Kustutatud logifaile: {0}. Faile, mida ei õnnestunud kustutada: {1}.</value></data>
 </root>

@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Categoria: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Os ficheiros de registo mais antigos do que o número de dias abaixo são eliminados definitivamente. Esta ação não pode ser anulada.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Eliminar os ficheiros com mais de (dias)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Ficheiros com mais de {0} dias que serão eliminados definitivamente: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Nenhum ficheiro tem mais de {0} dias: nada a eliminar.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Ficheiros com mais de {0, plural, one {# dia} other {# dias}} que serão eliminados definitivamente: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Nenhum ficheiro tem mais de {0, plural, one {# dia} other {# dias}}: nada a eliminar.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Ficheiros de registo eliminados: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Ficheiros de registo eliminados: {0}. Ficheiros que não foi possível eliminar: {1}.</value></data>
 </root>

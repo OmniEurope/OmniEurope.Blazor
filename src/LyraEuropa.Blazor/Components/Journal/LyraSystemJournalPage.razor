@@ -42,7 +42,7 @@
 }
 
 <div @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-journal")" @ref="_root">
-    <LyraPageHeader Title="@LocalizeOr(Title, "JournalTitle")" MenuContent="@(Can.Export || Can.Rules || Can.Purge ? menu : null)"
+    <LyraPageHeader Title="@LocalizeOr(Title, "JournalTitle")" Subtitle="@Subtitle" MenuContent="@(Can.Export || Can.Rules || Can.Purge ? menu : null)"
                     ActionsContent="@(ActionsContent is not null || downloads ? actions : null)">
         <Icon><LyraIcon Name="LyraIconName.Document" /></Icon>
         @* Never folded, on a phone either: whether the lines are live is what the page says first. *@

@@ -10,58 +10,8 @@ namespace LyraEuropa.Blazor.Tests.Journal;
 /// <see cref="LyraSystemJournalPage"/> over a source that is slow, ignores a cancellation, fails after the reader left,
 /// or is replaced by another: nothing late reaches the reader, and nothing the reader asked for stays without an answer.
 /// </summary>
-public sealed class SystemJournalRobustnessTests : LyraBunitContext
+public sealed class SystemJournalRobustnessTests : JournalStageContext
 {
-    private readonly JournalTestSource _journal = new();
-    private readonly HeldJournalSource _source;
-    private readonly BunitJSModuleInterop _script;
-
-    public SystemJournalRobustnessTests()
-    {
-        _source = new HeldJournalSource(_journal);
-        Services.AddSingleton<TimeProvider>(new FixedTimeProvider(JournalTestSource.Now));
-        _script = JSInterop.SetupModule(LyraModules.SystemJournal);
-        _script.Mode = JSRuntimeMode.Loose;
-    }
-
-    private IRenderedComponent<JournalStage> RenderStage(Dictionary<string, object>? more = null) => Render<JournalStage>(stage => stage
-        .Add(component => component.Source, _source)
-        .Add(component => component.More, more ?? []));
-
-    private static string[] Rows(IRenderedComponent<JournalStage> stage) =>
-        [.. stage.FindAll("tbody tr[data-lyra-row-index]").Select(row => row.TextContent)];
-
-    private Task TellAsync(IRenderedComponent<JournalStage> stage, bool atTop)
-    {
-        var browser = (DotNetObjectReference<JournalBrowser>)_script.Invocations["attach"][0].Arguments[1]!;
-        return stage.InvokeAsync(() => browser.Value.OnBrowserChangedAsync(true, atTop));
-    }
-
-    private static AngleSharp.Dom.IElement Button(IRenderedComponent<JournalStage> stage, string name) => stage.FindAll("button")
-        .First(button => button.TextContent.Trim() == name || button.GetAttribute("aria-label") == name);
-
-    /// <summary>Chooses an entry of the menu of the page; the task it gives completes with what the entry started.</summary>
-    private static async Task<Task> ChooseAsync(IRenderedComponent<JournalStage> stage, string entry)
-    {
-        await stage.Find(".lyra-page-header__menu button").ClickAsync(new());
-        stage.WaitForAssertion(() => Assert.Contains(stage.FindAll("[role=menuitem]"), item => item.TextContent.Trim() == entry));
-        return stage.FindAll("[role=menuitem]").First(item => item.TextContent.Trim() == entry).ClickAsync(new());
-    }
-
-    private static Task ChooseLevelAsync(IRenderedComponent<JournalStage> stage, LyraLogLevel level) =>
-        stage.InvokeAsync(() => stage.FindComponent<LyraDropDown<LyraLogLevel?>>().Instance.ValueChanged.InvokeAsync(level));
-
-    /// <summary>Lets what waits for the dispatcher run, then checks that nothing reached the renderer.</summary>
-    private async Task NothingEscapesAsync(IRenderedComponent<JournalStage> stage)
-    {
-        for (var pass = 0; pass < 10; pass++)
-        {
-            await stage.InvokeAsync(async () => await Task.Yield());
-        }
-
-        Assert.False(Renderer.UnhandledException.IsCompleted, Renderer.UnhandledException.IsCompleted ? (await Renderer.UnhandledException).ToString() : null);
-    }
-
     public static TheoryData<string, bool> ReadingMembers { get; } = new MatrixTheoryData<string, bool>(
         [
             nameof(ILyraJournalSource.GetCapabilitiesAsync), nameof(ILyraJournalSource.GetFilesAsync), nameof(ILyraJournalSource.ReadAsync),
@@ -292,6 +242,8 @@ public sealed class SystemJournalRobustnessTests : LyraBunitContext
         stage.WaitForAssertion(() => Assert.NotEmpty(stage.FindAll(".lyra-journal__waiting button")));
         var browser = ((DotNetObjectReference<JournalBrowser>)_script.Invocations["attach"][0].Arguments[1]!).Value;
         stage.Render(parameters => parameters.Add(component => component.Shown, false));
+        // Its last step: the live updates are stopped by then.
+        await Eventually.UntilAsync(() => _script.Invocations["detach"].Count > 0);
         var read = _journal.Queries.Count;
 
         await stage.InvokeAsync(() => browser.OnBrowserChangedAsync(true, true));

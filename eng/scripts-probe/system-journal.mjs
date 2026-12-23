@@ -1,7 +1,8 @@
 // LyraSystemJournalPage on its gallery page (lyra-system-journal.js), over the demonstration source that writes a line
 // every three seconds: at the top the new line comes in, further down (real wheel) it waits behind a button and nothing
 // moves, the button goes back to the top. The page is asked nothing while its tab is hidden. A purge asked by the
-// keyboard alone never loses the focus, a slow source included, and another source is shown from its top.
+// keyboard alone never loses the focus, a slow source included, nor does a rule that takes away the line it was asked
+// from, and another source is shown from its top.
 
 export async function systemJournalSteps(session, results) {
   const { evaluate, waitFor, check, mouse, pause } = session;
@@ -70,6 +71,43 @@ export async function systemJournalSteps(session, results) {
   await waitFor('la purge fermée par Échap', `${dialog} === null`);
   await evaluate(`${slow}.click()`);
 
+  // "Exclude lines like this one", the rule added, Escape: the line that opened the rules is gone. The focus goes to the
+  // first line left, to the menu of the page when none is, and never to the document. The second time the source is slow:
+  // the line only goes once the rules are closed and the focus is back on it.
+  const news = `document.querySelector('[aria-label="New lines"], [aria-label="Nouvelles lignes"]')`;
+  const search = "document.querySelector('.lyra-journal input[type=search]')";
+  const pageMenu = "document.querySelector('.lyra-journal .lyra-page-header__menu button')";
+  const excludeLast = async () => {
+    await evaluate(`[...${rows}].at(-1).querySelector('.lyra-overflow-menu button').focus({ preventScroll: true })`);
+    await session.key('Enter', 'Enter', 13, 0, '\r');
+    await waitFor('le menu de la ligne', "document.activeElement.getAttribute('role') === 'menuitem'");
+    await session.key('End', 'End', 35);
+    await session.key('Enter', 'Enter', 13, 0, '\r');
+    await waitFor('les règles ouvertes sur le texte de la ligne', `${dialog}?.querySelector('input')?.value.length > 0`);
+    await evaluate(`[...${dialog}.querySelectorAll('button')].find(button => /^(Add the rule|Ajouter la règle)$/.test(button.textContent.trim())).focus()`);
+    await session.key('Enter', 'Enter', 13, 0, '\r');
+  };
+  await evaluate(`(${news}.click(), ${search}.focus())`);
+  await session.type('Heartbeat 57');
+  await waitFor('les lignes cherchées', `${rows}.length === 2 && [...${rows}].every(row => row.textContent.includes('Heartbeat 57'))`, 10_000);
+  await excludeLast();
+  await waitFor('la dernière ligne écartée', `${rows}.length === 1`, 10_000);
+  await session.key('Escape', 'Escape', 27);
+  await waitFor('le focus sur la première ligne restante', `${dialog} === null && document.activeElement === ${rows}[0]`, 10_000);
+
+  await evaluate(`${search}.select()`);
+  await evaluate(`${search}.focus()`);
+  await session.type('Heartbeat 595');
+  await waitFor('la seule ligne cherchée', `${rows}.length === 1 && ${rows}[0].textContent.includes('Heartbeat 595')`, 10_000);
+  await evaluate(`${slow}.click()`);
+  await excludeLast();
+  await pause(300);
+  await session.key('Escape', 'Escape', 27);
+  await waitFor('le focus sur le menu du journal, sans ligne restante', `${dialog} === null && ${rows}.length === 0 && document.activeElement === ${pageMenu}`, 15_000);
+  await evaluate(`(${slow}.click(), ${news}.click(), ${search}.focus(), ${search}.select())`);
+  await session.key('Delete', 'Delete', 46);
+  await waitFor('toutes les lignes de retour', `${rows}.length > 6`, 15_000);
+
   // Another source while the reader is further down: its lines start at their top and the new ones come in; the first
   // scroll in them is heard, although the box scrolled before is gone without a word.
   await evaluate(`${viewport}.scrollIntoView({ block: 'center' })`);
@@ -97,5 +135,5 @@ export async function systemJournalSteps(session, results) {
   check(calls === 1, `Une page qui ne répond plus est encore appelée (${calls} appels).`);
 
   await session.visit('/components/back-to-top', '#back-to-top-demo');
-  step('journal système : la nouvelle ligne arrive en haut, attend derrière un bouton plus bas sans rien déplacer, rien n\'est lu onglet caché, la purge au clavier garde le focus, une autre source repart du haut');
+  step('journal système : la nouvelle ligne arrive en haut, attend derrière un bouton plus bas sans rien déplacer, rien n\'est lu onglet caché, la purge au clavier garde le focus, une ligne écartée le laisse aux lignes, une autre source repart du haut');
 }

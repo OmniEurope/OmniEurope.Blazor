@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Категория: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Журналните файлове, по-стари от посочения по-долу брой дни, се изтриват окончателно. Това не може да бъде отменено.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Изтриване на файлове, по-стари от (дни)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Файлове, по-стари от {0} дни, които ще бъдат изтрити окончателно: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Няма файл, по-стар от {0} дни: няма нищо за изтриване.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Файлове, по-стари от {0, plural, one {# ден} other {# дни}}, които ще бъдат изтрити окончателно: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Няма файл, по-стар от {0, plural, one {# ден} other {# дни}}: няма нищо за изтриване.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Изтрити журнални файлове: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Изтрити журнални файлове: {0}. Файлове, които не можаха да бъдат изтрити: {1}.</value></data>
 </root>

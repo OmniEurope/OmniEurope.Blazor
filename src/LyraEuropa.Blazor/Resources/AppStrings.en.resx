@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Category: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Log files older than the number of days below are deleted for good. This cannot be undone.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Delete files older than (days)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Files older than {0} days that will be deleted for good: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>No file is older than {0} days: nothing to delete.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Files older than {0, plural, one {# day} other {# days}} that will be deleted for good: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>No file is older than {0, plural, one {# day} other {# days}}: nothing to delete.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Log files deleted: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Log files deleted: {0}. Files that could not be deleted: {1}.</value></data>
 </root>

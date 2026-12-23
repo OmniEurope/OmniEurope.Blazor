@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Κατηγορία: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Τα αρχεία καταγραφής που είναι παλαιότερα από τον παρακάτω αριθμό ημερών διαγράφονται οριστικά. Αυτό δεν μπορεί να αναιρεθεί.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Διαγραφή αρχείων παλαιότερων από (ημέρες)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Αρχεία παλαιότερα των {0} ημερών που θα διαγραφούν οριστικά: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Κανένα αρχείο δεν είναι παλαιότερο των {0} ημερών: δεν υπάρχει τίποτα για διαγραφή.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Αρχεία παλαιότερα {0, plural, one {της # ημέρας} other {των # ημερών}} που θα διαγραφούν οριστικά: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Κανένα αρχείο δεν είναι παλαιότερο {0, plural, one {της # ημέρας} other {των # ημερών}}: δεν υπάρχει τίποτα για διαγραφή.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Αρχεία καταγραφής που διαγράφηκαν: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Αρχεία καταγραφής που διαγράφηκαν: {0}. Αρχεία που δεν ήταν δυνατό να διαγραφούν: {1}.</value></data>
 </root>

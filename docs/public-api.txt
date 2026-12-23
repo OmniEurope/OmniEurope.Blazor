@@ -2971,6 +2971,7 @@ property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.Perio
 property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.RulesContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.Source : LyraEuropa.Blazor.Components.Journal.ILyraJournalSource {get(public);set(public)} [Parameter, EditorRequired]
 property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.StateKey : System.String? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.Subtitle : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.TimeZone : System.TimeZoneInfo? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.Journal.LyraSystemJournalPage.Title : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraAccordion.ChildContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter]

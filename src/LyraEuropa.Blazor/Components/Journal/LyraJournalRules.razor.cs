@@ -4,7 +4,8 @@ namespace LyraEuropa.Blazor.Components.Journal;
 /// The exclusion rules of a journal: the list, with a switch, a change and a deletion for each, and the form that
 /// adds one, which counts the lines it would match while it is typed. <see cref="LyraSystemJournalPage"/> opens it in a
 /// dialog. Needs a <see cref="LyraComponentsHost"/> in the application, which draws the confirmation of a deletion and
-/// the notification of what a change became: a change goes to its end, and is told, even once the rules are closed.
+/// the notification of what a change became: a change goes to its end, on the source it was asked on, and is told, even
+/// once the rules are closed or show another source.
 /// </summary>
 public partial class LyraJournalRules : IDisposable
 {
@@ -14,6 +15,8 @@ public partial class LyraJournalRules : IDisposable
     private readonly string _patternId = $"lyra-journal-{Guid.NewGuid():N}";
     private readonly string _categoryId = $"lyra-journal-{Guid.NewGuid():N}";
     private ILyraJournalSource? _opened;
+    // Counts the sources shown, one that comes back included: a change asked before says nothing to the form of now.
+    private int _opening;
     private LyraJournalRuleList? _list;
     private LyraJournalRule? _edited;
     private string? _pattern;
@@ -43,7 +46,10 @@ public partial class LyraJournalRules : IDisposable
     [Parameter]
     public string? InitialPattern { get; set; }
 
-    /// <summary>Raised once a change applies, closed rules included: the lines the rules filter out are no longer the same.</summary>
+    /// <summary>
+    /// Raised once a change applies, even when the rules are closed or show another source by then: the lines the rules
+    /// filter out are no longer the same. The callback is the one given with the source the change was asked on.
+    /// </summary>
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
@@ -56,6 +62,9 @@ public partial class LyraJournalRules : IDisposable
             _match,
             _edited?.Rule.Enabled ?? true);
 
+    // Taken when an action starts, before anything is awaited.
+    private Target Shown => new(_opened!, _opening, OnChanged);
+
     /// <inheritdoc />
     protected override Task OnParametersSetAsync()
     {
@@ -65,8 +74,11 @@ public partial class LyraJournalRules : IDisposable
         }
 
         _opened = Source;
+        _opening++;
         _list = null;
         _failure = null;
+        _busy = false;
+        _refocus = false;
         Fill(null, null);
         _pattern = InitialPattern;
         return ReadAsync();
@@ -132,23 +144,27 @@ public partial class LyraJournalRules : IDisposable
         var draft = Draft!;
         var edited = _edited;
         return ChangeAsync(
-            async () =>
+            Shown,
+            source => edited is null
+                ? source.AddRuleAsync(draft, CancellationToken.None)
+                : source.UpdateRuleAsync(edited.Id, draft, CancellationToken.None),
+            edited is null ? "JournalRuleAdded" : "JournalRuleSaved",
+            () =>
             {
-                await (edited is null
-                    ? Source.AddRuleAsync(draft, CancellationToken.None)
-                    : Source.UpdateRuleAsync(edited.Id, draft, CancellationToken.None));
                 Fill(null, null);
                 _refocus = true;
-            },
-            edited is null ? "JournalRuleAdded" : "JournalRuleSaved");
+            });
     }
 
     private Task SwitchAsync(LyraJournalRule rule, bool enabled) => ChangeAsync(
-        () => Source.SetRuleEnabledAsync(rule.Id, enabled, CancellationToken.None),
+        Shown,
+        source => source.SetRuleEnabledAsync(rule.Id, enabled, CancellationToken.None),
         enabled ? "JournalRuleOn" : "JournalRuleOff");
 
     private async Task DeleteAsync(LyraJournalRule rule)
     {
+        // What the reader confirms is the rule of the source on screen now, whatever comes on screen meanwhile.
+        var target = Shown;
         var confirmed = await Overlays.ConfirmAsync(new LyraConfirmRequest(Localize("JournalRuleDelete"), Localize("JournalRuleDeleteConfirm", rule.Rule.Pattern))
         {
             ConfirmText = Localize("SettingsDangerActionText"),
@@ -161,26 +177,32 @@ public partial class LyraJournalRules : IDisposable
         }
 
         await ChangeAsync(
-            async () =>
+            target,
+            source => source.DeleteRuleAsync(rule.Id, CancellationToken.None),
+            "JournalRuleDeleted",
+            () =>
             {
-                await Source.DeleteRuleAsync(rule.Id, CancellationToken.None);
                 _refocus = true;
                 if (_edited?.Id == rule.Id)
                 {
                     Fill(null, null);
                 }
-            },
-            "JournalRuleDeleted");
+            });
     }
 
     // A change, then the list as the source now holds it: what is shown is never what was hoped for.
-    private async Task ChangeAsync(Func<Task> change, string done)
+    // The form, and what the change leaves in it (applied), only while it is still the one the change was asked in.
+    private async Task ChangeAsync(Target target, Func<ILyraJournalSource, Task> change, string done, Action? applied = null)
     {
-        _busy = true;
+        if (IsShown(target))
+        {
+            _busy = true;
+        }
+
         string? refusal = null;
         try
         {
-            await change();
+            await change(target.Source);
             Overlays.Notify(Localize(done), LyraSeverity.Success);
         }
         catch (Exception exception)
@@ -188,24 +210,38 @@ public partial class LyraJournalRules : IDisposable
             Log.LogWarning(exception, "A change of the exclusion rules failed.");
             refusal = JournalWords.FailureKey(exception);
         }
-        finally
+
+        if (IsShown(target))
         {
             _busy = false;
+            if (refusal is null)
+            {
+                applied?.Invoke();
+            }
+        }
+        else if (refusal is not null)
+        {
+            // The reader closed the rules or saw another source open meanwhile: the refusal is told where they are now.
+            Overlays.Notify(Localize(refusal), LyraSeverity.Danger, Localize("JournalRules"));
         }
 
         if (refusal is null)
         {
-            await OnChanged.InvokeAsync();
-        }
-        else if (_left.IsCancellationRequested)
-        {
-            // The reader closed the rules meanwhile: the refusal is told where they are now.
-            Overlays.Notify(Localize(refusal), LyraSeverity.Danger, Localize("JournalRules"));
+            await target.Changed.InvokeAsync();
         }
 
-        await ReadAsync();
-        _failure = refusal ?? _failure;
+        if (ReferenceEquals(target.Source, _opened))
+        {
+            await ReadAsync();
+        }
+
+        if (refusal is not null && IsShown(target))
+        {
+            _failure = refusal;
+        }
     }
+
+    private bool IsShown(Target target) => target.Opening == _opening && !_left.IsCancellationRequested;
 
     private async Task ReadAsync()
     {
@@ -219,7 +255,7 @@ public partial class LyraJournalRules : IDisposable
         string? failure = null;
         try
         {
-            list = await Source.GetRulesAsync(Draft, _left.Token);
+            list = await _opened!.GetRulesAsync(Draft, _left.Token);
         }
         catch (Exception exception)
         {
@@ -239,4 +275,7 @@ public partial class LyraJournalRules : IDisposable
             _failure = failure;
         }
     }
+
+    /// <summary>What an action was asked on: the source, the form it was shown with and who is told of a change.</summary>
+    private sealed record Target(ILyraJournalSource Source, int Opening, EventCallback Changed);
 }

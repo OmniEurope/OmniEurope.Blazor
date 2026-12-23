@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategori: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Logfiler, der er ældre end antallet af dage nedenfor, slettes permanent. Det kan ikke fortrydes.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Slet filer ældre end (dage)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Filer ældre end {0} dage, som slettes permanent: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ingen fil er ældre end {0} dage: intet at slette.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Filer ældre end {0, plural, one {# dag} other {# dage}}, som slettes permanent: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Ingen fil er ældre end {0, plural, one {# dag} other {# dage}}: intet at slette.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Slettede logfiler: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Slettede logfiler: {0}. Filer, der ikke kunne slettes: {1}.</value></data>
 </root>

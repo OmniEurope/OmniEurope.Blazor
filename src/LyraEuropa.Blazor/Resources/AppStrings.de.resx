@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategorie: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Protokolldateien, die älter sind als die unten angegebene Anzahl Tage, werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Dateien löschen, die älter sind als (Tage)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Dateien, die älter als {0} Tage sind und endgültig gelöscht werden: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Keine Datei ist älter als {0} Tage: nichts zu löschen.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Dateien, die älter als {0, plural, one {# Tag} other {# Tage}} sind und endgültig gelöscht werden: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Keine Datei ist älter als {0, plural, one {# Tag} other {# Tage}}: nichts zu löschen.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Gelöschte Protokolldateien: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Gelöschte Protokolldateien: {0}. Nicht löschbare Dateien: {1}.</value></data>
 </root>

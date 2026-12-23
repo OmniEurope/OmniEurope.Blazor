@@ -89,6 +89,13 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     public string? Title { get; set; }
 
     /// <summary>
+    /// The line of explanation of the header (<see cref="LyraPageHeader.Subtitle"/>): on its second line, or under it when
+    /// the header shows the breadcrumb of the application there. Null, the default, shows none.
+    /// </summary>
+    [Parameter]
+    public string? Subtitle { get; set; }
+
+    /// <summary>
     /// How far back the page starts, 72 hours by default; null for no start, the whole journal. The reader changes the
     /// period freely.
     /// </summary>
@@ -209,6 +216,11 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     /// <returns>A task that completes once the page holds nothing.</returns>
     public async ValueTask DisposeAsync()
     {
+        if (_left.IsCancellationRequested)
+        {
+            return;
+        }
+
         await _left.CancelAsync();
         StopFollowing();
         await LyraClipboardCopy.DisposeIfCreatedAsync(_clipboard);
@@ -292,13 +304,18 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     // The reader asked for other lines: the first block again, from the top, with the loading bar.
     private async Task RestartAsync()
     {
-        Forget();
-        if (Grid is { } grid)
+        if (Grid is { } grid && await ScrollToTopAsync(grid))
         {
-            await grid.ScrollToIndexAsync(0);
+            // Not before: an answer that lands while the browser scrolls would set the instant again, and the lines
+            // written since would be left out of what is asked now.
+            Forget();
             await grid.ReloadAsync();
         }
     }
+
+    // False when there is nothing left to read there: the circuit was lost, or the page or its source left, meanwhile.
+    private async Task<bool> ScrollToTopAsync(LyraDataGrid<LyraJournalEntry> grid) =>
+        await ScriptCall.RunAsync(() => grid.ScrollToIndexAsync(0)) == ScriptCallOutcome.Completed && ReferenceEquals(grid, Grid);
 
     private void Forget()
     {
@@ -375,10 +392,14 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
 
     private async Task ShowTabAsync(string? tab)
     {
+        var source = _opened;
         _excluded = tab == ExcludedTab;
         // The host first: its next render then carries the tab just chosen, not the one being left.
         await ExcludedChanged.InvokeAsync(_excluded);
-        await RestartAsync();
+        if (ReferenceEquals(source, _opened))
+        {
+            await RestartAsync();
+        }
     }
 
     // ---- live updates -----------------------------------------------------------------------
@@ -417,6 +438,7 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     private void StopFollowing()
     {
         _session.Cancel();
+        _session.Dispose();
         _follower?.Dispose();
         _follower = null;
         if (_watch is { } watch)
@@ -533,29 +555,40 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
 
     private async Task ShowNewestAsync()
     {
-        await _grid!.ScrollToIndexAsync(0);
-        await RefreshAsync();
+        if (await ScrollToTopAsync(_grid!))
+        {
+            await RefreshAsync();
+        }
     }
 
     // ---- actions ----------------------------------------------------------------------------
 
-    private Task OpenEntryAsync(LyraJournalEntry entry) => Overlays.OpenDialogAsync<LyraJournalEntryView>(
-        Localize("JournalView"),
-        new Dictionary<string, object?>
+    private Task OpenEntryAsync(LyraJournalEntry entry) => OpenDialogAsync<LyraJournalEntryView>(
+        "JournalView",
+        new()
         {
             [nameof(LyraJournalEntryView.Entry)] = entry,
             [nameof(LyraJournalEntryView.TimeZone)] = Zone
-        },
-        LyraDialogSize.Large);
+        });
 
-    private Task OpenRulesAsync(string? message) => Overlays.OpenDialogAsync<JournalRulesDialog>(
-        Localize("JournalRules"),
-        new Dictionary<string, object?>
+    private Task OpenRulesAsync(string? message) => OpenDialogAsync<JournalRulesDialog>(
+        "JournalRules",
+        new()
         {
             [nameof(JournalRulesDialog.Page)] = this,
             [nameof(JournalRulesDialog.InitialPattern)] = message is null ? null : JournalLineText.SuggestPattern(message, Can.MaxRulePatternLength)
-        },
-        LyraDialogSize.Large);
+        });
+
+    // While the dialog was open, its line may have left the page: filtered out by a new rule, or pushed out by newer ones.
+    private async Task OpenDialogAsync<TContent>(string title, Dictionary<string, object?> parameters)
+        where TContent : IComponent
+    {
+        await Overlays.OpenDialogAsync<TContent>(Localize(title), parameters, LyraDialogSize.Large);
+        if (!_left.IsCancellationRequested)
+        {
+            await _browser!.KeepFocusAsync();
+        }
+    }
 
     private async Task PurgeAsync()
     {
@@ -580,8 +613,9 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
             CancellationToken.None);
         if (!_left.IsCancellationRequested && ReferenceEquals(source, _opened))
         {
-            await ActAsync(() => ReadFilesAsync(source, _session.Token), _session.Token);
-            await RereadAsync();
+            var session = _session.Token;
+            await ActAsync(() => ReadFilesAsync(source, session), session);
+            await RereadAsync(source);
         }
     }
 
@@ -642,8 +676,9 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
         Overlays.Notify(Localize(LyraClipboardCopy.LabelKey(copied)), copied ? LyraSeverity.Success : LyraSeverity.Danger);
     }
 
-    /// <summary>The rules or the files changed: the same blocks again, where the reader is.</summary>
-    internal Task RereadAsync() => Grid?.RefreshAsync() ?? Task.CompletedTask;
+    /// <summary>The rules or the files of <paramref name="source"/> changed: the same blocks again, where the reader is, while they are its own.</summary>
+    internal Task RereadAsync(ILyraJournalSource source) =>
+        ReferenceEquals(source, _opened) && Grid is { } grid ? grid.RefreshAsync() : Task.CompletedTask;
 
     // Once the token is cancelled nobody waits for the outcome: a failure, which may only be that cancellation in the
     // words of the source, is then dropped.

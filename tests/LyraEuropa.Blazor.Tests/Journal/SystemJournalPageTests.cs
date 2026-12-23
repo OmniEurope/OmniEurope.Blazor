@@ -110,6 +110,27 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     }
 
     [Fact]
+    public void TheSubtitle_IsTheOneOfTheHeader()
+    {
+        var page = RenderPage(parameters => parameters.Add(component => component.Subtitle, "Logs of the shop"));
+        Assert.Equal("Logs of the shop", page.Find(".lyra-page-header__trail-text").TextContent);
+
+        Assert.Empty(RenderPage().FindAll(".lyra-page-header__trail-text"));
+    }
+
+    // The header shows the breadcrumb of the application by itself: the subtitle then goes under it.
+    [Fact]
+    public void TheSubtitle_LeavesTheSecondLineToTheBreadcrumbOfTheApplication()
+    {
+        Services.GetRequiredService<LyraBreadcrumbService>().Set(new LyraBreadcrumbEntry("Administration", "/admin"), new LyraBreadcrumbEntry("Logs"));
+
+        var page = RenderPage(parameters => parameters.Add(component => component.Subtitle, "Logs of the shop"));
+
+        Assert.Contains("Administration", page.Find(".lyra-page-header .lyra-breadcrumb").TextContent, StringComparison.Ordinal);
+        Assert.Equal("Logs of the shop", page.Find(".lyra-page-header__subtitle").TextContent);
+    }
+
+    [Fact]
     public async Task TheFilters_ReachTheSource()
     {
         _source.With(2);

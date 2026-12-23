@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategorija: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Il-fajls tar-reġistru eqdem min-numru ta' jiem ta' hawn taħt jitħassru għal dejjem. Dan ma jistax jitreġġa' lura.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Ħassar il-fajls eqdem minn (jiem)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Fajls eqdem minn {0} jum li se jitħassru għal dejjem: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>L-ebda fajl mhu eqdem minn {0} jum: m'hemm xejn x'jitħassar.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Fajls eqdem minn {0, plural, one {# jum} two {# jumejn} few {# ijiem} many {#-il jum} other {# jum}} li se jitħassru għal dejjem: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>L-ebda fajl mhu eqdem minn {0, plural, one {# jum} two {# jumejn} few {# ijiem} many {#-il jum} other {# jum}}: m'hemm xejn x'jitħassar.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Fajls tar-reġistru mħassra: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Fajls tar-reġistru mħassra: {0}. Fajls li ma setgħux jitħassru: {1}.</value></data>
 </root>

@@ -33,11 +33,12 @@ internal sealed class JournalRulesDialog : LyraComponentBase, IDisposable
         }
         else if (Page.Capabilities is { } capabilities)
         {
+            var source = Page.Source;
             builder.OpenComponent<LyraJournalRules>(5);
-            builder.AddComponentParameter(6, nameof(LyraJournalRules.Source), Page.Source);
+            builder.AddComponentParameter(6, nameof(LyraJournalRules.Source), source);
             builder.AddComponentParameter(7, nameof(LyraJournalRules.Capabilities), capabilities);
             builder.AddComponentParameter(8, nameof(LyraJournalRules.InitialPattern), InitialPattern);
-            builder.AddComponentParameter(9, nameof(LyraJournalRules.OnChanged), EventCallback.Factory.Create(Page, Page.RereadAsync));
+            builder.AddComponentParameter(9, nameof(LyraJournalRules.OnChanged), EventCallback.Factory.Create(Page, () => Page.RereadAsync(source)));
             builder.CloseComponent();
         }
 

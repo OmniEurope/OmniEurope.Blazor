@@ -1008,8 +1008,8 @@
   <data name="JournalRuleOnCategory" xml:space="preserve"><value>Kategorie: {0}</value></data>
   <data name="JournalPurgeMessage" xml:space="preserve"><value>Soubory protokolu starší než níže uvedený počet dnů se trvale smažou. Tuto akci nelze vrátit zpět.</value></data>
   <data name="JournalPurgeDays" xml:space="preserve"><value>Smazat soubory starší než (dny)</value></data>
-  <data name="JournalPurgePlan" xml:space="preserve"><value>Soubory starší než {0} dnů, které budou trvale smazány: {1} ({2}).</value></data>
-  <data name="JournalPurgeNothing" xml:space="preserve"><value>Žádný soubor není starší než {0} dnů: není co mazat.</value></data>
+  <data name="JournalPurgePlan" xml:space="preserve"><value>Soubory starší než {0, plural, one {# den} few {# dny} other {# dnů}}, které budou trvale smazány: {1} ({2}).</value></data>
+  <data name="JournalPurgeNothing" xml:space="preserve"><value>Žádný soubor není starší než {0, plural, one {# den} few {# dny} other {# dnů}}: není co mazat.</value></data>
   <data name="JournalPurged" xml:space="preserve"><value>Smazané soubory protokolu: {0}.</value></data>
   <data name="JournalPurgedPartly" xml:space="preserve"><value>Smazané soubory protokolu: {0}. Soubory, které se nepodařilo smazat: {1}.</value></data>
 </root>
