@@ -119,11 +119,38 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
         var value = result.GetProperty("value").GetString() ?? string.Empty;
         var start = result.GetProperty("selectionStart").GetInt32();
         var end = result.GetProperty("selectionEnd").GetInt32();
+        var before = owner.EditorValue;
         await owner.CommitAsync(owner.Clean(value));
         await owner.RenderAsync();
         await module.InvokeVoidAsync("restoreTextSelection", owner.SourceElement, start, end);
+        if (!string.Equals(before, owner.EditorValue, StringComparison.Ordinal))
+        {
+            await module.InvokeVoidAsync("announceEdit", owner.SourceElement);
+        }
+    }
+
+    /// <summary>
+    /// Counts the text area as unsaved input for the automatic reload of the update banner: what .NET writes in it
+    /// (undo, redo, a command of the host) raises no input event. Rendered first, so the text area holds the new text.
+    /// </summary>
+    internal async Task AnnounceEditAsync()
+    {
+        await owner.RenderAsync();
+        _ = await ScriptCall.RunAsync(async () =>
+        {
+            await using var module = await LyraScriptModule.ImportAsync(javaScript, InteropModulePath);
+            await module.InvokeVoidAsync("announceEdit", owner.SourceElement);
+        });
     }
 
     // Reached through ExecuteAsync only, which LyraHtmlEditor.RunBuiltInAsync calls when it is not locked.
-    private Task ApplyAsync(Func<string, string> transform) => owner.CommitAsync(owner.Clean(transform(owner.CurrentHtml)));
+    private async Task ApplyAsync(Func<string, string> transform)
+    {
+        var before = owner.EditorValue;
+        await owner.CommitAsync(owner.Clean(transform(owner.CurrentHtml)));
+        if (!string.Equals(before, owner.EditorValue, StringComparison.Ordinal))
+        {
+            await AnnounceEditAsync();
+        }
+    }
 }

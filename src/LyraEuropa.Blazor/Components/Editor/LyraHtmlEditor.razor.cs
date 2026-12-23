@@ -522,7 +522,31 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         }
 
         await CaptureVisualAsync();
-        await CommitAsync(Clean(html));
+        var clean = Clean(html);
+        if (string.Equals(CurrentValue, clean, StringComparison.Ordinal))
+        {
+            await CommitAsync(clean);
+            return;
+        }
+
+        await ReaderEditAsync(() => CommitAsync(clean));
+    }
+
+    // A value written here but the reader's doing: the script of the face shown announces it as unsaved input, the
+    // visual one with the value pushed to its surface, the source one once its text area holds it.
+    private async Task ReaderEditAsync(Func<Task> change)
+    {
+        var source = _mode == LyraHtmlEditorMode.Source;
+        if (!source)
+        {
+            Visual.MarkReaderEdit();
+        }
+
+        await change();
+        if (source)
+        {
+            await SourceFace.AnnounceEditAsync();
+        }
     }
 
     /// <summary>Takes a sanitised value as the new one, recorded as one undo step when it differs.</summary>
@@ -548,8 +572,12 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         await CaptureVisualAsync();
         if (_undo.TryPop(out var previous))
         {
-            _redo.Push(CurrentValue ?? string.Empty);
-            CurrentValue = previous;
+            await ReaderEditAsync(() =>
+            {
+                _redo.Push(CurrentValue ?? string.Empty);
+                CurrentValue = previous;
+                return Task.CompletedTask;
+            });
         }
     }
 
@@ -563,8 +591,12 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         await CaptureVisualAsync();
         if (_redo.TryPop(out var next))
         {
-            _undo.Push(CurrentValue ?? string.Empty);
-            CurrentValue = next;
+            await ReaderEditAsync(() =>
+            {
+                _undo.Push(CurrentValue ?? string.Empty);
+                CurrentValue = next;
+                return Task.CompletedTask;
+            });
         }
     }
 

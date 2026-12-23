@@ -10,7 +10,7 @@
 // Events of the editor reach .NET through the package's notify: a call that a lost circuit or a
 // released component rejects is dropped, nothing is left unhandled.
 import { notify } from './shared/notify.js';
-import { UNSAVED_INPUT_EVENT } from './shared/unsaved-input.js';
+import { announceEdit } from './shared/unsaved-input.js';
 
 const editors = new WeakMap();
 const statesByModel = new WeakMap();
@@ -144,7 +144,7 @@ export function mount(host, dotnet, options) {
     state.disposables.push(state.editor.onDidChangeModelContent(() => {
         if (!state.applying) {
             schedule(state);
-            host.dispatchEvent(new CustomEvent(UNSAVED_INPUT_EVENT, { bubbles: true, composed: true }));
+            announceEdit(host);
         }
     }));
     state.disposables.push(state.editor.onDidBlurEditorText(() => flush(state)));

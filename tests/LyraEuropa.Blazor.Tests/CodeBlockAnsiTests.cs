@@ -73,6 +73,21 @@ public sealed class CodeBlockAnsiTests : LyraBunitContext
         Assert.Equal(copied, Assert.Single(module.Invocations["copyText"]).Arguments[0]);
     }
 
+    [Fact]
+    public void Secret_IsMarkedSensitive_MaskedOrRevealed_OrdinaryCodeIsNot()
+    {
+        var block = Render<LyraCodeBlock>(parameters => parameters
+            .Add(component => component.Code, "sk-1234567890abcdef")
+            .Add(component => component.Secret, true));
+        Assert.True(block.Find("pre").HasAttribute("data-lyra-sensitive"));
+
+        block.Find(".lyra-code-block__reveal").Click();
+        Assert.True(block.Find("pre").HasAttribute("data-lyra-sensitive"));
+
+        block.Render(parameters => parameters.Add(component => component.Secret, false));
+        Assert.False(block.Find("pre").HasAttribute("data-lyra-sensitive"));
+    }
+
     [Theory]
     [InlineData(LyraAnsiMode.Render)]
     [InlineData(LyraAnsiMode.Hide)]

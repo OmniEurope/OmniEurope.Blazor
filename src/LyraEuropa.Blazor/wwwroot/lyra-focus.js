@@ -7,7 +7,7 @@
 // select (labels.js) and the tab strips (tabs.js).
 import { notify } from './shared/notify.js';
 
-export { activateDialog, activateWindow, focusBoundary, restoreFocus } from './focus/dialog.js';
+export { activateDialog, activateWindow, focusBoundary, keepFocus, restoreFocus } from './focus/dialog.js';
 export { attachPopover, detachPopover } from './focus/popover.js';
 export { attachFloatingList, detachFloatingList } from './focus/floating-list.js';
 export { attachComboInput, detachComboInput } from './focus/combo-input.js';

@@ -15,7 +15,7 @@
 // This entry module, the one the component imports (LyraModules.HtmlEditor), keeps the lifecycle,
 // the events, the selection reports and every export .NET calls. The document model and its
 // normalisation live in ./html-editor/model.js, the formatting commands in commands.js, the table
-// editing in tables.js, the text an extension proposes after the caret in suggestions.js and the
+// editing in tables.js, the key combinations in shortcut.js, the text an extension proposes after the caret in suggestions.js and the
 // passages a proofreader flags in proofreading.js.
 import {
     editors, allowedClasses, normalise, elementOf, caretOffset, placeCaret, joinInstead, insertHtmlAt, editorState, openSurface, cancelCharacterSearchEscape
@@ -23,8 +23,10 @@ import {
 import { describe, apply, readClipboard } from './html-editor/commands.js';
 import { startDrag, endDrag, placeDrop } from './html-editor/dragging.js';
 import { moveBetweenCells } from './html-editor/tables.js';
+import { combination } from './html-editor/shortcut.js';
 import { requestSuggestion, clearSuggestion, acceptSuggestion } from './html-editor/suggestions.js';
 import { circuitDown, notify } from './shared/notify.js';
+import { announceEdit } from './shared/unsaved-input.js';
 import { requestProofreading, proofreadAgain, clearProofreading, issueAt, replaceIssue, ignoreIssue } from './html-editor/proofreading.js';
 // The toolbar held to a number of rows, and the package tooltips of its controls.
 export { fitToolbar, unfit as unfitToolbar } from './html-editor/toolbar.js';
@@ -125,10 +127,12 @@ export function read(surface) {
     }
 
     state.sent = html;
+    announceEdit(surface);
     return html;
 }
 
-export function setHtml(surface, html) {
+// edited: the new value is the reader's doing (undo, redo, a command of the host), not a value the host chose.
+export function setHtml(surface, html, edited = false) {
     const state = editors.get(surface);
     if (!state) {
         return;
@@ -145,6 +149,10 @@ export function setHtml(surface, html) {
     state.range = null;
     if (offset >= 0) {
         placeCaret(surface, offset);
+    }
+
+    if (edited) {
+        announceEdit(surface);
     }
 
     report(state, true);
@@ -242,6 +250,7 @@ export function proofreadReplace(surface, text) {
     const state = editors.get(surface);
     if (state && replaceIssue(state, text ?? '')) {
         surface.focus({ preventScroll: true });
+        announceEdit(surface);
         schedule(state);
         requestProofreading(state, true);
     }
@@ -359,6 +368,11 @@ function settle(state) {
     tidy(state.surface);
     window.clearTimeout(state.timer);
     state.timer = 0;
+    // A command that changed nothing (copy) is no unsaved input.
+    if (state.surface.innerHTML !== state.sent) {
+        announceEdit(state.surface);
+    }
+
     state.sent = state.surface.innerHTML;
     remember(state);
     report(state, true);
@@ -453,34 +467,6 @@ function startElement(range) {
     }
 
     return elementOf(range.startContainer);
-}
-
-// "ctrl+alt+shift+key", as LyraHtmlEditorShortcut normalises it. Letters and digits are read from the
-// physical key, so a layout or Alt that changes the character still matches.
-function combination(event) {
-    let key = event.key.toLowerCase();
-    if (/^Key[A-Z]$/.test(event.code)) {
-        key = event.code.slice(3).toLowerCase();
-    }
-    else if (/^Digit[0-9]$/.test(event.code)) {
-        key = event.code.slice(5);
-    }
-
-    const parts = [];
-    if (event.ctrlKey || event.metaKey) {
-        parts.push('ctrl');
-    }
-
-    if (event.altKey) {
-        parts.push('alt');
-    }
-
-    if (event.shiftKey) {
-        parts.push('shift');
-    }
-
-    parts.push(key);
-    return parts.join('+');
 }
 
 export function dispose(surface) {
@@ -597,6 +583,7 @@ async function insertTransfer(state, html, text, source = null) {
     insertHtmlAt(state.surface, range, clean);
 
     tidy(state.surface);
+    announceEdit(state.surface);
     schedule(state);
     requestProofreading(state);
 }
@@ -606,6 +593,7 @@ function keydown(state, event) {
         if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
             event.preventDefault();
             acceptSuggestion(state);
+            announceEdit(state.surface);
             schedule(state);
             return;
         }

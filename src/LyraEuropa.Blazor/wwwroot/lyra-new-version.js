@@ -255,7 +255,8 @@ export function rememberVersion(version) {
 // does a form submission forget anything: a validation error, a refused or failed save leave the typed value in place.
 // Fields are input, textarea, select and any content-editable element, found through the event's path so that a field
 // inside an open shadow root counts; buttons and hidden inputs never count. A package component whose input no field
-// shows (Monaco) announces it from its host element (UNSAVED_INPUT_EVENT): that host counts as a field changed. Out of
+// shows (Monaco), or a change its script writes without an input event (the commands of the HTML editor), is announced
+// from its host element (UNSAVED_INPUT_EVENT): that element counts as a field changed. Out of
 // reach: fields inside a closed shadow root or an iframe, whose events reach the document without the field (the host
 // sets HoldReload for those), and input made before the banner's first interactive render.
 //
@@ -296,8 +297,14 @@ function fieldOf(event) {
 // The value of a field that receives beforeinput, the only event that records one: a text input, a text area or
 // editable content. A browser never sends beforeinput to a select, a checkbox or a radio (they fire input and change
 // only), so those count as changed without a value to compare and no branch reads theirs.
+// Editable content is compared by its markup: an empty line added, a word made bold or an image dropped leaves
+// its text as it was. A lone line break is what a browser leaves in content emptied by hand.
 function valueOf(field) {
-    return field.tagName === 'INPUT' || field.tagName === 'TEXTAREA' ? field.value : field.textContent;
+    if (field.tagName === 'INPUT' || field.tagName === 'TEXTAREA') {
+        return field.value;
+    }
+
+    return field.innerHTML === '<br>' ? '' : field.innerHTML;
 }
 
 // The elements a field is inside, its shadow hosts included, up to the document.

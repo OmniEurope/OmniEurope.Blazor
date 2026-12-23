@@ -98,6 +98,197 @@ public sealed class DataAnnotationsValidatorTests : LyraBunitContext
         protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) => new(null);
     }
 
+    public sealed class Booking : IValidatableObject
+    {
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+            [ValidationResult.Success!, new ValidationResult("Dates inversées"), ValidationResult.Success!];
+    }
+
+    public sealed class Own
+    {
+        [Even]
+        public int Seats { get; set; } = 3;
+
+        [Unwritten]
+        public int Rooms { get; set; }
+
+        [Formatted]
+        public int Beds { get; set; }
+
+        [Display(Name = "Nombre de lits"), ByMemberName]
+        public int Bunks { get; set; }
+
+        [Display(Name = "Nombre de places"), ByTemplate]
+        public int Places { get; set; }
+
+        [Display(Name = "Nombre de tables"), ByDisplayName]
+        public int Tables { get; set; }
+
+        [CustomValidation(typeof(Own), nameof(Refuse))]
+        public string Code { get; set; } = "x";
+
+        [CustomValidation(typeof(Own), nameof(RefuseWithoutMessage))]
+        public string Other { get; set; } = "x";
+
+        public static ValidationResult? Refuse(string value) => new("Code refusé : " + value);
+
+        public static ValidationResult? RefuseWithoutMessage(string value) => new(null);
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class EvenAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) =>
+            new("Un nombre pair de places est attendu.", [validationContext.MemberName!]);
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class UnwrittenAttribute : ValidationAttribute
+    {
+        public override bool IsValid(object? value) => false;
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class FormattedAttribute : ValidationAttribute
+    {
+        public override bool IsValid(object? value) => false;
+
+        public override string FormatErrorMessage(string name) => name + " : lits insuffisants";
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class ByMemberNameAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) =>
+            new(FormatErrorMessage(validationContext.MemberName!));
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class ByTemplateAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) => new(ErrorMessageString);
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class ByDisplayNameAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) =>
+            new(FormatErrorMessage(validationContext.DisplayName));
+    }
+
+    [Theory]
+    [InlineData(nameof(Own.Bunks), "Le champ Nombre de lits n'est pas valide.")]
+    [InlineData(nameof(Own.Places), "Le champ Nombre de places n'est pas valide.")]
+    [InlineData(nameof(Own.Tables), "Le champ Nombre de tables n'est pas valide.")]
+    public async Task AttributeFormattingTheFrameworkDefaultItself_GetsThePackageMessage(string property, string expected)
+    {
+        var model = new Own();
+        var context = new EditContext(model);
+        RenderValidator(context);
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, Single(context, model, property));
+    }
+
+    [Fact]
+    public async Task ValidatableObject_ReturningSuccess_DoesNotFailTheSubmit()
+    {
+        var model = new Booking();
+        var context = new EditContext(model);
+        RenderValidator(context);
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(["Dates inversées"], context.GetValidationMessages());
+    }
+
+    [Fact]
+    public async Task AttributeOfTheApplication_KeepsItsOwnMessage_AndOneWithoutGetsThePackageMessage()
+    {
+        var model = new Own();
+        var context = new EditContext(model);
+        RenderValidator(context, new DictionaryStringLocalizer(new Dictionary<string, string> { ["Code refusé : x"] = "Ce code est refusé." }));
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal("Un nombre pair de places est attendu.", Single(context, model, nameof(Own.Seats)));
+        Assert.Equal("Le champ Rooms n'est pas valide.", Single(context, model, nameof(Own.Rooms)));
+        Assert.Equal("Beds : lits insuffisants", Single(context, model, nameof(Own.Beds)));
+        Assert.Equal("Ce code est refusé.", Single(context, model, nameof(Own.Code)));
+        Assert.Equal("Le champ Other n'est pas valide.", Single(context, model, nameof(Own.Other)));
+    }
+
+    public sealed class Built
+    {
+        [EvenRange(2, 8)]
+        public int Even { get; set; } = 3;
+
+        [EvenRange(2, 8)]
+        public int Outside { get; set; } = 10;
+
+        [Percent]
+        public int Share { get; set; } = 101;
+
+        [Display(Name = "Taux"), PercentByMemberName]
+        public int Rate { get; set; } = 101;
+
+        [Agreed]
+        public string? Terms { get; set; }
+
+        [Inherited]
+        public int Level { get; set; }
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class EvenRangeAttribute(int minimum, int maximum) : RangeAttribute(minimum, maximum)
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) =>
+            value is int number && number % 2 != 0 ? new("Un nombre pair est attendu.") : base.IsValid(value, validationContext);
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class PercentAttribute() : RangeAttribute(0, 100);
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class PercentByMemberNameAttribute() : RangeAttribute(0, 100)
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) =>
+            new(FormatErrorMessage(validationContext.MemberName!));
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class AgreedAttribute : RequiredAttribute
+    {
+        public override string FormatErrorMessage(string name) => name + " : accord attendu";
+    }
+
+    private abstract class LevelRuleAttribute() : ValidationAttribute("{0} : niveau inconnu")
+    {
+        public override bool IsValid(object? value) => false;
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class InheritedAttribute : LevelRuleAttribute;
+
+    [Theory]
+    [InlineData(nameof(Built.Even), "Even number expected.")]
+    [InlineData(nameof(Built.Outside), "Le champ Outside doit être compris entre 2 et 8.")]
+    [InlineData(nameof(Built.Share), "Le champ Share doit être compris entre 0 et 100.")]
+    [InlineData(nameof(Built.Rate), "Le champ Taux doit être compris entre 0 et 100.")]
+    [InlineData(nameof(Built.Terms), "Terms : accord attendu")]
+    [InlineData(nameof(Built.Level), "Level : niveau inconnu")]
+    public async Task AttributeBuiltOnAnotherRule_KeepsItsOwnText_AndTheDefaultOfThatRuleGetsThePackageMessage(string property, string expected)
+    {
+        var model = new Built();
+        var context = new EditContext(model);
+        RenderValidator(context, new DictionaryStringLocalizer(new Dictionary<string, string> { ["Un nombre pair est attendu."] = "Even number expected." }));
+
+        await context.ValidateAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, Single(context, model, property));
+    }
+
     private IRenderedComponent<LyraDataAnnotationsValidator> RenderValidator(EditContext context, IStringLocalizer? localizer = null) =>
         Render<LyraDataAnnotationsValidator>(parameters => parameters
             .AddCascadingValue(context)

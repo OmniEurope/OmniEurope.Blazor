@@ -20,7 +20,10 @@ namespace LyraEuropa.Blazor.Components;
 /// <remarks>
 /// An attribute with its own <c>ErrorMessage</c> keeps it, looked up first in <see cref="Localizer"/>
 /// when one is given (so a bare resource key is translated). An attribute with an
-/// <c>ErrorMessageResourceType</c> is already localized by DataAnnotations and passes through.
+/// <c>ErrorMessageResourceType</c> is already localized by DataAnnotations and passes through. An
+/// attribute written outside DataAnnotations keeps the message its own code answers with, looked up the
+/// same way; one that answers none gets the package's "invalid" message, or, when it derives from one of
+/// the standard attributes, the package's message of that attribute.
 /// Field names come from <see cref="DisplayAttribute"/> or <see cref="DisplayNameAttribute"/>, then the
 /// property name, each looked up in <see cref="Localizer"/>. A <see cref="ValidationAttribute"/> on
 /// the model type itself (a <see cref="CustomValidationAttribute"/> comparing two dates, say) and the
@@ -83,7 +86,8 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
         AddModelErrors(model);
         if (model is IValidatableObject validatable)
         {
-            foreach (var result in validatable.Validate(new ValidationContext(model)))
+            // ValidationResult.Success is null: a model may return it among its results, as Validator allows.
+            foreach (var result in validatable.Validate(new ValidationContext(model)).Where(result => result is not null))
             {
                 // A message written as a resource key of the host is translated, as an attribute's is.
                 var message = result.ErrorMessage ?? string.Empty;
@@ -134,7 +138,7 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
             var requiredResult = required.GetValidationResult(value, context);
             if (requiredResult is not null)
             {
-                _messages.Add(field, Message(required, requiredResult, displayName, model));
+                _messages.Add(field, Message(required, requiredResult, displayName, property.Name, model));
                 return;
             }
         }
@@ -147,7 +151,7 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
                 continue;
             }
 
-            _messages.Add(field, Message(attribute, result, displayName, model));
+            _messages.Add(field, Message(attribute, result, displayName, property.Name, model));
         }
     }
 
@@ -181,7 +185,7 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
         }
     }
 
-    private string Message(ValidationAttribute attribute, ValidationResult result, string displayName, object model)
+    private string Message(ValidationAttribute attribute, ValidationResult result, string displayName, string property, object model)
     {
         if (attribute.ErrorMessageResourceType is not null)
         {
@@ -191,6 +195,11 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
         if (HasCustomMessage(attribute))
         {
             return Lookup(attribute.ErrorMessage!) ?? result.ErrorMessage!;
+        }
+
+        if (AnswersItsOwnText(attribute, result.ErrorMessage!, displayName, property))
+        {
+            return Lookup(result.ErrorMessage!) ?? result.ErrorMessage!;
         }
 
         return attribute switch
@@ -209,6 +218,48 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
             _ => Strings["DataAnnotationsInvalid", displayName],
         };
     }
+
+    // An attribute of the application (or of another library) keeps the message it answers with, one built on a
+    // framework rule (EvenRange : RangeAttribute) included. A default nobody chose is not its own: the framework's
+    // for any rule, the one DataAnnotations fills in for a rule that answers without any, or, unless the attribute
+    // formats its messages itself, that of the framework rule it derives from. The package's message replaces those.
+    private static bool AnswersItsOwnText(ValidationAttribute attribute, string message, string displayName, string property)
+    {
+        if (attribute is CustomValidationAttribute custom)
+        {
+            // A copy that validated nothing yet: the attribute itself formats the message its method last returned.
+            return message != new CustomValidationAttribute(custom.ValidatorType, custom.Method).FormatErrorMessage(displayName);
+        }
+
+        var framework = typeof(ValidationAttribute).Assembly;
+        if (attribute.GetType().Assembly == framework || IsDefaultMessage(new UnwrittenRuleAttribute(), message, displayName, property))
+        {
+            return false;
+        }
+
+        var rule = attribute.GetType();
+        while (rule.Assembly != framework)
+        {
+            rule = rule.BaseType!;
+        }
+
+        // Which class the messages are formatted by: the attribute's own code, or the framework's.
+        Func<string, string> format = attribute.FormatErrorMessage;
+        return rule == typeof(ValidationAttribute)
+            || format.Method.DeclaringType!.Assembly != framework
+            || !IsDefaultMessage(attribute, message, displayName, property);
+    }
+
+    // The default of a rule for this field: with its displayed name, with the name of the property (a rule answering
+    // FormatErrorMessage(context.MemberName)), or not filled in at all (a rule answering ErrorMessageString).
+    private static bool IsDefaultMessage(ValidationAttribute rule, string message, string displayName, string property) =>
+        message == rule.FormatErrorMessage(displayName)
+        || message == rule.FormatErrorMessage(property)
+        || message == rule.FormatErrorMessage("{0}");
+
+    // A rule with nothing of its own: its message is the framework's default, in the culture of the moment.
+    [AttributeUsage(AttributeTargets.Property)]
+    private sealed class UnwrittenRuleAttribute : ValidationAttribute;
 
     // The DataType-based attributes (e-mail, URL, phone, credit card) fill ErrorMessage with their own
     // English default in their constructor, so a non-empty ErrorMessage alone does not mean the model
