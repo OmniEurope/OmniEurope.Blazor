@@ -54,9 +54,11 @@ export function disposeTabs(tablist) {
 
 // A tab strip never wraps, so it has to say when it hides tabs off either edge. The strip carries
 // data-lyra-overflow-start / -end, which the stylesheet turns into the fade, and the two chevron
-// buttons are unhidden with it. Both go out at the stops, so reaching an end is visible.
+// buttons are unhidden with it. Both go out at the stops, so reaching an end is visible. The selected
+// tab is brought into view, so a page opened on a far tab shows which one it is on.
 export function configureTabsOverflow(strip) {
-    configureOverflow(strip, '.lyra-tabs__viewport', '.lyra-tabs__scroll--start', '.lyra-tabs__scroll--end');
+    configureOverflow(strip, '.lyra-tabs__viewport', '.lyra-tabs__scroll--start', '.lyra-tabs__scroll--end', false,
+        { selector: '[role="tab"][aria-selected="true"]', state: 'aria-selected' });
 }
 
 // A scrolling LyraStack row works the same way: no scrollbar, a chevron on each side that still
@@ -84,7 +86,8 @@ export function disposeSidebarOverflow(panel) {
 const OVERFLOW_STOP = 2;
 const OVERFLOW_LIGHT = 4;
 
-function configureOverflow(strip, viewportSelector, startSelector, endSelector, upright = false, chosenSelector = null) {
+// `chosen`, when the strip has a chosen item: its selector, and the attribute that says it is chosen.
+function configureOverflow(strip, viewportSelector, startSelector, endSelector, upright = false, chosen = null) {
     if (!strip || tabOverflow.has(strip)) {
         return;
     }
@@ -154,12 +157,12 @@ function configureOverflow(strip, viewportSelector, startSelector, endSelector, 
     // The chosen item is shown once, when the strip is first laid out (a strip drawn hidden has no width
     // yet), then again each time another item is chosen or the items are replaced; never on a plain scroll
     // or resize, which would take the strip back from the reader.
-    let chosenUnseen = chosenSelector !== null;
+    let chosenUnseen = chosen !== null;
     const revealChosen = () => {
-        const chosen = chosenUnseen && viewport.clientWidth > 0 ? viewport.querySelector(chosenSelector) : null;
-        if (chosen) {
+        const item = chosenUnseen && viewport.clientWidth > 0 ? viewport.querySelector(chosen.selector) : null;
+        if (item) {
             chosenUnseen = false;
-            bringIntoView(chosen);
+            bringIntoView(item);
         }
     };
 
@@ -202,14 +205,14 @@ function configureOverflow(strip, viewportSelector, startSelector, endSelector, 
     observer?.observe(viewport);
     const mutations = typeof MutationObserver === 'undefined' ? null : new MutationObserver(records => {
         // An item chosen, or items added or replaced; not a change inside an item, such as its icon.
-        if (chosenSelector !== null && records.some(record => record.type === 'attributes' || record.target === viewport)) {
+        if (chosen !== null && records.some(record => record.type === 'attributes' || record.target === viewport)) {
             chosenUnseen = true;
             revealChosen();
         }
 
         update();
     });
-    mutations?.observe(viewport, { childList: true, subtree: true, ...(chosenSelector === null ? {} : { attributeFilter: ['aria-checked'] }) });
+    mutations?.observe(viewport, { childList: true, subtree: true, ...(chosen === null ? {} : { attributeFilter: [chosen.state] }) });
 
     tabOverflow.set(strip, { viewport, start, end, onStart, onEnd, update, reveal, observer, mutations });
     revealChosen();
@@ -222,7 +225,8 @@ export function disposeScrollOverflow(strip) {
 
 // LyraSelectBar: same chevrons, no scrollbar, and the chosen option in view.
 export function configureSelectBarOverflow(strip) {
-    configureOverflow(strip, ':scope > .lyra-select-bar__viewport', ':scope > .lyra-select-bar__scroll--start', ':scope > .lyra-select-bar__scroll--end', false, '[role="radio"][aria-checked="true"]');
+    configureOverflow(strip, ':scope > .lyra-select-bar__viewport', ':scope > .lyra-select-bar__scroll--start', ':scope > .lyra-select-bar__scroll--end', false,
+        { selector: '[role="radio"][aria-checked="true"]', state: 'aria-checked' });
 }
 
 export function disposeTabsOverflow(strip) {

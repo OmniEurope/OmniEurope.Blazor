@@ -277,18 +277,52 @@ export async function overlaySteps(session, results) {
   await waitFor('la bande revenue vers le début', `Math.abs(document.getElementById(${JSON.stringify(scroller)}).scrollLeft) < ${Math.abs(middle)}`);
   step('bande défilante menée par ses chevrons à 375 px');
 
-  // 8. The page header's title strip on a phone: the demo title is short, so the probe lengthens it the
-  // way a late value would; the chevron then scrolls it and the module watches that scroll.
+  // 8. A long title of the page header. On a phone it wraps and is read whole, with no chevron, a very long
+  // single word breaking rather than widening the page, the "Show more" toggle still in reach; on a wider
+  // screen it keeps its line and the chevron scrolls it, the module watching that scroll. The demo title is
+  // short, so the probe lengthens it the way a late value would.
   await session.visit('/components/details', '#details-shell .lyra-page-header__title');
   const title = '#details-shell .lyra-page-header__title';
   const shortTitle = await evaluate(`document.querySelector(${JSON.stringify(title)}).textContent`);
-  await evaluate(`document.querySelector(${JSON.stringify(title)}).textContent = 'srv-paris-01-production-europe-ouest-grappe-principale-noeud-de-calcul-numero-quarante-deux'`);
+  const setTitle = async text => {
+    await evaluate(`document.querySelector(${JSON.stringify(title)}).firstChild.data = ${JSON.stringify(text)}`);
+    await pause(300);
+  };
+  const titleState = () => evaluate(`(() => {
+    const element = document.querySelector(${JSON.stringify(title)});
+    const header = element.closest('.lyra-page-header');
+    const box = element.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const lines = [...range.getClientRects()];
+    const shown = candidate => !!candidate && candidate.getClientRects().length > 0;
+    const inWindow = candidate => shown(candidate) && candidate.getBoundingClientRect().left >= -0.5 && candidate.getBoundingClientRect().right <= innerWidth + 0.5;
+    const frame = header.querySelector('.lyra-page-header__frame').getBoundingClientRect();
+    return {
+      lines: new Set(lines.map(line => Math.round(line.top))).size,
+      cut: element.scrollWidth > element.clientWidth + 1 || lines.some(line => line.left < box.left - 1 || line.right > box.right + 1),
+      under: box.bottom > frame.bottom + 0.5,
+      arrows: [...header.querySelectorAll('.lyra-page-header__scroll')].filter(shown).length,
+      wider: document.documentElement.scrollWidth - innerWidth,
+      toggle: inWindow(header.querySelector('.lyra-page-header__toggle'))
+    };
+  })()`);
+  for (const text of ['srv-paris-01 production Europe ouest, grappe principale, noeud de calcul numero quarante-deux', 'Anticonstitutionnellement'.repeat(3)]) {
+    await setTitle(text);
+    const read = await titleState();
+    check(read.lines > 1 && !read.cut && !read.under && read.arrows === 0, `À 375 px le titre long n'est pas lu en entier sur plusieurs lignes : ${JSON.stringify(read)}.`);
+    check(read.wider <= 0 && read.toggle, `À 375 px le titre long élargit la page ou chasse « Voir plus » : ${JSON.stringify(read)}.`);
+  }
+  step('titre d\'en-tête long, mot unique compris, entier sur plusieurs lignes à 375 px, sans chevron');
+
+  await send('Emulation.setDeviceMetricsOverride', { width: 768, height: 900, deviceScaleFactor: 1, mobile: false });
+  await setTitle('srv-paris-01-production-europe-ouest-grappe-principale-noeud-de-calcul-numero-quarante-deux');
   await waitFor('le chevron de fin du titre', `document.querySelector('#details-shell .lyra-page-header__scroll--end')?.getClientRects().length > 0`);
   await clickOn('#details-shell .lyra-page-header__scroll--end');
   await waitFor('le titre défilé', `Math.abs(document.querySelector(${JSON.stringify(title)}).scrollLeft) > 10`);
   await waitFor('le chevron de début du titre', `document.querySelector('#details-shell .lyra-page-header__scroll--start')?.getClientRects().length > 0`);
-  await evaluate(`document.querySelector(${JSON.stringify(title)}).textContent = ${JSON.stringify(shortTitle)}`);
-  step('titre d\'en-tête long défilé par son chevron à 375 px');
+  await setTitle(shortTitle);
+  step('titre d\'en-tête long défilé par son chevron à 768 px');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   await pause(300);
 

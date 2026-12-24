@@ -143,6 +143,47 @@ export async function chevronSteps(session, results) {
   check(chosen.inside && chosen.covered === 0, `Le choix retenu d'une barre étroite n'est pas en vue : ${JSON.stringify(chosen)}.`);
   check(chosen.page.every(offset => offset === 0) && !chosen.focused, `Amener le choix en vue a bougé la page ou le focus : ${JSON.stringify(chosen)}.`);
   step('barre de choix étroite : choix retenu en vue au chargement, page et focus inchangés');
+
+  // 6. A page opened directly on a far tab, on a phone, then a tab selected by the page's own code: the tab
+  // is in view and clear of the chevrons, the page has not moved up or down, the focus was not taken. Once in
+  // each writing direction.
+  const selectedTab = strip => `(() => {
+    const view = ${strip}.querySelector('.lyra-tabs__viewport');
+    const box = view.getBoundingClientRect();
+    const tab = view.querySelector('[role="tab"][aria-selected="true"]');
+    const item = tab.getBoundingClientRect();
+    const covered = [...${strip}.querySelectorAll('.lyra-tabs__strip .lyra-tabs__scroll')].filter(chevron => !chevron.hidden).map(chevron => chevron.getBoundingClientRect()).filter(edge => edge.left < item.right - 0.5 && edge.right > item.left + 0.5).length;
+    return { tab: tab.textContent.trim(), overflow: view.scrollWidth - view.clientWidth, inView: item.left >= box.left - 0.5 && item.right <= box.right + 0.5, covered, page: [scrollX, scrollY], focused: view.contains(document.activeElement), direction: getComputedStyle(view).direction };
+  })()`;
+  const far = "document.getElementById('tabs-overflow')";
+  // The innermost tabs around that strip: the gallery page's own tabs hold the demonstration too.
+  const driven = "document.querySelector('[aria-label=\"Sections of the file\"]').closest('.lyra-tabs')";
+  const inView = seen => seen.overflow > 20 && seen.inView && seen.covered === 0 && !seen.focused;
+  for (const direction of ['ltr', 'rtl']) {
+    await session.visit('/components/badges', '.lyra-badge');
+    await evaluate(`document.documentElement.setAttribute('dir', '${direction}')`);
+    await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 800, deviceScaleFactor: 1, mobile: false });
+    await evaluate("Blazor.navigateTo('/components/tabs?tab=document-12')");
+    await waitFor('les onglets ouverts sur le douzième', `${far}?.querySelector('[role="tab"][aria-selected="true"]')?.textContent.trim() === 'Document 12'`);
+    await pause(400);
+    const first = await evaluate(selectedTab(far));
+    check(first.direction === direction && inView(first), `L'onglet lointain d'une page ouverte dessus n'est pas en vue (${direction}) : ${JSON.stringify(first)}.`);
+    check(first.page.every(offset => offset === 0), `Amener l'onglet en vue a fait défiler la page (${direction}) : ${JSON.stringify(first)}.`);
+    // The settings' bar drives the first strip from outside; a narrower window makes its four tabs overflow.
+    await send('Emulation.setDeviceMetricsOverride', { width: 250, height: 800, deviceScaleFactor: 1, mobile: false });
+    await pause(300);
+    for (const [position, name] of [[3, 'Archive'], [0, 'Summary']]) {
+      const before = await evaluate('[scrollX, scrollY]');
+      await evaluate(`document.querySelector('.lyra-settings-section [role="radiogroup"]').querySelectorAll('[role="radio"]')[${position}].click()`);
+      await waitFor(`l'onglet ${name} choisi par la page`, `${driven}.querySelector('[role="tab"][aria-selected="true"]').textContent.trim().startsWith('${name}')`);
+      await pause(400);
+      const later = await evaluate(selectedTab(driven));
+      check(inView(later), `L'onglet ${name}, choisi par la page, n'est pas en vue (${direction}) : ${JSON.stringify(later)}.`);
+      check(later.page[0] === before[0] && later.page[1] === before[1], `Amener l'onglet ${name} en vue a fait défiler la page (${direction}) : ${JSON.stringify({ before, later })}.`);
+    }
+  }
+  await evaluate("document.documentElement.removeAttribute('dir')");
+  step('onglet choisi en vue à l\'ouverture d\'une page sur un onglet lointain et après un choix par le code, à 375 px, dans les deux sens d\'écriture, page et focus inchangés');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   await pause(200);
 }

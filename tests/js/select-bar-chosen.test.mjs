@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { installDom, packageScriptUrl } from './dom-stub.mjs';
 
-// The chosen option of a LyraSelectBar too wide for its place is brought into view (focus/tabs.js,
-// configureSelectBarOverflow). Only the sums are proved here, over boxes laid out by hand; the real layout
-// is the business of the browser probe (eng/scripts-probe/chevrons.mjs).
+// The chosen option of a LyraSelectBar too wide for its place, and the selected tab of a LyraTabs strip,
+// are brought into view (focus/tabs.js, configureSelectBarOverflow and configureTabsOverflow). Only the
+// sums are proved here, over boxes laid out by hand; the real layout is the business of the browser probe
+// (eng/scripts-probe/chevrons.mjs).
 
 const { configureSelectBarOverflow, configureTabsOverflow, disposeTabsOverflow } = await import(packageScriptUrl('focus/tabs.js'));
 
@@ -114,10 +115,70 @@ test('an option chosen later, or options that arrive later, are brought into vie
     disposeTabsOverflow(bar.root);
 });
 
-test('a tab strip keeps its own place', () => {
-    const tabs = strip({ chosen: 4, prefix: 'lyra-tabs' });
+// A tab strip of `count` tabs of 100 px in a box of `width` px, built as LyraTabs renders it: each tab
+// button in a wrapper of its own, the selected one marked aria-selected.
+function tabStrip({ selected, width = 250, count = 5 }) {
+    const items = Array.from({ length: count }, (_, index) =>
+        dom.el('button', { role: 'tab', 'aria-selected': String(index === selected) }));
+    const viewport = dom.el('div', { class: 'lyra-tabs__viewport' }, ...items.map(item => dom.el('div', { class: 'lyra-tabs__item' }, item)));
+    let place = 0;
+    let size = width;
+    const moves = [];
+    Object.defineProperties(viewport, {
+        clientWidth: { get: () => size },
+        scrollWidth: { get: () => count * ITEM },
+        scrollLeft: { get: () => place, set: value => { place = Math.max(0, Math.min(count * ITEM - size, value)); } }
+    });
+    viewport.scrollBy = ({ left, behavior }) => { moves.push(behavior); viewport.scrollLeft = place + left; };
+    viewport.getBoundingClientRect = () => box(0, size);
+    items.forEach((item, index) => { item.getBoundingClientRect = () => box(index * ITEM - place, ITEM); });
+    const start = dom.el('button', { class: 'lyra-tabs__scroll--start' });
+    const end = dom.el('button', { class: 'lyra-tabs__scroll--end' });
+    start.getBoundingClientRect = () => box(0, CHEVRON);
+    end.getBoundingClientRect = () => box(size - CHEVRON, CHEVRON);
+    const root = dom.el('div', {}, start, viewport, end);
+    dom.body.append(root);
+    const select = index => {
+        items.forEach((item, each) => item.setAttribute('aria-selected', String(each === index)));
+        mutate([{ type: 'attributes', target: items[index] }]);
+    };
+    const inView = index => {
+        const { left, right } = items[index].getBoundingClientRect();
+        return left >= (start.hidden ? 0 : CHEVRON) && right <= size - (end.hidden ? 0 : CHEVRON);
+    };
+    return { root, viewport, items, moves, select, inView, setWidth: value => { size = value; } };
+}
+
+test('the selected tab is in view and clear of the chevrons as soon as the strip is set up, the focus untouched', () => {
+    for (const selected of [0, 1, 2, 3, 4]) {
+        const tabs = tabStrip({ selected });
+        const focused = document.activeElement;
+        configureTabsOverflow(tabs.root);
+        assert.ok(tabs.inView(selected), `tab ${selected}, scrolled by ${tabs.viewport.scrollLeft}`);
+        assert.ok(tabs.moves.every(behavior => behavior === 'instant'));
+        assert.equal(document.activeElement, focused);
+        assert.ok(tabs.items.every(item => !item.focused));
+        disposeTabsOverflow(tabs.root);
+    }
+});
+
+test('a tab selected later is brought into view, and so is one of a strip laid out only after; a scroll is not undone', () => {
+    const tabs = tabStrip({ selected: 0 });
     configureTabsOverflow(tabs.root);
-    assert.deepEqual(observed, { childList: true, subtree: true });
-    mutate([{ type: 'childList', target: tabs.viewport }]);
+    assert.deepEqual(observed, { childList: true, subtree: true, attributeFilter: ['aria-selected'] });
+    tabs.select(4);
+    assert.ok(tabs.inView(4));
+    // The reader scrolls back by hand: a resize, or a change inside a tab, leaves the strip where it is.
+    tabs.viewport.scrollLeft = 0;
+    tabs.viewport.fire('scroll', {});
+    resize();
+    mutate([{ type: 'childList', target: tabs.items[4] }]);
     assert.equal(tabs.viewport.scrollLeft, 0);
+
+    const hidden = tabStrip({ selected: 3, width: 0 });
+    configureTabsOverflow(hidden.root);
+    assert.equal(hidden.moves.length, 0);
+    hidden.setWidth(250);
+    resize();
+    assert.ok(hidden.inView(3));
 });
