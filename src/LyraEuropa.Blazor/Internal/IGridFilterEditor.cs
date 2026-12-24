@@ -11,6 +11,8 @@ internal interface IGridFilterEditor<TItem>
 
     IReadOnlyList<string> DistinctFilterValues(LyraDataGridColumnDefinition<TItem> column);
 
+    void ForgetValues();
+
     bool ShowsDateText(LyraDataGridColumnDefinition<TItem> column);
 
     bool HoldsRange(LyraDataGridColumnDefinition<TItem> column, bool inPanel);

@@ -3,11 +3,13 @@
 @inherits LyraComponentBase
 @implements IAsyncDisposable
 
+@* aria-disabled is always written: a browser hands the "true" of a branch down to the items in it that write none. *@
 <div @attributes="AdditionalAttributes"
      id="@Id"
      class="@Css("lyra-tree__item", Selected ? "lyra-tree__item--selected" : null)"
      role="treeitem"
      aria-selected="@(Selected ? "true" : "false")"
+     aria-disabled="@(Disabled ? "true" : "false")"
      aria-expanded="@(HasChildren ? (_expanded ? "true" : "false") : null)"
      tabindex="0"
      @onkeydown="HandleKeyDownAsync"

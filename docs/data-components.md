@@ -420,6 +420,10 @@ The controls of `Combo`, `MultiSelect`, `Date` and `DateRange` are also public, 
 
 Placed by hand, their parameters are as follows. `LyraDataGridFilterCombo.Suggestions` (`IReadOnlyList<string>`) lists the candidates under the input, reduced to those that contain the typed text (case and accents ignored); `MaxSuggestions` (50 by default) bounds the number of rendered suggestions and `Placeholder` is the hint text of the input. `LyraDataGridFilterMultiSelect.Suggestions` lists the values of the checkable list; `MaxSuggestions` (200 by default) bounds the number of options rendered at once and `Placeholder` is the text of the search box, repeated in the collapsed summary as long as nothing is checked. `LyraDataGridFilterDateRange.IncludesTime` (false by default) makes the reader choose the hours in addition to the day.
 
+The distinct values of `Select`, `Combo` and `MultiSelect` are read from `Items` and kept, so a large grid does not
+read every row at each render. They are read again when the host renders the grid again (rows changed inside the same
+list included), when `Items` changes list or count, when the columns change, and when a row edit is saved or cancelled.
+
 `FilterSearchable` adds a search box above a `MultiSelect` list (the `Filterable` of
 that list), for a column whose catalogue is too long to scan by eye. The other shapes
 ignore it. `FormatFilterValue` gives the text displayed for each candidate value (the translated name of an
@@ -478,6 +482,9 @@ like any other filter.
   a change of `AllGroupsExpanded` by the host takes over again. A paginated grid counts its pages in data
   rows: closing the groups does not change the number of pages. A virtualized grid recomputes its slots (a closed
   group is only a header slot).
+- A group naming a column the grid no longer has (an old saved state) groups nothing; its chip shows the key and
+  removes it. Group values need no order of their own: values of one comparable type keep it, any other values, and
+  values of several types in one column, are ordered by their texts.
 - `GroupLabel` (`Func<object?, int, string>?`) writes the text of a group header from the group value and its row count; null, the header shows `Title : value (count)`.
 
 ### Aggregates and group footers
@@ -892,11 +899,26 @@ Chromium: drag, Escape, frozen boundary, keyboard and focus, hiding, reload, res
 (`aria-multiselectable`), the selection being bound by `Value`/`ValueChanged`; `Label` (`string?`) names it.
 Each entry (`role="treeitem"`) declares its children in its content or loads them on demand at its
 first opening (loading state announced, failure signalled and reported through `OnLoadError`), including
-when it is open from the start. With the keyboard, Right expands, Left
-collapses (the reverse in a right-to-left page: Left expands and Right collapses, the script
-reading the actual direction of the tree before .NET receives the key), Enter and Space select without bubbling up to the ancestor ([accessibility-contract.md](contracts/accessibility-contract.md)).
+when it is open from the start.
+
+**Keyboard** (the WAI-ARIA tree pattern, [accessibility-contract.md](contracts/accessibility-contract.md)). The tree is a
+single tab stop: Tab enters on the selected entry (the first one without a selection), then on the entry last left, and
+the buttons of a row are not tab stops of their own. Up and Down move to the previous and next entry on screen, Home and
+End to the first and last. Right opens a closed branch, then enters its first child; Left closes an open branch, and
+otherwise goes to the parent entry (the two are swapped in a right-to-left page). Enter and Space select, without bubbling
+up to the ancestor. `lyra-tree.js` moves the focus: without it, every entry stays a tab stop, and Right and Left still
+open and close.
 
 `LyraTreeItem.LoadChildren` (`Func<CancellationToken, Task>?`) loads the children at the first opening of the entry, which the host then renders in `ChildContent`; a newer opening cancels a load still in progress.
+The branch is loaded once. It is loaded again when the entry receives another loader: another method, or another
+object's. A lambda written in the markup of a loop, `token => LoadAsync(node, token)`, is a new delegate at each render
+of the host. It counts as the same loader while `Value` does not change and the local variables it captures hold the
+same objects; texts, numbers and structures are compared by content. Nodes rebuilt by a refresh are therefore loaded
+again, even under the same `Value` and `@key`, and even when their `Equals` calls them equal.
+
+Two consequences. An object made at each render (`var node = new Node(path)` in the loop) loads an open branch at each
+render, even when only another lambda of the same block captures it: keep such objects in a field. A field or parameter of the host read by the lambda is not a captured variable: when
+it changes (a search text, for example), copy it to a local variable that the lambda uses, or give the entry a new `@key`.
 
 ### Enriched row
 
@@ -932,8 +954,9 @@ new parent in its data, then renders the tree again (one `@key` per entry keeps 
   root carries `lyra-tree--dragging` during the drag. No `style` attribute.
 - **Script and CSP.** `lyra-tree.js` (`attachTreeDrag`, `detachTreeDrag`) only gives the drag the
   data that some browsers require to start it; the state stays in .NET, without an inline
-  handler. It also swaps the two horizontal arrows of a right-to-left page before .NET
-  receives them (`attachTreeKeys`, `detachTreeKeys`), and is therefore loaded for any tree, drag and drop or not.
+  handler. It also moves the focus with the arrows, Home and End, keeps the tree a single tab stop and swaps the two
+  horizontal arrows of a right-to-left page before .NET receives them (`attachTreeKeys`, `detachTreeKeys`), and is
+  therefore loaded for any tree, drag and drop or not.
 - **Limits.** No keyboard equivalent: a host that needs one offers its own "Move to" action.
   No drop between two entries nor at the root: the drop is made on an entry, which becomes the parent.
   Verified in Chromium; a drag that starts on the button of the row is not guaranteed in all

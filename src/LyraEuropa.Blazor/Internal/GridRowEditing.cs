@@ -71,6 +71,7 @@ internal sealed class GridRowEditing<TItem>(IGridHost<TItem> grid) : IGridRowEdi
     {
         _editedKeys.Remove(grid.ItemKey(item));
         await grid.OnRowUpdate.InvokeAsync(item);
+        grid.FilterEditor.ForgetValues();
         grid.Render();
     }
 
@@ -78,6 +79,7 @@ internal sealed class GridRowEditing<TItem>(IGridHost<TItem> grid) : IGridRowEdi
     {
         _editedKeys.Remove(grid.ItemKey(item));
         await grid.OnRowEditCancel.InvokeAsync(item);
+        grid.FilterEditor.ForgetValues();
         grid.Render();
     }
 }

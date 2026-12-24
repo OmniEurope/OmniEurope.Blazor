@@ -12,6 +12,8 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
     private CancellationTokenSource? _loadCancellation;
     private bool? _observedExpanded;
     private Func<CancellationToken, Task>? _observedLoader;
+    private DelegateCaptures? _loaderCaptures;
+    private TValue? _loaderValue;
 
     [CascadingParameter]
     private LyraTreeContext<TValue>? Context { get; set; }
@@ -47,7 +49,12 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
 
     /// <summary>
     /// Loads the child items the first time the item opens (the host then renders them in
-    /// <see cref="ChildContent"/>); a newer opening cancels a load still running.
+    /// <see cref="ChildContent"/>); a newer opening cancels a load still running. Another method, or the
+    /// same method of another object, is another loader, which loads again. A lambda that captures local
+    /// variables is a new delegate at each render of the host: it stays the same loader while those variables
+    /// hold the same objects (the very same, not equal ones; texts and numbers by content) and
+    /// <see cref="Value"/> does not change. So nodes rebuilt under the same values load again, and a
+    /// lambda that captures an object made at each render loads an open branch at each render.
     /// </summary>
     [Parameter]
     public Func<CancellationToken, Task>? LoadChildren { get; set; }
@@ -75,7 +82,8 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
     /// Takes <see cref="Expanded"/> when it differs from the value last received, and a new
     /// <see cref="LoadChildren"/> (cancelling a load still running and forgetting the loaded children).
     /// A branch opened this way, or given another loader while open, starts loading its children
-    /// without waiting for the load to finish.
+    /// without waiting for the load to finish. A branch the reader has just opened is loading already:
+    /// the <see cref="Expanded"/> its host sends back asks for nothing.
     /// </summary>
     protected override void OnParametersSet()
     {
@@ -85,20 +93,20 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
         {
             // Rendered under a tree being expanded as a whole: opens too, and says so to its host.
             var openedByTree = _observedExpanded is null && !Expanded && Context?.ExpandAll == true && HasChildren;
+            var wasOpen = _expanded;
             _expanded = Expanded || openedByTree;
             _observedExpanded = Expanded;
-            load = _expanded;
+            load = _expanded && !wasOpen;
             if (openedByTree)
             {
                 _ = ReportExpandedAsync(true);
             }
         }
-        if (!Equals(_observedLoader, LoadChildren))
+        if (TakeLoader())
         {
             _loadCancellation?.Cancel();
             _loaded = false;
             _loadError = false;
-            _observedLoader = LoadChildren;
             load |= _expanded;
         }
 
@@ -108,6 +116,26 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
         {
             _ = LoadOpenedBranchAsync();
         }
+    }
+
+    /// <summary>
+    /// Notes the loader received and tells whether it is another one. The host makes a new delegate of the same
+    /// lambda at each of its renders, which must not load the branch again: it is the same loader when it
+    /// captures the same objects for the same <see cref="Value"/>.
+    /// </summary>
+    private bool TakeLoader()
+    {
+        var sameValue = EqualityComparer<TValue>.Default.Equals(_loaderValue, Value);
+        _loaderValue = Value;
+        if (Equals(_observedLoader, LoadChildren))
+        {
+            return false;
+        }
+
+        var observed = _loaderCaptures;
+        _observedLoader = LoadChildren;
+        _loaderCaptures = LoadChildren is null ? null : new DelegateCaptures(LoadChildren);
+        return !sameValue || observed is null || _loaderCaptures?.Matches(observed) != true;
     }
 
     /// <summary>

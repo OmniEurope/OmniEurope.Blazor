@@ -77,7 +77,7 @@ internal sealed class GridAggregates<TItem>(IGridHost<TItem> grid)
         var best = comparable[0];
         foreach (var value in comparable)
         {
-            var order = value.CompareTo(best);
+            var order = GridObjectComparer.Instance.Compare(value, best);
             if (aggregate == LyraDataGridAggregate.Min ? order < 0 : order > 0)
             {
                 best = value;

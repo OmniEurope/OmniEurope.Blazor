@@ -18,7 +18,7 @@
 | Menus and overlays | `Escape` closes; arrows open or walk through when the pattern provides for it. |
 | Tabs | Left/Right, Home/End, roving `tabindex`. |
 | Accordion | `Enter` and `Space` through the native button of each header; Up/Down/Home/End move focus between headers without opening a row (`lyra-focus.js`, page keys). |
-| Tree | Right expands, Left collapses, Enter/Space selects without bubbling to the ancestor. |
+| Tree | A single tab stop (roving `tabindex`); Up/Down/Home/End move between the items on screen; Right opens a branch, then enters its first child; Left closes it, then goes to the parent (swapped right to left); Enter/Space selects without bubbling to the ancestor. |
 | Grid | Sort headers and filters reachable; `th`/`td` associations and `aria-sort` announcement; columns reordered by keyboard with the named arrows of the column chooser (focus stays on the moved column), each move, hide or reset announced by a polite `role="status"` area. |
 
 State colors are never the only information: text, icon, role or ARIA attribute always complements the visual signal.
