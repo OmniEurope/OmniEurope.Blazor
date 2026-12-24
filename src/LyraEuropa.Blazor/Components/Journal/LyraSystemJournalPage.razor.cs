@@ -11,7 +11,7 @@ namespace LyraEuropa.Blazor.Components.Journal;
 /// source declares (<see cref="LyraJournalCapabilities"/>). Needs a <see cref="LyraComponentsHost"/> in the
 /// application, which draws its dialogs and notifications.
 /// </remarks>
-public partial class LyraSystemJournalPage : IAsyncDisposable
+public partial class LyraSystemJournalPage : IJournalRulesHost, IAsyncDisposable
 {
     private const string JournalTab = "journal";
     private const string ExcludedTab = "excluded";
@@ -144,11 +144,18 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
     [Parameter]
     public RenderFragment? RulesContent { get; set; }
 
-    /// <summary>Raised when what the open rules dialog shows of the page changed: its source, what that one can do, the content of the host.</summary>
-    internal event Action? RulesChanged;
+    // What the open rules dialog follows: it reads the page through IJournalRulesHost alone.
+    private event Action? RulesChanged;
 
-    /// <summary>What the source on screen can do; null until it answered.</summary>
-    internal LyraJournalCapabilities? Capabilities => _capabilities;
+    event Action? IJournalRulesHost.RulesChanged
+    {
+        add => RulesChanged += value;
+        remove => RulesChanged -= value;
+    }
+
+    LyraJournalCapabilities? IJournalRulesHost.Capabilities => _capabilities;
+
+    Task IJournalRulesHost.RereadAsync(ILyraJournalSource source) => RereadAsync(source);
 
     private LyraJournalCapabilities Can => _capabilities ?? Nothing;
 
@@ -667,8 +674,8 @@ public partial class LyraSystemJournalPage : IAsyncDisposable
         Overlays.Notify(Localize(LyraClipboardCopy.LabelKey(copied)), copied ? LyraSeverity.Success : LyraSeverity.Danger);
     }
 
-    /// <summary>The rules or the files of <paramref name="source"/> changed: the same blocks again, where the reader is, while they are its own.</summary>
-    internal Task RereadAsync(ILyraJournalSource source) =>
+    // The rules or the files of a source changed: the same blocks again, where the reader is, while they are its own.
+    private Task RereadAsync(ILyraJournalSource source) =>
         ReferenceEquals(source, _opened) && Grid is { } grid ? grid.RefreshAsync() : Task.CompletedTask;
 
     // Once the token is cancelled nobody waits for the outcome: a failure, which may only be that cancellation in the

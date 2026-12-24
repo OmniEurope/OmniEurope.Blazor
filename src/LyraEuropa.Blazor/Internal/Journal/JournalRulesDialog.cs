@@ -9,7 +9,7 @@ internal sealed class JournalRulesDialog : LyraComponentBase, IDisposable
 {
     /// <summary>The page the dialog belongs to.</summary>
     [Parameter, EditorRequired]
-    public LyraSystemJournalPage Page { get; set; } = default!;
+    public IJournalRulesHost Page { get; set; } = default!;
 
     /// <summary>The text the form opens with; null for none.</summary>
     [Parameter]

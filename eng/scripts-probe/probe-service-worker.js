@@ -26,7 +26,12 @@ const fallback = request => [COPY_PATH, ...BUILD_FILES].includes(new URL(request
     : fetch(request);
 self.importScripts('/_content/LyraEuropa.Blazor/lyra-new-version-worker.js');
 if (!parameters.has('silent')) {
-    self.addEventListener('message', event => LyraNewVersion.handleMessage(event));
+    self.addEventListener('message', event => {
+        // Only a page of this origin can reach a service worker; said here too, so that the worker does not rest on it.
+        if (event.origin === self.location.origin) {
+            LyraNewVersion.handleMessage(event);
+        }
+    });
 }
 
 self.addEventListener('fetch', event => {

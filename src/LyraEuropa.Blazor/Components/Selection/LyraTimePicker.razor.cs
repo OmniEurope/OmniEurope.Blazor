@@ -177,16 +177,7 @@ public partial class LyraTimePicker
 
     private void HandleChange(ChangeEventArgs args) => CurrentValueAsString = args.Value?.ToString();
 
-    private void Toggle()
-    {
-        if (Popup.IsOpen)
-        {
-            Popup.Close(restoreFocus: false);
-            return;
-        }
-
-        Popup.Open(string.Format(CultureInfo.InvariantCulture, SelectedItemSelector, "hour"));
-    }
+    private void Toggle() => Popup.Toggle(() => string.Format(CultureInfo.InvariantCulture, SelectedItemSelector, "hour"));
 
     private void Change(PickerTimeChange change)
     {

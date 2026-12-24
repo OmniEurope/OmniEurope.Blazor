@@ -6,10 +6,7 @@ namespace LyraEuropa.Blazor.Showcase.Examples.Actions;
 /// <summary>A split button whose variant, size, states and main text are parameters.</summary>
 public partial class SplitButtonExample : IDisposable
 {
-    /// <summary>Long enough to watch the busy veil breathe, short enough not to bore.</summary>
-    private static readonly TimeSpan WorkDuration = TimeSpan.FromSeconds(2);
-
-    private readonly CancellationTokenSource _disposal = new();
+    private readonly SimulatedWork _work = new();
 
     /// <summary>What the button means; both halves take the colour of the variant.</summary>
     [Parameter]
@@ -39,7 +36,7 @@ public partial class SplitButtonExample : IDisposable
     [Parameter]
     public string MainText { get; set; } = "Publish";
 
-    private bool Working { get; set; }
+    private bool Working => _work.Running;
 
     private bool MenuOpen { get; set; }
 
@@ -51,25 +48,10 @@ public partial class SplitButtonExample : IDisposable
         ? "No action chosen yet."
         : $"Last action: {LastAction} ({ActionCount} in total).";
 
-    private async Task HandleMainAsync()
+    private Task HandleMainAsync()
     {
         Choose(MainText);
-        if (!BusyOnClick)
-        {
-            return;
-        }
-
-        Working = true;
-        try
-        {
-            await Task.Delay(WorkDuration, _disposal.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
-
-        Working = false;
+        return BusyOnClick ? _work.RunAsync() : Task.CompletedTask;
     }
 
     private void Choose(string action)
@@ -81,8 +63,7 @@ public partial class SplitButtonExample : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        _disposal.Cancel();
-        _disposal.Dispose();
+        _work.Dispose();
         GC.SuppressFinalize(this);
     }
 }

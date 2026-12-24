@@ -29,6 +29,21 @@ internal sealed class PickerPopup(IJSRuntime javaScript, Func<bool, Task> dismis
         _focusSelector = focusSelector;
     }
 
+    /// <summary>
+    /// A press on the toggle: closes an open panel, the focus left where it is. A closed one opens: <paramref name="prepare"/>
+    /// readies what the panel is to show and names the element that takes the focus, as in <see cref="Open"/>.
+    /// </summary>
+    internal void Toggle(Func<string> prepare)
+    {
+        if (IsOpen)
+        {
+            Close(restoreFocus: false);
+            return;
+        }
+
+        Open(prepare());
+    }
+
     /// <summary>Closes the panel, the focus left where it is, when the picker is disabled or read-only.</summary>
     /// <param name="locked">Whether the picker is disabled or read-only.</param>
     internal void CloseWhenLocked(bool locked)

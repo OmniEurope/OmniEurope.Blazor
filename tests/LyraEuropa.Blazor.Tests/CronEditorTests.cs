@@ -1488,90 +1488,149 @@ public sealed class CronEditorTests : LyraBunitContext
     public void Whatever_happens_what_is_shown_is_what_the_host_holds()
     {
         using var _ = English();
-        string[] complete = ["0 4 * * 1", "0 4 * * mon,fri", "0 3 5 * *", "*/5 8 * * *", "0 */6 * * *", "0 5 * * * "];
-        string[] unfinished = ["0 4 * *", "0 4 * * 1,", "garbage", ""];
-        string?[] elsewhere = ["0 4 * * 1", "30 1 * * MON,FRI", "0 3 5 * *", "*/5 8 * * *", "0 0-23/6 * * ?", "0 0 L * *", null];
         var answers = Enum.GetValues<HostAnswer>();
         for (var seed = 0; seed < 90; seed++)
         {
-            var random = new Random(seed);
-            var answer = answers[seed % answers.Length];
-            var host = RenderSavingHost("0 3 * * *", answer);
-            host.Instance.FailingSave = random.Next(2) == 0 ? random.Next(3) : null;
-            var log = new List<string> { $"seed {seed}, {answer}, save {host.Instance.FailingSave} fails" };
-            var pending = new List<int>();
-            var locked = false;
-            string? typed = null;
-            for (var step = 0; step < 16; step++)
-            {
-                var saves = host.Instance.SaveCount;
-                var saving = pending.Count > 0 && answer != HostAnswer.KeepsLateWithoutTask;
-                var raw = host.FindAll("input.lyra-text-box").Count > 0;
-                // Half of the scenarios start in the raw field, an unfinished text is most often followed by something else
-                // than typing, a lock is short, and the last steps end the saves left.
-                var action = step == 0 && seed % 2 == 0 ? 5
-                    : step >= 13 ? 7
-                    : locked && random.Next(2) == 0 ? 10
-                    : typed is not null ? random.Next(3, 12)
-                    : random.Next(12);
-                if (action == 7)
-                {
-                    if (pending.Count > 0)
-                    {
-                        var save = pending[random.Next(pending.Count)];
-                        pending.Remove(save);
-                        log.Add("end " + save);
-                        Act(host, () => host.InvokeAsync(() => host.Instance.Finish(save)));
-                    }
-                }
-                else if (action is 8 or 9)
-                {
-                    var value = elsewhere[random.Next(elsewhere.Length)];
-                    log.Add($"host '{value}'");
-                    host.InvokeAsync(() => host.Instance.Set(value));
-                }
-                else if (action == 10)
-                {
-                    locked = !locked;
-                    log.Add("locked " + locked);
-                    host.InvokeAsync(() => host.Instance.Lock(locked));
-                    typed = null;
-                }
-                else if (action == 11)
-                {
-                    log.Add("reset");
-                    host.InvokeAsync(() => host.Instance.Reset(host.Instance.Value));
-                    typed = saving ? typed : null;
-                }
-                else if (!locked && action is (5 or 6))
-                {
-                    var radio = step == 0 ? 4 : random.Next(5);
-                    log.Add("choose " + radio);
-                    Act(host, () => host.FindAll("button[role=radio]")[radio].Click());
-                    typed = radio == 4 ? typed : null;
-                }
-                else if (!locked && raw)
-                {
-                    var finished = random.Next(2) == 0;
-                    var text = finished ? complete[random.Next(complete.Length)] : unfinished[random.Next(unfinished.Length)];
-                    log.Add($"type '{text}'");
-                    Act(host, () => host.Find("input.lyra-text-box").Input(text));
-                    typed = finished ? null : text;
-                }
-                else if (!locked)
-                {
-                    EditSetting(host, random, log);
-                }
+            Play(StartScenario(seed, answers[seed % answers.Length]));
+        }
+    }
 
-                pending.AddRange(Enumerable.Range(saves, host.Instance.SaveCount - saves));
-                if (pending.Count == 0 || answer == HostAnswer.KeepsLateWithoutTask)
-                {
-                    var contradiction = Contradiction(host, typed);
-                    Assert.True(contradiction is null, $"{contradiction}: {string.Join("; ", log)}");
-                    typed = typed == (host.Instance.Value ?? string.Empty) ? null : typed;
-                }
+    private static readonly string[] CompleteTexts = ["0 4 * * 1", "0 4 * * mon,fri", "0 3 5 * *", "*/5 8 * * *", "0 */6 * * *", "0 5 * * * "];
+    private static readonly string[] UnfinishedTexts = ["0 4 * *", "0 4 * * 1,", "garbage", ""];
+    private static readonly string?[] ValuesFromElsewhere = ["0 4 * * 1", "30 1 * * MON,FRI", "0 3 5 * *", "*/5 8 * * *", "0 0-23/6 * * ?", "0 0 L * *", null];
+
+    private Scenario StartScenario(int seed, HostAnswer answer)
+    {
+        var random = new Random(seed);
+        var host = RenderSavingHost("0 3 * * *", answer);
+        host.Instance.FailingSave = random.Next(2) == 0 ? random.Next(3) : null;
+        return new Scenario(seed, answer, random, host);
+    }
+
+    private void Play(Scenario scenario)
+    {
+        var host = scenario.Host;
+        for (var step = 0; step < 16; step++)
+        {
+            var saves = host.Instance.SaveCount;
+            var saving = scenario.Pending.Count > 0 && scenario.Answer != HostAnswer.KeepsLateWithoutTask;
+            var raw = host.FindAll("input.lyra-text-box").Count > 0;
+            PlayStep(scenario, step, NextAction(scenario, step), saving, raw);
+
+            scenario.Pending.AddRange(Enumerable.Range(saves, host.Instance.SaveCount - saves));
+            if (scenario.Pending.Count == 0 || scenario.Answer == HostAnswer.KeepsLateWithoutTask)
+            {
+                var contradiction = Contradiction(host, scenario.Typed);
+                Assert.True(contradiction is null, $"{contradiction}: {string.Join("; ", scenario.Log)}");
+                scenario.Typed = scenario.Typed == (host.Instance.Value ?? string.Empty) ? null : scenario.Typed;
             }
         }
+    }
+
+    // Half of the scenarios start in the raw field, an unfinished text is most often followed by something else than
+    // typing, a lock is short, and the last steps end the saves left.
+    private static int NextAction(Scenario scenario, int step) =>
+        step == 0 && scenario.Seed % 2 == 0 ? 5
+        : step >= 13 ? 7
+        : scenario.Locked && scenario.Random.Next(2) == 0 ? 10
+        : scenario.Typed is not null ? scenario.Random.Next(3, 12)
+        : scenario.Random.Next(12);
+
+    private void PlayStep(Scenario scenario, int step, int action, bool saving, bool raw)
+    {
+        switch (action)
+        {
+            case 7:
+                EndOneSave(scenario);
+                break;
+            case 8 or 9:
+                GiveFromElsewhere(scenario);
+                break;
+            case 10:
+                ToggleLock(scenario);
+                break;
+            case 11:
+                Reset(scenario, saving);
+                break;
+            default:
+                if (!scenario.Locked)
+                {
+                    ActAsReader(scenario, step, action, raw);
+                }
+
+                break;
+        }
+    }
+
+    private void EndOneSave(Scenario scenario)
+    {
+        if (scenario.Pending.Count == 0)
+        {
+            return;
+        }
+
+        var save = scenario.Pending[scenario.Random.Next(scenario.Pending.Count)];
+        scenario.Pending.Remove(save);
+        scenario.Log.Add("end " + save);
+        Act(scenario.Host, () => scenario.Host.InvokeAsync(() => scenario.Host.Instance.Finish(save)));
+    }
+
+    private static void GiveFromElsewhere(Scenario scenario)
+    {
+        var value = ValuesFromElsewhere[scenario.Random.Next(ValuesFromElsewhere.Length)];
+        scenario.Log.Add($"host '{value}'");
+        scenario.Host.InvokeAsync(() => scenario.Host.Instance.Set(value));
+    }
+
+    private static void ToggleLock(Scenario scenario)
+    {
+        scenario.Locked = !scenario.Locked;
+        scenario.Log.Add("locked " + scenario.Locked);
+        scenario.Host.InvokeAsync(() => scenario.Host.Instance.Lock(scenario.Locked));
+        scenario.Typed = null;
+    }
+
+    private static void Reset(Scenario scenario, bool saving)
+    {
+        scenario.Log.Add("reset");
+        scenario.Host.InvokeAsync(() => scenario.Host.Instance.Reset(scenario.Host.Instance.Value));
+        scenario.Typed = saving ? scenario.Typed : null;
+    }
+
+    // Unlocked: a choice among the five, a text typed in the raw field, or one of the settings shown.
+    private void ActAsReader(Scenario scenario, int step, int action, bool raw)
+    {
+        if (action is 5 or 6)
+        {
+            Choose(scenario, step);
+        }
+        else if (raw)
+        {
+            TypeText(scenario);
+        }
+        else
+        {
+            EditSetting(scenario.Host, scenario.Random, scenario.Log);
+        }
+    }
+
+    private void Choose(Scenario scenario, int step)
+    {
+        var radio = step == 0 ? 4 : scenario.Random.Next(5);
+        scenario.Log.Add("choose " + radio);
+        Act(scenario.Host, () => scenario.Host.FindAll("button[role=radio]")[radio].Click());
+        scenario.Typed = radio == 4 ? scenario.Typed : null;
+    }
+
+    private void TypeText(Scenario scenario)
+    {
+        var finished = scenario.Random.Next(2) == 0;
+        var text = finished
+            ? CompleteTexts[scenario.Random.Next(CompleteTexts.Length)]
+            : UnfinishedTexts[scenario.Random.Next(UnfinishedTexts.Length)];
+        scenario.Log.Add($"type '{text}'");
+        Act(scenario.Host, () => scenario.Host.Find("input.lyra-text-box").Input(text));
+        scenario.Typed = finished ? null : text;
     }
 
     /// <summary>Changes one of the settings shown: a number, one in range or not, a weekday or a gap in hours.</summary>
@@ -1615,10 +1674,8 @@ public sealed class CronEditorTests : LyraBunitContext
         host.Find("form").Submit();
         if (unfinished is not null && unfinished != value)
         {
-            return choice != 4 || text != unfinished ? $"the text '{unfinished}' is cut: {shown}"
-                : summary != "expression , meaning , runs " ? "a text that is no expression has a meaning: " + shown
-                : host.Instance.Submitted.Count != submitted ? "the form is not held: " + shown
-                : null;
+            var whole = choice == 4 && text == unfinished;
+            return OfAnUnfinishedText(unfinished, whole, summary, host.Instance.Submitted.Count == submitted, shown);
         }
 
         if (host.Instance.Submitted.Count != submitted + 1)
@@ -1643,13 +1700,24 @@ public sealed class CronEditorTests : LyraBunitContext
             return "the summary is not the one of the value: " + shown;
         }
 
-        return choice switch
+        return OfTheChoice(host, choice, text, value, shown);
+    }
+
+    // A text that is no expression stays whole in the raw field, means nothing and holds the form.
+    private static string? OfAnUnfinishedText(string unfinished, bool whole, string summary, bool held, string shown) =>
+        !whole ? $"the text '{unfinished}' is cut: {shown}"
+        : summary != "expression , meaning , runs " ? "a text that is no expression has a meaning: " + shown
+        : !held ? "the form is not held: " + shown
+        : null;
+
+    // What the choice shows is the value: the raw text, nothing when no choice is made, or what the settings write.
+    private static string? OfTheChoice(IRenderedComponent<SavingHost> host, int choice, string? text, string value, string shown) =>
+        choice switch
         {
             4 => text!.Trim() == value ? null : "the text is not the value: " + shown,
             < 0 => value.Length == 0 ? null : "no choice is shown: " + shown,
             _ => SameSchedule(SettingsShown(host, choice), value) ? null : $"the settings write '{SettingsShown(host, choice)}': {shown}"
         };
-    }
 
     private static string Summary<TComponent>(IRenderedComponent<TComponent> host)
         where TComponent : IComponent =>
@@ -1756,6 +1824,26 @@ public sealed class CronEditorTests : LyraBunitContext
         {
             CultureInfo.CurrentUICulture = uiCulture;
         }
+    }
+
+    /// <summary>One random scenario: its host, what was done to it, the saves still running and the text left unfinished.</summary>
+    private sealed class Scenario(int seed, HostAnswer answer, Random random, IRenderedComponent<SavingHost> host)
+    {
+        public int Seed => seed;
+
+        public HostAnswer Answer => answer;
+
+        public Random Random => random;
+
+        public IRenderedComponent<SavingHost> Host => host;
+
+        public List<string> Log { get; } = [$"seed {seed}, {answer}, save {host.Instance.FailingSave} fails"];
+
+        public List<int> Pending { get; } = [];
+
+        public bool Locked { get; set; }
+
+        public string? Typed { get; set; }
     }
 
     private sealed class Model

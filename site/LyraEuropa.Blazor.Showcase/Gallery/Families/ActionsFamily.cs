@@ -17,14 +17,15 @@ internal static class ActionsFamily
                 "Actions/ButtonInlineExample.razor", "Actions/ButtonInlineExample.razor.cs",
                 "Actions/BusyButtonsExample.razor", "Actions/BusyButtonsExample.razor.cs",
                 "Actions/CopyButtonsExample.razor", "Actions/CopyButtonsExample.razor.cs",
-                "Actions/ButtonSample.cs"
+                "Actions/ButtonSample.cs", "Actions/SimulatedWork.cs"
             ]),
         new("split-buttons", "SplitButtonsTitle", "SplitButtonsDescription", LyraIconName.ChevronDown,
             ["LyraSplitButton", "LyraMenuItem"],
             [
                 "Actions/SplitButtonExample.razor", "Actions/SplitButtonExample.razor.cs",
                 "Actions/SplitButtonStatesExample.razor", "Actions/SplitButtonStatesExample.razor.cs",
-                "Actions/SplitButtonVariantsExample.razor", "Actions/SplitButtonVariantsExample.razor.cs"
+                "Actions/SplitButtonVariantsExample.razor", "Actions/SplitButtonVariantsExample.razor.cs",
+                "Actions/SimulatedWork.cs"
             ]),
         new("toggle-buttons", "ToggleButtonsTitle", "ToggleButtonsDescription", LyraIconName.Swap,
             ["LyraToggleButton"],

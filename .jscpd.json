@@ -1,8 +1,24 @@
 {
+  "minLines": 15,
+  "minTokens": 70,
+  "mode": "strict",
+  "format": ["csharp", "javascript", "typescript", "python", "java"],
   "ignore": [
+    "**/bin/**",
+    "**/obj/**",
     "**/node_modules/**",
     "**/.pipeline/**",
     "**/.pipeline-quality/**",
-    "**/Migrations/**"
-  ]
+    "**/.pipeline-artifacts/**",
+    "**/.analysis-*/**",
+    "**/TestResults/**",
+    "artifacts/**",
+    "tests/**",
+    "eng/LyraEuropa.Analyzers.Tests/**",
+    "**/Migrations/**",
+    "**/*.Designer.cs",
+    "**/GlobalUsings.cs"
+  ],
+  "reporters": ["json"],
+  "output": ".analysis-duplication"
 }

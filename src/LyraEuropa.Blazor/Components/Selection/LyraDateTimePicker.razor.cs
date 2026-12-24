@@ -27,8 +27,7 @@ public partial class LyraDateTimePicker
     private ElementReference _panel;
     private ElementReference _toggle;
     private PickerPopup? _popup;
-    private DateOnly _visibleMonth;
-    private DateOnly _focusedDate;
+    private readonly PickerCursor _cursor = new();
 
     [Inject]
     private IJSRuntime JavaScript { get; set; } = default!;
@@ -129,8 +128,8 @@ public partial class LyraDateTimePicker
         builder.OpenComponent<PickerCalendar>(0);
         builder.AddComponentParameter(1, nameof(PickerCalendar.IdPrefix), PanelId);
         builder.AddComponentParameter(2, nameof(PickerCalendar.Culture), Culture);
-        builder.AddComponentParameter(3, nameof(PickerCalendar.VisibleMonth), _visibleMonth);
-        builder.AddComponentParameter(4, nameof(PickerCalendar.FocusedDate), _focusedDate);
+        builder.AddComponentParameter(3, nameof(PickerCalendar.VisibleMonth), _cursor.VisibleMonth);
+        builder.AddComponentParameter(4, nameof(PickerCalendar.FocusedDate), _cursor.FocusedDate);
         builder.AddComponentParameter(5, nameof(PickerCalendar.SelectedDate), SelectedDate);
         builder.AddComponentParameter(6, nameof(PickerCalendar.Today), Today);
         builder.AddComponentParameter(7, nameof(PickerCalendar.Minimum), MinimumDate);
@@ -232,29 +231,20 @@ public partial class LyraDateTimePicker
         CurrentValueAsString = args.Value?.ToString();
         if (Popup.IsOpen && SelectedDate is { } date)
         {
-            _visibleMonth = date;
-            _focusedDate = date;
+            _cursor.MoveTo(date);
         }
     }
 
-    private void Toggle()
+    private void Toggle() => Popup.Toggle(() =>
     {
-        if (Popup.IsOpen)
-        {
-            Popup.Close(restoreFocus: false);
-            return;
-        }
-
-        _focusedDate = PickerCalendar.Clamp(SelectedDate ?? Today, MinimumDate, MaximumDate);
-        _visibleMonth = _focusedDate;
-        Popup.Open(FocusedDaySelector);
-    }
+        _cursor.MoveTo(PickerCalendar.Clamp(SelectedDate ?? Today, MinimumDate, MaximumDate));
+        return FocusedDaySelector;
+    });
 
     private void SelectDay(DateOnly day)
     {
         SetMoment(day.ToDateTime(SelectedTime ?? TimeOnly.MinValue));
-        _focusedDate = day;
-        _visibleMonth = day;
+        _cursor.MoveTo(day);
         // The panel stays open: a day of the next or previous month redraws the grid and takes the
         // focused button with it, and a focus left on the page would put Escape out of the panel's reach.
         Popup.FocusAfterRender(FocusedDaySelector);
@@ -272,21 +262,18 @@ public partial class LyraDateTimePicker
     private void SelectNow()
     {
         SetMoment(Now);
-        _focusedDate = Today;
-        _visibleMonth = Today;
+        _cursor.MoveTo(Today);
     }
 
     private void Confirm() => Popup.Close(restoreFocus: true);
 
     private void MoveFocus(DateOnly day)
     {
-        _focusedDate = day;
-        _visibleMonth = day;
+        _cursor.MoveTo(day);
         Popup.FocusAfterRender(FocusedDaySelector);
     }
 
-    private void StepMonth(int step) =>
-        (_visibleMonth, _focusedDate) = PickerCalendar.StepMonth(_visibleMonth, _focusedDate, step, MinimumDate, MaximumDate);
+    private void StepMonth(int step) => _cursor.StepMonth(step, MinimumDate, MaximumDate);
 
     private Task OnToggleKeyDown(KeyboardEventArgs args) => Popup.HandleToggleKeyDownAsync(args);
 

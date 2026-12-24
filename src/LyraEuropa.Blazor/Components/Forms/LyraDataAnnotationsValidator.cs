@@ -202,7 +202,12 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
             return Lookup(result.ErrorMessage!) ?? result.ErrorMessage!;
         }
 
-        return attribute switch
+        return PackageMessage(attribute, displayName, model);
+    }
+
+    /// <summary>The message the package writes for a standard rule, "invalid" for a rule it has none for.</summary>
+    private string PackageMessage(ValidationAttribute attribute, string displayName, object model) =>
+        attribute switch
         {
             RequiredAttribute => Strings["DataAnnotationsRequired", displayName],
             StringLengthAttribute length when length.MinimumLength > 0 =>
@@ -217,7 +222,6 @@ public sealed class LyraDataAnnotationsValidator : ComponentBase, IDisposable
             RegularExpressionAttribute => Strings["DataAnnotationsPattern", displayName],
             _ => Strings["DataAnnotationsInvalid", displayName],
         };
-    }
 
     // An attribute of the application (or of another library) keeps the message it answers with, one built on a
     // framework rule (EvenRange : RangeAttribute) included. A default nobody chose is not its own: the framework's

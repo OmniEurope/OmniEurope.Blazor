@@ -6,10 +6,7 @@ namespace LyraEuropa.Blazor.Showcase.Examples.Actions;
 /// <summary>A single button whose variant, size, type, content and states are parameters.</summary>
 public partial class ButtonsExample : IDisposable
 {
-    /// <summary>Long enough to watch the busy veil breathe, short enough not to bore.</summary>
-    private static readonly TimeSpan WorkDuration = TimeSpan.FromSeconds(2);
-
-    private readonly CancellationTokenSource _disposal = new();
+    private readonly SimulatedWork _work = new();
 
     /// <summary>What the button means; the colour follows the role.</summary>
     [Parameter]
@@ -40,7 +37,7 @@ public partial class ButtonsExample : IDisposable
     public bool BusyOnClick { get; set; } = true;
 
     /// <summary>The busy state a click starts, distinct from <see cref="Busy"/>.</summary>
-    private bool Working { get; set; }
+    private bool Working => _work.Running;
 
     private int ClickCount { get; set; }
 
@@ -48,25 +45,10 @@ public partial class ButtonsExample : IDisposable
 
     private ButtonSample Current => ButtonSample.Of(Variant);
 
-    private async Task HandleClickAsync()
+    private Task HandleClickAsync()
     {
         ClickCount++;
-        if (!BusyOnClick)
-        {
-            return;
-        }
-
-        Working = true;
-        try
-        {
-            await Task.Delay(WorkDuration, _disposal.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
-
-        Working = false;
+        return BusyOnClick ? _work.RunAsync() : Task.CompletedTask;
     }
 
     private void HandleSubmit() => SubmitCount++;
@@ -80,8 +62,7 @@ public partial class ButtonsExample : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        _disposal.Cancel();
-        _disposal.Dispose();
+        _work.Dispose();
         GC.SuppressFinalize(this);
     }
 }

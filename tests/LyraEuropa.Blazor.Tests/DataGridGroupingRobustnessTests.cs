@@ -70,6 +70,19 @@ public sealed class DataGridGroupingRobustnessTests : LyraBunitContext
     }
 
     [Fact]
+    public void HeaderToggle_OfAGroupedColumn_UngroupsIt_AndKeepsTheOthers()
+    {
+        var grid = RenderGrid([new("first", "a")], ["Value", "Name"]);
+        const string toggle = "thead th[data-lyra-col='Value'] .lyra-data-grid__group-toggle";
+        Assert.Equal("true", grid.Find(toggle).GetAttribute("aria-pressed"));
+
+        grid.Find(toggle).Click();
+
+        Assert.Equal(["Nom : first (1)"], Headers(grid));
+        Assert.Equal("false", grid.Find(toggle).GetAttribute("aria-pressed"));
+    }
+
+    [Fact]
     public void ValuesWithNoOrder_AreGroupedByTheirTexts()
     {
         var grid = RenderGrid([new("first", new Owner("Zoe")), new("second", new Owner("Ada")), new("third", new Owner("Zoe"))], ["Value"]);
