@@ -17,6 +17,22 @@ internal sealed class HeldJournalSource(JournalTestSource inner) : ILyraJournalS
     /// <summary>The members asked, in order.</summary>
     public List<string> Asked { get; } = [];
 
+    /// <summary>
+    /// Holds <paramref name="member"/> with <paramref name="hold"/>. The task given completes once a call is held: a call
+    /// is asked before it takes its hold, so only then may a test change the holds.
+    /// </summary>
+    public Task Hold(string member, Func<CancellationToken, Task> hold)
+    {
+        var taken = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Holds[member] = cancellationToken =>
+        {
+            var held = hold(cancellationToken);
+            taken.TrySetResult();
+            return held;
+        };
+        return taken.Task;
+    }
+
     /// <summary>Waits for the cancellation, then says it as a failure of its own, as many HTTP layers do.</summary>
     public static async Task WrapCancellationAsync(CancellationToken cancellationToken)
     {

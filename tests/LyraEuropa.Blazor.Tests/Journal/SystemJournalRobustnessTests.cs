@@ -183,12 +183,11 @@ public sealed class SystemJournalRobustnessTests : JournalStageContext
         var stage = RenderStage();
         stage.WaitForAssertion(() => Assert.NotEmpty(Rows(stage)));
         var turn = new TaskCompletionSource();
-        _source.Holds[nameof(ILyraJournalSource.ReadAsync)] = token => turn.Task.WaitAsync(token);
+        var held = _source.Hold(nameof(ILyraJournalSource.ReadAsync), token => turn.Task.WaitAsync(token));
         _journal.Lines.Add(JournalTestSource.Line(501, message: "late"));
         _journal.Version = "2";
-        var asked = _journal.Queries.Count;
         _journal.Changed!();
-        await Eventually.UntilAsync(() => _journal.Queries.Count > asked);
+        await held.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
 
         var filtered = new TaskCompletionSource();
         _source.Holds[nameof(ILyraJournalSource.ReadAsync)] = token => filtered.Task.WaitAsync(token);
@@ -213,12 +212,12 @@ public sealed class SystemJournalRobustnessTests : JournalStageContext
         stage.WaitForAssertion(() => Assert.NotEmpty(Rows(stage)));
         await TellAsync(stage, atTop: false);
         var count = new TaskCompletionSource();
-        _source.Holds[nameof(ILyraJournalSource.ReadAsync)] = _ => count.Task;
+        var held = _source.Hold(nameof(ILyraJournalSource.ReadAsync), _ => count.Task);
         _journal.Lines.Add(JournalTestSource.Line(6));
         _journal.Version = "2";
-        var asked = _journal.Queries.Count;
         _journal.Changed!();
-        await Eventually.UntilAsync(() => _journal.Queries.Count > asked);
+        // The count is on its way, and stays there until the filter has changed.
+        await held.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
 
         _source.Holds.Clear();
         // Nothing of the level chosen: compared with it, the count of the previous lines would announce them all.

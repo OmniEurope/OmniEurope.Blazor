@@ -56,11 +56,10 @@ public sealed class JournalScrollTests : JournalStageContext
         var stage = RenderStage();
         await Eventually.UntilAsync(() => Rows(stage).Length > 0);
         var turn = new TaskCompletionSource();
-        _source.Holds[nameof(ILyraJournalSource.ReadAsync)] = _ => turn.Task;
+        var held = _source.Hold(nameof(ILyraJournalSource.ReadAsync), _ => turn.Task);
         Arrive(301);
-        var asked = _journal.Queries.Count;
         _journal.Changed!();
-        await Eventually.UntilAsync(() => _journal.Queries.Count > asked);
+        await held.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
         if (paused)
         {
             await Button(stage, "Pause live updates").ClickAsync(new());

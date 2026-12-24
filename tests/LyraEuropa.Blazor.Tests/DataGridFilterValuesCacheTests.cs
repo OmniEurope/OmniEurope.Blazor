@@ -156,6 +156,40 @@ public sealed class DataGridFilterValuesCacheTests : LyraBunitContext
         Assert.Equal(["Gand-2", "Lyon-2"], Offered(grid));
     }
 
+    // A column declared in a loop brings a new accessor at every render of the grid: the rows are read once more
+    // with it, then no longer, however often the reader has the grid drawn again.
+    [Fact]
+    public void ColumnDeclaredInALoop_DoesNotHaveTheRowsReadAtEveryClickOfTheReader()
+    {
+        var rows = new CountingList(Rows());
+        RenderFragment columns = builder =>
+        {
+            foreach (var suffix in (string[])["!"])
+            {
+                DataGridTestSetup.ValueColumn<Row>(
+                    builder,
+                    0,
+                    "City",
+                    row => row.City + suffix,
+                    (nameof(LyraDataGridColumn<Row>.FilterType), LyraDataGridColumnFilterType.Select));
+            }
+        };
+        var grid = this.RenderDataGrid(rows, columns, parameters => Filtering(parameters)
+            .Add(component => component.SelectionMode, LyraDataGridSelectionMode.Multiple));
+        void SelectRow(int index) => grid.FindAll("tbody input[type=checkbox]")[index].Change(true);
+        SelectRow(0);
+        var renders = grid.RenderCount;
+        var read = rows.Enumerations;
+
+        SelectRow(1);
+        SelectRow(2);
+
+        Assert.True(grid.RenderCount >= renders + 2);
+        Assert.Equal(read, rows.Enumerations);
+        Assert.All(grid.FindAll("tbody input[type=checkbox]"), box => Assert.True(box.HasAttribute("checked")));
+        Assert.Equal(["Gand!", "Lyon!"], Offered(grid));
+    }
+
     private sealed class CountingList(List<Row> rows) : IReadOnlyList<Row>
     {
         public int Enumerations { get; private set; }
