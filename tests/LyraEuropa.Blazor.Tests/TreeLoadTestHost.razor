@@ -1,0 +1,35 @@
+@* Branches bound with Expanded and loaded on demand, each loader a lambda capturing its own node. *@
+<LyraTree @ref="Tree" TValue="string" Label="@Label">
+    @foreach (var node in Nodes)
+    {
+        <LyraTreeItem @key="node" TValue="string" Value="@node" Text="@node" Expanded="@Open.Contains(node)"
+                      ExpandedChanged="@(open => SetOpen(node, open))" LoadChildren="@(token => LoadAsync(node, token))" />
+    }
+</LyraTree>
+
+@code {
+    public LyraTree<string>? Tree { get; set; }
+    [Parameter] public IReadOnlyList<string> Nodes { get; set; } = ["a"];
+    [Parameter] public string Label { get; set; } = "Dossiers";
+    [Parameter] public Func<string, CancellationToken, Task> Load { get; set; } = (_, _) => Task.CompletedTask;
+    public HashSet<string> Open { get; } = [];
+    public List<string> Loads { get; } = [];
+
+    private void SetOpen(string node, bool open)
+    {
+        if (open)
+        {
+            Open.Add(node);
+        }
+        else
+        {
+            Open.Remove(node);
+        }
+    }
+
+    private Task LoadAsync(string node, CancellationToken token)
+    {
+        Loads.Add(node);
+        return Load(node, token);
+    }
+}

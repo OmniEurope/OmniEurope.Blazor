@@ -218,6 +218,9 @@ public partial class LyraTree<TValue> : ITreeDragHost<TValue>
         }
 
         _context.SelectedValues = selected;
+        // The item that took the click renders alone: the one it replaces as selected is drawn by the tree,
+        // whether or not the host binds the selection and renders again.
+        StateHasChanged();
         return ValueChanged.InvokeAsync(selected);
     }
 }

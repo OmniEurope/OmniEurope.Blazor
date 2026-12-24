@@ -1,0 +1,36 @@
+@* A repository picker: another repository replaces the nodes, some under the same paths, so under the same keys. *@
+<LyraTree TValue="string" Multiple="true" Label="@Label">
+    <TreeRepositoryLevel Nodes="@_roots" LoadChildren="@LoadAsync" />
+</LyraTree>
+
+@code {
+    private List<TreeRepositoryLevel.Node> _roots = Roots();
+    [Parameter] public int Repository { get; set; } = 1;
+    [Parameter] public string Label { get; set; } = "Fichiers";
+    public List<string> Loads { get; } = [];
+    private int _shown = 1;
+
+    protected override void OnParametersSet()
+    {
+        if (_shown != Repository)
+        {
+            _shown = Repository;
+            _roots = Roots();
+        }
+    }
+
+    private static List<TreeRepositoryLevel.Node> Roots() => [new("src/"), new("docs/")];
+
+    private async Task LoadAsync(TreeRepositoryLevel.Node folder, CancellationToken token)
+    {
+        if (folder.Children.Count > 0)
+        {
+            return;
+        }
+
+        Loads.Add($"{Repository}:{folder.Path}");
+        await Task.Yield();
+        token.ThrowIfCancellationRequested();
+        folder.Children.AddRange([new($"{folder.Path}lib/"), new($"{folder.Path}file-{Repository}")]);
+    }
+}

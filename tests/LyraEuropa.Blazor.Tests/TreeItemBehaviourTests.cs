@@ -169,4 +169,86 @@ public sealed class TreeItemBehaviourTests : LyraBunitContext
         Assert.Empty(errors);
         Assert.Empty(item.FindAll("[role=alert]"));
     }
+
+    [Fact]
+    public void SelectingAnotherItem_WithoutABinding_LeavesOneItemSelected()
+    {
+        RenderFragment items = builder =>
+        {
+            builder.OpenComponent<LyraTreeItem<string>>(0);
+            builder.AddComponentParameter(1, nameof(LyraTreeItem<string>.Value), "a");
+            builder.AddComponentParameter(2, nameof(LyraTreeItem<string>.Text), "A");
+            builder.CloseComponent();
+            builder.OpenComponent<LyraTreeItem<string>>(3);
+            builder.AddComponentParameter(4, nameof(LyraTreeItem<string>.Value), "b");
+            builder.AddComponentParameter(5, nameof(LyraTreeItem<string>.Text), "B");
+            builder.CloseComponent();
+        };
+        var tree = Render<LyraTree<string>>(parameters => parameters.Add(component => component.ChildContent, items));
+        string[] Selected() => [.. tree.FindAll("[role=treeitem][aria-selected=true]").Select(item => item.TextContent.Trim())];
+
+        tree.FindAll(".lyra-tree__select")[0].Click();
+        Assert.Equal(["A"], Selected());
+        tree.FindAll(".lyra-tree__select")[1].Click();
+
+        Assert.Equal(["B"], Selected());
+    }
+
+    [Fact]
+    public async Task OpeningABoundBranch_LoadsItsChildrenOnce()
+    {
+        var pending = new TaskCompletionSource();
+        var host = Render<TreeLoadTestHost>(parameters => parameters.Add(component => component.Load, (_, _) => pending.Task));
+
+        host.Find(".lyra-tree__toggle").Click();
+        await host.InvokeAsync(() => pending.SetResult());
+
+        Assert.Equal(["a"], host.Instance.Loads);
+        Assert.Contains("a", host.Instance.Open);
+        Assert.Empty(host.FindAll("[role=status]"));
+    }
+
+    [Fact]
+    public async Task ExpandingTheWholeTree_LoadsEachBoundBranchOnce()
+    {
+        var host = Render<TreeLoadTestHost>(parameters => parameters.Add(component => component.Nodes, ["a", "b"]));
+
+        await host.InvokeAsync(() => host.Instance.Tree!.ExpandAllAsync());
+
+        Assert.Equal(["a", "b"], host.Instance.Loads);
+    }
+
+    [Fact]
+    public void RenderOfTheHost_WithACapturingLoader_DoesNotLoadAnOpenBranchAgain()
+    {
+        var host = Render<TreeLoadTestHost>();
+        host.Find(".lyra-tree__toggle").Click();
+
+        host.Render(parameters => parameters.Add(component => component.Label, "Archives"));
+        host.Render(parameters => parameters.Add(component => component.Label, "Dossiers"));
+
+        Assert.Equal(["a"], host.Instance.Loads);
+    }
+
+    [Fact]
+    public void ItemStandingForAnotherValue_LoadsItsChildren()
+    {
+        var loads = new List<string>();
+        Func<CancellationToken, Task> Loader(string node) => _ =>
+        {
+            loads.Add(node);
+            return Task.CompletedTask;
+        };
+        var item = Render<LyraTreeItem<string>>(parameters => parameters
+            .Add(component => component.Value, "a")
+            .Add(component => component.Text, "A")
+            .Add(component => component.Expanded, true)
+            .Add(component => component.LoadChildren, Loader("a")));
+
+        item.Render(parameters => parameters
+            .Add(component => component.Value, "b")
+            .Add(component => component.LoadChildren, Loader("b")));
+
+        Assert.Equal(["a", "b"], loads);
+    }
 }

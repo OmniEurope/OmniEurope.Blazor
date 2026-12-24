@@ -110,6 +110,7 @@ internal sealed class GridColumnSet<TItem>(IGridHost<TItem> grid) : IGridColumnS
         {
             _columns.Add(definition);
         }
+        grid.FilterEditor.ForgetValues();
         var sorted = grid.Query.ApplyInitialSort(definition);
         var filtered = grid.Query.ApplyDefaultFilter(definition);
         grid.View.InvalidateLocalProjection();
@@ -151,6 +152,7 @@ internal sealed class GridColumnSet<TItem>(IGridHost<TItem> grid) : IGridColumnS
     {
         _columns.RemoveAll(column => column.Key == key);
         grid.Query.Forget(key);
+        grid.FilterEditor.ForgetValues();
         grid.ColumnLayout.Forget(key);
         grid.View.InvalidateLocalProjection();
         grid.RebuildRenderSnapshot();

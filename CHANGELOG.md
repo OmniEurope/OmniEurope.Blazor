@@ -4,6 +4,24 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ## [Unreleased]
 
+### Fixed
+
+- Removing from the group panel of `LyraDataGrid` a group whose column no longer exists (an old saved state, a column
+  removed by the application) no longer raises an unhandled error.
+- Grouping a `LyraDataGrid` by a column whose values have no order (your own objects) or are of several types no longer
+  crashes the grid: those are grouped by their texts. The `Min` and `Max` of a footer no longer crash on such values
+  either.
+- A large `LyraDataGrid` with `Select`, `Combo` or `MultiSelect` filters no longer reads every row again at each render
+  to list their values.
+- A `LyraTree` used without `Value`/`ValueChanged` now shows a single selected item: selecting another one left the
+  previous one selected.
+- A branch of `LyraTree` loaded on demand is loaded once: opening it with `@bind-Expanded`, or `ExpandAllAsync`, loaded
+  it twice, and a `LoadChildren` written as a lambda that captures the item of a loop loaded it again at each render of
+  the page. The branch still loads again when the lambda captures another object, such as the nodes rebuilt by a refresh.
+- `LyraTree` follows the keyboard pattern of a tree: Up, Down, Home and End move between the items, Right and Left also
+  go into a branch and back to its parent, and Tab stops once on the tree instead of on every item and button.
+- A disabled item of `LyraTree` is announced as disabled by screen readers (`aria-disabled`); only its button was.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added

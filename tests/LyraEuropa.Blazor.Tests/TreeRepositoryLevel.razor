@@ -1,0 +1,27 @@
+@* One level of the tree of TreeRepositoryTestHost: the shape of a consumer, whose folders hold the next level and
+   whose loader is a lambda capturing the node. *@
+@foreach (var node in Nodes)
+{
+    @if (node.IsFolder)
+    {
+        <LyraTreeItem @key="node.Path" TValue="string" Value="@node.Path" Text="@node.Path" LoadChildren="@(token => LoadChildren(node, token))">
+            <TreeRepositoryLevel Nodes="@node.Children" LoadChildren="@LoadChildren" />
+        </LyraTreeItem>
+    }
+    else
+    {
+        <LyraTreeItem @key="node.Path" TValue="string" Value="@node.Path" Text="@node.Path" />
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Node> Nodes { get; set; } = [];
+    [Parameter, EditorRequired] public Func<Node, CancellationToken, Task> LoadChildren { get; set; } = default!;
+
+    public sealed class Node(string path)
+    {
+        public string Path { get; } = path;
+        public bool IsFolder => Path.EndsWith('/');
+        public List<Node> Children { get; } = [];
+    }
+}
