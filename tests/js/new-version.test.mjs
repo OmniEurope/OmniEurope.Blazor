@@ -572,6 +572,7 @@ function site(state = {}) {
     storage.clear();
     clientsOpen.clear();
     server.kept.clear();
+    background.length = 0; // A test that failed leaves work that never ends.
     Object.assign(server, { build: 'A', mode: '', sameShell: false, ...state });
     globalThis.fetch = serverFetch;
     install('A');
@@ -1007,10 +1008,38 @@ test('a slow navigation the rules send to the network is waited for, never repla
     }
 });
 
-// The comparison of a page's build, with the bound of its first files run by hand.
+// The comparison of a page's build, with the bound of its first files run by hand, and the digests it compares given in
+// the order the test says: they come from another thread, at a moment no pause can tell. `compared` waits until the
+// document and the shell of the worker are both known, and all that follows from it has run; `hold` keeps every digest
+// until the function it returns is called. `settled` pauses only to see that an answer does not come; `answered` awaits
+// one that must come, and its deadline only tells a hang.
 async function underBound(action) {
     const realTimeout = globalThis.setTimeout;
+    const { digest } = crypto.subtle;
     const bounds = [];
+    let held = null;
+    let known = 0;
+    let bothKnown;
+    const both = new Promise(resolve => bothKnown = resolve);
+    crypto.subtle.digest = async (...given) => {
+        const result = await digest.apply(crypto.subtle, given);
+        await held;
+        if (++known === 2) {
+            bothKnown();
+        }
+
+        return result;
+    };
+    const answered = promise => Promise.race([promise, new Promise(resolve => realTimeout(resolve, 10_000, 'no answer').unref())]);
+    const compared = async () => {
+        assert.notEqual(await answered(both), 'no answer', 'the two digests never came');
+        await settle();
+    };
+    const hold = () => {
+        let release;
+        held = new Promise(resolve => release = resolve);
+        return release;
+    };
     globalThis.setTimeout = (callback, ms) => {
         bounds.push({ callback, ms });
         return bounds.length;
@@ -1018,14 +1047,15 @@ async function underBound(action) {
     const pause = () => new Promise(resolve => realTimeout(resolve, 10));
     const settled = promise => Promise.race([promise, pause().then(() => 'waiting')]);
     try {
-        await action(settled, () => bounds.filter(({ ms }) => ms === 1000).forEach(({ callback }) => callback()));
+        await action(settled, () => bounds.filter(({ ms }) => ms === 1000).forEach(({ callback }) => callback()), { answered, compared, hold });
     } finally {
         globalThis.setTimeout = realTimeout;
+        crypto.subtle.digest = digest;
     }
 }
 
 test('a document still arriving holds its first files for a second only, then they come from its server', async () => {
-    await underBound(async (settled, expire) => {
+    await underBound(async (settled, expire, { answered }) => {
         site({ build: 'B', sameShell: true });
         let worker = startWorker('A');
         let end;
@@ -1038,7 +1068,7 @@ test('a document still arriving holds its first files for a second only, then th
         const first = ask(worker, '/app.css', 'streamed');
         assert.equal(await settled(first), 'waiting');
         expire();
-        assert.equal(await settled(first), 'css B');
+        assert.equal(await answered(first), 'css B');
         end();
         worker = startWorker('A');
         assert.equal(await ask(worker, '/app.css', 'streamed'), 'css B', 'after the worker stopped too');
@@ -1046,7 +1076,7 @@ test('a document still arriving holds its first files for a second only, then th
 });
 
 test('a script of the worker that is slow holds the first files for a second only, and leaves the page whole', async () => {
-    await underBound(async (settled, expire) => {
+    await underBound(async (settled, expire, { answered, compared }) => {
         site({ sameShell: true });
         const worker = startWorker('A');
         let signal;
@@ -1055,13 +1085,39 @@ test('a script of the worker that is slow holds the first files for a second onl
             : serverFetch(input, init);
         await load(worker, '/', 'slow script');
         const first = ask(worker, '/app.css', 'slow script');
+        await compared();
         assert.equal(await settled(first), 'waiting');
         server.build = 'B';
         expire();
-        assert.equal(await settled(first), 'css A');
+        assert.equal(await answered(first), 'css A');
         await Promise.all(background);
         assert.equal(signal.aborted, true, 'the read is let go');
     });
+});
+
+test('a document not known within the second counts as of another build, for good: all its files come from the server', async () => {
+    for (const build of ['A', 'B']) {
+        await underBound(async (settled, expire, { answered, compared, hold }) => {
+            site({ sameShell: true });
+            const worker = startWorker('A');
+            const release = hold();
+            await load(worker, '/', 'late digest');
+            const first = ask(worker, '/app.css', 'late digest');
+            assert.equal(await settled(first), 'waiting');
+            server.build = build;
+            expire();
+            await settle();
+            release();
+            await compared();
+            assert.equal(await answered(first), `css ${build}`);
+            await Promise.all(background);
+            assert.deepEqual(recorded(), ['late digest']);
+            const [again, asked] = await asking(() => ask(worker, '/app.css', 'late digest'));
+            assert.equal(again, `css ${build}`, 'the digest known since then changes nothing');
+            assert.deepEqual(asked, ['/app.css'], 'from the server, not from the cache');
+            assert.equal(await ask(startWorker('A'), '/app.css', 'late digest'), `css ${build}`, 'after the worker stopped too');
+        });
+    }
 });
 
 test('a server changing builds: a document of A stays with the files of A when the manifest of B names another index.html', async () => {

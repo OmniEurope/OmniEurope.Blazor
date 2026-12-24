@@ -110,7 +110,8 @@ public sealed class WebcilConversionTests : IDisposable
 
     private static async Task<string> MSBuildAsync(string project, params string[] arguments)
     {
-        var start = new ProcessStartInfo("dotnet")
+        var host = DotnetHost();
+        var start = new ProcessStartInfo(host)
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -121,12 +122,27 @@ public sealed class WebcilConversionTests : IDisposable
             start.ArgumentList.Add(argument);
         }
 
-        using var process = Process.Start(start) ?? throw new InvalidOperationException("dotnet does not start.");
+        using var process = Process.Start(start) ?? throw new InvalidOperationException($"{host} does not start.");
         var output = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
         var errors = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
         await process.WaitForExitAsync(TestContext.Current.CancellationToken);
-        Assert.True(process.ExitCode == 0, $"{await output}\n{await errors}");
+        Assert.True(process.ExitCode == 0,
+            $"MSBuild failed (exit code {process.ExitCode}), run by '{host}'. This host must hold an SDK that global.json accepts; "
+            + $"DOTNET_HOST_PATH or DOTNET_ROOT names another one.\n{await output}\n{await errors}");
         return await output;
+    }
+
+    // The dotnet that runs this test, not the first of the PATH: a machine may have several, and only that one is sure to
+    // hold the SDK of global.json. The CLI names itself in DOTNET_HOST_PATH; DOTNET_ROOT names its folder.
+    private static string DotnetHost()
+    {
+        var root = Environment.GetEnvironmentVariable("DOTNET_ROOT");
+        string?[] hosts =
+        [
+            Environment.GetEnvironmentVariable("DOTNET_HOST_PATH"),
+            string.IsNullOrEmpty(root) ? null : Path.Combine(root, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet")
+        ];
+        return hosts.FirstOrDefault(File.Exists) ?? "dotnet";
     }
 
     private bool Exists(string relativePath) => File.Exists(Path.Combine(folder, relativePath));
