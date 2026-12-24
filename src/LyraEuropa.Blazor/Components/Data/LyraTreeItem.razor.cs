@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>An item of a <see cref="LyraTree{TValue}"/>, with its child items declared or loaded on demand.</summary>
@@ -14,6 +12,7 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
     private CancellationTokenSource? _loadCancellation;
     private bool? _observedExpanded;
     private Func<CancellationToken, Task>? _observedLoader;
+    private DelegateCaptures? _loaderCaptures;
     private TValue? _loaderValue;
 
     [CascadingParameter]
@@ -51,10 +50,11 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
     /// <summary>
     /// Loads the child items the first time the item opens (the host then renders them in
     /// <see cref="ChildContent"/>); a newer opening cancels a load still running. Another method, or the
-    /// same method of another object, is another loader, which loads again. A lambda that captures a local
-    /// variable is a new delegate at each render of the host: it stays the same loader as long as it comes
-    /// from the same place in the code and <see cref="Value"/> does not change, so a host that wants other
-    /// children for the same value gives the item another <c>@key</c>.
+    /// same method of another object, is another loader, which loads again. A lambda that captures local
+    /// variables is a new delegate at each render of the host: it stays the same loader while those variables
+    /// hold the same objects (the very same, not equal ones; texts and numbers by content) and
+    /// <see cref="Value"/> does not change. So nodes rebuilt under the same values load again, and a
+    /// lambda that captures an object made at each render loads an open branch at each render.
     /// </summary>
     [Parameter]
     public Func<CancellationToken, Task>? LoadChildren { get; set; }
@@ -102,10 +102,7 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
                 _ = ReportExpandedAsync(true);
             }
         }
-        var newLoader = !IsSameLoader(_observedLoader, LoadChildren);
-        _observedLoader = LoadChildren;
-        _loaderValue = Value;
-        if (newLoader)
+        if (TakeLoader())
         {
             _loadCancellation?.Cancel();
             _loaded = false;
@@ -122,16 +119,24 @@ public partial class LyraTreeItem<TValue> : ITreeNode<TValue>
     }
 
     /// <summary>
-    /// Equal delegates, or two closures of one lambda written over the same <see cref="Value"/>: the host
-    /// makes a new one at each of its renders, which must not load the branch again.
+    /// Notes the loader received and tells whether it is another one. The host makes a new delegate of the same
+    /// lambda at each of its renders, which must not load the branch again: it is the same loader when it
+    /// captures the same objects for the same <see cref="Value"/>.
     /// </summary>
-    private bool IsSameLoader(Delegate? observed, Delegate? received) =>
-        Equals(observed, received)
-        || (observed is not null
-            && received is not null
-            && observed.Method == received.Method
-            && received.Target?.GetType().IsDefined(typeof(CompilerGeneratedAttribute), false) == true
-            && EqualityComparer<TValue>.Default.Equals(_loaderValue, Value));
+    private bool TakeLoader()
+    {
+        var sameValue = EqualityComparer<TValue>.Default.Equals(_loaderValue, Value);
+        _loaderValue = Value;
+        if (Equals(_observedLoader, LoadChildren))
+        {
+            return false;
+        }
+
+        var observed = _loaderCaptures;
+        _observedLoader = LoadChildren;
+        _loaderCaptures = LoadChildren is null ? null : new DelegateCaptures(LoadChildren);
+        return !sameValue || observed is null || _loaderCaptures?.Matches(observed) != true;
+    }
 
     /// <summary>
     /// Loads the children of a branch opened through its parameters, then renders them. A failure of

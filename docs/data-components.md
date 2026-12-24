@@ -910,10 +910,15 @@ up to the ancestor. `lyra-tree.js` moves the focus: without it, every entry stay
 open and close.
 
 `LyraTreeItem.LoadChildren` (`Func<CancellationToken, Task>?`) loads the children at the first opening of the entry, which the host then renders in `ChildContent`; a newer opening cancels a load still in progress.
-The branch is loaded once. It is loaded again when the entry receives another loader (another method, or another
-object's) or stands for another `Value`. A lambda written in the markup of a loop, `token => LoadAsync(node, token)`,
-is a new delegate at each render of the host: for the same `Value` it counts as the same loader. To load a branch again
-because something else the lambda captures has changed (a search text, for example), give the entry a new `@key`.
+The branch is loaded once. It is loaded again when the entry receives another loader: another method, or another
+object's. A lambda written in the markup of a loop, `token => LoadAsync(node, token)`, is a new delegate at each render
+of the host. It counts as the same loader while `Value` does not change and the local variables it captures hold the
+same objects; texts, numbers and structures are compared by content. Nodes rebuilt by a refresh are therefore loaded
+again, even under the same `Value` and `@key`, and even when their `Equals` calls them equal.
+
+Two consequences. An object made at each render (`var node = new Node(path)` in the loop) loads an open branch at each
+render, even when only another lambda of the same block captures it: keep such objects in a field. A field or parameter of the host read by the lambda is not a captured variable: when
+it changes (a search text, for example), copy it to a local variable that the lambda uses, or give the entry a new `@key`.
 
 ### Enriched row
 
