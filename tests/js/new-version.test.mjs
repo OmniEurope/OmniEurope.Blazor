@@ -1031,7 +1031,10 @@ async function underBound(action) {
         return result;
     };
     const answered = promise => Promise.race([promise, new Promise(resolve => realTimeout(resolve, 10_000, 'no answer').unref())]);
-    const compared = () => answered(both).then(settle);
+    const compared = async () => {
+        assert.notEqual(await answered(both), 'no answer', 'the two digests never came');
+        await settle();
+    };
     const hold = () => {
         let release;
         held = new Promise(resolve => release = resolve);

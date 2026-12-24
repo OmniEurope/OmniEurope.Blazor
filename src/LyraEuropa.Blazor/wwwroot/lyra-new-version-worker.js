@@ -46,7 +46,8 @@
 // - except when the assets manifest on the server names another index.html than this worker's: the document is then of
 //   this build, given by a server that is changing builds, and so are its files.
 // The first files of a page wait for that, COMPARE_BOUND_MS after its document began to arrive at the most: a document
-// still arriving then counts as of another build, and its files come from the server that sends it.
+// still arriving then, or received but whose digest is not known yet, counts as of another build, and its files come
+// from the server that sends it.
 //
 // When the network does not answer. A request that fails, or that the server answers 502, 503 or 504 (a deployment in
 // progress), is answered by the worker's own rules, a navigation also by the cached index.html of the scope, or its root,
