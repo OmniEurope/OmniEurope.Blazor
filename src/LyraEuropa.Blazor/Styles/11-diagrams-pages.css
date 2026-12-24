@@ -152,12 +152,21 @@
 }
 /* On a phone a long title is read whole: it wraps onto as many lines as it needs, a very long word
    breaking rather than widening the page, so nothing is left to scroll to and no chevron shows. Line 1
-   and the block grow with it. A title of one line keeps its place: its box is as tall as line 1, the
-   text in its middle. */
+   and the block grow with it. A title of one line keeps its place, with or without pinned actions: its
+   box is no taller than line 1 already is. */
 @media (max-width: 39.99rem) {
     .lyra-page-header__frame { block-size: auto; }
     .lyra-page-header__row { block-size: auto; min-block-size: var(--lyra-page-header-line); }
-    .lyra-page-header .lyra-page-header__title { align-content: center; box-sizing: border-box; line-height: 1.25; margin-block: 0; min-block-size: var(--lyra-page-header-line); overflow: visible; overflow-wrap: anywhere; padding-block: 0.25em; white-space: normal; }
+    .lyra-page-header .lyra-page-header__title { align-content: center; box-sizing: border-box; line-height: min(1.25em, var(--lyra-page-header-line)); margin-block: 0; min-block-size: var(--lyra-page-header-line); overflow: visible; overflow-wrap: anywhere; padding-block: 0; white-space: normal; }
+}
+/* Trimmed to its capitals (optical middle, above), the title leaves the height of line 1 to the row or, with
+   pinned actions, whose row has no box, to the buttons. The padding gives the accents of its first line and
+   the descenders of its last one their room, and no more than a button leaves around one line of capitals.
+   Only line 1 with pinned actions and no button at all grows by it, to the height of a button at most. */
+@supports (text-box: trim-both cap alphabetic) {
+    @media (max-width: 39.99rem) {
+        .lyra-page-header .lyra-page-header__title { line-height: 1.25; min-block-size: 0; padding-block: min(0.25em, calc((var(--lyra-control-height) - 1cap) / 2)); }
+    }
 }
 /* The same fold at any width once line 1 has no room for the badges and actions beside the title:
    lyra-page-header.js measures line 1 unfolded and marks the frame data-compact. Rule for rule the

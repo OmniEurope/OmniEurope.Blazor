@@ -382,8 +382,34 @@ export async function overlaySteps(session, results) {
     }
 
     await clickOn('#details-pinned .lyra-page-header__toggle');
+    await waitFor('« Voir plus » refermé', "document.querySelector('#details-pinned .lyra-page-header__toggle')?.getAttribute('aria-expanded') === 'false'");
+
+    // A title of one line leaves line 1 as tall as its buttons: the back button starts at the top of the
+    // block, line 2 right under it. A longer one is read whole there too, the block growing with it.
+    const lineOne = text => evaluate(`(() => {
+      const header = document.getElementById('details-pinned');
+      const title = header.querySelector('.lyra-page-header__title');
+      title.firstChild.data = ${JSON.stringify(text)};
+      const frame = header.querySelector('.lyra-page-header__frame');
+      const style = getComputedStyle(frame);
+      const back = header.querySelector('.lyra-page-header__back').getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      return {
+        lines: new Set([...range.getClientRects()].map(line => Math.round(line.top))).size,
+        above: back.top - frame.getBoundingClientRect().top - parseFloat(style.borderTopWidth) - parseFloat(style.paddingTop),
+        below: header.querySelector('.lyra-page-header__trail').getBoundingClientRect().top - back.bottom - parseFloat(style.rowGap),
+        cut: title.scrollWidth > title.clientWidth + 1,
+        wider: document.documentElement.scrollWidth - innerWidth
+      };
+    })()`);
+    const short = await lineOne('Run');
+    check(short.lines === 1 && Math.abs(short.above) <= 0.5 && Math.abs(short.below) <= 0.5, `Un titre d'une ligne agrandit la ligne 1 d'un en-tête à actions épinglées à ${width} px : ${JSON.stringify(short)}.`);
+    const long = await lineOne('srv-paris-01 production Europe ouest, grappe principale');
+    check(long.lines > 1 && !long.cut && long.wider <= 0 && long.above > 0, `Le titre long d'un en-tête à actions épinglées n'est pas lu en entier à ${width} px : ${JSON.stringify(long)}.`);
   }
 
+  step('titre d\'une ligne sans effet sur la hauteur de la ligne 1 d\'un en-tête à actions épinglées, titre long entier, à 375 et 320 px');
   step('actions épinglées de l\'en-tête visibles sans clic sous la ligne 2 et menu ⋮ au bout de la ligne du titre à 375 et 320 px, « Voir plus » fermé et ouvert');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   await pause(300);

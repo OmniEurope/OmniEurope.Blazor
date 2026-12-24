@@ -116,37 +116,68 @@ test('an option chosen later, or options that arrive later, are brought into vie
 });
 
 // A tab strip of `count` tabs of 100 px in a box of `width` px, built as LyraTabs renders it: each tab
-// button in a wrapper of its own, the selected one marked aria-selected.
+// button in a wrapper of its own, named by its key, the selected one marked aria-selected. `add` and
+// `remove` change the tabs as a render does, the selected key staying the same unless it is told otherwise.
 function tabStrip({ selected, width = 250, count = 5 }) {
-    const items = Array.from({ length: count }, (_, index) =>
-        dom.el('button', { role: 'tab', 'aria-selected': String(index === selected) }));
-    const viewport = dom.el('div', { class: 'lyra-tabs__viewport' }, ...items.map(item => dom.el('div', { class: 'lyra-tabs__item' }, item)));
+    const viewport = dom.el('div', { class: 'lyra-tabs__viewport' });
     let place = 0;
     let size = width;
+    let keys = Array.from({ length: count }, (_, index) => `t${index}`);
+    let selectedKey = `t${selected}`;
     const moves = [];
+    const tabOf = key => viewport.querySelector(`[data-key="${key}"]`);
+    const most = () => Math.max(0, keys.length * ITEM - size);
+    const draw = () => {
+        const before = viewport.children;
+        viewport.children = [];
+        for (const key of keys) {
+            const wrapper = before.find(candidate => candidate.children[0].getAttribute('data-key') === key)
+                ?? dom.el('div', { class: 'lyra-tabs__item' }, dom.el('button', { role: 'tab', 'data-key': key }));
+            wrapper.children[0].setAttribute('aria-selected', String(key === selectedKey));
+            wrapper.children[0].getBoundingClientRect = () => box(keys.indexOf(key) * ITEM - place, ITEM);
+            viewport.append(wrapper);
+        }
+        // The browser itself keeps the position inside the strip when it gets shorter.
+        place = Math.min(place, most());
+    };
     Object.defineProperties(viewport, {
         clientWidth: { get: () => size },
-        scrollWidth: { get: () => count * ITEM },
-        scrollLeft: { get: () => place, set: value => { place = Math.max(0, Math.min(count * ITEM - size, value)); } }
+        scrollWidth: { get: () => keys.length * ITEM },
+        scrollLeft: { get: () => place, set: value => { place = Math.max(0, Math.min(most(), value)); } }
     });
     viewport.scrollBy = ({ left, behavior }) => { moves.push(behavior); viewport.scrollLeft = place + left; };
     viewport.getBoundingClientRect = () => box(0, size);
-    items.forEach((item, index) => { item.getBoundingClientRect = () => box(index * ITEM - place, ITEM); });
+    draw();
     const start = dom.el('button', { class: 'lyra-tabs__scroll--start' });
     const end = dom.el('button', { class: 'lyra-tabs__scroll--end' });
     start.getBoundingClientRect = () => box(0, CHEVRON);
     end.getBoundingClientRect = () => box(size - CHEVRON, CHEVRON);
     const root = dom.el('div', {}, start, viewport, end);
     dom.body.append(root);
-    const select = index => {
-        items.forEach((item, each) => item.setAttribute('aria-selected', String(each === index)));
-        mutate([{ type: 'attributes', target: items[index] }]);
+    const change = (next, key = selectedKey) => {
+        const items = next.join() !== keys.join();
+        const other = key !== selectedKey;
+        keys = next;
+        selectedKey = key;
+        draw();
+        mutate([
+            ...(items ? [{ type: 'childList', target: viewport }] : []),
+            ...(other && tabOf(key) ? [{ type: 'attributes', target: tabOf(key) }] : [])
+        ]);
     };
-    const inView = index => {
-        const { left, right } = items[index].getBoundingClientRect();
-        return left >= (start.hidden ? 0 : CHEVRON) && right <= size - (end.hidden ? 0 : CHEVRON);
+    return {
+        root, viewport, moves, tabOf,
+        items: () => keys.map(tabOf),
+        select: index => change(keys, `t${index}`),
+        add: (at, key) => change([...keys.slice(0, at), key, ...keys.slice(at)]),
+        remove: (key, next) => change(keys.filter(each => each !== key), next),
+        scrollTo: value => { viewport.scrollLeft = value; viewport.fire('scroll', {}); },
+        setWidth: value => { size = value; },
+        inView: index => {
+            const { left, right } = tabOf(`t${index}`).getBoundingClientRect();
+            return left >= (start.hidden ? 0 : CHEVRON) && right <= size - (end.hidden ? 0 : CHEVRON);
+        }
     };
-    return { root, viewport, items, moves, select, inView, setWidth: value => { size = value; } };
 }
 
 test('the selected tab is in view and clear of the chevrons as soon as the strip is set up, the focus untouched', () => {
@@ -157,7 +188,7 @@ test('the selected tab is in view and clear of the chevrons as soon as the strip
         assert.ok(tabs.inView(selected), `tab ${selected}, scrolled by ${tabs.viewport.scrollLeft}`);
         assert.ok(tabs.moves.every(behavior => behavior === 'instant'));
         assert.equal(document.activeElement, focused);
-        assert.ok(tabs.items.every(item => !item.focused));
+        assert.ok(tabs.items().every(item => !item.focused));
         disposeTabsOverflow(tabs.root);
     }
 });
@@ -165,14 +196,13 @@ test('the selected tab is in view and clear of the chevrons as soon as the strip
 test('a tab selected later is brought into view, and so is one of a strip laid out only after; a scroll is not undone', () => {
     const tabs = tabStrip({ selected: 0 });
     configureTabsOverflow(tabs.root);
-    assert.deepEqual(observed, { childList: true, subtree: true, attributeFilter: ['aria-selected'] });
+    assert.deepEqual(observed, { childList: true, subtree: true, attributeFilter: ['aria-selected', 'data-key'] });
     tabs.select(4);
     assert.ok(tabs.inView(4));
     // The reader scrolls back by hand: a resize, or a change inside a tab, leaves the strip where it is.
-    tabs.viewport.scrollLeft = 0;
-    tabs.viewport.fire('scroll', {});
+    tabs.scrollTo(0);
     resize();
-    mutate([{ type: 'childList', target: tabs.items[4] }]);
+    mutate([{ type: 'childList', target: tabs.tabOf('t4') }]);
     assert.equal(tabs.viewport.scrollLeft, 0);
 
     const hidden = tabStrip({ selected: 3, width: 0 });
@@ -181,4 +211,67 @@ test('a tab selected later is brought into view, and so is one of a strip laid o
     hidden.setWidth(250);
     resize();
     assert.ok(hidden.inView(3));
+});
+
+test('a tab added or removed leaves the strip where the reader scrolled it', () => {
+    const tabs = tabStrip({ selected: 9, count: 10 });
+    configureTabsOverflow(tabs.root);
+    tabs.scrollTo(0);
+    const moves = tabs.moves.length;
+    tabs.add(10, 'appended');
+    tabs.add(0, 'first');
+    tabs.remove('t3');
+    tabs.remove('appended');
+    // The same tabs drawn over the elements of others: the attributes move, the selected key does not.
+    mutate([{ type: 'attributes', target: tabs.tabOf('t9') }]);
+    assert.deepEqual([tabs.viewport.scrollLeft, tabs.moves.length], [0, moves]);
+    // Half hidden by the reader's own scroll is not in view either.
+    tabs.scrollTo(700);
+    tabs.add(0, 'other');
+    assert.deepEqual([tabs.viewport.scrollLeft, tabs.moves.length], [700, moves]);
+});
+
+test('a tab added or removed that hides the selected one that was in view brings it back, and only then', () => {
+    const tabs = tabStrip({ selected: 1 });
+    configureTabsOverflow(tabs.root);
+    assert.equal(tabs.moves.length, 0);
+    // Appended far away: the selected tab is still in view, nothing moves.
+    tabs.add(5, 'far');
+    assert.equal(tabs.moves.length, 0);
+    // Two tabs before it push it off the end.
+    tabs.add(0, 'a');
+    tabs.add(0, 'b');
+    assert.ok(tabs.inView(1), `scrolled by ${tabs.viewport.scrollLeft}`);
+    assert.ok(tabs.moves.length > 0 && tabs.moves.every(behavior => behavior === 'instant'));
+
+    // The last tab, in view at the stop, then under the chevron that a new last tab lights.
+    const last = tabStrip({ selected: 4 });
+    configureTabsOverflow(last.root);
+    last.add(5, 'after');
+    assert.ok(last.inView(4), `scrolled by ${last.viewport.scrollLeft}`);
+
+    // The tab goes out of view while the strip is not drawn: it is back once the strip is.
+    const hidden = tabStrip({ selected: 1 });
+    configureTabsOverflow(hidden.root);
+    hidden.setWidth(0);
+    resize();
+    hidden.add(0, 'a');
+    hidden.add(0, 'b');
+    assert.equal(hidden.moves.length, 0);
+    hidden.setWidth(250);
+    resize();
+    assert.ok(hidden.inView(1), `scrolled by ${hidden.viewport.scrollLeft}`);
+});
+
+test('the selected tab removed, the one selected in its place is brought into view', () => {
+    const tabs = tabStrip({ selected: 9, count: 10 });
+    configureTabsOverflow(tabs.root);
+    tabs.remove('t9', 't0');
+    assert.ok(tabs.inView(0), `scrolled by ${tabs.viewport.scrollLeft}`);
+    // Removed first, the next one selected by a later render.
+    const moves = tabs.moves.length;
+    tabs.remove('t0');
+    assert.equal(tabs.moves.length, moves);
+    tabs.select(8);
+    assert.ok(tabs.inView(8), `scrolled by ${tabs.viewport.scrollLeft}`);
 });
