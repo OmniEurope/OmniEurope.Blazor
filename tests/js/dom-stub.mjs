@@ -207,6 +207,7 @@ class Element extends Node {
     getBoundingClientRect() { return this.rect; }
     getClientRects() { return [this.rect]; }
     focus() { this.focused = true; }
+    scrollIntoView() { }
     matches(selector) { return matchesSelector(this, selector); }
     contains(other) {
         for (let node = other; node; node = node.parentElement) {

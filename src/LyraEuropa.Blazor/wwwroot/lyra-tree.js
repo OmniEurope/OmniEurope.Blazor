@@ -143,7 +143,10 @@ function moveByKey(event, root, state) {
     if (next && next !== current) {
         state.reached = true;
         makeStop(root, items, next, state);
-        next.focus();
+        // An item's box holds its whole branch: focus() alone leaves the row off screen when a part of the
+        // branch shows. The row, the item's first descendant of that class, is what must be visible.
+        next.focus({ preventScroll: true });
+        next.querySelector('.lyra-tree__row')?.scrollIntoView({ block: 'nearest' });
     }
 }
 

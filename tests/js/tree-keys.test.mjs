@@ -88,6 +88,18 @@ test('ArrowDown and ArrowUp go to the next and previous item on screen, without 
     assert.deepEqual(press(items.a, 'ArrowUp').focused, []);
 });
 
+test('the item reached shows its row, not the whole branch below it', async () => {
+    const { press, items } = await build();
+    const calls = [];
+    items.a.focus = options => calls.push(['focus', options]);
+    items.a.querySelector('.lyra-tree__row').scrollIntoView = options => calls.push(['scroll', options]);
+
+    press(items.b, 'Home');
+
+    // The item holds its branch: the browser takes a partly visible box as shown and leaves the row off screen.
+    assert.deepEqual(calls, [['focus', { preventScroll: true }], ['scroll', { block: 'nearest' }]]);
+});
+
 test('Home and End go to the first and last item on screen', async () => {
     const { press, items } = await build();
 
