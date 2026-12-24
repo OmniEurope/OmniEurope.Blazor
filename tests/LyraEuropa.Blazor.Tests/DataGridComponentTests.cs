@@ -224,9 +224,13 @@ public sealed class DataGridComponentTests : LyraBunitContext
                 return latest.Task;
             }));
 
+        // A renderer that is busy (the end of the wait of the loading bar) runs a reload later, in the order asked: work
+        // queued after it has run once the reload has asked for its rows.
         var staleReload = grid.InvokeAsync(() => grid.Instance.ReloadAsync());
+        await grid.InvokeAsync(() => { });
         Assert.Equal(2, callCount);
         var latestReload = grid.InvokeAsync(() => grid.Instance.ReloadAsync());
+        await grid.InvokeAsync(() => { });
         Assert.Equal(3, callCount);
         Assert.True(staleToken.IsCancellationRequested);
         Assert.False(latestToken.IsCancellationRequested);
