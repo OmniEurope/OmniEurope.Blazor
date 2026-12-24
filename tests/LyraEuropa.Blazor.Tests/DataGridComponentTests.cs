@@ -186,16 +186,19 @@ public sealed class DataGridComponentTests : LyraBunitContext
     }
 
     [Fact]
-    public void DataGrid_RemovingAColumnPurgesItsRemoteFilterAndSort()
+    public async Task DataGrid_RemovingAColumnPurgesItsRemoteFilterAndSort()
     {
         var host = Render<DynamicDataGridTestHost>();
+        // As below: a busy renderer handles an event later, so each one is let through before what it asked is read.
         host.Find(".lyra-data-grid__filter").Input("ali");
+        await host.InvokeAsync(() => { });
         host.Find(".lyra-data-grid__sort").Click();
+        await host.InvokeAsync(() => { });
 
         Assert.Contains(host.Instance.Requests[^1].Filters, filter => filter.Key == "name");
         Assert.Contains(host.Instance.Requests[^1].Sorts, sort => sort.Key == "name");
 
-        host.InvokeAsync(host.Instance.RemoveNameColumn);
+        await host.InvokeAsync(host.Instance.RemoveNameColumn);
 
         host.WaitForAssertion(() =>
         {
