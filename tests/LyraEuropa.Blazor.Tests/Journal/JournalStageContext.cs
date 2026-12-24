@@ -31,6 +31,25 @@ public abstract class JournalStageContext : LyraBunitContext
     private protected static string[] Rows(IRenderedComponent<JournalStage> stage) =>
         [.. stage.FindAll("tbody tr[data-lyra-row-index]").Select(row => row.TextContent)];
 
+    /// <summary>
+    /// Waits for that many lines, by turns of the dispatcher and not by the clock: every answer of a source that only
+    /// yields takes one, so a slow machine takes longer over the same number of them.
+    /// </summary>
+    private protected static async Task RowsAsync(IRenderedComponent<JournalStage> stage, int count)
+    {
+        var shown = Rows(stage).Length;
+        for (var turn = 0; turn < 100 && shown != count; turn++)
+        {
+            await stage.InvokeAsync(async () =>
+            {
+                await Task.Yield();
+                shown = Rows(stage).Length;
+            });
+        }
+
+        Assert.Equal(count, shown);
+    }
+
     private protected Task TellAsync(IRenderedComponent<JournalStage> stage, bool atTop)
     {
         var browser = (DotNetObjectReference<JournalBrowser>)_script.Invocations["attach"][0].Arguments[1]!;

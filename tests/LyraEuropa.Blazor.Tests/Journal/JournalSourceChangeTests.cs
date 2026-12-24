@@ -311,10 +311,10 @@ public sealed class JournalSourceChangeTests : JournalStageContext
         _second.With(2);
         var kept = new TaskCompletionSource();
         var stage = RenderStage(new() { [nameof(LyraSystemJournalPage.ExcludedChanged)] = EventCallback.Factory.Create<bool>(this, _ => kept.Task) });
-        stage.WaitForAssertion(() => Assert.Single(Rows(stage)));
+        await RowsAsync(stage, 1);
         var tab = stage.FindAll("[role=tab]")[1].ClickAsync(new());
         Give(stage, _other);
-        stage.WaitForAssertion(() => Assert.Equal(2, Rows(stage).Length));
+        await RowsAsync(stage, 2);
         await NothingEscapesAsync(stage);
         var asked = _other.Asked.Count;
 
