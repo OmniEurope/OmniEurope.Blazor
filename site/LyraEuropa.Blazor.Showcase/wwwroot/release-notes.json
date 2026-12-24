@@ -2,6 +2,7 @@
   "entries": [
     {
       "version": "1.1.0",
+      "date": "2026-12-23",
       "title": "A ready-made page for the logs of an application",
       "changes": [
         "The system logs page shows the lines of any log source, with filters, exclusion rules, the detail of a line, the download of a file, the export of the lines and the purge of the old files; new lines come in by themselves.",
@@ -9,7 +10,12 @@
         "The loading bar of a grid shows only when the wait is real: a quick page, sort or filter no longer makes it flash.",
         "A grid whose server does not answer keeps the failure on screen instead of asking again without end.",
         "Escape in the filter of a column gives the focus back to its button, and the grid stays where it is.",
-        "The options of a column filter follow the chosen density."
+        "The options of a column filter follow the chosen density.",
+        "Dialogs keep the keyboard: Tab reaches editable content, frames and media controls, and the focus is no longer lost when one dialog follows another or when the application keeps one open.",
+        "A dialog no longer closes when a text selection begun inside it is released outside.",
+        "Form messages: your own validation rules now show their own message.",
+        "A tab no longer reloads by itself over unsaved work in editable content.",
+        "Password fields and secret values are marked so that the capture of a bug report blanks them."
       ]
     },
     {
