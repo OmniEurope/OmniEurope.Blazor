@@ -596,7 +596,20 @@ public sealed class ChartTextSizeTests : LyraBunitContext
             .Add(component => component.Data, [new LyraChartSlice("A", 60), new LyraChartSlice("B", 40)])
             .Add(component => component.InsideLabels, LyraPieLabels.NameAndPercent));
 
-        Assert.Equal(2, pie.FindAll(".lyra-chart__pie-inside text").Count);
+        // 0.34 of the thickness of a ring of radius 42.
+        var labels = pie.FindAll(".lyra-chart__pie-inside text");
+        Assert.Equal(2, labels.Count);
+        Assert.All(labels, label => Assert.Equal(42 * (1 - LyraChartGeometry.DonutHole) * 0.34, Number(label, "font-size"), 3));
+
+        // Long labels around it shrink the disc, and that share with it: the text stops at the size of an unmeasured drawing.
+        pie.Render(parameters => parameters
+            .Add(component => component.InsideLabels, LyraPieLabels.Name)
+            .Add(component => component.OutsideLabels, LyraPieLabels.NameAndValue)
+            .Add(component => component.FormatValue, _ => new string('W', 40)));
+
+        labels = pie.FindAll(".lyra-chart__pie-inside text");
+        Assert.Equal(["A", "B"], labels.Select(label => label.TextContent));
+        Assert.All(labels, label => Assert.Equal(LyraChartContext.FontSize, Number(label, "font-size")));
     }
 
     [Fact]
