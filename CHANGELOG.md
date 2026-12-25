@@ -4,6 +4,8 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-25
+
 ### Added
 
 - `LyraChart.ShowTooltipCard`: the shared tooltip as a card, with a row per series (colour, name, value, share), the
@@ -24,20 +26,6 @@ Notable changes to this project are documented here, following the Keep a Change
   page, where its texts left the chart.
 - `LyraChart.MinWidth="Auto"` no longer imposes a minimum width on an interactive chart, whose text stays readable at
   any width; it scrolled sideways in a card narrower than that width. A host's own `--lyra-chart-min-width` still holds.
-
-#### Upgrading
-
-- To release that script and their place in the chart, `LyraArcGauge` and `LyraRangeNavigator` now implement
-  `IAsyncDisposable`, and `LyraAxisTitle` implements `IDisposable`. Blazor calls them; only code that creates or disposes
-  one of these components itself is concerned.
-- A chart now loads a script after its first interactive render. A test that expects a chart to make no JavaScript call
-  has to allow the import of `lyra-chart.js` and its `attach` and `detach` calls.
-- An interactive chart is drawn twice when its page opens: at its first render its width is not known, so its text and
-  margins take their final size once it is measured. The height of the drawing is reserved from the first render, but
-  what stands around it can still move a little: a legend that goes under the drawing on a phone, or the graduations of
-  a range navigator.
-- An outside label of a pie written on several lines is one `tspan` per line: a test that reads the text of the label
-  finds no space where the line breaks.
 
 ### Fixed
 
@@ -72,6 +60,22 @@ Notable changes to this project are documented here, following the Keep a Change
 - `LyraTree` follows the keyboard pattern of a tree: Up, Down, Home and End move between the items, Right and Left also
   go into a branch and back to its parent, and Tab stops once on the tree instead of on every item and button.
 - A disabled item of `LyraTree` is announced as disabled by screen readers (`aria-disabled`); only its button was.
+
+### Upgrading
+
+- To release the script below and their place in the chart, `LyraArcGauge` and `LyraRangeNavigator` now implement
+  `IAsyncDisposable`, and `LyraAxisTitle` implements `IDisposable`. Blazor calls them; only code that creates or disposes
+  one of these components itself is concerned, and a class that derives from one of them calls the base method when it
+  overrides `OnAfterRenderAsync`, `OnParametersSet` or `Dispose`.
+- A chart, an arc gauge and a range navigator now load a script after their first interactive render. A test that expects
+  one of them to make no JavaScript call has to allow the import of `lyra-chart.js` and its `attach` and `detach` calls.
+- An interactive chart is drawn twice when its page opens: at its first render its width is not known, so its text and
+  margins take their final size once it is measured. The height of the drawing is reserved from the first render, but
+  what stands around it can still move a little: a legend that goes under the drawing on a phone, or the graduations of
+  a range navigator.
+- An outside label of a pie written on several lines is one `tspan` per line: a test that reads the text of the label
+  finds no space where the line breaks.
+- `LyraTree` is now one stop for Tab: a test or a script that went from item to item with Tab uses the arrow keys.
 
 ## [1.1.0] - 2026-12-23
 

@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "version": "1.2.0",
+      "date": "2026-12-25",
+      "title": "Charts that stay readable on a phone, and a detailed tooltip card",
+      "changes": [
+        "Charts, range navigators and arc gauges no longer shrink their text with their card: it stays readable down to a phone, and long names and values are no longer cut.",
+        "A chart can show a tooltip card: a row per series with its value and share, the total and a small ring, with the pointer, a tap or the keyboard.",
+        "On a phone, a long page title is read whole, and a narrow tab strip shows the selected tab.",
+        "The tree follows the usual keyboard keys: arrows to move, open and close, and a single stop for Tab.",
+        "A tree shows one selected item, and loads a branch opened on demand once.",
+        "In a grid, grouping by values that have no order no longer fails, and large lists of filter values are no longer read again at each refresh.",
+        "A dialog kept open after a press beside it takes the keyboard back."
+      ]
+    },
+    {
       "version": "1.1.0",
       "date": "2026-12-23",
       "title": "A ready-made page for the logs of an application",

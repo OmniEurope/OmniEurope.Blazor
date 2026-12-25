@@ -61,7 +61,7 @@ Requires .NET 10 or .NET 11: the package ships `lib/net10.0` (built against the 
 Install the package:
 
 ```xml
-<PackageReference Include="LyraEuropa.Blazor" Version="1.1.0" />
+<PackageReference Include="LyraEuropa.Blazor" Version="1.2.0" />
 ```
 
 A host that used the package under its former name finds every rename in the [changelog](https://github.com/LyraEuropa/LyraEuropa.Blazor/blob/main/CHANGELOG.md).
