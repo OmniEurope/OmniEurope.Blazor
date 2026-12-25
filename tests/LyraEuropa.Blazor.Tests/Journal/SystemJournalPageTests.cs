@@ -183,14 +183,16 @@ public sealed class SystemJournalPageTests : LyraBunitContext
     {
         _source.With(2);
         var page = RenderPage();
-        page.WaitForAssertion(() => Assert.Equal(2, Rows(page).Length));
+        // Not WaitForAssertion, for the reason given above: the line comes through the follower, on a pool thread.
+        await Eventually.UntilAsync(() => Rows(page).Length == 2);
         var loading = Services.GetRequiredService<LyraLoadingState>();
         var lit = false;
         loading.Changed += () => lit |= loading.Loading;
 
         await page.InvokeAsync(() => Arrive("fresh"));
 
-        page.WaitForAssertion(() => Assert.Contains("fresh", Rows(page)[0], StringComparison.Ordinal));
+        await Eventually.UntilAsync(() => Rows(page) is [var first, ..] && first.Contains("fresh", StringComparison.Ordinal));
+        Assert.Contains("fresh", Rows(page)[0], StringComparison.Ordinal);
         Assert.Contains("lyra-data-grid__row--new", page.FindAll("tbody tr[data-lyra-row-index]")[0].ClassName, StringComparison.Ordinal);
         Assert.False(lit);
         Assert.DoesNotContain("lyra-loading-bar--active", page.Markup, StringComparison.Ordinal);
