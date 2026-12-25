@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Catagóir</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Luach</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>Sraith {0}</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Iomlán</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>Theip ar an gcuardach. Athraigh an t-ionchur chun triail eile a bhaint as.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>1 toradh ar fáil.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>Torthaí ar fáil: {0}.</value></data>

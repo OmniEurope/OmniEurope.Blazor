@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Kategorija</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Vrijednost</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>Serija {0}</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Ukupno</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>Pretraživanje nije uspjelo. Izmijenite unos kako biste pokušali ponovno.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>Dostupan je 1 rezultat.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>Dostupno rezultata: {0}.</value></data>

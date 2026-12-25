@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Catégorie</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Valeur</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>Série {0}</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Total</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>La recherche a échoué. Modifiez la saisie pour réessayer.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>1 résultat disponible.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>{0, plural, one {# résultat disponible.} other {# résultats disponibles.}}</value></data>

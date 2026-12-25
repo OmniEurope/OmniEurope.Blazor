@@ -1,0 +1,53 @@
+using LyraEuropa.Blazor.Components;
+
+namespace LyraEuropa.Blazor.Tests;
+
+/// <summary>
+/// The width .NET gives a chart text: never less than the text takes on screen, in em, as measured in Chromium with
+/// Segoe UI and Arial (the wider of the two).
+/// </summary>
+public sealed class ChartTextWidthTests
+{
+    [Theory]
+    [InlineData("Reception and visitor lobby", 12.03)]
+    [InlineData("MAINTENANCE WORKSHOP", 13.5)]
+    [InlineData("LONG TERM EQUIPMENT RENTAL", 16.32)]
+    [InlineData("WWW MMM WWW", 8.85)]
+    [InlineData("100%", 2.56)]
+    [InlineData("ШИРОКИЙ ЩИТ", 7.62)]
+    [InlineData("東京中央倉庫", 6)]
+    [InlineData("한국 창고", 4.28)]
+    [InlineData("😀😀😀", 4.12)]
+    public void TheEstimate_IsNeverUnderTheWidthShown_NorFarAboveIt(string text, double shown)
+    {
+        var estimate = ChartTextWidth.Of(text, 1);
+
+        Assert.True(estimate >= shown, $"{estimate:0.00} em for {shown} em shown");
+        Assert.True(estimate <= shown * 1.3, $"{estimate:0.00} em for {shown} em shown");
+    }
+
+    [Fact]
+    public void AnOrdinaryText_KeepsTheAverageAdvancePerCharacter() =>
+        Assert.Equal(12 * LyraChartContext.CharacterWidthAt(4), ChartTextWidth.Of("a short list", 4), 6);
+
+    [Fact]
+    public void NoText_HasNoWidth()
+    {
+        Assert.Equal(0, ChartTextWidth.Of(null, 3));
+        Assert.Equal(0, ChartTextWidth.Of(string.Empty, 3));
+    }
+
+    [Fact]
+    public void AMarkOverALetter_TakesNoRoomOfItsOwn() =>
+        Assert.Equal(ChartTextWidth.Of("MWM", 3), ChartTextWidth.Of("M\u0301WM", 3), 6);
+
+    [Fact]
+    public void ACut_NeverSplitsACharacterWrittenInTwoHalves()
+    {
+        for (var room = 0.5; room < 9; room += 0.1)
+        {
+            var cut = ChartLabelRow.Cut("😀😀😀😀😀", room, 1);
+            Assert.All(cut.EnumerateRunes(), rune => Assert.NotEqual(System.Text.Rune.ReplacementChar, rune));
+        }
+    }
+}

@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Категория</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Стойност</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>Серия {0}</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Общо</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>Търсенето не бе успешно. Променете въведеното, за да опитате отново.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>Наличен е 1 резултат.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>Налични резултати: {0}.</value></data>

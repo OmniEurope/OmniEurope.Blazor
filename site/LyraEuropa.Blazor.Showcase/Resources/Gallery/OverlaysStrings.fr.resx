@@ -41,7 +41,7 @@
   <data name="DialogsServiceTitle" xml:space="preserve"><value>Dialogues ouverts depuis le code</value></data>
   <data name="DialogsServiceHint" xml:space="preserve"><value>LyraOverlayService les ouvre et un LyraComponentsHost les dessine. Supprimer et Archiver sont des confirmations attendues comme un booléen : Entrée confirme, Échap annule, et le paquet rend lui-même la convention des boutons. Les deux derniers boutons ouvrent un dialogue qui ignore le fond puis, depuis lui, un dialogue que seul son propre bouton ferme.</value></data>
   <data name="DialogsVariantsTitle" xml:space="preserve"><value>Variantes</value></data>
-  <data name="DialogsVariantsHint" xml:space="preserve"><value>La boîte longue défile dans son panneau ; la stricte ignore Échap et le fond.</value></data>
+  <data name="DialogsVariantsHint" xml:space="preserve"><value>La boîte longue défile dans son panneau ; la stricte ignore Échap et le fond ; la note refuse de se fermer tant que son texte n'est ni enregistré ni abandonné.</value></data>
   <data name="DialogsSizesTitle" xml:space="preserve"><value>Tailles et largeur libre</value></data>
   <data name="DialogsSizesHint" xml:space="preserve"><value>Une taille plafonne la largeur ; sous 40rem d'écran, tout dialogue prend la largeur entière. Une largeur libre remplace la taille et peut être retirée pendant que le dialogue est ouvert.</value></data>
   <data name="DialogsIntentsTitle" xml:space="preserve"><value>Intentions</value></data>

@@ -34,6 +34,8 @@
   <data name="ColumnChartsDataTableDescription" xml:space="preserve"><value>Shows the figures under the chart, for those who do not read the drawing.</value></data>
   <data name="ColumnChartsPreviewTitle" xml:space="preserve"><value>Live chart</value></data>
   <data name="ColumnChartsPreviewHint" xml:space="preserve"><value>Hover a column to read its value.</value></data>
+  <data name="ColumnChartsCardTitle" xml:space="preserve"><value>The tooltip card</value></data>
+  <data name="ColumnChartsCardHint" xml:space="preserve"><value>Hover a month, tap it, or Tab onto the plot and press the arrow keys: the card lists each cost with its share, the total and a ring.</value></data>
   <data name="ColumnChartsKindsTitle" xml:space="preserve"><value>The three kinds side by side</value></data>
   <data name="ColumnChartsInsideLabelsTitle" xml:space="preserve"><value>Labels inside the bars</value></data>
   <data name="ColumnChartsInsideLabelsHint" xml:space="preserve"><value>Each label takes black or white, whichever reads best on its bar in the current theme; a label its bar cannot hold goes past the end of the bar.</value></data>

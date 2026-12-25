@@ -67,7 +67,7 @@ public partial class LyraSeriesDataLabels
             labels[index] = new DataLabel(x, y, anchor, baseline, text, true, projected, barClass);
             if (projected.Y > LyraChartContext.OutOfRangeY / 2)
             {
-                boxes[index] = DataLabelThinning.BoxOf(x, y, anchor, baseline, text.Length * LyraChartContext.CharacterWidth, LyraChartContext.FontSize);
+                boxes[index] = DataLabelThinning.BoxOf(x, y, anchor, baseline, Width(text), TextSize);
             }
         }
 
@@ -101,7 +101,10 @@ public partial class LyraSeriesDataLabels
         }
 
         var (middle, middleAnchor) = Placed(projected.X, text, LabelAnchor.Middle);
-        return inside ? (middle, middleAnchor, projected.Y + 1.5, "hanging") : (middle, middleAnchor, projected.Y - 3, null);
+        // Large text over a point near the top would leave the drawing: it goes under the point.
+        return inside || projected.Y - 3 - TextSize < -2
+            ? (middle, middleAnchor, projected.Y + 1.5, "hanging")
+            : (middle, middleAnchor, projected.Y - 3, null);
     }
 
     /// <summary>One label: where it is written, how, and whether it is drawn or masked.</summary>
@@ -111,19 +114,24 @@ public partial class LyraSeriesDataLabels
     /// Whether a bar holds a label: its estimated width and the margins along a horizontal bar, across a
     /// column, and the height of the text with, under the top of a column, its margin.
     /// </summary>
-    private static bool Holds(LyraChartContext.ChartBar bar, string text, bool horizontal)
+    private bool Holds(LyraChartContext.ChartBar bar, string text, bool horizontal)
     {
-        var width = text.Length * LyraChartContext.CharacterWidth;
+        var width = Width(text);
         return horizontal
-            ? width + (2 * InsideMargin) <= bar.Width && LyraChartContext.FontSize <= bar.Height
-            : width <= bar.Width && LyraChartContext.FontSize + (2 * InsideMargin) <= bar.Height;
+            ? width + (2 * InsideMargin) <= bar.Width && TextSize <= bar.Height
+            : width <= bar.Width && TextSize + (2 * InsideMargin) <= bar.Height;
     }
+
+    // The size of the chart's text, and the estimated width of a label written at it.
+    private double TextSize => ChartContext?.TextSize ?? LyraChartContext.FontSize;
+
+    private double Width(string text) => ChartTextWidth.Of(text, TextSize);
 
     private string Text(LyraChartPoint point) => point.Label ?? FormatValue?.Invoke(point.Y) ?? LyraChartGeometry.Display(point.Y);
 
     /// <summary>
     /// Where a label is drawn and how it is anchored: as asked, unless its estimated width
-    /// (<see cref="LyraChartContext.CharacterWidth"/> per character, an estimate that errs towards more
+    /// (<see cref="ChartTextWidth"/>, an estimate that errs towards more
     /// room) would cross an edge of the plot; then it is anchored to that edge, start on the left and end
     /// on the right, so the first and last labels stay inside instead of overflowing by half their width.
     /// </summary>
@@ -135,7 +143,7 @@ public partial class LyraSeriesDataLabels
             return (x, asked);
         }
 
-        var width = text.Length * LyraChartContext.CharacterWidth;
+        var width = Width(text);
         var (left, right) = anchor == LabelAnchor.Middle ? (x - (width / 2), x + (width / 2)) : (x, x + width);
         if (left < ChartContext.PlotLeft)
         {

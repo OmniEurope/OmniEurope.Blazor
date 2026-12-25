@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Kategori</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Värde</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>Serie {0}</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Totalt</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>Sökningen misslyckades. Ändra inmatningen för att försöka igen.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>1 resultat tillgängligt.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>{0, plural, one {# resultat tillgängligt.} other {# resultat tillgängliga.}}</value></data>

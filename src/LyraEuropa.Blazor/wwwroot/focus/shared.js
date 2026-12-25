@@ -10,17 +10,21 @@ export const returnTargets = new Map();
 // from a dialog) can find the focus already pulled to the body, because the lower surface was made
 // inert a moment earlier: the opener is then the element that held it just before.
 let lastFocused = null;
+// The one before it: a press beside a control can move the focus to a page region that takes it.
+let focusedBefore = null;
 if (typeof document !== 'undefined') {
     document.addEventListener('focusin', event => {
         if (event.target instanceof HTMLElement && event.target !== document.body) {
+            focusedBefore = event.target === lastFocused ? focusedBefore : lastFocused;
             lastFocused = event.target;
         }
     }, true);
 }
 
-// The last element that held the focus, when it is still inside container; null otherwise.
+// The last element that held the focus, or the one before it when the focus has just left container, if it is
+// still inside container; null otherwise.
 export function lastFocusedIn(container) {
-    return lastFocused?.isConnected && container.contains(lastFocused) ? lastFocused : null;
+    return [lastFocused, focusedBefore].find(element => element?.isConnected && container.contains(element)) ?? null;
 }
 
 export function rememberTarget(key) {

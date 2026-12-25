@@ -26,9 +26,12 @@ internal static class PieInsideLabelLayout
         public string Text { get; } = text;
     }
 
-    /// <summary>The size of the text for a ring or disc of <paramref name="radius"/>: a share of the thickness of the ring.</summary>
-    internal static double FontSize(double radius) =>
-        Math.Clamp(radius * (1 - LyraChartGeometry.DonutHole) * FontShare, LyraChartContext.FontSize, MaximumFontSize);
+    /// <summary>
+    /// The size of the text for a ring or disc of <paramref name="radius"/>: a share of the thickness of the ring,
+    /// never under <paramref name="minimum"/>.
+    /// </summary>
+    internal static double FontSize(double radius, double minimum = LyraChartContext.FontSize) =>
+        Math.Clamp(radius * (1 - LyraChartGeometry.DonutHole) * FontShare, minimum, Math.Max(minimum, MaximumFontSize));
 
     /// <summary>
     /// The labels that fit: a slice too thin to hold its text, or too small to hold it clear of the gap, has none.
@@ -38,9 +41,10 @@ internal static class PieInsideLabelLayout
     /// <param name="radius">The outer radius.</param>
     /// <param name="donut">Whether the slices are a ring.</param>
     /// <param name="gap">The gap between slices, in degrees of the rim, as given to the series.</param>
-    internal static IReadOnlyList<Label> Place(IReadOnlyList<string> texts, IReadOnlyList<double> angles, double radius, bool donut, double gap)
+    /// <param name="minimum">The smallest size of the text.</param>
+    internal static IReadOnlyList<Label> Place(IReadOnlyList<string> texts, IReadOnlyList<double> angles, double radius, bool donut, double gap, double minimum = LyraChartContext.FontSize)
     {
-        var size = FontSize(radius);
+        var size = FontSize(radius, minimum);
         var inner = donut ? radius * LyraChartGeometry.DonutHole : 0;
         var centre = donut ? (inner + radius) / 2 : radius * DiscShare;
         var kept = new List<Label>();
@@ -54,7 +58,7 @@ internal static class PieInsideLabelLayout
             var middle = (angles[index] + angles[index + 1]) / 2 * Math.PI / 180;
             var x = 50 + (centre * Math.Sin(middle));
             var y = 50 - (centre * Math.Cos(middle));
-            var width = (texts[index].Length * LyraChartContext.CharacterWidth * size / LyraChartContext.FontSize) + (2 * Margin);
+            var width = ChartTextWidth.Of(texts[index], size) + (2 * Margin);
             var height = size + (2 * Margin);
             if (Holds(x, y, width, height, angles[index], angles[index + 1], radius, inner, donut, gap))
             {

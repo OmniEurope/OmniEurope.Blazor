@@ -26,7 +26,21 @@
         {
             <g>
                 <polyline points="@label.Points" fill="none" />
-                <text x="@LyraChartGeometry.Number(label.X)" y="@LyraChartGeometry.Number(label.Y)" text-anchor="@label.Anchor" dominant-baseline="central" data-lyra-tip="@(label.Text != label.FullText ? LyraChartContext.Tip(ChartContext, label.FullText) : null)">@label.Text</text>
+                @if (label.Lines.Count == 1)
+                {
+                    <g><text x="@LyraChartGeometry.Number(label.X)" y="@LyraChartGeometry.Number(label.Lines[0].Y)" text-anchor="@label.Anchor" dominant-baseline="central" data-lyra-tip="@(label.IsCut ? LyraChartContext.Tip(ChartContext, label.FullText) : null)">@label.Lines[0].Text</text></g>
+                }
+                else
+                {
+                    <g>
+                        <text text-anchor="@label.Anchor" dominant-baseline="central">
+                            @foreach (var line in label.Lines)
+                            {
+                                <tspan x="@LyraChartGeometry.Number(label.X)" y="@LyraChartGeometry.Number(line.Y)">@line.Text</tspan>
+                            }
+                        </text>
+                    </g>
+                }
             </g>
         }
     </g>

@@ -5,12 +5,15 @@
    card whatever its content (contain), so the card never grows; the hidden data tables are left out,
    and the figure holds anything positioned in it, so nothing escapes its scroll. */
 .lyra-chart[class*="lyra-chart--min-"] { contain: inline-size; overflow-x: auto; overscroll-behavior-x: contain; position: relative; }
-.lyra-chart[class*="lyra-chart--min-"] > :not(.lyra-chart__data, .lyra-chart__tables) { min-inline-size: var(--lyra-chart-min-width, var(--lyra-chart-auto-min-width)); }
+.lyra-chart[class*="lyra-chart--min-"] > :not(.lyra-chart__data, .lyra-chart__tables, .lyra-chart__cards) { min-inline-size: var(--lyra-chart-min-width, var(--lyra-chart-auto-min-width)); }
 .lyra-chart--min-small { --lyra-chart-auto-min-width: 12.5rem; }
 .lyra-chart--min-medium { --lyra-chart-auto-min-width: 20rem; }
 .lyra-chart--min-large { --lyra-chart-auto-min-width: 25rem; }
 .lyra-chart--min-xlarge { --lyra-chart-auto-min-width: 37.5rem; }
 .lyra-chart--min-widest { --lyra-chart-auto-min-width: 50rem; }
+/* Live (measured, or about to be), the text stays readable at any width: Auto imposes nothing (a host's own length
+   still holds). */
+.lyra-chart--live[class*="lyra-chart--min-"] { --lyra-chart-auto-min-width: 0px; }
 .lyra-chart__svg,
 .lyra-arc-gauge__svg { display: block; height: auto; overflow: visible; width: 100%; }
 /* A height ceiling (LyraChart.MaxHeight): a square chart across a wide card was taller
@@ -19,6 +22,14 @@
    the whole width and the drawing, fitted whole (preserveAspectRatio meet), sits in its middle, text
    scaled with it, never stretched. A host moves the ceiling with --lyra-chart-max-height, none lifts it. */
 .lyra-chart__svg { max-height: var(--lyra-chart-max-height, min(32rem, 70vh)); }
+/* The height a measured drawing keeps (LyraChartContext.MinimumDrawingPixels), reserved before it is measured so that
+   the page does not move then. */
+.lyra-chart--live .lyra-chart__svg { min-height: min(176px, var(--lyra-chart-max-height, min(32rem, 70vh))); }
+/* A drawing runs from left to right whatever the direction of the page, as its coordinates do; so do the handles and
+   the bounds of a range navigator, which lie over a drawing. */
+.lyra-chart__svg,
+.lyra-arc-gauge__svg,
+.lyra-range-navigator { direction: ltr; }
 /* Strokes are measured in screen pixels rather than in view box units, so a line keeps its weight
    whether the chart is drawn small in a card or large across a page. */
 .lyra-chart__line { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5px; }
@@ -40,6 +51,9 @@
 /* Outside labels of a pie: the text of the labels, a thin leader line in the border colour. */
 .lyra-chart__pie-labels text { fill: var(--lyra-color-text); font-size: 3px; }
 .lyra-chart__pie-labels polyline { stroke: var(--lyra-color-text-muted); stroke-width: 0.3px; }
+/* The sizes above are in units of the drawing, so they shrink with it. Once the chart is measured it writes on its
+   parts the size that stays readable at the width shown, and the texts inherit it. */
+.lyra-chart__svg--measured :is(.lyra-chart__axis text, .lyra-chart__axis-title, .lyra-chart__legend text, .lyra-chart__labels, .lyra-chart__pie-labels text) { font-size: inherit; }
 /* Inside labels of a pie (InsideLabels): the size is the font-size attribute of each text, taken from the thickness of
    the ring. Text takes black or white, whichever has the better WCAG contrast with the slice (--lyra-chart-part-color,
    set by its colour class): white when the relative luminance of the slice (computed on its linear channels) is under
@@ -110,11 +124,12 @@ polyline.lyra-chart__line { fill: none; }
 .lyra-chart__legend--below,
 .lyra-chart__legend--above { color: var(--lyra-color-text); display: flex; flex-wrap: wrap; font-size: var(--lyra-font-size-sm); gap: var(--lyra-space-xs) var(--lyra-space-md); justify-content: center; list-style: none; margin: var(--lyra-space-xs) 0 0; padding: 0; }
 .lyra-chart__legend--above { margin: 0 0 var(--lyra-space-xs); }
-.lyra-chart__legend-item { align-items: center; display: inline-flex; gap: var(--lyra-space-xs); }
+/* A word wider than the chart breaks: an entry never leaves the box of its list. */
+.lyra-chart__legend-item { align-items: center; display: inline-flex; gap: var(--lyra-space-xs); max-inline-size: 100%; min-inline-size: 0; overflow-wrap: anywhere; }
 .lyra-chart__swatch { background: currentColor; block-size: 0.75em; border-radius: var(--lyra-radius-sm); flex: none; inline-size: 0.75em; }
 /* A legend entry that hides its series (LyraLegend.AllowToggle): a bare button
    below or above the chart, a pointer target on the right, dimmed and struck through while hidden. */
-.lyra-chart__legend-toggle { align-items: center; background: none; border: 0; border-radius: var(--lyra-radius-sm); color: inherit; cursor: pointer; display: inline-flex; font: inherit; gap: var(--lyra-space-xs); padding: 0; }
+.lyra-chart__legend-toggle { align-items: center; background: none; border: 0; border-radius: var(--lyra-radius-sm); color: inherit; cursor: pointer; display: inline-flex; font: inherit; gap: var(--lyra-space-xs); min-inline-size: 0; padding: 0; text-align: start; }
 .lyra-chart__legend-toggle:hover { text-decoration: underline; }
 .lyra-chart__legend-toggle:focus-visible { box-shadow: var(--lyra-focus-ring); outline: none; }
 .lyra-chart__legend-item--hidden { opacity: 0.45; text-decoration: line-through; }
@@ -127,16 +142,46 @@ polyline.lyra-chart__line { fill: none; }
 .lyra-chart__legend-entry--toggle:focus-visible rect { stroke: var(--lyra-color-accent); stroke-width: 0.6; }
 .lyra-chart__legend-entry--toggle:focus-visible text { text-decoration: underline; }
 .lyra-chart__legend-entry--hidden:focus-visible text { text-decoration: underline line-through; }
-/* A wide chart shrinks more than a square one on a phone, so its axis text is drawn half as large
-   again there; the category axis thins its labels for this size (LyraChartContext.WideAxisFontSize). */
+/* A wide chart shrinks more than a square one on a phone, so while it is not measured (static rendering) its axis
+   text is drawn half as large again there; the category axis thins its labels for this size
+   (LyraChartContext.WideAxisFontSize). */
 @media (max-width: 39.99rem) {
     .lyra-chart__svg--wide .lyra-chart__axis text { font-size: 4.5px; }
 }
+/* The tooltip card (ShowTooltipCard): a popover the chart script places at the pointer, or above the plot for a
+   finger or the keyboard. It follows the theme's tokens and never takes the pointer from the plot, except once
+   pinned by a tap, where it scrolls if it is taller than the window. */
+.lyra-chart__card { background: var(--lyra-color-surface); border: var(--lyra-border-width) solid var(--lyra-color-border); border-radius: var(--lyra-radius); box-shadow: var(--lyra-shadow-md); box-sizing: border-box; color: var(--lyra-color-text); font-size: var(--lyra-font-size-sm); inset: auto; margin: 0; max-block-size: calc(100dvh - 1rem); max-inline-size: min(22rem, calc(100vw - 1rem)); overflow: auto; padding: var(--lyra-space-sm) var(--lyra-space-md); pointer-events: none; position: fixed; }
+.lyra-chart__card--pinned { pointer-events: auto; }
+.lyra-chart__card-title { font-weight: 650; margin: 0 0 var(--lyra-space-xs); }
+.lyra-chart__card-body { align-items: center; display: flex; flex-wrap: wrap; gap: var(--lyra-space-md); justify-content: center; }
+.lyra-chart__card-ring { block-size: 4rem; flex: none; inline-size: 4rem; }
+.lyra-chart__card-ring circle { fill: none; stroke-width: 4px; }
+.lyra-chart__card-rows { border-collapse: collapse; flex: 1 1 auto; font-variant-numeric: tabular-nums; }
+.lyra-chart__card-rows th { font-weight: 400; overflow-wrap: anywhere; padding: 0.125rem 0; text-align: start; }
+.lyra-chart__card-rows th .lyra-chart__swatch { display: inline-block; margin-inline-end: var(--lyra-space-xs); }
+.lyra-chart__card-rows td { padding-block: 0.125rem; padding-inline: var(--lyra-space-md) 0; text-align: end; white-space: nowrap; }
+.lyra-chart__card-rows td.lyra-chart__card-share { color: var(--lyra-color-text-muted); }
+.lyra-chart__card-rows tfoot tr { border-block-start: var(--lyra-border-width) solid var(--lyra-color-border); }
+.lyra-chart__card-rows tfoot th,
+.lyra-chart__card-rows tfoot td { font-weight: 650; }
+.lyra-chart__hover-band--active { fill-opacity: 0.08; }
+/* The plot as one stop of the keyboard: the ring of the theme, around the drawing and inside its box, which a chart that
+   scrolls would cut. It stays as long as the focus does, whether the card is open or not (a page that scrolls as Tab
+   reaches the plot closes the card, Escape too). */
+.lyra-chart__hover:focus { outline: none; }
+.lyra-chart__svg:has(.lyra-chart__hover:focus-visible) { border-radius: var(--lyra-radius-sm); box-shadow: var(--lyra-focus-ring-inset); }
+.lyra-chart__hover:focus-visible .lyra-chart__hover-band--active { stroke: var(--lyra-color-accent); stroke-width: 0.6px; }
+@media (prefers-reduced-motion: no-preference) {
+    .lyra-chart__card:popover-open { animation: lyra-chart-card-in 120ms ease-out; }
+}
+@keyframes lyra-chart-card-in { from { opacity: 0; transform: translateY(0.25rem); } }
 .lyra-arc-gauge__track { fill: none; stroke: var(--lyra-color-border); stroke-linecap: round; stroke-width: 8; }
 .lyra-arc-gauge__value path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 8; }
 .lyra-arc-gauge text { fill: var(--lyra-color-text); stroke: none; }
-.lyra-arc-gauge .lyra-arc-gauge__limit { fill: var(--lyra-color-text-muted); font-size: 5px; }
-.lyra-arc-gauge__value-text { font-size: 10px; font-variant-numeric: tabular-nums; font-weight: 650; }
+/* The size of both texts is a font-size attribute, which the gauge sizes from the width it is shown at. */
+.lyra-arc-gauge .lyra-arc-gauge__limit { fill: var(--lyra-color-text-muted); }
+.lyra-arc-gauge__value-text { font-variant-numeric: tabular-nums; font-weight: 650; }
 /* The range navigator under a chart (LyraRangeNavigator): two native range inputs laid over an
    overview of every category. Their tracks are transparent and let the pointer through; only the
    handles catch it. A handle is a bar 0.375rem wide, inside a transparent border that makes
@@ -164,7 +209,7 @@ polyline.lyra-chart__line { fill: none; }
 .lyra-range-navigator__handle:focus-visible::-moz-range-thumb { box-shadow: var(--lyra-focus-ring); }
 .lyra-range-navigator__ticks { display: block; inline-size: calc(100% - var(--lyra-range-navigator-handle)); margin-inline: calc(var(--lyra-range-navigator-handle) / 2); overflow: visible; }
 .lyra-range-navigator__ticks line { stroke: var(--lyra-color-border); stroke-width: 0.3px; }
-.lyra-range-navigator__ticks text { fill: var(--lyra-color-text-muted); font-size: 3px; }
+.lyra-range-navigator__ticks text { fill: var(--lyra-color-text-muted); }
 .lyra-range-navigator__values { color: var(--lyra-color-text-muted); display: flex; font-size: var(--lyra-font-size-sm); justify-content: space-between; }
 
 .lyra-timeline__list { display: grid; gap: var(--lyra-space-md); list-style: none; margin: 0; padding: 0; }

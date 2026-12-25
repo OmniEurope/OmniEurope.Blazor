@@ -6,11 +6,19 @@ namespace LyraEuropa.Blazor.Components;
 /// laid out on one shared plot.
 /// </summary>
 /// <remarks>
-/// For assistive technology the drawing is one image named by <see cref="Label"/> and described by
+/// <para>
+/// Text is never shown under 12 CSS pixels once the page is interactive: the chart measures the width it is
+/// drawn at, writes its text larger in the drawing when it would be smaller, and makes room for it (category
+/// and value labels thinned out, margins widened, a wide drawing kept at least 176 pixels high, a legend or
+/// the labels of a pie that no longer fit moved under the drawing). A chart rendered without interactivity
+/// keeps the sizes of the drawing, which shrink with it.
+/// </para>
+/// <para>For assistive technology the drawing is one image named by <see cref="Label"/> and described by
 /// <see cref="Description"/> when it is set. Its data is read from a table after it: the table of the
 /// host in <see cref="DataTableContent"/>, shown to everyone, or else one the chart writes itself,
 /// visually hidden, with a row per category and a column per series (one table per pie). Numbers there
 /// and on the chart are written in the current culture.
+/// </para>
 /// </remarks>
 public partial class LyraChart
 {
@@ -18,6 +26,9 @@ public partial class LyraChart
     private readonly string _generatedId = $"lyra-chart-{Guid.NewGuid():N}";
     private bool _aspectRatioSet;
     private ElementReference _figure;
+    private ElementReference _drawing;
+    private ChartSizeWatcher? _sizeWatcher;
+    private LyraChartTooltipCards? _cards;
     private IJSObjectReference? _module;
     private LyraPackageTooltips? _tooltips;
     private string? _appliedMaxHeight;
@@ -67,6 +78,27 @@ public partial class LyraChart
     [Parameter] public bool SharedTooltip { get; set; }
 
     /// <summary>
+    /// Shows the shared tooltip as a card: the category as its title, then a row per series with its colour, its
+    /// name, its value and its share, the total, and a small ring of the shares when there are two parts or more and
+    /// none is negative. It implies <see cref="SharedTooltip"/>, follows the pointer, opens on a tap (a tap outside
+    /// closes it) and with the keyboard (Tab onto the plot, then the arrow keys, Home, End; Escape closes it), and
+    /// stays inside the window. The card needs interactivity. Off by default: the shared tooltip stays a text.
+    /// </summary>
+    [Parameter] public bool ShowTooltipCard { get; set; }
+
+    /// <summary>
+    /// Writes a value in the tooltip card; null (the default) writes it as the <see cref="LyraValueAxis.FormatValue"/>
+    /// of the chart does (the current culture without one).
+    /// </summary>
+    [Parameter] public Func<double, string>? FormatTooltipValue { get; set; }
+
+    /// <summary>
+    /// Whether the tooltip card gives the total, the shares and their ring; on by default. Turn it off for series
+    /// that do not add up (a count beside an average): every series is then a plain row.
+    /// </summary>
+    [Parameter] public bool ShowTooltipTotal { get; set; } = true;
+
+    /// <summary>
     /// Shows what the pointer is on. Anywhere on a line, the nearest point takes a dot and shows its text
     /// in the package tooltip: the <see cref="LyraChartPoint.Label"/> of the point, else the series, the
     /// category and the value. A column or bar under the pointer stands out from the others. On by default;
@@ -95,9 +127,10 @@ public partial class LyraChart
     /// The narrowest the chart is drawn: in a narrower card (a phone) it keeps this width and scrolls
     /// sideways in its card, its legends and its <see cref="FooterContent"/> (a range navigator) with it,
     /// instead of shrinking until its text cannot be read. <see cref="LyraChartMinWidth.Auto"/> chooses
-    /// it from the width over height of the drawing, and a host sets a length of its own through the
-    /// <c>--lyra-chart-min-width</c> property of its stylesheet; <see cref="LyraChartMinWidth.None"/>,
-    /// the default, lets it shrink to any size.
+    /// it from the width over height of the drawing, for a chart rendered without interactivity: an
+    /// interactive one keeps its text readable at any width and takes no minimum from <c>Auto</c>. A host
+    /// sets a length of its own through the <c>--lyra-chart-min-width</c> property of its stylesheet, which
+    /// applies either way; <see cref="LyraChartMinWidth.None"/>, the default, lets the chart shrink to any size.
     /// </summary>
     [Parameter] public LyraChartMinWidth MinWidth { get; set; } = LyraChartMinWidth.None;
 
@@ -134,21 +167,55 @@ public partial class LyraChart
         }
     }
 
+    // A chart the page measures, or will measure as soon as it is interactive, takes no minimum of its own (the
+    // stylesheet drops the one Auto derives from its shape) and has its smallest height from the first paint on.
+    private string? LiveClass => _context.IsMeasured || AssignedRenderMode is not null ? "lyra-chart--live" : null;
+
+    private string? TextSizeAttribute => _context.IsMeasured ? LyraChartGeometry.Number(_context.TextSize) : null;
+
     private bool HasDescription => !string.IsNullOrWhiteSpace(Description);
 
     /// <summary>The bands of the shared tooltip, after the parts of the chart; nothing when it is off.</summary>
-    private RenderFragment? SharedTooltipLayer => SharedTooltip
+    private RenderFragment? SharedTooltipLayer => SharedBands
         ? builder =>
         {
             builder.OpenComponent<LyraChartSharedTooltip>(0);
             builder.AddComponentParameter(1, nameof(LyraChartSharedTooltip.Context), _context);
             builder.AddComponentParameter(2, nameof(LyraChartSharedTooltip.SeriesName), (Func<LyraChartContext.ChartSeriesView, int, string>)SeriesName);
+            builder.AddComponentParameter(3, nameof(LyraChartSharedTooltip.Card), ShowTooltipCard);
+            if (ShowTooltipCard)
+            {
+                builder.AddComponentParameter(4, nameof(LyraChartSharedTooltip.SliderLabel), Localize("ChartCategoryColumn"));
+                builder.AddComponentParameter(5, nameof(LyraChartSharedTooltip.Ready), (Action)RefreshCards);
+            }
+
             builder.CloseComponent();
         }
         : null;
 
+    /// <summary>The cards of the tooltip, after the drawing; nothing when the tooltip is a text or off.</summary>
+    private RenderFragment? TooltipCardLayer => ShowTooltipCard
+        ? builder =>
+        {
+            builder.OpenComponent<LyraChartTooltipCards>(0);
+            builder.AddComponentParameter(1, nameof(LyraChartTooltipCards.Context), _context);
+            builder.AddComponentParameter(2, nameof(LyraChartTooltipCards.SeriesName), (Func<LyraChartContext.ChartSeriesView, int, string>)SeriesName);
+            builder.AddComponentParameter(3, nameof(LyraChartTooltipCards.FormatValue), FormatTooltipValue);
+            builder.AddComponentParameter(4, nameof(LyraChartTooltipCards.ShowTotal), ShowTooltipTotal);
+            builder.AddComponentParameter(5, nameof(LyraChartTooltipCards.TotalName), Localize("ChartTooltipTotal"));
+            builder.AddComponentReferenceCapture(6, cards => _cards = (LyraChartTooltipCards)cards);
+            builder.CloseComponent();
+        }
+        : null;
+
+    // The bands render after the parts: the cards, which render before them, read the chart again then.
+    private void RefreshCards() => _cards?.Refresh();
+
+    // One band per category over the plot, for the shared tooltip, as a text or as a card.
+    private bool SharedBands => SharedTooltip || ShowTooltipCard;
+
     /// <summary>Whether the lines take their hover: the bands of a shared tooltip would cover it.</summary>
-    private bool PointHover => HighlightOnHover && !SharedTooltip;
+    private bool PointHover => HighlightOnHover && !SharedBands;
 
     private string? HighlightClass => PointHover ? null : "lyra-chart--no-highlight";
 
@@ -171,7 +238,10 @@ public partial class LyraChart
     // Bound to the button of an entry that can toggle, which names a series by its colour.
     private void ToggleSeries(LyraChartContext.LegendEntry entry) => _context.ToggleSeries(entry.SeriesColor!.Value);
 
-    private string SvgClass => _context.IsWide ? "lyra-chart__svg lyra-chart__svg--wide" : "lyra-chart__svg";
+    // Measured, the text is sized by the chart; else the stylesheet enlarges the axis text of a wide chart on a phone.
+    private string SvgClass => _context.IsMeasured
+        ? "lyra-chart__svg lyra-chart__svg--measured"
+        : _context.IsWide ? "lyra-chart__svg lyra-chart__svg--wide" : "lyra-chart__svg";
 
     private string ViewBox => FormattableString.Invariant($"{_context.ViewLeft:0.###} 0 {_context.ViewWidth:0.###} 100");
 
@@ -229,19 +299,30 @@ public partial class LyraChart
         ?? series.Where(item => row < item.Data.Count).Select(item => LyraChartGeometry.Display(item.Data[row].X)).First();
 
     /// <summary>
-    /// Turns the package tooltips on, then hands a <see cref="MaxHeight"/> that changed to the interop
-    /// script, loaded only once a value has to be written. A lost circuit is ignored.
+    /// Turns the package tooltips on, hands a <see cref="MaxHeight"/> that changed to the interop script (loaded
+    /// only once a value has to be written), then watches the size of the drawing for the size of its text.
     /// </summary>
     /// <param name="firstRender">Whether this is the first render.</param>
     /// <returns>The task of the write.</returns>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!_disposed && _tooltips is null && (Tooltips || SharedTooltip || HighlightOnHover) && (_context.HasSeries || _context.Pies.Count > 0))
+        if (!_disposed && _tooltips is null && (Tooltips || SharedBands || HighlightOnHover) && (_context.HasSeries || _context.Pies.Count > 0))
         {
             _tooltips = new LyraPackageTooltips(JavaScript);
             await _tooltips.InstallAsync();
         }
 
+        await ApplyMaxHeightAsync();
+        if (!_disposed)
+        {
+            _sizeWatcher ??= new ChartSizeWatcher(JavaScript, OnSizedAsync);
+            await _sizeWatcher.WatchAsync(_drawing);
+        }
+    }
+
+    // The ceiling of the drawing, handed to the interop script when it changed.
+    private async Task ApplyMaxHeightAsync()
+    {
         if (_disposed || string.Equals(MaxHeight, _appliedMaxHeight, StringComparison.Ordinal))
         {
             return;
@@ -261,6 +342,10 @@ public partial class LyraChart
         });
     }
 
+    // The page measured the drawing: the text takes the size that stays readable there.
+    private Task OnSizedAsync(double width, double maximumHeight) =>
+        InvokeAsync(() => _context.SetDrawingSize(width, maximumHeight));
+
     /// <summary>Stops listening to the layout of the parts.</summary>
     public void Dispose()
     {
@@ -277,6 +362,11 @@ public partial class LyraChart
         if (_tooltips is not null)
         {
             await _tooltips.DisposeAsync();
+        }
+
+        if (_sizeWatcher is not null)
+        {
+            await _sizeWatcher.DisposeAsync();
         }
 
         if (_module is null)

@@ -22,6 +22,18 @@ public partial class LyraCategoryAxis
     /// <summary>Registers the labels with the chart, or with the axis's own layout outside a chart.</summary>
     protected override void OnParametersSet() => Context.RegisterCategoryAxis(this, Labels);
 
+    // The names written under the plot, centred on their category; measured, the first and the last are anchored
+    // inside the drawing when they would leave it, and a neighbour they would meet is left out.
+    private IReadOnlyList<(double X, double TextX, string? Anchor, string Text)> Row()
+    {
+        var labels = Context.VisibleCategoryIndexes(Labels)
+            .Select(index => (X: Context.CategoryPosition(index, Labels.Count), Text: Labels[index]))
+            .ToArray();
+        return Context.IsMeasured
+            ? ChartLabelRow.Fit(labels, Context.ViewLeft, Context.ViewLeft + Context.ViewWidth, Context.TextSize, LyraChartContext.LabelGap)
+            : [.. labels.Select(label => (label.X, label.X, (string?)"middle", label.Text))];
+    }
+
     private static string N(double value) => LyraChartGeometry.Number(value);
 
     /// <summary>Removes the axis from its chart.</summary>

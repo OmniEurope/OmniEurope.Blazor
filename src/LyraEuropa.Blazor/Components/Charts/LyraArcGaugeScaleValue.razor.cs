@@ -34,6 +34,7 @@ public partial class LyraArcGaugeScaleValue : IDisposable
     private string ValuePath => LyraChartGeometry.Gauge(Percentage);
     private string DisplayValue => FormatValue?.Invoke(ClampedValue) ?? LyraChartGeometry.Display(ClampedValue);
     private string ColorClass => ChartColor.Class(ColorIndex);
+    private double ValueTextSize => Gauge?.ValueTextSize ?? 10;
 
     /// <summary>Hands the displayed text of the value to its gauge, for the gauge's accessible name.</summary>
     protected override void OnParametersSet() => Gauge?.SetValue(this, DisplayValue);

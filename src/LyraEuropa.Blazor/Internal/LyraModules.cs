@@ -18,6 +18,9 @@ internal static class LyraModules
     /// <summary>The back-to-top button: shown past a scroll threshold of the content, which it brings back to its top.</summary>
     internal const string BackToTop = Root + "lyra-back-to-top.js";
 
+    /// <summary>The charts: the size their drawings are shown at, which their text follows.</summary>
+    internal const string Chart = Root + "lyra-chart.js";
+
     /// <summary>The code editor and the diff viewer.</summary>
     internal const string CodeEditor = Root + "lyra-code-editor.js";
 

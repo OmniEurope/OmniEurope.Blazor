@@ -3,6 +3,8 @@
     <path class="lyra-arc-gauge__track" d="@LyraChartGeometry.Gauge(100)" />
     @* Values left without bounds take the scale's, so the bounds are written once. *@
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
-    <text class="lyra-arc-gauge__limit" x="10" y="60" text-anchor="middle">@LyraChartGeometry.Display(Minimum)</text>
-    <text class="lyra-arc-gauge__limit" x="90" y="60" text-anchor="middle">@LyraChartGeometry.Display(Maximum)</text>
+    @foreach (var limit in Limits())
+    {
+        <g><text class="lyra-arc-gauge__limit" x="@LyraChartGeometry.Number(limit.X)" y="@LyraChartGeometry.Number(LimitBaseline)" text-anchor="@limit.Anchor" font-size="@LyraChartGeometry.Number(LimitTextSize)">@limit.Text</text></g>
+    }
 </g>

@@ -41,7 +41,7 @@
   <data name="DialogsServiceTitle" xml:space="preserve"><value>Dialogs opened from code</value></data>
   <data name="DialogsServiceHint" xml:space="preserve"><value>LyraOverlayService opens them and a LyraComponentsHost draws them. Delete and Archive are confirmations awaited as a boolean: Enter confirms, Escape cancels, and the package renders the button convention by itself. The last two buttons open a dialog that ignores the backdrop and, from it, one that only its own button closes.</value></data>
   <data name="DialogsVariantsTitle" xml:space="preserve"><value>Variants</value></data>
-  <data name="DialogsVariantsHint" xml:space="preserve"><value>The long dialog scrolls inside its panel; the strict one ignores Escape and the backdrop.</value></data>
+  <data name="DialogsVariantsHint" xml:space="preserve"><value>The long dialog scrolls inside its panel; the strict one ignores Escape and the backdrop; the note refuses to close while its text is neither saved nor discarded.</value></data>
   <data name="DialogsSizesTitle" xml:space="preserve"><value>Sizes and free width</value></data>
   <data name="DialogsSizesHint" xml:space="preserve"><value>A size caps the width; below 40rem of screen every dialog takes the whole width. A free width replaces the size and can be dropped while the dialog is open.</value></data>
   <data name="DialogsIntentsTitle" xml:space="preserve"><value>Intentions</value></data>

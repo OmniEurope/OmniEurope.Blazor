@@ -7,6 +7,8 @@ param(
     # Contrast: the lot 10 control, contrasts and geometry measured on every theme x palette x mode. Run
     # only when named (-Probe Contrast), owner decision of 2026-10-12: it is most of the pass's time.
     # AutoFit: the fit to content of a grid column, double click, off-screen virtual row and Enter.
+    # ChartText: every text of the charts renders at 12 px at least, without overlap, at 320 to 1280 px.
+    # ChartCard: the tooltip card of a chart by mouse, touch and keyboard, kept in the window, light and dark.
     # GridBar: the header bar of a grid with the column chooser keeps its height in a narrow, stretched card.
     # Header: the app bar keeps one line at 420 px, its brand name leaving the screen.
     # MindMap: the mind map gestures, trusted drag, wheel zoom, keyboard, context menu, double click.
@@ -14,7 +16,7 @@ param(
     # Languages: no text leaves its box and no page scrolls sideways in English and French,
     # at 1280 and 390 px.
     # Omitted: every probe of $scripts below, in its order, except Contrast.
-    [ValidateSet('Pickers', 'Density', 'Contrast', 'AutoFit', 'GridBar', 'Header', 'MindMap', 'Modules', 'Languages', 'Scripts')]
+    [ValidateSet('Pickers', 'Density', 'Contrast', 'ChartText', 'ChartCard', 'AutoFit', 'GridBar', 'Header', 'MindMap', 'Modules', 'Languages', 'Scripts')]
     [string[]]$Probe,
     # PLAN-014: takes the V8 precise coverage of the package scripts during the probes and checks every
     # function of wwwroot/**/*.js against eng/js-coverage-baseline.json and eng/js-coverage-exceptions.json.
@@ -57,6 +59,8 @@ $scripts = [ordered]@{
     Pickers = 'Test-ShowcasePickerProbe.mjs'
     Density = 'Test-ShowcaseDensityProbe.mjs'
     Contrast = 'Test-ThemeContrastProbe.mjs'
+    ChartText = 'Test-ShowcaseChartTextProbe.mjs'
+    ChartCard = 'Test-ShowcaseChartCardProbe.mjs'
     AutoFit = 'Test-ShowcaseGridAutoFitProbe.mjs'
     GridBar = 'Test-ShowcaseGridBarProbe.mjs'
     Header = 'Test-ShowcaseHeaderProbe.mjs'
@@ -91,7 +95,7 @@ try {
     # duration in seconds measured on the reference machine with six workers, used only to start the
     # longest units first. Contrast has 2 x workers theme shards plus the shipped look alone in the last
     # one, which weighs about one theme.
-    $weights = @{ Contrast = 1500; Languages = 340; Scripts = 100; Density = 60; Modules = 16; Pickers = 15; AutoFit = 8; GridBar = 4; Header = 4; MindMap = 8 }
+    $weights = @{ Contrast = 1500; Languages = 340; Scripts = 100; ChartText = 70; ChartCard = 30; Density = 60; Modules = 16; Pickers = 15; AutoFit = 8; GridBar = 4; Header = 4; MindMap = 8 }
     $shardCounts = @{}
     if ($Parallel -gt 1) {
         $shardDirectory = Join-Path ([IO.Path]::GetTempPath()) ('lyra-probe-shards-' + [guid]::NewGuid().ToString('N'))

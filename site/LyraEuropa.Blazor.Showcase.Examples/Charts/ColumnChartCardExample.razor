@@ -1,0 +1,17 @@
+@* Stacked amounts per month with their tooltip card: a row per kind of cost with its colour, amount and share, the total
+   and a ring of the shares. Hover a month, tap it, or Tab onto the plot and use the arrow keys. The navigator picks
+   the months drawn; the chart keeps its text readable at any width, thinning what does not fit. *@
+<LyraChart Id="chart-card" Label="Running costs by month" AspectRatio="4" MinWidth="LyraChartMinWidth.Auto" ShowTooltipCard="true">
+    <ChildContent>
+        <LyraGridLines />
+        <LyraCategoryAxis Labels="Months" />
+        <LyraValueAxis Automatic="true" FormatValue="Money" />
+        <LyraColumnSeries Title="Supplies" ColorIndex="0" Stacked="true" Data="Supplies" />
+        <LyraColumnSeries Title="Energy" ColorIndex="1" Stacked="true" Data="Energy" />
+        <LyraColumnSeries Title="Maintenance" ColorIndex="2" Stacked="true" Data="Maintenance" />
+        <LyraLegend Label="Costs" Placement="LyraLegendPlacement.Right" />
+    </ChildContent>
+    <FooterContent>
+        <LyraRangeNavigator @bind-RangeStart="RangeStart" @bind-RangeEnd="RangeEnd" />
+    </FooterContent>
+</LyraChart>

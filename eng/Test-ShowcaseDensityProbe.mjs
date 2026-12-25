@@ -133,6 +133,11 @@ const EXEMPT_SELF = [
   // A diff viewer in Fill mode takes the height of the frame its host sized, as scrollable tab panels do;
   // its bar, its notice and its text are measured.
   ['.lyra-diff-viewer--fill, .lyra-diff-viewer--fill > :is(.lyra-diff-viewer__host, .lyra-diff-viewer__panes)', 'comparaison en mode Fill : la hauteur du cadre que l\'hôte dimensionne'],
+  // The drawing of a chart is as high as its width and AspectRatio make it, between two bounds of the page and not of a
+  // control: the ceiling (MaxHeight, min(32rem, 70vh) by default) that keeps it whole on screen, and the 176 px under
+  // which its text, 12 px in every density, leaves no room to its plot. The floor is reserved from the first render so
+  // that the page does not move once the chart is measured. The legends and controls around the drawing are measured.
+  ['.lyra-chart--live .lyra-chart__svg', 'dessin d\'un graphique : hauteur donnée par sa largeur et son AspectRatio, entre le plafond MaxHeight et les 176 px qui gardent lisible un texte de 12 px à toute densité'],
   // The open panel of the compact multi-select scrolls within a maximum of 16rem, a frame; its options
   // are measured.
   ['.lyra-multi-select-compact__panel', 'panneau défilant de hauteur maximale fixe (16rem) ; les options qu\'il contient suivent la densité']

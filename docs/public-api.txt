@@ -1219,6 +1219,7 @@ method protected override LyraEuropa.Blazor.Components.LyraAppearanceWindow.Buil
 method protected override LyraEuropa.Blazor.Components.LyraAppearanceWindow.OnInitializedAsync() : System.Threading.Tasks.Task
 method protected override LyraEuropa.Blazor.Components.LyraAppearanceWindow.OnParametersSet() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraArcGauge.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override LyraEuropa.Blazor.Components.LyraArcGauge.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
 method protected override LyraEuropa.Blazor.Components.LyraArcGaugeScale.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraArcGaugeScaleValue.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraArcGaugeScaleValue.OnParametersSet() : System.Void
@@ -1229,6 +1230,7 @@ method protected override LyraEuropa.Blazor.Components.LyraAutocomplete<TValue>.
 method protected override LyraEuropa.Blazor.Components.LyraAutocomplete<TValue>.OnParametersSet() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraAutocomplete<TValue>.TryParseValueFromString(System.String? value, out TValue result, out System.String validationErrorMessage) : System.Boolean
 method protected override LyraEuropa.Blazor.Components.LyraAxisTitle.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override LyraEuropa.Blazor.Components.LyraAxisTitle.OnParametersSet() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraBackToTop.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraBackToTop.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
 method protected override LyraEuropa.Blazor.Components.LyraBackToTop.OnParametersSet() : System.Void
@@ -1481,6 +1483,7 @@ method protected override LyraEuropa.Blazor.Components.LyraProgressBar.OnParamet
 method protected override LyraEuropa.Blazor.Components.LyraRadioButtonList<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraRadioButtonList<TValue>.TryParseValueFromString(System.String? value, out TValue result, out System.String validationErrorMessage) : System.Boolean
 method protected override LyraEuropa.Blazor.Components.LyraRangeNavigator.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
+method protected override LyraEuropa.Blazor.Components.LyraRangeNavigator.OnAfterRenderAsync(System.Boolean firstRender) : System.Threading.Tasks.Task
 method protected override LyraEuropa.Blazor.Components.LyraRangeNavigator.OnParametersSet() : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraRating.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) : System.Void
 method protected override LyraEuropa.Blazor.Components.LyraRating.OnParametersSet() : System.Void
@@ -1676,9 +1679,11 @@ method public LyraEuropa.Blazor.Components.LyraAppearanceState.SetPaletteAsync(L
 method public LyraEuropa.Blazor.Components.LyraAppearanceState.SetPresetAsync(LyraEuropa.Blazor.Components.LyraThemePreset? preset) : System.Threading.Tasks.Task
 method public LyraEuropa.Blazor.Components.LyraAppearanceState.SetTextSizeLevelAsync(System.Int32 level) : System.Threading.Tasks.Task
 method public LyraEuropa.Blazor.Components.LyraAppearanceWindow.Dispose() : System.Void
+method public LyraEuropa.Blazor.Components.LyraArcGauge.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public LyraEuropa.Blazor.Components.LyraArcGaugeScaleValue.Dispose() : System.Void
 method public LyraEuropa.Blazor.Components.LyraAreaSeries.Dispose() : System.Void
 method public LyraEuropa.Blazor.Components.LyraAutocomplete<TValue>.DisposeAsync() : System.Threading.Tasks.ValueTask
+method public LyraEuropa.Blazor.Components.LyraAxisTitle.Dispose() : System.Void
 method public LyraEuropa.Blazor.Components.LyraBackToTop.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public LyraEuropa.Blazor.Components.LyraBootSplash.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public LyraEuropa.Blazor.Components.LyraBreadcrumbEntry.<Clone>$() : LyraEuropa.Blazor.Components.LyraBreadcrumbEntry
@@ -2018,6 +2023,7 @@ method public LyraEuropa.Blazor.Components.LyraProgressSegment.<Clone>$() : Lyra
 method public LyraEuropa.Blazor.Components.LyraProgressSegment.Deconstruct(out System.Double Value, out System.String Label, out LyraEuropa.Blazor.Components.LyraTone Tone) : System.Void
 method public LyraEuropa.Blazor.Components.LyraProgressSegment.Equals(LyraEuropa.Blazor.Components.LyraProgressSegment? other) : System.Boolean
 method public LyraEuropa.Blazor.Components.LyraRangeNavigator.Dispose() : System.Void
+method public LyraEuropa.Blazor.Components.LyraRangeNavigator.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public LyraEuropa.Blazor.Components.LyraRelativeTime.Dispose() : System.Void
 method public LyraEuropa.Blazor.Components.LyraReleaseInfo.<Clone>$() : LyraEuropa.Blazor.Components.LyraReleaseInfo
 method public LyraEuropa.Blazor.Components.LyraReleaseInfo.Deconstruct(out System.String? Version, out System.DateTimeOffset? DeployedAt, out System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraReleaseNote> Entries) : System.Void
@@ -3108,6 +3114,7 @@ property public LyraEuropa.Blazor.Components.LyraArcGaugeScaleValue.Value : Syst
 property public LyraEuropa.Blazor.Components.LyraAreaSeries.ColorIndex : System.Int32 {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraAreaSeries.Dashed : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraAreaSeries.Data : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraChartPoint> {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraAreaSeries.IsTotal : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraAreaSeries.Stacked : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraAreaSeries.Title : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraAutocomplete<TValue>.AllowFreeText : System.Boolean {get(public);set(public)} [Parameter]
@@ -3192,12 +3199,15 @@ property public LyraEuropa.Blazor.Components.LyraChart.ChildContent : Microsoft.
 property public LyraEuropa.Blazor.Components.LyraChart.DataTableContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraChart.Description : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraChart.FooterContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraChart.FormatTooltipValue : System.Func<System.Double,System.String>? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraChart.HighlightOnHover : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraChart.IsolateLineOnClick : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraChart.Label : System.String {get(public);set(public)} [Parameter, EditorRequired]
 property public LyraEuropa.Blazor.Components.LyraChart.MaxHeight : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraChart.MinWidth : LyraEuropa.Blazor.Components.LyraChartMinWidth {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraChart.SharedTooltip : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraChart.ShowTooltipCard : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraChart.ShowTooltipTotal : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraChart.Tooltips : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraChartPoint.Label : System.String? {get(public);init(public)}
 property public LyraEuropa.Blazor.Components.LyraChartPoint.X : System.Double {get(public);init(public)}
@@ -3281,6 +3291,7 @@ property public LyraEuropa.Blazor.Components.LyraColumnSeries.ColorByPoint : Sys
 property public LyraEuropa.Blazor.Components.LyraColumnSeries.ColorIndex : System.Int32 {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraColumnSeries.Data : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraChartPoint> {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraColumnSeries.Horizontal : System.Boolean {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraColumnSeries.IsTotal : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraColumnSeries.Stacked : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraColumnSeries.Title : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraComponentBase.AdditionalAttributes : System.Collections.Generic.IReadOnlyDictionary<System.String,System.Object>? {get(public);set(public)} [Parameter]
@@ -4015,6 +4026,7 @@ property public LyraEuropa.Blazor.Components.LyraLengthValidator.Minimum : Syste
 property public LyraEuropa.Blazor.Components.LyraLineSeries.ColorIndex : System.Int32 {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraLineSeries.Dashed : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraLineSeries.Data : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraChartPoint> {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraLineSeries.IsTotal : System.Boolean {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraLineSeries.Title : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraLink.ChildContent : Microsoft.AspNetCore.Components.RenderFragment? {get(public);set(public)} [Parameter, EditorRequired]
 property public LyraEuropa.Blazor.Components.LyraLink.Href : System.String? {get(public);set(public)} [Parameter]
@@ -5172,12 +5184,12 @@ type public LyraEuropa.Blazor.Components.LyraAppearance [enum, sealed] : System.
 type public LyraEuropa.Blazor.Components.LyraAppearanceSettings [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraAppearanceTarget, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public LyraEuropa.Blazor.Components.LyraAppearanceState [class, sealed] : System.IDisposable
 type public LyraEuropa.Blazor.Components.LyraAppearanceWindow [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraAppearanceTarget, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
-type public LyraEuropa.Blazor.Components.LyraArcGauge [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent
+type public LyraEuropa.Blazor.Components.LyraArcGauge [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IAsyncDisposable
 type public LyraEuropa.Blazor.Components.LyraArcGaugeScale [class] : Microsoft.AspNetCore.Components.ComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent
 type public LyraEuropa.Blazor.Components.LyraArcGaugeScaleValue [class] : Microsoft.AspNetCore.Components.ComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public LyraEuropa.Blazor.Components.LyraAreaSeries [class] : Microsoft.AspNetCore.Components.ComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public LyraEuropa.Blazor.Components.LyraAutocomplete<TValue> [class] : LyraEuropa.Blazor.Components.LyraInputBase<TValue>, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IAsyncDisposable, System.IDisposable
-type public LyraEuropa.Blazor.Components.LyraAxisTitle [class] : Microsoft.AspNetCore.Components.ComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent
+type public LyraEuropa.Blazor.Components.LyraAxisTitle [class] : Microsoft.AspNetCore.Components.ComponentBase, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public LyraEuropa.Blazor.Components.LyraBackToTop [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IAsyncDisposable
 type public LyraEuropa.Blazor.Components.LyraBadge [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent
 type public LyraEuropa.Blazor.Components.LyraBadgeInk [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
@@ -5451,7 +5463,7 @@ type public LyraEuropa.Blazor.Components.LyraProgressBar [class] : LyraEuropa.Bl
 type public LyraEuropa.Blazor.Components.LyraProgressSegment [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.LyraProgressSegment>
 type public LyraEuropa.Blazor.Components.LyraProgressShape [enum, sealed] : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable, System.Int32
 type public LyraEuropa.Blazor.Components.LyraRadioButtonList<TValue> [class] : LyraEuropa.Blazor.Components.LyraInputBase<TValue>, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
-type public LyraEuropa.Blazor.Components.LyraRangeNavigator [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
+type public LyraEuropa.Blazor.Components.LyraRangeNavigator [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IAsyncDisposable, System.IDisposable
 type public LyraEuropa.Blazor.Components.LyraRating [class] : LyraEuropa.Blazor.Components.LyraInputBase<System.Int32?>, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public LyraEuropa.Blazor.Components.LyraRelativeTime [class] : LyraEuropa.Blazor.Components.LyraComponentBase, LyraEuropa.Blazor.Components.ILyraPresetTarget, Microsoft.AspNetCore.Components.IComponent, Microsoft.AspNetCore.Components.IHandleAfterRender, Microsoft.AspNetCore.Components.IHandleEvent, System.IDisposable
 type public LyraEuropa.Blazor.Components.LyraReleaseInfo [class, sealed] : System.IEquatable<LyraEuropa.Blazor.Components.LyraReleaseInfo>

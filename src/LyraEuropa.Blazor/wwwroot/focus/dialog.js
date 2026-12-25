@@ -158,11 +158,13 @@ export function activateDialog(dialog, key, holdBackdrop, initialFocus) {
 }
 
 // The application was asked to close the dialog and kept it open. A press on the backdrop took the focus to the
-// body, where Escape and Tab no longer reach the dialog: it goes back to where it was inside. A focus held by
+// body, or to the region around the dialog that takes the focus (the main content of a layout), where Escape and
+// Tab no longer reach the dialog: it goes back to where it was inside. A focus held by
 // anything else (the dialog itself, a confirmation opened over it) is left alone.
 export function keepFocus(key) {
     const state = dialogHandlers.get(key);
-    if (!state || (document.activeElement && document.activeElement !== document.body)) {
+    const active = document.activeElement;
+    if (!state || (active && (active === state.dialog || !active.contains(state.dialog)))) {
         return;
     }
 

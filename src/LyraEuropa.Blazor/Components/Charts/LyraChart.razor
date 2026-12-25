@@ -20,7 +20,7 @@
             }
         </ul>;
 }
-<figure @attributes="AdditionalAttributes" @ref="_figure" id="@Id" class="@Css("lyra-chart", MinWidthClass, HighlightClass, IsolateClass)">
+<figure @attributes="AdditionalAttributes" @ref="_figure" id="@Id" class="@Css("lyra-chart", MinWidthClass, LiveClass, HighlightClass, IsolateClass)">
     @* A legend above the chart is the same HTML list as one below, placed before the drawing. *@
     @foreach (var legend in _context.LegendsAbove)
     {
@@ -28,7 +28,7 @@
     }
     @* One image for assistive technology, named by the title and described by the description when
        there is one; what the drawing shows is read from the data table after it. *@
-    <svg class="@SvgClass" viewBox="@ViewBox" role="@(_context.HasControlInside ? "group" : "img")" aria-label="@Label" aria-describedby="@(HasDescription ? DescriptionId : null)" preserveAspectRatio="xMidYMid meet">
+    <svg @ref="_drawing" class="@SvgClass" viewBox="@ViewBox" role="@(_context.HasControlInside || ShowTooltipCard ? "group" : "img")" aria-label="@Label" aria-describedby="@(HasDescription ? DescriptionId : null)" preserveAspectRatio="xMidYMid meet">
         @if (HasDescription)
         {
             <desc id="@DescriptionId">@Description</desc>
@@ -45,16 +45,28 @@
         {
             <clipPath id="@ClipId"><rect x="@ClipLeft" y="-10" width="@ClipWidth" height="120" /></clipPath>
         }
-        <g class="lyra-chart__parts" clip-path="@ClipReference"><CascadingValue Value="_context" IsFixed="false">@ChildContent@PointHoverLayer@SharedTooltipLayer</CascadingValue></g>
+        @* The size of the text, once the drawing is measured: the parts inherit it. *@
+        <g class="lyra-chart__parts" clip-path="@ClipReference" font-size="@TextSizeAttribute"><CascadingValue Value="_context" IsFixed="false">@ChildContent@PointHoverLayer@SharedTooltipLayer</CascadingValue></g>
     </svg>
+    @* The cards of the tooltip, hidden until the chart script shows one. *@
+    @TooltipCardLayer
     @* HTML parts under the drawing, such as a LyraRangeNavigator: they share the layout of the chart
        under a name of their own, so a part written in the drawing by mistake can tell. *@
     @if (FooterContent is not null)
     {
         <CascadingValue Name="@LyraChartContext.FooterName" Value="_context" IsFixed="false">@FooterContent</CascadingValue>
     }
-    @* A legend below the chart is HTML: it wraps on a narrow screen and keeps the page's text size,
-       where text inside the drawing shrinks with it. *@
+    @* The labels of a pie that cannot be read beside its disc at this width: listed whole, under it. *@
+    @foreach (var labels in _context.SliceLabelLists)
+    {
+        <ul class="lyra-chart__legend lyra-chart__legend--below lyra-chart__slice-labels">
+            @for (var index = 0; index < labels.Count; index++)
+            {
+                <li class="lyra-chart__legend-item"><span class="lyra-chart__swatch @ChartColor.Class(index)" aria-hidden="true"></span>@labels[index]</li>
+            }
+        </ul>
+    }
+    @* A legend below the chart is HTML: it wraps on a narrow screen and keeps the page's text size. *@
     @foreach (var legend in _context.LegendsBelow)
     {
         @legendList((legend, "below"))

@@ -41,6 +41,17 @@ public static class PieChartData
         new("Other", 7)
     ];
 
+    /// <summary>The floor space of a building by use, for the example whose names are longer than the room beside the ring.</summary>
+    public static IReadOnlyList<LyraChartSlice> FloorSpace { get; } =
+    [
+        new("Open-plan offices", 34),
+        new("Meeting rooms", 16),
+        new("Archive storage", 9),
+        new("Reception and visitor lobby", 11),
+        new("Staff restaurant", 22),
+        new("Workshop", 8)
+    ];
+
     /// <summary>Projects per quality grade, for the examples that write a letter in each slice. The last grade is thin on purpose.</summary>
     public static IReadOnlyList<LyraChartSlice> Grades { get; } =
     [

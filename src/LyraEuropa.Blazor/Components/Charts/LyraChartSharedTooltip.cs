@@ -11,6 +11,8 @@ namespace LyraEuropa.Blazor.Components;
 /// <c>FormatValue</c> to the layout. Categories are counted by index, like the category axis and the
 /// data table: band <c>i</c> covers the points of index <c>i</c> of every series. The bands are
 /// hidden from assistive technology, for which the chart's data table already lists every value.
+/// With <see cref="Card"/> they show the cards of <see cref="LyraChartTooltipCards"/> instead of a text, and the
+/// group of bands is a slider of the keyboard over the categories.
 /// Written as a render tree so that it stays internal.
 /// </remarks>
 internal sealed class LyraChartSharedTooltip : ComponentBase
@@ -22,6 +24,21 @@ internal sealed class LyraChartSharedTooltip : ComponentBase
     /// <summary>The name of a series in the tooltip: its title, else the chart's "Series 2" fallback.</summary>
     [Parameter, EditorRequired]
     public Func<LyraChartContext.ChartSeriesView, int, string> SeriesName { get; set; } = default!;
+
+    /// <summary>Whether the bands show the card of their category rather than its text.</summary>
+    [Parameter]
+    public bool Card { get; set; }
+
+    /// <summary>The accessible name of the keyboard's slider over the categories, with <see cref="Card"/>.</summary>
+    [Parameter]
+    public string? SliderLabel { get; set; }
+
+    /// <summary>Called once the parts of the chart before the bands have registered, at each of their renders.</summary>
+    [Parameter]
+    public Action? Ready { get; set; }
+
+    /// <summary>Tells the cards to read the chart again.</summary>
+    protected override void OnParametersSet() => Ready?.Invoke();
 
     /// <summary>Draws the group of bands, one per category that holds at least one value.</summary>
     /// <param name="builder">The render tree builder.</param>
@@ -35,16 +52,40 @@ internal sealed class LyraChartSharedTooltip : ComponentBase
 
         builder.OpenElement(0, "g");
         builder.AddAttribute(1, "class", "lyra-chart__hover");
-        builder.AddAttribute(2, "aria-hidden", "true");
+        if (Card)
+        {
+            builder.AddAttribute(2, "tabindex", "0");
+            builder.AddAttribute(3, "role", "slider");
+            builder.AddAttribute(4, "aria-label", SliderLabel);
+            builder.AddAttribute(5, "aria-orientation", Context.Horizontal ? "vertical" : "horizontal");
+            builder.AddAttribute(6, "aria-valuemin", 1);
+            builder.AddAttribute(7, "aria-valuemax", bands.Count);
+            builder.AddAttribute(8, "aria-valuenow", 1);
+            builder.AddAttribute(9, "aria-valuetext", Spoken(bands[0].Text));
+        }
+        else
+        {
+            builder.AddAttribute(10, "aria-hidden", "true");
+        }
+
         foreach (var band in bands)
         {
-            builder.OpenElement(3, "rect");
-            builder.AddAttribute(4, "class", "lyra-chart__hover-band");
-            builder.AddAttribute(5, "x", LyraChartGeometry.Number(band.X));
-            builder.AddAttribute(6, "y", LyraChartGeometry.Number(band.Y));
-            builder.AddAttribute(7, "width", LyraChartGeometry.Number(band.Width));
-            builder.AddAttribute(8, "height", LyraChartGeometry.Number(band.Height));
-            builder.AddAttribute(9, "data-lyra-tip", band.Text);
+            builder.OpenElement(11, "rect");
+            builder.AddAttribute(12, "class", "lyra-chart__hover-band");
+            builder.AddAttribute(13, "x", LyraChartGeometry.Number(band.X));
+            builder.AddAttribute(14, "y", LyraChartGeometry.Number(band.Y));
+            builder.AddAttribute(15, "width", LyraChartGeometry.Number(band.Width));
+            builder.AddAttribute(16, "height", LyraChartGeometry.Number(band.Height));
+            if (Card)
+            {
+                builder.AddAttribute(17, "data-lyra-card-index", band.Index);
+                builder.AddAttribute(18, "data-lyra-spoken", Spoken(band.Text));
+            }
+            else
+            {
+                builder.AddAttribute(19, "data-lyra-tip", band.Text);
+            }
+
             builder.CloseElement();
         }
 
@@ -56,12 +97,13 @@ internal sealed class LyraChartSharedTooltip : ComponentBase
     /// (the plot's edge for the first and the last), which is exactly the category band when the
     /// chart has columns or bars. Across the plot on a vertical chart, down it on a horizontal one.
     /// </summary>
-    private List<(double X, double Y, double Width, double Height, string Text)> Bands()
+    private List<(int Index, double X, double Y, double Width, double Height, string Text)> Bands()
     {
         // A series hidden through the legend is not drawn, so its values leave the hover text too.
         var series = Context.TableSeries.Where(item => !Context.IsHidden(item.ColorIndex)).ToList();
+        var (first, last) = Categories(Context, series);
         var count = Math.Max(Context.CategoryLabelCount, series.Select(item => item.Data.Count).DefaultIfEmpty(0).Max());
-        var bands = new List<(double, double, double, double, string)>(count);
+        var bands = new List<(int, double, double, double, double, string)>(count);
         if (series.Count == 0)
         {
             return bands;
@@ -69,11 +111,8 @@ internal sealed class LyraChartSharedTooltip : ComponentBase
 
         var horizontal = Context.Horizontal;
         var (start, end) = horizontal
-            ? (LyraChartContext.PlotTop, LyraChartContext.PlotBottom)
+            ? (Context.Top, Context.Bottom)
             : (Context.PlotLeft, Context.PlotRight);
-        // While a LyraRangeNavigator shows a range, only its categories have a band, its first and
-        // last reaching the edges of the plot.
-        var (first, last) = Context.Range is { } range ? (range.First, Math.Min(range.Last, count - 1)) : (0, count - 1);
         for (var index = first; index <= last; index++)
         {
             if (Text(series, index) is not { } text)
@@ -84,12 +123,30 @@ internal sealed class LyraChartSharedTooltip : ComponentBase
             var from = index == first ? start : Middle(index - 1, index, count);
             var to = index == last ? end : Middle(index, index + 1, count);
             bands.Add(horizontal
-                ? (Context.PlotLeft, from, Context.PlotRight - Context.PlotLeft, to - from, text)
-                : (from, LyraChartContext.PlotTop, to - from, LyraChartContext.PlotBottom - LyraChartContext.PlotTop, text));
+                ? (index, Context.PlotLeft, from, Context.PlotRight - Context.PlotLeft, to - from, text)
+                : (index, from, Context.Top, to - from, Context.Bottom - Context.Top, text));
         }
 
         return bands;
     }
+
+    /// <summary>
+    /// The first and last categories that may have a band: all of them, or, while a <see cref="LyraRangeNavigator"/>
+    /// shows a range, those of the range.
+    /// </summary>
+    internal static (int First, int Last) Categories(LyraChartContext context, IReadOnlyList<LyraChartContext.ChartSeriesView> series)
+    {
+        var count = Math.Max(context.CategoryLabelCount, series.Select(item => item.Data.Count).DefaultIfEmpty(0).Max());
+        return context.Range is { } range ? (range.First, Math.Min(range.Last, count - 1)) : (0, count - 1);
+    }
+
+    /// <summary>The name of category <paramref name="index"/>: its axis label, else the X of the first series that has it.</summary>
+    internal static string CategoryName(LyraChartContext context, IReadOnlyList<LyraChartContext.ChartSeriesView> series, int index) =>
+        context.CategoryLabel(index)
+        ?? LyraChartGeometry.Display(series.First(item => index < item.Data.Count).Data[index].X);
+
+    // The lines of a text as one sentence, for the value text of the slider.
+    private static string Spoken(string text) => text.Replace("\n", ", ", StringComparison.Ordinal);
 
     private double Middle(int first, int second, int count) =>
         (Context.CategoryPosition(first, count) + Context.CategoryPosition(second, count)) / 2;
@@ -115,9 +172,7 @@ internal sealed class LyraChartSharedTooltip : ComponentBase
             return null;
         }
 
-        var category = Context.CategoryLabel(index)
-            ?? LyraChartGeometry.Display(series.First(item => index < item.Data.Count).Data[index].X);
-        lines.Insert(0, category);
+        lines.Insert(0, CategoryName(Context, series, index));
         return string.Join('\n', lines);
     }
 }

@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Kategória</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Érték</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>{0}. sorozat</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Összesen</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>A keresés nem sikerült. Módosítsa a bevitelt az újrapróbáláshoz.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>1 találat érhető el.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>{0} találat érhető el.</value></data>

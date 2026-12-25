@@ -66,6 +66,32 @@ public partial class LyraValueAxis
         Context.RegisterValueAxis(this, Minimum, Maximum);
     }
 
+    // The graduations written left of the plot: all of them, or, once the text is measured, one every so many
+    // when they stand less than a line apart.
+    private IEnumerable<double> Column()
+    {
+        var ticks = Ticks.ToArray();
+        if (!Context.IsMeasured)
+        {
+            return ticks;
+        }
+
+        // The first and the last always written.
+        var pitch = (Context.Bottom - Context.Top) / TickCount;
+        var step = Math.Max(1, (int)Math.Ceiling(Context.AxisFontSize * 1.2 / pitch));
+        return LyraChartRange.Thin(0, TickCount, step).Select(index => ticks[index]);
+    }
+
+    // The graduations written under horizontal bars, centred on their value; measured, those that fit without
+    // meeting, the ends anchored inside the drawing.
+    private IReadOnlyList<(double X, double TextX, string? Anchor, string Text)> Row()
+    {
+        var labels = Ticks.Select(value => (X: Context.ValueToX(value), Text: Format(value))).ToArray();
+        return Context.IsMeasured
+            ? ChartLabelRow.Fit(labels, Context.ViewLeft, Context.ViewLeft + Context.ViewWidth, Context.TextSize, LyraChartContext.LabelGap)
+            : [.. labels.Select(label => (label.X, label.X, (string?)"middle", label.Text))];
+    }
+
     private string Format(double value) => FormatValue?.Invoke(value) ?? LyraChartGeometry.Display(value);
 
     private static string N(double value) => LyraChartGeometry.Number(value);

@@ -33,9 +33,16 @@ public partial class LyraAreaSeries
     /// </summary>
     [Parameter] public bool Dashed { get; set; }
 
+    /// <summary>
+    /// Says the series is the total of the others, for the tooltip card (<see cref="LyraChart.ShowTooltipCard"/>):
+    /// it is then written as the total row, and takes no part in the shares. Several series may be totals: each has its row.
+    /// It is drawn as any other. Off by default.
+    /// </summary>
+    [Parameter] public bool IsTotal { get; set; }
+
     /// <summary>Registers the series, plain or stacked, with its chart so the shared plot takes its points into account.</summary>
     protected override void OnParametersSet() =>
-        ChartContext?.RegisterSeries(this, Stacked ? LyraChartSeriesKind.StackedArea : LyraChartSeriesKind.Area, Data, Title, ColorIndex);
+        ChartContext?.RegisterSeries(this, Stacked ? LyraChartSeriesKind.StackedArea : LyraChartSeriesKind.Area, Data, Title, ColorIndex, isTotal: IsTotal);
 
     private string AreaPoints => ChartContext?.AreaPoints(this, Stacked) ?? LyraChartGeometry.AreaPoints(Data);
 

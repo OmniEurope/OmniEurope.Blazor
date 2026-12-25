@@ -15,6 +15,7 @@ internal static class ChartsFamily
                 "Charts/ColumnChartMaxHeightExample.razor",
                 "Charts/ColumnChartInsideLabelsExample.razor",
                 "Charts/ColumnChartStackedBarsExample.razor",
+                "Charts/ColumnChartCardExample.razor", "Charts/ColumnChartCardExample.razor.cs",
                 "Charts/ColumnChartKind.cs", "Charts/ColumnChartData.cs"
             ]),
         new("line-charts", "LineChartsTitle", "LineChartsDescription", LyraIconName.Path,

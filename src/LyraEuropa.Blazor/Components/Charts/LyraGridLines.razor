@@ -7,11 +7,11 @@
         if (Context.Horizontal)
         {
             var x = Context.PlotLeft + (index * (Context.PlotRight - Context.PlotLeft) / Count);
-            <line x1="@N(x)" y1="@N(LyraChartContext.PlotTop)" x2="@N(x)" y2="@N(LyraChartContext.PlotBottom)" />
+            <line x1="@N(x)" y1="@N(Context.Top)" x2="@N(x)" y2="@N(Context.Bottom)" />
         }
         else
         {
-            var y = LyraChartContext.PlotBottom - (index * (LyraChartContext.PlotBottom - LyraChartContext.PlotTop) / Count);
+            var y = Context.Bottom - (index * (Context.Bottom - Context.Top) / Count);
             <line x1="@N(Context.PlotLeft)" y1="@N(y)" x2="@N(Context.PlotRight)" y2="@N(y)" />
         }
     }

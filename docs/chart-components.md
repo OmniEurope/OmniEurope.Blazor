@@ -1,6 +1,8 @@
 # Charts (Charts family)
 
-Charts are drawn in SVG in a 100 by 100 box, without script or `style` attribute.
+Charts are drawn in SVG in a box 100 high, without `style` attribute. A small script
+(`lyra-chart.js`) reports the size a drawing is shown at, so that its text stays readable
+(see Text size), and drives the tooltip card (see Tooltip card).
 All the parts of a `LyraChart` (series, axes, grid lines, legend, axis titles) read
 their coordinates from the same context: they align by construction.
 
@@ -8,7 +10,7 @@ their coordinates from the same context: they align by construction.
 
 | Component | Role |
 | --- | --- |
-| `LyraChart` | SVG container: accessible name (`Label`, mandatory, set as `aria-label` of the SVG and as caption of the data table; it is not a visible title, like the `Label` of `LyraArcGauge`, `LyraLegend` and `LyraRangeNavigator`), description (`Description`, `string?`, set as `desc` and `aria-describedby` only when it is given), width to height ratio; all the parts read their coordinates from it. `DataTableContent` provides the table alternative; without it, a visually hidden data table is generated from the series. `SharedTooltip` gives a hover text per category (see Layout). `HighlightOnHover` (`bool`, `true` by default) shows what the pointer targets (see Hover). `FooterContent` receives the HTML parts placed under the drawing, before a bottom legend (`LyraRangeNavigator`). `MinWidth` (`LyraChartMinWidth`): `None`, the default, lets the chart shrink with its card; `Auto`, to be enabled chart by chart, keeps a minimum width derived from the width to height ratio (about 12.5 rem per unit: 12.5 rem for a square chart, 50 rem beyond 3.5), under which the chart scrolls horizontally in its card with its legends and its footer; a host sets its own length through `--lyra-chart-min-width`. `MaxHeight` (`string?`) caps the height of the drawing, `min(32rem, 70vh)` by default (see Layout). |
+| `LyraChart` | SVG container: accessible name (`Label`, mandatory, set as `aria-label` of the SVG and as caption of the data table; it is not a visible title, like the `Label` of `LyraArcGauge`, `LyraLegend` and `LyraRangeNavigator`), description (`Description`, `string?`, set as `desc` and `aria-describedby` only when it is given), width to height ratio; all the parts read their coordinates from it. `DataTableContent` provides the table alternative; without it, a visually hidden data table is generated from the series. `SharedTooltip` gives a hover text per category (see Layout), and `ShowTooltipCard` shows it as a card (see Tooltip card). `HighlightOnHover` (`bool`, `true` by default) shows what the pointer targets (see Hover). `FooterContent` receives the HTML parts placed under the drawing, before a bottom legend (`LyraRangeNavigator`). `MinWidth` (`LyraChartMinWidth`): `None`, the default, lets the chart shrink with its card; `Auto`, to be enabled chart by chart, keeps a minimum width derived from the width to height ratio (about 12.5 rem per unit: 12.5 rem for a square chart, 50 rem beyond 3.5), under which the chart scrolls horizontally in its card with its legends and its footer. That derived width only applies while the drawing is not measured (static rendering): an interactive chart keeps its text readable at any width and takes no minimum from `Auto`. A host sets its own length through `--lyra-chart-min-width`, which applies either way. `MaxHeight` (`string?`) caps the height of the drawing, `min(32rem, 70vh)` by default (see Layout). |
 | `LyraCategoryAxis`, `LyraValueAxis` | Category axis and value axis (fixed or automatic bounds), ticks and labels. |
 | `LyraAxisTitle` | Title of an axis: `Orientation` (`LyraOrientation`) `Horizontal` by default, centered at the bottom of the plot, or `Vertical`, at the far left, rotated. |
 | `LyraGridLines` | Grid lines of the plot. |
@@ -23,9 +25,38 @@ their coordinates from the same context: they align by construction.
 
 The parts of a chart are declared through their content and data parameters. `ChildContent` of `LyraChart` receives its parts (series, axes, grid lines, legend, axis titles); that of `LyraArcGauge` receives the scale and its values, that of `LyraArcGaugeScale` the `LyraArcGaugeScaleValue`s it carries. `Labels` of `LyraCategoryAxis` gives the names of the categories, in the order of the points; the data table of the chart lists them all. `Data` of `LyraLineSeries`, `LyraAreaSeries` and `LyraColumnSeries` is a list of `LyraChartPoint`: `X` places the point among the categories and `Y` gives its value. `Data` of `LyraPieSeries` is a list of `LyraChartSlice` (a `Label` and a `Value`), drawn clockwise from the top. `LyraMarkers` and `LyraSeriesDataLabels` receive through `Data` the same points as the series they decorate; `LyraMarkers.Radius` (`double`, 1.5 by default) is the radius of each point, in the units of the drawing (100 high). `ColorIndex` (`int`, 0 by default) of `LyraLineSeries`, `LyraAreaSeries`, `LyraColumnSeries`, `LyraMarkers` and `LyraArcGaugeScaleValue` is the rank of the color in the palette of eight chart colors; a larger rank starts the palette over.
 
+## Text size
+
+Text is sized in the units of the drawing, so on its own it shrinks with the card (3 units are
+under 5 px on a phone). Once the page is interactive, each drawing is measured, at its first
+render and at each change of width, and **no chart text is shown under 12 CSS pixels**: the chart
+writes a larger size on its parts and makes room for it, instead of shrinking the text.
+
+- Axis labels are thinned out (the first and the last kept, anchored inside the drawing), the value
+  axis writes one graduation every so many when they would stand less than a line apart, and the
+  margins widen to the longest label and to the axis titles. The names of horizontal bars take up to
+  45 % of the drawing, past which they are cut with their whole name on hover.
+- Widths are estimated, not measured: an average advance per letter, more for capitals, for other wide
+  letters and for ideographs, so a name in capitals takes more lines or is cut sooner, inside the drawing.
+- A wide drawing in a narrow card is drawn less wide than `AspectRatio` asks, so that it keeps
+  176 px of height (its `MaxHeight` when that is lower).
+- A legend that no longer fits beside the plot goes under the drawing.
+- The outside labels of a pie stay joined to their slices, whole: each is written on up to three
+  lines, broken at its spaces (never inside the figure), the labels are spread so that none covers
+  another, and the disc gives them room. When the disc would become too small, on a card of the
+  width of a phone, they are listed under the drawing and the disc takes its full size (names alone
+  are left to a legend, when the chart has one).
+- The first render does not know the width: the height of the drawing is reserved from it, then the
+  text and the margins take their final size. A legend that goes under the drawing and the
+  graduations of a navigator can still move what follows.
+- A drawing keeps its left-to-right direction in a right-to-left page.
+- The graduations of a `LyraRangeNavigator` follow its own width, and a `LyraArcGauge` its own.
+- A chart rendered without interactivity is not measured: its text keeps the sizes of the drawing.
+
 ## Layout
 
-- The plot area goes from 14 to 96 in width and from 4 to 86 in height. The values of the vertical axis
+- The plot area goes from 14 to 96 in width and from 4 to 86 in height, at the drawn text size (3
+  units); large text moves these edges in. The values of the vertical axis
   are placed on its left, centered on their tick; the categories below; a horizontal axis
   title at the bottom, a vertical title at the far left, rotated.
 - When `AspectRatio` is not set, the chart chooses: 2 for a time series (more than 12 categories,
@@ -101,6 +132,48 @@ The parts of a chart are declared through their content and data parameters. `Ch
   times a power of ten) for `TickCount` ticks, from zero (or from the lowest value) to the highest
   value, stacks included. Without it, an axis keeps `Minimum` and `Maximum` (0 and 100 by default) and a
   chart without an axis fits to the data without written ticks.
+
+## Tooltip card
+
+`LyraChart.ShowTooltipCard` (`bool`, `false` by default) shows the shared tooltip as a card
+instead of a text. It implies `SharedTooltip`; the other charts keep their tooltips as they are.
+
+```razor
+<LyraChart Label="Running costs by month" ShowTooltipCard="true">
+    <LyraCategoryAxis Labels="Months" />
+    <LyraValueAxis Automatic="true" FormatValue="Money" />
+    <LyraColumnSeries Title="Supplies" ColorIndex="0" Stacked="true" Data="Supplies" />
+    <LyraColumnSeries Title="Energy" ColorIndex="1" Stacked="true" Data="Energy" />
+    <LyraLineSeries Title="All costs" ColorIndex="2" Data="Total" IsTotal="true" />
+</LyraChart>
+```
+
+The card gives the category as its title, a row per series (colour mark, name, value right
+aligned, share), the total, and a small ring of the shares.
+
+| Parameter | Default | Effect |
+| --- | --- | --- |
+| `LyraChart.ShowTooltipCard` | `false` | The card instead of the text tooltip. |
+| `LyraChart.FormatTooltipValue` (`Func<double, string>?`) | `null` | Writes the values; null takes the `FormatValue` of `LyraValueAxis`, else the current culture. |
+| `LyraChart.ShowTooltipTotal` | `true` | The total, the shares and the ring. `false` for series that do not add up: every series is a plain row. |
+| `IsTotal` of `LyraColumnSeries`, `LyraLineSeries`, `LyraAreaSeries` | `false` | The series is the total of the others: it is written as the total row and takes no part in the shares. Several series may be totals (this year and last year): each has its total row, in the order they are declared. |
+
+Without a series declared the total, the total is the sum of two series or more. Shares are
+written when there are two parts or more, none negative and their sum above zero; the ring needs
+two positive parts.
+
+- **Pointer.** The card follows the pointer over the plot and leaves with it; it never takes the
+  pointer from the bands.
+- **Touch.** A tap on a category opens its card above the plot; a second tap on it, a tap
+  elsewhere or a scroll closes it.
+- **Keyboard.** The plot is one stop of the Tab order, a slider over the categories
+  (`role="slider"`, the category and its values as `aria-valuetext`): arrows move by one
+  category, Home and End to the ends, Escape closes the card. The drawing keeps the focus ring of
+  the theme as long as it holds the focus, card open or not: a page that scrolls as Tab reaches the
+  plot closes the card, and an arrow opens it again. The SVG is then a named group.
+- The card is a popover in the top layer, kept inside the window; it follows the theme tokens,
+  fades in only without `prefers-reduced-motion: reduce`, and needs interactivity. The script
+  sets its position through the CSSOM and writes no `style` attribute in the markup.
 
 ## Hover and readability
 
@@ -182,6 +255,15 @@ A single sector is a whole disc (or ring), drawn in two half arcs: a single arc 
 end where it starts, and left a notch.
 
 ## Proofs
+
+`ChartTextSizeTests` pins the layout of a measured drawing (text size, margins, thinning, legend and
+pie labels joined on several lines or moved under the drawing, navigator and gauge) and `ChartTooltipCardTests` the content of
+the card. The `ChartText` probe of `eng/Test-ShowcaseHost.ps1` measures in Chromium, on the published
+showcase under its strict CSP, every chart text of the four chart pages at 320, 375, 768, 1280 and
+1920 px: none under 12 px, none over another, none outside its chart, no chart scrolling sideways, and
+from 768 px every outside label of a pie joined to its slice. The `ChartCard` probe drives the card
+there at 375, 768, 1280 and 1920 px with the mouse, the finger and the keyboard, and measures its
+colour marks and its ring, also in a right-to-left page.
 
 `ChartLayoutTests` and `ChartComponentTests` pin the geometry (gauge, inherited bounds, columns
 side by side, rotated bars, legend, whole disc) and the stylesheet rule that keeps lines

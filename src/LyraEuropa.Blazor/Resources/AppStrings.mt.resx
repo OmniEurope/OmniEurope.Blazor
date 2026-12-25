@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Kategorija</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Valur</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>Serje {0}</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Total</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>It-tfittxija ma rnexxietx. Ibdel id-dħul biex terġa' tipprova.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>Riżultat 1 disponibbli.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>Riżultati disponibbli: {0}.</value></data>

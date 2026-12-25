@@ -19,6 +19,8 @@ export async function systemJournalSteps(session, results) {
   // A line comes in while the menu of the first one is open: the menu stays where it is and acts on its own line. The same
   // with the focus on the button that shows a line, then a scroll that takes the line and its menu away.
   const dialog = "document.querySelector('[role=dialog], [role=alertdialog]')";
+  // A dialog takes the focus once it is drawn: a key pressed, or a button focused, before that would be lost to it.
+  const focusInDialog = `${dialog}?.contains(document.activeElement)`;
   const menuBox = "document.querySelector('[role=menu]')";
   const message = row => `${row}.querySelector('td[data-lyra-col="Message"]').textContent.trim()`;
   const arrival = async () => {
@@ -41,7 +43,7 @@ export async function systemJournalSteps(session, results) {
   check(await evaluate(message("document.querySelector('.lyra-overflow-menu button[aria-expanded=true]').closest('tr')")) === asked, 'Le menu ouvert a changé de ligne.');
   await session.key('End', 'End', 35);
   await session.key('Enter', 'Enter', 13, 0, '\r');
-  await waitFor('les règles ouvertes depuis le menu', `${dialog}?.querySelector('input')?.value.length > 0`);
+  await waitFor('les règles ouvertes depuis le menu', `${dialog}?.querySelector('input')?.value.length > 0 && ${focusInDialog}`);
   const proposed = await evaluate(`${dialog}.querySelector('input').value`);
   // The rule proposed is the message, or what stands before its colon (« The disk is almost full: 599 MB left »).
   check(proposed === asked || proposed === asked.split(':')[0].trim(), `L'exclusion vise « ${proposed} » au lieu de « ${asked} ».`);
@@ -54,7 +56,7 @@ export async function systemJournalSteps(session, results) {
   const focused = await evaluate(message(`${rows}[0]`));
   await arrival();
   await session.key('Enter', 'Enter', 13, 0, '\r');
-  await waitFor('le détail de la ligne', `${dialog} !== null`);
+  await waitFor('le détail de la ligne', focusInDialog);
   check(await evaluate(`${dialog}.textContent.includes(${JSON.stringify(focused)})`), `Le bouton de « ${focused} » montre une autre ligne.`);
   await session.key('Escape', 'Escape', 27);
   await waitFor('le détail fermé', `${dialog} === null`);
@@ -131,7 +133,7 @@ export async function systemJournalSteps(session, results) {
     await waitFor('le menu de la ligne', "document.activeElement.getAttribute('role') === 'menuitem'");
     await session.key('End', 'End', 35);
     await session.key('Enter', 'Enter', 13, 0, '\r');
-    await waitFor('les règles ouvertes sur le texte de la ligne', `${dialog}?.querySelector('input')?.value.length > 0`);
+    await waitFor('les règles ouvertes sur le texte de la ligne', `${dialog}?.querySelector('input')?.value.length > 0 && ${focusInDialog}`);
     await evaluate(`[...${dialog}.querySelectorAll('button')].find(button => /^(Add the rule|Ajouter la règle)$/.test(button.textContent.trim())).focus()`);
     await session.key('Enter', 'Enter', 13, 0, '\r');
   };

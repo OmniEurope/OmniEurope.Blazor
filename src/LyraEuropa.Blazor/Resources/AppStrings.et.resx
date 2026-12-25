@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Kategooria</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Väärtus</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>Seeria {0}</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Kokku</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>Otsing ebaõnnestus. Muutke sisestust ja proovige uuesti.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>1 tulemus saadaval.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>Saadaval tulemusi: {0}.</value></data>

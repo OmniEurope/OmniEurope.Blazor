@@ -16,7 +16,7 @@ namespace LyraEuropa.Blazor.Components;
 /// cross: the start stops at the end and the end at the start, so at least one category stays shown.
 /// No script and no inline style: the overview is SVG geometry, the handles are styled by the sheet.
 /// </remarks>
-public partial class LyraRangeNavigator : IDisposable
+public partial class LyraRangeNavigator : IDisposable, IAsyncDisposable
 {
     private int _start;
     private int? _end;
@@ -24,6 +24,12 @@ public partial class LyraRangeNavigator : IDisposable
     private int? _givenEnd;
     private bool _received;
     private IReadOnlyList<double> _totals = [];
+    private ElementReference _ticks;
+    private ChartSizeWatcher? _sizeWatcher;
+    private double _ticksPixels;
+
+    [Inject]
+    private IJSRuntime JavaScript { get; set; } = default!;
 
     [CascadingParameter(Name = LyraChartContext.FooterName)] private LyraChartContext? ChartContext { get; set; }
 
@@ -179,55 +185,62 @@ public partial class LyraRangeNavigator : IDisposable
         var names = Enumerable.Range(0, Count).Select(Name).ToArray();
         var width = TicksWidth;
         var pitch = Last == 0 ? width : width / Last;
-        var needed = (names.Max(name => name.Length) * LyraChartContext.CharacterWidth) + TickGap;
+        var needed = names.Max(name => ChartTextWidth.Of(name, TickTextSize)) + LyraChartContext.LabelGap;
         var candidates = LyraChartRange.Thin(0, Last, Math.Max(1, (int)Math.Ceiling(needed / pitch)))
-            .Select(index => Tick(Last == 0 ? width / 2 : index * pitch, names[index], width))
+            .Select(index => (X: Last == 0 ? width / 2 : index * pitch, Text: names[index]))
             .ToArray();
-        var ticks = new List<(double, double, string?, string)> { candidates[0].Tick };
-        var previousRight = candidates[0].Right;
-        for (var index = 1; index < candidates.Length - 1; index++)
-        {
-            var candidate = candidates[index];
-            if (candidate.Left >= previousRight + TickGap && candidate.Right + TickGap <= candidates[^1].Left)
-            {
-                ticks.Add(candidate.Tick);
-                previousRight = candidate.Right;
-            }
-        }
-
-        if (candidates.Length > 1)
-        {
-            ticks.Add(candidates[^1].Tick);
-        }
-
-        return ticks;
+        return ChartLabelRow.Fit(candidates, 0, width, TickTextSize, LyraChartContext.LabelGap);
     }
 
-    // The room kept between two graduation names, in the units of the chart's drawing.
-    private const double TickGap = 1.5;
-
-    // One graduation at x, its name centred on it or anchored to the edge it would cross, and the
-    // estimated extent of that name.
-    private static ((double X, double TextX, string? Anchor, string Text) Tick, double Left, double Right) Tick(double x, string name, double width)
-    {
-        var length = name.Length * LyraChartContext.CharacterWidth;
-        var half = length / 2;
-        var (textX, anchor, left) = x - half < 0 ? (0d, (string?)null, 0d) : x + half > width ? (width, "end", width - length) : (x, "middle", x - half);
-        return ((x, textX, anchor, name), left, left + length);
-    }
+    // The size of the graduations in their drawing: the chart's, or larger once the navigator is measured and
+    // shown so small that they would not be read.
+    private double TickTextSize => ChartDrawingSize.TextSize(
+        LyraChartContext.FontSize, LyraChartContext.MinimumTextPixels, _ticksPixels / TicksWidth, 20);
 
     // The graduations are drawn in the units of the chart's drawing, as wide as it (100 for a square
     // chart, more for a wide one), so their text matches the axis text of the chart. Only read while the
     // navigator has categories (Count above zero), so the chart is there.
     private double TicksWidth => ChartContext!.ViewWidth;
 
-    private string TicksViewBox => FormattableString.Invariant($"0 0 {TicksWidth:0.###} 5");
+    private string TicksViewBox => FormattableString.Invariant($"0 0 {TicksWidth:0.###} {TickTextSize + 2:0.###}");
 
     private string ColumnClass(int index) => index >= Start && index <= End
         ? "lyra-range-navigator__column lyra-range-navigator__column--selected"
         : "lyra-range-navigator__column";
 
     private static string N(double value) => LyraChartGeometry.Number(value);
+
+    /// <summary>Follows the width the graduations are shown at, once they are on the page.</summary>
+    /// <param name="firstRender">Whether this is the first render.</param>
+    /// <returns>The task of the watch.</returns>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Count > 0)
+        {
+            _sizeWatcher ??= new ChartSizeWatcher(JavaScript, OnSizedAsync);
+            await _sizeWatcher.WatchAsync(_ticks);
+        }
+    }
+
+    private Task OnSizedAsync(double width, double maximumHeight) => InvokeAsync(() =>
+    {
+        if (Math.Abs(width - _ticksPixels) >= 0.5)
+        {
+            _ticksPixels = width;
+            StateHasChanged();
+        }
+    });
+
+    /// <summary>Shows every category of the chart again and releases the interop script.</summary>
+    /// <returns>The task of the release.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        Dispose();
+        if (_sizeWatcher is not null)
+        {
+            await _sizeWatcher.DisposeAsync();
+        }
+    }
 
     /// <summary>Shows every category of the chart again.</summary>
     public void Dispose()

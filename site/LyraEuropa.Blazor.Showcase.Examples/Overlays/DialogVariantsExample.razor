@@ -1,5 +1,6 @@
-@* Two dialogs with their own closing rules. The long one scrolls inside its panel; the strict one
-   ignores the cross, Escape and the backdrop: only its own button closes it. Both are declarative,
+@* Three dialogs with their own closing rules. The long one scrolls inside its panel; the strict one
+   ignores the cross, Escape and the backdrop: only its own button closes it; the note refuses to close
+   while its text is neither saved nor discarded, and the focus stays in its field. All are declarative,
    so this example needs neither LyraComponentsHost nor the overlay service. *@
 <LyraStack Gap="LyraSpacing.Medium">
     <LyraStack Orientation="LyraOrientation.Horizontal" Align="LyraAlignment.Center" Wrap="true">
@@ -11,8 +12,12 @@
             <LyraIcon Name="LyraIconName.ShieldCheck" />
             <span>Strict closing</span>
         </LyraButton>
+        <LyraButton Id="dialog-note-open" Variant="LyraButtonVariant.Secondary" OnClick="@(() => NoteOpen = true)">
+            <LyraIcon Name="LyraIconName.Edit" />
+            <span>Unsaved note</span>
+        </LyraButton>
     </LyraStack>
-    <LyraText Tone="LyraTextTone.Muted">Acknowledgements: @Acknowledgements.</LyraText>
+    <LyraText Tone="LyraTextTone.Muted">Acknowledgements: @Acknowledgements. Notes saved: @NotesSaved.</LyraText>
 
     <LyraDialog Title="Processing rules" Open="LongOpen" OpenChanged="@(value => LongOpen = value)">
         <ChildContent>
@@ -37,6 +42,27 @@
             <LyraButton Variant="LyraButtonVariant.Primary" OnClick="Acknowledge">
                 <LyraIcon Name="LyraIconName.Check" />
                 <span>I have read it</span>
+            </LyraButton>
+        </FooterContent>
+    </LyraDialog>
+
+    <LyraDialog Id="dialog-note" Title="Write a note" Open="NoteOpen" OpenChanged="OnNoteOpenChanged" InitialFocus="LyraDialogInitialFocus.FirstFocusable">
+        <ChildContent>
+            <LyraFormField For="dialog-note-text" Description="Save or discard the note to close the dialog.">
+                <LabelContent>Note</LabelContent>
+                <ChildContent>
+                    <LyraTextArea Id="dialog-note-text" @bind-Value="Note" Rows="3" />
+                </ChildContent>
+            </LyraFormField>
+        </ChildContent>
+        <FooterContent>
+            <LyraButton Variant="LyraButtonVariant.Primary" OnClick="SaveNote">
+                <LyraIcon Name="LyraIconName.Save" />
+                <span>Save</span>
+            </LyraButton>
+            <LyraButton Id="dialog-note-discard" Variant="LyraButtonVariant.Secondary" OnClick="DiscardNote">
+                <LyraIcon Name="LyraIconName.Close" />
+                <span>Discard</span>
             </LyraButton>
         </FooterContent>
     </LyraDialog>

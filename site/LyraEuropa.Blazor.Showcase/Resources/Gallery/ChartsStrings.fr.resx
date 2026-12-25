@@ -34,6 +34,8 @@
   <data name="ColumnChartsDataTableDescription" xml:space="preserve"><value>Affiche les chiffres sous le graphique, pour qui ne lit pas le dessin.</value></data>
   <data name="ColumnChartsPreviewTitle" xml:space="preserve"><value>Graphique en direct</value></data>
   <data name="ColumnChartsPreviewHint" xml:space="preserve"><value>Survolez une colonne pour lire sa valeur.</value></data>
+  <data name="ColumnChartsCardTitle" xml:space="preserve"><value>La carte d’infobulle</value></data>
+  <data name="ColumnChartsCardHint" xml:space="preserve"><value>Survolez un mois, touchez-le, ou atteignez le tracé avec Tab puis les flèches : la carte liste chaque coût avec sa part, le total et un anneau.</value></data>
   <data name="ColumnChartsKindsTitle" xml:space="preserve"><value>Les trois types côte à côte</value></data>
   <data name="ColumnChartsInsideLabelsTitle" xml:space="preserve"><value>Étiquettes dans les barres</value></data>
   <data name="ColumnChartsInsideLabelsHint" xml:space="preserve"><value>Chaque étiquette s'écrit en noir ou en blanc, ce qui se lit le mieux sur sa barre dans le thème courant ; une étiquette que sa barre ne peut contenir passe après la fin de la barre.</value></data>

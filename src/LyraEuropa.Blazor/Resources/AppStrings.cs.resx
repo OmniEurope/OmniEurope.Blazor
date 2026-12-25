@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Kategorie</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Hodnota</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>Řada {0}</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Celkem</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>Hledání se nezdařilo. Změňte zadání a zkuste to znovu.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>K dispozici je 1 výsledek.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>Dostupné výsledky: {0}.</value></data>

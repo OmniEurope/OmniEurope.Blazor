@@ -26,8 +26,15 @@ public partial class LyraLineSeries
     /// </summary>
     [Parameter] public bool Dashed { get; set; }
 
+    /// <summary>
+    /// Says the series is the total of the others, for the tooltip card (<see cref="LyraChart.ShowTooltipCard"/>):
+    /// it is then written as the total row, and takes no part in the shares. Several series may be totals: each has its row.
+    /// It is drawn as any other. Off by default.
+    /// </summary>
+    [Parameter] public bool IsTotal { get; set; }
+
     /// <summary>Registers the series with its chart so the shared plot takes its points into account.</summary>
-    protected override void OnParametersSet() => ChartContext?.RegisterSeries(this, LyraChartSeriesKind.Line, Data, Title, ColorIndex);
+    protected override void OnParametersSet() => ChartContext?.RegisterSeries(this, LyraChartSeriesKind.Line, Data, Title, ColorIndex, isTotal: IsTotal);
 
     private string PointText => ChartContext?.Points(this) ?? LyraChartGeometry.Points(Data);
 

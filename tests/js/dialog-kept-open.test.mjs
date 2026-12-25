@@ -10,7 +10,8 @@ const { activateDialog, keepFocus } = await import(packageScriptUrl('focus/dialo
 const close = dom.el('button', { id: 'close' });
 const field = dom.el('input', { id: 'field' });
 const dialog = dom.el('section', { role: 'dialog' }, close, dom.el('div', { class: 'lyra-dialog__content', tabindex: '-1' }, field));
-dom.body.append(dom.el('div', {}, dialog));
+const main = dom.el('main', { tabindex: '-1' }, dom.el('div', {}, dialog));
+dom.body.append(main);
 activateDialog(dialog, 'kept', false);
 
 const ask = () => {
@@ -35,9 +36,19 @@ test('a focus lost to the page goes back into the dialog that stays open', () =>
     assert.deepEqual(ask(), { close: false, field: true });
 });
 
+test('a focus taken by the region of the page around the dialog goes back into it as well', () => {
+    dom.dispatch('focusin', { target: field });
+    dom.dispatch('focusin', { target: main });
+    document.activeElement = main;
+    assert.deepEqual(ask(), { close: false, field: true });
+});
+
 test('a focus held elsewhere is left alone, and a dialog that is not trapped is none of its business', () => {
     document.activeElement = dom.el('button', {});
     assert.deepEqual(ask(), { close: false, field: false }, 'a confirmation opened over the dialog');
+
+    document.activeElement = dialog;
+    assert.deepEqual(ask(), { close: false, field: false }, 'the dialog itself');
 
     document.activeElement = document.body;
     keepFocus('unknown');

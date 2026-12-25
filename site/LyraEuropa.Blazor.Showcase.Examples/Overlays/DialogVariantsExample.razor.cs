@@ -1,6 +1,6 @@
 namespace LyraEuropa.Blazor.Showcase.Examples.Overlays;
 
-/// <summary>A long dialog that scrolls and a strict one that only its own button closes.</summary>
+/// <summary>A long dialog that scrolls, a strict one that only its own button closes and one that refuses to close over an unsaved text.</summary>
 public partial class DialogVariantsExample
 {
     private static readonly string[] Paragraphs =
@@ -19,9 +19,30 @@ public partial class DialogVariantsExample
 
     private int Acknowledgements { get; set; }
 
+    private bool NoteOpen { get; set; }
+
+    private string? Note { get; set; }
+
+    private int NotesSaved { get; set; }
+
     private void Acknowledge()
     {
         Acknowledgements++;
         StrictOpen = false;
+    }
+
+    // The cross, Escape and the backdrop ask; a note not saved yet answers no by leaving Open as it is.
+    private void OnNoteOpenChanged(bool open) => NoteOpen = open || !string.IsNullOrWhiteSpace(Note);
+
+    private void SaveNote()
+    {
+        NotesSaved++;
+        DiscardNote();
+    }
+
+    private void DiscardNote()
+    {
+        Note = null;
+        NoteOpen = false;
     }
 }

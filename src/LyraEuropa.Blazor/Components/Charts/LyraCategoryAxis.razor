@@ -5,18 +5,19 @@
 <g class="lyra-chart__axis lyra-chart__axis--category">
     @if (Context.Horizontal)
     {
-        <line x1="@N(Context.PlotLeft)" y1="@N(LyraChartContext.PlotTop)" x2="@N(Context.PlotLeft)" y2="@N(LyraChartContext.PlotBottom)" />
+        <line x1="@N(Context.PlotLeft)" y1="@N(Context.Top)" x2="@N(Context.PlotLeft)" y2="@N(Context.Bottom)" />
         @foreach (var index in Context.VisibleCategoryIndexes(Labels))
         {
-            <g><text x="@N(Context.PlotLeft - 1.5)" y="@N(Context.CategoryPosition(index, Labels.Count))" text-anchor="end" dominant-baseline="central">@Labels[index]</text></g>
+            var name = ChartLabelRow.Cut(Labels[index], Context.BarNameRoom, Context.AxisFontSize);
+            <g><text x="@N(Context.PlotLeft - 1.5)" y="@N(Context.CategoryPosition(index, Labels.Count))" text-anchor="end" dominant-baseline="central" data-lyra-tip="@(name != Labels[index] ? LyraChartContext.Tip(ChartContext, Labels[index]) : null)">@name</text></g>
         }
     }
     else
     {
-        <line x1="@N(Context.PlotLeft)" y1="@N(LyraChartContext.PlotBottom)" x2="@N(Context.PlotRight)" y2="@N(LyraChartContext.PlotBottom)" />
-        @foreach (var index in Context.VisibleCategoryIndexes(Labels))
+        <line x1="@N(Context.PlotLeft)" y1="@N(Context.Bottom)" x2="@N(Context.PlotRight)" y2="@N(Context.Bottom)" />
+        @foreach (var label in Row())
         {
-            <g><text x="@N(Context.CategoryPosition(index, Labels.Count))" y="@N(LyraChartContext.PlotBottom + 4.5)" text-anchor="middle">@Labels[index]</text></g>
+            <g><text x="@N(label.TextX)" y="@N(Context.BelowPlotBaseline)" text-anchor="@label.Anchor">@label.Text</text></g>
         }
     }
 </g>

@@ -3,7 +3,8 @@
 
 <figure @attributes="AdditionalAttributes" id="@Id" class="@Css("lyra-arc-gauge")">
     @* A half circle of radius 40 centred on (50, 50), its bounds written under both ends. *@
-    <svg class="lyra-arc-gauge__svg" viewBox="0 0 100 62" role="img" aria-label="@AccessibleName">
-        <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+    <svg @ref="_drawing" class="lyra-arc-gauge__svg" viewBox="@ViewBox" role="img" aria-label="@AccessibleName">
+        @* Not fixed: the parts take their text size from the gauge, known once the drawing is measured. *@
+        <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
     </svg>
 </figure>

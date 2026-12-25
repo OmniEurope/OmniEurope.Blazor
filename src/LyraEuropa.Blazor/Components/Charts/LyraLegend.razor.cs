@@ -79,6 +79,13 @@ public partial class LyraLegend
     // The legend column right of the plot; it moves with the plot when the chart is wide.
     private double LegendLeft => ChartContext?.LegendLeft ?? 79;
 
+    // The height of an entry and of its swatch, and the rows from the top of the plot: those of the chart's text.
+    private double TextSize => ChartContext?.TextSize ?? LyraChartContext.FontSize;
+
+    private double RowHeight => ChartContext?.LegendRowHeight ?? 5;
+
+    private double Top => ChartContext?.Top ?? LyraChartContext.PlotTop;
+
     private static string N(double value) => LyraChartGeometry.Number(value);
 
     private bool CanToggle(LyraChartContext.LegendEntry entry) =>

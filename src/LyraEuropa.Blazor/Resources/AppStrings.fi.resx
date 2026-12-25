@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Luokka</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Arvo</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>Sarja {0}</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Yhteensä</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>Haku epäonnistui. Yritä uudelleen muuttamalla syötettä.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>1 tulos saatavilla.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>Tuloksia saatavilla: {0}.</value></data>

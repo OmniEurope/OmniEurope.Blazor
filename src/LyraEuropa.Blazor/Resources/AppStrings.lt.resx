@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Kategorija</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Reikšmė</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>Serija {0}</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Iš viso</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>Paieška nepavyko. Pakeiskite įvestį ir bandykite dar kartą.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>Yra 1 rezultatas.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>Rasta rezultatų: {0}.</value></data>

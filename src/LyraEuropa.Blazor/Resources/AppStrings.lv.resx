@@ -59,6 +59,7 @@
   <data name="ChartCategoryColumn" xml:space="preserve"><value>Kategorija</value></data>
   <data name="ChartValueColumn" xml:space="preserve"><value>Vērtība</value></data>
   <data name="ChartSeriesFallback" xml:space="preserve"><value>Sērija {0}</value></data>
+  <data name="ChartTooltipTotal" xml:space="preserve"><value>Kopā</value></data>
   <data name="AutocompleteSearchFailed" xml:space="preserve"><value>Meklēšana neizdevās. Mainiet ievadi, lai mēģinātu vēlreiz.</value></data>
   <data name="AutocompleteOneResult" xml:space="preserve"><value>Pieejams 1 rezultāts.</value></data>
   <data name="AutocompleteManyResults" xml:space="preserve"><value>Pieejamie rezultāti: {0}.</value></data>

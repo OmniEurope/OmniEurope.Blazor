@@ -1,6 +1,6 @@
-@* Outside labels (the first three charts) and inside labels (the last two, InsideLabels): the name, and the value or the share, of each slice beside the disc, joined to it by a leader line
+@* Outside labels (the first four charts) and inside labels (the last two, InsideLabels): the name, and the value or the share, of each slice beside the disc, joined to it by a leader line
    and stacked on each side so that none overlaps the next. The charts are wider than tall (AspectRatio 1.6) to
-   leave room for the labels. MinWidth None (the default, written here for the demonstration) lets the ring follow
+   leave room for the labels; a name too long for that room is written on several lines. MinWidth None (the default, written here for the demonstration) lets the ring follow
    its card down to any width. Inside labels are written on the slices themselves, black or white as the colour of
    the slice asks; a slice too thin for its text has none (the F slice here, whose value stays in its tooltip). *@
 <LyraTileGrid Columns="3" MinColumnWidth="20rem" EqualHeights="false" Gap="LyraSpacing.Large">
@@ -20,6 +20,12 @@
         <LyraText Element="LyraTextElement.Strong">Ring, name and value</LyraText>
         <LyraChart Label="Share by origin, as a ring" MinWidth="LyraChartMinWidth.None" AspectRatio="1.6">
             <LyraPieSeries Donut="true" Title="Origin" Data="PieChartData.Origins" OutsideLabels="LyraPieLabels.NameAndValue" />
+        </LyraChart>
+    </LyraStack>
+    <LyraStack Gap="LyraSpacing.XSmall">
+        <LyraText Element="LyraTextElement.Strong">Ring, long names</LyraText>
+        <LyraChart Id="demo-chart-long-names" Label="Floor space by use, long names" AspectRatio="1.6">
+            <LyraPieSeries Donut="true" Title="Use" Data="PieChartData.FloorSpace" OutsideLabels="LyraPieLabels.NameAndPercent" />
         </LyraChart>
     </LyraStack>
     <LyraStack Gap="LyraSpacing.XSmall">

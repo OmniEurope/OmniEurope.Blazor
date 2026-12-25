@@ -1,5 +1,6 @@
 // The focus module's defects of the 2026-10-22 audit (lot 4), each driven in the browser: the focus given
-// back to the button that opened a dialog from a dialog (L4-05), the arrows of a tab strip that follow a
+// back to the button that opened a dialog from a dialog (L4-05), kept in a dialog the application refuses to close
+// and in one that holds nothing to focus, the arrows of a tab strip that follow a
 // right-to-left reading (L4-11), and the calls to .NET that a lost circuit rejects without leaving an
 // unhandled promise rejection (L4-06), and the failure of a column auto-fit that is reported, not swallowed.
 
@@ -24,6 +25,57 @@ export async function focusSteps(session, results) {
   await waitFor('la boîte collante fermée', "document.getElementById('dialog-nested') === null");
   await waitFor('le focus rendu au bouton qui a ouvert la première boîte', "document.activeElement?.id === 'dialog-sticky'");
   step('dialogue ouvert depuis un dialogue : le focus revient au bouton qui l\'a ouvert, puis au déclencheur');
+
+  // 1b. A dialog whose application refuses to close over an unsaved text: a press on the backdrop takes the focus to
+  // the main content of the page, and the dialog takes it back where it was, where typing and Escape still reach it.
+  const note = "document.getElementById('dialog-note')";
+  await clickOn('#dialog-note-open');
+  await waitFor('le champ de la note au focus', "document.activeElement?.id === 'dialog-note-text'");
+  await session.type('Rappeler lundi');
+  await session.tab();
+  await session.tab();
+  await waitFor('le focus sur le bouton qui abandonne la note', "document.activeElement?.id === 'dialog-note-discard'");
+  const outside = { x: 4, y: 4 };
+  const pressBackdrop = async () => {
+    check(await evaluate(`document.elementFromPoint(${outside.x}, ${outside.y}) === ${note}.parentElement`), 'Le point choisi n\'est pas sur le fond de la boîte.');
+    // What the page did with the focus, in order: without a loss the return would prove nothing.
+    await evaluate("window.__lyraFocusLost = false; document.addEventListener('focusout', event => { window.__lyraFocusLost = event.relatedTarget?.closest('#dialog-note') == null; }, { once: true })");
+    await session.click(outside);
+    check(await evaluate('window.__lyraFocusLost'), 'L\'appui sur le fond n\'a pas retiré le focus : le cas n\'est pas joué.');
+  };
+  await pressBackdrop();
+  await waitFor('le focus revenu sur le bouton qui l\'avait', "document.activeElement?.id === 'dialog-note-discard'");
+  await evaluate("document.getElementById('dialog-note-text').focus()");
+  await pressBackdrop();
+  await waitFor('le focus revenu dans le champ', "document.activeElement?.id === 'dialog-note-text'");
+  await session.type(' matin');
+  check(await evaluate("document.getElementById('dialog-note-text').value.includes(' matin')"), 'Le texte tapé après le refus n\'arrive pas dans le champ.');
+  await key('Escape', 'Escape', 27);
+  await pause(300);
+  check(await evaluate(`${note} !== null && document.activeElement?.id === 'dialog-note-text'`), 'Échap a fermé une note non enregistrée ou en a retiré le focus.');
+  await clickOn('#dialog-note-discard');
+  await waitFor('la note abandonnée, le focus rendu', `${note} === null && document.activeElement?.id === 'dialog-note-open'`);
+  step('boîte que l\'application refuse de fermer : le focus revient où il était, la frappe et Échap l\'atteignent toujours');
+
+  // 1c. A strict dialog whose only button goes away (a step that waits): Tab and Shift+Tab keep the focus in the
+  // dialog, on its panel, instead of on a sentinel or in the page; the button back, Tab reaches it again.
+  const strictButton = "document.querySelector('section.lyra-dialog[role=alertdialog] footer button')";
+  await evaluate("[...document.querySelectorAll('main button')].find(button => button.querySelector('span')?.textContent.trim() === 'Strict closing').click()");
+  await waitFor('le bouton de la boîte stricte au focus', `${strictButton} !== null && document.activeElement === ${strictButton}`);
+  await evaluate(`${strictButton}.hidden = true`);
+  const resting = "document.activeElement?.matches('section.lyra-dialog[role=alertdialog]')";
+  await session.tab();
+  await waitFor('le focus sur le panneau de la boîte sans bouton', resting);
+  for (const modifiers of [0, 8]) {
+    await key('Tab', 'Tab', 9, modifiers);
+    check(await evaluate(resting), `${modifiers ? 'Maj+Tab' : 'Tab'} a sorti le focus d\'une boîte sans élément focalisable.`);
+  }
+  await evaluate(`${strictButton}.hidden = false`);
+  await session.tab();
+  check(await evaluate(`document.activeElement === ${strictButton}`), 'Tab n\'atteint pas le bouton revenu.');
+  await key('Enter', 'Enter', 13, 0, '\r');
+  await waitFor('la boîte stricte fermée', "document.querySelector('section.lyra-dialog') === null");
+  step('boîte sans élément focalisable : Tab et Maj+Tab gardent le focus sur son panneau');
 
   // 2. The arrows of a tab strip follow what the reader sees: right to left, the right arrow goes to the previous tab.
   await session.visit('/components/tabs', '#tabs-overflow .lyra-tabs__viewport[role="tablist"] [role="tab"]');

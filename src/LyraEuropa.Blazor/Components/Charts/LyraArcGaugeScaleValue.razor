@@ -1,5 +1,5 @@
 @namespace LyraEuropa.Blazor.Components
 <g class="lyra-arc-gauge__value @ColorClass">
     <path d="@ValuePath" />
-    <text class="lyra-arc-gauge__value-text" x="50" y="44" text-anchor="middle" dominant-baseline="central" aria-hidden="@(!ShowValue)" visibility="@(ShowValue ? "visible" : "hidden")">@DisplayValue</text>
+    <text class="lyra-arc-gauge__value-text" x="50" y="44" font-size="@LyraChartGeometry.Number(ValueTextSize)" text-anchor="middle" dominant-baseline="central" aria-hidden="@(!ShowValue)" visibility="@(ShowValue ? "visible" : "hidden")">@DisplayValue</text>
 </g>

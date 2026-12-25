@@ -46,6 +46,13 @@ public partial class LyraColumnSeries
     /// </summary>
     [Parameter] public bool ColorByPoint { get; set; }
 
+    /// <summary>
+    /// Says the series is the total of the others, for the tooltip card (<see cref="LyraChart.ShowTooltipCard"/>):
+    /// it is then written as the total row, and takes no part in the shares. Several series may be totals: each has its row.
+    /// It is drawn as any other. Off by default.
+    /// </summary>
+    [Parameter] public bool IsTotal { get; set; }
+
     private string? PointClass(int index) => ColorByPoint ? ChartColor.Class(ColorIndex + index) : null;
 
     private LyraChartSeriesKind Kind => (Horizontal, Stacked) switch
@@ -60,7 +67,7 @@ public partial class LyraColumnSeries
     protected override void OnParametersSet()
     {
         _domain = null;
-        ChartContext?.RegisterSeries(this, Kind, Data, Title, ColorIndex, ColorByPoint);
+        ChartContext?.RegisterSeries(this, Kind, Data, Title, ColorIndex, ColorByPoint, IsTotal);
     }
 
     // Without a chart around the series, the range of the points is read once per render, not once per rectangle.

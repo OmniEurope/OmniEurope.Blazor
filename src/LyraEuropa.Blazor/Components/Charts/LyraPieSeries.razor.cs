@@ -32,8 +32,9 @@ public partial class LyraPieSeries
     /// <summary>
     /// Writes beside each slice, outside the disc, its name, with its value or its share of the whole if
     /// asked, joined to the middle of the slice by a leader line. The labels of each side are stacked so
-    /// that none overlaps the next, and the disc shrinks to leave them room (down to a floor, below which
-    /// a label too long is shortened, its hover text whole). <see cref="LyraPieLabels.None"/> by default.
+    /// that none overlaps the next, and the disc shrinks to leave them room. Once the drawing is measured, a long
+    /// label is broken at its spaces, into three lines at most, and labels that still leave no room for the disc
+    /// (a phone) are listed under the drawing; not measured, a label too long is shortened, its hover text whole. <see cref="LyraPieLabels.None"/> by default.
     /// </summary>
     [Parameter] public LyraPieLabels OutsideLabels { get; set; }
 
@@ -83,14 +84,28 @@ public partial class LyraPieSeries
         {
             _radius = PieLabelLayout.FullRadius;
             _labels = [];
+            ChartContext?.SetSliceLabels(this, null, namesOnly: false);
             return;
         }
 
         var texts = _slices.Select(slice => LabelText(slice, OutsideLabels, total)).ToArray();
         var halfWidth = 50 + (ChartContext?.Spread ?? 0);
-        _radius = PieLabelLayout.Radius(texts, halfWidth);
+        var size = ChartContext?.TextSize ?? LyraChartContext.FontSize;
         var middles = Enumerable.Range(0, _slices.Count).Select(index => (_angles[index] + _angles[index + 1]) / 2).ToArray();
-        _labels = PieLabelLayout.Place(texts, middles, _radius, halfWidth);
+        if (ChartContext is { IsMeasured: true } measured)
+        {
+            // Text large enough to be read is broken into lines to stay beside a disc of a good size. In a card too
+            // narrow for that (a phone), the labels are listed under the drawing, whole, and the disc takes its full size.
+            var layout = PieLabelLayout.Fit([.. _slices.Select(slice => LabelText(slice, OutsideLabels, total, unbroken: true))], middles, halfWidth, size);
+            _radius = layout?.Radius ?? PieLabelLayout.FullRadius;
+            _labels = layout?.Labels ?? [];
+            measured.SetSliceLabels(this, layout is null ? texts : null, OutsideLabels == LyraPieLabels.Name);
+            return;
+        }
+
+        ChartContext?.SetSliceLabels(this, null, namesOnly: false);
+        _radius = PieLabelLayout.Radius(texts, halfWidth, size);
+        _labels = PieLabelLayout.Place(texts, middles, _radius, halfWidth, size);
     }
 
     private void LayOutInsideLabels(double total)
@@ -102,15 +117,20 @@ public partial class LyraPieSeries
         }
 
         var texts = _slices.Select(slice => LabelText(slice, InsideLabels, total)).ToArray();
-        _insideLabels = PieInsideLabelLayout.Place(texts, _angles, _radius, Donut, EffectiveGap);
+        _insideLabels = PieInsideLabelLayout.Place(texts, _angles, _radius, Donut, EffectiveGap, ChartContext?.TextSize ?? LyraChartContext.FontSize);
     }
 
-    private string LabelText(LyraChartSlice slice, LyraPieLabels labels, double total) => labels switch
+    // Unbroken, the spaces of the figure ("43 %", "1 250 €") hold: a label broken into lines never leaves its sign alone.
+    private string LabelText(LyraChartSlice slice, LyraPieLabels labels, double total, bool unbroken = false)
     {
-        LyraPieLabels.NameAndValue => $"{slice.Label} {ValueText(slice.Value)}",
-        LyraPieLabels.NameAndPercent => $"{slice.Label} {(slice.Value / total).ToString("P0", CultureInfo.CurrentCulture)}",
-        _ => slice.Label
-    };
+        var figure = labels switch
+        {
+            LyraPieLabels.NameAndValue => ValueText(slice.Value),
+            LyraPieLabels.NameAndPercent => (slice.Value / total).ToString("P0", CultureInfo.CurrentCulture),
+            _ => null
+        };
+        return figure is null ? slice.Label : $"{slice.Label} {(unbroken ? figure.Replace(' ', '\u00A0') : figure)}";
+    }
 
     private double EffectiveGap => SliceGap > 0 ? Math.Min(SliceGap, MaxSliceGap) : 0;
 

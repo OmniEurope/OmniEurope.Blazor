@@ -30,30 +30,81 @@ internal sealed class LyraChartContext : IChartBandSource
     /// </summary>
     internal const double WideAxisFontSize = 4.5;
 
+    /// <summary>The smallest size a chart text is drawn at on screen, in CSS pixels, once the drawing is measured.</summary>
+    internal const double MinimumTextPixels = 12;
+
+    /// <summary>
+    /// The height, in CSS pixels, a measured drawing keeps: a wide chart in a narrow card is drawn less wide than
+    /// asked rather than lower than this, so that its text leaves room to its plot.
+    /// </summary>
+    internal const double MinimumDrawingPixels = 176;
+
+    private readonly ChartDrawingSize _drawing = new();
+    private readonly ChartAnnotations _annotations = new();
+
     /// <summary>Wider than high: the stylesheet enlarges axis text on narrow screens.</summary>
     internal bool IsWide => Spread > 0;
 
-    private double AxisFontSize => IsWide ? WideAxisFontSize : FontSize;
+    /// <summary>Whether the size of the drawing on screen is known: an interactive chart learns it from the page.</summary>
+    internal bool IsMeasured => _drawing.IsMeasured;
+
+    /// <summary>
+    /// The size of the chart text in view box units: <see cref="FontSize"/>, or more when the drawing is shown so
+    /// small that it would render under <see cref="MinimumTextPixels"/>.
+    /// </summary>
+    internal double TextSize => IsMeasured ? _drawing.TextSize(ViewWidth) : FontSize;
+
+    /// <summary>The size of the axis text: not measured, the larger one the stylesheet gives a wide chart on a phone.</summary>
+    internal double AxisFontSize => IsMeasured ? TextSize : IsWide ? WideAxisFontSize : FontSize;
+
+    /// <summary>The room kept between two names written in a row, in view box units.</summary>
+    internal const double LabelGap = 1.5;
+
+    /// <summary>The room a category name of horizontal bars has left of the plot.</summary>
+    internal double BarNameRoom => PlotLeft - ViewLeft - VerticalTitleRoom - 1.5;
+
+    /// <summary>Estimated advance of one character of a text of <paramref name="size"/> view box units.</summary>
+    internal static double CharacterWidthAt(double size) => CharacterWidth * size / FontSize;
+
+    /// <summary>
+    /// Takes the width the page shows the drawing at, and the height ceiling of its stylesheet (0 for none), both in
+    /// CSS pixels, then lays the chart out again when they changed.
+    /// </summary>
+    internal void SetDrawingSize(double width, double maximumHeight)
+    {
+        if (_drawing.Set(width, maximumHeight))
+        {
+            _valueLabelWidth = null;
+            Changed?.Invoke();
+        }
+    }
 
     /// <summary>
     /// Estimated advance of one character at <see cref="FontSize"/>: 0.57 em, a little above the
-    /// average glyph of a sans-serif face, so an estimate errs towards more room.
+    /// average glyph of a sans-serif face, so an estimate errs towards more room. A text of wide letters takes more
+    /// (<see cref="ChartTextWidth"/>).
     /// </summary>
     internal const double CharacterWidth = 1.7;
 
     /// <summary>The legend column right of the plot, from the plot's edge to the view box's edge.</summary>
     private const double DefaultLegendColumn = 24;
 
-    /// <summary>From the plot's edge to the legend text: 3 of gap, a 3-wide swatch and 1.5 of gap.</summary>
-    private const double LegendTextOffset = 7.5;
+    // From the plot to the text of an entry: a gap, the swatch (as wide as the text is high) and its margin.
+    private double LegendTextOffset => 3 + (TextSize * 1.5);
 
     private double? _explicitAspectRatio;
 
     /// <summary>
-    /// Width over height of the drawing: the one the chart sets, else <see cref="TimeSeriesAspectRatio"/>
+    /// Width over height asked for: the one the chart sets, else <see cref="TimeSeriesAspectRatio"/>
     /// for a time series and 1 otherwise.
     /// </summary>
-    internal double AspectRatio => _explicitAspectRatio ?? (IsTimeSeries ? TimeSeriesAspectRatio : 1);
+    internal double RequestedAspectRatio => _explicitAspectRatio ?? (IsTimeSeries ? TimeSeriesAspectRatio : 1);
+
+    /// <summary>
+    /// Width over height of the drawing: the one asked for, less wide when a measured drawing would otherwise be
+    /// lower than <see cref="MinimumDrawingPixels"/> (its ceiling, when that is lower still).
+    /// </summary>
+    internal double AspectRatio => _drawing.AspectRatio(RequestedAspectRatio);
 
     /// <summary>
     /// Extra view-box width on each side of the 0-100 square when the chart is wider than high: the
@@ -91,11 +142,26 @@ internal sealed class LyraChartContext : IChartBandSource
     internal double ViewWidth => 100 + (2 * Spread);
 
     /// <summary>
-    /// Left edge of the plot; the value labels and a vertical axis title live to its left. The margin is
-    /// <see cref="MinimumLeftMargin"/>, widened on a vertical chart with a value axis to its longest
-    /// graduation, so a long amount ("100 000,00 €") is never drawn outside the chart.
+    /// Left edge of the plot; the value labels (the category labels of horizontal bars) and a vertical axis title
+    /// live to its left. The margin is <see cref="MinimumLeftMargin"/>, widened to what stands there, so a long
+    /// amount ("100 000,00 €") or name is never drawn outside the chart.
     /// </summary>
-    internal double PlotLeft => ViewLeft + Math.Max(MinimumLeftMargin, ValueLabelWidth);
+    internal double PlotLeft => ViewLeft + Math.Max(MinimumLeftMargin, VerticalTitleRoom + (Horizontal ? CategoryLabelWidth : ValueLabelWidth));
+
+    /// <summary>How far in from the left edge of the view box a vertical axis title is centred.</summary>
+    internal double VerticalTitleOffset => Math.Max(3, (TextSize / 2) + 0.5);
+
+    private double VerticalTitleRoom => _annotations.HasAxisTitle(vertical: true) ? VerticalTitleOffset + (TextSize / 2) + 0.5 : 0;
+
+    // The names left of horizontal bars: the longest one, up to 45 % of the drawing, past which it is shortened.
+    private double CategoryLabelWidth
+    {
+        get
+        {
+            var longest = _categoryAxes.Values.SelectMany(labels => labels).Select(label => ChartTextWidth.Of(label, TextSize)).DefaultIfEmpty(0).Max();
+            return longest == 0 ? 0 : Math.Min(longest + 2.5, 0.45 * ViewWidth);
+        }
+    }
 
     /// <summary>The margin left of the plot whatever its labels: room for short graduations and an axis title.</summary>
     private const double MinimumLeftMargin = 14;
@@ -103,8 +169,8 @@ internal sealed class LyraChartContext : IChartBandSource
     private double? _valueLabelWidth;
 
     /// <summary>
-    /// Width the value graduations need left of a vertical plot: the longest one at
-    /// <see cref="CharacterWidth"/> per character, plus the 1.5 gap before the axis and one unit of
+    /// Width the value graduations need left of a vertical plot: the longest one
+    /// (<see cref="ChartTextWidth"/>), plus the 1.5 gap before the axis and one unit of
     /// edge. Zero on a horizontal chart, whose values run along the bottom, and without a value axis.
     /// </summary>
     private double ValueLabelWidth
@@ -126,15 +192,28 @@ internal sealed class LyraChartContext : IChartBandSource
         var (minimum, maximum) = _valueDomain;
         var intervals = _automaticValueAxes.Count > 0 ? _automaticValueAxes.Values.Max() : 5;
         var longest = Enumerable.Range(0, intervals + 1)
-            .Select(index => FormatValue(minimum + ((maximum - minimum) * index / intervals)).Length)
+            .Select(index => ChartTextWidth.Of(FormatValue(minimum + ((maximum - minimum) * index / intervals)), TextSize))
             .Max();
-        return (longest * CharacterWidth) + 2.5;
+        return longest + 2.5;
     }
 
+    /// <summary>The highest the plot starts.</summary>
     internal const double PlotTop = 4;
 
-    /// <summary>Bottom edge of the plot; the category labels and a horizontal axis title live below it.</summary>
+    /// <summary>The lowest the plot ends.</summary>
     internal const double PlotBottom = 86;
+
+    /// <summary>Top edge of the plot: lower when large text needs half a line above the highest graduation.</summary>
+    internal double Top => Math.Max(PlotTop, (TextSize / 2) + 1);
+
+    /// <summary>
+    /// Bottom edge of the plot; the category labels and a horizontal axis title live below it, so large text moves
+    /// it up.
+    /// </summary>
+    internal double Bottom => Math.Min(PlotBottom, 100 - (TextSize * 1.7) - (_annotations.HasAxisTitle(vertical: false) ? TextSize * 1.3 : 0));
+
+    /// <summary>The baseline of the labels written under the plot, clear of the lowest graduation beside it.</summary>
+    internal double BelowPlotBaseline => Bottom + Math.Max(4.5, AxisFontSize * (IsMeasured ? 1.4 : 1.2));
 
     private double PlotRightAlone => ViewLeft + ViewWidth - 4;
 
@@ -357,11 +436,11 @@ internal sealed class LyraChartContext : IChartBandSource
 
     /// <summary>The series a data table lists: every drawn series (markers and data labels excepted), in the order they registered.</summary>
     internal IReadOnlyList<ChartSeriesView> TableSeries =>
-        [.. _series.Where(item => item.Kind != LyraChartSeriesKind.Auxiliary).Select(item => new ChartSeriesView(item.Title, item.ColorIndex, item.Data))];
+        [.. _series.Where(item => item.Kind != LyraChartSeriesKind.Auxiliary).Select(item => new ChartSeriesView(item.Title, item.ColorIndex, item.Data) { ColorByPoint = item.ColorByPoint, IsTotal = item.IsTotal })];
 
     /// <summary>The lines the chart draws, a line hidden through the legend excepted, in the order they registered.</summary>
     internal IReadOnlyList<ChartSeriesView> LineSeries =>
-        [.. DrawnSeries.Where(item => item.Kind == LyraChartSeriesKind.Line).Select(item => new ChartSeriesView(item.Title, item.ColorIndex, item.Data))];
+        [.. DrawnSeries.Where(item => item.Kind == LyraChartSeriesKind.Line).Select(item => new ChartSeriesView(item.Title, item.ColorIndex, item.Data) { ColorByPoint = item.ColorByPoint, IsTotal = item.IsTotal })];
 
     /// <summary>The pie and donut series of the chart, in the order they registered.</summary>
     internal IReadOnlyList<PieRegistration> Pies => _pies;
@@ -395,7 +474,7 @@ internal sealed class LyraChartContext : IChartBandSource
     /// <summary>
     /// The categories whose label is drawn: all of them when they fit, otherwise one every so many so
     /// that no two labels overlap, the first and the last always kept. Label widths are estimated
-    /// from their length, so the step errs towards more room. While a range is shown, only the
+    /// (<see cref="ChartTextWidth"/>), so the step errs towards more room. While a range is shown, only the
     /// categories of the range are candidates, its first and last kept.
     /// </summary>
     internal IReadOnlyList<int> VisibleCategoryIndexes(IReadOnlyList<string> labels)
@@ -410,7 +489,7 @@ internal sealed class LyraChartContext : IChartBandSource
         var pitch = Math.Abs(CategoryPosition(first + 1, labels.Count) - CategoryPosition(first, labels.Count));
         var needed = Horizontal
             ? AxisFontSize * 1.3
-            : labels.Skip(first).Take(count).Max(label => (label?.Length ?? 0) * CharacterWidth * AxisFontSize / FontSize) + 1.5;
+            : labels.Skip(first).Take(count).Max(label => ChartTextWidth.Of(label, AxisFontSize)) + 1.5;
         return LyraChartRange.Thin(first, last, pitch <= 0 ? count : Math.Max(1, (int)Math.Ceiling(needed / pitch)));
     }
 
@@ -446,7 +525,7 @@ internal sealed class LyraChartContext : IChartBandSource
     /// Adds or updates a series: its kind, its points, and the title and colour a legend and the data
     /// table name it with (none for markers and data labels, which only decorate another series).
     /// </summary>
-    internal void RegisterSeries(object owner, LyraChartSeriesKind kind, IReadOnlyList<LyraChartPoint> data, string? title = null, int colorIndex = 0, bool colorByPoint = false)
+    internal void RegisterSeries(object owner, LyraChartSeriesKind kind, IReadOnlyList<LyraChartPoint> data, string? title = null, int colorIndex = 0, bool colorByPoint = false, bool isTotal = false)
     {
         var snapshot = data.ToArray();
         var index = _series.FindIndex(item => ReferenceEquals(item.Owner, owner));
@@ -455,12 +534,13 @@ internal sealed class LyraChartContext : IChartBandSource
             && _series[index].Title == title
             && _series[index].ColorIndex == colorIndex
             && _series[index].ColorByPoint == colorByPoint
+            && _series[index].IsTotal == isTotal
             && _series[index].Data.SequenceEqual(snapshot))
         {
             return;
         }
 
-        var registration = new SeriesRegistration(owner, kind, snapshot, title, colorIndex, colorByPoint);
+        var registration = new SeriesRegistration(owner, kind, snapshot, title, colorIndex, colorByPoint) { IsTotal = isTotal };
         if (index >= 0)
         {
             _series[index] = registration;
@@ -505,8 +585,41 @@ internal sealed class LyraChartContext : IChartBandSource
         Changed?.Invoke();
     }
 
+    /// <summary>
+    /// The labels a pie cannot write whole beside its disc (<paramref name="texts"/>, one per slice), which the chart
+    /// then lists under the drawing; null when they fit.
+    /// </summary>
+    internal void SetSliceLabels(object pie, IReadOnlyList<string>? texts, bool namesOnly)
+    {
+        if (_annotations.SetSliceLabels(pie, texts, namesOnly))
+        {
+            Changed?.Invoke();
+        }
+    }
+
+    /// <summary>The slice labels listed under the drawing; names alone are left to a legend of the chart.</summary>
+    internal IEnumerable<IReadOnlyList<string>> SliceLabelLists => _annotations.SliceLabelLists(_legends.Count > 0);
+
+    /// <summary>Records an axis title, so the plot leaves it its place.</summary>
+    internal void RegisterAxisTitle(object owner, bool vertical)
+    {
+        if (_annotations.SetAxisTitle(owner, vertical))
+        {
+            Changed?.Invoke();
+        }
+    }
+
+    internal void UnregisterAxisTitle(object owner)
+    {
+        if (_annotations.RemoveAxisTitle(owner))
+        {
+            Changed?.Invoke();
+        }
+    }
+
     internal void UnregisterPie(object owner)
     {
+        _annotations.SetSliceLabels(owner, null, namesOnly: false);
         if (_pies.RemoveAll(item => ReferenceEquals(item.Owner, owner)) > 0)
         {
             Changed?.Invoke();
@@ -600,9 +713,9 @@ internal sealed class LyraChartContext : IChartBandSource
     /// <summary>A horizontal bar inside its category band, see <see cref="ChartBandLayout.BarRect"/>.</summary>
     internal (double X, double Y, double Width, double Height) BarRect(object owner, int index, bool stacked) => _bands.BarRect(owner, index, stacked);
 
-    double IChartBandSource.PlotTop => PlotTop;
+    double IChartBandSource.PlotTop => Top;
 
-    double IChartBandSource.PlotBottom => PlotBottom;
+    double IChartBandSource.PlotBottom => Bottom;
 
     IEnumerable<SeriesRegistration> IChartBandSource.DrawnSeries => DrawnSeries;
 
@@ -661,11 +774,11 @@ internal sealed class LyraChartContext : IChartBandSource
         _range.Window is not null && (point.X < XDomain.Minimum || point.X > XDomain.Maximum)
             ? (PlotLeft, OutOfRangeY)
             : Horizontal
-            ? (ValueToX(point.Y), XToPosition(point.X, PlotTop, PlotBottom))
+            ? (ValueToX(point.Y), XToPosition(point.X, Top, Bottom))
             : (XToPosition(point.X, PlotLeft, PlotRight), ValueToY(point.Y));
 
     /// <summary>The SVG y of a value on a vertical value axis.</summary>
-    internal double ValueToY(double value) => PlotBottom - (Ratio(value, ValueDomain) * (PlotBottom - PlotTop));
+    internal double ValueToY(double value) => Bottom - (Ratio(value, ValueDomain) * (Bottom - Top));
 
     /// <summary>The SVG x of a value on a horizontal value axis.</summary>
     internal double ValueToX(double value) => PlotLeft + (Ratio(value, ValueDomain) * (PlotRight - PlotLeft));
@@ -679,7 +792,7 @@ internal sealed class LyraChartContext : IChartBandSource
     {
         (index, count) = _range.Local(index, count);
 
-        var (start, end) = Horizontal ? (PlotTop, PlotBottom) : (PlotLeft, PlotRight);
+        var (start, end) = Horizontal ? (Top, Bottom) : (PlotLeft, PlotRight);
         if (Banded)
         {
             var band = (end - start) / Math.Max(1, count);
@@ -794,12 +907,19 @@ internal sealed class LyraChartContext : IChartBandSource
     private bool IsOutside(LegendRegistration legend) => legend.Placement switch
     {
         LyraLegendPlacement.Bottom or LyraLegendPlacement.Top => true,
-        LyraLegendPlacement.Right => false,
-        _ => ColumnNeeded(legend) > Math.Max(DefaultLegendColumn, 0.2 * ViewWidth)
+        LyraLegendPlacement.Right => !FitsBeside(legend),
+        _ => ColumnNeeded(legend) > Math.Max(DefaultLegendColumn, 0.2 * ViewWidth) || !FitsBeside(legend)
     };
 
+    // A measured chart whose readable text no longer fits the column right of the plot lists the legend below.
+    private bool FitsBeside(LegendRegistration legend) =>
+        !IsMeasured || (ColumnNeeded(legend) <= 0.4 * ViewWidth && Top + (LegendEntries(legend).Count * LegendRowHeight) <= 100);
+
+    /// <summary>The height of one entry of the legend drawn right of the plot.</summary>
+    internal double LegendRowHeight => Math.Max(5, TextSize * 1.3);
+
     private double ColumnNeeded(LegendRegistration legend) =>
-        LegendTextOffset + LegendEntries(legend).Select(entry => (entry.Text?.Length ?? 0) * CharacterWidth).DefaultIfEmpty(0).Max() + 1;
+        LegendTextOffset + LegendEntries(legend).Select(entry => ChartTextWidth.Of(entry.Text, TextSize)).DefaultIfEmpty(0).Max() + 1;
 
     /// <summary>
     /// One entry of a legend: its text, the palette slot of its swatch and, for an entry that names a
@@ -822,6 +942,12 @@ internal sealed class LyraChartContext : IChartBandSource
     /// <summary>A drawn series as a legend and a data table see it.</summary>
     internal sealed class ChartSeriesView(string? title, int colorIndex, IReadOnlyList<LyraChartPoint> data)
     {
+        /// <summary>Whether each point takes a colour of its own, from <see cref="ColorIndex"/> on.</summary>
+        public bool ColorByPoint { get; init; }
+
+        /// <summary>Whether the series is the total of the others.</summary>
+        public bool IsTotal { get; init; }
+
         public string? Title { get; } = title;
         public int ColorIndex { get; } = colorIndex;
         public IReadOnlyList<LyraChartPoint> Data { get; } = data;
@@ -851,5 +977,6 @@ internal sealed class LyraChartContext : IChartBandSource
         public string? Title { get; } = title;
         public int ColorIndex { get; } = colorIndex;
         public bool ColorByPoint { get; } = colorByPoint;
+        public bool IsTotal { get; init; }
     }
 }

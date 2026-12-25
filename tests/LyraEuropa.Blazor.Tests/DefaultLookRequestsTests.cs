@@ -45,7 +45,8 @@ public sealed class DefaultLookRequestsTests : LyraBunitContext
         // Capped, the drawing is fitted whole in the middle of its box, never stretched.
         Assert.Equal("xMidYMid meet", chart.Find("svg.lyra-chart__svg").GetAttribute("preserveAspectRatio"));
         Assert.Null(chart.Instance.MaxHeight);
-        Assert.DoesNotContain(JSInterop.Invocations, invocation => invocation.Identifier == "import");
+        // The default cap is the stylesheet's alone: the script that writes a cap of the host is not loaded.
+        Assert.DoesNotContain(JSInterop.Invocations, invocation => invocation.Identifier == "import" && Equals(invocation.Arguments[0], LyraModules.Interop));
     }
 
     // A chart capped at <paramref name="maxHeight"/>, once the interop script has been given the cap.
@@ -105,7 +106,7 @@ public sealed class DefaultLookRequestsTests : LyraBunitContext
         var chart = Render<LyraChart>(parameters => parameters
             .Add(component => component.Label, "Soldes")
             .Add(component => component.MaxHeight, "20rem"));
-        chart.WaitForAssertion(() => Assert.Equal(["applyChartMaxHeight"], runtime.Module.Calls));
+        chart.WaitForAssertion(() => Assert.Equal(["applyChartMaxHeight", "attach"], runtime.Module.Calls));
 
         await chart.Instance.DisposeAsync();
 
@@ -113,16 +114,18 @@ public sealed class DefaultLookRequestsTests : LyraBunitContext
     }
 
     [Fact]
-    public async Task A_chart_that_never_set_MaxHeight_loads_and_releases_no_script()
+    public async Task A_chart_that_never_set_MaxHeight_only_measures_its_drawing()
     {
         var runtime = new ManualJSRuntime();
         Services.AddSingleton<IJSRuntime>(runtime);
         var chart = Render<LyraChart>(parameters => parameters.Add(component => component.Label, "Soldes"));
 
+        chart.WaitForAssertion(() => Assert.Equal(["attach"], runtime.Module.Calls));
         await chart.Instance.DisposeAsync();
 
-        Assert.Empty(runtime.Module.Calls);
-        Assert.False(runtime.Module.Disposal.Task.IsCompleted);
+        // Measured for the size of its text, then detached and released; no cap is written.
+        Assert.Equal(["attach", "detach"], runtime.Module.Calls);
+        Assert.True(runtime.Module.Disposal.Task.IsCompleted);
     }
 
     [Fact]
