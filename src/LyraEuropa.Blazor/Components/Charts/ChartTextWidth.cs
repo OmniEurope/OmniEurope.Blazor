@@ -74,8 +74,22 @@ internal static class ChartTextWidth
         : null;
 
     // The blocks of full width characters: Hangul, Chinese and Japanese, their punctuation and the full width forms.
-    private static bool IsIdeograph(int value) =>
-        value is (>= 0x1100 and <= 0x115F) or (>= 0x2E80 and <= 0xA4CF) or (>= 0xAC00 and <= 0xD7A3)
-            or (>= 0xF900 and <= 0xFAFF) or (>= 0xFE30 and <= 0xFE6F) or (>= 0xFF01 and <= 0xFF60)
-            or (>= 0xFFE0 and <= 0xFFE6) or (>= 0x20000 and <= 0x3FFFD);
+    private static readonly (int First, int Last)[] FullWidthBlocks =
+    [
+        (0x1100, 0x115F), (0x2E80, 0xA4CF), (0xAC00, 0xD7A3), (0xF900, 0xFAFF),
+        (0xFE30, 0xFE6F), (0xFF01, 0xFF60), (0xFFE0, 0xFFE6), (0x20000, 0x3FFFD)
+    ];
+
+    private static bool IsIdeograph(int value)
+    {
+        foreach (var (first, last) in FullWidthBlocks)
+        {
+            if (value >= first && value <= last)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

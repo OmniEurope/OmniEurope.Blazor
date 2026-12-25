@@ -201,4 +201,51 @@ public sealed class ChartContextEdgeTests
         Assert.False(first.SameAs(first with { Placement = LyraLegendPlacement.Top }));
         Assert.True(first.SameAs(new LegendRegistration("Ventes", ["A"], LyraLegendPlacement.Bottom)));
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DrawingSize_SliceLabels_AndAxisTitles_TellTheirListenerOnlyOfRealChanges(bool listened)
+    {
+        var context = new LyraChartContext();
+        var changes = 0;
+        if (listened)
+        {
+            context.Changed += () => changes++;
+        }
+
+        var pie = new object();
+        var title = new object();
+        context.SetDrawingSize(0, 0);
+        Assert.False(context.IsMeasured);
+        context.SetDrawingSize(300, 0);
+        context.SetDrawingSize(300.2, 0);
+        context.SetSliceLabels(pie, ["A 40 %"], namesOnly: false);
+        context.RegisterAxisTitle(title, vertical: true);
+        context.RegisterAxisTitle(title, vertical: true);
+        context.UnregisterAxisTitle(new object());
+        context.UnregisterAxisTitle(title);
+
+        Assert.True(context.IsMeasured);
+        Assert.Equal(listened ? 4 : 0, changes);
+        Assert.Equal(["A 40 %"], Assert.Single(context.SliceLabelLists));
+    }
+
+    [Fact]
+    public void ADrawingUnderACeiling_KeepsItsCeilingAsItsFloor_AndItsTextAtTheLargestSize()
+    {
+        var drawing = new ChartDrawingSize();
+        Assert.Equal(4, drawing.AspectRatio(4));
+        Assert.False(drawing.Set(0, 100));
+        Assert.True(drawing.Set(300, 100));
+        Assert.False(drawing.Set(300.2, 100.2));
+
+        // 300px wide, never lower than the 100px ceiling: a chart four times as wide as high is drawn three times.
+        Assert.Equal(3, drawing.AspectRatio(4));
+        Assert.Equal(2, drawing.AspectRatio(2));
+        Assert.Equal(12, drawing.TextSize(200), 6);
+
+        Assert.True(drawing.Set(1000, 50));
+        Assert.Equal(20, drawing.TextSize(200), 6);
+    }
 }

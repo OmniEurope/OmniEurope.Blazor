@@ -171,13 +171,13 @@ internal sealed class LyraChartContext : IChartBandSource
     /// <summary>
     /// Width the value graduations need left of a vertical plot: the longest one
     /// (<see cref="ChartTextWidth"/>), plus the 1.5 gap before the axis and one unit of
-    /// edge. Zero on a horizontal chart, whose values run along the bottom, and without a value axis.
+    /// edge. Zero without a value axis. Only a vertical plot asks: horizontal bars run their values along the bottom.
     /// </summary>
     private double ValueLabelWidth
     {
         get
         {
-            if (Horizontal || (_valueAxes.Count == 0 && _automaticValueAxes.Count == 0))
+            if (_valueAxes.Count == 0 && _automaticValueAxes.Count == 0)
             {
                 return 0;
             }
