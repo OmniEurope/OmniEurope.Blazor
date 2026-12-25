@@ -6,6 +6,14 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ### Fixed
 
+- On a phone, a long title of `LyraPageHeader` now wraps and is read whole, without scroll arrows; it was cut to the
+  width left beside the header buttons (reported by a consuming application). A very long single word breaks instead of
+  widening the page, the header grows with the title, and wider screens keep the one line that scrolls.
+  Beside the header buttons, a title of one line keeps its height and place.
+- A `LyraTabs` strip too narrow for its tabs now brings the selected tab into view when it first renders and when the
+  selection changes by code: a page opened on a far tab showed the first tabs only (reported by a consuming
+  application). Only the strip scrolls, without animation, and the focus does not move. A tab added or removed leaves
+  the strip where the reader scrolled it, unless that change hides the selected tab that was in view.
 - Removing from the group panel of `LyraDataGrid` a group whose column no longer exists (an old saved state, a column
   removed by the application) no longer raises an unhandled error.
 - Grouping a `LyraDataGrid` by a column whose values have no order (your own objects) or are of several types no longer

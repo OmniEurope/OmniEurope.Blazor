@@ -60,7 +60,8 @@
 /* Page header: one block of fixed height (line 1 the title row, line 2 the breadcrumb or the
    subtitle, always reserved) so every page starts its content at the same height. A title longer
    than its line scrolls sideways; lyra-page-header.js marks the block with data-title-start and
-   data-title-end, which show the chevron of the side that still has text. */
+   data-title-end, which show the chevron of the side that still has text. On a phone the title
+   wraps instead and the block grows with it (below). */
 .lyra-page-header { --lyra-page-header-line: calc(var(--lyra-control-height) + 0.5rem); --lyra-page-header-trail: max(1.125rem, calc(var(--lyra-control-height) * 0.55)); display: flex; flex-direction: column; gap: var(--lyra-space-sm); margin-block-end: var(--lyra-space-lg); min-inline-size: 0; }
 /* In a stack the gap spaces the blocks: the header margin would add to it and set the header further
    from the next block than the blocks are from each other. */
@@ -148,6 +149,24 @@
     .lyra-page-header__details--open { flex: 1 1 100%; flex-wrap: wrap; order: 2; }
     .lyra-page-header__details--open :is(.lyra-page-header__badges, .lyra-page-header__actions) { flex-wrap: wrap; }
     .lyra-page-header__details--open .lyra-page-header__actions { justify-content: flex-start; margin-inline-start: 0; }
+}
+/* On a phone a long title is read whole: it wraps onto as many lines as it needs, a very long word
+   breaking rather than widening the page, so nothing is left to scroll to and no chevron shows. Line 1
+   and the block grow with it. A title of one line keeps its place, with or without pinned actions: its
+   box is no taller than line 1 already is. */
+@media (max-width: 39.99rem) {
+    .lyra-page-header__frame { block-size: auto; }
+    .lyra-page-header__row { block-size: auto; min-block-size: var(--lyra-page-header-line); }
+    .lyra-page-header .lyra-page-header__title { align-content: center; box-sizing: border-box; line-height: min(1.25em, var(--lyra-page-header-line)); margin-block: 0; min-block-size: var(--lyra-page-header-line); overflow: visible; overflow-wrap: anywhere; padding-block: 0; white-space: normal; }
+}
+/* Trimmed to its capitals (optical middle, above), the title leaves the height of line 1 to the row or, with
+   pinned actions, whose row has no box, to the buttons. The padding gives the accents of its first line and
+   the descenders of its last one their room, and no more than a button leaves around one line of capitals.
+   Only line 1 with pinned actions and no button at all grows by it, to the height of a button at most. */
+@supports (text-box: trim-both cap alphabetic) {
+    @media (max-width: 39.99rem) {
+        .lyra-page-header .lyra-page-header__title { line-height: 1.25; min-block-size: 0; padding-block: min(0.25em, calc((var(--lyra-control-height) - 1cap) / 2)); }
+    }
 }
 /* The same fold at any width once line 1 has no room for the badges and actions beside the title:
    lyra-page-header.js measures line 1 unfolded and marks the frame data-compact. Rule for rule the

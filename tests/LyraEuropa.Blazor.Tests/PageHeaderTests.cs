@@ -421,6 +421,43 @@ public sealed class PageHeaderTests : LyraBunitContext
     }
 
     [Fact]
+    public void Title_IsReadWholeOnAPhone_WrappingOntoAsManyLinesAsItNeeds()
+    {
+        var css = ShippedLookTests.Css;
+        var phone = System.Text.RegularExpressions.Regex.Matches(css, @"@media \(max-width: 39\.99rem\) \{(?<body>(?:[^{}]*\{[^{}]*\})*)\s*\}")
+            .Select(match => match.Groups["body"].Value)
+            .Single(body => body.Contains("white-space: normal", StringComparison.Ordinal) && body.Contains(".lyra-page-header__row", StringComparison.Ordinal));
+
+        // The title wraps, a single very long word included, and clips nothing: no text is left to scroll to,
+        // so the script marks neither side and no chevron shows.
+        var title = System.Text.RegularExpressions.Regex.Match(phone, @"\.lyra-page-header \.lyra-page-header__title \{(?<body>[^{}]*)\}").Groups["body"].Value;
+        Assert.Equal("normal", ShippedLookTests.Value(title, "white-space"));
+        Assert.Equal("anywhere", ShippedLookTests.Value(title, "overflow-wrap"));
+        Assert.Equal("visible", ShippedLookTests.Value(title, "overflow"));
+        // A title of one line stays where it was: the box is as tall as line 1, borders and padding included,
+        // and its one line is never taller, whatever the size of the heading.
+        Assert.Equal("var(--lyra-page-header-line)", ShippedLookTests.Value(title, "min-block-size"));
+        Assert.Equal("border-box", ShippedLookTests.Value(title, "box-sizing"));
+        Assert.Equal("min(1.25em, var(--lyra-page-header-line))", ShippedLookTests.Value(title, "line-height"));
+        Assert.Equal("0", ShippedLookTests.Value(title, "padding-block"));
+
+        // Trimmed to its capitals, its box is never taller than a button: with pinned actions the row has no box,
+        // so a taller title would push line 1 and the block down (measured by the probe, overlays.mjs).
+        var trimmed = System.Text.RegularExpressions.Regex.Match(css, @"@supports \(text-box: trim-both cap alphabetic\) \{\s*@media \(max-width: 39\.99rem\) \{\s*\.lyra-page-header \.lyra-page-header__title \{(?<body>[^{}]*)\}");
+        Assert.True(trimmed.Success);
+        Assert.Equal("0", ShippedLookTests.Value(trimmed.Groups["body"].Value, "min-block-size"));
+        Assert.Equal("min(0.25em, calc((var(--lyra-control-height) - 1cap) / 2))", ShippedLookTests.Value(trimmed.Groups["body"].Value, "padding-block"));
+        Assert.True(trimmed.Index > css.IndexOf("overflow-wrap: anywhere; padding-block", StringComparison.Ordinal));
+
+        // Line 1 and the block grow with the title instead of keeping their fixed height.
+        Assert.Contains(".lyra-page-header__frame { block-size: auto; }", phone, StringComparison.Ordinal);
+        Assert.Contains(".lyra-page-header__row { block-size: auto; min-block-size: var(--lyra-page-header-line); }", phone, StringComparison.Ordinal);
+
+        // It comes after the rules that keep the title on one line, which it has to override.
+        Assert.True(css.IndexOf("overflow-wrap: anywhere; padding-block", StringComparison.Ordinal) > css.IndexOf("text-box: trim-both cap alphabetic; translate", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Details_FoldAtAnyWidthOnceTheBlockIsMarkedCompact_WithEveryRuleOfThePhoneFold()
     {
         var css = ShippedLookTests.Css;

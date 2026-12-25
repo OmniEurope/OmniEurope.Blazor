@@ -54,9 +54,13 @@ export function disposeTabs(tablist) {
 
 // A tab strip never wraps, so it has to say when it hides tabs off either edge. The strip carries
 // data-lyra-overflow-start / -end, which the stylesheet turns into the fade, and the two chevron
-// buttons are unhidden with it. Both go out at the stops, so reaching an end is visible.
+// buttons are unhidden with it. Both go out at the stops, so reaching an end is visible. The selected
+// tab is brought into view, so a page opened on a far tab shows which one it is on. Tabs come and go
+// while the reader looks elsewhere in the strip, so the selected one is told by its key: only another
+// key, or a selected tab pushed out of view by the change, moves the strip.
 export function configureTabsOverflow(strip) {
-    configureOverflow(strip, '.lyra-tabs__viewport', '.lyra-tabs__scroll--start', '.lyra-tabs__scroll--end');
+    configureOverflow(strip, '.lyra-tabs__viewport', '.lyra-tabs__scroll--start', '.lyra-tabs__scroll--end', false,
+        { selector: '[role="tab"][aria-selected="true"]', state: 'aria-selected', key: 'data-key' });
 }
 
 // A scrolling LyraStack row works the same way: no scrollbar, a chevron on each side that still
@@ -84,7 +88,10 @@ export function disposeSidebarOverflow(panel) {
 const OVERFLOW_STOP = 2;
 const OVERFLOW_LIGHT = 4;
 
-function configureOverflow(strip, viewportSelector, startSelector, endSelector, upright = false, chosenSelector = null) {
+// `chosen`, when the strip has a chosen item: its selector, the attribute that says it is chosen and,
+// where items come and go around it, the one that names it. Without a name, items added or replaced
+// bring the chosen one back into view.
+function configureOverflow(strip, viewportSelector, startSelector, endSelector, upright = false, chosen = null) {
     if (!strip || tabOverflow.has(strip)) {
         return;
     }
@@ -112,17 +119,16 @@ function configureOverflow(strip, viewportSelector, startSelector, endSelector, 
         return box;
     };
 
-    // Brings an item wholly inside the content box and clear of the chevrons, at once rather than smoothly,
-    // so the measure after it is the final one. Only the box scrolls, never the page. At either end of the
-    // box the browser stops the move, where the chevron of that side is out anyway.
-    const bringIntoView = element => {
+    // How far the box has to scroll for an item to be wholly inside the content box and clear of the
+    // chevrons given (their boxes): 0 when it is.
+    const distanceToView = (element, chevrons) => {
         const box = viewport.getBoundingClientRect();
         const padding = getComputedStyle(viewport);
         const item = element.getBoundingClientRect();
         let [low, high, itemLow, itemHigh] = upright
             ? [box.top + parseFloat(padding.paddingTop), box.bottom - parseFloat(padding.paddingBottom), item.top, item.bottom]
             : [box.left + parseFloat(padding.paddingLeft), box.right - parseFloat(padding.paddingRight), item.left, item.right];
-        for (const chevron of [sizeOf(start), sizeOf(end)]) {
+        for (const chevron of chevrons) {
             if (!chevron) {
                 continue;
             }
@@ -135,7 +141,14 @@ function configureOverflow(strip, viewportSelector, startSelector, endSelector, 
             }
         }
 
-        const delta = itemLow < low ? itemLow - low : itemHigh > high ? itemHigh - high : 0;
+        return itemLow < low ? itemLow - low : itemHigh > high ? itemHigh - high : 0;
+    };
+
+    // Brings an item into view past both chevrons, lit or not, at once rather than smoothly, so the
+    // measure after it is the final one. Only the box scrolls, never the page. At either end of the box
+    // the browser stops the move, where the chevron of that side is out anyway.
+    const bringIntoView = element => {
+        const delta = distanceToView(element, [sizeOf(start), sizeOf(end)]);
         if (Math.abs(delta) > 0.5) {
             viewport.scrollBy({ [upright ? 'top' : 'left']: delta, behavior: 'instant' });
         }
@@ -151,21 +164,9 @@ function configureOverflow(strip, viewportSelector, startSelector, endSelector, 
         }
     };
 
-    // The chosen item is shown once, when the strip is first laid out (a strip drawn hidden has no width
-    // yet), then again each time another item is chosen or the items are replaced; never on a plain scroll
-    // or resize, which would take the strip back from the reader.
-    let chosenUnseen = chosenSelector !== null;
-    const revealChosen = () => {
-        const chosen = chosenUnseen && viewport.clientWidth > 0 ? viewport.querySelector(chosenSelector) : null;
-        if (chosen) {
-            chosenUnseen = false;
-            bringIntoView(chosen);
-        }
-    };
-
     let startLit = false;
     let endLit = false;
-    const update = () => {
+    const light = () => {
         // Right-to-left scrolling reports scrollLeft as negative or decreasing, so the distance to
         // each edge is measured in absolute terms rather than from the raw value.
         const offset = Math.abs(upright ? viewport.scrollTop : viewport.scrollLeft);
@@ -176,6 +177,52 @@ function configureOverflow(strip, viewportSelector, startSelector, endSelector, 
         strip.toggleAttribute('data-lyra-overflow-end', endLit);
         if (start) start.hidden = !startLit;
         if (end) end.hidden = !endLit;
+    };
+
+    // The chosen item is shown once, when the strip is first laid out (a strip drawn hidden has no width
+    // yet), then again each time another item is chosen; never on a plain scroll or resize, which would
+    // take the strip back from the reader. Items that come or go around a named chosen item leave the
+    // strip alone too, unless the item was in view before them and no longer is.
+    let chosenUnseen = chosen !== null;
+    let chosenKept = false;
+    let chosenInView = false;
+    let chosenKey = null;
+    const chosenItem = () => chosen === null ? null : viewport.querySelector(chosen.selector);
+    // Clear of the chevrons that are lit only; one pixel absorbs the rounding of a scroll position.
+    const isInView = item => Math.abs(distanceToView(item, [start, end].map(chevron => chevron && !chevron.hidden ? chevron.getBoundingClientRect() : null))) <= 1;
+    const revealChosen = () => {
+        const item = (chosenUnseen || chosenKept) && viewport.clientWidth > 0 ? chosenItem() : null;
+        if (!item) {
+            return;
+        }
+
+        light();
+        if (chosenUnseen || !isInView(item)) {
+            bringIntoView(item);
+        }
+
+        chosenUnseen = false;
+        chosenKept = false;
+        chosenKey = chosen.key ? item.getAttribute(chosen.key) : null;
+    };
+
+    // Another item is chosen, or items came, went or moved around the chosen one. While none is chosen
+    // (its tab was removed, the next one not chosen yet) there is nothing to tell.
+    const chosenChanged = () => {
+        const item = chosenItem();
+        if (!chosen.key || (item && item.getAttribute(chosen.key) !== chosenKey)) {
+            chosenUnseen = true;
+        } else if (item && chosenInView) {
+            chosenKept = true;
+        }
+    };
+
+    const update = () => {
+        light();
+        const item = chosen?.key && viewport.clientWidth > 0 ? chosenItem() : null;
+        if (item) {
+            chosenInView = isInView(item);
+        }
     };
 
     const scrollBy = direction => {
@@ -201,15 +248,15 @@ function configureOverflow(strip, viewportSelector, startSelector, endSelector, 
     });
     observer?.observe(viewport);
     const mutations = typeof MutationObserver === 'undefined' ? null : new MutationObserver(records => {
-        // An item chosen, or items added or replaced; not a change inside an item, such as its icon.
-        if (chosenSelector !== null && records.some(record => record.type === 'attributes' || record.target === viewport)) {
-            chosenUnseen = true;
+        // An item chosen, or items added or removed; not a change inside an item, such as its icon.
+        if (chosen !== null && records.some(record => record.type === 'attributes' || record.target === viewport)) {
+            chosenChanged();
             revealChosen();
         }
 
         update();
     });
-    mutations?.observe(viewport, { childList: true, subtree: true, ...(chosenSelector === null ? {} : { attributeFilter: ['aria-checked'] }) });
+    mutations?.observe(viewport, { childList: true, subtree: true, ...(chosen === null ? {} : { attributeFilter: chosen.key ? [chosen.state, chosen.key] : [chosen.state] }) });
 
     tabOverflow.set(strip, { viewport, start, end, onStart, onEnd, update, reveal, observer, mutations });
     revealChosen();
@@ -222,7 +269,8 @@ export function disposeScrollOverflow(strip) {
 
 // LyraSelectBar: same chevrons, no scrollbar, and the chosen option in view.
 export function configureSelectBarOverflow(strip) {
-    configureOverflow(strip, ':scope > .lyra-select-bar__viewport', ':scope > .lyra-select-bar__scroll--start', ':scope > .lyra-select-bar__scroll--end', false, '[role="radio"][aria-checked="true"]');
+    configureOverflow(strip, ':scope > .lyra-select-bar__viewport', ':scope > .lyra-select-bar__scroll--start', ':scope > .lyra-select-bar__scroll--end', false,
+        { selector: '[role="radio"][aria-checked="true"]', state: 'aria-checked' });
 }
 
 export function disposeTabsOverflow(strip) {

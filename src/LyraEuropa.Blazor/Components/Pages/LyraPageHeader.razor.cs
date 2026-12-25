@@ -2,7 +2,7 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// The header of a page, as one block of fixed height so every page starts its content at the same
-/// place. Line 1: back button, icon, title, badges, actions, pinned actions and a "⋮" menu. Line 2, always reserved:
+/// place (on a phone, a title too long for its line makes it taller). Line 1: back button, icon, title, badges, actions, pinned actions and a "⋮" menu. Line 2, always reserved:
 /// the breadcrumb, its last item being the title, or the subtitle when the page has no ancestor. Under
 /// the block: the subtitle when line 2 carries the breadcrumb, then a row of filters.
 /// </summary>
@@ -15,7 +15,8 @@ namespace LyraEuropa.Blazor.Components;
 /// <para>
 /// A title longer than its line is not cut: it scrolls sideways on one line, and a chevron button
 /// shows on each side that still has text (the module <c>lyra-page-header.js</c> measures it and marks
-/// the block; it writes no style).
+/// the block; it writes no style). On a phone (below 40rem) the title wraps instead, a very long word
+/// breaking, so it is read whole without a chevron, and the block grows with it.
 /// </para>
 /// <para>
 /// The badges and actions fold behind a "Show more" toggle, whose <c>aria-expanded</c> says whether

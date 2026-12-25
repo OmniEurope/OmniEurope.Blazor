@@ -2,8 +2,11 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// Tabs: a strip of <see cref="LyraTabsItem"/> tabs over the panel of the selected one. The strip
-/// scrolls sideways when it does not fit; the Left and Right arrows, Home and End move between the
-/// tabs that are not disabled, in the order the items are written. The keyboard is handled in the
+/// scrolls sideways when it does not fit, and brings the selected tab into view when it first renders
+/// and when the selection changes, without moving the page or the focus. A tab added or removed leaves
+/// the strip where the reader scrolled it, unless that change hides the selected tab that was in view.
+/// The Left and Right arrows, Home and End move between the tabs that are not disabled, in the order
+/// the items are written. The keyboard is handled in the
 /// browser (lyra-focus.js) once the strip has rendered: the arrows follow the reading direction of the
 /// strip, focus stays on the tab, and the tab reached is selected.
 /// </summary>

@@ -6,7 +6,8 @@
 // row overflows or the title is squeezed; the stylesheet reads that attribute to apply the phone fold.
 // A frame without badges or actions is never marked. The "⋮" menu is outside the fold.
 //
-// Title scroll: a title longer than its line is never cut: it scrolls sideways on one line. The module
+// Title scroll: a title longer than its line is never cut: it scrolls sideways on one line (on a phone
+// the stylesheet wraps it instead, so there is nothing to scroll and neither side is marked). The module
 // marks the frame with data-title-start and data-title-end while text remains hidden on that side,
 // which the stylesheet reads to show the chevron button of that side only, and scrolls the title when
 // one of those buttons is pressed.

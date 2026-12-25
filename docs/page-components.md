@@ -26,7 +26,11 @@ Two lines of fixed height (R-395, request from the team of a consuming applicati
 start their content at the same height:
 
 - line 1: back button, icon, title, badges, actions, then the "⋮" menu (`MenuContent`). A title
-  that is too long scrolls between two chevrons placed on each side instead of wrapping. On a phone,
+  that is too long scrolls between two chevrons placed on each side instead of wrapping. On a phone
+  (below 40rem) it wraps instead, a very long word breaking, so it is read whole without a chevron;
+  line 1 and the block grow with it, and a title of one line keeps the usual height, with or without
+  pinned actions (with them and no button at all on line 1, that line takes at most the height of a
+  button). On a phone,
   and at any width when line 1 lacks room, a "Show more" button (`aria-expanded`)
   unfolds badges and actions, the "⋮" menu staying visible. The pinned actions
   (`PinnedActionsContent`) never fold;
