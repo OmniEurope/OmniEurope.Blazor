@@ -546,4 +546,100 @@ public sealed class ChartTextSizeTests : LyraBunitContext
             _ => (x, x + width)
         };
     }
+
+    [Fact]
+    public async Task Measured_TheValuesUnderHorizontalBars_StandApartInsideTheDrawing()
+    {
+        var chart = Render<LyraChart>(parameters => parameters
+            .Add(component => component.Label, "Teams")
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<LyraValueAxis>(0);
+                builder.AddAttribute(1, nameof(LyraValueAxis.Maximum), 1_000_000d);
+                builder.AddAttribute(2, nameof(LyraValueAxis.FormatValue), (Func<double, string>)(value => value.ToString("#,##0 units", CultureInfo.InvariantCulture)));
+                builder.CloseComponent();
+                builder.OpenComponent<LyraColumnSeries>(3);
+                builder.AddAttribute(4, nameof(LyraColumnSeries.Horizontal), true);
+                builder.AddAttribute(5, nameof(LyraColumnSeries.Data), (IReadOnlyList<LyraChartPoint>)[new(0, 300_000), new(1, 900_000)]);
+                builder.CloseComponent();
+            }));
+        var written = chart.FindAll(".lyra-chart__axis--value text").Count;
+
+        await MeasureAsync(chart, 280);
+
+        var size = TextSize(chart);
+        var (viewLeft, viewWidth) = ViewBox(chart);
+        var boxes = chart.FindAll(".lyra-chart__axis--value text").Select(text => Extent(text, size)).ToList();
+        Assert.InRange(boxes.Count, 2, written - 1);
+        Assert.All(boxes, box => Assert.True(box.Left >= viewLeft - 0.01 && box.Right <= viewLeft + viewWidth + 0.01, $"{box} leaves the drawing"));
+        Assert.All(boxes.Zip(boxes.Skip(1)), pair => Assert.True(pair.First.Right <= pair.Second.Left, $"{pair.First} covers {pair.Second}"));
+    }
+
+    [Fact]
+    public void LongBoundsOfAGaugeScale_AreAnchoredToTheEdgesOfTheDrawing()
+    {
+        var gauge = Render<LyraArcGauge>(parameters => parameters
+            .Add(component => component.Label, "Balance")
+            .AddChildContent<LyraArcGaugeScale>(scale => scale
+                .Add(component => component.Minimum, -1_000_000_000)
+                .Add(component => component.Maximum, 1_000_000_000)));
+
+        var limits = gauge.FindAll(".lyra-arc-gauge__limit");
+        Assert.Equal(["start", "end"], limits.Select(limit => limit.GetAttribute("text-anchor")));
+        Assert.Equal(["0", "100"], limits.Select(limit => limit.GetAttribute("x")));
+    }
+
+    [Fact]
+    public void APieDrawnOutsideAChart_WritesItsInsideLabelsAtTheDrawnSize()
+    {
+        var pie = Render<LyraPieSeries>(parameters => parameters
+            .Add(component => component.Data, [new LyraChartSlice("A", 60), new LyraChartSlice("B", 40)])
+            .Add(component => component.InsideLabels, LyraPieLabels.NameAndPercent));
+
+        // 0.34 of the thickness of a ring of radius 42.
+        var labels = pie.FindAll(".lyra-chart__pie-inside text");
+        Assert.Equal(2, labels.Count);
+        Assert.All(labels, label => Assert.Equal(42 * (1 - LyraChartGeometry.DonutHole) * 0.34, Number(label, "font-size"), 3));
+
+        // Long labels around it shrink the disc, and that share with it: the text stops at the size of an unmeasured drawing.
+        pie.Render(parameters => parameters
+            .Add(component => component.InsideLabels, LyraPieLabels.Name)
+            .Add(component => component.OutsideLabels, LyraPieLabels.NameAndValue)
+            .Add(component => component.FormatValue, _ => new string('W', 40)));
+
+        labels = pie.FindAll(".lyra-chart__pie-inside text");
+        Assert.Equal(["A", "B"], labels.Select(label => label.TextContent));
+        Assert.All(labels, label => Assert.Equal(LyraChartContext.FontSize, Number(label, "font-size")));
+    }
+
+    [Fact]
+    public async Task ASizeWatcher_AttachesEachDrawingOnce_AndDoesNothingOnceDisposed()
+    {
+        var sizes = new List<double>();
+        var watcher = new ChartSizeWatcher(JSInterop.JSRuntime, (width, _) =>
+        {
+            sizes.Add(width);
+            return Task.CompletedTask;
+        });
+        await watcher.WatchAsync(new ElementReference("first"));
+        await watcher.WatchAsync(new ElementReference("first"));
+        await watcher.WatchAsync(new ElementReference("second"));
+        await watcher.OnSizedAsync(300, 0);
+
+        await watcher.DisposeAsync();
+        await watcher.OnSizedAsync(400, 0);
+        await watcher.WatchAsync(new ElementReference("third"));
+
+        Assert.Equal([300], sizes);
+        Assert.Equal(["first", "second"], _script.Invocations["attach"].Select(invocation => ((ElementReference)invocation.Arguments[0]!).Id));
+        Assert.Equal("second", ((ElementReference)Assert.Single(_script.Invocations["detach"]).Arguments[0]!).Id);
+    }
+
+    [Fact]
+    public async Task ASizeWatcherThatNeverWatched_ImportsNothing()
+    {
+        await new ChartSizeWatcher(JSInterop.JSRuntime, (_, _) => Task.CompletedTask).DisposeAsync();
+
+        Assert.Empty(JSInterop.Invocations["import"]);
+    }
 }
