@@ -59,6 +59,42 @@ public sealed class DataGridGroupingRobustnessTests : LyraBunitContext
         Assert.Equal(["Valeur : a (1)"], Headers(grid));
     }
 
+    // A state written on another device removes a group while the host is still being told: the grid has not drawn yet,
+    // and the chip of that group is still under the reader's pointer.
+    [Fact]
+    public async Task AChipPressedBeforeTheGridDrewAStateFromElsewhere_NeitherAddsItsGroupBack_NorReportsTwice()
+    {
+        var token = Xunit.TestContext.Current.CancellationToken;
+        var preferences = new GridPreferenceHarness(Services, withStore: true);
+        var reported = new List<IReadOnlyList<LyraDataGridGroup>>();
+        var told = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var host = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var grid = RenderGrid(
+            [new("first", "a")],
+            ["Value"],
+            parameters => parameters
+                .Add(component => component.StateKey, "orders")
+                .Add(component => component.GroupsChanged, groups =>
+                {
+                    reported.Add(groups);
+                    told.TrySetResult();
+                    return host.Task;
+                }));
+        Assert.Equal(["Valeur : a (1)"], Headers(grid));
+
+        preferences.Store!.Put("omni.grid.orders", """{"version":2,"groups":[]}""", DateTimeOffset.UtcNow.AddMinutes(1));
+        await preferences.Preferences!.SyncAsync(token);
+        await told.Task.WaitAsync(TimeSpan.FromSeconds(10), token);
+        var press = grid.Find(".lyra-data-grid__group-remove").ClickAsync(new());
+        host.SetResult();
+        await press;
+        await grid.InvokeAsync(() => grid.Instance.Persistence.WhenAppliedAsync());
+
+        Assert.Empty(Assert.Single(reported));
+        Assert.Empty(grid.FindAll(".lyra-data-grid__group-chip"));
+        Assert.Empty(Headers(grid));
+    }
+
     [Fact]
     public void Ungrouping_RemovesTheGroupOfItsChip_AndKeepsTheOthers()
     {

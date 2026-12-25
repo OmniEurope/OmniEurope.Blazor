@@ -550,7 +550,9 @@ public partial class LyraSystemJournalPage : IJournalRulesHost, IAsyncDisposable
     {
         var asked = _asked;
         var answer = await source.ReadAsync(_query with { Page = 1, PageSize = 1 }, cancellationToken);
-        if (asked != _asked || cancellationToken.IsCancellationRequested)
+        // The page, or its source, left meanwhile: the turn ends here, whether the source heeded the cancellation or not.
+        cancellationToken.ThrowIfCancellationRequested();
+        if (asked != _asked)
         {
             // Counted for lines that are no longer the ones on screen.
             return;

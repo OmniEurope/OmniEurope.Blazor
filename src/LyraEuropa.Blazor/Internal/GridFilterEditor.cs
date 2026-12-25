@@ -209,14 +209,14 @@ internal sealed class GridFilterEditor<TItem>(IGridHost<TItem> grid) : IGridFilt
 
     /// <summary>
     /// The distinct texts the column reads from the rows, sorted. Reading every row at each render is what
-    /// made a large grid slow, so they are kept until the rows may have changed: another list or another
-    /// count, or <see cref="ForgetValues"/>.
+    /// made a large grid slow, so they are kept until the rows may have changed: another count, or
+    /// <see cref="ForgetValues"/>, which every pass of the host's parameters calls (so another list too).
     /// </summary>
     private IReadOnlyList<string> ValuesOfRows(LyraDataGridColumnDefinition<TItem> column)
     {
         var items = grid.Items;
         var reread = false;
-        if (_derivedValues.TryGetValue(column.Key, out var held) && ReferenceEquals(held.Items, items) && held.Count == items.Count)
+        if (_derivedValues.TryGetValue(column.Key, out var held) && held.Count == items.Count)
         {
             // A column hands over the accessor of a new host render after the filter was drawn with the
             // previous one, so another accessor reads the rows once more. Once only: a column declared in a
@@ -236,7 +236,7 @@ internal sealed class GridFilterEditor<TItem>(IGridHost<TItem> grid) : IGridFilt
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
             .ToArray();
-        _derivedValues[column.Key] = new(items, items.Count, column.Value, reread, values);
+        _derivedValues[column.Key] = new(items.Count, column.Value, reread, values);
         return values;
     }
 
@@ -246,8 +246,7 @@ internal sealed class GridFilterEditor<TItem>(IGridHost<TItem> grid) : IGridFilt
     /// </summary>
     public void ForgetValues() => _derivedValues.Clear();
 
-    private sealed record DerivedValues(
-        IReadOnlyList<TItem> Items, int Count, Func<TItem, object?> Read, bool Reread, IReadOnlyList<string> Values);
+    private sealed record DerivedValues(int Count, Func<TItem, object?> Read, bool Reread, IReadOnlyList<string> Values);
 
     internal Task FilterValueChangedAsync(LyraDataGridColumnDefinition<TItem> column, string value) =>
         StageAsync(column, DraftOf(column) with { Value = value });
