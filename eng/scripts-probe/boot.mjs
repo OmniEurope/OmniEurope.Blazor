@@ -6,7 +6,9 @@
 // Page.addScriptToEvaluateOnNewDocument): requestAnimationFrame runs right before each frame is painted, so every
 // recorded frame is a frame the visitor saw. Every frame of the boot splash and of the first page must already
 // have the stored attributes and colours, without one frame in the default look, and the page must never be
-// blank. Last, a page whose localStorage throws boots in the default look without any console error. The
+// blank. The page is reloaded once more with the theme script of the scope held at the network (CDP Fetch), as a
+// slow connection gives it: the scope is drawn before it can paint its tokens, and keeps the copy under the splash
+// until the splash leaves; it takes the stored look back when its script arrives. Last, a page whose localStorage throws boots in the default look without any console error. The
 // preferences are cleared at the end, so the parts that follow start from the shipped look.
 
 import { probeOptions } from '../ShowcaseCdp.mjs';
@@ -58,7 +60,7 @@ const recorder = `(() => {
 })();`;
 
 export async function bootSteps(session, results) {
-  const { evaluate, waitFor, check, send, clickOn, pause, cspClean } = session;
+  const { evaluate, waitFor, check, send, on, clickOn, pause, cspClean } = session;
   const { siteUrl } = probeOptions('Test-ShowcaseScriptsProbe.mjs');
   const step = session.stepRecorder(results);
   const ready = "typeof Blazor !== 'undefined' && typeof Blazor.navigateTo === 'function' && document.getElementById('showcase-theme') !== null";
@@ -152,7 +154,30 @@ export async function bootSteps(session, results) {
   check(!last.boot, 'La copie d\'amorçage est restée sur la racine après le départ de l\'écran de démarrage.');
   step(`rechargement : ${frames.length} images relevées (${splashFrames.length} de l'écran de démarrage, ${pageFrames.length} de la page) toutes dans l'apparence enregistrée dès la première (sombre, compacte, texte 7, contrôles 6, surface ${storedSurface} au lieu de ${shippedSurface}, fond de l'écran de démarrage ${splashFrames[0].splashBackground}), aucune image vide ni par défaut, copie rendue après le départ de l'écran`);
 
-  // 5. localStorage refused: the boot reads nothing, the page starts in the default look, no console error.
+  // 5. The theme script of the scope arrives late: the page changes while the copy is on the scope (the splash
+  // leaves at the latest), and the copy stays there, known and not laid anew, until then.
+  const held = [];
+  const stopHolding = on('Fetch.requestPaused', params => held.push(params));
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*lyra-theme*.js', requestStage: 'Request' }] });
+  try {
+    const late = await recordedBoot();
+    check(held.length > 0, 'Le script de thème de la portée n\'a pas été retenu : son retard ne serait pas éprouvé.');
+    const covered = late.filter(frame => frame.splash && frame.scope);
+    check(covered.length > 0, 'Aucune image ne montre la page sous l\'écran de démarrage pendant le retard du script de thème.');
+    const astray = covered.filter(frame => !frame.boot || frame.scopeSurface !== storedSurface);
+    check(astray.length === 0, `Script de thème en retard : ${astray.length} image(s) sous l'écran de démarrage hors de l'apparence enregistrée, la première : ${JSON.stringify(astray[0])}.`);
+    check(!late[late.length - 1].boot, 'Script de thème en retard : la copie d\'amorçage est restée après le départ de l\'écran de démarrage.');
+    for (const { requestId } of held) await send('Fetch.continueRequest', { requestId });
+    await waitFor('la portée repeinte par son script arrivé',
+      `getComputedStyle(document.querySelector('.lyra-theme-scope')).getPropertyValue('--lyra-color-surface').trim() === ${JSON.stringify(storedSurface)}`);
+    step(`script de thème de la portée en retard : copie gardée sur la portée sous l'écran de démarrage (${covered.length} images), rendue à son départ, apparence enregistrée reprise à l'arrivée du script`);
+  }
+  finally {
+    stopHolding();
+    await send('Fetch.disable');
+  }
+
+  // 6. localStorage refused: the boot reads nothing, the page starts in the default look, no console error.
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: blockStorage });
   try {
     await navigateRoot('avant le chargement sans stockage');
