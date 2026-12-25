@@ -28,7 +28,7 @@ public partial class LyraChart
     private ElementReference _figure;
     private ElementReference _drawing;
     private ChartSizeWatcher? _sizeWatcher;
-    private LyraChartTooltipCards _cards = default!;
+    private LyraChartTooltipCards? _cards;
     private IJSObjectReference? _module;
     private LyraPackageTooltips? _tooltips;
     private string? _appliedMaxHeight;
@@ -209,7 +209,9 @@ public partial class LyraChart
         : null;
 
     // The bands render after the parts: the cards, which render before them, read the chart again then.
-    private void RefreshCards() => _cards.Refresh();
+    // No cards yet when the host turns them on in the render batch that draws the chart without them: they read it when
+    // they are created, in the render that follows.
+    private void RefreshCards() => _cards?.Refresh();
 
     // One band per category over the plot, for the shared tooltip, as a text or as a card.
     private bool SharedBands => SharedTooltip || ShowTooltipCard;

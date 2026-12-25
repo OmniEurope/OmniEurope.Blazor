@@ -230,6 +230,83 @@ public sealed class ChartTooltipCardTests : LyraBunitContext
         chart.WaitForAssertion(() => Assert.Equal("€400", chart.Find(".lyra-chart__card tfoot td").TextContent));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheCard_TurnedOnInTheRenderBatchThatDrewTheChartWithoutIt_IsDrawnAndFollowsItsChart(bool shownBefore)
+    {
+        // A part of the host after the chart turns the card on while the drawing of the chart still waits for its turn:
+        // the bands then render for a card that is not there yet, or for one that has just been removed.
+        var host = Render<LateCardHost>(parameters => parameters.Add(component => component.ShownBefore, shownBefore));
+        if (shownBefore)
+        {
+            Assert.Equal(2, host.FindAll(".lyra-chart__card").Count);
+            host.Render(parameters => parameters.Add(component => component.TurnOffThenOn, true));
+        }
+
+        host.WaitForAssertion(() => Assert.Equal(2, host.FindAll(".lyra-chart__card").Count));
+        Assert.Equal(["January", "February"], host.FindAll(".lyra-chart__card-title").Select(title => title.TextContent));
+        Assert.Equal(["€1000", "€1000"], host.FindAll(".lyra-chart__card tfoot tr").Select(total => total.QuerySelector("td")!.TextContent));
+        // Each band names the card it shows, on the slider of the keyboard.
+        Assert.Equal("slider", host.Find(".lyra-chart__hover").GetAttribute("role"));
+        Assert.Equal(
+            host.FindAll(".lyra-chart__card").Select(card => card.GetAttribute("data-lyra-card")),
+            host.FindAll(".lyra-chart__hover-band").Select(band => band.GetAttribute("data-lyra-card-index")));
+
+        host.Render(parameters => parameters.Add(component => component.Rent, 150));
+
+        host.WaitForAssertion(() => Assert.Equal("€400", host.Find(".lyra-chart__card tfoot td").TextContent));
+    }
+
+    /// <summary>A host whose part after the chart turns the tooltip card on in the render batch that draws the chart without it.</summary>
+    private sealed class LateCardHost : ComponentBase
+    {
+        private bool _card;
+
+        [Parameter] public bool ShownBefore { get; set; }
+
+        [Parameter] public bool TurnOffThenOn { get; set; }
+
+        [Parameter] public double Rent { get; set; } = 750;
+
+        protected override void OnInitialized() => _card = ShownBefore;
+
+        protected override void OnParametersSet()
+        {
+            if (TurnOffThenOn)
+            {
+                _card = false;
+            }
+        }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<LyraChart>(0);
+            builder.AddAttribute(1, nameof(LyraChart.Label), "Spending");
+            builder.AddAttribute(2, nameof(LyraChart.ShowTooltipCard), _card);
+            builder.AddAttribute(3, nameof(LyraChart.ChildContent), (RenderFragment)(inner =>
+                Columns(inner, [new(0, Rent), new(1, 600)], [new(0, 250), new(1, 400)])));
+            builder.CloseComponent();
+            if (!_card)
+            {
+                builder.OpenComponent<CardSwitch>(4);
+                builder.AddAttribute(5, nameof(CardSwitch.TurnOn), (Action)(() =>
+                {
+                    _card = true;
+                    StateHasChanged();
+                }));
+                builder.CloseComponent();
+            }
+        }
+    }
+
+    private sealed class CardSwitch : ComponentBase
+    {
+        [Parameter] public Action TurnOn { get; set; } = default!;
+
+        protected override void OnInitialized() => TurnOn();
+    }
+
     [Fact]
     public void TheSliderOfHorizontalBars_RunsFromTopToBottom()
     {
