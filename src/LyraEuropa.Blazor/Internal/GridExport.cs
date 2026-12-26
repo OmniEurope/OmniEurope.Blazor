@@ -36,9 +36,22 @@ internal sealed class GridExport<TItem>(IGridHost<TItem> grid) : IAsyncDisposabl
 
     private LyraTableExporter? Exporter => grid.Services.GetService(typeof(LyraTableExporter)) as LyraTableExporter;
 
-    private LyraDataGridBarExport HeaderAsked => grid.ShowHeaderBar ? grid.HeaderBarExport : LyraDataGridBarExport.None;
+    /// <summary>
+    /// The buttons are above the rows only when the application says so: by the side it writes for the header
+    /// bar, or by keeping them out of the footer (<c>FooterBarExport</c> None), then at the header's end.
+    /// </summary>
+    private LyraDataGridBarExport HeaderAsked => !grid.ShowHeaderBar
+        ? LyraDataGridBarExport.None
+        : grid.HeaderBarExport ?? (grid.FooterBarExport == LyraDataGridBarExport.None ? LyraDataGridBarExport.End : LyraDataGridBarExport.None);
 
-    private LyraDataGridBarExport FooterAsked => grid.ShowFooterBar ? grid.FooterBarExport : LyraDataGridBarExport.None;
+    /// <summary>
+    /// Without a written side, the buttons are at the bottom right: at the end of the footer bar, which is also
+    /// shown for them when only the header bar is asked for. Once: not below when the header carries them.
+    /// </summary>
+    private LyraDataGridBarExport FooterAsked =>
+        grid.ShowFooterBar || (grid.ShowHeaderBar && grid.HeaderBarExport is null)
+            ? grid.FooterBarExport ?? (HeaderAsked == LyraDataGridBarExport.None ? LyraDataGridBarExport.End : LyraDataGridBarExport.None)
+            : LyraDataGridBarExport.None;
 
     /// <summary>The formats switched on, in the order of their buttons.</summary>
     private IEnumerable<LyraTableExportFormat> Asked()
@@ -66,11 +79,15 @@ internal sealed class GridExport<TItem>(IGridHost<TItem> grid) : IAsyncDisposabl
     /// <summary>Where the footer bar carries the export buttons: nowhere when no format can be written.</summary>
     internal LyraDataGridBarExport FooterSide => Formats.Count > 0 ? FooterAsked : LyraDataGridBarExport.None;
 
-    /// <summary>The header bar is shown when asked, or to carry the column chooser.</summary>
-    internal bool ShowHeaderBar => grid.ShowHeaderBar || grid.Chooser.Shown;
+    /// <summary>
+    /// The header bar is shown when asked, or to carry the column chooser. Asked for, but with no side of its
+    /// own, no content and its buttons gone below, it would be an empty band: it is not drawn.
+    /// </summary>
+    internal bool ShowHeaderBar => grid.Chooser.Shown
+        || (grid.ShowHeaderBar && (grid.HeaderBarExport is not null || grid.HeaderBarContent is not null || HeaderSide != LyraDataGridBarExport.None));
 
-    /// <summary>The footer bar is shown when asked.</summary>
-    internal bool ShowFooterBar => grid.ShowFooterBar;
+    /// <summary>The footer bar is shown when asked, or to carry the export buttons.</summary>
+    internal bool ShowFooterBar => grid.ShowFooterBar || FooterSide != LyraDataGridBarExport.None;
 
     internal string FormatName(LyraTableExportFormat format) => grid.Text($"GridExportFormat{format}");
 

@@ -2,8 +2,9 @@
    by pipeline: the sorted column is tinted (HighlightActiveColumn), more lightly than the chosen row, so that
    they stay apart where they cross; the hovered row is tinted too. The second alternates its rows, like any
    grid by default, and keeps its header stuck to the top while it scrolls (MaxHeight). The duration, a
-   number, aligns to the end; the status is a compact pill (class lyra-status). Its header bar carries export
-   buttons the size of the other buttons of the page (BarButtonSize Medium), instead of the compact defaults. *@
+   number, aligns to the end; the status is a compact pill (class lyra-status). Its export buttons are moved
+   above the rows (HeaderBarExport End; without it they are at the bottom right), the size of the other buttons
+   of the page (BarButtonSize Medium), instead of the compact defaults. *@
 <LyraStack Gap="LyraSpacing.Large">
     <LyraDataGrid TItem="PipelineRun" Id="runs-sorted"
                   HeaderWrap="LyraDataGridHeaderWrap.Truncate"
@@ -37,6 +38,7 @@
                   HighlightRowOnHover="true"
                   MaxHeight="15rem"
                   ShowHeaderBar="true"
+                  HeaderBarExport="LyraDataGridBarExport.End"
                   BarButtonSize="LyraControlSize.Medium"
                   SelectionMode="LyraDataGridSelectionMode.Single"
                   KeyOf="run => run.Run"

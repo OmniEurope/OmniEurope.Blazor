@@ -941,7 +941,7 @@ export async function requestSteps(session, results) {
   // 8. FillAvailableHeight in a preview box that scrolls itself (request of 2026-10-12): with settings
   // taller than the visible part of the box above it, nothing is left to the grid, which drew 0px, its
   // frame 2px, every row cut. In both scroll modes and at 390 and 1280 px, the grid keeps its floor
-  // (a viewport of MinHeight, 12rem, under its whole header bar), and once the box is scrolled to it its
+  // (a viewport of MinHeight, 12rem, with its whole export bar), and once the box is scrolled to it its
   // cells and its bar buttons really show (intersected with every clipping ancestor and the window),
   // also under a host rule of a flex basis of 0 (display flex, flex 1 1 0, min-block-size 0). With room
   // left, the grid still ends at the bottom of the box and the box does not scroll.
@@ -952,7 +952,7 @@ export async function requestSteps(session, results) {
     const grid = document.getElementById('demo-grid-fill-box-grid');
     const frame = grid.querySelector(':scope > .lyra-data-grid__frame');
     const viewport = grid.querySelector('.lyra-data-grid__viewport');
-    const bar = grid.querySelector('.lyra-data-grid__bar--header');
+    const bar = grid.querySelector('.lyra-data-grid__bar--footer');
     const shown = element => {
       const own = element.getBoundingClientRect();
       let rect = { top: own.top, bottom: own.bottom, left: own.left, right: own.right };

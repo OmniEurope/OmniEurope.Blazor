@@ -598,6 +598,7 @@
 .lyra-data-grid__export-button.lyra-data-grid__bar-button--compact.lyra-button,
 .lyra-data-grid__export-copy.lyra-data-grid__bar-button--compact.lyra-button { --lyra-icon-size: 0.875rem; }
 .lyra-data-grid__export-message--error { color: var(--lyra-color-danger); }
+.lyra-data-grid__bar-content + .lyra-data-grid__export { justify-content: flex-end; margin-inline-start: auto; max-inline-size: 100%; }
 /* The column chooser at the end of the header bar: its trigger is an export-sized icon button, its panel
    a list of one row per column, the box and the name first, the two arrows at the end. While it is open the
    frame stops clipping, or the panel would be cut at the foot of a short grid; its first and last parts

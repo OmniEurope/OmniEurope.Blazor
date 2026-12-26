@@ -1122,11 +1122,29 @@ full page at the row limit, the document writes "N sur au moins M" and a note sa
 `ShowHeaderBar` and `ShowFooterBar` (`bool`, `false`) add a bar above or below the rows,
 inside the table frame: the border and the backdrop that surrounded the table then surround bars and rows
 together, each bar separated from the rows by a line. Without a bar, the grid renders as before. Each
-bar receives the host's content (`HeaderBarContent`, `FooterBarContent`, `RenderFragment`) and the
-export buttons, at the start of the bar by default; `HeaderBarExport` and `FooterBarExport`
-(`LyraDataGridBarExport`: `Start` by default, `End`, `None`) put them at the end or remove them, the
-content taking the rest. Two displayed bars therefore each carry the buttons, unless `None` is set on one
-of them. A hidden bar carries nothing.
+bar receives the host's content (`HeaderBarContent`, `FooterBarContent`, `RenderFragment`), and the column
+chooser stays at the end of the header bar.
+
+**The export buttons are at the bottom right**, at the end of the footer bar (left in a right-to-left page),
+as soon as either `ShowHeaderBar` or `ShowFooterBar` is `true`, with nothing else to set: a grid that only asks
+for a header bar gets the footer bar for its buttons, and a header bar left with neither content nor column
+chooser is not drawn. The footer bar is under the rows and outside their scrolled area, so it stays in place
+with `Height`, `MaxHeight`, virtual scrolling and `FillAvailableHeight`; the pager, when there is one, comes
+under it. On a narrow screen the buttons wrap and stay at the end.
+
+`HeaderBarExport` and `FooterBarExport` (`LyraDataGridBarExport?`, `null`) write another place: `Start`,
+`End` or `None` for that bar. What is written is kept:
+
+| Written | The buttons |
+|---|---|
+| nothing | end of the footer bar |
+| `FooterBarExport` `Start` or `End` | that side of the footer bar |
+| `HeaderBarExport` `Start` or `End` (header bar shown) | that side of the header bar, and not repeated below |
+| both sides | both bars, once each side is shown |
+| `HeaderBarExport` `None` | not in the header; still at the end of the footer bar when `ShowFooterBar` is `true`, else none |
+| `FooterBarExport` `None` | not in the footer; in the header bar when it is shown, at its end unless `HeaderBarExport` says otherwise |
+
+A hidden header bar carries nothing.
 
 The formats are chosen one by one: `ExportMarkdown`, `ExportCsv`, `ExportExcel`, `ExportPdf` (`bool`,
 `true` by default). `Markdown`, `Csv` and `Excel` are written by the package, without a dependency; `Pdf` is written
@@ -1153,7 +1171,7 @@ size of buttons).
 
 ```razor
 <LyraDataGrid TItem="Order" Load="LoadAsync" KeyOf="@(c => c.Id)"
-              ShowFooterBar="true" FooterBarExport="LyraDataGridBarExport.End"
+              ShowFooterBar="true"
               ExportCsv="false" ExportExcel="false" ExportPdf="false"
               ExportFileName="orders" ExportTitle="Orders"
               ExportFields="@(new LyraTableExportField[] { new("Application", "Shop") })">
