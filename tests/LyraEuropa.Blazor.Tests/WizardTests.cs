@@ -142,15 +142,17 @@ public sealed class WizardTests : LyraBunitContext
         Assert.Null(dialog.QuerySelector(".lyra-wizard__cancel"));
     }
 
+    // The focus is asked of the script, not of the element, so that a field of the step already entered keeps it.
     [Fact]
     public void MovingForward_TakesTheFocusToTheNewStep()
     {
+        var module = JSInterop.SetupModule(LyraModules.Interop);
         var host = Render<WizardTestHost>();
-        var before = JSInterop.Invocations.Count(invocation => invocation.Identifier.EndsWith(".focus", StringComparison.Ordinal));
+        Assert.Empty(module.Invocations["focusWizardBody"]);
 
         host.Find(".lyra-wizard__next").Click();
 
-        Assert.Equal(before + 1, JSInterop.Invocations.Count(invocation => invocation.Identifier.EndsWith(".focus", StringComparison.Ordinal)));
+        host.WaitForAssertion(() => Assert.Single(module.Invocations["focusWizardBody"]));
     }
 
     [Theory]

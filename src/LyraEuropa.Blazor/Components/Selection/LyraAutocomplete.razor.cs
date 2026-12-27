@@ -449,8 +449,14 @@ public partial class LyraAutocomplete<TValue>
             return;
         }
 
-        await OpenFullListAsync();
+        // The focus first: a search may take long, and a focus given after it would pull the reader back from the field
+        // they went on to. The focus that enters the field opens the list itself, so this call may find it opening.
+        var closings = _closings;
         await _input.FocusAsync(preventScroll: true);
+        if (closings == _closings)
+        {
+            await OpenOnEntryAsync();
+        }
     }
 
     /// <summary>
