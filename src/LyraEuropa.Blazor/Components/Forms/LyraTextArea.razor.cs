@@ -55,7 +55,7 @@ public partial class LyraTextArea
     }
 
     private int CurrentLength => CurrentValueAsString?.Length ?? 0;
-    private void HandleInput(ChangeEventArgs args) => CurrentValueAsString = args.Value?.ToString();
+    private void HandleInput(string? text) => CurrentValueAsString = text;
 
     /// <summary>Takes the text as it is, null as an empty string; never fails.</summary>
     protected override bool TryParseValueFromString(string? value, out string result, out string validationErrorMessage)

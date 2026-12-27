@@ -16,9 +16,10 @@
               readonly="@ReadOnly"
               aria-invalid="@AriaInvalid"
               aria-describedby="@AriaDescribedBy"
-              value="@CurrentValueAsString"
-              @ref="_field.Element"
-              @oninput="HandleInput"></textarea>
+              @bind:get="CurrentValueAsString"
+              @bind:set="HandleInput"
+              @bind:event="oninput"
+              @ref="_field.Element"></textarea>
     @if (ShowCount && MaxLength is not null)
     {
         <span class="lyra-text-area__count" aria-live="polite">@Localize("TextAreaCount", CurrentLength, MaxLength)</span>

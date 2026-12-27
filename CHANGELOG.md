@@ -9,6 +9,9 @@ Notable changes to this project are documented here, following the Keep a Change
 - A row of `LyraDataGrid` that enters edit mode no longer takes the focus, nor selects a text, once the reader is in
   one of its fields: on a slow connection the call comes late, and what was being typed lost its first letters or went
   into another field. A list, a calendar or a panel open in a cell of the row keeps the focus too.
+- `LyraTextBox`, `LyraTextArea` and `LyraPassword` no longer lose characters typed faster than a slow connection
+  answers: the render answering one keystroke wrote its older text back over the field. As a consequence, a host that
+  refuses a typed value now sees the field show the value it kept.
 
 ## [1.2.0] - 2026-12-25
 
