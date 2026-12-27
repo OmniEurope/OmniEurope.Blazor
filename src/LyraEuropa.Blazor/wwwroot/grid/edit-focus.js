@@ -37,11 +37,35 @@ function focusField(editor, select) {
     }
 }
 
-/** Whether the focus is already in a field of the row's cells. */
+// A field without being a native control: a list, a switch or a slider drawn on a button or a div, and the face
+// of a list that folds (LyraMultiSelect).
+const DRAWN_FIELDS = 'summary.lyra-input, ' + ['combobox', 'textbox', 'searchbox', 'spinbutton', 'slider', 'listbox', 'checkbox', 'switch', 'radio']
+    .map(role => `[role="${role}"]`).join(', ');
+// A list, calendar or panel open in a cell.
+const OPEN_POPUP = '[aria-expanded="true"]:not(.lyra-data-grid__tree-toggle), details[open]';
+
+/**
+ * Whether the reader is already in a field of one of the row's data cells, or in a list or calendar open in one.
+ * A plain button or link of the row, and the controls of its selection and detail columns, are not fields.
+ */
 function holdsFocus(row) {
-    const active = document.activeElement;
-    return active instanceof HTMLElement && active.matches(EDITABLE)
-        && active.closest('td[data-lyra-col]')?.parentElement === row;
+    let active = document.activeElement;
+    const cell = [...row.children].find(child => child.contains(active));
+    if (!cell?.hasAttribute('data-lyra-col')) {
+        return false;
+    }
+
+    if (cell.querySelector(OPEN_POPUP)) {
+        return true;
+    }
+
+    while (active.shadowRoot?.activeElement) {
+        active = active.shadowRoot.activeElement;
+    }
+
+    // An element with a name of its own that holds the focus may keep its field in a closed shadow root.
+    return active.closest(EDITABLE) !== null || active.isContentEditable === true
+        || active.matches(DRAWN_FIELDS) || active.localName.includes('-');
 }
 
 /**
@@ -91,7 +115,6 @@ export function focusCellEditor(cell) {
 // in the state the key found it in: a list, a calendar or a disclosure open in the cell keeps both keys,
 // Enter stays a new line in a multi-line field and the press of a button focused in the cell. A row whose grid
 // shows no edit column has no such buttons: its keys are left to the host.
-const OPEN_POPUP = '[aria-expanded="true"]:not(.lyra-data-grid__tree-toggle), details[open]';
 // The row's own buttons, in its edit column.
 const SAVE = ':scope > td.lyra-data-grid__actions .lyra-data-grid__action--save';
 const CANCEL = ':scope > td.lyra-data-grid__actions .lyra-data-grid__action--cancel';

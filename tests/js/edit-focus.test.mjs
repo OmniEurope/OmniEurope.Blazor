@@ -64,3 +64,97 @@ test('a field of another row does not keep the focus', () => {
 
     assert.equal(document.activeElement, name);
 });
+
+// What holds the focus in the row: `build` returns the content of the country cell and the element focused.
+const holding = build => {
+    const { viewport, name, country } = grid();
+    const { content, focused, active = focused } = build();
+    const host = country.parentElement;
+    host.children = [];
+    host.append(content);
+    document.activeElement = active;
+    assert.equal(focusEditor(viewport), true);
+    return { name, active };
+};
+const kept = build => {
+    const { active } = holding(build);
+    assert.equal(document.activeElement, active);
+};
+const moved = build => {
+    const { name } = holding(build);
+    assert.equal(document.activeElement, name);
+};
+const alone = element => ({ content: element, focused: element });
+
+test('a list, a rich text field and an option of an open select keep the focus', () => {
+    kept(() => alone(dom.el('select')));
+    kept(() => alone(dom.el('div', { contenteditable: 'true' })));
+    kept(() => {
+        const option = dom.el('option');
+        return { content: dom.el('select', {}, option), focused: option };
+    });
+    kept(() => {
+        const surface = dom.el('div', { contenteditable: 'plaintext-only' });
+        surface.isContentEditable = true;
+        return alone(surface);
+    });
+});
+
+test('a field drawn on a button, a summary or a div keeps the focus', () => {
+    for (const role of ['combobox', 'switch', 'radio', 'slider', 'listbox']) {
+        kept(() => alone(dom.el('button', { role })));
+    }
+
+    kept(() => {
+        const summary = dom.el('summary', { class: 'lyra-input' });
+        return { content: dom.el('details', {}, summary), focused: summary };
+    });
+});
+
+test('a field inside a shadow root keeps the focus, and so does an element of its own that hides its inside', () => {
+    kept(() => {
+        const host = dom.el('x-field');
+        host.shadowRoot = { activeElement: dom.el('textarea') };
+        return alone(host);
+    });
+    kept(() => alone(dom.el('x-closed')));
+    moved(() => {
+        const host = dom.el('x-field');
+        host.shadowRoot = { activeElement: dom.el('button') };
+        return alone(host);
+    });
+});
+
+test('the focus stays in a list or a calendar opened from a cell of the row', () => {
+    kept(() => {
+        const day = dom.el('button');
+        return {
+            content: dom.el('div', {}, dom.el('button', { 'aria-expanded': 'true' }), dom.el('div', { role: 'dialog' }, day)),
+            focused: day
+        };
+    });
+    kept(() => {
+        const clear = dom.el('button');
+        return { content: dom.el('details', { open: '' }, dom.el('summary'), clear), focused: clear };
+    });
+});
+
+test('a button of the row, a control outside its data cells or a field that left it does not keep the focus', () => {
+    moved(() => alone(dom.el('button')));
+    moved(() => alone(dom.el('button', { class: 'lyra-data-grid__tree-toggle', 'aria-expanded': 'true' })));
+
+    const { viewport, name } = grid();
+    const row = name.parentElement.parentElement;
+    const tick = field();
+    const selection = dom.el('td', {}, tick);
+    row.append(selection);
+    tick.focus();
+    focusEditor(viewport);
+    assert.equal(document.activeElement, name);
+
+    // The row was drawn anew while the call was on its way: the field entered belongs to the former one.
+    const former = dom.el('tr', { 'data-lyra-edit-focus': 'true' }, cell('country', field()));
+    document.activeElement = former.children[0].children[0];
+    focusEditor(viewport);
+    assert.equal(document.activeElement, name);
+});

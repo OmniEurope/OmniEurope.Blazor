@@ -4,6 +4,12 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ## [Unreleased]
 
+### Fixed
+
+- A row of `LyraDataGrid` that enters edit mode no longer takes the focus, nor selects a text, once the reader is in
+  one of its fields: on a slow connection the call comes late, and what was being typed lost its first letters or went
+  into another field. A list, a calendar or a panel open in a cell of the row keeps the focus too.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added
@@ -60,8 +66,6 @@ Notable changes to this project are documented here, following the Keep a Change
 - `LyraTree` follows the keyboard pattern of a tree: Up, Down, Home and End move between the items, Right and Left also
   go into a branch and back to its parent, and Tab stops once on the tree instead of on every item and button.
 - A disabled item of `LyraTree` is announced as disabled by screen readers (`aria-disabled`); only its button was.
-- A row of `LyraDataGrid` that enters edit mode no longer takes the focus from another of its fields when, on a slow
-  connection, the reader has already entered that field: what was being typed went into the first one.
 
 ### Upgrading
 
