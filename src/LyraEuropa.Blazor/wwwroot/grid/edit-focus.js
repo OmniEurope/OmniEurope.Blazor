@@ -37,16 +37,29 @@ function focusField(editor, select) {
     }
 }
 
+/** Whether the focus is already in a field of the row's cells. */
+function holdsFocus(row) {
+    const active = document.activeElement;
+    return active instanceof HTMLElement && active.matches(EDITABLE)
+        && active.closest('td[data-lyra-col]')?.parentElement === row;
+}
+
 /**
  * Focuses the editor of the row marked data-lyra-edit-focus in the viewport: the one of the column .NET
  * named (an edit started from a cell, EditTrigger Cell), else the pressed cell's when it has one, otherwise
- * the first one of the row, and selects its text. Returns false while no row is marked (the render that
- * marks it has not reached the page yet), true once the marked row was handled.
+ * the first one of the row, and selects its text. A field of the row the reader already entered keeps the
+ * focus: on a slow connection this call arrives late, and would send what is being typed to another field.
+ * Returns false while no row is marked (the render that marks it has not reached the page yet), true once the
+ * marked row was handled.
  */
 export function focusEditor(viewport, column = null) {
     const row = viewport instanceof Element ? viewport.querySelector('tr[data-lyra-edit-focus]') : null;
     if (!row) {
         return false;
+    }
+
+    if (holdsFocus(row)) {
+        return true;
     }
 
     const named = column === null ? null : editorIn(cellOf(row, column));

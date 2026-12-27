@@ -60,6 +60,8 @@ Notable changes to this project are documented here, following the Keep a Change
 - `LyraTree` follows the keyboard pattern of a tree: Up, Down, Home and End move between the items, Right and Left also
   go into a branch and back to its parent, and Tab stops once on the tree instead of on every item and button.
 - A disabled item of `LyraTree` is announced as disabled by screen readers (`aria-disabled`); only its button was.
+- A row of `LyraDataGrid` that enters edit mode no longer takes the focus from another of its fields when, on a slow
+  connection, the reader has already entered that field: what was being typed went into the first one.
 
 ### Upgrading
 

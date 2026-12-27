@@ -574,7 +574,8 @@ The header, the table footer and the group footer row are set apart by a line on
   `OnRowUpdate` and `OnRowEditCancel`. A row that enters edit mode gives the focus to a field, its
   text fully selected to type directly: that of the cell just pressed in
   this row when it has one (double click, click that the host turns into `EditRowAsync`), otherwise the
-  first editable field of the row (`lyra-grid.js`, `focusEditor`). A key typed in an
+  first editable field of the row (`lyra-grid.js`, `focusEditor`). A field of the row already entered keeps the
+  focus: on a slow connection the call comes late, once the reader is typing. A key typed in an
   editor stays with the editor: Enter or Space do not raise `OnRowClick` there.
 - `EditTrigger` (`LyraDataGridEditTrigger`: `Action` by default, `Cell`). `Action` keeps the current
   behaviour: the row enters edit mode through its "Edit" button (or `EditRowAsync`). `Cell` adds a single
