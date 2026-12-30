@@ -92,7 +92,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
 
             if (text is not null)
             {
-                await owner.CommitAsync(owner.Clean(text));
+                await LateInput.HandOverAsync(owner.Logger, () => owner.CommitAsync(owner.Clean(text)));
             }
         }
         finally

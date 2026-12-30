@@ -162,14 +162,26 @@ typing paused (250 ms in the visual face, 150 ms in the source face and in Monac
   `ValueChanged`, just after the render that locks the editor. Nothing else changes the value of a locked editor.
 - **After the removal, not during it**: the text is asked from the page, so the event comes once the editor, and
   perhaps its parent, are gone. The callback of a removed parent runs and its render request is ignored: it must not
-  use what the parent already disposed.
+  use what the parent already disposed. An exception thrown then never ends the page. That of `ModifiedChanged`, or of
+  an `EditContext.OnFieldChanged` handler, is logged as an error. That of `ValueChanged` goes unseen, as on any
+  keystroke: Blazor's `InputBase` does not wait for it.
 - **On demand**: `await editor.CommitDomAsync()` takes in what was typed at once, in both faces of `LyraHtmlEditor`,
   also right after a lock. `LyraCodeEditor` and `LyraDiffViewer` have no such method.
   A host that saves then navigates by code awaits it before both; saving in the host's own `Dispose` is too early.
-- **One record per callback**: with `@key="record.Id"`, the late text belongs to the record left. Bind to a variable
-  that still names it (`var edited = record;` in the markup, then `@bind-Value="edited.Text"`), not to a field such as
-  `current.Text`, which already designates the next record.
-- **Not covered**: closing or reloading the tab, and a circuit already lost. The page can no longer reach .NET; nothing
+- **Never into another record**: with `@key="current.Id"` and `@bind-Value="current.Text"`, the late text belongs to the
+  record left, and `current` already names the next one, or none. `LyraHtmlEditor` and `LyraCodeEditor` read the bound
+  field again (`ValueExpression`): when it no longer leads to the same object as at their last parameters, the text is
+  dropped and a warning is logged, without the text. An immutable record replaced by the host as it removes the editor
+  is another object too. To keep the text, bind to a variable that still names the record (`var edited = current;` in
+  the markup, then `@bind-Value="edited.Text"`).
+- **For the host to check**: an editor cannot tell the record when the bound member belongs to the page itself
+  (`@bind-Value="_text"`), nor can `LyraDiffViewer` and `LyraMailTemplateEditor`, which have no `ValueExpression`. When
+  one page shows several records in turn, the callback must name its record: `var edited = current;` in the markup, then
+  `ModifiedChanged="text => edited.Text = text"`.
+- **During a cut connection** (Blazor Server): what is typed while the page shows its connection as lost stays in the
+  editor, and goes up once the connection is back, without another key. A text sent in the moments before the page
+  notices the cut can still be lost, until the next key.
+- **Not covered**: closing or reloading the tab, and a circuit lost for good. The page can no longer reach .NET; nothing
   is raised and nothing is logged as an error.
 
 ### Keyboard
@@ -586,7 +598,9 @@ as a modified field, forgotten by a navigation to another path that removes it f
 - `Height`: CSS length (`20rem`, `320px`, `50vh`, `%`), set through the CSSOM; any other value throws.
 - `ShowStatusBar`: line, column and language under the editor.
 - `InteropModulePath`: same-origin JavaScript module that carries the interop of the editor. By default it is that of the package, which uses Monaco in the document of the host; a host can put its own module there, served from the same origin.
-  The value returned by its `dispose(host)` is the text typed and not reported yet, or null: the editor hands it to
+  Its `mount(host, dotnet, options, key)` and `dispose(host, key)` receive a key as their last argument: `host` is null
+  in `dispose` when the element already left the page, and the key still names it, so the module keeps its hosts by key.
+  The value returned by `dispose` is the text typed and not reported yet, or null: the editor hands it to
   `ValueChanged`. A module that returns nothing loses that text at removal, as before.
 - Two-way bound value: typing goes up once it paused for 150 ms, and at once on loss of focus and in the cases of
   [When typed text reaches the host](#when-typed-text-reaches-the-host), removal included; a

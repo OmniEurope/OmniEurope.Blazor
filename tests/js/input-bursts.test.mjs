@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { installDom } from './dom-stub.mjs';
+import { installDom, installMutationObserver } from './dom-stub.mjs';
 
 // The source face of LyraHtmlEditor (holdInputBursts and takeHeldInput of lyraInterop.js): the page does not see the
 // input events of the text area one by one, one input with the final text is raised once the typing paused for
@@ -59,12 +59,18 @@ class FakeEvent {
     stopPropagation() { this.stopped = true; }
 }
 
-// The document, where a press anywhere on the page is heard in its capture phase.
+// The window, where a press anywhere on the page is heard in its capture phase.
 const pageListeners = new Map();
-globalThis.document = {
+Object.assign(window, {
     addEventListener: (type, listener) => pageListeners.set(listener, type),
     removeEventListener: (type, listener) => pageListeners.delete(listener)
-};
+});
+// The reconnection display of Blazor Server, which a test shows and hides; the other tests never see it shown.
+const indicator = new HTMLElement('div', { id: 'components-reconnect-modal' });
+document.body.append(indicator);
+const connection = installMutationObserver();
+const cut = () => indicator.classList.add('components-reconnect-show');
+const back = () => { indicator.classList.remove('components-reconnect-show'); connection.fire(); };
 const onPage = (type, init = {}) => {
     for (const [listener, heard] of [...pageListeners]) {
         if (heard === type) listener({ type, ...init });
@@ -248,4 +254,33 @@ test('takeHeldInput also stops listening to the page', () => {
     assert.equal(takeHeldInput(area), 'a');
 
     assert.equal([...pageListeners.values()].filter(type => type === 'pointerdown').length, 0);
+});
+
+test('a text typed while the connection is lost stays held, and reaches the page once it is back, without another key', () => {
+    const area = watched();
+    area.type('a');
+    cut();
+    area.type('ab');
+    advance(150);
+    area.fire('blur');
+    press();
+    assert.deepEqual(area.pageSaw, [], 'Blazor could not send it: it would be lost');
+
+    back();
+    assert.deepEqual(area.pageSaw, ['ab']);
+    connection.fire();
+    advance(1000);
+    assert.deepEqual(area.pageSaw, ['ab'], 'once');
+});
+
+test('a text held by a lost connection is still handed over by takeHeldInput, which ends the wait', () => {
+    const area = watched();
+    area.type('a');
+    cut();
+    advance(150);
+
+    assert.equal(takeHeldInput(area), 'a');
+    assert.equal(connection.observers.filter(observer => observer.target).length, 0);
+    back();
+    assert.deepEqual(area.pageSaw, []);
 });

@@ -118,7 +118,8 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
 
     /// <summary>
     /// Disposes the mounted editor, gives what was typed in it and not reported yet to <paramref name="handOver"/>,
-    /// then releases the module. A lost circuit is ignored: the text went with the page.
+    /// then releases the module. A lost circuit is ignored: the text went with the page. A failure of the host's own
+    /// callback is the caller's to handle (<see cref="LateInput.HandOverAsync"/>); the module is released all the same.
     /// </summary>
     internal async Task ReleaseAsync(string disposeMethod, ElementReference host, Func<string, Task> handOver)
     {

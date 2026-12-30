@@ -20,8 +20,9 @@ const editor = {
     onDidChangeCursorPosition: () => ({ dispose: () => { } })
 };
 globalThis.window = globalThis;
-// The editor listens to the page for the acts that send at once; none is performed here.
-globalThis.document = { addEventListener: () => { } };
+// The editor listens to the window for the acts that send at once; none is performed here.
+globalThis.addEventListener = () => { };
+globalThis.document = {};
 globalThis.monaco = {
     editor: { create: () => editor, defineTheme: () => { }, setTheme: () => { } },
     languages: { registerLinkProvider: () => ({ dispose: () => { } }) }

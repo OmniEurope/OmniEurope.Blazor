@@ -91,8 +91,9 @@ public partial class LyraDiffViewer
     /// <c>load(basePath, culture, timeout)</c> (a promise of whether Monaco is available), <c>mountDiff(host, dotnet,
     /// options)</c> (whether it mounted), <c>setDiff(host, original, modified)</c>, <c>configureDiff(host, options)</c>,
     /// <c>goToDiff(host, direction)</c> and <c>disposeDiff(host)</c>, and reports the edits of the modified text through
-    /// <c>dotnet.invokeMethodAsync('OnModifiedChanged', value)</c>. The rule of <see cref="MonacoPath"/> applies: a path
-    /// leaving the origin of the page is refused.
+    /// <c>dotnet.invokeMethodAsync('OnModifiedChanged', value)</c>. <c>mountDiff</c> and <c>disposeDiff</c> also receive a
+    /// key as their last argument: in <c>disposeDiff</c>, <c>host</c> is null once the element left the page. The rule of
+    /// <see cref="MonacoPath"/> applies: a path leaving the origin of the page is refused.
     /// </summary>
     [Parameter] public string InteropModulePath { get; set; } = LyraModules.CodeEditor;
 
@@ -297,9 +298,11 @@ public partial class LyraDiffViewer
         if (!string.Equals(signature, _appliedOptions, StringComparison.Ordinal))
         {
             _appliedOptions = signature;
+            // Read before the call: a lock set while it runs has a call of its own, which takes in what was typed until then.
+            var open = !IsLocked;
             await module.InvokeVoidAsync("configureDiff", _host, Options(null, null));
             // The script sent what was typed before a lock ahead of this answer.
-            _takesInput = !IsLocked;
+            _takesInput = open;
         }
     }
 
@@ -354,7 +357,8 @@ public partial class LyraDiffViewer
     /// <remarks>
     /// The text comes from the page, so <see cref="ModifiedChanged"/> is raised after the removal, and never when nothing was pending. A parent
     /// removed as well still gets it: its callback runs and its render request is ignored. An exception thrown by the
-    /// host's own callback propagates as it does on any keystroke.
+    /// host's own callback is logged as an error and does not propagate: the page goes on. The viewer cannot tell which
+    /// record the callback writes to by then: that is for the host to check.
     /// </remarks>
     /// <returns>A task that completes once the editor is released.</returns>
     public async ValueTask DisposeAsync()
@@ -362,7 +366,7 @@ public partial class LyraDiffViewer
         _disposed = true;
         try
         {
-            await Monaco.ReleaseAsync("disposeDiff", _host, HandleModifiedChangedAsync);
+            await Monaco.ReleaseAsync("disposeDiff", _host, value => LateInput.HandOverAsync(Log, () => HandleModifiedChangedAsync(value)));
         }
         finally
         {

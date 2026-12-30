@@ -35,6 +35,7 @@ public partial class LyraCodeEditor
     private bool _released;
     // Set while the editor is open and, once it locks, until the script handed over what was typed before the lock.
     private bool _takesInput;
+    private readonly LateInput _late = new();
 
     [Inject]
     private IJSRuntime JSRuntime { get; set; } = default!;
@@ -130,6 +131,7 @@ public partial class LyraCodeEditor
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+        _late.Follow(ValueExpression);
         MonacoHost.RequireParameters(nameof(LyraCodeEditor), Height, MonacoPath);
         MonacoHost.RequireInteropModulePath(InteropModulePath);
 
@@ -228,9 +230,11 @@ public partial class LyraCodeEditor
         if (!string.Equals(signature, _appliedOptions, StringComparison.Ordinal))
         {
             _appliedOptions = signature;
+            // Read before the call: a lock set while it runs has a call of its own, which takes in what was typed until then.
+            var open = !IsLocked;
             await module.InvokeVoidAsync("configure", _host, Options(null));
             // The script sent what was typed before a lock ahead of this answer.
-            _takesInput = !IsLocked;
+            _takesInput = open;
         }
     }
 
@@ -271,7 +275,11 @@ public partial class LyraCodeEditor
         }
 
         _editorValue = value;
-        CurrentValue = value;
+        if (!string.Equals(CurrentValue, value, StringComparison.Ordinal))
+        {
+            _late.Write(_disposed, ValueExpression, FieldIdentifier.FieldName, Log, () => CurrentValue = value);
+        }
+
         return Task.CompletedTask;
     }
 
@@ -336,8 +344,11 @@ public partial class LyraCodeEditor
     /// </summary>
     /// <remarks>
     /// The text comes from the page, so <c>ValueChanged</c> is raised after the removal, and never when nothing was pending. A parent
-    /// removed as well still gets it: its callback runs and its render request is ignored. An exception thrown by the
-    /// host's own callback propagates as it does on any keystroke.
+    /// removed as well still gets it: its callback runs and its render request is ignored. A failure of the host never ends
+    /// the page: an exception of <c>ValueChanged</c> goes unseen, as on any keystroke (<see cref="InputBase{TValue}"/> does
+    /// not wait for it), and one of an <see cref="EditContext.OnFieldChanged"/> handler is logged as an error. When the bound
+    /// field is by then read from another object than at the last parameters, or from none, the text is dropped and a
+    /// warning is logged.
     /// </remarks>
     /// <returns>A task that completes once the editor is released.</returns>
     public async ValueTask DisposeAsync()
@@ -348,7 +359,7 @@ public partial class LyraCodeEditor
         ((IDisposable)this).Dispose();
         try
         {
-            await Monaco.ReleaseAsync("dispose", _host, TakeCodeAsync);
+            await Monaco.ReleaseAsync("dispose", _host, value => LateInput.HandOverAsync(Log, () => TakeCodeAsync(value)));
         }
         finally
         {

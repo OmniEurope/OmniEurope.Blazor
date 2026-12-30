@@ -1,4 +1,4 @@
-import { onReaderActs } from './shared/pending-input.js';
+import { onReaderActs, stopWaiting, waitsForCircuit } from './shared/pending-input.js';
 
 // LyraSkipLink: moves the focus to its target, the element of that id or else the first main landmark,
 // which takes tabindex -1 when it could not take the focus. Returns false when there is no target.
@@ -59,9 +59,9 @@ export function holdInputBursts(element, quietMs, key = null) {
     // handled: leaving the text area, or an act of onReaderActs (a press anywhere, such as a host Save button, which
     // some browsers do not even focus, a shortcut, Escape). Its input event is dispatched
     // synchronously, so the page handles it before that act. Out of the page nobody would hear that event: the text
-    // stays held for takeHeldInput.
+    // stays held for takeHeldInput. While the connection is lost Blazor could not send it: it stays held until it is back.
     const release = () => {
-        if (!state.held || element.isConnected === false) {
+        if (!state.held || element.isConnected === false || waitsForCircuit(state, release)) {
             return;
         }
 
@@ -74,6 +74,7 @@ export function holdInputBursts(element, quietMs, key = null) {
         clearTimeout(state.timer);
         state.held = false;
         state.stopActs();
+        stopWaiting(state);
         heldByKey.delete(key);
     };
     heldInputs.set(element, state);

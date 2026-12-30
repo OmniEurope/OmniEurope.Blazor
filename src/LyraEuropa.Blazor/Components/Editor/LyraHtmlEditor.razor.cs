@@ -45,6 +45,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     private bool _released;
     // Set while the editor is open and, once it locks, until the script handed over what was typed before the lock.
     private bool _takesInput;
+    private readonly LateInput _late = new();
     private IJSObjectReference? _downloadModule;
     private HtmlEditorToolbarFit? _toolbarFit;
     private ElementReference _toolbar;
@@ -302,6 +303,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+        _late.Follow(ValueExpression);
         if (!_extensionSet.Matches(Extensions))
         {
             var extensionSet = HtmlEditorExtensionSet.For(Extensions);
@@ -573,15 +575,21 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         }
     }
 
-    /// <summary>Takes a sanitised value as the new one, recorded as one undo step when it differs.</summary>
+    /// <summary>
+    /// Takes a sanitised value as the new one, recorded as one undo step when it differs. Once the editor is removed, it is
+    /// taken only if the bound field still names the record it was typed in.
+    /// </summary>
     internal Task CommitAsync(string value)
     {
         _cleanValue = value;
         if (!string.Equals(CurrentValue, value, StringComparison.Ordinal))
         {
-            _undo.Push(CurrentValue ?? string.Empty);
-            _redo.Clear();
-            CurrentValue = value;
+            _late.Write(_disposed, ValueExpression, FieldIdentifier.FieldName, Logger, () =>
+            {
+                _undo.Push(CurrentValue ?? string.Empty);
+                _redo.Clear();
+                CurrentValue = value;
+            });
         }
         return Task.CompletedTask;
     }
@@ -921,8 +929,11 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     /// </summary>
     /// <remarks>
     /// The text comes from the page, so <c>ValueChanged</c> is raised after the removal, and never when nothing was
-    /// pending. A parent removed as well still gets it: its callback runs and its render request is ignored. An
-    /// exception thrown by the host's own callback propagates as it does on any keystroke.
+    /// pending. A parent removed as well still gets it: its callback runs and its render request is ignored. A failure of
+    /// the host never ends the page nor stops the releases: an exception of <c>ValueChanged</c> goes unseen, as on any
+    /// keystroke (<see cref="InputBase{TValue}"/> does not wait for it), and one of an
+    /// <see cref="EditContext.OnFieldChanged"/> handler is logged as an error. When the bound field is by then read from
+    /// another object than at the last parameters, or from none, the text is dropped and a warning is logged.
     /// </remarks>
     /// <returns>A task that completes once everything is released.</returns>
     public async ValueTask DisposeAsync()
@@ -941,8 +952,15 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         finally
         {
             _released = true;
+            await ReleaseToolsAsync();
         }
 
+        GC.SuppressFinalize(this);
+    }
+
+    // What stands around the faces, released whatever their own release came to.
+    private async Task ReleaseToolsAsync()
+    {
         if (_menu is not null)
         {
             // Detaches the script from a menu still open and releases its module; a lost circuit is ignored there.
@@ -965,7 +983,5 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
                 await _downloadModule.DisposeAsync();
             });
         }
-
-        GC.SuppressFinalize(this);
     }
 }

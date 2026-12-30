@@ -1,5 +1,6 @@
 using LyraEuropa.Blazor.Localization;
 using LyraEuropa.Blazor.Resources;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace LyraEuropa.Blazor.Components;
 
@@ -19,6 +20,11 @@ public abstract class LyraInputBase<TValue> : InputBase<TValue>, ILyraPresetTarg
 
     /// <inheritdoc cref="LyraComponentBase.Clock"/>
     private protected TimeProvider Clock => PackageServices.Clock(PresetServices);
+
+    /// <inheritdoc cref="LyraComponentBase.Log"/>
+    private protected ILogger Log => PresetServices.GetService(typeof(ILoggerFactory)) is ILoggerFactory factory
+        ? factory.CreateLogger(GetType())
+        : NullLogger.Instance;
 
     /// <inheritdoc cref="LyraComponentBase.PresetName"/>
     [Parameter]

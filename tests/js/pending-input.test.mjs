@@ -1,21 +1,34 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dotnetRecorder, installDom, packageScriptUrl } from './dom-stub.mjs';
+import { dotnetRecorder, installDom, installMutationObserver, packageScriptUrl } from './dom-stub.mjs';
 
 // What is typed and not sent yet when the editor is removed, or when the reader acts (a press, Escape, a shortcut): the visual face of LyraHtmlEditor, LyraCodeEditor and LyraDiffViewer. The source face is in
 // input-bursts.test.mjs. The surface and Monaco are doubles: the real ones are seen in a browser, not here.
 
 const dom = installDom();
+// The reconnection display of Blazor Server, which a test shows and hides; the other tests never see it shown.
+const indicator = dom.el('div', { id: 'components-reconnect-modal' });
+dom.body.append(indicator);
+const connection = installMutationObserver();
+const cut = () => indicator.classList.add('components-reconnect-show');
+const back = () => { indicator.classList.remove('components-reconnect-show'); connection.fire(); };
+const waiting = () => connection.observers.filter(observer => observer.target === indicator).length;
 Object.assign(document, {
     getSelection: () => ({ rangeCount: 0 }),
     execCommand: () => true
 });
 window.matchMedia = () => ({ matches: false, addEventListener: () => { }, removeEventListener: () => { } });
 globalThis.getComputedStyle = () => ({ backgroundColor: 'rgb(255, 255, 255)' });
-// Only the pause of the typing matters here, and it never ends by itself: these tests act before it does.
+// Only the pause of the typing matters here, and it ends when a test says so.
 let timer = 0;
-window.setTimeout = () => ++timer;
-window.clearTimeout = () => { };
+const timers = new Map();
+window.setTimeout = callback => { timers.set(++timer, callback); return timer; };
+window.clearTimeout = id => timers.delete(id);
+const pause = () => {
+    const due = [...timers.values()];
+    timers.clear();
+    due.forEach(callback => callback());
+};
 
 const model = { getLanguageId: () => 'plaintext', dispose: () => { } };
 const monacoEditor = () => {
@@ -150,6 +163,71 @@ for (const [name, { method, open }] of Object.entries(editors)) {
             editor.dispose();
         });
     }
+
+    for (const act of ['Escape', 'Ctrl+S']) {
+        test(`${name}: ${act} sends the last words before a listener the host set on the document first`, () => {
+            const dotnet = dotnetRecorder();
+            let seen = null;
+            const host = () => { seen = [...sent(dotnet)]; };
+            document.addEventListener('keydown', host, true);
+            const editor = open(dotnet, `key-${++keys}`);
+            editor.type('last words');
+
+            acts[act]();
+            document.removeEventListener('keydown', host, true);
+            editor.dispose();
+            assert.deepEqual(seen, ['last words']);
+        });
+    }
+
+    test(`${name}: what is typed while the connection is lost goes out once it is back, without another key`, () => {
+        const dotnet = dotnetRecorder();
+        const editor = open(dotnet, `key-${++keys}`);
+        cut();
+        editor.type('last');
+        pause();
+        editor.type('last words');
+        pause();
+        acts['Ctrl+S']();
+        assert.deepEqual(sent(dotnet), [], 'it could not arrive');
+        assert.equal(waiting(), 1);
+
+        back();
+        assert.deepEqual(sent(dotnet), ['last words']);
+        connection.fire();
+        pause();
+        assert.deepEqual(sent(dotnet), ['last words'], 'once');
+        assert.equal(editor.dispose(), null);
+    });
+
+    test(`${name}: a connection lost again before the text went out keeps it for the next time`, () => {
+        const dotnet = dotnetRecorder();
+        const editor = open(dotnet, `key-${++keys}`);
+        cut();
+        editor.type('last words');
+        pause();
+        indicator.classList.remove('components-reconnect-show');
+        cut();
+        connection.fire();
+        assert.deepEqual(sent(dotnet), []);
+
+        back();
+        assert.deepEqual(sent(dotnet), ['last words']);
+        editor.dispose();
+    });
+
+    test(`${name}: disposing hands over what a lost connection kept, and waits no more`, () => {
+        const dotnet = dotnetRecorder();
+        const editor = open(dotnet, `key-${++keys}`);
+        cut();
+        editor.type('last words');
+        pause();
+
+        assert.equal(editor.dispose(), 'last words');
+        assert.equal(waiting(), 0);
+        back();
+        assert.deepEqual(sent(dotnet), []);
+    });
 
     test(`${name}: a disposed editor no longer listens to the page`, () => {
         const before = ['pointerdown', 'keydown'].map(dom.listenerCount);

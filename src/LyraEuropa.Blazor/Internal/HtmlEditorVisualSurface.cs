@@ -375,7 +375,7 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
             // Outside the release, which ignores the end of the page: a failure of the host's own callback is not one.
             if (pending is not null)
             {
-                await owner.HandleVisualInputAsync(pending);
+                await LateInput.HandOverAsync(owner.Logger, () => owner.HandleVisualInputAsync(pending));
             }
         }
         finally

@@ -77,6 +77,7 @@ internal sealed class RecordingModule : IJSObjectReference
 {
     private readonly Lock _callsLock = new();
     private readonly List<string> _calls = [];
+    private readonly Dictionary<string, object?[]> _arguments = new(StringComparer.Ordinal);
     private readonly Dictionary<string, TaskCompletionSource> _called = new(StringComparer.Ordinal);
     private int _disposals;
 
@@ -92,6 +93,15 @@ internal sealed class RecordingModule : IJSObjectReference
             {
                 return [.. _calls];
             }
+        }
+    }
+
+    /// <summary>The arguments of the last call of <paramref name="identifier"/>.</summary>
+    public IReadOnlyList<object?> ArgumentsOf(string identifier)
+    {
+        lock (_callsLock)
+        {
+            return _arguments[identifier];
         }
     }
 
@@ -152,6 +162,7 @@ internal sealed class RecordingModule : IJSObjectReference
         lock (_callsLock)
         {
             _calls.Add(identifier);
+            _arguments[identifier] = args ?? [];
             SignalOf(identifier).TrySetResult();
         }
 

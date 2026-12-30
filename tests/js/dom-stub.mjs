@@ -246,12 +246,20 @@ export function installDom() {
     const timers = [];
     const frames = new Map();
     let nextFrame = 0;
-    const events = {
-        addEventListener: (type, handler) => listeners.set(type, [...(listeners.get(type) ?? []), handler]),
-        removeEventListener: (type, handler) => listeners.set(type, (listeners.get(type) ?? []).filter(item => item !== handler))
-    };
+    // The window and the document of the page, in the order an event of an element goes through them: the capture of the
+    // window, that of the document, then the document and the window on the way back.
+    const eventsOf = (capturing, bubbling) => ({
+        addEventListener: (type, handler, options) => {
+            const step = options === true || options?.capture === true ? capturing : bubbling;
+            listeners.set(type, [...(listeners.get(type) ?? []), { handler, step }]);
+        },
+        removeEventListener: (type, handler, options) => {
+            const step = options === true || options?.capture === true ? capturing : bubbling;
+            listeners.set(type, (listeners.get(type) ?? []).filter(item => item.handler !== handler || item.step !== step));
+        }
+    });
     const documentStub = {
-        ...events,
+        ...eventsOf(1, 2),
         body,
         activeElement: body,
         documentElement: { clientWidth: 1024, clientHeight: 768 },
@@ -270,7 +278,7 @@ export function installDom() {
         SVGElement,
         document: documentStub,
         window: {
-            ...events,
+            ...eventsOf(0, 3),
             setTimeout: fakeSetTimeout,
             clearTimeout: () => { },
             requestAnimationFrame: callback => {
@@ -286,7 +294,7 @@ export function installDom() {
     return {
         body,
         listenerCount: type => (listeners.get(type) ?? []).length,
-        dispatch: (type, event) => (listeners.get(type) ?? []).slice().forEach(handler => handler(event)),
+        dispatch: (type, event) => (listeners.get(type) ?? []).toSorted((first, second) => first.step - second.step).forEach(item => item.handler(event)),
         // Runs the timers queued so far, once each; the ones they queue wait for the next call.
         runTimers: () => timers.splice(0).forEach(callback => callback()),
         pendingTimers: () => timers.length,

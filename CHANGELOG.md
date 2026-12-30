@@ -13,12 +13,29 @@ Notable changes to this project are documented here, following the Keep a Change
   `ReadOnly` is set is no longer dropped either. `LyraHtmlEditor.CommitDomAsync()` now takes
   in the text of the source face too. A host with its own `InteropModulePath` returns the pending text from `dispose`
   and `disposeDiff` to get the same (`docs/editor-components.md`, "When typed text reaches the host").
+- Under Blazor Server, what is typed in these editors while the page shows its connection as lost is sent once the
+  connection is back. It waited for the next key, and was lost without one.
 
 ### Changed
 
 - The package asks for `HtmlSanitizer` 11.0.113 (from 11.0.90): a project that pins `HtmlSanitizer` itself below that
   version must raise it, or its restore fails with NU1605. Tests and the Hybrid sample: bUnit 2.16.3 and WebView2
   1.0.4443.33.
+
+### Upgrading
+
+`ValueChanged` and `ModifiedChanged` of these editors can now be raised just after the editor is removed, when text was
+still waiting. Check each page that shows several records in turn in one editor, or that removes it by code:
+
+- `@key="current.Id"` with `@bind-Value="current.Text"` is safe: once `current` names another record, or none, the late
+  text is dropped and a warning is logged. Bind to a variable that still names the record to keep the text
+  (`var edited = current;` in the markup, then `@bind-Value="edited.Text"`).
+- A member of the page itself (`@bind-Value="_text"`), `LyraDiffViewer` and `LyraMailTemplateEditor` cannot be checked by
+  the package: make sure that the callback writes to the record that was edited, not to the one shown next, in the same
+  way (`ModifiedChanged="text => edited.Text = text"`).
+- A callback that uses what the page has already released or set to null throws after the removal: the page goes on, but
+  the text is not taken. The exception of `ModifiedChanged` is logged as an error; that of `ValueChanged` is not seen, as
+  on any keystroke.
 
 ## [1.2.0] - 2026-12-25
 

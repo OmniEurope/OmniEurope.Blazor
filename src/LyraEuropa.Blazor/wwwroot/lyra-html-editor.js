@@ -28,7 +28,7 @@ import { combination } from './html-editor/shortcut.js';
 import { requestSuggestion, clearSuggestion, acceptSuggestion } from './html-editor/suggestions.js';
 import { circuitDown, notify } from './shared/notify.js';
 import { announceEdit } from './shared/unsaved-input.js';
-import { onReaderActs } from './shared/pending-input.js';
+import { onReaderActs, stopWaiting, waitsForCircuit } from './shared/pending-input.js';
 import { requestProofreading, proofreadAgain, clearProofreading, issueAt, replaceIssue, ignoreIssue } from './html-editor/proofreading.js';
 // The toolbar held to a number of rows, and the package tooltips of its controls.
 export { fitToolbar, unfit as unfitToolbar } from './html-editor/toolbar.js';
@@ -475,6 +475,7 @@ export function dispose(surface, key = null) {
 
     const pending = state.timer ? takeUnsent(state) : null;
     state.stopActs();
+    stopWaiting(state);
     window.clearTimeout(state.selectionTimer);
     window.clearTimeout(state.suggestTimer);
     clearSuggestion(state);
@@ -520,7 +521,12 @@ function takeUnsent(state) {
     return html;
 }
 
+// The timer stays set, even once it ran, as long as the text is pending: a lost connection keeps it so.
 function send(state) {
+    if (waitsForCircuit(state, () => flush(state))) {
+        return;
+    }
+
     const html = takeUnsent(state);
     if (html !== null) {
         notify(state.dotnet, 'OnVisualInput', html);

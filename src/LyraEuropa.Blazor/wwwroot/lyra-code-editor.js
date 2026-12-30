@@ -11,7 +11,7 @@
 // released component rejects is dropped, nothing is left unhandled.
 import { notify } from './shared/notify.js';
 import { announceEdit } from './shared/unsaved-input.js';
-import { onReaderActs } from './shared/pending-input.js';
+import { onReaderActs, stopWaiting, waitsForCircuit } from './shared/pending-input.js';
 
 const editors = new WeakMap();
 // The hosts of the mounted editors by the key .NET gave at the mount: once Blazor took a host out of the page, the
@@ -232,6 +232,7 @@ export function dispose(host, key = null) {
     }
 
     const pending = state.timer ? state.editor.getValue() : null;
+    stopWaiting(state);
     window.clearTimeout(state.timer);
     window.clearTimeout(state.cursorTimer);
     state.observer?.disconnect();
@@ -377,6 +378,7 @@ export function disposeDiff(host, key = null) {
     }
 
     const pending = state.timer ? state.editor.getModifiedEditor().getValue() : null;
+    stopWaiting(state);
     window.clearTimeout(state.timer);
     state.observer?.disconnect();
     state.media?.removeEventListener('change', state.repaint);
@@ -400,6 +402,10 @@ function flushDiff(state) {
 }
 
 function sendDiff(state) {
+    if (waitsForCircuit(state, () => flushDiff(state))) {
+        return;
+    }
+
     state.timer = 0;
     notify(state.dotnet, 'OnModifiedChanged', state.editor.getModifiedEditor().getValue());
 }
@@ -409,7 +415,12 @@ function schedule(state) {
     state.timer = window.setTimeout(() => send(state), changeDelay);
 }
 
+// The timer stays set, even once it ran, as long as the text is pending: a lost connection keeps it so.
 function send(state) {
+    if (waitsForCircuit(state, () => flush(state))) {
+        return;
+    }
+
     state.timer = 0;
     notify(state.dotnet, 'OnCodeChanged', state.editor.getValue());
 }
