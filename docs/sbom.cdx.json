@@ -24,9 +24,9 @@
     {
       "type": "library",
       "name": "AngleSharp",
-      "version": "1.11.1",
-      "bom-ref": "pkg:nuget/AngleSharp@1.11.1",
-      "purl": "pkg:nuget/AngleSharp@1.11.1",
+      "version": "1.11.4",
+      "bom-ref": "pkg:nuget/AngleSharp@1.11.4",
+      "purl": "pkg:nuget/AngleSharp@1.11.4",
       "licenses": [
         {
           "expression": "MIT"
@@ -46,9 +46,9 @@
     {
       "type": "library",
       "name": "AngleSharp.Css",
-      "version": "1.6.0",
-      "bom-ref": "pkg:nuget/AngleSharp.Css@1.6.0",
-      "purl": "pkg:nuget/AngleSharp.Css@1.6.0",
+      "version": "1.6.2",
+      "bom-ref": "pkg:nuget/AngleSharp.Css@1.6.2",
+      "purl": "pkg:nuget/AngleSharp.Css@1.6.2",
       "licenses": [
         {
           "expression": "MIT"
@@ -112,9 +112,9 @@
     {
       "type": "library",
       "name": "bunit",
-      "version": "2.15.2",
-      "bom-ref": "pkg:nuget/bunit@2.15.2",
-      "purl": "pkg:nuget/bunit@2.15.2",
+      "version": "2.16.3",
+      "bom-ref": "pkg:nuget/bunit@2.16.3",
+      "purl": "pkg:nuget/bunit@2.16.3",
       "licenses": [
         {
           "expression": "MIT"
@@ -310,9 +310,9 @@
     {
       "type": "library",
       "name": "HtmlSanitizer",
-      "version": "11.0.90",
-      "bom-ref": "pkg:nuget/HtmlSanitizer@11.0.90",
-      "purl": "pkg:nuget/HtmlSanitizer@11.0.90",
+      "version": "11.0.113",
+      "bom-ref": "pkg:nuget/HtmlSanitizer@11.0.113",
+      "purl": "pkg:nuget/HtmlSanitizer@11.0.113",
       "licenses": [
         {
           "expression": "MIT"
@@ -530,9 +530,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.Authorization",
-      "version": "10.0.13",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Authorization@10.0.13",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Authorization@10.0.13",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Authorization@10.0.16",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Authorization@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -552,9 +552,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.Authorization",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Authorization@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Authorization@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.Authorization@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.Authorization@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -684,9 +684,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.WebAssembly",
-      "version": "10.0.13",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly@10.0.13",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly@10.0.13",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly@10.0.16",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -728,9 +728,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.WebAssembly.Authentication",
-      "version": "10.0.13",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Authentication@10.0.13",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Authentication@10.0.13",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Authentication@10.0.16",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Authentication@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -750,9 +750,9 @@
     {
       "type": "library",
       "name": "Microsoft.AspNetCore.Components.WebAssembly.Authentication",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Authentication@11.0.0",
-      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Authentication@11.0.0",
+      "version": "11.0.1",
+      "bom-ref": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Authentication@11.0.1",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Components.WebAssembly.Authentication@11.0.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -1432,9 +1432,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Caching.Abstractions",
-      "version": "10.0.13",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Caching.Abstractions@10.0.13",
-      "purl": "pkg:nuget/Microsoft.Extensions.Caching.Abstractions@10.0.13",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Caching.Abstractions@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Caching.Abstractions@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -1454,31 +1454,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Caching.Memory",
-      "version": "10.0.13",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Caching.Memory@10.0.13",
-      "purl": "pkg:nuget/Microsoft.Extensions.Caching.Memory@10.0.13",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lyraeuropa:license-kind",
-          "value": "expression"
-        },
-        {
-          "name": "lyraeuropa:lock-files",
-          "value": "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "Microsoft.Extensions.Caching.Memory",
-      "version": "11.0.0",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Caching.Memory@11.0.0",
-      "purl": "pkg:nuget/Microsoft.Extensions.Caching.Memory@11.0.0",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Caching.Memory@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Caching.Memory@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -1513,7 +1491,7 @@
         },
         {
           "name": "lyraeuropa:lock-files",
-          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
+          "value": "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json;tests/LyraEuropa.Blazor.Tests/packages.lock.json"
         }
       ]
     },
@@ -1674,9 +1652,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration.FileExtensions",
-      "version": "10.0.14",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.FileExtensions@10.0.14",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.FileExtensions@10.0.14",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.FileExtensions@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.FileExtensions@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -1718,9 +1696,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.Configuration.Json",
-      "version": "10.0.14",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.Json@10.0.14",
-      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.Json@10.0.14",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Configuration.Json@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.Configuration.Json@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2004,9 +1982,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.FileProviders.Abstractions",
-      "version": "10.0.14",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileProviders.Abstractions@10.0.14",
-      "purl": "pkg:nuget/Microsoft.Extensions.FileProviders.Abstractions@10.0.14",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileProviders.Abstractions@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.FileProviders.Abstractions@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2070,9 +2048,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.FileProviders.Physical",
-      "version": "10.0.14",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileProviders.Physical@10.0.14",
-      "purl": "pkg:nuget/Microsoft.Extensions.FileProviders.Physical@10.0.14",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileProviders.Physical@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.FileProviders.Physical@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2114,9 +2092,9 @@
     {
       "type": "library",
       "name": "Microsoft.Extensions.FileSystemGlobbing",
-      "version": "10.0.14",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileSystemGlobbing@10.0.14",
-      "purl": "pkg:nuget/Microsoft.Extensions.FileSystemGlobbing@10.0.14",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.FileSystemGlobbing@10.0.16",
+      "purl": "pkg:nuget/Microsoft.Extensions.FileSystemGlobbing@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -2711,9 +2689,9 @@
     {
       "type": "library",
       "name": "Microsoft.JSInterop.WebAssembly",
-      "version": "10.0.13",
-      "bom-ref": "pkg:nuget/Microsoft.JSInterop.WebAssembly@10.0.13",
-      "purl": "pkg:nuget/Microsoft.JSInterop.WebAssembly@10.0.13",
+      "version": "10.0.16",
+      "bom-ref": "pkg:nuget/Microsoft.JSInterop.WebAssembly@10.0.16",
+      "purl": "pkg:nuget/Microsoft.JSInterop.WebAssembly@10.0.16",
       "licenses": [
         {
           "expression": "MIT"
@@ -3176,9 +3154,9 @@
     {
       "type": "library",
       "name": "Microsoft.Web.WebView2",
-      "version": "1.0.4370.26",
-      "bom-ref": "pkg:nuget/Microsoft.Web.WebView2@1.0.4370.26",
-      "purl": "pkg:nuget/Microsoft.Web.WebView2@1.0.4370.26",
+      "version": "1.0.4443.33",
+      "bom-ref": "pkg:nuget/Microsoft.Web.WebView2@1.0.4443.33",
+      "purl": "pkg:nuget/Microsoft.Web.WebView2@1.0.4443.33",
       "licenses": [
         {
           "license": {
@@ -3197,7 +3175,7 @@
         },
         {
           "name": "lyraeuropa:license-file",
-          "value": "docs/third-party-licenses/Microsoft.Web.WebView2--1.0.4370.26--LICENSE.txt"
+          "value": "docs/third-party-licenses/Microsoft.Web.WebView2--1.0.4443.33--LICENSE.txt"
         },
         {
           "name": "lyraeuropa:license-file-sha256",

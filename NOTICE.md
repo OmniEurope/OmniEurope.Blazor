@@ -6,11 +6,11 @@ The license texts distributed in the third-party packages are kept under `docs/t
 
 | Package | Version | Declared license | Kind | Local source |
 |---|---:|---|---|---|
-| `AngleSharp` | `1.11.1` | MIT | `expression` | - |
-| `AngleSharp.Css` | `1.6.0` | MIT | `expression` | - |
+| `AngleSharp` | `1.11.4` | MIT | `expression` | - |
+| `AngleSharp.Css` | `1.6.2` | MIT | `expression` | - |
 | `AngleSharp.Diffing` | `1.1.1` | MIT | `expression` | - |
 | `BouncyCastle.Cryptography` | `2.7.0` | MIT | `expression` | - |
-| `bunit` | `2.15.2` | MIT | `expression` | - |
+| `bunit` | `2.16.3` | MIT | `expression` | - |
 | `coverlet.MTP` | `10.1.1` | MIT | `expression` | - |
 | `Docker.DotNet.Enhanced` | `4.3.3` | MIT | `expression` | - |
 | `Docker.DotNet.Enhanced.Handler.Abstractions` | `4.3.3` | MIT | `expression` | - |
@@ -19,7 +19,7 @@ The license texts distributed in the third-party packages are kept under `docs/t
 | `Docker.DotNet.Enhanced.NPipe` | `4.3.3` | MIT | `expression` | - |
 | `Docker.DotNet.Enhanced.Unix` | `4.3.3` | MIT | `expression` | - |
 | `Docker.DotNet.Enhanced.X509` | `4.3.3` | MIT | `expression` | - |
-| `HtmlSanitizer` | `11.0.90` | MIT | `expression` | - |
+| `HtmlSanitizer` | `11.0.113` | MIT | `expression` | - |
 | `Humanizer.Core` | `3.0.10` | MIT | `expression` | - |
 | `Microsoft.ApplicationInsights` | `2.23.0` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.App.Internal.Assets` | `11.0.1` | MIT | `expression` | - |
@@ -29,17 +29,17 @@ The license texts distributed in the third-party packages are kept under `docs/t
 | `Microsoft.AspNetCore.Components` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.Analyzers` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.Analyzers` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.AspNetCore.Components.Authorization` | `10.0.13` | MIT | `expression` | - |
-| `Microsoft.AspNetCore.Components.Authorization` | `11.0.0` | MIT | `expression` | - |
+| `Microsoft.AspNetCore.Components.Authorization` | `10.0.16` | MIT | `expression` | - |
+| `Microsoft.AspNetCore.Components.Authorization` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.Forms` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.Forms` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.Gateway` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.Web` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.Web` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.AspNetCore.Components.WebAssembly` | `10.0.13` | MIT | `expression` | - |
+| `Microsoft.AspNetCore.Components.WebAssembly` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebAssembly` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.AspNetCore.Components.WebAssembly.Authentication` | `10.0.13` | MIT | `expression` | - |
-| `Microsoft.AspNetCore.Components.WebAssembly.Authentication` | `11.0.0` | MIT | `expression` | - |
+| `Microsoft.AspNetCore.Components.WebAssembly.Authentication` | `10.0.16` | MIT | `expression` | - |
+| `Microsoft.AspNetCore.Components.WebAssembly.Authentication` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebAssembly.Server` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebView` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.AspNetCore.Components.WebView.Maui` | `11.0.20` | MIT | `expression` | - |
@@ -70,9 +70,8 @@ The license texts distributed in the third-party packages are kept under `docs/t
 | `Microsoft.EntityFrameworkCore.Analyzers` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.EntityFrameworkCore.Design` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.EntityFrameworkCore.Relational` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.Extensions.Caching.Abstractions` | `10.0.13` | MIT | `expression` | - |
-| `Microsoft.Extensions.Caching.Memory` | `10.0.13` | MIT | `expression` | - |
-| `Microsoft.Extensions.Caching.Memory` | `11.0.0` | MIT | `expression` | - |
+| `Microsoft.Extensions.Caching.Abstractions` | `10.0.16` | MIT | `expression` | - |
+| `Microsoft.Extensions.Caching.Memory` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.Extensions.Caching.Memory` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Configuration` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.Extensions.Configuration` | `11.0.1` | MIT | `expression` | - |
@@ -81,9 +80,9 @@ The license texts distributed in the third-party packages are kept under `docs/t
 | `Microsoft.Extensions.Configuration.Binder` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Configuration.CommandLine` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Configuration.EnvironmentVariables` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.Extensions.Configuration.FileExtensions` | `10.0.14` | MIT | `expression` | - |
+| `Microsoft.Extensions.Configuration.FileExtensions` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.Extensions.Configuration.FileExtensions` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.Extensions.Configuration.Json` | `10.0.14` | MIT | `expression` | - |
+| `Microsoft.Extensions.Configuration.Json` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.Extensions.Configuration.Json` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Configuration.UserSecrets` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.DependencyInjection` | `10.0.16` | MIT | `expression` | - |
@@ -96,12 +95,12 @@ The license texts distributed in the third-party packages are kept under `docs/t
 | `Microsoft.Extensions.Diagnostics.HealthChecks` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.Extensions.FileProviders.Abstractions` | `10.0.14` | MIT | `expression` | - |
+| `Microsoft.Extensions.FileProviders.Abstractions` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.Extensions.FileProviders.Composite` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.FileProviders.Embedded` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.Extensions.FileProviders.Physical` | `10.0.14` | MIT | `expression` | - |
+| `Microsoft.Extensions.FileProviders.Physical` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.Extensions.FileProviders.Physical` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.Extensions.FileSystemGlobbing` | `10.0.14` | MIT | `expression` | - |
+| `Microsoft.Extensions.FileSystemGlobbing` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.Extensions.FileSystemGlobbing` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Hosting` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Extensions.Identity.Core` | `10.0.16` | MIT | `expression` | - |
@@ -128,7 +127,7 @@ The license texts distributed in the third-party packages are kept under `docs/t
 | `Microsoft.IO.RecyclableMemoryStream` | `3.0.1` | MIT | `expression` | - |
 | `Microsoft.JSInterop` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.JSInterop` | `11.0.1` | MIT | `expression` | - |
-| `Microsoft.JSInterop.WebAssembly` | `10.0.13` | MIT | `expression` | - |
+| `Microsoft.JSInterop.WebAssembly` | `10.0.16` | MIT | `expression` | - |
 | `Microsoft.JSInterop.WebAssembly` | `11.0.1` | MIT | `expression` | - |
 | `Microsoft.Maui.Controls` | `11.0.20` | MIT | `expression` | - |
 | `Microsoft.Maui.Controls.Build.Tasks` | `11.0.20` | MIT | `expression` | - |
@@ -149,7 +148,7 @@ The license texts distributed in the third-party packages are kept under `docs/t
 | `Microsoft.Testing.Platform` | `2.5.3` | MIT | `expression` | - |
 | `Microsoft.Testing.Platform.MSBuild` | `2.5.3` | MIT | `expression` | - |
 | `Microsoft.VisualStudio.SolutionPersistence` | `1.0.52` | MIT | `expression` | - |
-| `Microsoft.Web.WebView2` | `1.0.4370.26` | LICENSE.txt | `file` | `docs/third-party-licenses/Microsoft.Web.WebView2--1.0.4370.26--LICENSE.txt` |
+| `Microsoft.Web.WebView2` | `1.0.4443.33` | LICENSE.txt | `file` | `docs/third-party-licenses/Microsoft.Web.WebView2--1.0.4443.33--LICENSE.txt` |
 | `Microsoft.Win32.Registry` | `5.0.0` | MIT | `expression` | - |
 | `Microsoft.Windows.AI.MachineLearning` | `2.1.74` | license.txt | `file` | `docs/third-party-licenses/Microsoft.Windows.AI.MachineLearning--2.1.74--license.txt` |
 | `Microsoft.Windows.SDK.BuildTools` | `10.0.28000.2705` | https://aka.ms/WinSDKLicenseURL | `url` | - |

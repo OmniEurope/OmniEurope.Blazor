@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-12-09",
+  "reviewedAt": "2026-12-30",
   "packages": {
     "bunit": {
-      "version": "2.15.2",
+      "version": "2.16.3",
       "status": "latest-stable",
       "source": "https://www.nuget.org/packages/bunit/"
     },
@@ -13,7 +13,7 @@
       "source": "https://www.nuget.org/packages/coverlet.MTP/"
     },
     "HtmlSanitizer": {
-      "version": "11.0.90",
+      "version": "11.0.113",
       "status": "latest-stable",
       "source": "https://www.nuget.org/packages/HtmlSanitizer/"
     },
@@ -65,7 +65,7 @@
       "source": "https://www.nuget.org/packages/Microsoft.AspNetCore.Components.WebView/"
     },
     "Microsoft.Web.WebView2": {
-      "version": "1.0.4370.26",
+      "version": "1.0.4443.33",
       "status": "latest-stable",
       "source": "https://www.nuget.org/packages/Microsoft.Web.WebView2/"
     },
