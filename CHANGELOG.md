@@ -4,6 +4,12 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ## [Unreleased]
 
+### Changed
+
+- The package asks for `HtmlSanitizer` 11.0.113 (from 11.0.90): a project that pins `HtmlSanitizer` itself below that
+  version must raise it, or its restore fails with NU1605. Tests and the Hybrid sample: bUnit 2.16.3 and WebView2
+  1.0.4443.33.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added

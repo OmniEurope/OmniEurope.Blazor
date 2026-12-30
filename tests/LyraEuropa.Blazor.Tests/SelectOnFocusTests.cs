@@ -33,7 +33,16 @@ public sealed class SelectOnFocusTests : LyraBunitContext
 
     private sealed record Field(IRenderedComponent<IComponent> Rendered, Action<bool> SetSelectOnFocus, Func<ValueTask> Dispose)
     {
-        public string ElementReference => Rendered.Find("input,textarea").GetAttribute("blazor:elementReference")!;
+        // bUnit writes the id of a captured reference on the element when it inserts it: read it right after that render.
+        // The element keeps it, and a later render that leaves the element in place no longer writes it in the markup.
+        public string ElementReference { get; } = ReferenceOf(Rendered);
+
+        private static string ReferenceOf(IRenderedComponent<IComponent> rendered)
+        {
+            var id = rendered.Find("input,textarea").GetAttribute("blazor:elementReference");
+            Assert.False(string.IsNullOrEmpty(id));
+            return id!;
+        }
     }
 
     private Field RenderField(string kind, bool? initial) => kind switch
