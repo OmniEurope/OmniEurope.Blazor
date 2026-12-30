@@ -31,6 +31,10 @@ public partial class LyraCodeEditor
     private int _line = 1;
     private int _column = 1;
     private bool _disposed;
+    // Set once the script is released: until then, what was typed before the removal still reaches the value.
+    private bool _released;
+    // Set while the editor is open and, once it locks, until the script handed over what was typed before the lock.
+    private bool _takesInput;
 
     [Inject]
     private IJSRuntime JSRuntime { get; set; } = default!;
@@ -198,10 +202,11 @@ public partial class LyraCodeEditor
     {
         // Claimed before the await, so a render arriving meanwhile does not mount a second editor.
         Monaco.Mounted = true;
+        _takesInput = !IsLocked;
         _bridge ??= DotNetObjectReference.Create(CreateInteropBridge());
         _editorValue = CurrentValue ?? string.Empty;
         _appliedOptions = OptionsSignature();
-        if (!await module.InvokeAsync<bool>("mount", _host, _bridge, Options(_editorValue)))
+        if (!await module.InvokeAsync<bool>("mount", _host, _bridge, Options(_editorValue), _host.Id))
         {
             Monaco.Mounted = false;
             _phase = CodePhase.Failed;
@@ -224,6 +229,8 @@ public partial class LyraCodeEditor
         {
             _appliedOptions = signature;
             await module.InvokeVoidAsync("configure", _host, Options(null));
+            // The script sent what was typed before a lock ahead of this answer.
+            _takesInput = !IsLocked;
         }
     }
 
@@ -240,11 +247,15 @@ public partial class LyraCodeEditor
         StateHasChanged();
     }
 
-    private Task UnmountAsync() => Monaco.UnmountAsync("dispose", _host);
+    private Task UnmountAsync() => Monaco.UnmountAsync("dispose", _host, TakeCodeAsync);
+
+    // What the script reports or hands over, also while the editor is being removed.
+    private Task TakeCodeAsync(string value) =>
+        LyraGuardedDispatch.RunAsync(InvokeAsync, () => _released, StateHasChanged, () => HandleCodeChangedAsync(value));
 
     // The bridge receives only the handlers it forwards to, so it does not depend on this component.
     internal CodeEditorInteropBridge CreateInteropBridge() => new(
-        value => DispatchAsync(() => HandleCodeChangedAsync(value)),
+        TakeCodeAsync,
         (line, column) => DispatchAsync(() => HandleCursorChanged(line, column)),
         (name, target, line) => DispatchAsync(() => HandleLinkActivationAsync(new LyraCodeEditorLinkEventArgs(name, target, line))));
 
@@ -254,7 +265,7 @@ public partial class LyraCodeEditor
 
     internal Task HandleCodeChangedAsync(string value)
     {
-        if (IsLocked)
+        if (IsLocked && !_takesInput)
         {
             return Task.CompletedTask;
         }
@@ -320,9 +331,14 @@ public partial class LyraCodeEditor
     }
 
     /// <summary>
-    /// Releases the form subscription, disposes the Monaco editor and its module, and the script's
-    /// reference to the component; a lost circuit is ignored.
+    /// Hands what was typed and not reported yet to the bound value, then releases the form subscription, the
+    /// Monaco editor and its module, and the script's reference to the component; a lost circuit is ignored.
     /// </summary>
+    /// <remarks>
+    /// The text comes from the page, so <c>ValueChanged</c> is raised after the removal, and never when nothing was pending. A parent
+    /// removed as well still gets it: its callback runs and its render request is ignored. An exception thrown by the
+    /// host's own callback propagates as it does on any keystroke.
+    /// </remarks>
     /// <returns>A task that completes once the editor is released.</returns>
     public async ValueTask DisposeAsync()
     {
@@ -330,9 +346,16 @@ public partial class LyraCodeEditor
         // Blazor calls only DisposeAsync on a component that has both: the form subscription of
         // InputBase is released through its own Dispose.
         ((IDisposable)this).Dispose();
-        await Monaco.ReleaseAsync("dispose", _host);
+        try
+        {
+            await Monaco.ReleaseAsync("dispose", _host, TakeCodeAsync);
+        }
+        finally
+        {
+            _released = true;
+            _bridge?.Dispose();
+        }
 
-        _bridge?.Dispose();
         GC.SuppressFinalize(this);
     }
 

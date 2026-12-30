@@ -16,17 +16,19 @@
 // the events, the selection reports and every export .NET calls. The document model and its
 // normalisation live in ./html-editor/model.js, the formatting commands in commands.js, the table
 // editing in tables.js, the key combinations in shortcut.js, the text an extension proposes after the caret in suggestions.js and the
-// passages a proofreader flags in proofreading.js.
+// passages a proofreader flags in proofreading.js; selection.js describes the selection to .NET.
 import {
-    editors, allowedClasses, normalise, elementOf, caretOffset, placeCaret, joinInstead, insertHtmlAt, editorState, openSurface, cancelCharacterSearchEscape
+    editors, allowedClasses, normalise, caretOffset, placeCaret, joinInstead, insertHtmlAt, editorState, openSurface, cancelCharacterSearchEscape
 } from './html-editor/model.js';
 import { describe, apply, readClipboard } from './html-editor/commands.js';
+import { startElement, describeSelection, describeNode } from './html-editor/selection.js';
 import { startDrag, endDrag, placeDrop } from './html-editor/dragging.js';
 import { moveBetweenCells } from './html-editor/tables.js';
 import { combination } from './html-editor/shortcut.js';
 import { requestSuggestion, clearSuggestion, acceptSuggestion } from './html-editor/suggestions.js';
 import { circuitDown, notify } from './shared/notify.js';
 import { announceEdit } from './shared/unsaved-input.js';
+import { onReaderActs } from './shared/pending-input.js';
 import { requestProofreading, proofreadAgain, clearProofreading, issueAt, replaceIssue, ignoreIssue } from './html-editor/proofreading.js';
 // The toolbar held to a number of rows, and the package tooltips of its controls.
 export { fitToolbar, unfit as unfitToolbar } from './html-editor/toolbar.js';
@@ -34,18 +36,25 @@ export { installPackageTooltips, uninstallPackageTooltips } from './lyra-tooltip
 
 const inputDelay = 250;
 const selectionDelay = 120;
+// The mounted surfaces by the key .NET gave at the mount: once Blazor took a surface out of the page, the reference
+// .NET passes reads null here, and the key still finds what was typed in it.
+const surfaces = new Map();
 
 // The surface arrives from Blazor not editable and aria-busy (Blazor renders it before this module
 // loads): it opens it only here, once its content and listeners are in place, so nothing typed before
 // the mount can be overwritten by it. data-lyra-ready="true" is the public signal that it is ready;
 // the next render of the component writes the same attributes.
-export function mount(surface, dotnet, html, options, editable = true) {
+export function mount(surface, dotnet, html, options, editable = true, key = null) {
     if (!surface || editors.has(surface)) {
         return;
     }
 
     const state = editorState(surface, dotnet);
     editors.set(surface, state);
+    if (key) {
+        surfaces.set(key, surface);
+    }
+
     configure(surface, options);
     // nosemgrep - html is the value .NET sanitised with LyraHtmlSanitizer (Clean) before sending it; the surface is a contenteditable the sanitiser output is meant for.
     surface.innerHTML = html ?? '';
@@ -65,6 +74,12 @@ export function mount(surface, dotnet, html, options, editable = true) {
     listen(state, surface, 'keydown', event => keydown(state, event));
     listen(state, surface, 'beforeinput', event => beforeInput(state, event));
     listen(state, surface, 'focusout', () => flush(state));
+    // Escape on a proposed text only dismisses it (keydown below), and sending would dismiss it first.
+    state.stopActs = onReaderActs(event => {
+        if (state.timer && !(event.key === 'Escape' && state.suggestion)) {
+            send(state);
+        }
+    });
     // The search of the special characters sits beside the surface, in the same frame: Escape there gives the focus back.
     listen(state, surface.closest('.lyra-html-editor') ?? surface, 'keydown', event => cancelCharacterSearchEscape(event, () => restore(state)));
 
@@ -116,18 +131,11 @@ export function read(surface) {
         return null;
     }
 
-    window.clearTimeout(state.timer);
-    state.timer = 0;
-    tidy(surface);
-    // A surface untouched since it was drawn or last reported is not a change: the browser's own
-    // serialisation of the value must not come back as an edit the user never made.
-    const html = surface.innerHTML;
-    if (html === state.sent) {
-        return null;
+    const html = takeUnsent(state);
+    if (html !== null) {
+        announceEdit(surface);
     }
 
-    state.sent = html;
-    announceEdit(surface);
     return html;
 }
 
@@ -456,26 +464,17 @@ function matchesSafely(node, selector) {
     }
 }
 
-// The element a range starts in; a range that selects exactly one element (a right-clicked note)
-// starts in that element rather than in its parent.
-function startElement(range) {
-    if (range.startContainer === range.endContainer && range.endOffset - range.startOffset === 1) {
-        const selected = range.startContainer.childNodes[range.startOffset];
-        if (selected?.nodeType === Node.ELEMENT_NODE) {
-            return selected;
-        }
-    }
-
-    return elementOf(range.startContainer);
-}
-
-export function dispose(surface) {
-    const state = editors.get(surface);
+// Returns what was typed and not sent yet, or null: the component hands it to the bound value as it leaves.
+export function dispose(surface, key = null) {
+    const element = surface ?? surfaces.get(key);
+    surfaces.delete(key);
+    const state = editors.get(element);
     if (!state) {
-        return;
+        return null;
     }
 
-    window.clearTimeout(state.timer);
+    const pending = state.timer ? takeUnsent(state) : null;
+    state.stopActs();
     window.clearTimeout(state.selectionTimer);
     window.clearTimeout(state.suggestTimer);
     clearSuggestion(state);
@@ -484,7 +483,8 @@ export function dispose(surface) {
         target.removeEventListener(type, handler);
     }
 
-    editors.delete(surface);
+    editors.delete(element);
+    return pending;
 }
 
 function listen(state, target, type, handler) {
@@ -505,22 +505,31 @@ function schedule(state) {
     state.timer = window.setTimeout(() => send(state), inputDelay);
 }
 
-function send(state) {
+// The document when it differs from the one last drawn or reported, marked as reported; otherwise null: the
+// browser's own serialisation of the value must not come back as an edit the user never made.
+function takeUnsent(state) {
+    window.clearTimeout(state.timer);
     state.timer = 0;
     tidy(state.surface);
     const html = state.surface.innerHTML;
     if (html === state.sent) {
-        return;
+        return null;
     }
 
     state.sent = html;
-    notify(state.dotnet, 'OnVisualInput', html);
+    return html;
+}
+
+function send(state) {
+    const html = takeUnsent(state);
+    if (html !== null) {
+        notify(state.dotnet, 'OnVisualInput', html);
+    }
 }
 
 function flush(state) {
     clearSuggestion(state);
     if (state.timer) {
-        window.clearTimeout(state.timer);
         send(state);
     }
 }
@@ -648,6 +657,7 @@ function beforeInput(state, event) {
     if (joinInstead(state.surface, event)) {
         event.preventDefault();
         tidy(state.surface);
+        announceEdit(state.surface);
         schedule(state);
     }
 }
@@ -727,45 +737,6 @@ function sendSelection(state) {
 
     state.selectionKey = payload;
     notify(state.dotnet, 'OnSelectionChanged', payload);
-}
-
-// {"collapsed":bool,"ancestors":[{"tag","classes","data"}]}: the elements holding the start of the
-// selection, innermost first, up to the surface, which is left out; null outside the surface.
-function describeSelection(surface) {
-    const selection = document.getSelection();
-    if (!selection || selection.rangeCount === 0) {
-        return null;
-    }
-
-    const range = selection.getRangeAt(0);
-    if (!surface.contains(range.commonAncestorContainer)) {
-        return null;
-    }
-
-    const ancestors = [];
-    for (let node = startElement(range); node && node !== surface && surface.contains(node); node = node.parentElement) {
-        ancestors.push(describeNode(node));
-    }
-
-    return JSON.stringify({ collapsed: range.collapsed, ancestors });
-}
-
-// One element as .NET reads a selection node: tag, classes, data-* attributes, and a cell's spans.
-function describeNode(node) {
-    const data = {};
-    for (const attribute of node.attributes) {
-        if (attribute.name.startsWith('data-')) {
-            data[attribute.name] = attribute.value;
-        }
-    }
-
-    const described = { tag: node.tagName.toLowerCase(), classes: [...node.classList], data };
-    if (node.matches('td,th')) {
-        described.colspan = node.colSpan || 1;
-        described.rowspan = node.rowSpan || 1;
-    }
-
-    return described;
 }
 
 // normalise() keeping the caret where it was, counted in characters, when it had to move a block.

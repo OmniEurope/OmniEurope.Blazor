@@ -252,7 +252,7 @@ public sealed class HtmlEditorVisualTests : LyraBunitContext
     {
         var module = JSInterop.SetupModule(ModulePath);
         module.Setup<string?>("read", _ => true).SetResult("<p>Tapé à l'instant</p>");
-        module.SetupVoid("dispose", _ => true).SetVoidResult();
+        module.Setup<string?>("dispose", _ => true).SetResult(null);
         var value = "<p>Bonjour</p>";
         var mode = LyraHtmlEditorMode.Visual;
         var editor = Render<LyraHtmlEditor>(parameters => parameters

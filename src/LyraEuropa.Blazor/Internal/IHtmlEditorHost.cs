@@ -12,6 +12,12 @@ internal interface IHtmlEditorHost : IHtmlEditorDocument
     /// <summary>Whether the value is closed to editing, read-only or disabled.</summary>
     bool IsLocked { get; }
 
+    /// <summary>
+    /// Whether text the reader typed is taken: while the editor is open and, once it locks, until the script handed over
+    /// what was typed before the lock. Nothing else changes the value of a locked editor.
+    /// </summary>
+    bool TakesInput { get; }
+
     /// <summary>Whether the editor is disabled.</summary>
     bool Disabled { get; }
 

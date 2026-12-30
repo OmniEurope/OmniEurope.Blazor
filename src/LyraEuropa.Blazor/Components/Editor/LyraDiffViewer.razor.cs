@@ -31,6 +31,10 @@ public partial class LyraDiffViewer
     private string? _appliedOptions;
     private string? _appliedHeight;
     private bool _disposed;
+    // Set once the script is released: until then, what was typed before the removal still reaches ModifiedChanged.
+    private bool _released;
+    // Set while the editor is open and, once it locks, until the script handed over what was typed before the lock.
+    private bool _takesInput;
 
     /// <summary>The text before the change, on the left or struck through.</summary>
     [Parameter] public string Original { get; set; } = string.Empty;
@@ -262,10 +266,11 @@ public partial class LyraDiffViewer
     {
         // Claimed before the await, so a render arriving meanwhile does not mount a second editor.
         Monaco.Mounted = true;
+        _takesInput = !IsLocked;
         _bridge ??= DotNetObjectReference.Create(new DiffViewerInteropBridge(HandleModifiedChangedAsync));
         (_shownOriginal, _shownModified) = (Original ?? string.Empty, Modified ?? string.Empty);
         _appliedOptions = OptionsSignature();
-        if (!await module.InvokeAsync<bool>("mountDiff", _host, _bridge, Options(_shownOriginal, _shownModified)))
+        if (!await module.InvokeAsync<bool>("mountDiff", _host, _bridge, Options(_shownOriginal, _shownModified), _host.Id))
         {
             Monaco.Mounted = false;
             _phase = DiffPhase.Failed;
@@ -293,6 +298,8 @@ public partial class LyraDiffViewer
         {
             _appliedOptions = signature;
             await module.InvokeVoidAsync("configureDiff", _host, Options(null, null));
+            // The script sent what was typed before a lock ahead of this answer.
+            _takesInput = !IsLocked;
         }
     }
 
@@ -309,11 +316,11 @@ public partial class LyraDiffViewer
         StateHasChanged();
     }
 
-    private Task UnmountAsync() => Monaco.UnmountAsync("disposeDiff", _host);
+    private Task UnmountAsync() => Monaco.UnmountAsync("disposeDiff", _host, HandleModifiedChangedAsync);
 
     private Task HandleModifiedChangedAsync(string value) => InvokeAsync(async () =>
     {
-        if (_disposed || IsLocked)
+        if (_released || (IsLocked && !_takesInput) || string.Equals(value, _shownModified, StringComparison.Ordinal))
         {
             return;
         }
@@ -340,14 +347,29 @@ public partial class LyraDiffViewer
         '\u001F',
         EffectiveLanguage, IsLocked.ToString(), Unified.ToString(), EffectiveOriginalLabel, EffectiveModifiedLabel);
 
-    /// <summary>Disposes the Monaco diff editor and its module, and the script's reference to the component; a lost circuit is ignored.</summary>
+    /// <summary>
+    /// Hands what was typed and not reported yet to <see cref="ModifiedChanged"/>, then releases the Monaco diff editor
+    /// and its module, and the script's reference to the component; a lost circuit is ignored.
+    /// </summary>
+    /// <remarks>
+    /// The text comes from the page, so <see cref="ModifiedChanged"/> is raised after the removal, and never when nothing was pending. A parent
+    /// removed as well still gets it: its callback runs and its render request is ignored. An exception thrown by the
+    /// host's own callback propagates as it does on any keystroke.
+    /// </remarks>
     /// <returns>A task that completes once the editor is released.</returns>
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
-        await Monaco.ReleaseAsync("disposeDiff", _host);
+        try
+        {
+            await Monaco.ReleaseAsync("disposeDiff", _host, HandleModifiedChangedAsync);
+        }
+        finally
+        {
+            _released = true;
+            _bridge?.Dispose();
+        }
 
-        _bridge?.Dispose();
         GC.SuppressFinalize(this);
     }
 

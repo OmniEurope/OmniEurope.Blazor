@@ -20,7 +20,7 @@ public sealed class DiffViewerNavigationTests : LyraBunitContext
         var module = JSInterop.SetupMonacoLoad(loaded: true);
         module.Setup<bool>("mountDiff", _ => true).SetResult(true);
         module.SetupVoid("goToDiff", _ => true).SetVoidResult();
-        module.SetupVoid("disposeDiff", _ => true).SetVoidResult();
+        module.Setup<System.Text.Json.JsonElement>("disposeDiff", _ => true).SetResult(default);
         return module;
     }
 

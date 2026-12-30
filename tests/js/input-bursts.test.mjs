@@ -65,11 +65,12 @@ globalThis.document = {
     addEventListener: (type, listener) => pageListeners.set(listener, type),
     removeEventListener: (type, listener) => pageListeners.delete(listener)
 };
-const press = () => {
-    for (const [listener, type] of [...pageListeners]) {
-        if (type === 'pointerdown') listener({ type });
+const onPage = (type, init = {}) => {
+    for (const [listener, heard] of [...pageListeners]) {
+        if (heard === type) listener({ type, ...init });
     }
 };
+const press = () => onPage('pointerdown');
 
 globalThis.HTMLTextAreaElement = FakeTextArea;
 globalThis.Event = class extends FakeEvent {};
@@ -207,11 +208,36 @@ test('a shortcut hands the held text to the page at once, a plain key keeps hold
     advance(1000);
     area.type('a');
 
-    area.fire('keydown', { key: 'b' });
+    onPage('keydown', { key: 'b' });
+    onPage('keydown', { key: '@', ctrlKey: true, altKey: true, getModifierState: name => name === 'AltGraph' });
+    assert.deepEqual(area.pageSaw, [], 'AltGr types a character');
+
+    onPage('keydown', { key: 's', ctrlKey: true });
+    assert.deepEqual(area.pageSaw, ['a']);
+});
+
+test('Escape hands the held text to the page at once', () => {
+    const area = watched();
+    area.type('a');
+
+    onPage('keydown', { key: 'Escape' });
+
+    assert.deepEqual(area.pageSaw, ['a']);
+});
+
+test('a text area taken out of the page keeps its text for .NET, which finds it by its key', () => {
+    const area = new FakeTextArea();
+    holdInputBursts(area, 150, 'key-1');
+    area.type('last words');
+    area.isConnected = false;
+
+    // Nobody hears its events any more: neither the pause nor a blur may use the text up.
+    advance(1000);
+    area.fire('blur');
     assert.deepEqual(area.pageSaw, []);
 
-    area.fire('keydown', { key: 's', ctrlKey: true });
-    assert.deepEqual(area.pageSaw, ['a']);
+    assert.equal(takeHeldInput(null, 'key-1'), 'last words');
+    assert.equal(takeHeldInput(null, 'key-1'), null);
 });
 
 test('takeHeldInput also stops listening to the page', () => {

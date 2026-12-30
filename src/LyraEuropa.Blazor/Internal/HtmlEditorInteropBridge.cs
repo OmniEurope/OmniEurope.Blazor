@@ -9,7 +9,7 @@ internal sealed class HtmlEditorInteropBridge(IHtmlEditorHost owner)
 {
     /// <summary>The surface changed: typing, a paste, a drop. The HTML is sanitised before it is kept.</summary>
     [JSInvokable]
-    public Task OnVisualInput(string html) => owner.DispatchAsync(() => owner.HandleVisualInputAsync(html));
+    public Task OnVisualInput(string html) => owner.HandleVisualInputAsync(html);
 
     /// <summary>The formatting at the caret changed, as <c>marks|block|align|size</c>.</summary>
     [JSInvokable]

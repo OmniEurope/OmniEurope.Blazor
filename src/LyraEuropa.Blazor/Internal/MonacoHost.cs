@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
@@ -100,35 +102,56 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
         return await Module!.InvokeAsync<bool>("load", monacoPath, CultureInfo.CurrentUICulture.Name, LoadTimeoutMilliseconds);
     }
 
-    /// <summary>Disposes the mounted editor, if any, through the script's <paramref name="disposeMethod"/>.</summary>
-    internal async Task UnmountAsync(string disposeMethod, ElementReference host)
+    /// <summary>
+    /// Disposes the mounted editor, if any, through the script's <paramref name="disposeMethod"/>, and gives what was
+    /// typed in it and not reported yet to <paramref name="handOver"/>.
+    /// </summary>
+    internal async Task UnmountAsync(string disposeMethod, ElementReference host, Func<string, Task> handOver)
     {
-        if (Mounted && Module is not null)
-        {
-            Mounted = false;
-            await Module.InvokeVoidAsync(disposeMethod, host);
-        }
-
+        var mounted = Mounted;
         Mounted = false;
+        if (mounted && Module is not null && await DisposeEditorAsync(Module, disposeMethod, host) is { } pending)
+        {
+            await handOver(pending);
+        }
     }
 
-    /// <summary>Disposes the mounted editor and the module; a lost circuit is ignored.</summary>
-    internal async Task ReleaseAsync(string disposeMethod, ElementReference host)
+    /// <summary>
+    /// Disposes the mounted editor, gives what was typed in it and not reported yet to <paramref name="handOver"/>,
+    /// then releases the module. A lost circuit is ignored: the text went with the page.
+    /// </summary>
+    internal async Task ReleaseAsync(string disposeMethod, ElementReference host, Func<string, Task> handOver)
     {
         if (Module is null)
         {
             return;
         }
 
-        // A lost circuit ends the call here: the circuit is already gone, and the editor with it.
-        _ = await ScriptCall.ReleaseAsync(async () =>
+        try
         {
+            string? pending = null;
             if (Mounted)
             {
-                await Module.InvokeVoidAsync(disposeMethod, host);
+                _ = await ScriptCall.ReleaseAsync(async () => pending = await DisposeEditorAsync(Module, disposeMethod, host));
             }
 
-            await Module.DisposeAsync();
-        });
+            // Outside the release, which ignores the end of the page: a failure of the host's own callback is not one.
+            if (pending is not null)
+            {
+                await handOver(pending);
+            }
+        }
+        finally
+        {
+            _ = await ScriptCall.ReleaseAsync(() => Module.DisposeAsync().AsTask());
+        }
+    }
+
+    // The key is the id Blazor gave the element at its render: it still names the host once it left the page. The
+    // answer is read as any JSON: the module of a host (InteropModulePath) may return nothing, or something else.
+    private static async Task<string?> DisposeEditorAsync(IJSObjectReference module, string disposeMethod, ElementReference host)
+    {
+        var answer = await module.InvokeAsync<JsonElement>(disposeMethod, host, host.Id);
+        return answer.ValueKind == JsonValueKind.String ? answer.GetString() : null;
     }
 }

@@ -15,6 +15,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
 
     private readonly HtmlEditorPreview _preview = new();
     private const int QuietMilliseconds = 150;
+    private IJSObjectReference? _module;
 
     /// <summary>The markup under the text area: the value sanitised, again only when it or the policy changed.</summary>
     internal string PreviewOf(string? value, LyraHtmlSanitizerPolicy? policy, bool isSanitized) => _preview.Of(value, policy, isSanitized);
@@ -28,24 +29,81 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
             return;
         }
 
-        await using var module = await LyraScriptModule.ImportAsync(javaScript, InteropModulePath);
-        await module.InvokeVoidAsync("holdInputBursts", owner.SourceElement, QuietMilliseconds);
+        if (await ModuleAsync() is { } module)
+        {
+            await module.InvokeVoidAsync("holdInputBursts", owner.SourceElement, QuietMilliseconds, owner.SourceElement.Id);
+        }
+    }
+
+    /// <summary>
+    /// The script, kept from the first render on: at the removal of the editor the held text is then asked for
+    /// without waiting for an import. Null once the editor is disposed.
+    /// </summary>
+    private async Task<IJSObjectReference?> ModuleAsync()
+    {
+        if (_module is not null)
+        {
+            return _module;
+        }
+
+        var module = await LyraScriptModule.ImportAsync(javaScript, InteropModulePath, () => owner.IsDisposed);
+        if (_module is null || module is null)
+        {
+            return _module ??= module;
+        }
+
+        // Another render imported it meanwhile: keep that one.
+        await module.DisposeAsync();
+        return _module;
     }
 
     /// <summary>Commits the text a burst of input left held in the script, so whatever acts next acts on what was typed.</summary>
     internal async Task FlushInputAsync()
     {
-        if (owner.CurrentMode != LyraHtmlEditorMode.Source || owner.IsLocked)
+        if (owner.CurrentMode != LyraHtmlEditorMode.Source || !owner.TakesInput)
         {
             return;
         }
 
-        await using var module = await LyraScriptModule.ImportAsync(javaScript, InteropModulePath);
-        if (await module.InvokeAsync<string?>("takeHeldInput", owner.SourceElement) is { } text)
+        if (await ModuleAsync() is { } module && await TakeHeldAsync(module) is { } text)
         {
             await owner.CommitAsync(owner.Clean(text));
         }
     }
+
+    /// <summary>
+    /// At the removal of the editor: commits the text the script still held, then releases the script. A lost circuit
+    /// is ignored: the text went with the page.
+    /// </summary>
+    internal async Task ReleaseAsync()
+    {
+        if (_module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            string? text = null;
+            if (owner.CurrentMode == LyraHtmlEditorMode.Source && owner.TakesInput)
+            {
+                _ = await ScriptCall.ReleaseAsync(async () => text = await TakeHeldAsync(_module));
+            }
+
+            if (text is not null)
+            {
+                await owner.CommitAsync(owner.Clean(text));
+            }
+        }
+        finally
+        {
+            _ = await ScriptCall.ReleaseAsync(() => _module.DisposeAsync().AsTask());
+        }
+    }
+
+    // The key is the id Blazor gave the text area at its render: it still names it once it left the page.
+    private async Task<string?> TakeHeldAsync(IJSObjectReference module) =>
+        await module.InvokeAsync<string?>("takeHeldInput", owner.SourceElement, owner.SourceElement.Id);
 
     private const string TableSource =
         "<table><tbody><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></tbody></table>";

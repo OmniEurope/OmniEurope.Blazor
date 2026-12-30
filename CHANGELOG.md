@@ -4,6 +4,16 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ## [Unreleased]
 
+### Fixed
+
+- `LyraHtmlEditor` (both faces), `LyraCodeEditor` and `LyraDiffViewer` no longer lose what was typed since the last
+  pause when they are removed (browser back, navigation or close by code, another `@key`): the text is handed to
+  `ValueChanged` or `ModifiedChanged` after the removal. It is also sent at once on a press anywhere, Escape and a
+  shortcut, so a host's Ctrl+S saves the last words. Text typed just before `Disabled` or
+  `ReadOnly` is set is no longer dropped either. `LyraHtmlEditor.CommitDomAsync()` now takes
+  in the text of the source face too. A host with its own `InteropModulePath` returns the pending text from `dispose`
+  and `disposeDiff` to get the same (`docs/editor-components.md`, "When typed text reaches the host").
+
 ### Changed
 
 - The package asks for `HtmlSanitizer` 11.0.113 (from 11.0.90): a project that pins `HtmlSanitizer` itself below that

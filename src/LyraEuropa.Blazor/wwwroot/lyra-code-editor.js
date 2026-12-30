@@ -11,8 +11,12 @@
 // released component rejects is dropped, nothing is left unhandled.
 import { notify } from './shared/notify.js';
 import { announceEdit } from './shared/unsaved-input.js';
+import { onReaderActs } from './shared/pending-input.js';
 
 const editors = new WeakMap();
+// The hosts of the mounted editors by the key .NET gave at the mount: once Blazor took a host out of the page, the
+// reference .NET passes reads null here, and the key still finds what was typed in it.
+const hosts = new Map();
 const statesByModel = new WeakMap();
 const linkTargets = new Map();
 const languagesWithLinks = new Set();
@@ -106,7 +110,7 @@ function editableOptions(options) {
     };
 }
 
-export function mount(host, dotnet, options) {
+export function mount(host, dotnet, options, key = null) {
     const monaco = window.monaco;
     if (!monaco?.editor || !host || editors.has(host)) {
         return false;
@@ -126,6 +130,7 @@ export function mount(host, dotnet, options) {
         media: null
     };
     editors.set(host, state);
+    remember(host, key);
     applyTheme(state);
     state.editor = monaco.editor.create(host, {
         value: options?.value ?? '',
@@ -148,6 +153,7 @@ export function mount(host, dotnet, options) {
         }
     }));
     state.disposables.push(state.editor.onDidBlurEditorText(() => flush(state)));
+    state.disposables.push({ dispose: onReaderActs(() => flush(state)) });
     state.disposables.push(state.editor.onDidChangeCursorPosition(() => scheduleCursor(state)));
     setLinks(state, options?.links);
     watchTheme(state);
@@ -193,6 +199,11 @@ export function configure(host, options) {
         monaco.editor.setModelLanguage(model, language);
     }
 
+    // A lock takes in what was typed before it: .NET takes nothing more once this call answers.
+    if (options?.readOnly) {
+        flush(state);
+    }
+
     state.editor.updateOptions(editableOptions(options));
     setLinks(state, options?.links);
 }
@@ -212,12 +223,15 @@ export function focus(host) {
     editors.get(host)?.editor.focus();
 }
 
-export function dispose(host) {
-    const state = editors.get(host);
+// Returns what was typed and not sent yet, or null: the component hands it to the bound value as it leaves.
+export function dispose(host, key = null) {
+    const element = forget(host, key);
+    const state = editors.get(element);
     if (!state) {
-        return;
+        return null;
     }
 
+    const pending = state.timer ? state.editor.getValue() : null;
     window.clearTimeout(state.timer);
     window.clearTimeout(state.cursorTimer);
     state.observer?.disconnect();
@@ -230,14 +244,28 @@ export function dispose(host) {
     const model = state.editor.getModel();
     state.editor.dispose();
     model?.dispose();
-    editors.delete(host);
+    editors.delete(element);
+    return pending;
+}
+
+function remember(host, key) {
+    if (key) {
+        hosts.set(key, host);
+    }
+}
+
+// The host .NET names, by its reference or else by its key, which is forgotten.
+function forget(host, key) {
+    const element = host ?? hosts.get(key);
+    hosts.delete(key);
+    return element;
 }
 
 // Diff side, for LyraDiffViewer: Monaco's diff editor over two models, the original never editable,
 // the modified one editable unless read-only, its edits reported like the code editor's.
 const diffs = new WeakMap();
 
-export function mountDiff(host, dotnet, options) {
+export function mountDiff(host, dotnet, options, key = null) {
     const monaco = window.monaco;
     if (!monaco?.editor?.createDiffEditor || !host || diffs.has(host)) {
         return false;
@@ -246,6 +274,7 @@ export function mountDiff(host, dotnet, options) {
     const language = options?.language || 'plaintext';
     const state = { host, dotnet, editor: null, timer: 0, applying: false, disposables: [], observer: null, media: null };
     diffs.set(host, state);
+    remember(host, key);
     applyTheme(state);
     state.editor = monaco.editor.createDiffEditor(host, {
         readOnly: Boolean(options?.readOnly),
@@ -271,12 +300,8 @@ export function mountDiff(host, dotnet, options) {
             state.timer = window.setTimeout(() => sendDiff(state), changeDelay);
         }
     }));
-    state.disposables.push(modified.onDidBlurEditorText(() => {
-        if (state.timer) {
-            window.clearTimeout(state.timer);
-            sendDiff(state);
-        }
-    }));
+    state.disposables.push(modified.onDidBlurEditorText(() => flushDiff(state)));
+    state.disposables.push({ dispose: onReaderActs(() => flushDiff(state)) });
     watchTheme(state);
     return true;
 }
@@ -318,6 +343,11 @@ export function configureDiff(host, options) {
         }
     }
 
+    // As in configure: a lock takes in what was typed before it.
+    if (options?.readOnly) {
+        flushDiff(state);
+    }
+
     state.editor.updateOptions({
         readOnly: Boolean(options?.readOnly),
         renderSideBySide: !options?.inline,
@@ -338,12 +368,15 @@ export function goToDiff(host, direction) {
     state.editor.goToDiff(direction);
 }
 
-export function disposeDiff(host) {
-    const state = diffs.get(host);
+// Returns what was typed and not sent yet, or null, as dispose does.
+export function disposeDiff(host, key = null) {
+    const element = forget(host, key);
+    const state = diffs.get(element);
     if (!state) {
-        return;
+        return null;
     }
 
+    const pending = state.timer ? state.editor.getModifiedEditor().getValue() : null;
     window.clearTimeout(state.timer);
     state.observer?.disconnect();
     state.media?.removeEventListener('change', state.repaint);
@@ -355,7 +388,15 @@ export function disposeDiff(host) {
     state.editor.dispose();
     models?.original?.dispose();
     models?.modified?.dispose();
-    diffs.delete(host);
+    diffs.delete(element);
+    return pending;
+}
+
+function flushDiff(state) {
+    if (state.timer) {
+        window.clearTimeout(state.timer);
+        sendDiff(state);
+    }
 }
 
 function sendDiff(state) {

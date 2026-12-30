@@ -1,3 +1,5 @@
+import { onReaderActs } from './shared/pending-input.js';
+
 // LyraSkipLink: moves the focus to its target, the element of that id or else the first main landmark,
 // which takes tabindex -1 when it could not take the focus. Returns false when there is no target.
 export function focusSkipTarget(id) {
@@ -41,31 +43,39 @@ export function wrapTextSelection(element, prefix, suffix) {
 // input event per line, each carrying the text so far, and every event crossing to .NET serialises the whole text
 // (minutes for a few hundred kilobytes, the page frozen meanwhile). The page script no longer sees the input events
 // of the text area one by one: one input event, with the final text, is raised once quietMs went by without another.
-// takeHeldInput hands that text over at once when .NET needs it before then (a command, a switch of face).
+// takeHeldInput hands that text over at once when .NET needs it before then (a command, a switch of face, the removal
+// of the editor). The key names a text area holding a text once Blazor took it out of the page, where the reference
+// .NET passes reads null.
 const heldInputs = new WeakMap();
+const heldByKey = new Map();
 
-export function holdInputBursts(element, quietMs) {
+export function holdInputBursts(element, quietMs, key = null) {
     if (!(element instanceof HTMLTextAreaElement) || heldInputs.has(element)) {
         return;
     }
 
-    const state = { held: false, releasing: false, timer: 0 };
+    const state = { held: false, releasing: false, timer: 0, letGo: null };
     // The held text reaches the page at once, in the order of the events, before whatever the reader does next is
-    // handled: a press anywhere (a host Save button, which some browsers do not even focus), leaving the text area, or
-    // a shortcut. Its input event is dispatched synchronously, so the page handles it before that press or key.
+    // handled: leaving the text area, or an act of onReaderActs (a press anywhere, such as a host Save button, which
+    // some browsers do not even focus, a shortcut, Escape). Its input event is dispatched
+    // synchronously, so the page handles it before that act. Out of the page nobody would hear that event: the text
+    // stays held for takeHeldInput.
     const release = () => {
-        if (!state.held) {
+        if (!state.held || element.isConnected === false) {
             return;
         }
 
-        clearTimeout(state.timer);
-        state.held = false;
-        document.removeEventListener('pointerdown', release, true);
+        state.letGo();
         state.releasing = true;
         element.dispatchEvent(new Event('input', { bubbles: true }));
         state.releasing = false;
     };
-    state.release = release;
+    state.letGo = () => {
+        clearTimeout(state.timer);
+        state.held = false;
+        state.stopActs();
+        heldByKey.delete(key);
+    };
     heldInputs.set(element, state);
     element.addEventListener('input', event => {
         if (state.releasing) {
@@ -75,31 +85,28 @@ export function holdInputBursts(element, quietMs) {
         event.stopPropagation();
         if (!state.held) {
             state.held = true;
-            document.addEventListener('pointerdown', release, true);
+            state.stopActs = onReaderActs(release);
+            if (key) {
+                heldByKey.set(key, element);
+            }
         }
 
         clearTimeout(state.timer);
         state.timer = setTimeout(release, quietMs);
     }, true);
     element.addEventListener('blur', release, true);
-    element.addEventListener('keydown', event => {
-        if (event.ctrlKey || event.metaKey || event.altKey) {
-            release();
-        }
-    }, true);
 }
 
 // The text a burst of input left held, or null when there is none; the page never sees the event of that text.
-export function takeHeldInput(element) {
-    const state = heldInputs.get(element);
+export function takeHeldInput(element, key = null) {
+    const area = element ?? heldByKey.get(key);
+    const state = heldInputs.get(area);
     if (!state?.held) {
         return null;
     }
 
-    clearTimeout(state.timer);
-    state.held = false;
-    document.removeEventListener('pointerdown', state.release, true);
-    return element.value;
+    state.letGo();
+    return area.value;
 }
 
 // The source face of LyraHtmlEditor announces what the toolbar, undo and redo write in its text area.
