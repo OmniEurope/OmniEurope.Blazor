@@ -170,12 +170,29 @@ test('takeHeldInput hands the held text over, once, and the page never sees it',
 test('takeHeldInput with nothing held, or for an element that is not watched, answers null', () => {
     const area = watched();
     advance(1000);
-    area.type('a');
-    advance(150);
 
     assert.equal(takeHeldInput(area), null);
     assert.equal(takeHeldInput(new FakeTextArea()), null);
     assert.equal(takeHeldInput(null), null);
+});
+
+test('takeHeldInput gives the last text raised, once: its event is lost when .NET removed the editor meanwhile', () => {
+    const area = watched();
+    area.type('a');
+    advance(150);
+    assert.deepEqual(area.pageSaw, ['a']);
+
+    assert.equal(takeHeldInput(area), 'a');
+    assert.equal(takeHeldInput(area), null);
+});
+
+test('a text raised too long ago to be on its way is no longer given by takeHeldInput', () => {
+    const area = watched();
+    area.type('a');
+    advance(150);
+    advance(35_000);
+
+    assert.equal(takeHeldInput(area), null);
 });
 
 test('a value the page changed takes the place of the held text, which goes nowhere', () => {
@@ -348,8 +365,7 @@ test('a text raised in a dead connection by a text area that left the page since
     area.isConnected = false;
     cut();
     connection.fire();
-
-    assert.equal(takeHeldInput(area), null);
     back();
     assert.deepEqual(area.pageSaw, ['a']);
+    assert.equal(takeHeldInput(area), 'a', 'left for .NET, which knows whether it came');
 });

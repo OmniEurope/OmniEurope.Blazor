@@ -57,7 +57,7 @@ export function holdInputBursts(element, quietMs, key = null) {
         return;
     }
 
-    const state = { held: false, releasing: false, timer: 0, lossTimer: 0, hold: null, letGo: null };
+    const state = { held: false, releasing: false, timer: 0, lossTimer: 0, raised: null, hold: null, letGo: null };
     // The held text reaches the page at once, in the order of the events, before whatever the reader does next is
     // handled: leaving the text area, or an act of onReaderActs (a press anywhere, such as a host Save button, which
     // some browsers do not even focus, a shortcut, Escape). Its input event is dispatched
@@ -72,13 +72,24 @@ export function holdInputBursts(element, quietMs, key = null) {
         state.releasing = true;
         element.dispatchEvent(new Event('input', { bubbles: true }));
         state.releasing = false;
+        // Blazor drops without a word an event that reaches .NET once the editor is removed there: the text is kept for
+        // takeHeldInput, and .NET knows whether it already has it.
+        state.raised = element.value;
+        if (key) {
+            heldByKey.set(key, element);
+        }
+
         const stop = watchLoss(state, () => {
             if (element.isConnected !== false) {
                 state.hold();
                 release();
             }
         });
-        state.lossTimer = setTimeout(stop, lossDelay);
+        state.lossTimer = setTimeout(() => {
+            stop();
+            state.raised = null;
+            heldByKey.delete(key);
+        }, lossDelay);
     };
     state.hold = () => {
         if (!state.held) {
@@ -93,7 +104,8 @@ export function holdInputBursts(element, quietMs, key = null) {
         clearTimeout(state.timer);
         clearTimeout(state.lossTimer);
         state.held = false;
-        state.stopActs();
+        state.raised = null;
+        state.stopActs?.();
         stopWaiting(state);
         heldByKey.delete(key);
     };
@@ -111,16 +123,18 @@ export function holdInputBursts(element, quietMs, key = null) {
     element.addEventListener('blur', release, true);
 }
 
-// The text a burst of input left held, or null when there is none; the page never sees the event of that text.
+// The text a burst of input left held, or the last one raised, which may not have reached .NET; null when there is none.
+// The page never sees the event of a held text.
 export function takeHeldInput(element, key = null) {
     const area = element ?? heldByKey.get(key);
     const state = heldInputs.get(area);
-    if (!state?.held) {
+    if (!state || (!state.held && state.raised === null)) {
         return null;
     }
 
+    const text = state.held ? area.value : state.raised;
     state.letGo();
-    return area.value;
+    return text;
 }
 
 // The page changed the value: the text area shows it, and the text held for the former one is dropped. Returns whether
@@ -128,9 +142,7 @@ export function takeHeldInput(element, key = null) {
 export function replaceHeldInput(element, text) {
     const state = heldInputs.get(element);
     const held = state?.held === true;
-    if (held) {
-        state.letGo();
-    }
+    state?.letGo();
 
     if (element && element.value !== text) {
         element.value = text;

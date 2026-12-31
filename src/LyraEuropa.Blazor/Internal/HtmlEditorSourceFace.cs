@@ -16,6 +16,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
     private readonly HtmlEditorPreview _preview = new();
     private const int QuietMilliseconds = 150;
     private IJSObjectReference? _module;
+    private string? _received;
 
     /// <summary>The markup under the text area: the value sanitised, again only when it or the policy changed.</summary>
     internal string PreviewOf(string? value, LyraHtmlSanitizerPolicy? policy, bool isSanitized) => _preview.Of(value, policy, isSanitized);
@@ -74,11 +75,19 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
     /// </summary>
     private async Task ShowValueAsync()
     {
+        _received = null;
         if (await ModuleAsync() is { } module
             && await module.InvokeAsync<bool>("replaceHeldInput", owner.SourceElement, owner.EditorValue ?? string.Empty))
         {
             owner.Late.Refuse(nameof(LyraHtmlEditor.Value), owner.Logger);
         }
+    }
+
+    /// <summary>Takes the text of an input event of the text area; ignored once a lock is complete.</summary>
+    internal Task TakeInputAsync(string? text)
+    {
+        _received = text;
+        return owner.TakesInput ? owner.CommitAsync(owner.Clean(text)) : Task.CompletedTask;
     }
 
     /// <summary>Commits the text a burst of input left held in the script, so whatever acts next acts on what was typed.</summary>
@@ -126,8 +135,12 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
     }
 
     // The key is the id Blazor gave the text area at its render: it still names it once it left the page.
-    private async Task<string?> TakeHeldAsync(IJSObjectReference module) =>
-        await module.InvokeAsync<string?>("takeHeldInput", owner.SourceElement, owner.SourceElement.Id);
+    // The script also gives the last text it raised, whose event may have been lost: it is new only when it was not received.
+    private async Task<string?> TakeHeldAsync(IJSObjectReference module)
+    {
+        var text = await module.InvokeAsync<string?>("takeHeldInput", owner.SourceElement, owner.SourceElement.Id);
+        return string.Equals(text, _received, StringComparison.Ordinal) ? null : text;
+    }
 
     private const string TableSource =
         "<table><tbody><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></tbody></table>";

@@ -448,9 +448,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         await _extensionSet.NotifySelectionAsync(_caret);
     }
 
-    private Task HandleInputAsync(ChangeEventArgs args) => TakesInput
-        ? CommitAsync(Clean(args.Value?.ToString()))
-        : Task.CompletedTask;
+    private Task HandleInputAsync(ChangeEventArgs args) => SourceFace.TakeInputAsync(args.Value?.ToString());
 
     internal async Task RunAsync(LyraHtmlEditorCommand command)
     {

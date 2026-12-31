@@ -331,6 +331,21 @@ public sealed class EditorPendingInputTests : LyraBunitContext
     }
 
     [Fact]
+    public async Task TheLastTextTheSourceFaceRaised_IsTakenAtTheRemovalOnlyWhenItsEventWasLost()
+    {
+        var (runtime, host) = await RenderHostAsync(Editor.Source, Typed);
+        await host.Find("textarea").InputAsync(Typed);
+        Assert.Equal(1, host.Instance.Changes);
+
+        host.Render(parameters => parameters.Add(component => component.ShowEditor, false));
+        await runtime.Module.Disposal.Task.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Contains("takeHeldInput", runtime.Module.Calls);
+        Assert.Equal(Typed, host.Instance.Text);
+        Assert.Equal(1, host.Instance.Changes);
+    }
+
+    [Fact]
     public async Task CommitDom_InTheSourceFace_TakesTheTextStillHeld()
     {
         var (_, host) = await RenderHostAsync(Editor.Source, Typed);

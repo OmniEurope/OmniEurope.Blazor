@@ -339,11 +339,11 @@ for (const editor of editors) {
   }
 }
 
+const errorsBeforeTheCuts = session.consoleErrors.length;
 for (const editor of editors) {
   for (const noticed of [true, false]) {
     await open('server', editor, 'page');
     const before = await logged('server');
-    const expectedErrors = session.consoleErrors.length;
     if (noticed) {
       relay.cut();
       await waitFor('la coupure affichée', `Boolean(${connectionLost})`);
@@ -361,11 +361,13 @@ for (const editor of editors) {
     relay.restore();
     await waitFor('la reconnexion', `!${connectionLost}`, 30_000);
     await verdictOf(labelOf('server', editor, 'page', noticed ? 'tapé pendant la coupure affichée' : 'tapé avant que la coupure se voie'), before, 'server', {});
-    // The browser reports the connections refused during the cut, and Blazor its attempts.
-    const errors = session.consoleErrors.splice(expectedErrors);
-    session.consoleErrors.push(...errors.filter(error => !/WebSocket|\/_blazor|Connection disconnected|Failed to (?:fetch|complete negotiation|start the connection)/.test(error)));
   }
 }
+
+// The browser reports the connections refused during the cuts, Blazor its attempts, and the style of its display (below).
+await pause(500);
+const errors = session.consoleErrors.splice(errorsBeforeTheCuts);
+session.consoleErrors.push(...errors.filter(error => !/WebSocket|\/_blazor|Connection disconnected|Failed to (?:fetch|complete negotiation|start the connection)|Applying inline style.*\/_framework\/blazor[^/]*\.js/s.test(error)));
 
 relay.close();
 // The style the default reconnection display of Blazor writes in the page is refused by the strict policy of this host: it
