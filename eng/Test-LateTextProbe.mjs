@@ -369,7 +369,6 @@ await pause(500);
 const errors = session.consoleErrors.splice(errorsBeforeTheCuts);
 session.consoleErrors.push(...errors.filter(error => !/WebSocket|\/_blazor|Connection disconnected|Failed to (?:fetch|complete negotiation|start the connection)|Applying inline style.*\/_framework\/blazor[^/]*\.js/s.test(error)));
 
-relay.close();
 // The style the default reconnection display of Blazor writes in the page is refused by the strict policy of this host: it
 // is the only violation admitted, and only from the script of Blazor.
 const [violations, ofBlazor] = JSON.parse(await evaluate('JSON.stringify([window.__lyraCsp, window.__blazorDisplay])'));
@@ -380,5 +379,7 @@ await evaluate('window.__lyraCsp = []');
 // Under WebAssembly, the failure the page provokes is logged in the console of the browser.
 session.consoleErrors.splice(0, Infinity, ...session.consoleErrors.filter(error => !error.match(failed)));
 await finish();
+// Only now: the page left without its relay would report one more cut.
+relay.close();
 check(failures.length === 0, `Texte tardif : ${failures.length} scénarios faux sur ${scenarios} : ${failures.join(' ; ')}.`);
 console.log(`Texte tardif validé : ${scenarios} scénarios au clavier réel sous Server et WebAssembly, réseau lent et coupures de connexion compris.`);
