@@ -27,6 +27,7 @@ const measure = () => evaluate(`(() => {
   const bar = frame.querySelector(':scope > .lyra-data-grid__bar--header');
   const toggle = bar.querySelector('.lyra-data-grid__chooser-toggle');
   const viewport = frame.querySelector(':scope > .lyra-data-grid__viewport');
+  const footer = frame.querySelector(':scope > .lyra-data-grid__bar--footer');
   const style = getComputedStyle(bar);
   const height = element => element.getBoundingClientRect().height;
   return {
@@ -34,6 +35,8 @@ const measure = () => evaluate(`(() => {
     padding: parseFloat(style.paddingBlockStart) + parseFloat(style.paddingBlockEnd),
     minimum: parseFloat(style.minBlockSize) || 0,
     frameBottom: frame.getBoundingClientRect().bottom, viewportBottom: viewport.getBoundingClientRect().bottom,
+    footer: footer ? height(footer) : 0, group: footer?.querySelector(':scope > .lyra-data-grid__export')?.getBoundingClientRect().right ?? 0,
+    footerEnd: footer ? footer.getBoundingClientRect().right - parseFloat(getComputedStyle(footer).paddingInlineEnd) : 0,
     border: parseFloat(getComputedStyle(frame).borderBlockEndWidth)
   };
 })()`);
@@ -63,11 +66,16 @@ check(stretched.bar <= content + 1, `Barre d'en-tête de ${Math.round(stretched.
 check(Math.abs(stretched.bar - natural.bar) < 1, `La barre d'en-tête a changé de hauteur quand la grille s'est étirée : ${natural.bar} puis ${stretched.bar} px.`);
 results.push(`barre ${Math.round(natural.bar)} px avant et ${Math.round(stretched.bar)} px après un étirement de 300 px (bouton ${Math.round(stretched.toggle)} px)`);
 
-// All the extra height of the frame went to the viewport, down to the frame's lower edge (the grid is
-// virtualized: a taller viewport draws more rows, so the table's own height is no measure here).
-check(Math.abs(stretched.frameBottom - stretched.border - stretched.viewportBottom) < 1, `La zone des lignes ne descend pas au bas du cadre : ${stretched.viewportBottom} px pour ${stretched.frameBottom - stretched.border} px.`);
+// The export bar is under the rows, its buttons at its end, and it keeps its height too.
+check(stretched.footer > 0 && Math.abs(stretched.group - stretched.footerEnd) < 1, `Les boutons d'export ne sont pas en bas à droite : barre du bas ${stretched.footer} px, boutons à ${stretched.group} px pour un bord à ${stretched.footerEnd} px.`);
+check(Math.abs(stretched.footer - natural.footer) < 1, `La barre d'export a changé de hauteur quand la grille s'est étirée : ${natural.footer} puis ${stretched.footer} px.`);
+results.push(`boutons d'export en bas à droite, barre ${Math.round(stretched.footer)} px`);
+
+// All the extra height of the frame went to the viewport, down to the export bar at the frame's lower edge (the
+// grid is virtualized: a taller viewport draws more rows, so the table's own height is no measure here).
+check(Math.abs(stretched.frameBottom - stretched.border - stretched.footer - stretched.viewportBottom) < 1, `La zone des lignes ne descend pas jusqu'à la barre d'export : ${stretched.viewportBottom} px pour ${stretched.frameBottom - stretched.border - stretched.footer} px.`);
 check(Math.abs((stretched.viewport - natural.viewport) - (stretched.frame - natural.frame)) < 1, `La zone des lignes n'a pas reçu toute la hauteur gagnée : zone ${natural.viewport} puis ${stretched.viewport} px, cadre ${natural.frame} puis ${stretched.frame} px.`);
-results.push(`zone des lignes ${Math.round(natural.viewport)} -> ${Math.round(stretched.viewport)} px jusqu'au bas du cadre`);
+results.push(`zone des lignes ${Math.round(natural.viewport)} -> ${Math.round(stretched.viewport)} px jusqu'à la barre d'export`);
 
 await evaluate(`(() => { const root = document.querySelector(${JSON.stringify(grid)}); root.style.removeProperty('block-size'); root.style.removeProperty('inline-size'); })()`);
 

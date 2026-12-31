@@ -9,6 +9,23 @@ Notable changes to this project are documented here, following the Keep a Change
 - The package asks for `HtmlSanitizer` 11.0.113 (from 11.0.90): a project that pins `HtmlSanitizer` itself below that
   version must raise it, or its restore fails with NU1605. Tests and the Hybrid sample: bUnit 2.16.3 and WebView2
   1.0.4443.33.
+- `LyraDataGrid`: the export buttons are now at the bottom right by default, at the end of the footer bar (left in a
+  right-to-left page). They were at the start of each bar shown, top left with `ShowHeaderBar`. A grid that shows a
+  bar needs no setting: a header bar asked for the export alone is replaced by the footer bar, a header bar with host
+  content or the column chooser keeps them, and a grid with both bars has the buttons once, below. A side written
+  with `HeaderBarExport` or `FooterBarExport` is kept.
+
+### Upgrading
+
+- Nothing has to change in an application that wants the buttons at the bottom right. `ShowHeaderBar="true"` still
+  turns the export on; keep it.
+- To keep the buttons above the rows, write `HeaderBarExport="LyraDataGridBarExport.Start"` (or `End`). To keep
+  them at the bottom left, write `FooterBarExport="LyraDataGridBarExport.Start"`. A grid that showed them in both
+  bars keeps both only when both sides are written.
+- `HeaderBarExport` and `FooterBarExport` are now `LyraDataGridBarExport?`, `null` by default: code that reads them
+  (a test, a wrapper that passes them on in C#) receives a nullable value.
+- A test or a style sheet that looks for the export buttons under `.lyra-data-grid__bar--header` now finds them
+  under `.lyra-data-grid__bar--footer`.
 
 ## [1.2.0] - 2026-12-25
 

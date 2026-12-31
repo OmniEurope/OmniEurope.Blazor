@@ -842,34 +842,40 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
     // ---- bars and export ------------------------------------------------------------------------
 
     /// <summary>
-    /// Shows a bar above the rows, inside the table's frame (same border, same background): the export
-    /// buttons (<see cref="HeaderBarExport"/>) and the host's content (<see cref="HeaderBarContent"/>).
+    /// Shows a bar above the rows, inside the table's frame (same border, same background): the host's content
+    /// (<see cref="HeaderBarContent"/>), and the export buttons only when a side is written
+    /// (<see cref="HeaderBarExport"/>). Without one, they are at the bottom right, in a footer bar the grid
+    /// shows for them, and a header bar left with neither content nor column chooser is not drawn.
     /// </summary>
     [Parameter]
     public bool ShowHeaderBar { get; set; }
 
     /// <summary>
     /// Shows a bar under the rows, inside the table's frame (same border, same background): the export
-    /// buttons (<see cref="FooterBarExport"/>) and the host's content (<see cref="FooterBarContent"/>).
+    /// buttons, at its end unless <see cref="FooterBarExport"/> or <see cref="HeaderBarExport"/> say otherwise,
+    /// and the host's content (<see cref="FooterBarContent"/>).
     /// </summary>
     [Parameter]
     public bool ShowFooterBar { get; set; }
 
     /// <summary>
-    /// Whether the header bar carries the export buttons, at its start (the default) or its end;
-    /// <see cref="LyraDataGridBarExport.None"/> leaves the bar to the host. Ignored while
-    /// <see cref="ShowHeaderBar"/> is false.
+    /// Puts the export buttons in the header bar, at its start or its end, and they are then not repeated below
+    /// unless <see cref="FooterBarExport"/> is written too; <see cref="LyraDataGridBarExport.None"/> keeps them
+    /// out of it. Null (the default), they are at the bottom right (see <see cref="FooterBarExport"/>). Ignored
+    /// while <see cref="ShowHeaderBar"/> is false.
     /// </summary>
     [Parameter]
-    public LyraDataGridBarExport HeaderBarExport { get; set; } = LyraDataGridBarExport.Start;
+    public LyraDataGridBarExport? HeaderBarExport { get; set; }
 
     /// <summary>
-    /// Whether the footer bar carries the export buttons, at its start (the default) or its end;
-    /// <see cref="LyraDataGridBarExport.None"/> leaves the bar to the host. Ignored while
-    /// <see cref="ShowFooterBar"/> is false.
+    /// The side of the export buttons in the footer bar. Null (the default), they are at its end, the bottom
+    /// right, as soon as <see cref="ShowFooterBar"/> or <see cref="ShowHeaderBar"/> is true, unless
+    /// <see cref="HeaderBarExport"/> places them or keeps them out of a grid without a footer bar.
+    /// <see cref="LyraDataGridBarExport.None"/> keeps them out of the footer: a header bar then carries them, at
+    /// its end unless its own side is written.
     /// </summary>
     [Parameter]
-    public LyraDataGridBarExport FooterBarExport { get; set; } = LyraDataGridBarExport.Start;
+    public LyraDataGridBarExport? FooterBarExport { get; set; }
 
     /// <summary>The host's content of the header bar, beside its export buttons.</summary>
     [Parameter]
