@@ -1,11 +1,13 @@
-import { circuitDown, whenCircuitBack } from './notify.js';
+import { circuitDown, invokeDotNet, whenCircuitBack, whenCircuitLost } from './notify.js';
 
-// The editors send what is typed to .NET once the typing paused. Some acts of the reader cannot wait for that pause,
-// because whatever they start must find the last words: a press anywhere (a host Save button), Escape (it closes a
-// dialog) and a shortcut (Ctrl+S). The callback runs in the capture phase of the window, the first one an event goes
+// The editors send what is typed to .NET once the typing paused. Some acts cannot wait for that pause, because whatever
+// they start must find the last words: a press anywhere (a host Save button), Escape (it closes a dialog), a shortcut
+// (Ctrl+S) and a navigation. The callback runs in the capture phase of the window, the first one an event goes
 // through: before the page and Blazor handle the act, a listener the host set earlier on the document included.
-// AltGr types characters (it reads as Ctrl+Alt): it is not a shortcut. The browser's back is not one of them: Blazor
-// hears popstate first whatever the phase, and the text is then handed over by the removal of the editor.
+// AltGr types characters (it reads as Ctrl+Alt): it is not a shortcut. The navigate event of the browser comes before
+// the address changes, whoever asked (back, a link, NavigateTo): .NET is told of the text first, then of the new
+// address, while the page still shows the record it was typed in. A browser without that event leaves the text to the
+// removal of the editor.
 export function onReaderActs(callback) {
     const keydown = event => {
         const shortcut = (event.ctrlKey || event.metaKey || event.altKey) && !event.getModifierState?.('AltGraph');
@@ -15,9 +17,11 @@ export function onReaderActs(callback) {
     };
     window.addEventListener('pointerdown', callback, true);
     window.addEventListener('keydown', keydown, true);
+    window.navigation?.addEventListener('navigate', callback);
     return () => {
         window.removeEventListener('pointerdown', callback, true);
         window.removeEventListener('keydown', keydown, true);
+        window.navigation?.removeEventListener('navigate', callback);
     };
 }
 
@@ -37,7 +41,38 @@ export function waitsForCircuit(state, retry) {
     return true;
 }
 
+// The timer of an editor whose text is pending without a pause to wait for: it is no timer of the browser.
+export const heldBack = -1;
+
+// Sends a text to .NET. A connection already dead that the page does not know of yet swallows it without a word, and
+// Blazor never settles the call: when the connection shows as lost before the answer came, lost runs, for the caller to
+// make the text pending again.
+export function sendText(state, method, text, lost) {
+    const stop = watchLoss(state, lost);
+    invokeDotNet(state.dotnet, method, text).then(stop);
+}
+
+// Runs lost once if the connection shows as lost before the returned function is called, or stopWaiting. Only the last
+// text sent matters: it holds what the ones before it held.
+export function watchLoss(state, lost) {
+    state.stopWatching?.();
+    const stop = whenCircuitLost(() => {
+        state.stopWatching = null;
+        lost();
+    });
+    state.stopWatching = stop;
+    return () => {
+        stop();
+        if (state.stopWatching === stop) {
+            state.stopWatching = null;
+        }
+    };
+}
+
+// Ends the wait for the connection and the watch over the last text sent.
 export function stopWaiting(state) {
     state.stopWaiting?.();
     state.stopWaiting = null;
+    state.stopWatching?.();
+    state.stopWatching = null;
 }

@@ -116,26 +116,24 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
             _tracking = owner.TracksSelection;
             _set = owner.ExtensionSet;
             _locked = owner.IsLocked;
-            await _module.InvokeVoidAsync("mount", owner.SurfaceElement, _bridge, owner.Clean(owner.EditorValue), Options, !owner.IsLocked, owner.SurfaceElement.Id);
+            await owner.Late.ShowAsync(async () =>
+                await _module.InvokeVoidAsync("mount", owner.SurfaceElement, _bridge, owner.Clean(owner.EditorValue), Options, !owner.IsLocked, owner.SurfaceElement.Id));
             // The script opened the surface and set data-lyra-ready at the end of its mount; the next render
             // writes the same attributes, so Blazor and the script agree without a render of its own.
             SurfaceReady = Mounted;
         }
         else if (_module is not null)
         {
-            if (!string.Equals(owner.EditorValue, _value, StringComparison.Ordinal))
+            // Another record with the same text is shown again too: the surface may hold what was typed over the former one.
+            if (owner.Late.ToShow || !string.Equals(owner.EditorValue, _value, StringComparison.Ordinal))
             {
                 _value = owner.EditorValue;
                 var clean = owner.Clean(owner.EditorValue);
-                if (_readerEdit)
-                {
-                    _readerEdit = false;
-                    await _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean, true);
-                }
-                else
-                {
-                    await _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean);
-                }
+                var readerEdit = _readerEdit;
+                _readerEdit = false;
+                await owner.Late.ShowAsync(async () => await (readerEdit
+                    ? _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean, true)
+                    : _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean)));
             }
 
             // The policy belongs to the extension set: the same set is the same policy.
@@ -226,7 +224,11 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
 
         var clean = owner.Clean(html);
         // A surface that differs from its sanitised value is redrawn after the next render.
-        _value = html;
+        if (!owner.Late.Replacing)
+        {
+            _value = html;
+        }
+
         await owner.CommitAsync(clean);
         if (!string.Equals(clean, html, StringComparison.Ordinal))
         {
@@ -375,7 +377,7 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
             // Outside the release, which ignores the end of the page: a failure of the host's own callback is not one.
             if (pending is not null)
             {
-                await LateInput.HandOverAsync(owner.Logger, () => owner.HandleVisualInputAsync(pending));
+                await LateInput.GuardAsync(owner.Logger, () => owner.HandleVisualInputAsync(pending));
             }
         }
         finally
@@ -396,7 +398,12 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
     private Task CommitResultAsync(string html)
     {
         var clean = owner.Clean(html);
-        _value = clean;
+        // A text typed over a value the page changed since is not taken: the surface shows the new one.
+        if (!owner.Late.Replacing)
+        {
+            _value = clean;
+        }
+
         return owner.CommitAsync(clean);
     }
 }

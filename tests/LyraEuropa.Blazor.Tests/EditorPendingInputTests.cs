@@ -256,9 +256,11 @@ public sealed class EditorPendingInputTests : LyraBunitContext
         // Disposed here rather than by the host, so that the end of the disposal is a task to wait for.
         var disposal = host.InvokeAsync(() => editor.DisposeAsync().AsTask());
         await editor.HandleVisualInputAsync(Typed);
-        Assert.Equal(Typed, host.Instance.Text);
+        var taken = host.Instance.Text;
 
+        // Released before the assertion: a test that fails would wait for the disposal for ever.
         answer.SetResult();
+        Assert.Equal(Typed, taken);
         await disposal.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
         await editor.HandleVisualInputAsync("<p>too late</p>");
         Assert.Equal(Typed, host.Instance.Text);
@@ -275,8 +277,9 @@ public sealed class EditorPendingInputTests : LyraBunitContext
         host.Render(parameters => parameters.Add(component => component.ShowEditor, false));
         await bridge.OnCodeChanged(Typed);
 
-        Assert.Equal(Typed, host.Instance.Text);
+        var taken = host.Instance.Text;
         answer.SetResult();
+        Assert.Equal(Typed, taken);
     }
 
     [Fact]
@@ -338,6 +341,26 @@ public sealed class EditorPendingInputTests : LyraBunitContext
     }
 
     [Theory]
+    [InlineData(Editor.Code, "takePending")]
+    [InlineData(Editor.Diff, "takePendingDiff")]
+    public async Task CommitDom_InMonaco_TakesTheTextStillWaiting_Once(Editor kind, string call)
+    {
+        var (runtime, host) = await RenderHostAsync(kind, pending: null);
+        Func<Task> commit = kind == Editor.Code
+            ? host.FindComponent<LyraCodeEditor>().Instance.CommitDomAsync
+            : host.FindComponent<LyraDiffViewer>().Instance.CommitDomAsync;
+
+        await commit();
+        Assert.Equal(0, host.Instance.Changes);
+
+        runtime.Module.Answers[call] = JsonSerializer.SerializeToElement(Typed);
+        await commit();
+
+        Assert.Equal(Typed, host.Instance.Text);
+        Assert.Equal(1, host.Instance.Changes);
+    }
+
+    [Theory]
     [InlineData(Editor.Visual)]
     [InlineData(Editor.Source)]
     [InlineData(Editor.Code)]
@@ -352,12 +375,7 @@ public sealed class EditorPendingInputTests : LyraBunitContext
 
         await host.Instance.Changed.Task.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
         await ReleasedAsync(runtime, kind);
-        if (kind == Editor.Diff)
-        {
-            await AssertLoggedAsync(host.Instance.Failure);
-        }
-
-        // The other editors are InputBase: it does not wait for ValueChanged, whose failure is never seen, here or at any key.
+        await AssertLoggedAsync(host.Instance.Failure);
         Assert.False(Renderer.UnhandledException.IsCompleted);
     }
 
@@ -646,8 +664,11 @@ public sealed class EditorPendingInputTests : LyraBunitContext
         }
     }
 
+    /// <summary>A page that edits one record; what only a member of the page is bound to is in <see cref="EditorLateTextRecordTests"/>.</summary>
     private sealed class EditorHost : ComponentBase
     {
+        private readonly Record _record = new(1, "<p>first</p>");
+
         [Parameter]
         public Editor Kind { get; set; }
 
@@ -666,7 +687,7 @@ public sealed class EditorPendingInputTests : LyraBunitContext
         /// <summary>What the callback throws instead of taking the text, as one that writes in a record set to null does.</summary>
         public Exception? Failure { get; set; }
 
-        public string Text { get; private set; } = "<p>first</p>";
+        public string Text => _record.Text;
 
         public int Changes { get; private set; }
 
@@ -691,7 +712,7 @@ public sealed class EditorPendingInputTests : LyraBunitContext
                 }
 
                 Changes++;
-                Text = value;
+                _record.Text = value;
                 Changed.TrySetResult();
             });
             if (Kind == Editor.Diff)
@@ -699,6 +720,7 @@ public sealed class EditorPendingInputTests : LyraBunitContext
                 builder.OpenComponent<LyraDiffViewer>(2);
                 builder.AddAttribute(3, nameof(LyraDiffViewer.Modified), Text);
                 builder.AddAttribute(4, nameof(LyraDiffViewer.ModifiedChanged), changed);
+                builder.AddAttribute(17, "ModifiedExpression", (Expression<Func<string>>)(() => _record.Text));
                 builder.AddAttribute(5, nameof(LyraDiffViewer.ReadOnly), Locked);
                 builder.AddAttribute(6, nameof(LyraDiffViewer.Engine), Engine);
                 builder.AddAttribute(15, nameof(LyraDiffViewer.Language), Language);
@@ -720,7 +742,7 @@ public sealed class EditorPendingInputTests : LyraBunitContext
 
             builder.AddAttribute(11, "Value", Text);
             builder.AddAttribute(12, "ValueChanged", changed);
-            builder.AddAttribute(13, "ValueExpression", (Expression<Func<string>>)(() => Text));
+            builder.AddAttribute(13, "ValueExpression", (Expression<Func<string>>)(() => _record.Text));
             builder.AddAttribute(14, "ReadOnly", Locked);
             builder.CloseComponent();
         }

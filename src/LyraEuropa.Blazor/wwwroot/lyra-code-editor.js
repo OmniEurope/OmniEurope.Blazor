@@ -11,7 +11,7 @@
 // released component rejects is dropped, nothing is left unhandled.
 import { notify } from './shared/notify.js';
 import { announceEdit } from './shared/unsaved-input.js';
-import { onReaderActs, stopWaiting, waitsForCircuit } from './shared/pending-input.js';
+import { heldBack, onReaderActs, sendText, stopWaiting, waitsForCircuit } from './shared/pending-input.js';
 
 const editors = new WeakMap();
 // The hosts of the mounted editors by the key .NET gave at the mount: once Blazor took a host out of the page, the
@@ -173,6 +173,8 @@ export function setValue(host, value) {
         return;
     }
 
+    // What was typed over the former value goes up ahead of this answer: .NET drops it, with a warning in its log.
+    flush(state);
     // pushEditOperations rather than setValue: the change becomes one step of the undo stack
     // instead of wiping it, and it goes through a read-only editor too.
     state.applying = true;
@@ -231,9 +233,7 @@ export function dispose(host, key = null) {
         return null;
     }
 
-    const pending = state.timer ? state.editor.getValue() : null;
-    stopWaiting(state);
-    window.clearTimeout(state.timer);
+    const pending = takeText(state, state.editor);
     window.clearTimeout(state.cursorTimer);
     state.observer?.disconnect();
     state.media?.removeEventListener('change', state.repaint);
@@ -246,6 +246,25 @@ export function dispose(host, key = null) {
     state.editor.dispose();
     model?.dispose();
     editors.delete(element);
+    return pending;
+}
+
+// What was typed and not sent yet, or null: .NET takes it in at once, before the host saves or moves on by code.
+export function takePending(host) {
+    const state = editors.get(host);
+    return state ? takeText(state, state.editor) : null;
+}
+
+export function takePendingDiff(host) {
+    const state = diffs.get(host);
+    return state ? takeText(state, state.editor.getModifiedEditor()) : null;
+}
+
+function takeText(state, editor) {
+    const pending = state.timer ? editor.getValue() : null;
+    window.clearTimeout(state.timer);
+    state.timer = 0;
+    stopWaiting(state);
     return pending;
 }
 
@@ -313,7 +332,12 @@ export function setDiff(host, original, modified) {
         return;
     }
 
+    // As in setValue.
     const models = state.editor.getModel();
+    if (models.modified.getValue() !== (modified ?? '')) {
+        flushDiff(state);
+    }
+
     state.applying = true;
     try {
         if (models.original.getValue() !== (original ?? '')) {
@@ -377,9 +401,7 @@ export function disposeDiff(host, key = null) {
         return null;
     }
 
-    const pending = state.timer ? state.editor.getModifiedEditor().getValue() : null;
-    stopWaiting(state);
-    window.clearTimeout(state.timer);
+    const pending = takeText(state, state.editor.getModifiedEditor());
     state.observer?.disconnect();
     state.media?.removeEventListener('change', state.repaint);
     for (const disposable of state.disposables) {
@@ -407,7 +429,10 @@ function sendDiff(state) {
     }
 
     state.timer = 0;
-    notify(state.dotnet, 'OnModifiedChanged', state.editor.getModifiedEditor().getValue());
+    sendText(state, 'OnModifiedChanged', state.editor.getModifiedEditor().getValue(), () => {
+        state.timer ||= heldBack;
+        sendDiff(state);
+    });
 }
 
 function schedule(state) {
@@ -422,7 +447,10 @@ function send(state) {
     }
 
     state.timer = 0;
-    notify(state.dotnet, 'OnCodeChanged', state.editor.getValue());
+    sendText(state, 'OnCodeChanged', state.editor.getValue(), () => {
+        state.timer ||= heldBack;
+        send(state);
+    });
 }
 
 function flush(state) {

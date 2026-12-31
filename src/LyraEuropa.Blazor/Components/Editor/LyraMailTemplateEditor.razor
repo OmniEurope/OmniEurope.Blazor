@@ -63,10 +63,13 @@
     <LyraTabs Label="@EffectiveLabel" @bind-Value="_tab" RenderAllPanels="true">
         <LyraTabsItem Key="@TemplateTab" Title="@Localize("MailTemplateEditorTemplate")">
             <div class="lyra-mail-template-editor__body" @onfocusin="() => _subjectTarget = false">
-                <LyraHtmlEditor @ref="_editor" Value="@Value" ValueExpression="() => Value" ValueChanged="HandleValueChangedAsync"
-                                Mode="_mode" ModeChanged="HandleModeChanged"
-                                Label="@Localize("MailTemplateEditorBody")" Commands="Commands" Rows="Rows"
-                                Disabled="Disabled" ReadOnly="ReadOnly" />
+                @* The editor is bound to this component, which says nothing of the record of the host: it checks its last words against the field the host bound. *@
+                <CascadingValue Value="_late" IsFixed="true">
+                    <LyraHtmlEditor @ref="_editor" Value="@Value" ValueExpression="() => Value" ValueChanged="HandleValueChangedAsync"
+                                    Mode="_mode" ModeChanged="HandleModeChanged"
+                                    Label="@Localize("MailTemplateEditorBody")" Commands="Commands" Rows="Rows"
+                                    Disabled="Disabled" ReadOnly="ReadOnly" />
+                </CascadingValue>
             </div>
         </LyraTabsItem>
         <LyraTabsItem Key="@PreviewTab" Title="@Localize("MailTemplateEditorPreview")">

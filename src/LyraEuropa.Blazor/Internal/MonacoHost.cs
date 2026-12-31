@@ -110,7 +110,7 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
     {
         var mounted = Mounted;
         Mounted = false;
-        if (mounted && Module is not null && await DisposeEditorAsync(Module, disposeMethod, host) is { } pending)
+        if (mounted && Module is not null && await AskTextAsync(Module, disposeMethod, host, host.Id) is { } pending)
         {
             await handOver(pending);
         }
@@ -119,7 +119,7 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
     /// <summary>
     /// Disposes the mounted editor, gives what was typed in it and not reported yet to <paramref name="handOver"/>,
     /// then releases the module. A lost circuit is ignored: the text went with the page. A failure of the host's own
-    /// callback is the caller's to handle (<see cref="LateInput.HandOverAsync"/>); the module is released all the same.
+    /// callback is for that delegate to handle (<see cref="LateInput"/>); the module is released all the same.
     /// </summary>
     internal async Task ReleaseAsync(string disposeMethod, ElementReference host, Func<string, Task> handOver)
     {
@@ -133,7 +133,7 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
             string? pending = null;
             if (Mounted)
             {
-                _ = await ScriptCall.ReleaseAsync(async () => pending = await DisposeEditorAsync(Module, disposeMethod, host));
+                _ = await ScriptCall.ReleaseAsync(async () => pending = await AskTextAsync(Module, disposeMethod, host, host.Id));
             }
 
             // Outside the release, which ignores the end of the page: a failure of the host's own callback is not one.
@@ -148,11 +148,16 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
         }
     }
 
-    // The key is the id Blazor gave the element at its render: it still names the host once it left the page. The
-    // answer is read as any JSON: the module of a host (InteropModulePath) may return nothing, or something else.
-    private static async Task<string?> DisposeEditorAsync(IJSObjectReference module, string disposeMethod, ElementReference host)
+    /// <summary>What was typed in the mounted editor and not reported yet, by the script's <paramref name="takeMethod"/>; null when nothing was, or no editor is mounted.</summary>
+    internal async Task<string?> TakePendingAsync(string takeMethod, ElementReference host) =>
+        Mounted && Module is not null ? await AskTextAsync(Module, takeMethod, host) : null;
+
+    // At a disposal, the key follows the host: the id Blazor gave the element at its render, which still names it once it
+    // left the page. The answer is read as any JSON: the module of a host (InteropModulePath) may return nothing, or
+    // something else.
+    private static async Task<string?> AskTextAsync(IJSObjectReference module, string method, params object?[] arguments)
     {
-        var answer = await module.InvokeAsync<JsonElement>(disposeMethod, host, host.Id);
+        var answer = await module.InvokeAsync<JsonElement>(method, arguments);
         return answer.ValueKind == JsonValueKind.String ? answer.GetString() : null;
     }
 }

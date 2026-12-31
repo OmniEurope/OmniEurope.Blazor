@@ -67,6 +67,24 @@ internal sealed class HtmlEditorExtensionSet
         toolbar.Concat(Source.SelectMany(extension => extension.Commands)).Concat(ContextMenu)
             .FirstOrDefault(command => command.Action != LyraHtmlEditorAction.Separator && string.Equals(command.Name, name, StringComparison.Ordinal));
 
+    /// <summary>Checks that every custom command of the toolbar and of the context menu has a handler, and that every shortcut names a command.</summary>
+    /// <exception cref="InvalidOperationException">A custom command has no handler, or a shortcut names an unknown command.</exception>
+    internal void RequireComplete(IReadOnlyList<LyraHtmlEditorCommand> toolbar)
+    {
+        var incomplete = toolbar.Concat(ContextMenu)
+            .FirstOrDefault(command => command.Action == LyraHtmlEditorAction.Custom && command.Execute is null);
+        if (incomplete is not null)
+        {
+            throw new InvalidOperationException($"The custom command '{incomplete.Name}' of {nameof(LyraHtmlEditor)} has no {nameof(LyraHtmlEditorCommand.Execute)} handler.");
+        }
+
+        var unknown = Shortcuts.FirstOrDefault(shortcut => Find(shortcut.Command, toolbar) is null);
+        if (unknown is not null)
+        {
+            throw new InvalidOperationException($"The shortcut '{unknown.Keys}' of {nameof(LyraHtmlEditor)} names the command '{unknown.Command}', which none of its toolbar, extensions or context menu holds.");
+        }
+    }
+
     internal async Task NotifySelectionAsync(LyraHtmlEditorSelection selection)
     {
         foreach (var extension in Source.Where(extension => extension.TracksSelection))

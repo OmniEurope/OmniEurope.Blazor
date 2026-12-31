@@ -53,6 +53,25 @@ export function whenCircuitBack(callback) {
     return () => observer.disconnect();
 }
 
+// Runs the callback once, when the page next shows the connection as lost. The default display joins the page only at
+// the first loss: the children of the body are watched for it. Returns a function that stops watching.
+export function whenCircuitLost(callback) {
+    const observer = new MutationObserver(() => {
+        if (circuitDown()) {
+            observer.disconnect();
+            callback();
+        }
+    });
+    const indicator = reconnectIndicator();
+    if (indicator === null) {
+        observer.observe(document.body, { childList: true });
+    } else {
+        observer.observe(indicator, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    return () => observer.disconnect();
+}
+
 // The refusal of a call to .NET: almost always the circuit went away during the call, or the component
 // released its reference first, which leaves nobody to tell and is no error of the page. It is reported at
 // the debug level (hidden by default) with the method and the error, so any other cause stays visible to
@@ -75,11 +94,11 @@ export function notify(dotnet, method, ...args) {
 }
 
 // The call itself, for a caller that already checked circuitDown(): a reference already disposed throws
-// at once, a call refused later rejects; both are reported, neither escapes.
-export function invokeDotNet(dotnet, method, ...args) {
+// at once, a call refused later rejects; both are reported, neither escapes. Returns a promise fulfilled once the call
+// was answered or refused; it stays pending when the connection was lost meanwhile.
+export async function invokeDotNet(dotnet, method, ...args) {
     try {
-        const pending = dotnet.invokeMethodAsync(method, ...args);
-        pending?.catch?.(error => reportRefused(method, error));
+        await dotnet.invokeMethodAsync(method, ...args);
     } catch (error) {
         reportRefused(method, error);
     }

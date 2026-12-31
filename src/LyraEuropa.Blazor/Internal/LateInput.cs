@@ -1,78 +1,167 @@
+using System.Collections.Concurrent;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
-/// The text typed just before an editor was removed, which reaches the bound value once the editor is gone. By then the
-/// host may have moved on: the field it bound (<c>current.Text</c>) can name another record, or none, and its callback
-/// can throw. This keeps the record the field named at the last parameters, and hands the text over without letting a
-/// failure of the host end its page.
+/// The text typed just before the page removed an editor or showed another value in it, which reaches .NET once that is
+/// done. By then the page may show another record: the text is handed over only when it is proved to belong to the record
+/// it was typed in, and dropped with one warning otherwise. Losing a quarter of a second of typing is accepted, writing it
+/// elsewhere is not.
 /// </summary>
+/// <remarks>
+/// While the editor is there, what arrives between the change of the value and the answer of the script that shows it was
+/// typed over the former value (<see cref="Replacing"/>). Once it is removed, the proof is the bound member (<c>edited.Text</c>): it is still read from the same object, that object is a record and
+/// not a component, it still holds the very string the editor knew, and no other editor took it over. The member of a
+/// component proves nothing: a page keeps its own field while its record changes, with the same text at times (two empty
+/// records), or before the text of the next one is loaded.
+/// </remarks>
 internal sealed class LateInput
 {
-    private Expression? _source;
-    private object? _model;
+    // The last editor bound to each member of a record. The values never reference the editor nor its page: a record that
+    // outlives them would keep them in memory.
+    private static readonly ConditionalWeakTable<object, ConcurrentDictionary<string, object>> Bound = [];
 
-    /// <summary>Notes the object <paramref name="field"/> is read from now; called each time the editor receives its parameters.</summary>
-    internal void Follow(LambdaExpression? field)
+    private readonly object _editor = new();
+    private MemberExpression? _field;
+    private object? _owner;
+    private object? _value;
+    private string? _written;
+    private bool _warned;
+    // The changes of the value asked by the host, the last one given to the script and the last one it answered it shows.
+    private int _asked;
+    private int _given;
+    private int _shown;
+
+    /// <summary>Whether the page changed the value and the script did not answer yet that it shows it: a text that arrives was typed over the former one.</summary>
+    internal bool Replacing => _asked != _shown;
+
+    /// <summary>
+    /// Whether a change of the page is still to be given to the script. Not the same as <see cref="Replacing"/>: what the
+    /// script reports as it shows a value renders the editor again before its answer, and that render gives nothing twice.
+    /// </summary>
+    internal bool ToShow => _asked != _given;
+
+    /// <summary>
+    /// Notes what <paramref name="field"/> is read from and holds; called each time the editor receives its parameters.
+    /// Returns whether it is now read from another record. An immutable record replaced by a copy is the same one: its text is
+    /// the same string, which two records share only when it is empty or a constant.
+    /// </summary>
+    /// <param name="field">The expression of the bound value; null when the host gave none.</param>
+    internal bool Follow(LambdaExpression? field)
     {
-        _source = field is null ? null : (WithoutConversion(field.Body) as MemberExpression)?.Expression;
-        _model = Read(_source, out _);
+        _field = field is null ? null : WithoutConversion(field.Body) as MemberExpression;
+        var (owner, value, _) = Read(_field);
+        var another = _owner is not null && IsRecord(_owner) && !ReferenceEquals(owner, _owner)
+            && !(value is string { Length: > 0 } text && (ReferenceEquals(text, _value) || ReferenceEquals(text, _written))
+                && !ReferenceEquals(string.IsInterned(text), text));
+        Belongs(owner, value);
+        return another;
+    }
+
+    /// <summary>Notes that the page changed the value of the editor on screen, or the record it is read from: <see cref="ShowAsync"/> comes next.</summary>
+    internal void Replace()
+    {
+        _asked++;
+        _warned = false;
+    }
+
+    /// <summary>Runs the call that has the script show the value; the text the script reports ahead of its answer is refused.</summary>
+    internal async Task ShowAsync(Func<Task> show)
+    {
+        if (!ToShow)
+        {
+            Replace();
+        }
+
+        var asked = _given = _asked;
+        try
+        {
+            await show();
+        }
+        finally
+        {
+            _shown = Math.Max(_shown, asked);
+        }
     }
 
     /// <summary>
-    /// Writes a text in the bound value: at once while the editor is there, and, once it is <paramref name="removed"/>,
-    /// only if the field still names the record the text was typed in.
+    /// Whether a text of the page is handed to the host: while the editor is there, unless it was typed over a value the
+    /// page has changed since and, once it is <paramref name="removed"/>, only with the proof that it belongs to its record.
+    /// A refusal is logged once per change or removal, without the text.
     /// </summary>
     /// <param name="removed">Whether the editor is disposed.</param>
-    /// <param name="field">The value expression of the editor.</param>
-    /// <param name="fieldName">The name of the bound member, for the log.</param>
+    /// <param name="name">The name of the value of the editor, for the log when the bound member is not known.</param>
     /// <param name="logger">The logger of the editor.</param>
-    /// <param name="write">Sets the value.</param>
-    internal void Write(bool removed, LambdaExpression? field, string fieldName, ILogger logger, Action write)
+    internal bool Takes(bool removed, string name, ILogger logger)
     {
+        if (Replacing)
+        {
+            Refuse(name, logger);
+            return false;
+        }
+
         if (!removed)
         {
-            write();
+            return true;
         }
-        else if (StillReachesItsModel(logger, fieldName))
-        {
-            write();
-            // A host that replaces an immutable record in its callback: a text that follows belongs to the new one.
-            Follow(field);
-        }
-    }
 
-    /// <summary>
-    /// Whether the field is still read from the object it was at the last <see cref="Follow"/>. Otherwise a warning says
-    /// that the text was dropped, without the text. A field that is no member of an object cannot be checked: true.
-    /// </summary>
-    private bool StillReachesItsModel(ILogger logger, string fieldName)
-    {
-        if (_source is null)
+        var (owner, value, failure) = Read(_field);
+        if (Doubt(owner, value) is not { } doubt)
         {
             return true;
         }
 
-        var model = Read(_source, out var failure);
-        if (model is not null && ReferenceEquals(model, _model))
+        if (!_warned)
         {
-            return true;
+            _warned = true;
+            logger.LogWarning(failure, "The text typed just before the editor was removed was dropped, since it may belong to another record: {Field} {Doubt}.", _field?.Member.Name ?? name, doubt);
         }
 
-        logger.LogWarning(
-            failure,
-            "The text typed just before the editor was removed was dropped: {Field} is no longer read from the object it was bound to ({State}).",
-            fieldName,
-            model is null ? "there is none any more" : "another one took its place");
         return false;
     }
 
+    /// <summary>Logs, once per change, that a text typed over the former value was dropped.</summary>
+    internal void Refuse(string name, ILogger logger)
+    {
+        if (!_warned)
+        {
+            _warned = true;
+            logger.LogWarning("The text typed just before the page changed the value was dropped, since it may belong to another record: {Field}.", _field?.Member.Name ?? name);
+        }
+    }
+
     /// <summary>
-    /// Hands the text to the host during the disposal of the editor. An exception of the host is logged as an error and
-    /// goes no further: thrown from a disposal, it would end the circuit and skip what is still to release.
+    /// Notes that the host was given <paramref name="text"/>. A host that replaced an immutable record by a copy holding
+    /// it is followed to that copy: a text that comes next belongs to it.
     /// </summary>
-    internal static async Task HandOverAsync(ILogger logger, Func<Task> handOver)
+    internal void Wrote(string text)
+    {
+        _written = text;
+        var (owner, value, _) = Read(_field);
+        if (text.Length > 0 && ReferenceEquals(value, text))
+        {
+            Belongs(owner, value);
+        }
+    }
+
+    /// <summary>
+    /// Hands <paramref name="text"/> to the host once the editor is removed, and waits for its handler: <paramref name="raise"/>
+    /// sets the value and returns what the handler comes to. An exception of the host is logged (<see cref="GuardAsync"/>).
+    /// </summary>
+    internal Task HandOverAsync(ILogger logger, string text, Func<Task> raise) => GuardAsync(logger, () =>
+    {
+        var change = raise();
+        Wrote(text);
+        return change;
+    });
+
+    /// <summary>
+    /// Runs what gives a late text to the host. An exception is logged as an error and goes no further: thrown from a
+    /// disposal, it would end the circuit and skip what is still to release.
+    /// </summary>
+    internal static async Task GuardAsync(ILogger logger, Func<Task> handOver)
     {
         try
         {
@@ -84,20 +173,60 @@ internal sealed class LateInput
         }
     }
 
-    // What the expression reads now; null, with the failure if any, when the way to it is broken (an object on the way is
-    // null, an index left its list). The chain of members of an ordinary binding is walked rather than compiled: this runs
-    // each time the editor receives its parameters.
-    private static object? Read(Expression? expression, out Exception? failure)
+    private void Belongs(object? owner, object? value)
     {
-        failure = null;
+        _owner = owner;
+        _value = value;
+        if (owner is not null && IsRecord(owner))
+        {
+            Bound.GetValue(owner, _ => new(StringComparer.Ordinal))[_field!.Member.Name] = _editor;
+        }
+    }
+
+    // Why the text may belong to another record, or null once it is proved to belong to its own. The strings are compared by
+    // reference: two records with the same text hold two strings, unless they share one (an empty text, a constant).
+    private string? Doubt(object? owner, object? value)
+    {
+        if (_owner is null)
+        {
+            return "is not known to be read from a record";
+        }
+
+        if (!IsRecord(_owner))
+        {
+            return "belongs to a component, which may show another record by now";
+        }
+
+        if (!ReferenceEquals(owner, _owner))
+        {
+            return owner is null ? "is no longer read from any record" : "is now read from another record";
+        }
+
+        if (!ReferenceEquals(value, _value) && !ReferenceEquals(value, _written))
+        {
+            return "was changed since by something else";
+        }
+
+        return Bound.TryGetValue(owner, out var editors) && editors.TryGetValue(_field!.Member.Name, out var editor) && ReferenceEquals(editor, _editor)
+            ? null
+            : "is now bound to another editor";
+    }
+
+    // Not a component, nor the class the compiler writes for the captured variables of a lambda.
+    private static bool IsRecord(object owner) => owner is not IComponent && !owner.GetType().Name.StartsWith('<');
+
+    // The object the member is read from and what it holds; nulls, with the failure if any, when the way to it is broken (an
+    // object on the way is null, an index left its list). The chain of members of an ordinary binding is walked rather than
+    // compiled: this runs each time the editor receives its parameters.
+    private static (object? Owner, object? Value, Exception? Failure) Read(MemberExpression? field)
+    {
         try
         {
-            return expression is null ? null : Walk(expression);
+            return field?.Expression is { } source && Walk(source) is { } owner ? (owner, ValueOf(field.Member, owner), null) : default;
         }
         catch (Exception exception)
         {
-            failure = exception;
-            return null;
+            return (null, null, exception);
         }
     }
 

@@ -74,7 +74,11 @@ public partial class LyraCodeEditor
     /// </summary>
     [Parameter] public string MonacoPath { get; set; } = MonacoHost.DefaultPath;
 
-    /// <summary>Same-origin JavaScript module implementing editor interop. The default uses Monaco in this document.</summary>
+    /// <summary>
+    /// Same-origin JavaScript module implementing editor interop. The default uses Monaco in this document. A module of the
+    /// host returns from <c>dispose(host, key)</c> and <c>takePending(host)</c> the text typed and not reported yet, or null;
+    /// in <c>dispose</c>, <c>host</c> is null once the element left the page, and the key given to <c>mount</c> names it.
+    /// </summary>
     [Parameter] public string InteropModulePath { get; set; } = LyraModules.CodeEditor;
 
     /// <summary>
@@ -131,7 +135,11 @@ public partial class LyraCodeEditor
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        _late.Follow(ValueExpression);
+        if ((_late.Follow(ValueExpression) | !string.Equals(CurrentValue ?? string.Empty, _editorValue, StringComparison.Ordinal)) && Monaco.Mounted)
+        {
+            _late.Replace();
+        }
+
         MonacoHost.RequireParameters(nameof(LyraCodeEditor), Height, MonacoPath);
         MonacoHost.RequireInteropModulePath(InteropModulePath);
 
@@ -208,7 +216,9 @@ public partial class LyraCodeEditor
         _bridge ??= DotNetObjectReference.Create(CreateInteropBridge());
         _editorValue = CurrentValue ?? string.Empty;
         _appliedOptions = OptionsSignature();
-        if (!await module.InvokeAsync<bool>("mount", _host, _bridge, Options(_editorValue), _host.Id))
+        var mounted = false;
+        await _late.ShowAsync(async () => mounted = await module.InvokeAsync<bool>("mount", _host, _bridge, Options(_editorValue), _host.Id));
+        if (!mounted)
         {
             Monaco.Mounted = false;
             _phase = CodePhase.Failed;
@@ -220,10 +230,11 @@ public partial class LyraCodeEditor
     private async Task PushChangesAsync(IJSObjectReference module)
     {
         var value = CurrentValue ?? string.Empty;
-        if (!string.Equals(value, _editorValue, StringComparison.Ordinal))
+        // Another record with the same text is shown again too: Monaco may hold what was typed over the former one.
+        if (_late.ToShow || !string.Equals(value, _editorValue, StringComparison.Ordinal))
         {
             _editorValue = value;
-            await module.InvokeVoidAsync("setValue", _host, _editorValue);
+            await _late.ShowAsync(async () => await module.InvokeVoidAsync("setValue", _host, value));
         }
 
         var signature = OptionsSignature();
@@ -251,6 +262,22 @@ public partial class LyraCodeEditor
         StateHasChanged();
     }
 
+    /// <summary>
+    /// Takes in at once what the reader typed in Monaco and the editor has not reported yet, raised through <c>ValueChanged</c>: a host
+    /// that saves, changes the record or removes the editor by code awaits it first. Text typed before a lock not complete yet
+    /// is taken in too. Does nothing when nothing is waiting, when Monaco is not mounted (the plain text area holds nothing
+    /// back) or once the editor is removed. Safe to call from any thread: the work runs on the renderer's dispatcher.
+    /// </summary>
+    /// <remarks>A module of the host (<see cref="InteropModulePath"/>) answers it with <c>takePending(host)</c>: the text, or null.</remarks>
+    /// <returns>A task that completes once the text is taken in.</returns>
+    public Task CommitDomAsync() => InvokeAsync(async () =>
+    {
+        if (!_disposed && await Monaco.TakePendingAsync("takePending", _host) is { } text)
+        {
+            await TakeCodeAsync(text);
+        }
+    });
+
     private Task UnmountAsync() => Monaco.UnmountAsync("dispose", _host, TakeCodeAsync);
 
     // What the script reports or hands over, also while the editor is being removed.
@@ -267,20 +294,30 @@ public partial class LyraCodeEditor
 
     internal Task DispatchAsync(Action work) => DispatchAsync(LyraGuardedDispatch.Synchronous(work));
 
-    internal Task HandleCodeChangedAsync(string value)
+    internal async Task HandleCodeChangedAsync(string value)
     {
         if (IsLocked && !_takesInput)
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        _editorValue = value;
-        if (!string.Equals(CurrentValue, value, StringComparison.Ordinal))
+        if (string.Equals(CurrentValue, value, StringComparison.Ordinal))
         {
-            _late.Write(_disposed, ValueExpression, FieldIdentifier.FieldName, Log, () => CurrentValue = value);
+            _editorValue = value;
         }
-
-        return Task.CompletedTask;
+        else if (_late.Takes(_disposed, FieldIdentifier.FieldName, Log))
+        {
+            _editorValue = value;
+            if (_disposed)
+            {
+                await _late.HandOverAsync(Log, value, () => SetCurrentValueAsync(value));
+            }
+            else
+            {
+                CurrentValue = value;
+                _late.Wrote(value);
+            }
+        }
     }
 
     internal void HandleCursorChanged(int line, int column)
@@ -345,10 +382,10 @@ public partial class LyraCodeEditor
     /// <remarks>
     /// The text comes from the page, so <c>ValueChanged</c> is raised after the removal, and never when nothing was pending. A parent
     /// removed as well still gets it: its callback runs and its render request is ignored. A failure of the host never ends
-    /// the page: an exception of <c>ValueChanged</c> goes unseen, as on any keystroke (<see cref="InputBase{TValue}"/> does
-    /// not wait for it), and one of an <see cref="EditContext.OnFieldChanged"/> handler is logged as an error. When the bound
-    /// field is by then read from another object than at the last parameters, or from none, the text is dropped and a
-    /// warning is logged.
+    /// the page: an exception of <c>ValueChanged</c> or of an <see cref="EditContext.OnFieldChanged"/> handler is then
+    /// logged as an error. The text is handed over only when the bound
+    /// field still belongs to the record it was typed in; it is dropped with a warning when the field is a member of a
+    /// component, is read from another object by then, was changed since, or has another editor.
     /// </remarks>
     /// <returns>A task that completes once the editor is released.</returns>
     public async ValueTask DisposeAsync()
@@ -359,7 +396,7 @@ public partial class LyraCodeEditor
         ((IDisposable)this).Dispose();
         try
         {
-            await Monaco.ReleaseAsync("dispose", _host, value => LateInput.HandOverAsync(Log, () => TakeCodeAsync(value)));
+            await Monaco.ReleaseAsync("dispose", _host, TakeCodeAsync);
         }
         finally
         {

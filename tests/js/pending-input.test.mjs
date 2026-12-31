@@ -10,6 +10,8 @@ const dom = installDom();
 const indicator = dom.el('div', { id: 'components-reconnect-modal' });
 dom.body.append(indicator);
 const connection = installMutationObserver();
+// The Navigation API of the browser, as far as an editor listens to it.
+window.navigation = new EventTarget();
 const cut = () => indicator.classList.add('components-reconnect-show');
 const back = () => { indicator.classList.remove('components-reconnect-show'); connection.fire(); };
 const waiting = () => connection.observers.filter(observer => observer.target === indicator).length;
@@ -35,7 +37,8 @@ const monacoEditor = () => {
     const editor = {
         text: '',
         changed: null,
-        getModel: () => model,
+        getModel: () => own,
+        pushUndoStop: () => { },
         setModel: () => { },
         updateOptions: () => { },
         getValue: () => editor.text,
@@ -45,6 +48,8 @@ const monacoEditor = () => {
         onDidChangeCursorPosition: () => ({ dispose: () => { } }),
         dispose: () => { editor.text = null; }
     };
+    const write = text => { editor.text = text; editor.changed?.(); };
+    const own = { ...model, getValue: () => editor.text, setValue: write, getFullModelRange: () => null, pushEditOperations: (before, edits) => write(edits[0].text) };
     return editor;
 };
 let latest = null;
@@ -54,7 +59,7 @@ window.monaco = {
         createDiffEditor: () => {
             latest = monacoEditor();
             const modified = latest;
-            return { getModifiedEditor: () => modified, setModel: () => { }, updateOptions: () => { }, getModel: () => ({ original: model, modified: model }), dispose: () => { modified.text = null; } };
+            return { getModifiedEditor: () => modified, setModel: () => { }, updateOptions: () => { }, getModel: () => ({ original: { ...model, getValue: () => 'a' }, modified: modified.getModel() }), dispose: () => { modified.text = null; } };
         },
         createModel: () => ({}),
         defineTheme: () => { },
@@ -75,6 +80,8 @@ const editors = {
             html.mount(surface, dotnet, 'a', {}, true, key);
             return {
                 type: text => { surface.innerHTML = text; surface.fire('input', {}); },
+                show: text => html.setHtml(surface, text),
+                shown: () => surface.innerHTML,
                 dispose: (element = surface) => html.dispose(element, key)
             };
         }
@@ -86,7 +93,7 @@ const editors = {
             host.dispatchEvent = () => true;
             code.mount(host, dotnet, { value: 'a' }, key);
             const editor = latest;
-            return { type: text => { editor.text = text; editor.changed(); }, configure: options => code.configure(host, options), dispose: (element = host) => code.dispose(element, key) };
+            return { type: text => { editor.text = text; editor.changed(); }, show: text => code.setValue(host, text), shown: () => editor.text, take: () => code.takePending(host), configure: options => code.configure(host, options), dispose: (element = host) => code.dispose(element, key) };
         }
     },
     'the diff viewer': {
@@ -95,7 +102,7 @@ const editors = {
             const host = dom.el('div', {});
             code.mountDiff(host, dotnet, { original: 'a', modified: 'a' }, key);
             const editor = latest;
-            return { type: text => { editor.text = text; editor.changed(); }, configure: options => code.configureDiff(host, options), dispose: (element = host) => code.disposeDiff(element, key) };
+            return { type: text => { editor.text = text; editor.changed(); }, show: text => code.setDiff(host, 'a', text), shown: () => editor.text, take: () => code.takePendingDiff(host), configure: options => code.configureDiff(host, options), dispose: (element = host) => code.disposeDiff(element, key) };
         }
     }
 };
@@ -104,7 +111,8 @@ const acts = {
     'a press anywhere': () => dom.dispatch('pointerdown', {}),
     'Escape': () => dom.dispatch('keydown', { key: 'Escape' }),
     'Ctrl+S': () => dom.dispatch('keydown', { key: 's', ctrlKey: true }),
-    'Cmd+S': () => dom.dispatch('keydown', { key: 's', metaKey: true })
+    'Cmd+S': () => dom.dispatch('keydown', { key: 's', metaKey: true }),
+    'a navigation': () => window.navigation.dispatchEvent(new Event('navigate'))
 };
 
 let keys = 0;
@@ -119,6 +127,19 @@ for (const [name, { method, open }] of Object.entries(editors)) {
         assert.equal(editor.dispose(), 'last words');
         assert.equal(editor.dispose(), null);
         assert.deepEqual(sent(dotnet), [], 'returned, not sent as well');
+    });
+
+    test(`${name}: a value .NET shows meanwhile sends what was typed over the former one first, then takes its place`, () => {
+        const dotnet = dotnetRecorder();
+        const editor = open(dotnet, `key-${++keys}`);
+        editor.type('last words');
+
+        editor.show('another record');
+        assert.deepEqual(sent(dotnet), ['last words'], 'ahead of the answer .NET waits for');
+        assert.equal(editor.shown(), 'another record');
+        pause();
+        assert.deepEqual(sent(dotnet), ['last words']);
+        assert.equal(editor.dispose(), null);
     });
 
     test(`${name}: an element already out of the page is found by its key`, () => {
@@ -151,6 +172,18 @@ for (const [name, { method, open }] of Object.entries(editors)) {
     }
 
     if (method !== 'OnVisualInput') {
+        test(`${name}: .NET takes the pending text before the pause, once`, () => {
+            const dotnet = dotnetRecorder();
+            const editor = open(dotnet, `key-${++keys}`);
+            assert.equal(editor.take(), null);
+            editor.type('last words');
+
+            assert.equal(editor.take(), 'last words');
+            pause();
+            assert.deepEqual(sent(dotnet), [], 'returned, not sent as well');
+            assert.equal(editor.dispose(), null);
+        });
+
         test(`${name}: a lock sends what was typed before it, another option does not`, () => {
             const dotnet = dotnetRecorder();
             const editor = open(dotnet, `key-${++keys}`);
@@ -216,6 +249,58 @@ for (const [name, { method, open }] of Object.entries(editors)) {
         editor.dispose();
     });
 
+    // A dead connection takes the call without a word, and Blazor never answers it.
+    const unanswered = () => {
+        const dotnet = dotnetRecorder();
+        const record = dotnet.invokeMethodAsync;
+        dotnet.invokeMethodAsync = (...call) => { record(...call); return new Promise(() => { }); };
+        return dotnet;
+    };
+
+    test(`${name}: a text sent before the page noticed the cut goes out again once the connection is back`, () => {
+        const dotnet = unanswered();
+        const editor = open(dotnet, `key-${++keys}`);
+        editor.type('last words');
+        pause();
+        assert.deepEqual(sent(dotnet), ['last words']);
+
+        cut();
+        connection.fire();
+        assert.deepEqual(sent(dotnet), ['last words'], 'not while it is down');
+        back();
+        assert.deepEqual(sent(dotnet), ['last words', 'last words']);
+        editor.dispose();
+        assert.equal(waiting(), 0);
+    });
+
+    test(`${name}: disposing hands over a text the cut swallowed`, () => {
+        const dotnet = unanswered();
+        const editor = open(dotnet, `key-${++keys}`);
+        editor.type('last words');
+        pause();
+        cut();
+        connection.fire();
+
+        assert.equal(editor.dispose(), 'last words');
+        back();
+        assert.deepEqual(sent(dotnet), ['last words']);
+    });
+
+    test(`${name}: a text .NET answered is not sent again after a cut`, async () => {
+        const dotnet = dotnetRecorder();
+        const editor = open(dotnet, `key-${++keys}`);
+        editor.type('last words');
+        pause();
+        await new Promise(setImmediate);
+        assert.equal(waiting(), 0, 'nothing is watched once it is answered');
+
+        cut();
+        connection.fire();
+        back();
+        assert.deepEqual(sent(dotnet), ['last words']);
+        assert.equal(editor.dispose(), null);
+    });
+
     test(`${name}: disposing hands over what a lost connection kept, and waits no more`, () => {
         const dotnet = dotnetRecorder();
         const editor = open(dotnet, `key-${++keys}`);
@@ -236,3 +321,46 @@ for (const [name, { method, open }] of Object.entries(editors)) {
         assert.deepEqual(['pointerdown', 'keydown'].map(dom.listenerCount), before);
     });
 }
+
+// Under WebAssembly, Blazor draws a lock inside a call already running: the surface loses the focus at that moment, and
+// what the page then sends to .NET is answered only after that call, once the lock takes nothing more.
+test('the visual face: a lock that takes the focus away leaves the last words to the lock, which reads them', () => {
+    const dotnet = dotnetRecorder();
+    const surface = dom.el('div', {});
+    Object.assign(surface, { innerHTML: '', childNodes: [], dispatchEvent: () => true });
+    html.mount(surface, dotnet, 'a', {}, true, `key-${++keys}`);
+    surface.innerHTML = 'last words';
+    surface.fire('input', {});
+
+    surface.setAttribute('contenteditable', 'false');
+    surface.fire('focusout', {});
+    assert.deepEqual(dotnet.calls.filter(call => call[0] === 'OnVisualInput'), [], 'sent too late to be taken');
+    assert.equal(html.read(surface), 'last words');
+    assert.equal(html.dispose(surface), null);
+});
+
+test('the visual face: removed as it is being locked, it hands the last words over', () => {
+    const key = `key-${++keys}`;
+    const surface = dom.el('div', {});
+    Object.assign(surface, { innerHTML: '', childNodes: [], dispatchEvent: () => true });
+    html.mount(surface, dotnetRecorder(), 'a', {}, true, key);
+    surface.innerHTML = 'last words';
+    surface.fire('input', {});
+
+    surface.setAttribute('contenteditable', 'false');
+    surface.fire('focusout', {});
+    assert.equal(html.dispose(null, key), 'last words');
+});
+
+test('the visual face: leaving an open editor still sends the last words at once', () => {
+    const dotnet = dotnetRecorder();
+    const surface = dom.el('div', {});
+    Object.assign(surface, { innerHTML: '', childNodes: [], dispatchEvent: () => true });
+    html.mount(surface, dotnet, 'a', {}, true, `key-${++keys}`);
+    surface.innerHTML = 'last words';
+    surface.fire('input', {});
+
+    surface.fire('focusout', {});
+    assert.deepEqual(dotnet.calls.filter(call => call[0] === 'OnVisualInput').map(call => call[1]), ['last words']);
+    html.dispose(surface);
+});

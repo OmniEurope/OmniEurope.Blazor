@@ -20,8 +20,19 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
     /// <summary>The markup under the text area: the value sanitised, again only when it or the policy changed.</summary>
     internal string PreviewOf(string? value, LyraHtmlSanitizerPolicy? policy, bool isSanitized) => _preview.Of(value, policy, isSanitized);
 
+    /// <summary>Shows a value the page changed, then watches the text area. Called after each render of the source face.</summary>
+    internal async Task SyncAsync()
+    {
+        if (owner.Late.ToShow)
+        {
+            await owner.Late.ShowAsync(ShowValueAsync);
+        }
+
+        await WatchInputAsync();
+    }
+
     /// <summary>Has the script raise one input event, with the final text, once the typing paused (see <c>holdInputBursts</c>); idempotent per text area.</summary>
-    internal async Task WatchInputAsync()
+    private async Task WatchInputAsync()
     {
         // A locked editor takes no input: nothing to keep from the page.
         if (owner.IsLocked)
@@ -55,6 +66,19 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
         // Another render imported it meanwhile: keep that one.
         await module.DisposeAsync();
         return _module;
+    }
+
+    /// <summary>
+    /// Has the text area show the value the page changed, dropping what was typed over the former one and still held: Blazor
+    /// writes nothing in it when both values are the same text.
+    /// </summary>
+    private async Task ShowValueAsync()
+    {
+        if (await ModuleAsync() is { } module
+            && await module.InvokeAsync<bool>("replaceHeldInput", owner.SourceElement, owner.EditorValue ?? string.Empty))
+        {
+            owner.Late.Refuse(nameof(LyraHtmlEditor.Value), owner.Logger);
+        }
     }
 
     /// <summary>Commits the text a burst of input left held in the script, so whatever acts next acts on what was typed.</summary>
@@ -92,7 +116,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
 
             if (text is not null)
             {
-                await LateInput.HandOverAsync(owner.Logger, () => owner.CommitAsync(owner.Clean(text)));
+                await LateInput.GuardAsync(owner.Logger, () => owner.CommitAsync(owner.Clean(text)));
             }
         }
         finally

@@ -28,7 +28,7 @@ import { combination } from './html-editor/shortcut.js';
 import { requestSuggestion, clearSuggestion, acceptSuggestion } from './html-editor/suggestions.js';
 import { circuitDown, notify } from './shared/notify.js';
 import { announceEdit } from './shared/unsaved-input.js';
-import { onReaderActs, stopWaiting, waitsForCircuit } from './shared/pending-input.js';
+import { heldBack, onReaderActs, sendText, stopWaiting, waitsForCircuit } from './shared/pending-input.js';
 import { requestProofreading, proofreadAgain, clearProofreading, issueAt, replaceIssue, ignoreIssue } from './html-editor/proofreading.js';
 // The toolbar held to a number of rows, and the package tooltips of its controls.
 export { fitToolbar, unfit as unfitToolbar } from './html-editor/toolbar.js';
@@ -73,7 +73,7 @@ export function mount(surface, dotnet, html, options, editable = true, key = nul
     listen(state, surface, 'drop', event => drop(state, event));
     listen(state, surface, 'keydown', event => keydown(state, event));
     listen(state, surface, 'beforeinput', event => beforeInput(state, event));
-    listen(state, surface, 'focusout', () => flush(state));
+    listen(state, surface, 'focusout', () => leave(state));
     // Escape on a proposed text only dismisses it (keydown below), and sending would dismiss it first.
     state.stopActs = onReaderActs(event => {
         if (state.timer && !(event.key === 'Escape' && state.suggestion)) {
@@ -146,6 +146,8 @@ export function setHtml(surface, html, edited = false) {
         return;
     }
 
+    // What was typed over the former value goes up ahead of this answer: .NET drops it, with a warning in its log.
+    flushTyping(state);
     window.clearTimeout(state.timer);
     state.timer = 0;
     const focused = surface.contains(document.activeElement);
@@ -529,15 +531,34 @@ function send(state) {
 
     const html = takeUnsent(state);
     if (html !== null) {
-        notify(state.dotnet, 'OnVisualInput', html);
+        sendText(state, 'OnVisualInput', html, () => {
+            state.sent = null;
+            state.timer ||= heldBack;
+            send(state);
+        });
     }
 }
 
 function flush(state) {
     clearSuggestion(state);
+    flushTyping(state);
+}
+
+function flushTyping(state) {
     if (state.timer) {
         send(state);
     }
+}
+
+// A lock takes the focus away as Blazor draws it, before its render has ended. Under WebAssembly a call made at that
+// moment reaches .NET only once the lock is complete, too late to be taken: the text stays pending, and the lock reads it.
+function leave(state) {
+    if (state.surface.getAttribute('contenteditable') === 'false') {
+        clearSuggestion(state);
+        return;
+    }
+
+    flush(state);
 }
 
 async function paste(state, event) {

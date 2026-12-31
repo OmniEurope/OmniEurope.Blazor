@@ -45,6 +45,9 @@ internal interface IHtmlEditorHost : IHtmlEditorDocument
     /// <summary>The identifier of the editing surface.</summary>
     string SurfaceId { get; }
 
+    /// <summary>The check of what was typed before the page changed the value or removed the editor.</summary>
+    LateInput Late { get; }
+
     /// <summary>The logger of the editor.</summary>
     ILogger Logger { get; }
 

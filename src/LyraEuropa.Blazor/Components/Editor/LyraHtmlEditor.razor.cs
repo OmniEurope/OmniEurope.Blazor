@@ -17,8 +17,6 @@ namespace LyraEuropa.Blazor.Components;
 /// </remarks>
 public partial class LyraHtmlEditor : IHtmlEditorHost
 {
-    private const string DownloadModulePath = LyraModules.DocumentEditor;
-
     private readonly HtmlEditorHistory _undo = new();
     private readonly HtmlEditorHistory _redo = new();
     private readonly string _generatedId = $"lyra-html-editor-{Guid.NewGuid():N}";
@@ -46,11 +44,23 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     // Set while the editor is open and, once it locks, until the script handed over what was typed before the lock.
     private bool _takesInput;
     private readonly LateInput _late = new();
-    private IJSObjectReference? _downloadModule;
+    private HtmlEditorDownload? _download;
     private HtmlEditorToolbarFit? _toolbarFit;
     private ElementReference _toolbar;
     private readonly HtmlEditorCounts _counts = new();
     private string? _cleanValue;
+
+    /// <summary>
+    /// The check of <see cref="LyraMailTemplateEditor"/>, which follows the field its host bound: this editor is bound to that
+    /// component alone, which tells nothing of the record. Null outside of it.
+    /// </summary>
+    [CascadingParameter]
+    private LateInput? EnclosingLate { get; set; }
+
+    private LateInput Late => EnclosingLate ?? _late;
+
+    // The value last given by the host or to it: another one at the next parameters is a change made by the host.
+    private string? _knownValue;
 
     [Inject]
     private IJSRuntime JSRuntime { get; set; } = default!;
@@ -268,6 +278,8 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     /// <summary>The source face, created on first use once the script runtime is injected.</summary>
     internal HtmlEditorSourceFace SourceFace => _sourceFace ??= new(this, JSRuntime);
 
+    private HtmlEditorDownload Download => _download ??= new(JSRuntime, () => _disposed);
+
     private HtmlEditorExtensionDispatch ExtensionDispatch => _extensionDispatch ??= new(this);
 
     private HtmlEditorPanelActions PanelActions => _panelActions ??= new(this, _panels, () => Visual, () => SourceFace);
@@ -303,7 +315,14 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        _late.Follow(ValueExpression);
+        var anotherRecord = EnclosingLate is null && _late.Follow(ValueExpression);
+        if (_modeInitialized && (anotherRecord || !string.Equals(CurrentValue, _knownValue, StringComparison.Ordinal)))
+        {
+            Late.Replace();
+        }
+
+        _knownValue = CurrentValue;
+
         if (!_extensionSet.Matches(Extensions))
         {
             var extensionSet = HtmlEditorExtensionSet.For(Extensions);
@@ -317,19 +336,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         }
 
         LyraHtmlSanitizer.Validate(EffectivePolicy);
-        var toolbar = ArrangedCommands;
-        var incomplete = toolbar.Concat(_extensionSet.ContextMenu)
-            .FirstOrDefault(command => command.Action == LyraHtmlEditorAction.Custom && command.Execute is null);
-        if (incomplete is not null)
-        {
-            throw new InvalidOperationException($"The custom command '{incomplete.Name}' of {nameof(LyraHtmlEditor)} has no {nameof(LyraHtmlEditorCommand.Execute)} handler.");
-        }
-
-        var unknown = _extensionSet.Shortcuts.FirstOrDefault(shortcut => _extensionSet.Find(shortcut.Command, toolbar) is null);
-        if (unknown is not null)
-        {
-            throw new InvalidOperationException($"The shortcut '{unknown.Keys}' of {nameof(LyraHtmlEditor)} names the command '{unknown.Command}', which none of its toolbar, extensions or context menu holds.");
-        }
+        _extensionSet.RequireComplete(ArrangedCommands);
     }
 
     /// <summary>
@@ -377,7 +384,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
 
     private async Task SyncScriptsAsync()
     {
-        await (_mode == LyraHtmlEditorMode.Visual ? Visual.SyncAsync() : SourceFace.WatchInputAsync());
+        await (_mode == LyraHtmlEditorMode.Visual ? Visual.SyncAsync() : SourceFace.SyncAsync());
         if (_disposed)
         {
             return;
@@ -555,7 +562,8 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
             return;
         }
 
-        await ReaderEditAsync(() => CommitAsync(clean));
+        // The whole value, given by the host: it owes nothing to what is on screen.
+        await ReaderEditAsync(() => TakeAsync(clean));
     }
 
     // A value written here but the reader's doing: the script of the face shown announces it as unsaved input, the
@@ -577,21 +585,32 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
 
     /// <summary>
     /// Takes a sanitised value as the new one, recorded as one undo step when it differs. Once the editor is removed, it is
-    /// taken only if the bound field still names the record it was typed in.
+    /// taken only with the proof that the bound field still belongs to the record it was typed in.
     /// </summary>
-    internal Task CommitAsync(string value)
+    internal async Task CommitAsync(string value)
     {
         _cleanValue = value;
-        if (!string.Equals(CurrentValue, value, StringComparison.Ordinal))
+        if (!string.Equals(CurrentValue, value, StringComparison.Ordinal) && Late.Takes(_disposed, FieldIdentifier.FieldName, Logger))
         {
-            _late.Write(_disposed, ValueExpression, FieldIdentifier.FieldName, Logger, () =>
-            {
-                _undo.Push(CurrentValue ?? string.Empty);
-                _redo.Clear();
-                CurrentValue = value;
-            });
+            await TakeAsync(value);
         }
-        return Task.CompletedTask;
+    }
+
+    private async Task TakeAsync(string value)
+    {
+        _cleanValue = value;
+        _undo.Push(CurrentValue ?? string.Empty);
+        _redo.Clear();
+        if (_disposed)
+        {
+            await Late.HandOverAsync(Logger, value, () => SetCurrentValueAsync(value));
+        }
+        else
+        {
+            _knownValue = value;
+            CurrentValue = value;
+            Late.Wrote(value);
+        }
     }
 
     internal async Task UndoAsync()
@@ -705,22 +724,10 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     private bool IsKnownClean(string? html) => html is not null && string.Equals(html, _cleanValue, StringComparison.Ordinal);
 
     private async Task DownloadHtmlAsync() =>
-        await DownloadAsync(".html", "text/html;charset=utf-8", await ExportHtmlAsync());
+        await Download.RunAsync(FileName, ".html", "text/html;charset=utf-8", await ExportHtmlAsync());
 
     private async Task DownloadTextAsync() =>
-        await DownloadAsync(".txt", "text/plain;charset=utf-8", await ExportTextAsync());
-
-    private async Task DownloadAsync(string extension, string mimeType, string content)
-    {
-        _downloadModule ??= await LyraScriptModule.ImportAsync(JSRuntime, DownloadModulePath, () => _disposed);
-        if (_downloadModule is null)
-        {
-            return;
-        }
-
-        var name = string.IsNullOrWhiteSpace(FileName) ? "document" : FileName.Trim();
-        await _downloadModule.InvokeVoidAsync("download", name + extension, mimeType, content);
-    }
+        await Download.RunAsync(FileName, ".txt", "text/plain;charset=utf-8", await ExportTextAsync());
 
     internal Task<bool> ReplaceClosestAsync(string selector, string html) => Visual.ReplaceClosestAsync(selector, html);
 
@@ -768,6 +775,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     ElementReference IHtmlEditorHost.SurfaceElement => SurfaceElement;
     ElementReference IHtmlEditorHost.SourceElement => SourceElement;
     string IHtmlEditorHost.SurfaceId => SurfaceId;
+    LateInput IHtmlEditorHost.Late => Late;
     ILogger IHtmlEditorHost.Logger => Logger;
     IReadOnlyList<LyraHtmlEditorCommand> IHtmlEditorHost.ArrangedCommands => ArrangedCommands;
     string IHtmlEditorHost.Clean(string? html) => Clean(html);
@@ -930,10 +938,10 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     /// <remarks>
     /// The text comes from the page, so <c>ValueChanged</c> is raised after the removal, and never when nothing was
     /// pending. A parent removed as well still gets it: its callback runs and its render request is ignored. A failure of
-    /// the host never ends the page nor stops the releases: an exception of <c>ValueChanged</c> goes unseen, as on any
-    /// keystroke (<see cref="InputBase{TValue}"/> does not wait for it), and one of an
-    /// <see cref="EditContext.OnFieldChanged"/> handler is logged as an error. When the bound field is by then read from
-    /// another object than at the last parameters, or from none, the text is dropped and a warning is logged.
+    /// the host never ends the page nor stops the releases: an exception of <c>ValueChanged</c> or of an
+    /// <see cref="EditContext.OnFieldChanged"/> handler is then logged as an error. The text is handed
+    /// over only when the bound field still belongs to the record it was typed in; it is dropped with a warning when the
+    /// field is a member of a component, is read from another object by then, was changed since, or has another editor.
     /// </remarks>
     /// <returns>A task that completes once everything is released.</returns>
     public async ValueTask DisposeAsync()
@@ -975,13 +983,9 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
             await _toolbarFit.DisposeAsync();
         }
 
-        if (_downloadModule is not null)
+        if (_download is not null)
         {
-            // A lost circuit ends the call here: the circuit is already gone, and the module with it.
-            _ = await ScriptCall.ReleaseAsync(async () =>
-            {
-                await _downloadModule.DisposeAsync();
-            });
+            await _download.DisposeAsync();
         }
     }
 }

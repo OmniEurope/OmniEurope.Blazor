@@ -2,7 +2,9 @@
 param(
     [int]$Port = 5189,
     [string]$AssemblyPath = (Join-Path $PSScriptRoot '..\artifacts\auto-smoke\LyraEuropa.Blazor.AutoSmoke.dll'),
-    [string]$BrowserLanguage = 'fr'
+    [string]$BrowserLanguage = 'fr',
+    # Optional: the min/vs folder of a real Monaco for the late text probe, in place of its stand-in.
+    [string]$MonacoPath = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -70,6 +72,11 @@ try {
 
     & node (Join-Path $PSScriptRoot 'Test-CdpProbe.mjs') --endpoint "http://127.0.0.1:$($browser.Port)" --selector '#auto-action' --output '#auto-action' --expected 'Compteur Auto : 1'
     if ($LASTEXITCODE -ne 0) { throw ($psText.CdpFailed -f 'Interactive Auto', $LASTEXITCODE) }
+
+    $lateTextArguments = @('--endpoint', "http://127.0.0.1:$($browser.Port)", '--url', $baseUri, '--server-log', $stdout.FullName)
+    if ($MonacoPath) { $lateTextArguments += @('--monaco', (Resolve-Path -LiteralPath $MonacoPath).Path) }
+    & node (Join-Path $PSScriptRoot 'Test-LateTextProbe.mjs') @lateTextArguments
+    if ($LASTEXITCODE -ne 0) { throw ($psText.CdpFailed -f 'Interactive Auto, late text', $LASTEXITCODE) }
 
     Write-Host ($psText.AutoPassed -f $process.Id)
 }

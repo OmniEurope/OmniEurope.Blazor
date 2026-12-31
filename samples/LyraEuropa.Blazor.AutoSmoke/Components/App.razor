@@ -14,10 +14,20 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="_content/LyraEuropa.Blazor/lyraeuropa.blazor.css" />
     <link rel="stylesheet" href="app.css" />
-    <HeadOutlet @rendermode="InteractiveAuto" />
+    @if (LateTextMode is null)
+    {
+        <HeadOutlet @rendermode="InteractiveAuto" />
+    }
 </head>
 <body>
-    <AutoProbe @rendermode="InteractiveAuto" />
+    @if (LateTextMode is { } mode)
+    {
+        <LateTextRouter @rendermode="mode" />
+    }
+    else
+    {
+        <AutoProbe @rendermode="InteractiveAuto" />
+    }
     <script src="_framework/blazor.web.js"></script>
 </body>
 </html>

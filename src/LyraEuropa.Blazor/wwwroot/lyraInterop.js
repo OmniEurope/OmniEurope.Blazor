@@ -1,4 +1,4 @@
-import { onReaderActs, stopWaiting, waitsForCircuit } from './shared/pending-input.js';
+import { onReaderActs, stopWaiting, waitsForCircuit, watchLoss } from './shared/pending-input.js';
 
 // LyraSkipLink: moves the focus to its target, the element of that id or else the first main landmark,
 // which takes tabindex -1 when it could not take the focus. Returns false when there is no target.
@@ -48,13 +48,16 @@ export function wrapTextSelection(element, prefix, suffix) {
 // .NET passes reads null.
 const heldInputs = new WeakMap();
 const heldByKey = new Map();
+// How long a released text may still be lost in a connection already dead: Blazor Server gives up a silent connection
+// after 30 seconds, and nothing tells the page that .NET handled an input event.
+const lossDelay = 35_000;
 
 export function holdInputBursts(element, quietMs, key = null) {
     if (!(element instanceof HTMLTextAreaElement) || heldInputs.has(element)) {
         return;
     }
 
-    const state = { held: false, releasing: false, timer: 0, letGo: null };
+    const state = { held: false, releasing: false, timer: 0, lossTimer: 0, hold: null, letGo: null };
     // The held text reaches the page at once, in the order of the events, before whatever the reader does next is
     // handled: leaving the text area, or an act of onReaderActs (a press anywhere, such as a host Save button, which
     // some browsers do not even focus, a shortcut, Escape). Its input event is dispatched
@@ -69,9 +72,26 @@ export function holdInputBursts(element, quietMs, key = null) {
         state.releasing = true;
         element.dispatchEvent(new Event('input', { bubbles: true }));
         state.releasing = false;
+        const stop = watchLoss(state, () => {
+            if (element.isConnected !== false) {
+                state.hold();
+                release();
+            }
+        });
+        state.lossTimer = setTimeout(stop, lossDelay);
+    };
+    state.hold = () => {
+        if (!state.held) {
+            state.held = true;
+            state.stopActs = onReaderActs(release);
+            if (key) {
+                heldByKey.set(key, element);
+            }
+        }
     };
     state.letGo = () => {
         clearTimeout(state.timer);
+        clearTimeout(state.lossTimer);
         state.held = false;
         state.stopActs();
         stopWaiting(state);
@@ -84,14 +104,7 @@ export function holdInputBursts(element, quietMs, key = null) {
         }
 
         event.stopPropagation();
-        if (!state.held) {
-            state.held = true;
-            state.stopActs = onReaderActs(release);
-            if (key) {
-                heldByKey.set(key, element);
-            }
-        }
-
+        state.hold();
         clearTimeout(state.timer);
         state.timer = setTimeout(release, quietMs);
     }, true);
@@ -108,6 +121,22 @@ export function takeHeldInput(element, key = null) {
 
     state.letGo();
     return area.value;
+}
+
+// The page changed the value: the text area shows it, and the text held for the former one is dropped. Returns whether
+// there was one.
+export function replaceHeldInput(element, text) {
+    const state = heldInputs.get(element);
+    const held = state?.held === true;
+    if (held) {
+        state.letGo();
+    }
+
+    if (element && element.value !== text) {
+        element.value = text;
+    }
+
+    return held;
 }
 
 // The source face of LyraHtmlEditor announces what the toolbar, undo and redo write in its text area.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { packageScriptUrl } from './dom-stub.mjs';
+import { installMutationObserver, packageScriptUrl } from './dom-stub.mjs';
 
 // LyraCodeEditor with the Monaco engine and the update banner's automatic reload (lyra-new-version.js). Monaco types
 // into a hidden text area whose content it resets itself after each key, so the banner, which compares a field with
@@ -20,6 +20,7 @@ const editor = {
     onDidChangeCursorPosition: () => ({ dispose: () => { } })
 };
 globalThis.window = globalThis;
+installMutationObserver();
 // The editor listens to the window for the acts that send at once; none is performed here.
 globalThis.addEventListener = () => { };
 globalThis.document = {};

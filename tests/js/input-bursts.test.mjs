@@ -60,11 +60,18 @@ class FakeEvent {
 }
 
 // The window, where a press anywhere on the page is heard in its capture phase.
-const pageListeners = new Map();
+let pageListeners = [];
 Object.assign(window, {
-    addEventListener: (type, listener) => pageListeners.set(listener, type),
-    removeEventListener: (type, listener) => pageListeners.delete(listener)
+    addEventListener: (type, listener) => pageListeners.push({ type, listener }),
+    removeEventListener: (type, listener) => { pageListeners = pageListeners.filter(heard => heard.type !== type || heard.listener !== listener); }
 });
+// The Navigation API of the browser: the same listeners do.
+const navigation = {
+    addEventListener: window.addEventListener,
+    removeEventListener: window.removeEventListener,
+    dispatchEvent: ({ type }) => onPage(type)
+};
+window.navigation = navigation;
 // The reconnection display of Blazor Server, which a test shows and hides; the other tests never see it shown.
 const indicator = new HTMLElement('div', { id: 'components-reconnect-modal' });
 document.body.append(indicator);
@@ -72,8 +79,8 @@ const connection = installMutationObserver();
 const cut = () => indicator.classList.add('components-reconnect-show');
 const back = () => { indicator.classList.remove('components-reconnect-show'); connection.fire(); };
 const onPage = (type, init = {}) => {
-    for (const [listener, heard] of [...pageListeners]) {
-        if (heard === type) listener({ type, ...init });
+    for (const heard of [...pageListeners]) {
+        if (heard.type === type) heard.listener({ type, ...init });
     }
 };
 const press = () => onPage('pointerdown');
@@ -96,7 +103,7 @@ const advance = milliseconds => {
     }
 };
 
-const { holdInputBursts, takeHeldInput } = await import(pathToFileURL(path.join(wwwroot, 'lyraInterop.js')).href);
+const { holdInputBursts, replaceHeldInput, takeHeldInput } = await import(pathToFileURL(path.join(wwwroot, 'lyraInterop.js')).href);
 
 const watched = () => {
     const area = new FakeTextArea();
@@ -171,6 +178,21 @@ test('takeHeldInput with nothing held, or for an element that is not watched, an
     assert.equal(takeHeldInput(null), null);
 });
 
+test('a value the page changed takes the place of the held text, which goes nowhere', () => {
+    const area = watched();
+    advance(1000);
+    area.type('last words');
+
+    assert.equal(replaceHeldInput(area, 'another record'), true);
+    assert.equal(area.value, 'another record');
+    advance(500);
+    assert.deepEqual(area.pageSaw, []);
+    assert.equal(takeHeldInput(area), null);
+
+    assert.equal(replaceHeldInput(area, 'a third one'), false, 'nothing was held');
+    assert.equal(area.value, 'a third one');
+});
+
 test('watching the same text area twice listens once', () => {
     const area = new FakeTextArea();
     holdInputBursts(area, 150);
@@ -194,7 +216,7 @@ test('a press anywhere on the page hands the held text to the page at once, befo
     advance(500);
     press();
     assert.deepEqual(area.pageSaw, ['ab']);
-    assert.equal([...pageListeners.values()].filter(type => type === 'pointerdown').length, 0);
+    assert.equal(pageListeners.filter(heard => heard.type === 'pointerdown').length, 0);
 });
 
 test('leaving the text area hands the held text to the page at once', () => {
@@ -231,6 +253,15 @@ test('Escape hands the held text to the page at once', () => {
     assert.deepEqual(area.pageSaw, ['a']);
 });
 
+test('a navigation hands the held text to the page at once, before the address changes', () => {
+    const area = watched();
+    area.type('a');
+
+    navigation.dispatchEvent({ type: 'navigate' });
+
+    assert.deepEqual(area.pageSaw, ['a']);
+});
+
 test('a text area taken out of the page keeps its text for .NET, which finds it by its key', () => {
     const area = new FakeTextArea();
     holdInputBursts(area, 150, 'key-1');
@@ -253,7 +284,7 @@ test('takeHeldInput also stops listening to the page', () => {
 
     assert.equal(takeHeldInput(area), 'a');
 
-    assert.equal([...pageListeners.values()].filter(type => type === 'pointerdown').length, 0);
+    assert.equal(pageListeners.filter(heard => heard.type === 'pointerdown').length, 0);
 });
 
 test('a text typed while the connection is lost stays held, and reaches the page once it is back, without another key', () => {
@@ -274,6 +305,8 @@ test('a text typed while the connection is lost stays held, and reaches the page
 });
 
 test('a text held by a lost connection is still handed over by takeHeldInput, which ends the wait', () => {
+    // The texts of the tests before are no longer watched.
+    advance(35_000);
     const area = watched();
     area.type('a');
     cut();
@@ -283,4 +316,40 @@ test('a text held by a lost connection is still handed over by takeHeldInput, wh
     assert.equal(connection.observers.filter(observer => observer.target).length, 0);
     back();
     assert.deepEqual(area.pageSaw, []);
+});
+
+test('a text raised in a connection already dead is raised again once it is back, and waits for nothing after that', () => {
+    advance(35_000);
+    const area = watched();
+    area.type('a');
+    advance(150);
+    assert.deepEqual(area.pageSaw, ['a']);
+
+    cut();
+    connection.fire();
+    advance(1000);
+    assert.deepEqual(area.pageSaw, ['a'], 'not while it is down');
+    back();
+    assert.deepEqual(area.pageSaw, ['a', 'a']);
+
+    advance(35_000);
+    assert.equal(connection.observers.filter(observer => observer.target).length, 0);
+    cut();
+    connection.fire();
+    back();
+    assert.deepEqual(area.pageSaw, ['a', 'a'], 'too old to have been lost');
+});
+
+test('a text raised in a dead connection by a text area that left the page since is not held again', () => {
+    advance(35_000);
+    const area = watched();
+    area.type('a');
+    advance(150);
+    area.isConnected = false;
+    cut();
+    connection.fire();
+
+    assert.equal(takeHeldInput(area), null);
+    back();
+    assert.deepEqual(area.pageSaw, ['a']);
 });
