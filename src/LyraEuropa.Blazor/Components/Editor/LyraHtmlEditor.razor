@@ -331,10 +331,11 @@
             }
             else
             {
+                @* Bound rather than given a value and an oninput: Blazor then knows what the text area holds, and does not write the
+                   text it just received over the letters typed since. *@
                 <textarea @attributes="AdditionalAttributes"
                           id="@SurfaceId"
                           class="lyra-html-editor__source"
-                          value="@CurrentValue"
                           rows="@Rows"
                           disabled="@Disabled"
                           readonly="@ReadOnly"
@@ -343,7 +344,9 @@
                           aria-invalid="@AriaInvalid"
                           aria-describedby="@AriaDescribedBy"
                           @ref="_source"
-                          @oninput="HandleInputAsync"></textarea>
+                          @bind:get="CurrentValue"
+                          @bind:set="HandleSourceInputAsync"
+                          @bind:event="oninput"></textarea>
                 @if (ShowPreview)
                 {
                     @* nosemgrep - PreviewMarkup is the value through LyraHtmlSanitizer with the editor policy, or the value the editor sanitised itself *@

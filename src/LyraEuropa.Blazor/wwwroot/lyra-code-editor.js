@@ -161,7 +161,8 @@ export function mount(host, dotnet, options, key = null) {
     return true;
 }
 
-export function setValue(host, value) {
+// anotherRecord: the value is the text of another record, in which Ctrl+Z must not bring back the former one.
+export function setValue(host, value, anotherRecord = false) {
     const state = editors.get(host);
     if (!state) {
         return;
@@ -169,16 +170,21 @@ export function setValue(host, value) {
 
     const model = state.editor.getModel();
     const text = value ?? '';
-    if (model.getValue() === text) {
+    if (model.getValue() === text && !anotherRecord) {
         return;
     }
 
     // What was typed over the former value goes up ahead of this answer: .NET drops it, with a warning in its log.
     flush(state);
-    // pushEditOperations rather than setValue: the change becomes one step of the undo stack
+    // pushEditOperations rather than setValue, except for another record: the change becomes one step of the undo stack
     // instead of wiping it, and it goes through a read-only editor too.
     state.applying = true;
     try {
+        if (anotherRecord) {
+            model.setValue(text);
+            return;
+        }
+
         state.editor.pushUndoStop();
         model.pushEditOperations([], [{ range: model.getFullModelRange(), text }], () => null);
         state.editor.pushUndoStop();

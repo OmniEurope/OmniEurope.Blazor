@@ -9,7 +9,15 @@ import { installMutationObserver, packageScriptUrl } from './dom-stub.mjs';
 // reader's and announces nothing. Monaco itself is a double here: the real editor is not loaded by the unit tests.
 
 let contentChanged = null;
-const model = { getValue: () => 'select 1', getLanguageId: () => 'sql', getFullModelRange: () => ({}), pushEditOperations: () => { contentChanged?.(); } };
+const written = [];
+const model = {
+    getValue: () => 'select 1',
+    getLanguageId: () => 'sql',
+    getFullModelRange: () => ({}),
+    // Monaco keeps its undo steps with the first, and forgets them with the second.
+    pushEditOperations: (before, edits) => { written.push(['edit', edits[0].text]); contentChanged?.(); },
+    setValue: text => { written.push(['set', text]); contentChanged?.(); }
+};
 const editor = {
     getModel: () => model,
     getValue: () => model.getValue(),
@@ -49,4 +57,21 @@ test('a change the reader makes in Monaco is announced from the host, a change f
     setValue(host, 'select 2');
     assert.equal(announced.length, 1, 'a value set by .NET is not the reader typing');
     assert.equal(UNSAVED_INPUT_EVENT, 'lyra-unsaved-input');
+});
+
+test('the text of another record takes the undo steps of the former one away, another text of the same record keeps them', () => {
+    const announced = [];
+    const host = { closest: () => null, dispatchEvent: event => { announced.push(event); return true; } };
+    assert.equal(mount(host, { invokeMethodAsync: () => Promise.resolve() }, { value: 'select 1', language: 'sql' }), true);
+    written.length = 0;
+
+    setValue(host, 'select 2');
+    setValue(host, 'select 3', false);
+    setValue(host, 'select 4', true);
+    // The reader had typed that very text: its steps still belong to the former record.
+    setValue(host, 'select 1', true);
+    setValue(host, 'select 1');
+
+    assert.deepEqual(written, [['edit', 'select 2'], ['edit', 'select 3'], ['set', 'select 4'], ['set', 'select 1']]);
+    assert.deepEqual(announced, [], 'none of them is the reader typing');
 });

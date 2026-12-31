@@ -192,10 +192,21 @@ not send each key: the text goes up once the typing paused (250 ms in the visual
   Blazor's `InputBase` does not wait for it.
 - **Another value in the same editor** (a page that goes from one record to the next without a `@key`, or that changes
   the text itself): the editor shows it, and what was typed over the former value and not taken yet, on its way to .NET
-  included, is dropped with one warning. For an editor bound to a member of the record, a next record with the same text
-  counts as another value too. **The package cannot see the change** when the text is the same and the editor is bound to a member of the
-  page, or has a callback alone: what was typed then goes to the record shown next. Give the editor a `@key` of the record, or
-  await `CommitDomAsync()` before the change. In `LyraDiffViewer`, changing `Original` alone also shows both texts again.
+  included, is dropped with one warning. In `LyraDiffViewer`, changing `Original` alone also shows both texts again.
+- **The same value in the same editor**: the editor takes it for the same record, whatever the binding and the object it is
+  read from (the answer of the server to a save, a copy of an immutable record, a structure), an empty text included. The
+  reader types on: nothing is shown again, and what is being typed goes to the object the page shows now. "The same" means
+  equal to the last text the editor and the page gave each other.
+- **Limit: two different records with the same text need a `@key`.** A page that goes from one to the other in one editor
+  without a `@key` of the record gives the last words typed in the first to the second, without a warning: the package
+  sees the same text and cannot tell. Two new records, both still empty, are the usual case. Write `@key="record.Id"` on
+  the editor of every page that shows several records, or await `CommitDomAsync()` before the change.
+- **Ctrl+Z after another record in the same editor**: the undo history goes with the former record when the editor
+  is bound to a member of the record (`current.Text`) and the text is another one. It stays, and Ctrl+Z may bring the text
+  of the former record into the next one, in `LyraHtmlEditor`, `LyraMailTemplateEditor` and the Monaco of `LyraCodeEditor` bound to a member
+  of the page or, for the mail template, by a callback alone, and wherever both texts are the same: a `@key` of the record gives each its
+  own history. `LyraDiffViewer` forgets its history with each text the page gives it. An immutable record or a structure in which the
+  page writes another text than the one it received (trimmed, corrected) counts as another record: the history goes too.
 - **During a cut connection** (Blazor Server): what is typed stays in the editor and goes up once the connection is back,
   without another key. That includes a text sent into a connection already dead before the page noticed it: it is sent
   again unless .NET answered. The source face, whose events .NET does not answer, sends again what it raised in the

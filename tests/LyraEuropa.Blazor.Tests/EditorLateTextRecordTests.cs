@@ -42,7 +42,16 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         ReusedForm,
 
         /// <summary>The callback alone, for the components that do not ask for the expression.</summary>
-        CallbackOnly
+        CallbackOnly,
+
+        /// <summary>A member of an immutable record, replaced by a copy on each change and each render.</summary>
+        Immutable,
+
+        /// <summary>
+        /// A member of a structure of the page: another object each time it is read. The fields of Blazor refuse one in their
+        /// expression, so theirs names a copy made at each reading.
+        /// </summary>
+        Structure
     }
 
     public enum FailingHandler
@@ -282,7 +291,7 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
 
     [Theory]
     [MemberData(nameof(Editors))]
-    public async Task ARecordReplacedByAnEqualOne_IsAnotherRecord(Editor kind)
+    public async Task ARecordReplacedByAnEqualOne_AsTheEditorIsRemoved_DoesNotReceiveTheText(Editor kind)
     {
         var second = new Entry(2, "<p>two</p>");
         var page = await OpenAsync(kind, Binding.Current, new Entry(1, "<p>one</p>"), second);
@@ -395,9 +404,23 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
                     data.Add(kind, Binding.CallbackOnly, "<p>one</p>");
                 }
 
-                foreach (var binding in new[] { Binding.Current, Binding.Edited })
+                data.Add(kind, Binding.Current, "<p>one</p>");
+                data.Add(kind, Binding.Edited, "<p>one</p>");
+            }
+
+            return data;
+        }
+    }
+
+    public static TheoryData<Editor, Binding, string> SameTexts
+    {
+        get
+        {
+            var data = new TheoryData<Editor, Binding, string>();
+            foreach (var kind in Enum.GetValues<Editor>())
+            {
+                foreach (var binding in new[] { Binding.Current, Binding.Edited, Binding.Immutable, Binding.Structure })
                 {
-                    data.Add(kind, binding, "<p>one</p>");
                     data.Add(kind, binding, "<p>two</p>");
                     data.Add(kind, binding, "");
                 }
@@ -407,11 +430,14 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         }
     }
 
+    /// <summary>The faces whose history is kept by the package; the browser or Monaco keeps that of the others.</summary>
+    public static TheoryData<Editor> EditorsWithAHistory => [Editor.Visual, Editor.Source, Editor.Mail];
+
     [Theory]
     [MemberData(nameof(KeptEditors))]
     public async Task AnEditorKeptForTheNextRecord_DropsTheTextTypedInTheFormerOne(Editor kind, Binding binding, string firstText)
     {
-        var secondText = firstText.Length == 0 ? "" : "<p>two</p>";
+        const string secondText = "<p>two</p>";
         var (first, second) = (new Entry(1, Loaded(firstText)), new Entry(2, Loaded(secondText)));
         var shown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _runtime.Module.Gates[ShowCall(kind)] = shown;
@@ -461,6 +487,140 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         Assert.Equal(Typed, copy.Text);
         Assert.DoesNotContain(ShowCall(kind), _runtime.Module.Calls);
         Assert.Empty(_log);
+    }
+
+    /// <summary>The server answers a save with the same record, in a new object, while the reader types on.</summary>
+    [Theory]
+    [MemberData(nameof(SameTexts))]
+    public async Task ARecordReplacedByAnEqualOne_IsTheSameRecord_AndReceivesTheTextBeingTyped(Editor kind, Binding binding, string text)
+    {
+        var second = new Entry(2, Loaded(text));
+        var page = await OpenAsync(kind, binding, new Entry(1, "<p>one</p>"), second);
+
+        var answer = new Entry(2, Loaded(text));
+        page.Render(parameters => parameters.Add(component => component.Records, [answer]));
+        await ReportAsync(page, kind, Typed);
+
+        Assert.Equal(Typed, answer.Text);
+        Assert.Equal(text, second.Text);
+        Assert.Equal(1, page.Instance.Changes);
+        Assert.DoesNotContain(ShowCall(kind), _runtime.Module.Calls);
+        Assert.Empty(_log);
+    }
+
+    /// <summary>The limit of the rule above: without a <c>@key</c>, nothing tells such a record from the former one.</summary>
+    [Theory]
+    [MemberData(nameof(SameTexts))]
+    public async Task AnEditorKeptForANextRecordOfTheSameText_TakesItForTheSameRecord(Editor kind, Binding binding, string text)
+    {
+        var (first, second) = (new Entry(1, Loaded(text)), new Entry(2, Loaded(text)));
+        var page = await OpenAsync(kind, binding, first, second);
+        page.Instance.KeepsTheEditor = true;
+        page.Render();
+
+        ShowRecordOne(page);
+        await ReportAsync(page, kind, Typed);
+
+        Assert.Equal(Typed, first.Text);
+        Assert.Equal(text, second.Text);
+        Assert.Equal(1, page.Instance.Changes);
+        Assert.DoesNotContain(ShowCall(kind), _runtime.Module.Calls);
+        Assert.Empty(_log);
+    }
+
+    private static LyraHtmlEditor HistoryOf(IRenderedComponent<RecordPage> page) => page.FindComponent<LyraHtmlEditor>().Instance;
+
+    [Theory]
+    [MemberData(nameof(EditorsWithAHistory))]
+    public async Task AnotherRecordInTheSameEditor_ForgetsTheHistoryOfTheFormerOne(Editor kind)
+    {
+        var (first, second) = (new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        var page = await OpenAsync(kind, Binding.Current, first, second);
+        _runtime.Module.Answers["takeHeldInput"] = null;
+        page.Instance.KeepsTheEditor = true;
+        page.Render();
+        await ReportAsync(page, kind, "<p>two more</p>");
+        await ReportAsync(page, kind, "<p>two more words</p>");
+        await page.InvokeAsync(HistoryOf(page).UndoAsync);
+        Assert.Equal("<p>two more</p>", second.Text);
+
+        ShowRecordOne(page);
+        await page.InvokeAsync(HistoryOf(page).UndoAsync);
+        await page.InvokeAsync(HistoryOf(page).RedoAsync);
+
+        Assert.Equal("<p>one</p>", first.Text);
+        Assert.Equal("<p>two more</p>", second.Text);
+        Assert.Equal(3, page.Instance.Changes);
+    }
+
+    public static TheoryData<Editor, Binding> Histories
+    {
+        get
+        {
+            var data = new TheoryData<Editor, Binding>();
+            foreach (var kind in EditorsWithAHistory)
+            {
+                foreach (var binding in new[] { Binding.Current, Binding.Immutable, Binding.Structure })
+                {
+                    data.Add(kind, binding);
+                }
+            }
+
+            return data;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Histories))]
+    public async Task TheSameRecordInAnotherObject_KeepsItsHistory(Editor kind, Binding binding)
+    {
+        var page = await OpenAsync(kind, binding, new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        _runtime.Module.Answers["takeHeldInput"] = null;
+        Entry record;
+        Reload("<p>two</p>");
+        await ReportAsync(page, kind, "<p>two more</p>");
+        Reload("<p>two more</p>");
+        await ReportAsync(page, kind, "<p>two more words</p>");
+        Reload("<p>two more words</p>");
+
+        await page.InvokeAsync(HistoryOf(page).UndoAsync);
+        Assert.Equal("<p>two more</p>", record.Text);
+        Reload("<p>two more</p>");
+        await page.InvokeAsync(HistoryOf(page).UndoAsync);
+        Assert.Equal("<p>two</p>", record.Text);
+        Reload("<p>two</p>");
+        await page.InvokeAsync(HistoryOf(page).RedoAsync);
+        Assert.Equal("<p>two more</p>", record.Text);
+
+        void Reload(string text)
+        {
+            record = new Entry(2, Loaded(text));
+            page.Render(parameters => parameters.Add(component => component.Records, [record]));
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheScriptOfTheCodeEditor_IsToldWhetherTheTextIsOfAnotherRecord(bool another)
+    {
+        var second = new Entry(2, "<p>two</p>");
+        var page = await OpenAsync(Editor.Code, Binding.Current, new Entry(1, "<p>one</p>"), second);
+        page.Instance.KeepsTheEditor = true;
+        page.Render();
+
+        if (another)
+        {
+            ShowRecordOne(page);
+        }
+        else
+        {
+            second.Text = "<p>from the page</p>";
+            page.Render();
+        }
+
+        await InTimeAsync(_runtime.Module.Called("setValue"));
+        Assert.Equal(another, _runtime.Module.ArgumentsOf("setValue")[2]);
     }
 
     public static TheoryData<Editor, FailingHandler> Failures
@@ -528,6 +688,11 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         public string Text { get; set; } = "";
     }
 
+    private struct Structure
+    {
+        public string Text { get; set; }
+    }
+
     private sealed class PackageLog(Action<LogLevel, string, Exception?> record) : ILoggerProvider
     {
         public ILogger CreateLogger(string categoryName) =>
@@ -542,6 +707,10 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
     private sealed class RecordPage : ComponentBase
     {
         private readonly Form _form = new();
+        private Entry _frozen = new(0, "");
+        private Structure _structure;
+
+        private Entry Copy => new(Id, _structure.Text);
         private string _text = "";
 
         [Parameter]
@@ -587,6 +756,8 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
             {
                 _text = Current.Text;
                 _form.Text = Current.Text;
+                _frozen = new(Id, Current.Text);
+                _structure.Text = Current.Text;
             }
         }
 
@@ -604,6 +775,13 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
                 Binding.ReusedForm => (() => _form.Text, value => Save(_form.Text = value)),
                 Binding.Edited => (() => edited.Text, value => edited.Text = value),
                 Binding.Current => (() => Current.Text, value => Current.Text = value),
+                Binding.Immutable => (() => _frozen.Text, value =>
+                {
+                    _frozen = _frozen with { Text = value };
+                    Save(value);
+                }),
+                Binding.Structure when Kind is Editor.Diff or Editor.Mail => (() => _structure.Text, value => Save(_structure.Text = value)),
+                Binding.Structure => (() => Copy.Text, value => Save(_structure.Text = value)),
                 _ => (null, Save)
             };
             var changed = Failure is { } failure

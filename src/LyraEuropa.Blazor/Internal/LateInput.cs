@@ -45,8 +45,10 @@ internal sealed class LateInput
 
     /// <summary>
     /// Notes what <paramref name="field"/> is read from and holds; called each time the editor receives its parameters.
-    /// Returns whether it is now read from another record. An immutable record replaced by a copy is the same one: its text is
-    /// the same string, which two records share only when it is empty or a constant.
+    /// Returns whether it is now read from another record: another object, with another text than the last one exchanged with
+    /// the host. With that text, it is the same record: the answer to a save, a copy of an immutable record or a structure,
+    /// which is another object each time it is read. What is being typed then goes on to it. Two records with the same text
+    /// look just like that, and only a <c>@key</c> tells them apart.
     /// </summary>
     /// <param name="field">The expression of the bound value; null when the host gave none.</param>
     internal bool Follow(LambdaExpression? field)
@@ -54,13 +56,20 @@ internal sealed class LateInput
         _field = field is null ? null : WithoutConversion(field.Body) as MemberExpression;
         var (owner, value, _) = Read(_field);
         var another = _owner is not null && IsRecord(_owner) && !ReferenceEquals(owner, _owner)
-            && !(value is string { Length: > 0 } text && (ReferenceEquals(text, _value) || ReferenceEquals(text, _written))
-                && !ReferenceEquals(string.IsInterned(text), text));
+            && !SameText(value as string, _value as string) && !(_written is not null && SameText(value as string, _written));
+        if (another)
+        {
+            _written = null;
+        }
+
         Belongs(owner, value);
         return another;
     }
 
-    /// <summary>Notes that the page changed the value of the editor on screen, or the record it is read from: <see cref="ShowAsync"/> comes next.</summary>
+    /// <summary>Whether two texts are the same one for an editor, which shows null as an empty text.</summary>
+    internal static bool SameText(string? one, string? other) => string.Equals(one ?? string.Empty, other ?? string.Empty, StringComparison.Ordinal);
+
+    /// <summary>Notes that the page changed the value of the editor on screen: <see cref="ShowAsync"/> comes next.</summary>
     internal void Replace()
     {
         _asked++;
@@ -133,29 +142,35 @@ internal sealed class LateInput
     }
 
     /// <summary>
-    /// Notes that the host was given <paramref name="text"/>. A host that replaced an immutable record by a copy holding
-    /// it is followed to that copy: a text that comes next belongs to it.
+    /// Gives <paramref name="text"/> to the host by <paramref name="raise"/>, whose task it returns. The text is noted first:
+    /// the page may render the editor again before that call returns. A host that replaced an immutable record by a copy
+    /// holding it is followed to that copy: a text that comes next belongs to it.
     /// </summary>
-    internal void Wrote(string text)
+    internal Task GiveAsync(string text, Func<Task> raise)
     {
         _written = text;
+        var change = raise();
         var (owner, value, _) = Read(_field);
         if (text.Length > 0 && ReferenceEquals(value, text))
         {
             Belongs(owner, value);
         }
+
+        return change;
     }
+
+    /// <summary>The same for a value the editor sets itself, whose handler it does not wait for.</summary>
+    internal void Give(string text, Action set) => _ = GiveAsync(text, () =>
+    {
+        set();
+        return Task.CompletedTask;
+    });
 
     /// <summary>
     /// Hands <paramref name="text"/> to the host once the editor is removed, and waits for its handler: <paramref name="raise"/>
     /// sets the value and returns what the handler comes to. An exception of the host is logged (<see cref="GuardAsync"/>).
     /// </summary>
-    internal Task HandOverAsync(ILogger logger, string text, Func<Task> raise) => GuardAsync(logger, () =>
-    {
-        var change = raise();
-        Wrote(text);
-        return change;
-    });
+    internal Task HandOverAsync(ILogger logger, string text, Func<Task> raise) => GuardAsync(logger, () => GiveAsync(text, raise));
 
     /// <summary>
     /// Runs what gives a late text to the host. An exception is logged as an error and goes no further: thrown from a

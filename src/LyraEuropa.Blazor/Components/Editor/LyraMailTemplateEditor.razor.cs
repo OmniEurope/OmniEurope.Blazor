@@ -183,7 +183,7 @@ public partial class LyraMailTemplateEditor
         base.OnParametersSet();
         if (_late.Follow(ValueExpression))
         {
-            _late.Replace();
+            _editor?.ForgetHistory();
         }
 
         foreach (var variable in Variables ?? [])

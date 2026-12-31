@@ -315,8 +315,12 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        var anotherRecord = EnclosingLate is null && _late.Follow(ValueExpression);
-        if (_modeInitialized && (anotherRecord || !string.Equals(CurrentValue, _knownValue, StringComparison.Ordinal)))
+        if (EnclosingLate is null && _late.Follow(ValueExpression))
+        {
+            ForgetHistory();
+        }
+
+        if (_modeInitialized && !LateInput.SameText(CurrentValue, _knownValue))
         {
             Late.Replace();
         }
@@ -448,7 +452,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         await _extensionSet.NotifySelectionAsync(_caret);
     }
 
-    private Task HandleInputAsync(ChangeEventArgs args) => SourceFace.TakeInputAsync(args.Value?.ToString());
+    private Task HandleSourceInputAsync(string? text) => SourceFace.TakeInputAsync(text);
 
     internal async Task RunAsync(LyraHtmlEditorCommand command)
     {
@@ -606,9 +610,15 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         else
         {
             _knownValue = value;
-            CurrentValue = value;
-            Late.Wrote(value);
+            Late.Give(value, () => CurrentValue = value);
         }
+    }
+
+    /// <summary>The value comes from another record: undoing would write the text of the former one in it.</summary>
+    internal void ForgetHistory()
+    {
+        _undo.Clear();
+        _redo.Clear();
     }
 
     internal async Task UndoAsync()
@@ -624,7 +634,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
             await ReaderEditAsync(() =>
             {
                 _redo.Push(CurrentValue ?? string.Empty);
-                CurrentValue = previous;
+                Late.Give(previous, () => CurrentValue = previous);
                 return Task.CompletedTask;
             });
         }
@@ -643,7 +653,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
             await ReaderEditAsync(() =>
             {
                 _undo.Push(CurrentValue ?? string.Empty);
-                CurrentValue = next;
+                Late.Give(next, () => CurrentValue = next);
                 return Task.CompletedTask;
             });
         }

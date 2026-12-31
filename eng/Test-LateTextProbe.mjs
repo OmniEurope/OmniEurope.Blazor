@@ -4,7 +4,8 @@
 // editor is gone, a text the package cannot prove to belong to the record it was typed in is dropped with one warning, and
 // never written in the record shown next. Under Server, a relay between the browser and the application also delays what
 // passes, so that a text leaves the page before it learns of the next record, and cuts the connection for real: what is
-// typed meanwhile reaches the record once the connection is back.
+// typed meanwhile reaches the record once the connection is back. A reader who types on while the page shows the same record
+// in another object (the answer to a save, a copy of an immutable record, a structure) loses nothing.
 import { readFile } from 'node:fs/promises';
 import { connect, createServer } from 'node:net';
 import { join, normalize, sep } from 'node:path';
@@ -183,11 +184,12 @@ async function verdictOf(label, before, host, { screen, ...expected }) {
     const log = await logged(host);
     return {
       first: await output('text-1'), second: await output('text-2'), saved: await output('saved'), writes: await output('writes'),
-      warnings: log.warnings - before.warnings, errors: log.errors - before.errors
+      repeats: await output('repeats'), warnings: log.warnings - before.warnings, errors: log.errors - before.errors
     };
   };
-  const wanted = { first: 'one', second: 'twoabc', saved: '', writes: '1', warnings: 0, errors: 0, ...expected };
-  const right = found => Object.entries(wanted).every(([name, value]) => found[name] === value);
+  // Null for what a scenario does not tell in advance.
+  const wanted = { first: 'one', second: 'twoabc', saved: '', writes: '1', repeats: '0', warnings: 0, errors: 0, ...expected };
+  const right = found => Object.entries(wanted).every(([name, value]) => value === null || found[name] === value);
   let found = await read();
   for (const until = Date.now() + 3_000; Date.now() < until && !right(found); found = await read()) await pause(50);
   await pause(300);
@@ -200,7 +202,7 @@ async function verdictOf(label, before, host, { screen, ...expected }) {
   const displayed = screen ? (await evaluate(screen.from)).replace(/<[^>]*>/g, '') : null;
   const verdict = right(found) && alive && (!screen || displayed === screen.text) ? 'ok' : 'FAUX';
   scenarios++;
-  console.log(`${verdict.padEnd(5)}${label} 1: ${found.first.padEnd(7)}2: ${found.second.padEnd(7)}reçu: ${found.writes}  enregistré: ${(found.saved || '-').padEnd(7)}avertissements: ${found.warnings}  erreurs: ${found.errors}${screen ? `  affiché: ${displayed}` : ''}${alive ? '' : '  PAGE MORTE'}`);
+  console.log(`${verdict.padEnd(5)}${label} 1: ${found.first.padEnd(7)}2: ${found.second.padEnd(7)}reçu: ${found.writes}${found.repeats === '0' ? '' : `  répété: ${found.repeats}`}  enregistré: ${(found.saved || '-').padEnd(7)}avertissements: ${found.warnings}  erreurs: ${found.errors}${screen ? `  affiché: ${displayed}` : ''}${alive ? '' : '  PAGE MORTE'}`);
   if (verdict !== 'ok') failures.push(label.replace(/\s+/g, ' ').trim());
   return alive;
 }
@@ -236,6 +238,55 @@ async function play(host, editor, binding, name, { act = '', press = null, slow 
   }
 }
 
+// Types on, without the pause that sends the text, while the page shows its record again: once after `answer` ms, as the
+// server answers the Ctrl+S given after two letters, or at each letter by `act`. Everything typed is on the screen and in
+// the record. Through a slow network, the pause comes after two letters: the next ones are typed before .NET answers them.
+async function typeOn(host, editor, binding, name, { answer = 0, act = '', empty = false, slow = false }) {
+  await open(host, editor, binding, { query: `&kept=true&empty=${empty}${answer ? `&answer=${answer}` : ''}` });
+  const before = await logged(host);
+  relay.slow(slow ? 300 : 0);
+  let typed = empty ? '' : 'two';
+  let saved = '';
+  let until = 0;
+  for (const letter of 'abcdefghijklmnopqrt') {
+    if (typed.endsWith('b')) {
+      if (answer) {
+        await key('s', 'KeyS', 83, 2);
+        saved = typed;
+      } else if (slow) {
+        await pause(300);
+      }
+      until = Date.now() + (slow ? 700 : answer + 150);
+    }
+    if (until && typed.length > 6 && Date.now() > until) break;
+    await key(letter, `Key${letter.toUpperCase()}`, letter.toUpperCase().charCodeAt(0), 0, letter);
+    typed += letter;
+    if (act) await evaluate(act);
+    await pause(typed.endsWith('b') ? 0 : 50);
+  }
+
+  if (slow) await pause(1_500);
+  relay.slow(0);
+  const alive = await verdictOf(labelOf(host, editor, binding, name), before, host, { second: typed, saved, writes: null, screen: { from: content[editor], text: typed } });
+  if (!alive) await start(host, slow ? relay.origin : siteUrl);
+}
+
+// Ctrl+Z in the record shown next by the same editor does not bring the text of the former one.
+async function undoInTheNext(host, editor, binding) {
+  await open(host, editor, binding, { query: '&kept=true' });
+  const before = await logged(host);
+  await typeLastKeys();
+  await waitFor('le texte reçu', `document.getElementById('writes').textContent === '1'`);
+  await evaluate(dispatch('next'));
+  await waitFor('la fiche suivante', `(${content[editor]}).replace(/<[^>]*>/g, '') === 'one'`);
+  await evaluate(caret[editor]);
+  for (const type of ['rawKeyDown', 'keyUp']) {
+    await send('Input.dispatchKeyEvent', { type, key: 'z', code: 'KeyZ', windowsVirtualKeyCode: 90, modifiers: 2, commands: type === 'keyUp' ? [] : ['undo'] });
+  }
+  await pause(400);
+  await verdictOf(labelOf(host, editor, binding, 'autre fiche, même éditeur, Ctrl+Z'), before, host, { screen: { from: content[editor], text: 'one' } });
+}
+
 async function start(host, origin) {
   await send('Page.navigate', { url: `${origin}/late-text/${host}/visual/page/1?run=0` });
   await waitFor(`l'hôte ${host}`, "document.getElementById('shown')?.textContent === '0/visual/page/1' && typeof Blazor?.navigateTo === 'function'", 60_000);
@@ -260,9 +311,18 @@ for (const host of ['server', 'webassembly']) {
       await play(host, editor, binding, 'autre fiche, même éditeur', { act: dispatch('next'), query: '&kept=true', expected: { ...lost, screen: { from: content[editor], text: 'one' } } });
     }
 
-    for (const binding of ['current', 'captured']) {
-      await play(host, editor, binding, 'autre fiche, même éditeur et texte', { act: dispatch('next'), query: '&kept=true&same=true', expected: { ...lost, first: 'two', screen: { from: content[editor], text: 'two' } } });
+    // Without a key, the same text means the same record: what is typed goes on to it. The page tells two such records apart by @key.
+    for (const binding of bindings) {
+      await play(host, editor, binding, 'autre fiche, même éditeur et texte', { act: dispatch('next'), query: '&kept=true&same=true', expected: { first: 'twoabc', second: 'two', screen: { from: content[editor], text: 'twoabc' } } });
+      for (const answer of [80, 200]) await typeOn(host, editor, binding, `Ctrl+S répondu en ${answer} ms, frappe`, { answer });
     }
+
+    for (const empty of [true, false]) {
+      await typeOn(host, editor, 'struct', `page rendue pendant la frappe${empty ? ', vide' : ''}`, { act: dispatch('beat'), empty });
+      await typeOn(host, editor, 'immutable', `fiche copiée pendant la frappe${empty ? ', vide' : ''}`, { act: dispatch('stamp'), empty });
+    }
+
+    for (const binding of ['current', 'captured']) await undoInTheNext(host, editor, binding);
 
     // The same record in a new editor: only the page knows that it is the same one, unless it asked for the text first.
     await play(host, editor, 'captured', '@key changée, même fiche', { act: dispatch('mount-again'), expected: lost });
@@ -337,6 +397,10 @@ for (const editor of editors) {
       });
     }
   }
+}
+
+for (const editor of editors) {
+  for (const binding of ['page', 'current']) await typeOn('server', editor, binding, 'réseau lent, frappe continue', { slow: true });
 }
 
 const errorsBeforeTheCuts = session.consoleErrors.length;

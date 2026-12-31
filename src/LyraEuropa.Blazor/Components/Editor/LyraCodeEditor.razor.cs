@@ -36,6 +36,8 @@ public partial class LyraCodeEditor
     // Set while the editor is open and, once it locks, until the script handed over what was typed before the lock.
     private bool _takesInput;
     private readonly LateInput _late = new();
+    // Set when the value comes from another record, until Monaco shows it: its undo steps belong to the former one.
+    private bool _anotherRecord;
 
     [Inject]
     private IJSRuntime JSRuntime { get; set; } = default!;
@@ -77,7 +79,8 @@ public partial class LyraCodeEditor
     /// <summary>
     /// Same-origin JavaScript module implementing editor interop. The default uses Monaco in this document. A module of the
     /// host returns from <c>dispose(host, key)</c> and <c>takePending(host)</c> the text typed and not reported yet, or null;
-    /// in <c>dispose</c>, <c>host</c> is null once the element left the page, and the key given to <c>mount</c> names it.
+    /// in <c>dispose</c>, <c>host</c> is null once the element left the page, and the key given to <c>mount</c> names it. The last
+    /// argument of <c>setValue(host, value, anotherRecord)</c> is true when the undo history has to go with the former value.
     /// </summary>
     [Parameter] public string InteropModulePath { get; set; } = LyraModules.CodeEditor;
 
@@ -135,7 +138,8 @@ public partial class LyraCodeEditor
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        if ((_late.Follow(ValueExpression) | !string.Equals(CurrentValue ?? string.Empty, _editorValue, StringComparison.Ordinal)) && Monaco.Mounted)
+        _anotherRecord |= _late.Follow(ValueExpression);
+        if (Monaco.Mounted && !LateInput.SameText(CurrentValue, _editorValue))
         {
             _late.Replace();
         }
@@ -215,6 +219,7 @@ public partial class LyraCodeEditor
         _takesInput = !IsLocked;
         _bridge ??= DotNetObjectReference.Create(CreateInteropBridge());
         _editorValue = CurrentValue ?? string.Empty;
+        _anotherRecord = false;
         _appliedOptions = OptionsSignature();
         var mounted = false;
         await _late.ShowAsync(async () => mounted = await module.InvokeAsync<bool>("mount", _host, _bridge, Options(_editorValue), _host.Id));
@@ -230,11 +235,13 @@ public partial class LyraCodeEditor
     private async Task PushChangesAsync(IJSObjectReference module)
     {
         var value = CurrentValue ?? string.Empty;
-        // Another record with the same text is shown again too: Monaco may hold what was typed over the former one.
+        // A value that changed and came back is shown again too: Monaco may hold what was typed over it meanwhile.
         if (_late.ToShow || !string.Equals(value, _editorValue, StringComparison.Ordinal))
         {
             _editorValue = value;
-            await _late.ShowAsync(async () => await module.InvokeVoidAsync("setValue", _host, value));
+            var anotherRecord = _anotherRecord;
+            _anotherRecord = false;
+            await _late.ShowAsync(async () => await module.InvokeVoidAsync("setValue", _host, value, anotherRecord));
         }
 
         var signature = OptionsSignature();
@@ -314,8 +321,7 @@ public partial class LyraCodeEditor
             }
             else
             {
-                CurrentValue = value;
-                _late.Wrote(value);
+                _late.Give(value, () => CurrentValue = value);
             }
         }
     }

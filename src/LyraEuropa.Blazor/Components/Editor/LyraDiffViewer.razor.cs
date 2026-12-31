@@ -196,7 +196,9 @@ public partial class LyraDiffViewer
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        if ((_late.Follow(ModifiedExpression) | !string.Equals(Modified ?? string.Empty, _shownModified, StringComparison.Ordinal)) && Monaco.Mounted)
+        // Another record or not, Monaco forgets its undo steps with each text it is given.
+        _ = _late.Follow(ModifiedExpression);
+        if (Monaco.Mounted && !LateInput.SameText(Modified, _shownModified))
         {
             _late.Replace();
         }
@@ -304,7 +306,7 @@ public partial class LyraDiffViewer
     private async Task PushChangesAsync(IJSObjectReference module)
     {
         var (original, modified) = (Original ?? string.Empty, Modified ?? string.Empty);
-        // Another record with the same text is shown again too: Monaco may hold what was typed over the former one.
+        // A value that changed and came back is shown again too: Monaco may hold what was typed over it meanwhile.
         if (_late.ToShow || !string.Equals(original, _shownOriginal, StringComparison.Ordinal) || !string.Equals(modified, _shownModified, StringComparison.Ordinal))
         {
             (_shownOriginal, _shownModified) = (original, modified);
@@ -373,9 +375,7 @@ public partial class LyraDiffViewer
         }
         else
         {
-            var change = ModifiedChanged.InvokeAsync(value);
-            _late.Wrote(value);
-            await change;
+            await _late.GiveAsync(value, () => ModifiedChanged.InvokeAsync(value));
         }
     });
 

@@ -124,8 +124,8 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
         }
         else if (_module is not null)
         {
-            // Another record with the same text is shown again too: the surface may hold what was typed over the former one.
-            if (owner.Late.ToShow || !string.Equals(owner.EditorValue, _value, StringComparison.Ordinal))
+            // A value that changed and came back is shown again too: the surface may hold what was typed over it meanwhile.
+            if (owner.Late.ToShow || !LateInput.SameText(owner.EditorValue, _value))
             {
                 _value = owner.EditorValue;
                 var clean = owner.Clean(owner.EditorValue);
