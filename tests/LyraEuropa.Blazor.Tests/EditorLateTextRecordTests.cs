@@ -650,19 +650,19 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         var answer = new Entry(2, "<p>Two last words</p>\n");
         page.Render(parameters => parameters.Add(component => component.Records, [answer]));
         await InTimeAsync(_runtime.Module.Called(AnswerCall(kind)));
-        var arguments = _runtime.Module.ArgumentsOf(AnswerCall(kind));
-        Assert.Equal(Typed, arguments[kind == Editor.Source ? 2 : 3]);
-        if (kind == Editor.Code)
-        {
-            Assert.Equal(false, arguments[2]);
-        }
-
         const string next = "<p>two last words, and more</p>";
         await ReportAsync(page, kind, next);
         shown.SetResult();
 
         Assert.Equal(next, answer.Text);
         Assert.Empty(_log);
+
+        var arguments = _runtime.Module.ArgumentsOf(AnswerCall(kind));
+        Assert.Equal(Typed, arguments[kind == Editor.Source ? 2 : 3]);
+        if (kind == Editor.Code)
+        {
+            Assert.Equal(false, arguments[2]);
+        }
     }
 
     /// <summary>
@@ -684,13 +684,12 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         var answer = new Entry(2, Loaded("<p>twoa</p>"));
         page.Render(parameters => parameters.Add(component => component.Records, [answer]));
         await InTimeAsync(_runtime.Module.Called(AnswerCall(kind)));
-        Assert.Equal("<p>twoa</p>", _runtime.Module.ArgumentsOf(AnswerCall(kind))[kind == Editor.Source ? 2 : 3]);
-
         await ReportAsync(page, kind, "<p>twoabcd</p>");
         shown.SetResult();
 
         Assert.Equal("<p>twoabcd</p>", answer.Text);
         Assert.Empty(_log);
+        Assert.Equal("<p>twoa</p>", _runtime.Module.ArgumentsOf(AnswerCall(kind))[kind == Editor.Source ? 2 : 3]);
     }
 
     /// <summary>

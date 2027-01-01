@@ -200,7 +200,7 @@ not send each key: the text goes up once the typing paused (250 ms in the visual
     value equal to the last text exchanged, an empty one included, changes nothing on screen.
   - **Another text** replaces what is on screen. What was typed over the former value and not taken yet, on its way to .NET
     included, is dropped with one warning. What the reader types in the new text, once it is on screen, is kept.
-  In `LyraDiffViewer`, changing `Original` alone leaves the modified text and what is being typed there.
+  - In `LyraDiffViewer`, changing `Original` alone leaves the modified text and what is being typed there.
 - **After an answer to an older text** (a slow connection: the page puts back what it received two exchanges ago), the record
   has lost the last letters while the screen shows them: the editor sends them again at the next pause, a shortcut or a
   press. `ValueChanged` may then receive a text it already received, because the page replaced it meanwhile. Two cases
@@ -227,7 +227,6 @@ not send each key: the text goes up once the typing paused (250 ms in the visual
   35 seconds before the cut showed, which covers the 30 seconds after which Blazor gives a silent connection up by default.
 - **Not covered**: closing or reloading the tab, a circuit lost for good, and an editor removed by the server while the
   connection was cut: the text may be lost, without a warning.
-
 - **A module of the host** (`InteropModulePath` of `LyraCodeEditor` and `LyraDiffViewer`, for example one that mounts Monaco in a
   frame) has the same duties:
   - `mount(host, dotnet, options, key)` and `mountDiff(host, dotnet, options, key)` keep the key; `dispose(host, key)` and

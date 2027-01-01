@@ -61,6 +61,8 @@ internal interface IHtmlEditorHost : IHtmlEditorDocument
     string CleanPaste(string? html, string? text);
 
     /// <summary>Takes a sanitised value as the new one, recorded as one undo step when it differs.</summary>
+    /// <param name="value">The sanitised value.</param>
+    /// <param name="sent">The same as the script sent it; null when it comes from no script.</param>
     Task CommitAsync(string value, string? sent = null);
 
     /// <summary>Renders the editor again, already on the dispatcher.</summary>

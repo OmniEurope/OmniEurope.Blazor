@@ -5,7 +5,8 @@
 // never written in the record shown next. Under Server, a relay between the browser and the application also delays what
 // passes, so that a text leaves the page before it learns of the next record, and cuts the connection for real: what is
 // typed meanwhile reaches the record once the connection is back. A reader who types on while the page shows the same record
-// in another object (the answer to a save, a copy of an immutable record, a structure) loses nothing.
+// in another object (the answer to a save, a copy of an immutable record, a structure) loses nothing, at a reader's pace over a
+// slow connection too, nor when the server corrected the text: the letters stay, and the caret between the same ones.
 import { readFile } from 'node:fs/promises';
 import { connect, createServer } from 'node:net';
 import { join, normalize, sep } from 'node:path';
