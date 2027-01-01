@@ -115,6 +115,7 @@ The text typed in an editor. No change is needed for the last words to survive a
   `setValue(host, value, anotherRecord, answered)` and the last one of `setDiff(host, original, modified, answered)`
   (`docs/editor-components.md`, "When typed text reaches the host"), and reports the text of its own frame on a navigation. Without it,
   the text is lost at the removal and at a navigation, as before.
+- bUnit tests of a host: `LyraTextBox`, `LyraTextArea` and `LyraPassword` get a new input handler at each render. An element kept from `FindAll` before an input throws `UnknownEventHandlerIdException` at the next one on the same field or on a field rendered again by it: find the element again before each input. Pages are not concerned.
 
 ## [1.2.0] - 2026-12-25
 
