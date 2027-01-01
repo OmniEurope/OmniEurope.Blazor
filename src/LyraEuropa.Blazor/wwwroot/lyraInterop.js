@@ -185,7 +185,10 @@ export function answerInput(element, text, answered, quietMs) {
     }
 
     const change = changeBetween(element.value, asShown(text));
-    element.setRangeText(change.text, change.start, change.end, 'preserve');
+    const [anchor, caret] = [change.move(element.selectionStart), change.move(element.selectionEnd)];
+    element.setRangeText(change.text, change.start, change.end);
+    // The browser would select what was written around the caret: the next letter would take its place.
+    element.setSelectionRange(anchor, caret);
     state.typed = element.value;
     // Raised as typed, so that Blazor knows what the text area holds; .NET finds the value it gave.
     state.hold();

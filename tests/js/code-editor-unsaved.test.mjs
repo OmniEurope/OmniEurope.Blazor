@@ -72,6 +72,9 @@ test('the caret stays between the same letters, whatever .NET writes: the next l
     for (const rest of [[false, null], [true, null]]) {
         assert.equal(write('twoab', 5, 'twoab\n', ...rest), 'twoab|\n', 'a final end of line');
         assert.equal(write('twoab', 5, 'twoAb', ...rest), 'twoAb|', 'a letter before it');
+        assert.equal(write('twoab', 5, 'Twoab\n', ...rest), 'Twoab|\n', 'a letter and a final end of line');
+        assert.equal(write('two \nab ', 8, 'two\nAB\n', ...rest), 'two\nAB|\n', 'trimmed lines');
+        assert.equal(write('two ', 4, 'Two ', ...rest), 'Two |', 'after a space that stays');
         assert.equal(write('two words', 3, 'two  words', ...rest), 'two|  words', 'at the caret');
         assert.equal(write('  a\n  b', 7, 'a\nb', ...rest), 'a\nb|', 'on another line');
         assert.equal(write('two', 3, 'another', ...rest), 'another|', 'a text that has nothing in common');

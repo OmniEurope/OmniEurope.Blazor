@@ -85,7 +85,8 @@ export function typedSince(state, shown, value, answered, inside) {
     return shown !== answered && shown !== state.drawn && (inside || answered !== value);
 }
 
-// What to write to go from one text to the other, and where a caret goes: a correction leaves it between the same letters.
+// What to write to go from one text to the other, and where a caret goes: a correction, which changes white space and letter
+// case only, leaves it between the same letters, wherever and however many they are.
 export function changeBetween(shown, next) {
     const limit = Math.min(shown.length, next.length);
     let start = 0;
@@ -109,6 +110,30 @@ export function changeBetween(shown, next) {
     }
 
     const end = shown.length - kept;
-    const move = offset => offset <= start ? offset : offset >= end ? offset + next.length - shown.length : Math.min(offset, next.length - kept);
+    const corrected = lettersOf(shown).toLowerCase() === lettersOf(next).toLowerCase();
+    const move = offset => corrected ? samePlace(shown.slice(0, offset), next) :
+        offset <= start ? offset : offset >= end ? offset + next.length - shown.length : Math.min(offset, next.length - kept);
     return { start, end, text: next.slice(start, next.length - kept), move };
+}
+
+function lettersOf(text) {
+    return text.replace(/\s/g, '');
+}
+
+// After as many letters as before, and after the same white space when it is still there.
+function samePlace(before, next) {
+    let at = 0;
+    for (let left = lettersOf(before).length; left > 0; at++) {
+        left -= /\s/.test(next[at]) ? 0 : 1;
+    }
+
+    for (const space of before.slice(before.trimEnd().length)) {
+        if (next[at] !== space) {
+            break;
+        }
+
+        at++;
+    }
+
+    return at;
 }

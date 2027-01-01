@@ -12,6 +12,7 @@ installDom();
 class FakeTextArea {
     constructor() {
         this.value = '';
+        this.selectionStart = this.selectionEnd = 0;
         this.captureListeners = [];
         this.otherListeners = {};
         this.pageSaw = [];
@@ -41,6 +42,11 @@ class FakeTextArea {
 
     setRangeText(text, start, end) {
         this.value = this.value.slice(0, start) + text + this.value.slice(end);
+        this.setSelectionRange(start, start + text.length);
+    }
+
+    setSelectionRange(start, end) {
+        [this.selectionStart, this.selectionEnd] = [start, end];
     }
 
     dispatchEvent(event) {
@@ -256,6 +262,18 @@ test('the answer to what was typed is shown and raised, so that Blazor knows wha
     assert.equal(area.value, 'TWO');
     advance(500);
     assert.deepEqual(area.pageSaw, ['two words', 'Two\nwords', 'TWO']);
+});
+
+test('a correction in several places leaves the caret between the same letters, and selects nothing', () => {
+    const area = watched();
+    advance(1000);
+    area.type('<p>twoab</p>');
+    advance(200);
+    area.setSelectionRange(8, 8);
+
+    answerInput(area, '<p>Twoab</p>\n', '<p>twoab</p>', 150);
+    assert.equal(area.value, '<p>Twoab</p>\n');
+    assert.deepEqual([area.selectionStart, area.selectionEnd], [8, 8]);
 });
 
 test('what is typed after the text that is answered stays, and goes up once', () => {
