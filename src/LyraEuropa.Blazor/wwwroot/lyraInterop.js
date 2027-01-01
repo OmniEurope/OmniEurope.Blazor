@@ -1,4 +1,4 @@
-import { onReaderActs, stopWaiting, waitsForCircuit, watchLoss } from './shared/pending-input.js';
+import { changeBetween, onReaderActs, stopWaiting, typedSince, waitsForCircuit, watchLoss } from './shared/pending-input.js';
 
 // LyraSkipLink: moves the focus to its target, the element of that id or else the first main landmark,
 // which takes tabindex -1 when it could not take the focus. Returns false when there is no target.
@@ -57,18 +57,20 @@ export function holdInputBursts(element, quietMs, key = null) {
         return;
     }
 
-    const state = { held: false, releasing: false, timer: 0, lossTimer: 0, raised: null, hold: null, letGo: null };
+    const state = { held: false, releasing: false, timer: 0, lossTimer: 0, raised: null, typed: null, drawn: null, lost: false, hold: null, letGo: null, release: null, follow: null };
     // The held text reaches the page at once, in the order of the events, before whatever the reader does next is
     // handled: leaving the text area, or an act of onReaderActs (a press anywhere, such as a host Save button, which
     // some browsers do not even focus, a shortcut, Escape). Its input event is dispatched
     // synchronously, so the page handles it before that act. Out of the page nobody would hear that event: the text
     // stays held for takeHeldInput. While the connection is lost Blazor could not send it: it stays held until it is back.
     const release = () => {
+        state.follow();
         if (!state.held || element.isConnected === false || waitsForCircuit(state, release)) {
             return;
         }
 
         state.letGo();
+        state.drawn = null;
         state.releasing = true;
         element.dispatchEvent(new Event('input', { bubbles: true }));
         state.releasing = false;
@@ -109,13 +111,25 @@ export function holdInputBursts(element, quietMs, key = null) {
         stopWaiting(state);
         heldByKey.delete(key);
     };
+    state.release = release;
+    // Blazor writes another text in the text area without a word: found there before the next key, it tells that what was
+    // typed before belongs to the former one.
+    state.follow = () => {
+        if (state.typed !== null && element.value !== state.typed) {
+            state.lost ||= state.held;
+            state.letGo();
+            state.typed = null;
+        }
+    };
     heldInputs.set(element, state);
+    element.addEventListener('beforeinput', state.follow, true);
     element.addEventListener('input', event => {
         if (state.releasing) {
             return;
         }
 
         event.stopPropagation();
+        state.typed = element.value;
         state.hold();
         clearTimeout(state.timer);
         state.timer = setTimeout(release, quietMs);
@@ -128,6 +142,7 @@ export function holdInputBursts(element, quietMs, key = null) {
 export function takeHeldInput(element, key = null) {
     const area = element ?? heldByKey.get(key);
     const state = heldInputs.get(area);
+    state?.follow();
     if (!state || (!state.held && state.raised === null)) {
         return null;
     }
@@ -137,18 +152,50 @@ export function takeHeldInput(element, key = null) {
     return text;
 }
 
-// The page changed the value: the text area shows it, and the text held for the former one is dropped. Returns whether
-// there was one.
-export function replaceHeldInput(element, text) {
+// The page showed another text: what was typed over the former one is forgotten, what was typed on the new one stays. Returns
+// whether the reader had typed something that never left.
+export function dropFormerInput(element) {
     const state = heldInputs.get(element);
-    const held = state?.held === true;
-    state?.letGo();
-
-    if (element && element.value !== text) {
-        element.value = text;
+    state?.follow();
+    const lost = state?.lost === true;
+    if (state) {
+        state.lost = false;
     }
 
-    return held;
+    return lost;
+}
+
+// The page answers a text the reader typed (a save, a correction) with another one: answered is that text, or the new one
+// itself for an older text. What the reader typed since stays, on its way to .NET already. An older text put back in the record
+// took the last ones away: what is on screen is raised again, once the typing pauses.
+export function answerInput(element, text, answered, quietMs) {
+    const state = heldInputs.get(element);
+    if (!state) {
+        return;
+    }
+
+    if (typedSince(state, element.value, asShown(answered))) {
+        if (answered === text) {
+            state.hold();
+            clearTimeout(state.timer);
+            state.timer = setTimeout(state.release, quietMs);
+        }
+
+        return;
+    }
+
+    const change = changeBetween(element.value, asShown(text));
+    element.setRangeText(change.text, change.start, change.end, 'preserve');
+    state.typed = element.value;
+    // Raised as typed, so that Blazor knows what the text area holds; .NET finds the value it gave.
+    state.hold();
+    state.release();
+    state.drawn = element.value;
+}
+
+// A text area writes every end of line as a line feed.
+function asShown(text) {
+    return text.replace(/\r\n?/g, '\n');
 }
 
 // The source face of LyraHtmlEditor announces what the toolbar, undo and redo write in its text area.

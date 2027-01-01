@@ -43,7 +43,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     private bool _released;
     // Set while the editor is open and, once it locks, until the script handed over what was typed before the lock.
     private bool _takesInput;
-    private readonly LateInput _late = new();
+    private readonly LateInput _late = new(markup: true);
     private HtmlEditorDownload? _download;
     private HtmlEditorToolbarFit? _toolbarFit;
     private ElementReference _toolbar;
@@ -322,7 +322,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
 
         if (_modeInitialized && !LateInput.SameText(CurrentValue, _knownValue))
         {
-            Late.Replace();
+            SourceFace.Follow(Late.Replace(CurrentValue));
         }
 
         _knownValue = CurrentValue;
@@ -379,11 +379,8 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
             return;
         }
 
-        // A lost circuit ends the call here: the circuit is gone, and the surface with it.
-        _ = await ScriptCall.RunAsync(async () =>
-        {
-            await SyncScriptsAsync();
-        });
+        // A lost circuit, or a removal meanwhile, ends the call here: the surface is gone.
+        _ = await ScriptCall.RunAsync(SyncScriptsAsync, () => _disposed);
     }
 
     private async Task SyncScriptsAsync()
@@ -452,7 +449,8 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         await _extensionSet.NotifySelectionAsync(_caret);
     }
 
-    private Task HandleSourceInputAsync(string? text) => SourceFace.TakeInputAsync(text);
+    // shown: the text the page showed in the text area as this was typed (HtmlEditorSourceFace.Shown).
+    internal Task HandleSourceInputAsync(int shown, string? text) => SourceFace.TakeInputAsync(shown, text);
 
     internal async Task RunAsync(LyraHtmlEditorCommand command)
     {
@@ -589,16 +587,22 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     /// Takes a sanitised value as the new one, recorded as one undo step when it differs. Once the editor is removed, it is
     /// taken only with the proof that the bound field still belongs to the record it was typed in.
     /// </summary>
-    internal async Task CommitAsync(string value)
+    /// <param name="value">The sanitised value.</param>
+    /// <param name="sent">The same as the script sent it; null when it comes from no script.</param>
+    internal async Task CommitAsync(string value, string? sent = null)
     {
         _cleanValue = value;
-        if (!string.Equals(CurrentValue, value, StringComparison.Ordinal) && Late.Takes(_disposed, FieldIdentifier.FieldName, Logger))
+        if (string.Equals(CurrentValue, value, StringComparison.Ordinal))
         {
-            await TakeAsync(value);
+            Late.Seen(sent ?? value);
+        }
+        else if (Late.Takes(_disposed, FieldIdentifier.FieldName, Logger))
+        {
+            await TakeAsync(value, sent);
         }
     }
 
-    private async Task TakeAsync(string value)
+    private async Task TakeAsync(string value, string? sent = null)
     {
         _cleanValue = value;
         _undo.Push(CurrentValue ?? string.Empty);
@@ -610,7 +614,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         else
         {
             _knownValue = value;
-            Late.Give(value, () => CurrentValue = value);
+            Late.Give(value, () => CurrentValue = value, sent);
         }
     }
 
@@ -691,7 +695,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     internal async Task CommitSurfaceAsync()
     {
         await SourceFace.FlushInputAsync();
-        if (_visual is not null)
+        if (_visual is not null && !_disposed)
         {
             await _visual.CommitSurfaceAsync();
         }
@@ -788,7 +792,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     IReadOnlyList<LyraHtmlEditorCommand> IHtmlEditorHost.ArrangedCommands => ArrangedCommands;
     string IHtmlEditorHost.Clean(string? html) => Clean(html);
     string IHtmlEditorHost.CleanPaste(string? html, string? text) => CleanPaste(html, text);
-    Task IHtmlEditorHost.CommitAsync(string value) => CommitAsync(value);
+    Task IHtmlEditorHost.CommitAsync(string value, string? sent) => CommitAsync(value, sent);
     void IHtmlEditorHost.Rerender() => Rerender();
     Task IHtmlEditorHost.RenderAsync() => RenderAsync();
     Task IHtmlEditorHost.DispatchAsync(Func<Task> work) => DispatchAsync(work);

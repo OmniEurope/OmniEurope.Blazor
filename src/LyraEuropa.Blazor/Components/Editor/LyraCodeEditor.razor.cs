@@ -79,8 +79,11 @@ public partial class LyraCodeEditor
     /// <summary>
     /// Same-origin JavaScript module implementing editor interop. The default uses Monaco in this document. A module of the
     /// host returns from <c>dispose(host, key)</c> and <c>takePending(host)</c> the text typed and not reported yet, or null;
-    /// in <c>dispose</c>, <c>host</c> is null once the element left the page, and the key given to <c>mount</c> names it. The last
-    /// argument of <c>setValue(host, value, anotherRecord)</c> is true when the undo history has to go with the former value.
+    /// in <c>dispose</c>, <c>host</c> is null once the element left the page, and the key given to <c>mount</c> names it. In
+    /// <c>setValue(host, value, anotherRecord, answered)</c>, <c>anotherRecord</c> is true when the undo history has to go with the
+    /// former value, and <c>answered</c> is null or the text the value answers: when the editor holds neither that text nor the last
+    /// value it was given, the reader typed since, and the module leaves it alone (and reports it again when <c>answered</c> is
+    /// <c>value</c>).
     /// </summary>
     [Parameter] public string InteropModulePath { get; set; } = LyraModules.CodeEditor;
 
@@ -141,7 +144,7 @@ public partial class LyraCodeEditor
         _anotherRecord |= _late.Follow(ValueExpression);
         if (Monaco.Mounted && !LateInput.SameText(CurrentValue, _editorValue))
         {
-            _late.Replace();
+            _ = _late.Replace(CurrentValue);
         }
 
         MonacoHost.RequireParameters(nameof(LyraCodeEditor), Height, MonacoPath);
@@ -171,8 +174,8 @@ public partial class LyraCodeEditor
             return;
         }
 
-        // A lost circuit ends the call here: the circuit is gone, and the editor with it.
-        _ = await ScriptCall.RunAsync(SyncAsync);
+        // A lost circuit, or a removal meanwhile, ends the call here: the editor is gone.
+        _ = await ScriptCall.RunAsync(SyncAsync, () => _disposed);
     }
 
     private async Task SyncAsync()
@@ -222,7 +225,7 @@ public partial class LyraCodeEditor
         _anotherRecord = false;
         _appliedOptions = OptionsSignature();
         var mounted = false;
-        await _late.ShowAsync(async () => mounted = await module.InvokeAsync<bool>("mount", _host, _bridge, Options(_editorValue), _host.Id));
+        await _late.ShowAsync(async _ => mounted = await module.InvokeAsync<bool>("mount", _host, _bridge, Options(_editorValue), _host.Id));
         if (!mounted)
         {
             Monaco.Mounted = false;
@@ -241,7 +244,7 @@ public partial class LyraCodeEditor
             _editorValue = value;
             var anotherRecord = _anotherRecord;
             _anotherRecord = false;
-            await _late.ShowAsync(async () => await module.InvokeVoidAsync("setValue", _host, value, anotherRecord));
+            await _late.ShowAsync(async answered => await module.InvokeVoidAsync("setValue", _host, value, anotherRecord, answered));
         }
 
         var signature = OptionsSignature();
@@ -310,6 +313,7 @@ public partial class LyraCodeEditor
 
         if (string.Equals(CurrentValue, value, StringComparison.Ordinal))
         {
+            _late.Seen(value);
             _editorValue = value;
         }
         else if (_late.Takes(_disposed, FieldIdentifier.FieldName, Log))

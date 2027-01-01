@@ -90,6 +90,36 @@ public sealed class EditorPendingInputTests : LyraBunitContext
         return (runtime, host);
     }
 
+    /// <summary>
+    /// Two renders import the script of the source face at once, and the editor is removed while the second copy is being
+    /// released: nothing is asked of a script already released, which would end the page (<c>ObjectDisposedException</c>).
+    /// </summary>
+    [Fact]
+    public async Task ASourceFaceRemovedWhileItReleasesASecondScript_AsksNothingOfTheFirst()
+    {
+        var import = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var runtime = new ManualJSRuntime { ImportGates = { ["/lyraInterop.js"] = import } };
+        runtime.Module.FirstDisposalGate = release;
+        Services.AddSingleton<IJSRuntime>(runtime);
+        var editor = Render<LyraHtmlEditor>(parameters => parameters
+            .Add(component => component.Value, "<p>two</p>")
+            .Add(component => component.Mode, LyraHtmlEditorMode.Source));
+        editor.Render();
+
+        import.SetResult();
+        await runtime.Module.Disposal.Task.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
+        await editor.InvokeAsync(async () => await ((IAsyncDisposable)editor.Instance).DisposeAsync());
+        var before = runtime.Module.Calls.Count;
+        release.SetResult();
+
+        // Nothing tells that the render held by that release went on: it is given the time to.
+        await Task.Delay(TimeSpan.FromMilliseconds(200), Xunit.TestContext.Current.CancellationToken);
+        await editor.InvokeAsync(() => { });
+        Assert.Equal(2, runtime.Module.Disposals);
+        Assert.Equal(before, runtime.Module.Calls.Count);
+    }
+
     [Theory]
     [InlineData(Editor.Visual)]
     [InlineData(Editor.Source)]

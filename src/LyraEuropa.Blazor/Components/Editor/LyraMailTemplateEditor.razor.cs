@@ -31,7 +31,7 @@ public partial class LyraMailTemplateEditor
     private LyraHtmlEditorMode _mode;
     private ElementReference? _tokenSurface;
     private bool _sending;
-    private readonly LateInput _late = new();
+    private readonly LateInput _late = new(markup: true);
 
     [Inject]
     private IJSRuntime JavaScript { get; set; } = default!;

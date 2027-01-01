@@ -28,6 +28,10 @@ Notable changes to this project are documented here, following the Keep a Change
     empty ones), the editor takes them for one record, and the last words go to the second. Such a page needs a `@key` of
     the record.
   - The source face of `LyraHtmlEditor` no longer erases, under Blazor Server, the letters typed while .NET takes in the ones before.
+  - A save answered with the text received, or with the same text but for its white space and letter case (a final new line,
+    an upper case letter), no longer erases the letters typed meanwhile, over a slow connection either. They stay and the correction
+    comes with the next save. A correction that changes more than that is another text, and replaces them with a warning.
+  - In Monaco, a value given by the page leaves the caret between the same letters: it went to the start, and so did the next letters.
   - `LyraHtmlEditor.CommitDomAsync()` takes in the text of the source face too.
 - Under Blazor Server, what is typed in these editors during a cut connection is sent once the connection is back, also when
   it was sent before the page noticed the cut. It waited for the next key, and was lost without one.
@@ -56,8 +60,9 @@ No change is needed for the last words to survive a navigation, a press, a short
 - In that last case `ValueChanged` and `ModifiedChanged` are raised just after the removal. A callback that uses what the
   page already released or set to null then throws: the text is not taken, and the exception is logged as an error.
 - A module of the host (`InteropModulePath`) returns the pending text from `dispose` and `disposeDiff`, exports
-  `takePending` and `takePendingDiff` for `CommitDomAsync()`, empties its undo history when the last argument of
-  `setValue(host, value, anotherRecord)` is true, and reports the text of its own frame on a navigation. Without it,
+  `takePending` and `takePendingDiff` for `CommitDomAsync()`, follows the last two arguments of
+  `setValue(host, value, anotherRecord, answered)` and the last one of `setDiff(host, original, modified, answered)`
+  (`docs/editor-components.md`, "When typed text reaches the host"), and reports the text of its own frame on a navigation. Without it,
   the text is lost at the removal and at a navigation, as before.
 
 ## [1.2.0] - 2026-12-25

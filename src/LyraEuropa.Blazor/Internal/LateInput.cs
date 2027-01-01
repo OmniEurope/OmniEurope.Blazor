@@ -11,13 +11,20 @@ namespace LyraEuropa.Blazor.Components;
 /// elsewhere is not.
 /// </summary>
 /// <remarks>
-/// While the editor is there, what arrives between the change of the value and the answer of the script that shows it was
-/// typed over the former value (<see cref="Replacing"/>). Once it is removed, the proof is the bound member (<c>edited.Text</c>): it is still read from the same object, that object is a record and
-/// not a component, it still holds the very string the editor knew, and no other editor took it over. The member of a
-/// component proves nothing: a page keeps its own field while its record changes, with the same text at times (two empty
-/// records), or before the text of the next one is loaded.
+/// <para>While the editor is there, a value the page gives is one of two things, told by its text alone (another object proves
+/// nothing: a save often answers with a new one):</para>
+/// <para>- an answer: a text the reader typed lately, or that text apart from white space and letter case, which is what a server
+/// does to a text it stores. The record is the same one. The script shows it only when the reader typed nothing since; otherwise the
+/// letters stay, and reach the record as any others.</para>
+/// <para>- another text: it takes the place of what is on screen, and what arrives until the script answered that it shows it
+/// was typed over the former value (<see cref="Replacing"/>): it is refused.</para>
+/// <para>Once the editor is removed, the proof is the bound member (<c>edited.Text</c>): it is still read from the same object, that
+/// object is a record and not a component, it still holds the very string the editor knew, and no other editor took it over. The
+/// member of a component proves nothing: a page keeps its own field while its record changes, with the same text at times (two
+/// empty records), or before the text of the next one is loaded.</para>
 /// </remarks>
-internal sealed class LateInput
+/// <param name="markup">Whether the texts are HTML: one without a word outside its tags is then an empty one.</param>
+internal sealed class LateInput(bool markup = false)
 {
     // The last editor bound to each member of a record. The values never reference the editor nor its page: a record that
     // outlives them would keep them in memory.
@@ -29,26 +36,37 @@ internal sealed class LateInput
     private object? _value;
     private string? _written;
     private bool _warned;
-    // The changes of the value asked by the host, the last one given to the script and the last one it answered it shows.
+    // How long the page may take to answer a text the reader has typed over since.
+    private static readonly TimeSpan AnswerDelay = TimeSpan.FromMinutes(1);
+    // The texts the reader typed, as the host was given them, since the page last showed another one.
+    private readonly List<(long At, TextMark Mark)> _taken = [];
+    // The last of them, or the last one seen since, as the script sent it.
+    private string? _last;
+    // The answer of the page still to be given to the script: the text it answers.
+    private string? _answered;
+    // The other texts asked by the host, the last one given to the script and the last one it answered it shows.
     private int _asked;
     private int _given;
     private int _shown;
 
-    /// <summary>Whether the page changed the value and the script did not answer yet that it shows it: a text that arrives was typed over the former one.</summary>
+    /// <summary>The clock that tells how long ago a text was typed.</summary>
+    internal TimeProvider Clock { private get; init; } = TimeProvider.System;
+
+    /// <summary>Whether the page gave another text and the script did not answer yet that it shows it: a text that arrives was typed over the former one.</summary>
     internal bool Replacing => _asked != _shown;
 
     /// <summary>
     /// Whether a change of the page is still to be given to the script. Not the same as <see cref="Replacing"/>: what the
     /// script reports as it shows a value renders the editor again before its answer, and that render gives nothing twice.
     /// </summary>
-    internal bool ToShow => _asked != _given;
+    internal bool ToShow => _asked != _given || _answered is not null;
 
     /// <summary>
     /// Notes what <paramref name="field"/> is read from and holds; called each time the editor receives its parameters.
-    /// Returns whether it is now read from another record: another object, with another text than the last one exchanged with
-    /// the host. With that text, it is the same record: the answer to a save, a copy of an immutable record or a structure,
-    /// which is another object each time it is read. What is being typed then goes on to it. Two records with the same text
-    /// look just like that, and only a <c>@key</c> tells them apart.
+    /// Returns whether it is now read from another record: another object, with a text that is neither the last one exchanged
+    /// with the host nor an answer to what the reader typed. Otherwise it is the same record: the answer to a save, a copy of an
+    /// immutable record or a structure, which is another object each time it is read. What is being typed then goes on to it.
+    /// Two records with the same text look just like that, and only a <c>@key</c> tells them apart.
     /// </summary>
     /// <param name="field">The expression of the bound value; null when the host gave none.</param>
     internal bool Follow(LambdaExpression? field)
@@ -56,7 +74,8 @@ internal sealed class LateInput
         _field = field is null ? null : WithoutConversion(field.Body) as MemberExpression;
         var (owner, value, _) = Read(_field);
         var another = _owner is not null && IsRecord(_owner) && !ReferenceEquals(owner, _owner)
-            && !SameText(value as string, _value as string) && !(_written is not null && SameText(value as string, _written));
+            && !SameText(value as string, _value as string) && !(_written is not null && SameText(value as string, _written))
+            && AnsweredBy(value as string) is null;
         if (another)
         {
             _written = null;
@@ -69,29 +88,90 @@ internal sealed class LateInput
     /// <summary>Whether two texts are the same one for an editor, which shows null as an empty text.</summary>
     internal static bool SameText(string? one, string? other) => string.Equals(one ?? string.Empty, other ?? string.Empty, StringComparison.Ordinal);
 
-    /// <summary>Notes that the page changed the value of the editor on screen: <see cref="ShowAsync"/> comes next.</summary>
-    internal void Replace()
+    /// <summary>
+    /// Notes that the page gave <paramref name="value"/> to the editor on screen: <see cref="ShowAsync"/> comes next. Returns
+    /// whether it is an answer to what the reader typed, rather than another text.
+    /// </summary>
+    internal bool Replace(string? value)
     {
+        _answered = _asked == _given ? AnsweredBy(value) : null;
+        if (_answered is not null)
+        {
+            return true;
+        }
+
         _asked++;
         _warned = false;
+        _taken.Clear();
+        _last = null;
+        return false;
     }
 
-    /// <summary>Runs the call that has the script show the value; the text the script reports ahead of its answer is refused.</summary>
-    internal async Task ShowAsync(Func<Task> show)
+    /// <summary>The other text the page gave is on screen by the render that follows, without the script.</summary>
+    internal void Shown() => _given = _shown = _asked;
+
+    /// <summary>
+    /// Runs the call that has the script show the value, given the text the page answers or null when it shows another one: the
+    /// text the script reports ahead of its answer is refused in that last case only.
+    /// </summary>
+    internal async Task ShowAsync(Func<string?, Task> show)
     {
-        if (!ToShow)
+        var answered = _answered;
+        _answered = null;
+        if (answered is not null && _asked == _given)
         {
-            Replace();
+            await show(answered);
+            return;
+        }
+
+        if (_asked == _given)
+        {
+            _asked++;
+            _warned = false;
         }
 
         var asked = _given = _asked;
         try
         {
-            await show();
+            await show(null);
         }
         finally
         {
             _shown = Math.Max(_shown, asked);
+        }
+    }
+
+    /// <summary>
+    /// What the script must find on screen to show <paramref name="value"/>: the last text it sent when the page answers that one;
+    /// <paramref name="value"/> itself when it answers an older one, so that what is on screen stays and is sent again. Null when
+    /// the page shows another text.
+    /// </summary>
+    private string? AnsweredBy(string? value)
+    {
+        var since = Clock.GetTimestamp();
+        _taken.RemoveAll(text => Clock.GetElapsedTime(text.At, since) > AnswerDelay);
+        if (_taken.Count == 0)
+        {
+            return null;
+        }
+
+        var mark = TextMark.Of(value, markup);
+        var last = _taken[^1].Mark;
+        // An empty text answers the last one only: it is also that of any new record.
+        if (mark.Exact != last.Exact && !mark.Blank && _taken.Exists(text => text.Mark.Exact == mark.Exact))
+        {
+            return value;
+        }
+
+        return mark.Loose == last.Loose ? _last : !mark.Blank && _taken.Exists(text => text.Mark.Loose == mark.Loose) ? value : null;
+    }
+
+    /// <summary>Notes the text on screen, as the script sent it, when it is what the host already has.</summary>
+    internal void Seen(string text)
+    {
+        if (!Replacing && _taken.Count > 0)
+        {
+            _last = text;
         }
     }
 
@@ -146,9 +226,16 @@ internal sealed class LateInput
     /// the page may render the editor again before that call returns. A host that replaced an immutable record by a copy
     /// holding it is followed to that copy: a text that comes next belongs to it.
     /// </summary>
-    internal Task GiveAsync(string text, Func<Task> raise)
+    /// <param name="text">The text, as the host gets it.</param>
+    /// <param name="raise">What gives it.</param>
+    /// <param name="sent">The text as the script sent it, when it is not the same.</param>
+    internal Task GiveAsync(string text, Func<Task> raise, string? sent = null)
     {
         _written = text;
+        // What the page answered before is older than this text.
+        _answered = null;
+        _last = sent ?? text;
+        _taken.Add((Clock.GetTimestamp(), TextMark.Of(text, markup)));
         var change = raise();
         var (owner, value, _) = Read(_field);
         if (text.Length > 0 && ReferenceEquals(value, text))
@@ -160,11 +247,14 @@ internal sealed class LateInput
     }
 
     /// <summary>The same for a value the editor sets itself, whose handler it does not wait for.</summary>
-    internal void Give(string text, Action set) => _ = GiveAsync(text, () =>
-    {
-        set();
-        return Task.CompletedTask;
-    });
+    internal void Give(string text, Action set, string? sent = null) => _ = GiveAsync(
+        text,
+        () =>
+        {
+            set();
+            return Task.CompletedTask;
+        },
+        sent);
 
     /// <summary>
     /// Hands <paramref name="text"/> to the host once the editor is removed, and waits for its handler: <paramref name="raise"/>
@@ -258,4 +348,48 @@ internal sealed class LateInput
 
     private static Expression WithoutConversion(Expression expression) =>
         expression is UnaryExpression { NodeType: ExpressionType.Convert, Method: null } conversion ? WithoutConversion(conversion.Operand) : expression;
+
+    /// <summary>What is kept of a text to recognise it later, rather than the text: a document may be long, and typed for long.</summary>
+    /// <param name="Exact">Stands for the text.</param>
+    /// <param name="Loose">Stands for the text without its white space nor its letter case.</param>
+    /// <param name="Blank">Whether the text holds no word.</param>
+    private readonly record struct TextMark(ulong Exact, ulong Loose, bool Blank)
+    {
+        private const string Space = "&nbsp;";
+
+        internal static TextMark Of(string? text, bool markup)
+        {
+            // FNV-1a, on 64 bits.
+            const ulong Prime = 1099511628211;
+            var (exact, loose, blank, tag) = (14695981039346656037UL, 14695981039346656037UL, true, false);
+            var characters = (text ?? string.Empty).AsSpan();
+            for (var index = 0; index < characters.Length; index++)
+            {
+                var character = characters[index];
+                exact = (exact ^ character) * Prime;
+                if (char.IsWhiteSpace(character))
+                {
+                    continue;
+                }
+
+                if (markup && character == '&' && characters[index..].StartsWith(Space, StringComparison.Ordinal))
+                {
+                    foreach (var part in Space.AsSpan(1))
+                    {
+                        exact = (exact ^ part) * Prime;
+                    }
+
+                    index += Space.Length - 1;
+                    continue;
+                }
+
+                loose = (loose ^ char.ToLowerInvariant(character)) * Prime;
+                tag |= markup && character == '<';
+                blank &= tag;
+                tag &= character != '>';
+            }
+
+            return new(exact, loose, blank);
+        }
+    }
 }

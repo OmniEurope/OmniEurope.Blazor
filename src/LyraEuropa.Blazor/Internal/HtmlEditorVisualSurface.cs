@@ -116,7 +116,7 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
             _tracking = owner.TracksSelection;
             _set = owner.ExtensionSet;
             _locked = owner.IsLocked;
-            await owner.Late.ShowAsync(async () =>
+            await owner.Late.ShowAsync(async _ =>
                 await _module.InvokeVoidAsync("mount", owner.SurfaceElement, _bridge, owner.Clean(owner.EditorValue), Options, !owner.IsLocked, owner.SurfaceElement.Id));
             // The script opened the surface and set data-lyra-ready at the end of its mount; the next render
             // writes the same attributes, so Blazor and the script agree without a render of its own.
@@ -131,9 +131,12 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
                 var clean = owner.Clean(owner.EditorValue);
                 var readerEdit = _readerEdit;
                 _readerEdit = false;
-                await owner.Late.ShowAsync(async () => await (readerEdit
-                    ? _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean, true)
-                    : _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean)));
+                await owner.Late.ShowAsync(async answered => await (answered is not null
+                    // An older text is told by being the value itself: sanitised as it is.
+                    ? _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean, readerEdit, LateInput.SameText(answered, _value) ? clean : answered)
+                    : readerEdit
+                        ? _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean, true)
+                        : _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean)));
             }
 
             // The policy belongs to the extension set: the same set is the same policy.
@@ -229,7 +232,7 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
             _value = html;
         }
 
-        await owner.CommitAsync(clean);
+        await owner.CommitAsync(clean, html);
         if (!string.Equals(clean, html, StringComparison.Ordinal))
         {
             owner.Rerender();
@@ -404,6 +407,6 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
             _value = clean;
         }
 
-        return owner.CommitAsync(clean);
+        return owner.CommitAsync(clean, html);
     }
 }

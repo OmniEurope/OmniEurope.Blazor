@@ -97,10 +97,10 @@ public partial class LyraDiffViewer
     /// The default mounts Monaco in this document. A host with a strict style policy hands a module of its own that
     /// mounts Monaco in a frame with a policy of its own; that module exports <c>setHeight(root, height)</c>,
     /// <c>load(basePath, culture, timeout)</c> (a promise of whether Monaco is available), <c>mountDiff(host, dotnet,
-    /// options)</c> (whether it mounted), <c>setDiff(host, original, modified)</c>, <c>configureDiff(host, options)</c>,
+    /// options)</c> (whether it mounted), <c>setDiff(host, original, modified, answered)</c>, <c>configureDiff(host, options)</c>,
     /// <c>goToDiff(host, direction)</c>, <c>takePendingDiff(host)</c> and <c>disposeDiff(host)</c>, and reports the edits of the
     /// modified text through <c>dotnet.invokeMethodAsync('OnModifiedChanged', value)</c>. The last two return the text typed
-    /// and not reported yet, or null. <c>mountDiff</c> and <c>disposeDiff</c> also receive a key as their last argument: in
+    /// and not reported yet, or null. <c>answered</c> is the one of <c>setValue</c> there, for the modified text. <c>mountDiff</c> and <c>disposeDiff</c> also receive a key as their last argument: in
     /// <c>disposeDiff</c>, <c>host</c> is null once the element left the page. The rule of
     /// <see cref="MonacoPath"/> applies: a path leaving the origin of the page is refused.
     /// </summary>
@@ -200,7 +200,7 @@ public partial class LyraDiffViewer
         _ = _late.Follow(ModifiedExpression);
         if (Monaco.Mounted && !LateInput.SameText(Modified, _shownModified))
         {
-            _late.Replace();
+            _ = _late.Replace(Modified);
         }
 
         MonacoHost.RequireParameters(nameof(LyraDiffViewer), Height, MonacoPath);
@@ -230,8 +230,8 @@ public partial class LyraDiffViewer
             return;
         }
 
-        // A lost circuit ends the call here: the circuit is gone, and the editor with it.
-        _ = await ScriptCall.RunAsync(SyncAsync);
+        // A lost circuit, or a removal meanwhile, ends the call here: the editor is gone.
+        _ = await ScriptCall.RunAsync(SyncAsync, () => _disposed);
     }
 
     private async Task SyncAsync()
@@ -288,7 +288,7 @@ public partial class LyraDiffViewer
         (_shownOriginal, _shownModified) = (Original ?? string.Empty, Modified ?? string.Empty);
         _appliedOptions = OptionsSignature();
         var mounted = false;
-        await _late.ShowAsync(async () => mounted = await module.InvokeAsync<bool>("mountDiff", _host, _bridge, Options(_shownOriginal, _shownModified), _host.Id));
+        await _late.ShowAsync(async _ => mounted = await module.InvokeAsync<bool>("mountDiff", _host, _bridge, Options(_shownOriginal, _shownModified), _host.Id));
         if (!mounted)
         {
             Monaco.Mounted = false;
@@ -307,10 +307,16 @@ public partial class LyraDiffViewer
     {
         var (original, modified) = (Original ?? string.Empty, Modified ?? string.Empty);
         // A value that changed and came back is shown again too: Monaco may hold what was typed over it meanwhile.
-        if (_late.ToShow || !string.Equals(original, _shownOriginal, StringComparison.Ordinal) || !string.Equals(modified, _shownModified, StringComparison.Ordinal))
+        if (_late.ToShow)
         {
             (_shownOriginal, _shownModified) = (original, modified);
-            await _late.ShowAsync(async () => await module.InvokeVoidAsync("setDiff", _host, original, modified));
+            await _late.ShowAsync(async answered => await module.InvokeVoidAsync("setDiff", _host, original, modified, answered));
+        }
+        else if (!string.Equals(original, _shownOriginal, StringComparison.Ordinal))
+        {
+            // The original alone: what is being typed in the modified text goes on.
+            _shownOriginal = original;
+            await module.InvokeVoidAsync("setDiff", _host, original, modified, modified);
         }
 
         var signature = OptionsSignature();
@@ -358,8 +364,14 @@ public partial class LyraDiffViewer
 
     private Task HandleModifiedChangedAsync(string value) => InvokeAsync(async () =>
     {
-        if (_released || (IsLocked && !_takesInput) || string.Equals(value, _shownModified, StringComparison.Ordinal))
+        if (_released || (IsLocked && !_takesInput))
         {
+            return;
+        }
+
+        if (string.Equals(value, _shownModified, StringComparison.Ordinal))
+        {
+            _late.Seen(value);
             return;
         }
 

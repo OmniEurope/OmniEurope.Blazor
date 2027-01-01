@@ -28,16 +28,31 @@ const dropped = /The text typed just before the (?:editor was removed|page chang
 const failed = /The host failed to take the text typed just before the editor was removed/g;
 
 // What LyraCodeEditor and LyraDiffViewer use of Monaco, on a text area: the package does not ship Monaco, and it does
-// not run under the strict policy of this host.
+// not run under the strict policy of this host. As in Monaco, a text given to the model sends the caret back to its start.
 const monacoStandIn = `(() => {
+  const lineFeed = String.fromCharCode(10);
   const model = text => {
     const listeners = new Set();
     const self = {
       text, listeners, area: null,
       getValue: () => self.area?.value ?? self.text,
-      setValue: value => { self.text = value; if (self.area) self.area.value = value; listeners.forEach(listener => listener()); },
-      pushEditOperations: (before, edits) => self.setValue(edits[0].text),
-      getFullModelRange: () => null, getLanguageId: () => 'plaintext', dispose: () => listeners.clear()
+      setValue: value => {
+        self.text = value;
+        if (self.area) { self.area.value = value; self.area.setSelectionRange(0, 0); }
+        listeners.forEach(listener => listener());
+      },
+      pushEditOperations: (before, [{ range, text }]) => {
+        const at = (lineNumber, column) => self.getOffsetAt({ lineNumber, column });
+        const written = self.getValue();
+        self.setValue(written.slice(0, at(range.startLineNumber, range.startColumn)) + text + written.slice(at(range.endLineNumber, range.endColumn)));
+      },
+      getEOL: () => lineFeed,
+      getOffsetAt: ({ lineNumber, column }) => self.getValue().split(lineFeed).slice(0, lineNumber - 1).reduce((offset, line) => offset + line.length + 1, column - 1),
+      getPositionAt: offset => {
+        const lines = self.getValue().slice(0, offset).split(lineFeed);
+        return { lineNumber: lines.length, column: lines.at(-1).length + 1 };
+      },
+      getLanguageId: () => 'plaintext', dispose: () => listeners.clear()
     };
     return self;
   };
@@ -54,6 +69,13 @@ const monacoStandIn = `(() => {
     const listen = listeners => listener => { listeners.add(listener); return { dispose: () => listeners.delete(listener) }; };
     const self = {
       getModel: () => own, getValue: own.getValue, getPosition: () => null, pushUndoStop: () => {},
+      getSelection: () => {
+        const [start, end] = [own.getPositionAt(area.selectionStart), own.getPositionAt(area.selectionEnd)];
+        return { selectionStartLineNumber: start.lineNumber, selectionStartColumn: start.column, positionLineNumber: end.lineNumber, positionColumn: end.column };
+      },
+      setSelection: next => area.setSelectionRange(
+        own.getOffsetAt({ lineNumber: next.selectionStartLineNumber, column: next.selectionStartColumn }),
+        own.getOffsetAt({ lineNumber: next.positionLineNumber, column: next.positionColumn })),
       onDidChangeModelContent: listen(own.listeners), onDidChangeCursorPosition: () => ({ dispose() {} }),
       onDidBlurEditorText: listener => { area.addEventListener('blur', listener); return { dispose: () => area.removeEventListener('blur', listener) }; },
       updateOptions: change => { if ('readOnly' in change) area.readOnly = change.readOnly; },
@@ -152,7 +174,9 @@ async function logged(host) {
   return { warnings: text.match(dropped)?.length ?? 0, errors: text.match(failed)?.length ?? 0 };
 }
 
-const output = id => evaluate(`document.getElementById('${id}').textContent.replace(/<[^>]*>/g, '')`);
+// Without the new line a corrected text ends with, which the visual face does not keep.
+const words = text => text.replace(/<[^>]*>/g, '').trim();
+const output = async id => words(await evaluate(`document.getElementById('${id}').textContent`));
 const dispatch = value => `(() => { const field = document.getElementById('act'); field.value = '${value}'; field.dispatchEvent(new Event('input', { bubbles: true })); })()`;
 const shown = (editor, binding, id) => `document.getElementById('shown')?.textContent === ${JSON.stringify(`${run}/${editor}/${binding}/${id}`)}`;
 
@@ -199,7 +223,7 @@ async function verdictOf(label, before, host, { screen, ...expected }) {
   await evaluate(dispatch('beat'));
   const alive = await waitFor('la page répond', `document.getElementById('beats').textContent === '${beats + 1}'`, 5_000).then(() => true, () => false);
   // What an editor kept for the next record shows of it.
-  const displayed = screen ? (await evaluate(screen.from)).replace(/<[^>]*>/g, '') : null;
+  const displayed = screen ? words(await evaluate(screen.from)) : null;
   const verdict = right(found) && alive && (!screen || displayed === screen.text) ? 'ok' : 'FAUX';
   scenarios++;
   console.log(`${verdict.padEnd(5)}${label} 1: ${found.first.padEnd(7)}2: ${found.second.padEnd(7)}reçu: ${found.writes}${found.repeats === '0' ? '' : `  répété: ${found.repeats}`}  enregistré: ${(found.saved || '-').padEnd(7)}avertissements: ${found.warnings}  erreurs: ${found.errors}${screen ? `  affiché: ${displayed}` : ''}${alive ? '' : '  PAGE MORTE'}`);
@@ -241,10 +265,12 @@ async function play(host, editor, binding, name, { act = '', press = null, slow 
 // Types on, without the pause that sends the text, while the page shows its record again: once after `answer` ms, as the
 // server answers the Ctrl+S given after two letters, or at each letter by `act`. Everything typed is on the screen and in
 // the record. Through a slow network, the pause comes after two letters: the next ones are typed before .NET answers them.
-async function typeOn(host, editor, binding, name, { answer = 0, act = '', empty = false, slow = false }) {
-  await open(host, editor, binding, { query: `&kept=true&empty=${empty}${answer ? `&answer=${answer}` : ''}` });
+// `slow` and `pace` are the milliseconds each way and between two letters. The server `corrects` the text it saves: the letters
+// typed since stay, without the correction; when the reader `rests` until it is shown, the next letters go on after it.
+async function typeOn(host, editor, binding, name, { answer = 0, act = '', empty = false, slow = 0, pace = 50, corrects = false, rests = false }) {
+  await open(host, editor, binding, { query: `&kept=true&empty=${empty}${answer ? `&answer=${answer}&corrects=${corrects}` : ''}` });
   const before = await logged(host);
-  relay.slow(slow ? 300 : 0);
+  relay.slow(slow);
   let typed = empty ? '' : 'two';
   let saved = '';
   let until = 0;
@@ -256,16 +282,21 @@ async function typeOn(host, editor, binding, name, { answer = 0, act = '', empty
       } else if (slow) {
         await pause(300);
       }
-      until = Date.now() + (slow ? 700 : answer + 150);
+      if (rests) {
+        typed = typed.replace('two', 'Two');
+        await waitFor('la correction affichée', `(${content[editor]}).includes('Twoab')`);
+      }
+
+      until = Date.now() + 2 * slow + answer + 150;
     }
     if (until && typed.length > 6 && Date.now() > until) break;
     await key(letter, `Key${letter.toUpperCase()}`, letter.toUpperCase().charCodeAt(0), 0, letter);
     typed += letter;
     if (act) await evaluate(act);
-    await pause(typed.endsWith('b') ? 0 : 50);
+    await pause(typed.endsWith('b') ? 0 : pace);
   }
 
-  if (slow) await pause(1_500);
+  if (slow) await pause(4 * slow + 300);
   relay.slow(0);
   const alive = await verdictOf(labelOf(host, editor, binding, name), before, host, { second: typed, saved, writes: null, screen: { from: content[editor], text: typed } });
   if (!alive) await start(host, slow ? relay.origin : siteUrl);
@@ -315,6 +346,8 @@ for (const host of ['server', 'webassembly']) {
     for (const binding of bindings) {
       await play(host, editor, binding, 'autre fiche, même éditeur et texte', { act: dispatch('next'), query: '&kept=true&same=true', expected: { first: 'twoabc', second: 'two', screen: { from: content[editor], text: 'twoabc' } } });
       for (const answer of [80, 200]) await typeOn(host, editor, binding, `Ctrl+S répondu en ${answer} ms, frappe`, { answer });
+      await typeOn(host, editor, binding, 'Ctrl+S corrigé, frappe', { answer: 80, corrects: true });
+      await typeOn(host, editor, binding, 'Ctrl+S corrigé, puis frappe', { answer: 80, corrects: true, rests: true });
     }
 
     for (const empty of [true, false]) {
@@ -400,7 +433,13 @@ for (const editor of editors) {
 }
 
 for (const editor of editors) {
-  for (const binding of ['page', 'current']) await typeOn('server', editor, binding, 'réseau lent, frappe continue', { slow: true });
+  for (const binding of ['page', 'current']) await typeOn('server', editor, binding, 'réseau lent, frappe continue', { slow: 300 });
+  // At the pace of most readers, each letter goes up alone: several are on their way when the answer comes.
+  for (const slow of [300, 1_000]) {
+    for (const corrects of [false, true]) {
+      await typeOn('server', editor, 'current', `${slow} ms, 200 ms par lettre, Ctrl+S${corrects ? ' corrigé' : ''}`, { slow, pace: 200, answer: 80, corrects });
+    }
+  }
 }
 
 const errorsBeforeTheCuts = session.consoleErrors.length;

@@ -79,6 +79,10 @@ public partial class LateTextPage
     [SupplyParameterFromQuery]
     public int Answer { get; set; }
 
+    /// <summary>Whether the answer of the server is the text it received with an upper case letter and a final new line.</summary>
+    [SupplyParameterFromQuery]
+    public bool Corrects { get; set; }
+
     private string SecondText => Binding switch
     {
         "immutable" => _frozen.Text,
@@ -225,7 +229,7 @@ public partial class LateTextPage
         _saved = Current.Text;
         if (Answer > 0)
         {
-            var (id, answer) = (_shownId, new Entry(new string([.. _saved])));
+            var (id, answer) = (_shownId, new Entry(Corrects ? _saved.Replace("two", "Two", StringComparison.Ordinal) + "\n" : new string([.. _saved])));
             await Task.Delay(Answer);
             (_first, _second) = id == 1 ? (answer, _second) : (_first, answer);
             Open(_shownId);

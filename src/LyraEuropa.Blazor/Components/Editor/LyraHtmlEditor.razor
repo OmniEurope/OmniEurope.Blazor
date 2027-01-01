@@ -331,6 +331,8 @@
             }
             else
             {
+                @* The handler belongs to the text it is drawn with: Blazor calls that of the render a key was typed on, whatever it drew since. *@
+                var shown = SourceFace.Shown;
                 @* Bound rather than given a value and an oninput: Blazor then knows what the text area holds, and does not write the
                    text it just received over the letters typed since. *@
                 <textarea @attributes="AdditionalAttributes"
@@ -344,8 +346,8 @@
                           aria-invalid="@AriaInvalid"
                           aria-describedby="@AriaDescribedBy"
                           @ref="_source"
-                          @bind:get="CurrentValue"
-                          @bind:set="HandleSourceInputAsync"
+                          @bind:get="SourceFace.Text"
+                          @bind:set="text => HandleSourceInputAsync(shown, text)"
                           @bind:event="oninput"></textarea>
                 @if (ShowPreview)
                 {

@@ -34,8 +34,13 @@ class FakeTextArea {
 
     // What the browser does for an input event: the capture listeners first, the page (Blazor's own) unless one stops it.
     type(value) {
+        this.fire('beforeinput');
         this.value = value;
         this.dispatchEvent(new FakeEvent());
+    }
+
+    setRangeText(text, start, end) {
+        this.value = this.value.slice(0, start) + text + this.value.slice(end);
     }
 
     dispatchEvent(event) {
@@ -103,7 +108,7 @@ const advance = milliseconds => {
     }
 };
 
-const { holdInputBursts, replaceHeldInput, takeHeldInput } = await import(pathToFileURL(path.join(wwwroot, 'lyraInterop.js')).href);
+const { answerInput, dropFormerInput, holdInputBursts, takeHeldInput } = await import(pathToFileURL(path.join(wwwroot, 'lyraInterop.js')).href);
 
 const watched = () => {
     const area = new FakeTextArea();
@@ -195,19 +200,90 @@ test('a text raised too long ago to be on its way is no longer given by takeHeld
     assert.equal(takeHeldInput(area), null);
 });
 
-test('a value the page changed takes the place of the held text, which goes nowhere', () => {
+test('another text of the page is drawn by Blazor: what was held over the former one goes nowhere, and is told once', () => {
     const area = watched();
     advance(1000);
     area.type('last words');
 
-    assert.equal(replaceHeldInput(area, 'another record'), true);
-    assert.equal(area.value, 'another record');
+    area.value = 'another record';
+    assert.equal(dropFormerInput(area), true);
     advance(500);
     assert.deepEqual(area.pageSaw, []);
     assert.equal(takeHeldInput(area), null);
 
-    assert.equal(replaceHeldInput(area, 'a third one'), false, 'nothing was held');
+    area.value = 'a third one';
+    assert.equal(dropFormerInput(area), false, 'nothing was held');
     assert.equal(area.value, 'a third one');
+});
+
+test('what is typed in the next text before .NET says it was shown stays there, and goes up', () => {
+    const area = watched();
+    advance(1000);
+    area.type('last words');
+    area.value = 'another record';
+    area.type('another record x');
+
+    // The call of .NET comes late, over a slow connection.
+    assert.equal(dropFormerInput(area), true);
+    assert.equal(area.value, 'another record x');
+    advance(500);
+    assert.deepEqual(area.pageSaw, ['another record x']);
+});
+
+test('the pause of a text held over the former one ends after the next one was drawn: nothing is raised', () => {
+    const area = watched();
+    advance(1000);
+    area.type('last words');
+    area.value = 'another record';
+
+    advance(500);
+    assert.deepEqual(area.pageSaw, []);
+    assert.equal(dropFormerInput(area), true);
+});
+
+test('the answer to what was typed is shown and raised, so that Blazor knows what the text area holds', () => {
+    const area = watched();
+    advance(1000);
+    area.type('two words');
+    advance(200);
+
+    answerInput(area, 'Two\r\nwords', 'two words', 150);
+    assert.equal(area.value, 'Two\nwords');
+    assert.deepEqual(area.pageSaw, ['two words', 'Two\nwords']);
+
+    // The next one answers the same text: the area holds what .NET wrote, not something typed since.
+    answerInput(area, 'TWO', 'two words', 150);
+    assert.equal(area.value, 'TWO');
+    advance(500);
+    assert.deepEqual(area.pageSaw, ['two words', 'Two\nwords', 'TWO']);
+});
+
+test('what is typed after the text that is answered stays, and goes up once', () => {
+    const area = watched();
+    advance(1000);
+    area.type('two');
+    advance(200);
+    area.type('two words');
+
+    answerInput(area, 'Two', 'two', 150);
+    assert.equal(area.value, 'two words');
+    advance(500);
+    assert.deepEqual(area.pageSaw, ['two', 'two words']);
+});
+
+test('an older text put back by the page leaves what is on screen, which is raised again', () => {
+    const area = watched();
+    advance(1000);
+    area.type('two');
+    advance(200);
+    area.type('two words');
+    advance(200);
+
+    answerInput(area, 'two', 'two', 150);
+    assert.equal(area.value, 'two words');
+    assert.deepEqual(area.pageSaw, ['two', 'two words']);
+    advance(200);
+    assert.deepEqual(area.pageSaw, ['two', 'two words', 'two words'], 'the record had lost it');
 });
 
 test('watching the same text area twice listens once', () => {

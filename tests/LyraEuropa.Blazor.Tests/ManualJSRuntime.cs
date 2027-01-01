@@ -121,10 +121,18 @@ internal sealed class RecordingModule : IJSObjectReference
     /// <summary>Calls held until released, by function name, as a call still running in the browser.</summary>
     public Dictionary<string, TaskCompletionSource> Gates { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Holds the first release until it is released itself, as a release still on its way to the browser.</summary>
+    public TaskCompletionSource? FirstDisposalGate { get; set; }
+
     public ValueTask DisposeAsync()
     {
-        Interlocked.Increment(ref _disposals);
+        var first = Interlocked.Increment(ref _disposals) == 1;
         Disposal.TrySetResult();
+        if (first && FirstDisposalGate is { } gate)
+        {
+            return new ValueTask(gate.Task);
+        }
+
         return DisposeFailure is null ? ValueTask.CompletedTask : ValueTask.FromException(DisposeFailure);
     }
 

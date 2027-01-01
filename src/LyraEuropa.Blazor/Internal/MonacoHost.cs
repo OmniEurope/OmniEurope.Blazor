@@ -73,7 +73,8 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
             await module.DisposeAsync();
         }
 
-        return true;
+        // Removed during that release, the component released the script itself.
+        return !isDisposed();
     }
 
     /// <summary>Applies the height to the root element; false when the component went while the script loaded.</summary>

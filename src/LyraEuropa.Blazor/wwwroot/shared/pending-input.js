@@ -76,3 +76,37 @@ export function stopWaiting(state) {
     state.stopWatching?.();
     state.stopWatching = null;
 }
+
+// The page gives an editor a value that answers a text of the reader. Whether the reader typed since: the editor then
+// holds neither that text nor the last value it was given (drawn), which it may write its own way.
+export function typedSince(state, shown, answered) {
+    return shown !== answered && shown !== state.drawn;
+}
+
+// What to write to go from one text to the other, and where a caret goes: a correction leaves it between the same letters.
+export function changeBetween(shown, next) {
+    const limit = Math.min(shown.length, next.length);
+    let start = 0;
+    while (start < limit && shown[start] === next[start]) {
+        start++;
+    }
+
+    let kept = 0;
+    while (kept < limit - start && shown[shown.length - 1 - kept] === next[next.length - 1 - kept]) {
+        kept++;
+    }
+
+    // Neither a pair of code units nor the two characters of an end of line is cut in the middle.
+    const cuts = (text, at) => at > 0 && at < text.length && (/[\uDC00-\uDFFF]/.test(text[at]) || (text[at - 1] === '\r' && text[at] === '\n'));
+    while (cuts(shown, start) || cuts(next, start)) {
+        start--;
+    }
+
+    while (kept > 0 && (cuts(shown, shown.length - kept) || cuts(next, next.length - kept))) {
+        kept--;
+    }
+
+    const end = shown.length - kept;
+    const move = offset => offset <= start ? offset : offset >= end ? offset + next.length - shown.length : Math.min(offset, next.length - kept);
+    return { start, end, text: next.slice(start, next.length - kept), move };
+}

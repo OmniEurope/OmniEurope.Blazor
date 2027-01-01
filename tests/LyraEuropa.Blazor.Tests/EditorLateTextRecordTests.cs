@@ -365,7 +365,7 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
 
     private static string ShowCall(Editor kind) => kind switch
     {
-        Editor.Source => "replaceHeldInput",
+        Editor.Source => "dropFormerInput",
         Editor.Code => "setValue",
         Editor.Diff => "setDiff",
         _ => "setHtml"
@@ -390,6 +390,15 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
             await ReportOf(page, kind)(text);
         }
     }
+
+    /// <summary>
+    /// The same, for a text typed before the page showed another one. In the source face, Blazor draws the next text and the
+    /// event names the render whose text area it was typed in; in the others, whatever comes before the script answered is one.
+    /// </summary>
+    private Task ReportOverTheFormerAsync(IRenderedComponent<RecordPage> page, Editor kind, string text) =>
+        kind == Editor.Source
+            ? page.InvokeAsync(() => page.FindComponent<LyraHtmlEditor>().Instance.HandleSourceInputAsync(0, text))
+            : ReportAsync(page, kind, text);
 
     public static TheoryData<Editor, Binding, string> KeptEditors
     {
@@ -447,7 +456,7 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         page.Render();
         ShowRecordOne(page);
         await InTimeAsync(_runtime.Module.Called(ShowCall(kind)));
-        await ReportAsync(page, kind, Typed);
+        await ReportOverTheFormerAsync(page, kind, Typed);
 
         Assert.Equal(firstText, first.Text);
         Assert.Equal(secondText, second.Text);
@@ -621,6 +630,93 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
 
         await InTimeAsync(_runtime.Module.Called("setValue"));
         Assert.Equal(another, _runtime.Module.ArgumentsOf("setValue")[2]);
+    }
+
+    private static string AnswerCall(Editor kind) => kind == Editor.Source ? "answerInput" : ShowCall(kind);
+
+    /// <summary>
+    /// The server answers a save with the text it stored (a new line at the end, an upper case letter): the same record. The
+    /// script hears which text is answered, keeps the history, and what is typed before it answers reaches the record.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Editors))]
+    public async Task ASaveThatCorrectsTheText_IsTheSameRecord_AndWhatIsTypedMeanwhileReachesIt(Editor kind)
+    {
+        var page = await OpenAsync(kind, Binding.Current, new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        await ReportAsync(page, kind, Typed);
+        var shown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _runtime.Module.Gates[AnswerCall(kind)] = shown;
+
+        var answer = new Entry(2, "<p>Two last words</p>\n");
+        page.Render(parameters => parameters.Add(component => component.Records, [answer]));
+        await InTimeAsync(_runtime.Module.Called(AnswerCall(kind)));
+        var arguments = _runtime.Module.ArgumentsOf(AnswerCall(kind));
+        Assert.Equal(Typed, arguments[kind == Editor.Source ? 2 : 3]);
+        if (kind == Editor.Code)
+        {
+            Assert.Equal(false, arguments[2]);
+        }
+
+        const string next = "<p>two last words, and more</p>";
+        await ReportAsync(page, kind, next);
+        shown.SetResult();
+
+        Assert.Equal(next, answer.Text);
+        Assert.Empty(_log);
+    }
+
+    /// <summary>
+    /// Over a slow connection, the server answers a text the reader has typed over twice since: it is that of this record all
+    /// the same, nothing typed is refused, and the script hears that the record lost the last ones (the text answers itself).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Editors))]
+    public async Task TheAnswerToAnOlderText_LosesNothingTypedSince(Editor kind)
+    {
+        var page = await OpenAsync(kind, Binding.Current, new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        foreach (var text in new[] { "<p>twoa</p>", "<p>twoab</p>", "<p>twoabc</p>" })
+        {
+            await ReportAsync(page, kind, text);
+        }
+
+        var shown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _runtime.Module.Gates[AnswerCall(kind)] = shown;
+        var answer = new Entry(2, Loaded("<p>twoa</p>"));
+        page.Render(parameters => parameters.Add(component => component.Records, [answer]));
+        await InTimeAsync(_runtime.Module.Called(AnswerCall(kind)));
+        Assert.Equal("<p>twoa</p>", _runtime.Module.ArgumentsOf(AnswerCall(kind))[kind == Editor.Source ? 2 : 3]);
+
+        await ReportAsync(page, kind, "<p>twoabcd</p>");
+        shown.SetResult();
+
+        Assert.Equal("<p>twoabcd</p>", answer.Text);
+        Assert.Empty(_log);
+    }
+
+    /// <summary>
+    /// The next record is on screen as soon as Blazor draws it: what the reader types there is taken at once, and nothing
+    /// the script is asked afterwards carries a text that could take its place.
+    /// </summary>
+    [Fact]
+    public async Task TheSourceFace_WritesTheNextRecordOnlyOnce()
+    {
+        var (first, second) = (new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        var page = await OpenAsync(Editor.Source, Binding.Current, first, second);
+        page.Instance.KeepsTheEditor = true;
+        page.Render();
+        var late = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _runtime.Module.Gates["dropFormerInput"] = late;
+
+        ShowRecordOne(page);
+        await InTimeAsync(_runtime.Module.Called("dropFormerInput"));
+        await ReportAsync(page, Editor.Source, "<p>onex</p>");
+        late.SetResult();
+
+        Assert.Equal("<p>onex</p>", first.Text);
+        Assert.Equal("<p>two</p>", second.Text);
+        Assert.Single(_runtime.Module.ArgumentsOf("dropFormerInput"));
+        Assert.DoesNotContain("answerInput", _runtime.Module.Calls);
+        Assert.Empty(_log);
     }
 
     public static TheoryData<Editor, FailingHandler> Failures

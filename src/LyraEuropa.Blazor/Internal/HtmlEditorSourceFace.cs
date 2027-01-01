@@ -17,16 +17,68 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
     private const int QuietMilliseconds = 150;
     private IJSObjectReference? _module;
     private string? _received;
+    // What Blazor knows the text area holds.
+    private string? _drawn;
+    // The value of the page that answers what the reader typed, until something else is typed or shown.
+    private string? _answer;
+    // Set when the page showed another text, until the script forgot what was typed over the former one.
+    private bool _replaced;
 
     /// <summary>The markup under the text area: the value sanitised, again only when it or the policy changed.</summary>
     internal string PreviewOf(string? value, LyraHtmlSanitizerPolicy? policy, bool isSanitized) => _preview.Of(value, policy, isSanitized);
 
-    /// <summary>Shows a value the page changed, then watches the text area. Called after each render of the source face.</summary>
+    /// <summary>
+    /// The text to draw in the text area. While the page answers what the reader typed, the one already there: only the script
+    /// knows whether the reader typed since, and it shows the answer itself (<see cref="ShowAnswerAsync"/>).
+    /// </summary>
+    internal string? Text
+    {
+        get
+        {
+            if (_answer is null || owner.IsLocked || !string.Equals(_answer, owner.EditorValue, StringComparison.Ordinal))
+            {
+                (_answer, _drawn) = (null, owner.EditorValue);
+            }
+
+            return _drawn;
+        }
+    }
+
+    /// <summary>The number of texts the page showed one after the other: what is typed belongs to the one it was typed on.</summary>
+    internal int Shown { get; private set; }
+
+    /// <summary>The page gave a value: an answer to what was typed, or another text, which the next render draws.</summary>
+    internal void Follow(bool answer)
+    {
+        if (answer)
+        {
+            _answer = owner.EditorValue;
+        }
+        else if (owner.CurrentMode == LyraHtmlEditorMode.Source)
+        {
+            Shown++;
+            _answer = null;
+            _received = null;
+            _replaced = true;
+            owner.Late.Shown();
+        }
+    }
+
+    /// <summary>Has the script take in a value the page gave, then watch the text area. Called after each render of the source face.</summary>
     internal async Task SyncAsync()
     {
+        if (_replaced)
+        {
+            _replaced = false;
+            if (await ModuleAsync() is { } module && await module.InvokeAsync<bool>("dropFormerInput", owner.SourceElement))
+            {
+                owner.Late.Refuse(nameof(LyraHtmlEditor.Value), owner.Logger);
+            }
+        }
+
         if (owner.Late.ToShow)
         {
-            await owner.Late.ShowAsync(ShowValueAsync);
+            await owner.Late.ShowAsync(ShowAnswerAsync);
         }
 
         await WatchInputAsync();
@@ -55,40 +107,57 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
     {
         if (_module is not null)
         {
-            return _module;
+            return owner.IsDisposed ? null : _module;
         }
 
         var module = await LyraScriptModule.ImportAsync(javaScript, InteropModulePath, () => owner.IsDisposed);
-        if (_module is null || module is null)
+        if (_module is null)
         {
-            return _module ??= module;
+            _module = module;
+        }
+        else if (module is not null)
+        {
+            // Another render imported it meanwhile: keep that one.
+            await module.DisposeAsync();
         }
 
-        // Another render imported it meanwhile: keep that one.
-        await module.DisposeAsync();
-        return _module;
+        // Removed during that release, the editor released the script itself.
+        return owner.IsDisposed ? null : _module;
     }
 
-    /// <summary>
-    /// Has the text area show the value the page changed, dropping what was typed over the former one and still held: Blazor
-    /// writes nothing in it when both values are the same text.
-    /// </summary>
-    private async Task ShowValueAsync()
+    // The script raises the answer as an input event once it shows it, so that Blazor knows what the text area holds.
+    private async Task ShowAnswerAsync(string? answered)
     {
-        _received = null;
-        if (await ModuleAsync() is { } module
-            && await module.InvokeAsync<bool>("replaceHeldInput", owner.SourceElement, owner.EditorValue ?? string.Empty))
+        if (answered is not null && await ModuleAsync() is { } module)
         {
-            owner.Late.Refuse(nameof(LyraHtmlEditor.Value), owner.Logger);
+            await module.InvokeVoidAsync("answerInput", owner.SourceElement, owner.EditorValue ?? string.Empty, answered, QuietMilliseconds);
         }
     }
 
     /// <summary>Takes the text of an input event of the text area; ignored once a lock is complete.</summary>
-    internal Task TakeInputAsync(string? text)
+    /// <param name="shown"><see cref="Shown"/> as the text was typed: over a text the page has replaced since, it is refused.</param>
+    /// <param name="text">The text.</param>
+    internal Task TakeInputAsync(int shown, string? text)
     {
-        _received = text;
-        return owner.TakesInput ? owner.CommitAsync(owner.Clean(text)) : Task.CompletedTask;
+        if (shown != Shown)
+        {
+            owner.Late.Refuse(nameof(LyraHtmlEditor.Value), owner.Logger);
+            return Task.CompletedTask;
+        }
+
+        (_received, _drawn, _answer) = (text, text, null);
+        if (SameLines(text, owner.EditorValue))
+        {
+            owner.Late.Seen(text ?? string.Empty);
+            return Task.CompletedTask;
+        }
+
+        return owner.TakesInput ? owner.CommitAsync(owner.Clean(text), text) : Task.CompletedTask;
     }
+
+    // A text area writes every end of line as \n: the value of the page, shown and sent back, is no edit.
+    private static bool SameLines(string? text, string? value) =>
+        text is not null && value is not null && string.Equals(text.ReplaceLineEndings("\n"), value.ReplaceLineEndings("\n"), StringComparison.Ordinal);
 
     /// <summary>Commits the text a burst of input left held in the script, so whatever acts next acts on what was typed.</summary>
     internal async Task FlushInputAsync()
@@ -98,9 +167,19 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
             return;
         }
 
-        if (await ModuleAsync() is { } module && await TakeHeldAsync(module) is { } text)
+        var shown = Shown;
+        if (await ModuleAsync() is not { } module || await TakeHeldAsync(module) is not { } text)
         {
-            await owner.CommitAsync(owner.Clean(text));
+            return;
+        }
+
+        if (shown == Shown)
+        {
+            await owner.CommitAsync(owner.Clean(text), text);
+        }
+        else
+        {
+            owner.Late.Refuse(nameof(LyraHtmlEditor.Value), owner.Logger);
         }
     }
 
@@ -125,7 +204,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
 
             if (text is not null)
             {
-                await LateInput.GuardAsync(owner.Logger, () => owner.CommitAsync(owner.Clean(text)));
+                await LateInput.GuardAsync(owner.Logger, () => owner.CommitAsync(owner.Clean(text), text));
             }
         }
         finally

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { dotnetRecorder, installDom, installMutationObserver, packageScriptUrl } from './dom-stub.mjs';
+import { monacoEditor } from './monaco-stub.mjs';
 
 // What is typed and not sent yet when the editor is removed, or when the reader acts (a press, Escape, a shortcut): the visual face of LyraHtmlEditor, LyraCodeEditor and LyraDiffViewer. The source face is in
 // input-bursts.test.mjs. The surface and Monaco are doubles: the real ones are seen in a browser, not here.
@@ -32,36 +33,22 @@ const pause = () => {
     due.forEach(callback => callback());
 };
 
-const model = { getLanguageId: () => 'plaintext', dispose: () => { } };
-const monacoEditor = () => {
-    const editor = {
-        text: '',
-        changed: null,
-        getModel: () => own,
-        pushUndoStop: () => { },
-        setModel: () => { },
-        updateOptions: () => { },
-        getValue: () => editor.text,
-        getPosition: () => null,
-        onDidChangeModelContent: handler => { editor.changed = handler; return { dispose: () => { } }; },
-        onDidBlurEditorText: () => ({ dispose: () => { } }),
-        onDidChangeCursorPosition: () => ({ dispose: () => { } }),
-        dispose: () => { editor.text = null; }
-    };
-    const write = text => { editor.text = text; editor.changed?.(); };
-    const own = { ...model, getValue: () => editor.text, setValue: write, getFullModelRange: () => null, pushEditOperations: (before, edits) => write(edits[0].text) };
-    return editor;
-};
 let latest = null;
 window.monaco = {
     editor: {
-        create: () => latest = monacoEditor(),
+        create: (host, options) => latest = monacoEditor(options.value),
         createDiffEditor: () => {
-            latest = monacoEditor();
-            const modified = latest;
-            return { getModifiedEditor: () => modified, setModel: () => { }, updateOptions: () => { }, getModel: () => ({ original: { ...model, getValue: () => 'a' }, modified: modified.getModel() }), dispose: () => { modified.text = null; } };
+            const original = monacoEditor('a');
+            let modified = null;
+            return {
+                setModel: models => { latest = modified = monacoEditor(models.modified); },
+                getModifiedEditor: () => modified,
+                getModel: () => ({ original: original.getModel(), modified: modified.getModel() }),
+                updateOptions: () => { },
+                dispose: () => modified.dispose()
+            };
         },
-        createModel: () => ({}),
+        createModel: text => text,
         defineTheme: () => { },
         setTheme: () => { }
     },
@@ -80,7 +67,7 @@ const editors = {
             html.mount(surface, dotnet, 'a', {}, true, key);
             return {
                 type: text => { surface.innerHTML = text; surface.fire('input', {}); },
-                show: text => html.setHtml(surface, text),
+                show: (text, answered) => html.setHtml(surface, text, false, answered),
                 shown: () => surface.innerHTML,
                 dispose: (element = surface) => html.dispose(element, key)
             };
@@ -93,7 +80,7 @@ const editors = {
             host.dispatchEvent = () => true;
             code.mount(host, dotnet, { value: 'a' }, key);
             const editor = latest;
-            return { type: text => { editor.text = text; editor.changed(); }, show: text => code.setValue(host, text), shown: () => editor.text, take: () => code.takePending(host), configure: options => code.configure(host, options), dispose: (element = host) => code.dispose(element, key) };
+            return { type: text => { editor.text = text; editor.changed(); }, show: (text, answered) => code.setValue(host, text, false, answered), shown: () => editor.text, take: () => code.takePending(host), configure: options => code.configure(host, options), dispose: (element = host) => code.dispose(element, key) };
         }
     },
     'the diff viewer': {
@@ -102,7 +89,7 @@ const editors = {
             const host = dom.el('div', {});
             code.mountDiff(host, dotnet, { original: 'a', modified: 'a' }, key);
             const editor = latest;
-            return { type: text => { editor.text = text; editor.changed(); }, show: text => code.setDiff(host, 'a', text), shown: () => editor.text, take: () => code.takePendingDiff(host), configure: options => code.configureDiff(host, options), dispose: (element = host) => code.disposeDiff(element, key) };
+            return { type: text => { editor.text = text; editor.changed(); }, show: (text, answered) => code.setDiff(host, 'a', text, answered), shown: () => editor.text, take: () => code.takePendingDiff(host), configure: options => code.configureDiff(host, options), dispose: (element = host) => code.disposeDiff(element, key) };
         }
     }
 };
@@ -140,6 +127,78 @@ for (const [name, { method, open }] of Object.entries(editors)) {
         pause();
         assert.deepEqual(sent(dotnet), ['last words']);
         assert.equal(editor.dispose(), null);
+    });
+
+    test(`${name}: the answer to what was typed takes its place`, () => {
+        const dotnet = dotnetRecorder();
+        const editor = open(dotnet, `key-${++keys}`);
+        editor.type('two words');
+        pause();
+
+        editor.show('Two words', 'two words');
+        assert.equal(editor.shown(), 'Two words');
+        pause();
+        assert.deepEqual(sent(dotnet), ['two words'], 'the correction is not the reader typing');
+
+        // The next one answers the same text: the editor holds what .NET wrote, not something typed since.
+        editor.show('TWO WORDS', 'two words');
+        assert.equal(editor.shown(), 'TWO WORDS');
+        editor.dispose();
+    });
+
+    test(`${name}: what is typed after the text that is answered stays, and goes up once`, () => {
+        const dotnet = dotnetRecorder();
+        const editor = open(dotnet, `key-${++keys}`);
+        editor.type('two');
+        pause();
+        editor.type('two words');
+
+        editor.show('Two', 'two');
+        assert.equal(editor.shown(), 'two words');
+        pause();
+        pause();
+        assert.deepEqual(sent(dotnet), ['two', 'two words']);
+
+        // On its way to .NET when the page answered: it is not sent twice.
+        editor.show('Two', 'two');
+        pause();
+        assert.equal(editor.shown(), 'two words');
+        assert.deepEqual(sent(dotnet), ['two', 'two words']);
+        editor.dispose();
+    });
+
+    test(`${name}: an older text put back by the page leaves what is on screen, which is sent again`, () => {
+        const dotnet = dotnetRecorder();
+        const editor = open(dotnet, `key-${++keys}`);
+        editor.type('two');
+        pause();
+        editor.type('two words');
+        pause();
+
+        editor.show('two', 'two');
+        assert.equal(editor.shown(), 'two words');
+        assert.deepEqual(sent(dotnet), ['two', 'two words']);
+        acts['Ctrl+S']();
+        assert.deepEqual(sent(dotnet), ['two', 'two words', 'two words'], 'the record had lost it');
+        pause();
+        assert.equal(sent(dotnet).length, 3);
+        assert.equal(editor.dispose(), null);
+    });
+
+    test(`${name}: a text typed and taken back while the page answers is heard after the answer`, () => {
+        const dotnet = dotnetRecorder();
+        const editor = open(dotnet, `key-${++keys}`);
+        editor.type('two');
+        pause();
+        editor.type('two words');
+        editor.type('two');
+
+        editor.show('Two', 'two');
+        assert.equal(editor.shown(), 'Two');
+        assert.deepEqual(sent(dotnet), ['two']);
+        pause();
+        assert.deepEqual(sent(dotnet), ['two', 'Two']);
+        editor.dispose();
     });
 
     test(`${name}: an element already out of the page is found by its key`, () => {

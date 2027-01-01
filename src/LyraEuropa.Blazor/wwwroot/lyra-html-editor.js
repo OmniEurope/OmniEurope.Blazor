@@ -28,7 +28,7 @@ import { combination } from './html-editor/shortcut.js';
 import { requestSuggestion, clearSuggestion, acceptSuggestion } from './html-editor/suggestions.js';
 import { circuitDown, notify } from './shared/notify.js';
 import { announceEdit } from './shared/unsaved-input.js';
-import { heldBack, onReaderActs, sendText, stopWaiting, waitsForCircuit } from './shared/pending-input.js';
+import { changeBetween, heldBack, onReaderActs, sendText, stopWaiting, typedSince, waitsForCircuit } from './shared/pending-input.js';
 import { requestProofreading, proofreadAgain, clearProofreading, issueAt, replaceIssue, ignoreIssue } from './html-editor/proofreading.js';
 // The toolbar held to a number of rows, and the package tooltips of its controls.
 export { fitToolbar, unfit as unfitToolbar } from './html-editor/toolbar.js';
@@ -60,6 +60,7 @@ export function mount(surface, dotnet, html, options, editable = true, key = nul
     surface.innerHTML = html ?? '';
     normalise(surface);
     state.sent = surface.innerHTML;
+    state.drawn = state.sent;
     listen(state, surface, 'focusin', () => prepareDocument());
     listen(state, surface, 'input', () => {
         schedule(state);
@@ -140,25 +141,52 @@ export function read(surface) {
 }
 
 // edited: the new value is the reader's doing (undo, redo, a command of the host), not a value the host chose.
-export function setHtml(surface, html, edited = false) {
+// answered: the document the new value answers (a save, a correction), the value itself for an older one; null for another
+// text. What the reader typed since stays, on its way to .NET already. An older text put back in the record took the last
+// ones away: the surface is sent again, once the typing pauses.
+export function setHtml(surface, html, edited = false, answered = null) {
     const state = editors.get(surface);
     if (!state) {
         return;
     }
 
-    // What was typed over the former value goes up ahead of this answer: .NET drops it, with a warning in its log.
-    flushTyping(state);
+    if (answered !== null) {
+        tidy(surface);
+        if (typedSince(state, surface.innerHTML, answered)) {
+            if (answered === html) {
+                state.sent = null;
+                schedule(state);
+            }
+
+            return;
+        }
+    }
+
+    // What was typed over the former value goes up ahead of this answer: .NET drops it, with a warning in its log. A
+    // text typed and taken back, for an answer, waits for its pause: .NET then hears what is on screen.
+    const pending = answered !== null && Boolean(state.timer);
+    if (!pending) {
+        flushTyping(state);
+    }
+
     window.clearTimeout(state.timer);
     state.timer = 0;
     const focused = surface.contains(document.activeElement);
     const offset = focused ? caretOffset(surface) : -1;
+    const shown = surface.textContent;
     // nosemgrep - html is the value .NET sanitised with LyraHtmlSanitizer (Clean) before sending it.
     surface.innerHTML = html ?? '';
     normalise(surface);
     state.sent = surface.innerHTML;
+    state.drawn = state.sent;
+    if (pending) {
+        state.sent = null;
+        schedule(state);
+    }
+
     state.range = null;
     if (offset >= 0) {
-        placeCaret(surface, offset);
+        placeCaret(surface, answered === null ? offset : changeBetween(shown, surface.textContent).move(offset));
     }
 
     if (edited) {
@@ -384,6 +412,7 @@ function settle(state) {
     }
 
     state.sent = state.surface.innerHTML;
+    state.drawn = null;
     remember(state);
     report(state, true);
     requestProofreading(state, true);
@@ -520,6 +549,7 @@ function takeUnsent(state) {
     }
 
     state.sent = html;
+    state.drawn = null;
     return html;
 }
 
