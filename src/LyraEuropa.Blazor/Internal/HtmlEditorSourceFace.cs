@@ -10,7 +10,10 @@ namespace LyraEuropa.Blazor.Components;
 /// selection of the text area, through <c>wrapTextSelection</c> and <c>restoreTextSelection</c> of the
 /// interop module. Every result goes through the editor's sanitiser and history.
 /// </summary>
-internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime javaScript)
+/// <param name="owner">The editor.</param>
+/// <param name="javaScript">The runtime the script is imported through.</param>
+/// <param name="valueName">The name of the parameter that holds the text, as the warning of a dropped text writes it.</param>
+internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime javaScript, string valueName)
 {
     private const string InteropModulePath = LyraModules.Interop;
 
@@ -73,7 +76,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
             _replaced = false;
             if (await ModuleAsync() is { } module && await module.InvokeAsync<bool>("dropFormerInput", owner.SourceElement))
             {
-                owner.Late.Refuse(nameof(LyraHtmlEditor.Value), owner.Logger);
+                owner.Late.Refuse(valueName, owner.Logger);
             }
         }
 
@@ -142,7 +145,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
     {
         if (shown != Shown)
         {
-            owner.Late.Refuse(nameof(LyraHtmlEditor.Value), owner.Logger);
+            owner.Late.Refuse(valueName, owner.Logger);
             return Task.CompletedTask;
         }
 
@@ -180,7 +183,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
         }
         else
         {
-            owner.Late.Refuse(nameof(LyraHtmlEditor.Value), owner.Logger);
+            owner.Late.Refuse(valueName, owner.Logger);
         }
     }
 

@@ -276,7 +276,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     internal void CancelProofreadingSuggestions() => Proofreading.Cancel();
 
     /// <summary>The source face, created on first use once the script runtime is injected.</summary>
-    internal HtmlEditorSourceFace SourceFace => _sourceFace ??= new(this, JSRuntime);
+    internal HtmlEditorSourceFace SourceFace => _sourceFace ??= new(this, JSRuntime, nameof(Value));
 
     private HtmlEditorDownload Download => _download ??= new(JSRuntime, () => _disposed);
 
@@ -340,7 +340,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         }
 
         LyraHtmlSanitizer.Validate(EffectivePolicy);
-        _extensionSet.RequireComplete(ArrangedCommands);
+        _extensionSet.RequireComplete(ArrangedCommands, nameof(LyraHtmlEditor));
     }
 
     /// <summary>
