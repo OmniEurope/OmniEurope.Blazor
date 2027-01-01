@@ -14,7 +14,9 @@
            id="@Id"
            class="@InputCss("lyra-input", "lyra-text-box")"
            type="@TypeAttribute"
-           value="@CurrentValueAsString"
+           @bind:get="ShownText"
+           @bind:set="HandleInput"
+           @bind:event="oninput"
            placeholder="@Placeholder"
            autocomplete="@Autocomplete"
            disabled="@Disabled"
@@ -22,7 +24,6 @@
            aria-invalid="@InvalidAttribute"
            aria-describedby="@AriaDescribedBy"
            @ref="_field"
-           @oninput="HandleInput"
            @onblur="BlurCallback" />
 }
 else
@@ -37,7 +38,9 @@ else
                id="@Id"
                class="@InnerInputCss("lyra-input", "lyra-text-box", Icon is not null ? "lyra-text-box--icon" : null)"
                type="@TypeAttribute"
-               value="@CurrentValueAsString"
+               @bind:get="ShownText"
+               @bind:set="HandleInput"
+               @bind:event="oninput"
                placeholder="@Placeholder"
                autocomplete="@Autocomplete"
                disabled="@Disabled"
@@ -45,7 +48,6 @@ else
                aria-invalid="@InvalidAttribute"
                aria-describedby="@AriaDescribedBy"
                @ref="_field"
-               @oninput="HandleInput"
                @onblur="BlurCallback" />
         @if (ShowCopy)
         {

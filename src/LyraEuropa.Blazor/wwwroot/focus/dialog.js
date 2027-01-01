@@ -74,10 +74,20 @@ function restingPlace(dialog) {
     return (dialog?.hasAttribute('tabindex') ? dialog : dialog?.querySelector('.lyra-dialog__content')) ?? dialog;
 }
 
+// A field the reader may be typing in. The calls that move the focus of a surface arrive a round trip after it showed
+// or left the page: on a slow connection the reader has gone on meanwhile, and keeps the field entered.
+const isField = element => element.isContentEditable === true
+    || element.matches('input:not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, select, [contenteditable="true"], [contenteditable=""]');
+
 // Where a dialog puts the focus as it opens: the panel itself ('panel'), the first element of its
 // content that takes the focus ('content'), or by default the first in the dialog (the close button).
 // With no such element, its resting place: left outside, the focus would keep Escape and Tab from reaching the dialog.
 function focusInitial(dialog, initialFocus) {
+    const active = document.activeElement;
+    if (active && dialog?.contains(active) && isField(active)) {
+        return;
+    }
+
     const content = dialog?.querySelector('.lyra-dialog__content');
     const target = initialFocus === 'panel'
         ? dialog
@@ -205,7 +215,7 @@ export function restoreFocus(key) {
         dialogHandlers.delete(key);
     }
 
-    const rank = openSurfaces.get(key)?.rank;
+    const { dialog: surface, rank } = openSurfaces.get(key) ?? {};
     openSurfaces.delete(key);
     const target = returnTargets.get(key);
     returnTargets.delete(key);
@@ -225,6 +235,13 @@ export function restoreFocus(key) {
                     returnTargets.set(holder[0], target);
                 }
 
+                resolve();
+                return;
+            }
+
+            // The reader went on to a field elsewhere in the page: it keeps the focus.
+            const active = document.activeElement;
+            if (active && active !== target && active.isConnected && !surface?.contains(active) && isField(active)) {
                 resolve();
                 return;
             }

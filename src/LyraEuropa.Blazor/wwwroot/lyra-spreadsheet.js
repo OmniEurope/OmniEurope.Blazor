@@ -78,9 +78,12 @@ export function detach(root) {
     }
 }
 
-/** Focuses the cell editor with the caret after what it holds, ready to go on typing. */
+/**
+ * Focuses the cell editor with the caret after what it holds, ready to go on typing. A reader already in the editor
+ * (a click, before this call arrived) keeps the caret where it was put.
+ */
 export function focusEditor(input) {
-    if (!(input instanceof HTMLInputElement)) {
+    if (!(input instanceof HTMLInputElement) || document.activeElement === input) {
         return;
     }
 

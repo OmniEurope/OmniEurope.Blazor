@@ -14,6 +14,8 @@ namespace LyraEuropa.Blazor.Tests;
 /// </summary>
 public sealed class AutocompleteOpeningTests : LyraBunitContext
 {
+    private readonly string _picked = string.Empty;
+
     private IRenderedComponent<AutocompleteOpeningTestHost> RenderHost(
         string kind = "autocomplete", bool showToggle = true, bool disabled = false, bool readOnly = false) =>
         Render<AutocompleteOpeningTestHost>(parameters => parameters
@@ -124,6 +126,23 @@ public sealed class AutocompleteOpeningTests : LyraBunitContext
 
         AssertFullListOpen(host);
         Assert.Equal(1, host.Instance.SearchCount);
+    }
+
+    [Fact]
+    public void TheChevron_GivesTheFocusBeforeTheSearchEnds_SoALaterAnswerPullsNobodyBack()
+    {
+        var answer = new TaskCompletionSource<IReadOnlyList<LyraOption<string>>>();
+        var field = Render<LyraAutocomplete<string>>(parameters => parameters
+            .Add(component => component.Search, (string _, CancellationToken _) => answer.Task)
+            .Add(component => component.ShowToggle, true)
+            .Add(component => component.ValueExpression, () => _picked));
+
+        field.Find(".lyra-autocomplete__toggle").Click();
+
+        JSInterop.VerifyFocusAsyncInvoke();
+        answer.SetResult([new("bxl", "Bruxelles")]);
+        field.WaitForAssertion(() => Assert.Single(field.FindAll("[role=option]")));
+        JSInterop.VerifyFocusAsyncInvoke();
     }
 
     [Fact]

@@ -15,6 +15,18 @@ export function focusSkipTarget(id) {
     return document.activeElement === target;
 }
 
+// LyraWizard: the body of the step just shown takes the focus. The call comes a round trip after the step shows: a
+// reader who is already typing in one of its fields (slow connection) keeps the field.
+export function focusWizardBody(body) {
+    const active = document.activeElement;
+    if (!(body instanceof HTMLElement)
+        || (body.contains(active) && (active.isContentEditable || active.matches('input, textarea, select')))) {
+        return;
+    }
+
+    body.focus({ preventScroll: true });
+}
+
 export function focusFirstInvalid(root) {
     const invalid = root?.querySelector?.('[aria-invalid="true"], .invalid');
     if (invalid instanceof HTMLElement) {

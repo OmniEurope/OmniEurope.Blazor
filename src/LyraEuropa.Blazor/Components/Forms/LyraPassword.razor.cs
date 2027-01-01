@@ -76,7 +76,7 @@ public partial class LyraPassword
     private string EffectiveRevealLabel => LocalizeOr(RevealLabel, "PasswordRevealLabel");
     private string EffectiveHideLabel => LocalizeOr(HideLabel, "PasswordHideLabel");
 
-    private void HandleInput(ChangeEventArgs args) => CurrentValueAsString = args.Value?.ToString();
+    private void HandleInput(string? text) => CurrentValueAsString = text;
     private void ToggleReveal() => _revealed = !_revealed;
 
     /// <summary>Takes the text as it is, null as an empty string; never fails.</summary>

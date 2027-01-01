@@ -154,7 +154,7 @@ public partial class LyraWizard
         if (_focusBody)
         {
             _focusBody = false;
-            await _body.FocusAsync(preventScroll: true);
+            await FocusBodyAsync();
         }
     }
 
@@ -197,6 +197,17 @@ public partial class LyraWizard
             }
         });
     }
+
+    // Through the script, not the element itself: a field of the step already entered keeps the focus. A lost circuit
+    // is ignored.
+    private async Task FocusBodyAsync() => _ = await ScriptCall.RunAsync(async () =>
+    {
+        _module ??= await LyraScriptModule.ImportAsync(JavaScript, LyraModules.Interop, () => _disposed);
+        if (_module is not null && !_disposed)
+        {
+            await _module.InvokeVoidAsync("focusWizardBody", _body);
+        }
+    });
 
     private Task PreviousAsync() => _current > 0 ? MoveAsync(_current - 1, focus: true) : Task.CompletedTask;
 
