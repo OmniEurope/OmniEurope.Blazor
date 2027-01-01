@@ -315,7 +315,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        if (EnclosingLate is null && _late.Follow(ValueExpression))
+        if (EnclosingLate is null && _late.Follow(ValueExpression, CurrentValue))
         {
             ForgetHistory();
         }

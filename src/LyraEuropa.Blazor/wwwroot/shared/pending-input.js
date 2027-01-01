@@ -77,10 +77,12 @@ export function stopWaiting(state) {
     state.stopWatching = null;
 }
 
-// The page gives an editor a value that answers a text of the reader. Whether the reader typed since: the editor then
-// holds neither that text nor the last value it was given (drawn), which it may write its own way.
-export function typedSince(state, shown, answered) {
-    return shown !== answered && shown !== state.drawn;
+// The page gives an editor a value that answers a text of the reader (answered, or the value itself for an older one). Whether
+// what is on screen stays: the reader typed since, when the editor holds neither that text nor the last value it was given
+// (drawn), which it may write its own way. An older text takes its place all the same once the reader left the editor: their
+// letters reached the page before, and it may be showing a saved text again (Cancel).
+export function typedSince(state, shown, value, answered, inside) {
+    return shown !== answered && shown !== state.drawn && (inside || answered !== value);
 }
 
 // What to write to go from one text to the other, and where a caret goes: a correction leaves it between the same letters.

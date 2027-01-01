@@ -27,7 +27,7 @@ const { UNSAVED_INPUT_EVENT } = await import(packageScriptUrl('shared/unsaved-in
 
 test('a change the reader makes in Monaco is announced from the host, a change from .NET is not', () => {
     const announced = [];
-    const host = { closest: () => null, dispatchEvent: event => { announced.push(event); return true; } };
+    const host = { closest: () => null, contains: () => true, dispatchEvent: event => { announced.push(event); return true; } };
     const dotnet = { invokeMethodAsync: () => Promise.resolve() };
 
     assert.equal(mount(host, dotnet, { value: 'select 1', language: 'sql' }), true);
@@ -44,7 +44,7 @@ test('a change the reader makes in Monaco is announced from the host, a change f
 
 test('the text of another record takes the undo steps of the former one away, another text of the same record keeps them', () => {
     const announced = [];
-    const host = { closest: () => null, dispatchEvent: event => { announced.push(event); return true; } };
+    const host = { closest: () => null, contains: () => true, dispatchEvent: event => { announced.push(event); return true; } };
     assert.equal(mount(host, { invokeMethodAsync: () => Promise.resolve() }, { value: 'select 1', language: 'sql' }), true);
 
     setValue(host, 'select 2');
@@ -59,7 +59,7 @@ test('the text of another record takes the undo steps of the former one away, an
 });
 
 test('the caret stays between the same letters, whatever .NET writes: the next letters do not go to the start', () => {
-    const host = { closest: () => null, dispatchEvent: () => true };
+    const host = { closest: () => null, contains: () => true, dispatchEvent: () => true };
     const write = (from, caret, to, ...rest) => {
         const own = { ...host };
         assert.equal(mount(own, { invokeMethodAsync: () => Promise.resolve() }, { value: from }), true);
@@ -88,7 +88,7 @@ test('the caret stays between the same letters, whatever .NET writes: the next l
 });
 
 test('a Monaco that writes its own ends of line shows an answer to an answer', () => {
-    const host = { closest: () => null, dispatchEvent: () => true };
+    const host = { closest: () => null, contains: () => true, dispatchEvent: () => true };
     const create = globalThis.monaco.editor.create;
     globalThis.monaco.editor.create = (element, options) => editor = monacoEditor(options.value, '\r\n');
     mount(host, { invokeMethodAsync: () => Promise.resolve() }, { value: 'two' });

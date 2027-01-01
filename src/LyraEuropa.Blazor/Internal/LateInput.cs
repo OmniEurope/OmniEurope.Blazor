@@ -37,9 +37,11 @@ internal sealed class LateInput(bool markup = false)
     private string? _written;
     private bool _warned;
     // How long the page may take to answer a text the reader has typed over since.
-    private static readonly TimeSpan AnswerDelay = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan AnswerDelay = TimeSpan.FromSeconds(30);
     // The texts the reader typed, as the host was given them, since the page last showed another one.
     private readonly List<(long At, TextMark Mark)> _taken = [];
+    // The text the page last showed by itself.
+    private TextMark? _own;
     // The last of them, or the last one seen since, as the script sent it.
     private string? _last;
     // The answer of the page still to be given to the script: the text it answers.
@@ -69,8 +71,10 @@ internal sealed class LateInput(bool markup = false)
     /// Two records with the same text look just like that, and only a <c>@key</c> tells them apart.
     /// </summary>
     /// <param name="field">The expression of the bound value; null when the host gave none.</param>
-    internal bool Follow(LambdaExpression? field)
+    /// <param name="current">The value of the editor.</param>
+    internal bool Follow(LambdaExpression? field, string? current)
     {
+        _own ??= TextMark.Of(current, markup);
         _field = field is null ? null : WithoutConversion(field.Body) as MemberExpression;
         var (owner, value, _) = Read(_field);
         var another = _owner is not null && IsRecord(_owner) && !ReferenceEquals(owner, _owner)
@@ -103,6 +107,7 @@ internal sealed class LateInput(bool markup = false)
         _asked++;
         _warned = false;
         _taken.Clear();
+        _own = TextMark.Of(value, markup);
         _last = null;
         return false;
     }
@@ -143,7 +148,8 @@ internal sealed class LateInput(bool markup = false)
 
     /// <summary>
     /// What the script must find on screen to show <paramref name="value"/>: the last text it sent when the page answers that one;
-    /// <paramref name="value"/> itself when it answers an older one, so that what is on screen stays and is sent again. Null when
+    /// <paramref name="value"/> itself when it answers an older one, so that what is on screen stays and is sent again, unless the
+    /// reader left the editor (they may have cancelled). Null when
     /// the page shows another text.
     /// </summary>
     private string? AnsweredBy(string? value)
@@ -157,13 +163,15 @@ internal sealed class LateInput(bool markup = false)
 
         var mark = TextMark.Of(value, markup);
         var last = _taken[^1].Mark;
-        // An empty text answers the last one only: it is also that of any new record.
-        if (mark.Exact != last.Exact && !mark.Blank && _taken.Exists(text => text.Mark.Exact == mark.Exact))
+        // An empty text answers the last one only: it is also that of any new record. So does the text the page showed first, typed
+        // again by an undo: the page puts it back to cancel, and the next record may hold it too.
+        var older = !mark.Blank && mark.Loose != _own?.Loose;
+        if (older && mark.Exact != last.Exact && _taken.Exists(text => text.Mark.Exact == mark.Exact))
         {
             return value;
         }
 
-        return mark.Loose == last.Loose ? _last : !mark.Blank && _taken.Exists(text => text.Mark.Loose == mark.Loose) ? value : null;
+        return mark.Loose == last.Loose ? _last : older && _taken.Exists(text => text.Mark.Loose == mark.Loose) ? value : null;
     }
 
     /// <summary>Notes the text on screen, as the script sent it, when it is what the host already has.</summary>

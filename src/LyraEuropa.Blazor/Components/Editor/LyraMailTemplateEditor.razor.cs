@@ -181,7 +181,7 @@ public partial class LyraMailTemplateEditor
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        if (_late.Follow(ValueExpression))
+        if (_late.Follow(ValueExpression, Value))
         {
             _editor?.ForgetHistory();
         }

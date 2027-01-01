@@ -69,6 +69,7 @@ const editors = {
                 type: text => { surface.innerHTML = text; surface.fire('input', {}); },
                 show: (text, answered) => html.setHtml(surface, text, false, answered),
                 shown: () => surface.innerHTML,
+                enter: () => { document.activeElement = surface; },
                 dispose: (element = surface) => html.dispose(element, key)
             };
         }
@@ -80,7 +81,7 @@ const editors = {
             host.dispatchEvent = () => true;
             code.mount(host, dotnet, { value: 'a' }, key);
             const editor = latest;
-            return { type: text => { editor.text = text; editor.changed(); }, show: (text, answered) => code.setValue(host, text, false, answered), shown: () => editor.text, take: () => code.takePending(host), configure: options => code.configure(host, options), dispose: (element = host) => code.dispose(element, key) };
+            return { type: text => { editor.text = text; editor.changed(); }, show: (text, answered) => code.setValue(host, text, false, answered), shown: () => editor.text, enter: () => { document.activeElement = host; }, take: () => code.takePending(host), configure: options => code.configure(host, options), dispose: (element = host) => code.dispose(element, key) };
         }
     },
     'the diff viewer': {
@@ -89,7 +90,7 @@ const editors = {
             const host = dom.el('div', {});
             code.mountDiff(host, dotnet, { original: 'a', modified: 'a' }, key);
             const editor = latest;
-            return { type: text => { editor.text = text; editor.changed(); }, show: (text, answered) => code.setDiff(host, 'a', text, answered), shown: () => editor.text, take: () => code.takePendingDiff(host), configure: options => code.configureDiff(host, options), dispose: (element = host) => code.disposeDiff(element, key) };
+            return { type: text => { editor.text = text; editor.changed(); }, show: (text, answered) => code.setDiff(host, 'a', text, answered), shown: () => editor.text, enter: () => { document.activeElement = host; }, take: () => code.takePendingDiff(host), configure: options => code.configureDiff(host, options), dispose: (element = host) => code.disposeDiff(element, key) };
         }
     }
 };
@@ -175,6 +176,7 @@ for (const [name, { method, open }] of Object.entries(editors)) {
         editor.type('two words');
         pause();
 
+        editor.enter();
         editor.show('two', 'two');
         assert.equal(editor.shown(), 'two words');
         assert.deepEqual(sent(dotnet), ['two', 'two words']);
@@ -183,6 +185,22 @@ for (const [name, { method, open }] of Object.entries(editors)) {
         pause();
         assert.equal(sent(dotnet).length, 3);
         assert.equal(editor.dispose(), null);
+    });
+
+    test(`${name}: once the reader left the editor, a saved text put back by the page is shown (Cancel)`, () => {
+        const dotnet = dotnetRecorder();
+        const editor = open(dotnet, `key-${++keys}`);
+        editor.type('two');
+        pause();
+        editor.type('two words');
+        pause();
+
+        document.activeElement = document.body;
+        editor.show('two', 'two');
+        assert.equal(editor.shown(), 'two');
+        pause();
+        assert.deepEqual(sent(dotnet), ['two', 'two words']);
+        editor.dispose();
     });
 
     test(`${name}: a text typed and taken back while the page answers is heard after the answer`, () => {

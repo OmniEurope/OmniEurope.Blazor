@@ -197,7 +197,7 @@ public partial class LyraDiffViewer
     {
         base.OnParametersSet();
         // Another record or not, Monaco forgets its undo steps with each text it is given.
-        _ = _late.Follow(ModifiedExpression);
+        _ = _late.Follow(ModifiedExpression, Modified);
         if (Monaco.Mounted && !LateInput.SameText(Modified, _shownModified))
         {
             _ = _late.Replace(Modified);

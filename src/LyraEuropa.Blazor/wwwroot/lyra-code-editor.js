@@ -168,17 +168,21 @@ export function mount(host, dotnet, options, key = null) {
 // answered: the text the value answers (a save, a correction), the value itself for an older one; null for another text.
 export function setValue(host, value, anotherRecord = false, answered = null) {
     const state = editors.get(host);
-    if (state && makesRoom(state, state.editor, value ?? '', answered, flush, schedule)) {
+    if (state && makesRoom(state, state.editor, value ?? '', answered, inside(state), flush, schedule)) {
         write(state, state.editor, value ?? '', !anotherRecord);
     }
+}
+
+function inside(state) {
+    return state.host.contains(document.activeElement);
 }
 
 // Whether a value of the page may take the place of what is on screen. What the reader typed since the text it answers
 // stays, on its way to .NET already. An older text put back in the record took the last ones away: what is on screen is
 // sent again, once the typing pauses.
-function makesRoom(state, editor, text, answered, send, wait) {
+function makesRoom(state, editor, text, answered, inside, send, wait) {
     const shown = editor.getValue();
-    if (answered !== null && typedSince(state, shown, answered)) {
+    if (answered !== null && typedSince(state, shown, text, answered, inside)) {
         if (answered === text) {
             wait(state);
         }
@@ -381,12 +385,14 @@ export function setDiff(host, original, modified, answered = null) {
     }
 
     const models = state.editor.getModel();
-    if (models.original.getValue() !== (original ?? '')) {
+    const compared = models.original.getValue() !== (original ?? '');
+    if (compared) {
         models.original.setValue(original ?? '');
     }
 
     const editor = state.editor.getModifiedEditor();
-    if (makesRoom(state, editor, modified ?? '', answered, flushDiff, scheduleDiff) && editor.getValue() !== (modified ?? '')) {
+    // Compared with another original, the modified text may be the one .NET had before the last letters reached it.
+    if (makesRoom(state, editor, modified ?? '', answered, compared || inside(state), flushDiff, scheduleDiff) && editor.getValue() !== (modified ?? '')) {
         write(state, editor, modified ?? '', answered !== null);
     }
 }

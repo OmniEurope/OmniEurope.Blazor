@@ -694,6 +694,39 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
     }
 
     /// <summary>
+    /// The text the page showed first, which an undo brought back for a moment, is not one of those: the page puts it back to
+    /// cancel, or shows another record that holds it. It takes the place of what is on screen, whatever was typed since.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Editors))]
+    public async Task TheFirstTextPutBack_AfterAnUndoToIt_IsAnotherText(Editor kind)
+    {
+        var page = await OpenAsync(kind, Binding.Current, new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        foreach (var text in new[] { "<p>twoab</p>", "<p>two</p>", "<p>twoabc</p>" })
+        {
+            await ReportAsync(page, kind, text);
+        }
+
+        page.Render(parameters => parameters.Add(component => component.Records, [new Entry(2, Loaded("<p>two</p>"))]));
+        await InTimeAsync(_runtime.Module.Called(ShowCall(kind)));
+
+        var arguments = _runtime.Module.ArgumentsOf(ShowCall(kind));
+        if (kind == Editor.Source)
+        {
+            Assert.DoesNotContain("answerInput", _runtime.Module.Calls);
+        }
+        else
+        {
+            Assert.Null(arguments.ElementAtOrDefault(3));
+        }
+
+        if (kind == Editor.Code)
+        {
+            Assert.Equal(true, arguments[2]);
+        }
+    }
+
+    /// <summary>
     /// The next record is on screen as soon as Blazor draws it: what the reader types there is taken at once, and nothing
     /// the script is asked afterwards carries a text that could take its place.
     /// </summary>

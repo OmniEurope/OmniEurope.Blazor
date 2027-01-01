@@ -152,7 +152,7 @@ export function setHtml(surface, html, edited = false, answered = null) {
 
     if (answered !== null) {
         tidy(surface);
-        if (typedSince(state, surface.innerHTML, answered)) {
+        if (typedSince(state, surface.innerHTML, html, answered, surface.contains(document.activeElement))) {
             if (answered === html) {
                 state.sent = null;
                 schedule(state);

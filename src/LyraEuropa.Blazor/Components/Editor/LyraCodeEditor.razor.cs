@@ -82,8 +82,8 @@ public partial class LyraCodeEditor
     /// in <c>dispose</c>, <c>host</c> is null once the element left the page, and the key given to <c>mount</c> names it. In
     /// <c>setValue(host, value, anotherRecord, answered)</c>, <c>anotherRecord</c> is true when the undo history has to go with the
     /// former value, and <c>answered</c> is null or the text the value answers: when the editor holds neither that text nor the last
-    /// value it was given, the reader typed since, and the module leaves it alone (and reports it again when <c>answered</c> is
-    /// <c>value</c>).
+    /// value it was given, the reader typed since, and the module leaves it alone. When <c>answered</c> is <c>value</c>, it does so
+    /// only while the editor has the focus, and reports again what the editor holds.
     /// </summary>
     [Parameter] public string InteropModulePath { get; set; } = LyraModules.CodeEditor;
 
@@ -141,7 +141,7 @@ public partial class LyraCodeEditor
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        _anotherRecord |= _late.Follow(ValueExpression);
+        _anotherRecord |= _late.Follow(ValueExpression, CurrentValue);
         if (Monaco.Mounted && !LateInput.SameText(CurrentValue, _editorValue))
         {
             _ = _late.Replace(CurrentValue);

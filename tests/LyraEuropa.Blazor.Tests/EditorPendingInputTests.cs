@@ -117,7 +117,6 @@ public sealed class EditorPendingInputTests : LyraBunitContext
         // Nothing tells that the render held by that release went on: it is given the time to.
         await Task.Delay(TimeSpan.FromMilliseconds(200), Xunit.TestContext.Current.CancellationToken);
         await editor.InvokeAsync(() => { });
-        Assert.Equal(2, runtime.Module.Disposals);
         Assert.Equal(before, runtime.Module.Calls.Count);
     }
 

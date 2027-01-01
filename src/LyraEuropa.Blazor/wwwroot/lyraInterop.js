@@ -174,7 +174,7 @@ export function answerInput(element, text, answered, quietMs) {
         return;
     }
 
-    if (typedSince(state, element.value, asShown(answered))) {
+    if (typedSince(state, element.value, asShown(text), asShown(answered), element === document.activeElement)) {
         if (answered === text) {
             state.hold();
             clearTimeout(state.timer);

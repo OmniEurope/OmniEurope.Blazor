@@ -279,11 +279,19 @@ test('an older text put back by the page leaves what is on screen, which is rais
     area.type('two words');
     advance(200);
 
+    document.activeElement = area;
     answerInput(area, 'two', 'two', 150);
     assert.equal(area.value, 'two words');
     assert.deepEqual(area.pageSaw, ['two', 'two words']);
     advance(200);
     assert.deepEqual(area.pageSaw, ['two', 'two words', 'two words'], 'the record had lost it');
+
+    // The reader left the text area for a Cancel button: the page shows a saved text again.
+    document.activeElement = document.body;
+    answerInput(area, 'two', 'two', 150);
+    assert.equal(area.value, 'two');
+    advance(200);
+    assert.deepEqual(area.pageSaw.slice(3), ['two']);
 });
 
 test('watching the same text area twice listens once', () => {
