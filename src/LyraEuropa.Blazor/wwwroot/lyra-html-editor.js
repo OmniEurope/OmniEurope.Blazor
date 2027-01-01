@@ -21,7 +21,7 @@ import {
     editors, allowedClasses, normalise, caretOffset, placeCaret, joinInstead, insertHtmlAt, editorState, openSurface, cancelCharacterSearchEscape
 } from './html-editor/model.js';
 import { describe, apply, readClipboard } from './html-editor/commands.js';
-import { startElement, describeSelection, describeNode } from './html-editor/selection.js';
+import { startElement, describeSelection, describeNode, inlineElementAt, matchesSafely } from './html-editor/selection.js';
 import { startDrag, endDrag, placeDrop } from './html-editor/dragging.js';
 import { moveBetweenCells } from './html-editor/tables.js';
 import { combination } from './html-editor/shortcut.js';
@@ -473,26 +473,6 @@ function contextMenu(state, event) {
     // The selection goes with the request, so the entries are enabled for where the menu opens
     // rather than for where the caret was a moment ago.
     notify(state.dotnet, 'OnContextMenu', x, y, describeSelection(state.surface), issue ? JSON.stringify(issue) : null);
-}
-
-// The innermost element from the target up that matches the selector of an inline element.
-function inlineElementAt(state, target) {
-    for (let node = target; node && node !== state.surface && state.surface.contains(node); node = node.parentElement) {
-        if (state.inline.some(selector => matchesSafely(node, selector))) {
-            return node;
-        }
-    }
-
-    return null;
-}
-
-function matchesSafely(node, selector) {
-    try {
-        return node.matches(selector);
-    }
-    catch {
-        return false;
-    }
 }
 
 // Returns what was typed and not sent yet, or null: the component hands it to the bound value as it leaves.
