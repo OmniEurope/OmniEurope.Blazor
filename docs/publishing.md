@@ -2,7 +2,7 @@
 
 Operational procedure to publish `LyraEuropa.Blazor` on NuGet.org. The versioning policy is in [versioning.md](versioning.md); this guide describes only the actions and the links.
 
-Repository: `LyraEuropa/LyraEuropa.Blazor`. Version declared in `src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj`: `1.3.0`.
+Repository: `LyraEuropa/LyraEuropa.Blazor`. Version declared in `src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj`: `1.2.1`.
 
 ## Principle
 
@@ -34,7 +34,7 @@ Consequence: a package can be published only if it comes from a successful CI ru
    git -C <export> read-tree FETCH_HEAD
    git -C <export> checkout-index -a -f
    git -C <export> rm -r -q --cached docs/audits docs/reviews docs/runbooks docs/retrospectives
-   git -C <export> commit -m "LyraEuropa.Blazor 1.3.0"
+   git -C <export> commit -m "LyraEuropa.Blazor 1.2.1"
    git -C <export> diff --name-status FETCH_HEAD HEAD
    ```
 
@@ -54,7 +54,7 @@ Consequence: a package can be published only if it comes from a successful CI ru
 
    https://github.com/LyraEuropa/LyraEuropa.Blazor/releases/new
 
-   Tag: the exact version of the `.csproj`, without a prefix (`1.3.0`). Target: `main` of the public repository, at the exported commit. The workflow refuses to publish if this tag is not a version number, if it does not point to the published commit, or if this commit is not on `main`; it then compares the tag with the package version and fails on a mismatch. Each published version thus keeps its tag on `main`.
+   Tag: the exact version of the `.csproj`, without a prefix (`1.2.1`). Target: `main` of the public repository, at the exported commit. The workflow refuses to publish if this tag is not a version number, if it does not point to the published commit, or if this commit is not on `main`; it then compares the tag with the package version and fails on a mismatch. Each published version thus keeps its tag on `main`.
 
 4. **Follow the publication.**
 
