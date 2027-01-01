@@ -22,6 +22,9 @@ Notable changes to this project are documented here, following the Keep a Change
   no side written, no host content, no column chooser and no button is no longer drawn. A side written with
   `HeaderBarExport` or `FooterBarExport` is kept.
 - The package asks for `HtmlSanitizer` 11.0.113 (from 11.0.90).
+- The `Debounce` of `LyraTextBox` and `LyraAutocomplete`, and the `NewRowHighlight` of `LyraDataGrid`, are counted on the
+  `TimeProvider` registered by the host, the system clock otherwise. Only a test that registers a clock of its own sees it:
+  it advances that clock.
 - Tests and the Hybrid sample, outside the package: bUnit 2.16.3 and WebView2 1.0.4443.33.
 - The types behind the charts no longer depend on each other in a circle. Nothing public changes, and the drawings are the same.
 

@@ -12,6 +12,9 @@ internal sealed class GridNewRowHighlight<TItem>(IGridHost<TItem> grid) : IGridN
     // Keys held when a refresh of host-supplied rows was asked for; the next Items change is compared to them.
     private HashSet<object>? _refreshBaseline;
 
+    // Milliseconds of the host's clock, which never goes back, from an origin of its own.
+    private long Now => (long)grid.TimeSource.GetElapsedTime(0).TotalMilliseconds;
+
     private bool HighlightsNewRows => grid.NewRowHighlight is { } duration && duration > TimeSpan.Zero
         && grid.KeyOf is not null;
 
@@ -40,7 +43,7 @@ internal sealed class GridNewRowHighlight<TItem>(IGridHost<TItem> grid) : IGridN
             return;
         }
 
-        var until = Environment.TickCount64 + (long)duration.TotalMilliseconds;
+        var until = Now + (long)duration.TotalMilliseconds;
         var marked = false;
         foreach (var key in now.Select(grid.ItemKey).Where(key => !before.Contains(key)))
         {
@@ -55,8 +58,8 @@ internal sealed class GridNewRowHighlight<TItem>(IGridHost<TItem> grid) : IGridN
     }
 
     /// <summary>
-    /// Clears the marks set with <paramref name="until"/> once it has passed. The system tick is
-    /// coarser than a short delay, so the wait repeats until the clock agrees; a row marked again
+    /// Clears the marks set with <paramref name="until"/> once it has passed. A delay may
+    /// end a little before the clock reaches it, so the wait repeats until the clock agrees; a row marked again
     /// since holds a later deadline and is left to its own call.
     /// </summary>
     private async Task ExpireNewRowsAsync(long until)
@@ -64,9 +67,9 @@ internal sealed class GridNewRowHighlight<TItem>(IGridHost<TItem> grid) : IGridN
         try
         {
             long remaining;
-            while ((remaining = until - Environment.TickCount64) > 0)
+            while ((remaining = until - Now) > 0)
             {
-                await Task.Delay(TimeSpan.FromMilliseconds(remaining), _highlightLifetime.Token);
+                await Task.Delay(TimeSpan.FromMilliseconds(remaining), grid.TimeSource, _highlightLifetime.Token);
             }
         }
         catch (OperationCanceledException)
