@@ -102,8 +102,9 @@ public sealed class EditorPendingInputTests : LyraBunitContext
         var runtime = new ManualJSRuntime { ImportGates = { ["/lyraInterop.js"] = import } };
         runtime.Module.FirstDisposalGate = release;
         Services.AddSingleton<IJSRuntime>(runtime);
+        var value = "<p>two</p>";
         var editor = Render<LyraHtmlEditor>(parameters => parameters
-            .Add(component => component.Value, "<p>two</p>")
+            .Bind(component => component.Value, value, changed => value = changed)
             .Add(component => component.Mode, LyraHtmlEditorMode.Source));
         editor.Render();
 
