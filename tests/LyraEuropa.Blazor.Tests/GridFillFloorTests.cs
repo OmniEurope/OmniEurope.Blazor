@@ -26,10 +26,10 @@ public sealed class GridFillFloorTests : LyraBunitContext
             .Add(component => component.Columns, DataGridRendering.KeyedColumn<Row>("name", row => row.Name)));
 
         // The stylesheet's floor rules name these exact relations: the frame as a child of the filling
-        // root, the filling viewport inside the frame, the header bar beside it.
+        // root, the filling viewport inside the frame, a bar beside it (the export bar, under the rows).
         var frame = grid.Find(".lyra-data-grid.lyra-data-grid--fill > .lyra-data-grid__frame");
         Assert.NotNull(frame.QuerySelector(":scope > .lyra-data-grid__viewport.lyra-data-grid__viewport--fill"));
-        Assert.NotNull(frame.QuerySelector(":scope > .lyra-data-grid__bar--header"));
+        Assert.NotNull(frame.QuerySelector(":scope > .lyra-data-grid__bar--footer"));
     }
 
     [Fact]

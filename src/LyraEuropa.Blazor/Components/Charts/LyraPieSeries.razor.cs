@@ -90,7 +90,7 @@ public partial class LyraPieSeries
 
         var texts = _slices.Select(slice => LabelText(slice, OutsideLabels, total)).ToArray();
         var halfWidth = 50 + (ChartContext?.Spread ?? 0);
-        var size = ChartContext?.TextSize ?? LyraChartContext.FontSize;
+        var size = ChartContext?.TextSize ?? ChartSizes.FontSize;
         var middles = Enumerable.Range(0, _slices.Count).Select(index => (_angles[index] + _angles[index + 1]) / 2).ToArray();
         if (ChartContext is { IsMeasured: true } measured)
         {
@@ -117,7 +117,7 @@ public partial class LyraPieSeries
         }
 
         var texts = _slices.Select(slice => LabelText(slice, InsideLabels, total)).ToArray();
-        _insideLabels = PieInsideLabelLayout.Place(texts, _angles, _radius, Donut, EffectiveGap, ChartContext?.TextSize ?? LyraChartContext.FontSize);
+        _insideLabels = PieInsideLabelLayout.Place(texts, _angles, _radius, Donut, EffectiveGap, ChartContext?.TextSize ?? ChartSizes.FontSize);
     }
 
     // Unbroken, the spaces of the figure ("43 %", "1 250 €") hold: a label broken into lines never leaves its sign alone.

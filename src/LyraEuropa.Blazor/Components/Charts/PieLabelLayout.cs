@@ -58,7 +58,7 @@ internal static class PieLabelLayout
     /// <param name="texts">The labels.</param>
     /// <param name="halfWidth">Half the width of the drawing, 50 plus the spread of a wide chart.</param>
     /// <param name="size">The size of the text.</param>
-    internal static double Radius(IReadOnlyList<string> texts, double halfWidth, double size = LyraChartContext.FontSize)
+    internal static double Radius(IReadOnlyList<string> texts, double halfWidth, double size = ChartSizes.FontSize)
     {
         var longest = texts.Count == 0 ? 0 : texts.Max(text => ChartTextWidth.Of(text, size));
         return Math.Clamp(Room(halfWidth, longest), MinimumRadius, FullRadius);
@@ -114,9 +114,9 @@ internal static class PieLabelLayout
     /// Lays out one label per slice, its middle angle in <paramref name="middles"/> (degrees, clockwise from the top),
     /// on one line, shortened when it is too long.
     /// </summary>
-    internal static IReadOnlyList<Label> Place(IReadOnlyList<string> texts, IReadOnlyList<double> middles, double radius, double halfWidth, double size = LyraChartContext.FontSize)
+    internal static IReadOnlyList<Label> Place(IReadOnlyList<string> texts, IReadOnlyList<double> middles, double radius, double halfWidth, double size = ChartSizes.FontSize)
     {
-        var room = Math.Max(LyraChartContext.CharacterWidthAt(size), Room(halfWidth, radius));
+        var room = Math.Max(ChartTextWidth.CharacterWidthAt(size), Room(halfWidth, radius));
         return Place(texts, [.. texts.Select(text => (IReadOnlyList<string>)[ChartLabelRow.Cut(text, room, size)])], middles, radius, size);
     }
 
@@ -159,7 +159,7 @@ internal static class PieLabelLayout
     /// <param name="wanted">The heights wanted, from top to bottom.</param>
     /// <param name="size">The size of the text.</param>
     /// <param name="lines">The number of lines of each label; one each when null.</param>
-    internal static double[] Stack(double[] wanted, double size = LyraChartContext.FontSize, IReadOnlyList<int>? lines = null)
+    internal static double[] Stack(double[] wanted, double size = ChartSizes.FontSize, IReadOnlyList<int>? lines = null)
     {
         if (wanted.Length == 0)
         {

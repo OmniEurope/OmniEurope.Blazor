@@ -2,8 +2,8 @@
    columns say nothing about their filter and follow the grid, which filters by default; Amount takes
    itself out with Filterable="false". Every header starts at the start whatever its cells do: Country centres
    its cells under a title kept at the start, and Amount, its figures at the end, moves its title there on
-   purpose (HeaderAlign). Its footer bar, inside the table's frame, carries the export buttons
-   at its end (FooterBarExport), each with its format written beside the icon (ShowExportButtonText): each
+   purpose (HeaderAlign). Its footer bar, inside the table's frame, carries the export buttons at the
+   bottom right without any side to write, each with its format written beside the icon (ShowExportButtonText): each
    writes every row the filters select and not the page on screen. Every format is on by default; Markdown,
    CSV and Excel come from the package, while PDF only gets a button in a host that registers an
    ILyraTableExportRenderer, which this static site does not. Seven rows are under CopyMaxRows (10 by default):
@@ -11,7 +11,6 @@
 <LyraDataGrid TItem="CaseRow"
               Items="CaseData.Rows"
               ShowFooterBar="true"
-              FooterBarExport="LyraDataGridBarExport.End"
               ShowExportButtonText="true"
               ExportFileName="open-cases"
               Caption="Open cases"

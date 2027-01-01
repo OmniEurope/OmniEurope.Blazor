@@ -55,7 +55,7 @@ public sealed class DataGridBarsTests : LyraBunitContext
     }
 
     [Fact]
-    public void AShownBar_CarriesTheButtons_AtItsStart_ByDefault()
+    public void AShownBar_CarriesTheButtons_AtItsStart_WhenBothSidesSayStart()
     {
         var host = Grid(builder => builder
             .Add(component => component.ShowHeaderBar, true)
@@ -70,28 +70,6 @@ public sealed class DataGridBarsTests : LyraBunitContext
 
         Assert.Equal(2, host.FindAll(".lyra-data-grid__bar").Count);
     }
-
-    [Fact]
-    public void TheGridItself_PutsTheButtons_AtTheStartOfAShownBar_ByDefault()
-    {
-        // Rendered without the test host, which always passes a value of its own: only the grid's default
-        // decides here.
-        var grid = Render<LyraDataGrid<Row>>(builder => builder
-            .Add(component => component.Items, Rows)
-            .Add(component => component.ShowHeaderBar, true)
-            .Add(component => component.ShowFooterBar, true));
-
-        Assert.Equal(LyraDataGridBarExport.Start, grid.Instance.HeaderBarExport);
-        Assert.Equal(LyraDataGridBarExport.Start, grid.Instance.FooterBarExport);
-        foreach (var bar in grid.FindAll(".lyra-data-grid__bar"))
-        {
-            Assert.NotEmpty(Labels(bar));
-            Assert.True(bar.Children[0].ClassList.Contains("lyra-data-grid__export"));
-        }
-
-        Assert.Equal(2, grid.FindAll(".lyra-data-grid__bar").Count);
-    }
-
 
     [Fact]
     public void EveryFormat_IsOnByDefault_EachAnIconButton()

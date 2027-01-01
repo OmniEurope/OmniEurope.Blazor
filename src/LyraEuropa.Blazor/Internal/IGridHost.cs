@@ -329,9 +329,11 @@ internal interface IGridHost<TItem>
 
     bool ShowFooterBar { get; }
 
-    LyraDataGridBarExport HeaderBarExport { get; }
+    LyraDataGridBarExport? HeaderBarExport { get; }
 
-    LyraDataGridBarExport FooterBarExport { get; }
+    LyraDataGridBarExport? FooterBarExport { get; }
+
+    RenderFragment? HeaderBarContent { get; }
 
     bool ExportMarkdown { get; }
 

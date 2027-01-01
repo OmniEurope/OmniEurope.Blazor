@@ -157,7 +157,7 @@ public sealed class ChartTextSizeTests : LyraBunitContext
         Assert.Contains("lyra-chart--live", chart.Find("figure").ClassList);
         Assert.False(chart.Find(".lyra-chart__parts").HasAttribute("font-size"));
         var styles = File.ReadAllText(Path.Combine(ShippedLookTests.RepositoryRoot(), "src", "LyraEuropa.Blazor", "Styles", "09-charts-scheduling.css"));
-        Assert.Contains($".lyra-chart--live .lyra-chart__svg {{ min-height: min({LyraChartContext.MinimumDrawingPixels}px,", styles, StringComparison.Ordinal);
+        Assert.Contains($".lyra-chart--live .lyra-chart__svg {{ min-height: min({ChartSizes.MinimumDrawingPixels}px,", styles, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -183,7 +183,7 @@ public sealed class ChartTextSizeTests : LyraBunitContext
         Assert.True(size * width / viewWidth >= Minimum - 0.01);
         foreach (var line in chart.FindAll(".lyra-chart__pie-labels tspan"))
         {
-            var length = line.TextContent.Length * LyraChartContext.CharacterWidthAt(size);
+            var length = line.TextContent.Length * ChartTextWidth.CharacterWidthAt(size);
             var x = Number(line, "x");
             var (left, right) = line.ParentElement!.GetAttribute("text-anchor") == "end" ? (x - length, x) : (x, x + length);
             Assert.True(left >= viewLeft && right <= viewLeft + viewWidth, $"« {line.TextContent} » leaves the drawing");
@@ -505,7 +505,7 @@ public sealed class ChartTextSizeTests : LyraBunitContext
     // The box of a label, its width estimated as the chart estimates it.
     private static (double Left, double Top, double Right, double Bottom) Box(PieLabelLayout.Label label, double size)
     {
-        var width = label.Lines.Max(line => line.Text.Length) * LyraChartContext.CharacterWidthAt(size);
+        var width = label.Lines.Max(line => line.Text.Length) * ChartTextWidth.CharacterWidthAt(size);
         var left = label.Anchor == "end" ? label.X - width : label.X;
         return (left, label.Lines[0].Y - (size / 2), left + width, label.Lines[^1].Y + (size / 2));
     }
@@ -538,7 +538,7 @@ public sealed class ChartTextSizeTests : LyraBunitContext
     private static (double Left, double Right) Extent(AngleSharp.Dom.IElement text, double size)
     {
         var x = Number(text, "x");
-        var width = text.TextContent.Length * LyraChartContext.CharacterWidthAt(size);
+        var width = text.TextContent.Length * ChartTextWidth.CharacterWidthAt(size);
         return text.GetAttribute("text-anchor") switch
         {
             "middle" => (x - (width / 2), x + (width / 2)),
@@ -609,7 +609,7 @@ public sealed class ChartTextSizeTests : LyraBunitContext
 
         labels = pie.FindAll(".lyra-chart__pie-inside text");
         Assert.Equal(["A", "B"], labels.Select(label => label.TextContent));
-        Assert.All(labels, label => Assert.Equal(LyraChartContext.FontSize, Number(label, "font-size")));
+        Assert.All(labels, label => Assert.Equal(ChartSizes.FontSize, Number(label, "font-size")));
     }
 
     [Fact]

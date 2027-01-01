@@ -4,7 +4,7 @@
   "packages": [
     {
       "id": "AngleSharp",
-      "version": "1.11.1",
+      "version": "1.11.4",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -28,7 +28,7 @@
     },
     {
       "id": "AngleSharp.Css",
-      "version": "1.6.0",
+      "version": "1.6.2",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -80,7 +80,7 @@
     },
     {
       "id": "bunit",
-      "version": "2.15.2",
+      "version": "2.16.3",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -207,7 +207,7 @@
     },
     {
       "id": "HtmlSanitizer",
-      "version": "11.0.90",
+      "version": "11.0.113",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -391,7 +391,7 @@
     },
     {
       "id": "Microsoft.AspNetCore.Components.Authorization",
-      "version": "10.0.13",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -405,7 +405,7 @@
     },
     {
       "id": "Microsoft.AspNetCore.Components.Authorization",
-      "version": "11.0.0",
+      "version": "11.0.1",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -508,7 +508,7 @@
     },
     {
       "id": "Microsoft.AspNetCore.Components.WebAssembly",
-      "version": "10.0.13",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -540,7 +540,7 @@
     },
     {
       "id": "Microsoft.AspNetCore.Components.WebAssembly.Authentication",
-      "version": "10.0.13",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -554,7 +554,7 @@
     },
     {
       "id": "Microsoft.AspNetCore.Components.WebAssembly.Authentication",
-      "version": "11.0.0",
+      "version": "11.0.1",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -1010,7 +1010,7 @@
     },
     {
       "id": "Microsoft.Extensions.Caching.Abstractions",
-      "version": "10.0.13",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -1024,21 +1024,7 @@
     },
     {
       "id": "Microsoft.Extensions.Caching.Memory",
-      "version": "10.0.13",
-      "license": {
-        "kind": "expression",
-        "value": "MIT",
-        "url": null,
-        "localFile": null,
-        "localFileSha256": null
-      },
-      "lockFiles": [
-        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
-      ]
-    },
-    {
-      "id": "Microsoft.Extensions.Caching.Memory",
-      "version": "11.0.0",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -1061,7 +1047,8 @@
         "localFileSha256": null
       },
       "lockFiles": [
-        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json"
+        "tests/LyraEuropa.Blazor.Showcase.Back.Tests/packages.lock.json",
+        "tests/LyraEuropa.Blazor.Tests/packages.lock.json"
       ]
     },
     {
@@ -1190,7 +1177,7 @@
     },
     {
       "id": "Microsoft.Extensions.Configuration.FileExtensions",
-      "version": "10.0.14",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -1223,7 +1210,7 @@
     },
     {
       "id": "Microsoft.Extensions.Configuration.Json",
-      "version": "10.0.14",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -1436,7 +1423,7 @@
     },
     {
       "id": "Microsoft.Extensions.FileProviders.Abstractions",
-      "version": "10.0.14",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -1478,7 +1465,7 @@
     },
     {
       "id": "Microsoft.Extensions.FileProviders.Physical",
-      "version": "10.0.14",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -1511,7 +1498,7 @@
     },
     {
       "id": "Microsoft.Extensions.FileSystemGlobbing",
-      "version": "10.0.14",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -1951,7 +1938,7 @@
     },
     {
       "id": "Microsoft.JSInterop.WebAssembly",
-      "version": "10.0.13",
+      "version": "10.0.16",
       "license": {
         "kind": "expression",
         "value": "MIT",
@@ -2269,12 +2256,12 @@
     },
     {
       "id": "Microsoft.Web.WebView2",
-      "version": "1.0.4370.26",
+      "version": "1.0.4443.33",
       "license": {
         "kind": "file",
         "value": "LICENSE.txt",
         "url": null,
-        "localFile": "docs/third-party-licenses/Microsoft.Web.WebView2--1.0.4370.26--LICENSE.txt",
+        "localFile": "docs/third-party-licenses/Microsoft.Web.WebView2--1.0.4443.33--LICENSE.txt",
         "localFileSha256": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55"
       },
       "lockFiles": [

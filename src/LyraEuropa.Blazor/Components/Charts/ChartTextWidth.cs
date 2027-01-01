@@ -4,11 +4,18 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
 /// The estimated width of a chart text, which .NET lays out without the page's fonts. Never less than the average
-/// advance of <see cref="LyraChartContext.CharacterWidth"/> per character, and more when the letters are wide: a name
+/// advance of <see cref="CharacterWidth"/> per character, and more when the letters are wide: a name
 /// in capitals is about a third wider than the same name in small letters, an ideograph is as wide as it is high.
 /// </summary>
 internal static class ChartTextWidth
 {
+    /// <summary>
+    /// Estimated advance of one character at <see cref="ChartSizes.FontSize"/>: 0.57 em, a little above the
+    /// average glyph of a sans-serif face, so an estimate errs towards more room. A text of wide letters takes more
+    /// (<see cref="Of"/>).
+    /// </summary>
+    internal const double CharacterWidth = 1.7;
+
     // Advances in em, taken from the wider of Segoe UI and Arial, the sans-serif faces charts are mostly drawn with.
     private const double Ordinary = 0.57;
     private const double Thin = 0.3;
@@ -41,12 +48,15 @@ internal static class ChartTextWidth
             letters += Advance(rune);
         }
 
-        return Math.Max(text.Length * LyraChartContext.CharacterWidthAt(size), letters * size);
+        return Math.Max(text.Length * CharacterWidthAt(size), letters * size);
     }
 
     /// <summary>Whether <paramref name="text"/> fits in <paramref name="room"/> at <paramref name="size"/>.</summary>
     internal static bool Fits(string text, double room, double size) =>
-        Of(text, size) <= room + (0.001 * LyraChartContext.CharacterWidthAt(size));
+        Of(text, size) <= room + (0.001 * CharacterWidthAt(size));
+
+    /// <summary>Estimated advance of one character of a text of <paramref name="size"/> view box units.</summary>
+    internal static double CharacterWidthAt(double size) => CharacterWidth * size / ChartSizes.FontSize;
 
     private static double Advance(Rune rune)
     {

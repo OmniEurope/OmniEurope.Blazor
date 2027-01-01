@@ -31,10 +31,19 @@ public sealed class SelectOnFocusTests : LyraBunitContext
     private static string Normalised(string markup) =>
         Regex.Replace(Regex.Replace(markup, " blazor:(elementReference|on[a-z]+)=\"[^\"]*\"", string.Empty), @">\s+<", "><");
 
-    // The reference of the element is read at the first render, the only one that captures it. The test renderer writes
-    // it into the markup from the last render tree, which holds no capture id once a render changed an attribute.
-    private sealed record Field(
-        IRenderedComponent<IComponent> Rendered, string ElementReference, Action<bool> SetSelectOnFocus, Func<ValueTask> Dispose);
+    private sealed record Field(IRenderedComponent<IComponent> Rendered, Action<bool> SetSelectOnFocus, Func<ValueTask> Dispose)
+    {
+        // bUnit writes the id of a captured reference on the element when it inserts it: read it right after that render.
+        // The element keeps it, and a later render that leaves the element in place no longer writes it in the markup.
+        public string ElementReference { get; } = ReferenceOf(Rendered);
+
+        private static string ReferenceOf(IRenderedComponent<IComponent> rendered)
+        {
+            var id = rendered.Find("input,textarea").GetAttribute("blazor:elementReference");
+            Assert.False(string.IsNullOrEmpty(id));
+            return id!;
+        }
+    }
 
     private Field RenderField(string kind, bool? initial) => kind switch
     {
@@ -56,9 +65,7 @@ public sealed class SelectOnFocusTests : LyraBunitContext
                 parameters.Add(selectOnFocus, on);
             }
         });
-        var reference = field.Find("input,textarea").GetAttribute("blazor:elementReference")!;
-        Assert.NotEmpty(reference);
-        return new(field, reference, on => field.Render(parameters => parameters.Add(selectOnFocus, on)), field.Instance.DisposeAsync);
+        return new(field, on => field.Render(parameters => parameters.Add(selectOnFocus, on)), field.Instance.DisposeAsync);
     }
 
     private bool Imported => JSInterop.Invocations.Any(invocation =>

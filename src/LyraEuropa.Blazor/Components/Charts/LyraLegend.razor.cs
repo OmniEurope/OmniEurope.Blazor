@@ -80,7 +80,7 @@ public partial class LyraLegend
     private double LegendLeft => ChartContext?.LegendLeft ?? 79;
 
     // The height of an entry and of its swatch, and the rows from the top of the plot: those of the chart's text.
-    private double TextSize => ChartContext?.TextSize ?? LyraChartContext.FontSize;
+    private double TextSize => ChartContext?.TextSize ?? ChartSizes.FontSize;
 
     private double RowHeight => ChartContext?.LegendRowHeight ?? 5;
 
