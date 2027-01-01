@@ -30,7 +30,7 @@ internal static class PieInsideLabelLayout
     /// The size of the text for a ring or disc of <paramref name="radius"/>: a share of the thickness of the ring,
     /// never under <paramref name="minimum"/>.
     /// </summary>
-    internal static double FontSize(double radius, double minimum = LyraChartContext.FontSize) =>
+    internal static double FontSize(double radius, double minimum = ChartSizes.FontSize) =>
         Math.Clamp(radius * (1 - LyraChartGeometry.DonutHole) * FontShare, minimum, Math.Max(minimum, MaximumFontSize));
 
     /// <summary>
@@ -42,7 +42,7 @@ internal static class PieInsideLabelLayout
     /// <param name="donut">Whether the slices are a ring.</param>
     /// <param name="gap">The gap between slices, in degrees of the rim, as given to the series.</param>
     /// <param name="minimum">The smallest size of the text.</param>
-    internal static IReadOnlyList<Label> Place(IReadOnlyList<string> texts, IReadOnlyList<double> angles, double radius, bool donut, double gap, double minimum = LyraChartContext.FontSize)
+    internal static IReadOnlyList<Label> Place(IReadOnlyList<string> texts, IReadOnlyList<double> angles, double radius, bool donut, double gap, double minimum = ChartSizes.FontSize)
     {
         var size = FontSize(radius, minimum);
         var inner = donut ? radius * LyraChartGeometry.DonutHole : 0;

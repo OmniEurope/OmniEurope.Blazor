@@ -25,10 +25,10 @@ public partial class LyraArcGauge : IAsyncDisposable
     private IJSRuntime JavaScript { get; set; } = default!;
 
     /// <summary>The size of the bounds of the scale: larger when the gauge is shown so small they would not be read.</summary>
-    internal double LimitTextSize => ChartDrawingSize.TextSize(LimitSize, LyraChartContext.MinimumTextPixels, _pixelsPerUnit, 20);
+    internal double LimitTextSize => ChartDrawingSize.TextSize(LimitSize, ChartSizes.MinimumTextPixels, _pixelsPerUnit, 20);
 
     /// <summary>The size of the value written in the middle.</summary>
-    internal double ValueTextSize => ChartDrawingSize.TextSize(ValueSize, LyraChartContext.MinimumTextPixels, _pixelsPerUnit, 20);
+    internal double ValueTextSize => ChartDrawingSize.TextSize(ValueSize, ChartSizes.MinimumTextPixels, _pixelsPerUnit, 20);
 
     /// <summary>The baseline of the bounds, under the ends of the arc.</summary>
     internal double LimitBaseline => Math.Max(60, 51 + LimitTextSize);

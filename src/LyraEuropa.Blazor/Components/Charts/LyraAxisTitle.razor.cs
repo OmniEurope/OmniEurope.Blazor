@@ -24,7 +24,7 @@ public partial class LyraAxisTitle : IDisposable
     // 3 units (more for large text) in from the left edge of the view box, which moves out when the chart is wide.
     private double VerticalX => (ChartContext?.ViewLeft ?? 0) + (ChartContext?.VerticalTitleOffset ?? 3);
     private double X => Vertical ? VerticalX : ((ChartContext?.PlotLeft ?? 14) + PlotRight) / 2;
-    private double Y => Vertical ? Middle : Math.Min(98, 100 - ((ChartContext?.TextSize ?? LyraChartContext.FontSize) / 2) - 0.5);
+    private double Y => Vertical ? Middle : Math.Min(98, 100 - ((ChartContext?.TextSize ?? ChartSizes.FontSize) / 2) - 0.5);
     private double Middle => ((ChartContext?.Top ?? LyraChartContext.PlotTop) + (ChartContext?.Bottom ?? LyraChartContext.PlotBottom)) / 2;
     private double PlotRight => ChartContext?.PlotRight ?? 96;
     private string? Transform => Vertical ? $"rotate(-90 {N(VerticalX)} {N(Middle)})" : null;

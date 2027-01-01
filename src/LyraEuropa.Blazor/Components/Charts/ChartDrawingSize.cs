@@ -30,7 +30,7 @@ internal sealed class ChartDrawingSize
 
     /// <summary>
     /// The width over height to draw: <paramref name="requested"/>, less wide when a measured drawing would otherwise
-    /// be lower than <see cref="LyraChartContext.MinimumDrawingPixels"/> (its ceiling, when that is lower still).
+    /// be lower than <see cref="ChartSizes.MinimumDrawingPixels"/> (its ceiling, when that is lower still).
     /// </summary>
     internal double AspectRatio(double requested)
     {
@@ -39,21 +39,21 @@ internal sealed class ChartDrawingSize
             return requested;
         }
 
-        var floor = _maximumHeight > 0 ? Math.Min(LyraChartContext.MinimumDrawingPixels, _maximumHeight) : LyraChartContext.MinimumDrawingPixels;
+        var floor = _maximumHeight > 0 ? Math.Min(ChartSizes.MinimumDrawingPixels, _maximumHeight) : ChartSizes.MinimumDrawingPixels;
         return _width / Math.Max(1, requested) < floor ? Math.Max(1, _width / floor) : requested;
     }
 
     /// <summary>
     /// The size of the text of a drawing <paramref name="viewWidth"/> units wide and 100 high: the drawn
-    /// <see cref="LyraChartContext.FontSize"/>, or more when it would show under
-    /// <see cref="LyraChartContext.MinimumTextPixels"/>.
+    /// <see cref="ChartSizes.FontSize"/>, or more when it would show under
+    /// <see cref="ChartSizes.MinimumTextPixels"/>.
     /// </summary>
     internal double TextSize(double viewWidth)
     {
         var perUnit = _width / viewWidth;
         return TextSize(
-            LyraChartContext.FontSize,
-            LyraChartContext.MinimumTextPixels,
+            ChartSizes.FontSize,
+            ChartSizes.MinimumTextPixels,
             _maximumHeight > 0 ? Math.Min(perUnit, _maximumHeight / 100) : perUnit,
             LargestTextSize);
     }

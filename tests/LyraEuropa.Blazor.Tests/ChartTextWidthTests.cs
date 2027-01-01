@@ -28,7 +28,7 @@ public sealed class ChartTextWidthTests
 
     [Fact]
     public void AnOrdinaryText_KeepsTheAverageAdvancePerCharacter() =>
-        Assert.Equal(12 * LyraChartContext.CharacterWidthAt(4), ChartTextWidth.Of("a short list", 4), 6);
+        Assert.Equal(12 * ChartTextWidth.CharacterWidthAt(4), ChartTextWidth.Of("a short list", 4), 6);
 
     [Fact]
     public void NoText_HasNoWidth()
@@ -80,7 +80,7 @@ public sealed class ChartTextWidthTests
 
     [Fact]
     public void AnIdeographBeyondTheBasicPlane_IsNoWiderThanItsTwoHalvesCounted() =>
-        Assert.Equal(2 * LyraChartContext.CharacterWidthAt(10), ChartTextWidth.Of("\U00020000", 10), 6);
+        Assert.Equal(2 * ChartTextWidth.CharacterWidthAt(10), ChartTextWidth.Of("\U00020000", 10), 6);
 
     [Theory]
     [InlineData("\u20DD")]
