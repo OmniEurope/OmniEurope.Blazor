@@ -828,6 +828,42 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         Assert.Empty(_log);
     }
 
+    [Fact]
+    public async Task TheSourceFace_SaysThatTheScriptDroppedTextTypedOverTheFormerOne()
+    {
+        var (first, second) = (new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        var page = await OpenAsync(Editor.Source, Binding.Current, first, second);
+        page.Instance.KeepsTheEditor = true;
+        page.Render();
+        _runtime.Module.Answers["dropFormerInput"] = true;
+
+        ShowRecordOne(page);
+
+        await AssertDroppedAsync(page);
+        Assert.Equal("<p>one</p>", first.Text);
+        Assert.Equal("<p>two</p>", second.Text);
+    }
+
+    [Fact]
+    public async Task TheSourceFace_RefusesTheHeldText_WhenThePageShowsAnotherWhileItIsAskedFor()
+    {
+        var (first, second) = (new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        var page = await OpenAsync(Editor.Source, Binding.Current, first, second);
+        page.Instance.KeepsTheEditor = true;
+        page.Render();
+        var held = _runtime.Module.Gates["takeHeldInput"] = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var committing = page.InvokeAsync(() => page.FindComponent<LyraHtmlEditor>().Instance.CommitDomAsync());
+        await InTimeAsync(_runtime.Module.Called("takeHeldInput"));
+
+        ShowRecordOne(page);
+        held.SetResult();
+        await InTimeAsync(committing);
+
+        await AssertDroppedAsync(page);
+        Assert.Equal("<p>one</p>", first.Text);
+        Assert.Equal("<p>two</p>", second.Text);
+    }
+
     public static TheoryData<Editor, FailingHandler> Failures
     {
         get

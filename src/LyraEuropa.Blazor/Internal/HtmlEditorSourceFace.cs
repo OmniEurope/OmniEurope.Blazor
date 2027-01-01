@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text.Json;
 
@@ -148,7 +149,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
         (_received, _drawn, _answer) = (text, text, null);
         if (SameLines(text, owner.EditorValue))
         {
-            owner.Late.Seen(text ?? string.Empty);
+            owner.Late.Seen(text);
             return Task.CompletedTask;
         }
 
@@ -156,7 +157,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
     }
 
     // A text area writes every end of line as \n: the value of the page, shown and sent back, is no edit.
-    private static bool SameLines(string? text, string? value) =>
+    private static bool SameLines([NotNullWhen(true)] string? text, string? value) =>
         text is not null && value is not null && string.Equals(text.ReplaceLineEndings("\n"), value.ReplaceLineEndings("\n"), StringComparison.Ordinal);
 
     /// <summary>Commits the text a burst of input left held in the script, so whatever acts next acts on what was typed.</summary>

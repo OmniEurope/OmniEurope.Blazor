@@ -228,6 +228,52 @@ public sealed class PreferenceUserSwitchConcurrencyTests
     }
 
     [Fact]
+    public async Task AWrite_WhoseUserChangesBeforeTheSave_IsNotSavedForTheNewOne_AndStaysForTheFormerOne()
+    {
+        await using var preferences = Open();
+        Assert.Null(await SignInAnneAndReadTheThemeAsync(preferences));
+
+        // The value is cached; another user signs in while the store is naming its user, the last check before the save.
+        var naming = _store.PauseScopeOnce(() => _browser.Holds("omni:pref:anne:size"));
+        var writing = preferences.SetAsync("size", "grand", Token);
+        await naming.WhenReached.WaitAsync(Patience, Token);
+        _store.User = "bob";
+        naming.Release();
+        await writing.WaitAsync(Patience, Token);
+
+        Assert.Empty(_store.Of("anne").Saved);
+        Assert.Empty(_store.Of("bob").Saved);
+
+        _store.User = "anne";
+        await preferences.SyncAsync(Token);
+        await preferences.WhenIdleAsync();
+
+        Assert.Equal("\"grand\"", _store.Of("anne")["size"]?.Value);
+        Assert.Empty(_store.Of("bob").Saved);
+        AssertNothingLoggedAboveDebug();
+    }
+
+    [Fact]
+    public async Task ARead_WhosePageClosesWhileTheStoreNamesItsUser_AndIsDisposedWithIt_AnswersNothingAndLogsNoWarning()
+    {
+        var preferences = Open();
+        Assert.Null(await SignInAnneAndReadTheThemeAsync(preferences));
+        var naming = _store.PauseScopeOnce(() => true);
+        var reading = preferences.GetAsync<string>("size", Token);
+        await naming.WhenReached.WaitAsync(Patience, Token);
+
+        await preferences.DisposeAsync();
+        _store.ScopeFailure = new ObjectDisposedException("DbContext");
+        _store.GetFailure = new ObjectDisposedException("DbContext");
+        naming.Release();
+
+        Assert.Null(await reading.WaitAsync(Patience, Token));
+        AssertNothingLoggedAboveDebug();
+        Assert.Contains(_logger.Entries, entry => entry.Message.Contains("while the preference store gave the scope", StringComparison.Ordinal));
+        Assert.Contains(_logger.Entries, entry => entry.Message.Contains("while the preference size was read from the store", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task AWrite_WhoseStoreIsDisposedWithThePage_LogsNoWarning()
     {
         var preferences = Open();
@@ -615,8 +661,11 @@ public sealed class PreferenceUserSwitchConcurrencyTests
                 await pause.WaitAsync();
             }
 
-            return await base.GetAsync(key, cancellationToken);
+            return GetFailure is null ? await base.GetAsync(key, cancellationToken) : throw GetFailure;
         }
+
+        /// <summary>When set, every read of a preference fails with it.</summary>
+        public Exception? GetFailure { get; set; }
 
         public override async ValueTask<string> GetScopeAsync(CancellationToken cancellationToken = default)
         {

@@ -1,6 +1,8 @@
+using System.Linq.Expressions;
 using Bunit;
 using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
@@ -21,6 +23,58 @@ public sealed class MailTemplateEditorTests : LyraBunitContext
         new("client.name", "Nom du client") { SampleValue = "Anne Martin", Description = "Fiche du client" },
         new("file", "Dossier")
     ];
+
+    /// <summary>
+    /// A page that saves and then picks another record while it first draws: the editor is there, its body is not drawn yet.
+    /// </summary>
+    [Fact]
+    public void BeforeItsBodyIsDrawn_ItTakesTheRecordThePagePicks_AndHasNothingToCommit()
+    {
+        SetupSurface();
+
+        var page = Render<FirstDrawPage>();
+
+        Assert.Equal("<p>second</p>", page.FindComponent<LyraHtmlEditor>().Instance.Value);
+        Assert.True(page.Instance.Committed?.IsCompletedSuccessfully);
+    }
+
+    private sealed class OnStart : ComponentBase
+    {
+        [Parameter]
+        public Action? Run { get; set; }
+
+        protected override void OnInitialized() => Run?.Invoke();
+    }
+
+    private sealed class Draft
+    {
+        public string Body { get; set; } = "";
+    }
+
+    private sealed class FirstDrawPage : ComponentBase
+    {
+        private Draft _draft = new() { Body = "<p>first</p>" };
+        private LyraMailTemplateEditor? _editor;
+
+        public Task? Committed { get; private set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<LyraMailTemplateEditor>(0);
+            builder.AddAttribute(1, nameof(LyraMailTemplateEditor.Value), _draft.Body);
+            builder.AddAttribute(2, nameof(LyraMailTemplateEditor.ValueExpression), (Expression<Func<string?>>)(() => _draft.Body));
+            builder.AddComponentReferenceCapture(3, editor => _editor = (LyraMailTemplateEditor)editor);
+            builder.CloseComponent();
+            builder.OpenComponent<OnStart>(4);
+            builder.AddAttribute(5, nameof(OnStart.Run), (Action)(() =>
+            {
+                Committed = _editor!.CommitDomAsync();
+                _draft = new() { Body = "<p>second</p>" };
+                StateHasChanged();
+            }));
+            builder.CloseComponent();
+        }
+    }
 
     private BunitJSModuleInterop SetupSurface()
     {
