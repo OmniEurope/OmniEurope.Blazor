@@ -1042,49 +1042,59 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
             }
         }
 
+        /// <summary>Whether the page shows no editor: it reads, loads or hides it, or edits the record 2 alone.</summary>
+        private bool ShowsNoEditor => Loading || Hidden || (OnlyRecordTwoIsEdited && Id != 2);
+
         protected override void BuildRenderTree(RenderTreeBuilder builder)
         {
-            if (Loading || Hidden || (OnlyRecordTwoIsEdited && Id != 2))
+            if (ShowsNoEditor)
             {
                 return;
             }
 
             var edited = Current;
-            (Expression<Func<string>>? field, Action<string> write) = Bound switch
-            {
-                Binding.PageField => ((Expression<Func<string>>?)(() => _text), (Action<string>)(value => Save(_text = value))),
-                Binding.ReusedForm => (() => _form.Text, value => Save(_form.Text = value)),
-                Binding.Edited => (() => edited.Text, value => edited.Text = value),
-                Binding.Current => (() => Current.Text, value => Current.Text = value),
-                Binding.Immutable => (() => _frozen.Text, value =>
-                {
-                    _frozen = _frozen with { Text = value };
-                    Save(value);
-                }),
-                Binding.Structure when Kind is Editor.Diff or Editor.Mail => (() => _structure.Text, value => Save(_structure.Text = value)),
-                Binding.Structure => (() => Copy.Text, value => Save(_structure.Text = value)),
-                _ => (null, Save)
-            };
-            var changed = Failure is { } failure
-                ? new EventCallback<string>(this, Failing switch
-                {
-                    FailingHandler.WithoutParameter => (Action)(() => throw failure),
-                    FailingHandler.TakesTheValue => (Action<string>)(_ => throw failure),
-                    _ => (Func<string, Task>)(async _ =>
-                    {
-                        await Task.Yield();
-                        throw failure;
-                    })
-                })
-                : EventCallback.Factory.Create<string>(this, value =>
-                {
-                    Changes++;
-                    write(value);
-                    Id = NextAfterAChange ?? Id;
-                    Changed.TrySetResult();
-                });
+            var (field, write) = BindingOf(edited);
+            var changed = Failure is { } failure ? FailingWith(failure) : Writing(write);
             BuildEditor(builder, edited.Text, field, changed);
         }
+
+        /// <summary>The field the editor names and what a change writes, as <see cref="Bound"/> says.</summary>
+        private (Expression<Func<string>>? Field, Action<string> Write) BindingOf(Entry edited) => Bound switch
+        {
+            Binding.PageField => (() => _text, value => Save(_text = value)),
+            Binding.ReusedForm => (() => _form.Text, value => Save(_form.Text = value)),
+            Binding.Edited => (() => edited.Text, value => edited.Text = value),
+            Binding.Current => (() => Current.Text, value => Current.Text = value),
+            Binding.Immutable => (() => _frozen.Text, value =>
+            {
+                _frozen = _frozen with { Text = value };
+                Save(value);
+            }),
+            Binding.Structure when Kind is Editor.Diff or Editor.Mail => (() => _structure.Text, value => Save(_structure.Text = value)),
+            Binding.Structure => (() => Copy.Text, value => Save(_structure.Text = value)),
+            _ => (null, Save)
+        };
+
+        /// <summary>The handler of the page that throws <paramref name="failure"/>, written as <see cref="Failing"/> says.</summary>
+        private EventCallback<string> FailingWith(Exception failure) => new(this, Failing switch
+        {
+            FailingHandler.WithoutParameter => (Action)(() => throw failure),
+            FailingHandler.TakesTheValue => (Action<string>)(_ => throw failure),
+            _ => (Func<string, Task>)(async _ =>
+            {
+                await Task.Yield();
+                throw failure;
+            })
+        });
+
+        /// <summary>The handler of a page that saves each change, then shows the record of <see cref="NextAfterAChange"/>.</summary>
+        private EventCallback<string> Writing(Action<string> write) => EventCallback.Factory.Create<string>(this, value =>
+        {
+            Changes++;
+            write(value);
+            Id = NextAfterAChange ?? Id;
+            Changed.TrySetResult();
+        });
 
         private void Save(string value) => Current.Text = value;
 
