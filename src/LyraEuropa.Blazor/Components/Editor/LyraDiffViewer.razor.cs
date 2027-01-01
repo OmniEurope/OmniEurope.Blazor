@@ -424,6 +424,13 @@ public partial class LyraDiffViewer
     /// <returns>A task that completes once the editor is released.</returns>
     public async ValueTask DisposeAsync()
     {
+        // The text a slow page gives after the limit still reaches the host.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         _disposed = true;
         try
         {
@@ -434,8 +441,6 @@ public partial class LyraDiffViewer
             _released = true;
             _bridge?.Dispose();
         }
-
-        GC.SuppressFinalize(this);
     }
 
     private enum DiffPhase

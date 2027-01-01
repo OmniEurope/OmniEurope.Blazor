@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.JSInterop;
 
 namespace LyraEuropa.Blazor.Components;
@@ -9,7 +10,8 @@ namespace LyraEuropa.Blazor.Components;
 /// opening replaced by a change of user (<see cref="Components.LyraPreferences.ResetUserAsync"/>) never leaks
 /// into, nor releases, the opening that follows it.
 /// </summary>
-internal sealed class PreferenceSession(IJSObjectReference module, string scope, bool visitor = false, bool mirrorToVisitor = false)
+internal sealed class PreferenceSession(IJSObjectReference module, string scope, bool visitor = false, bool mirrorToVisitor = false,
+    ConcurrentDictionary<string, bool>? pageOnly = null)
 {
     private DotNetObjectReference<PreferenceInteropBridge>? _bridge;
     private int _watcher;
@@ -19,8 +21,8 @@ internal sealed class PreferenceSession(IJSObjectReference module, string scope,
 
     /// <summary>The cache of the scope this opening was made for.</summary>
     internal PreferenceCache Cache { get; } = visitor
-        ? new(module, PreferenceCache.VisitorScope, isVisitor: true)
-        : new(module, scope, mirror: mirrorToVisitor ? new PreferenceCache(module, PreferenceCache.VisitorScope, isVisitor: true) : null);
+        ? new(module, PreferenceCache.VisitorScope, isVisitor: true, pageOnly: pageOnly)
+        : new(module, scope, mirror: mirrorToVisitor ? new PreferenceCache(module, PreferenceCache.VisitorScope, isVisitor: true, pageOnly: pageOnly) : null, pageOnly: pageOnly);
 
     /// <summary>
     /// Runs <paramref name="merge"/> (the merge of the visitor's preferences into this opening's account,

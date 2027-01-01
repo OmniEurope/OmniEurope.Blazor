@@ -33,5 +33,5 @@ internal abstract class AccountPreferenceStore(string? user) : ILyraPreferenceSt
 
     public virtual Task<LyraPreference> SaveAsync(LyraPreference preference, CancellationToken cancellationToken = default) => Current().SaveAsync(preference, cancellationToken);
 
-    public ValueTask<string> GetScopeAsync(CancellationToken cancellationToken = default) => ValueTask.FromResult(User ?? LyraPreferences.NoUserScope);
+    public virtual ValueTask<string> GetScopeAsync(CancellationToken cancellationToken = default) => ValueTask.FromResult(User ?? LyraPreferences.NoUserScope);
 }

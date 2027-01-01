@@ -460,8 +460,8 @@ internal sealed class GridScriptBridge<TItem>(IGridHost<TItem> grid) : IGridScri
     {
         try
         {
-            // A lost circuit takes the grid with it: there is nothing left to detach.
-            _ = await ScriptCall.ReleaseAsync(() => DetachAllAsync(_gridModule));
+            // A lost circuit takes the grid with it: there is nothing left to detach. The grid's disposal sets the limit.
+            _ = await ScriptCall.ReleaseToEndAsync(() => DetachAllAsync(_gridModule));
         }
         finally
         {

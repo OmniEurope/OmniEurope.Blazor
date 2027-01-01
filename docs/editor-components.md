@@ -188,7 +188,8 @@ not send each key: the text goes up once the typing paused (250 ms in the visual
 - **After such a removal**, the event comes once the editor, and perhaps its parent, are gone. The callback of a removed
   parent runs and its render request is ignored: it must not use what the parent already disposed. An exception thrown
   then, by `ValueChanged`, `ModifiedChanged` or an `EditContext.OnFieldChanged` handler, at once or later, is logged as an
-  error and never ends the page. While the editor is there, a failure of `ValueChanged` goes unseen, as in any field:
+  error and never ends the page. The removal itself waits for the page for two seconds at most; over a slower connection the
+  text is handed over when it arrives, by the same rules. While the editor is there, a failure of `ValueChanged` goes unseen, as in any field:
   Blazor's `InputBase` does not wait for it.
 - **A value the page gives to the same editor** is one of two things, told by its text alone: a new object proves nothing,
   since a save often answers with one.

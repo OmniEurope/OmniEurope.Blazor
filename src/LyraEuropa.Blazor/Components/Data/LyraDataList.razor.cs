@@ -329,11 +329,14 @@ public partial class LyraDataList<TItem>
         _loadCancellation?.Cancel();
         _loadGeneration++;
         _loadCancellation?.Dispose();
-        await DetachAsync();
         if (_module is { } module)
         {
             // A lost circuit already took the module with it: nothing is left to release.
-            _ = await ScriptCall.ReleaseAsync(() => module.DisposeAsync().AsTask());
+            _ = await ScriptCall.ReleaseAsync(async () =>
+            {
+                await DetachAsync();
+                await module.DisposeAsync();
+            });
         }
 
         _selfReference?.Dispose();

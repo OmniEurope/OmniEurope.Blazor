@@ -113,6 +113,13 @@ public partial class LyraBackToTop : IAsyncDisposable
     /// <returns>A task that completes once the script is released; a lost circuit is ignored.</returns>
     public async ValueTask DisposeAsync()
     {
+        // Several releases in turn: the limit is that of the whole disposal, not of each of them.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         _disposed = true;
         if (_module is not null)
         {
@@ -121,7 +128,5 @@ public partial class LyraBackToTop : IAsyncDisposable
             _ = await ScriptCall.ReleaseAsync(() => module.InvokeVoidAsync("detach", _frame).AsTask());
             _ = await ScriptCall.ReleaseAsync(() => module.DisposeAsync().AsTask());
         }
-
-        GC.SuppressFinalize(this);
     }
 }

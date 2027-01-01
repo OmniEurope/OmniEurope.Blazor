@@ -95,8 +95,8 @@ internal static class LyraScriptModule
     /// <summary>
     /// A component's disposal of its module: when <paramref name="moduleTask"/> was started and gave a module, calls
     /// its <c>detach</c> on <paramref name="element"/> then releases it. A page ending under the disposal (see
-    /// <see cref="ScriptCall.ReleaseAsync"/>) is ignored, and a detach it cut still lets the module go: nothing is left to
-    /// release in the page.
+    /// <see cref="ScriptCall.ReleaseAsync"/>) is ignored, a page that never gives the module nor answers does not hold the
+    /// disposal, and a detach that fails still lets the module go.
     /// </summary>
     internal static async Task DetachAndReleaseAsync(Task<IJSObjectReference?>? moduleTask, ElementReference element)
     {
@@ -105,15 +105,22 @@ internal static class LyraScriptModule
             return;
         }
 
-        // A page ending under the disposal leaves nothing to release; a failed detach still lets the module go.
-        IJSObjectReference? module = null;
-        _ = await ScriptCall.ReleaseAsync(async () => module = await moduleTask);
-        if (module is null)
+        // A page ending under the disposal leaves nothing to release.
+        _ = await ScriptCall.ReleaseAsync(async () =>
         {
-            return;
-        }
+            if (await moduleTask is not { } module)
+            {
+                return;
+            }
 
-        _ = await ScriptCall.ReleaseAsync(() => module.InvokeVoidAsync("detach", element).AsTask());
-        _ = await ScriptCall.ReleaseAsync(() => module.DisposeAsync().AsTask());
+            try
+            {
+                await module.InvokeVoidAsync("detach", element);
+            }
+            finally
+            {
+                await module.DisposeAsync();
+            }
+        });
     }
 }

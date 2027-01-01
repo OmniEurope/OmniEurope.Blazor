@@ -1,4 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk.Razor">
+<!-- Version is local to this project: the version below is the one of the library, whatever -p:Version a build passes.
+     A delivery pipeline builds the whole solution with the number of its own release, which names that release and
+     the showcase application, never the package. -->
+<Project Sdk="Microsoft.NET.Sdk.Razor" TreatAsLocalProperty="Version">
   <PropertyGroup>
     <!-- The package ships lib/net10.0 and lib/net11.0 (net9.0 is not shipped): a .NET 10
          consumer keeps the 10.0 framework packages, a .NET 11 consumer gets the 11.0 ones. -->
@@ -13,7 +16,7 @@
          on private and internal members they only weighed down the assembly. -->
     <Features>$(Features);nullablePublicOnly</Features>
     <PackageId>LyraEuropa.Blazor</PackageId>
-    <Version>1.3.0</Version>
+    <Version>1.2.1</Version>
     <Authors>LyraEuropa contributors</Authors>
     <Company>LyraEuropa</Company>
     <Description>Accessible, themeable Blazor components that run under a strict Content Security Policy, on Server, WebAssembly, Interactive Auto and MAUI Blazor Hybrid.</Description>

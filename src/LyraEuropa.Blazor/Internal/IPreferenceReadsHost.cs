@@ -14,8 +14,10 @@ internal interface IPreferenceReadsHost
     /// <summary>Keeps <paramref name="work"/> among the background work the service waits for.</summary>
     void Track(Task work);
 
-    /// <summary>Runs store work under the service's lifetime, a failure logged rather than thrown.</summary>
-    Task RunInBackgroundAsync(Func<CancellationToken, Task> work);
+    /// <summary>
+    /// Runs store work on the opening <paramref name="cache"/> under the service's lifetime, a failure logged rather than thrown.
+    /// </summary>
+    Task RunInBackgroundAsync(Func<CancellationToken, Task> work, PreferenceCache cache);
 
     /// <summary>Raises a change of a preference.</summary>
     Task RaiseAsync(LyraPreferenceChangedEventArgs change);

@@ -134,6 +134,6 @@ internal sealed class PreferenceReads(
             {
                 await owner.RaiseAsync(change);
             }
-        });
+        }, cache);
     }
 }

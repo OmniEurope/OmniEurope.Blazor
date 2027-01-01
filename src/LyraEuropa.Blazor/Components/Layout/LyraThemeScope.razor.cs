@@ -606,6 +606,13 @@ public partial class LyraThemeScope
     /// <summary>Clears the tokens written on the scope, stops following the system and releases the theme and canvas scripts, if they were loaded.</summary>
     public async ValueTask DisposeAsync()
     {
+        // Several releases in turn: the limit is that of the whole disposal, not of each of them.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         _disposed = true;
         _shared?.Dispose();
         if (_rootAttached)
@@ -637,7 +644,5 @@ public partial class LyraThemeScope
                 await _themeModule.DisposeAsync();
             });
         }
-
-        GC.SuppressFinalize(this);
     }
 }

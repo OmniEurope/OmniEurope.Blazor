@@ -223,6 +223,13 @@ public partial class LyraSystemJournalPage : IJournalRulesHost, IAsyncDisposable
     /// <returns>A task that completes once the page holds nothing.</returns>
     public async ValueTask DisposeAsync()
     {
+        // Several releases in turn: the limit is that of the whole disposal, not of each of them.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         if (_left.IsCancellationRequested)
         {
             return;
@@ -235,8 +242,6 @@ public partial class LyraSystemJournalPage : IJournalRulesHost, IAsyncDisposable
         {
             await _browser.DisposeAsync();
         }
-
-        GC.SuppressFinalize(this);
     }
 
     private static object KeyOf(LyraJournalEntry entry) => (entry.File, entry.Sequence);

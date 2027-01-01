@@ -235,6 +235,13 @@ public partial class LyraPageHeader
     /// <returns>A task that completes once the script is detached; a lost circuit is ignored.</returns>
     public async ValueTask DisposeAsync()
     {
+        // Several releases in turn: the limit is that of the whole disposal, not of each of them.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         _disposed = true;
         if (_breadcrumb is not null)
         {
@@ -255,7 +262,5 @@ public partial class LyraPageHeader
                 await _module.DisposeAsync();
             });
         }
-
-        GC.SuppressFinalize(this);
     }
 }

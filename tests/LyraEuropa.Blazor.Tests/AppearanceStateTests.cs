@@ -331,7 +331,7 @@ public sealed class AppearanceStateTests : LyraBunitContext
     [Fact]
     public async Task A_lost_circuit_neither_fails_the_read_nor_the_change()
     {
-        PreferencesModule.SetupVoid("set", _ => true).SetException(new JSDisconnectedException("circuit perdu"));
+        PreferencesModule.Setup<bool?>("set", _ => true).SetException(new JSDisconnectedException("circuit perdu"));
         var state = State;
         await state.SetAppearanceAsync(LyraAppearance.Dark);
         Assert.Equal(LyraAppearance.Dark, state.Appearance);
@@ -480,7 +480,7 @@ public sealed class AppearanceStateTests : LyraBunitContext
     public async Task A_browser_that_refuses_the_cache_keeps_the_look_for_the_session_instead_of_failing_the_click()
     {
         UseStore();
-        PreferencesModule.SetupVoid("set", _ => true).SetException(new JSException("quota"));
+        PreferencesModule.Setup<bool?>("set", _ => true).SetException(new JSException("quota"));
 
         await State.SetAppearanceAsync(LyraAppearance.Dark);
 

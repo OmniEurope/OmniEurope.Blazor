@@ -52,3 +52,24 @@ export function describeNode(node) {
 
     return described;
 }
+
+// The innermost element from the target up that matches the selector of an inline element.
+export function inlineElementAt(state, target) {
+    for (let node = target; node && node !== state.surface && state.surface.contains(node); node = node.parentElement) {
+        if (state.inline.some(selector => matchesSafely(node, selector))) {
+            return node;
+        }
+    }
+
+    return null;
+}
+
+// A selector comes from an extension: one the browser refuses matches nothing.
+export function matchesSafely(node, selector) {
+    try {
+        return node.matches(selector);
+    }
+    catch {
+        return false;
+    }
+}

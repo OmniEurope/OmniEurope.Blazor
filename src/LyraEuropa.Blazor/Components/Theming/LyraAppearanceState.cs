@@ -122,6 +122,10 @@ public sealed class LyraAppearanceState : IDisposable
             // A lost circuit means the page is gone, and nobody will boot it again from this circuit.
             _ = await ScriptCall.RunAsync(() => _preferences.AttachBootCopyAsync(PreferenceKey, bootCopy));
         }
+        catch (ObjectDisposedException exception) when (_preferences.Ended)
+        {
+            _logger.LogDebug(exception, "The page closed while the boot copy of the appearance was kept.");
+        }
         catch (Exception exception) when (exception is JSException or ObjectDisposedException or InvalidOperationException)
         {
             _logger.LogWarning(exception, "The boot copy of the appearance could not be kept; the next page load starts from the preference alone.");
@@ -255,6 +259,11 @@ public sealed class LyraAppearanceState : IDisposable
                 return;
             }
         }
+        catch (ObjectDisposedException exception) when (_preferences.Ended)
+        {
+            _logger.LogDebug(exception, "The page closed while the appearance preference was read.");
+            return;
+        }
         catch (Exception exception) when (exception is JSException or ObjectDisposedException or InvalidOperationException)
         {
             _logger.LogWarning(exception, "The appearance preference could not be read; the default appearance is kept.");
@@ -337,6 +346,10 @@ public sealed class LyraAppearanceState : IDisposable
         {
             // A lost circuit leaves nobody to see the look, and the store was not reached.
             _ = await ScriptCall.RunAsync(() => _preferences.SetAsync(PreferenceKey, look.ToPreference()));
+        }
+        catch (ObjectDisposedException exception) when (_preferences.Ended)
+        {
+            _logger.LogDebug(exception, "The page closed while the appearance preference was saved.");
         }
         catch (Exception exception) when (exception is JSException or ObjectDisposedException or InvalidOperationException)
         {

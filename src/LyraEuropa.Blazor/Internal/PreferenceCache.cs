@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.JSInterop;
@@ -6,6 +7,19 @@ namespace LyraEuropa.Blazor.Components;
 
 /// <summary>One cached preference: its JSON value (null for a tombstone), its date, and whether the store has yet to confirm it.</summary>
 internal sealed record PreferenceCacheEntry(string? Value, DateTimeOffset UpdatedAt, bool Dirty);
+
+/// <summary>Where a value the store has yet to take is kept: it decides what the end of the page costs.</summary>
+internal enum PreferenceKept
+{
+    /// <summary>No browser cache: the value is only in the call that writes it.</summary>
+    Nowhere,
+
+    /// <summary>The browser refused its storage: the value is in the memory of the page and ends with it.</summary>
+    PageMemory,
+
+    /// <summary>In the browser's storage: the next page sends it.</summary>
+    Browser,
+}
 
 /// <summary>
 /// The browser cache of <see cref="Components.LyraPreferences"/>: one <c>localStorage</c> entry per
@@ -20,9 +34,13 @@ internal sealed record PreferenceCacheEntry(string? Value, DateTimeOffset Update
 /// (<see cref="Components.LyraSignedOutPreferences.Browser"/>): every entry written here is copied there, confirmed, so the browser
 /// keeps the account's last values after sign-out. The visitor's own entries are written unconfirmed (dirty): they
 /// have yet to be merged into an account.
+/// <paramref name="pageOnly"/> holds the storage keys the script kept in the page's memory; the caches of one page share it.
 /// </remarks>
-internal sealed class PreferenceCache(IJSObjectReference module, string scope, bool isVisitor = false, PreferenceCache? mirror = null)
+internal sealed class PreferenceCache(IJSObjectReference module, string scope, bool isVisitor = false, PreferenceCache? mirror = null,
+    ConcurrentDictionary<string, bool>? pageOnly = null)
 {
+    private readonly ConcurrentDictionary<string, bool> _pageOnly = pageOnly ?? new(StringComparer.Ordinal);
+
     /// <summary>The scope of the signed-out visitor's cache; a store may not use it for a user in <see cref="Components.LyraSignedOutPreferences.Browser"/> mode.</summary>
     internal const string VisitorScope = "visitor";
 
@@ -89,14 +107,37 @@ internal sealed class PreferenceCache(IJSObjectReference module, string scope, b
     internal async Task<PreferenceCacheEntry?> ReadAsync(string key, CancellationToken cancellationToken) =>
         Parse(await module.InvokeAsync<string?>("get", cancellationToken, StorageKey(key)));
 
+    /// <summary>
+    /// <see cref="ReadAsync"/> for a caller that has nothing left to do once the opening is released: <c>Held</c> is false when it
+    /// was, before or during the read. The same failure on an opening still held is a real one and propagates.
+    /// </summary>
+    internal async Task<(bool Held, PreferenceCacheEntry? Entry)> ReadWhileHeldAsync(string key, CancellationToken cancellationToken)
+    {
+        PreferenceCacheEntry? entry = null;
+        var outcome = await ScriptCall.RunAsync(async () => entry = await ReadAsync(key, cancellationToken), () => Released);
+        return (outcome == ScriptCallOutcome.Completed, entry);
+    }
+
     internal async Task WriteAsync(string key, PreferenceCacheEntry entry, CancellationToken cancellationToken)
     {
-        await module.InvokeVoidAsync("set", cancellationToken, StorageKey(key), JsonSerializer.Serialize(entry));
+        var storageKey = StorageKey(key);
+        if (await module.InvokeAsync<bool?>("set", cancellationToken, storageKey, JsonSerializer.Serialize(entry)) == true)
+        {
+            _pageOnly[storageKey] = true;
+        }
+        else
+        {
+            _ = _pageOnly.TryRemove(storageKey, out _);
+        }
+
         if (Mirror is not null)
         {
             await Mirror.WriteAsync(key, entry with { Dirty = false }, cancellationToken);
         }
     }
+
+    /// <summary>Where the entry of <paramref name="key"/>, as last written by this page, is kept.</summary>
+    internal PreferenceKept Kept(string key) => _pageOnly.ContainsKey(StorageKey(key)) ? PreferenceKept.PageMemory : PreferenceKept.Browser;
 
     /// <summary>
     /// Attaches a boot copy (JSON) to the stored entry of <paramref name="key"/>, for <c>lyra-boot.js</c>: the

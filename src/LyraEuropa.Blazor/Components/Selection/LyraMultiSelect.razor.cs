@@ -238,6 +238,13 @@ public partial class LyraMultiSelect<TValue>
     /// <returns>A task that completes once the script is released.</returns>
     public async ValueTask DisposeAsync()
     {
+        // Several releases in turn: the limit is that of the whole disposal, not of each of them.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         // Blazor calls only DisposeAsync on a component that has both: the form subscription of
         // InputBase is released through its own Dispose.
         ((IDisposable)this).Dispose();
@@ -250,7 +257,5 @@ public partial class LyraMultiSelect<TValue>
         {
             await _tooltips.DisposeAsync();
         }
-
-        GC.SuppressFinalize(this);
     }
 }

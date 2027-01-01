@@ -369,6 +369,13 @@ public partial class LyraDialog
     /// <summary>Gives the focus back and detaches the scripts of a dialog still open.</summary>
     public async ValueTask DisposeAsync()
     {
+        // Several releases in turn: the limit is that of the whole disposal, not of each of them.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         _disposed = true;
         if (_focusModule is not null)
         {
@@ -389,7 +396,5 @@ public partial class LyraDialog
                 await _dialogModule.DisposeAsync();
             });
         }
-
-        GC.SuppressFinalize(this);
     }
 }

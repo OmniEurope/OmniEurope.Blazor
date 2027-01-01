@@ -120,7 +120,8 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
     /// <summary>
     /// Disposes the mounted editor, gives what was typed in it and not reported yet to <paramref name="handOver"/>,
     /// then releases the module. A lost circuit is ignored: the text went with the page. A failure of the host's own
-    /// callback is for that delegate to handle (<see cref="LateInput"/>); the module is released all the same.
+    /// callback is for that delegate to handle (<see cref="LateInput"/>); the module is released all the same. The
+    /// disposal of the component sets the limit (<see cref="ScriptCall.WithinLimitAsync"/>): a text given later is still taken.
     /// </summary>
     internal async Task ReleaseAsync(string disposeMethod, ElementReference host, Func<string, Task> handOver)
     {
@@ -134,7 +135,7 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
             string? pending = null;
             if (Mounted)
             {
-                _ = await ScriptCall.ReleaseAsync(async () => pending = await AskTextAsync(Module, disposeMethod, host, host.Id));
+                _ = await ScriptCall.ReleaseToEndAsync(async () => pending = await AskTextAsync(Module, disposeMethod, host, host.Id));
             }
 
             // Outside the release, which ignores the end of the page: a failure of the host's own callback is not one.
@@ -145,7 +146,7 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
         }
         finally
         {
-            _ = await ScriptCall.ReleaseAsync(() => Module.DisposeAsync().AsTask());
+            _ = await ScriptCall.ReleaseToEndAsync(() => Module.DisposeAsync().AsTask());
         }
     }
 
