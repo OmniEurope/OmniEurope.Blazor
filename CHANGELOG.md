@@ -38,6 +38,17 @@ Notable changes to this project are documented here, following the Keep a Change
 - Ctrl+Z in an editor kept for the next record no longer brings the text of the former one, in `LyraHtmlEditor`,
   `LyraMailTemplateEditor` and the Monaco of `LyraCodeEditor` bound to a member of the record (`@bind-Value="current.Text"`), when the
   two texts differ. Bound to a member of the page, the editor cannot tell: give it a `@key` of the record.
+- A row of `LyraDataGrid` that enters edit mode no longer takes the focus, nor selects a text, once the reader is in
+  one of its fields: on a slow connection the call comes late, and what was being typed lost its first letters or went
+  into another field. A list, a calendar or a panel open in a cell of the row keeps the focus too.
+- The same late call no longer pulls a reader back elsewhere: a `LyraDialog` leaves the field of its content already
+  entered as it opens, a closed one leaves the field of the page the reader went on to, the toggle of
+  `LyraAutocomplete` gives the focus before its search ends rather than after, and the cell editor of
+  `LyraSpreadsheet` keeps the caret of a reader who clicked into it. `LyraWizard` leaves a field of the step just shown
+  already entered, instead of moving the focus to the body of the step.
+- `LyraTextBox`, `LyraTextArea` and `LyraPassword` no longer lose characters typed faster than a slow connection
+  answers: the render answering one keystroke wrote its older text back over the field. As a consequence, a host that
+  refuses a typed value now sees the field show the value it kept.
 
 ### Upgrading
 
@@ -58,19 +69,6 @@ No change is needed for the last words to survive a navigation, a press, a short
   `setValue(host, value, anotherRecord, answered)` and the last one of `setDiff(host, original, modified, answered)`
   (`docs/editor-components.md`, "When typed text reaches the host"), and reports the text of its own frame on a navigation. Without it,
   the text is lost at the removal and at a navigation, as before.
-### Fixed
-
-- A row of `LyraDataGrid` that enters edit mode no longer takes the focus, nor selects a text, once the reader is in
-  one of its fields: on a slow connection the call comes late, and what was being typed lost its first letters or went
-  into another field. A list, a calendar or a panel open in a cell of the row keeps the focus too.
-- The same late call no longer pulls a reader back elsewhere: a `LyraDialog` leaves the field of its content already
-  entered as it opens, a closed one leaves the field of the page the reader went on to, the toggle of
-  `LyraAutocomplete` gives the focus before its search ends rather than after, and the cell editor of
-  `LyraSpreadsheet` keeps the caret of a reader who clicked into it. `LyraWizard` leaves a field of the step just shown
-  already entered, instead of moving the focus to the body of the step.
-- `LyraTextBox`, `LyraTextArea` and `LyraPassword` no longer lose characters typed faster than a slow connection
-  answers: the render answering one keystroke wrote its older text back over the field. As a consequence, a host that
-  refuses a typed value now sees the field show the value it kept.
 
 ## [1.3.0] - 2027-01-01
 
