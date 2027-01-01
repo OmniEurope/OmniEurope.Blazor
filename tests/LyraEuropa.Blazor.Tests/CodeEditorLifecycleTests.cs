@@ -48,6 +48,18 @@ public sealed class CodeEditorLifecycleTests : LyraBunitContext
     }
 
     [Fact]
+    public async Task CommitDom_OnThePlainFallback_AsksTheScriptNothing()
+    {
+        var module = Monaco(loads: false);
+        var editor = RenderEditor();
+        editor.WaitForAssertion(() => Assert.NotEmpty(editor.FindAll(".lyra-code-editor__notice")));
+
+        await editor.Instance.CommitDomAsync();
+
+        Assert.Empty(module.Invocations["takePending"]);
+    }
+
+    [Fact]
     public void Monaco_MountsAnEmptyValue_WithItsLanguage_AndTheStatusBarFollowsThePhase()
     {
         var module = Monaco();

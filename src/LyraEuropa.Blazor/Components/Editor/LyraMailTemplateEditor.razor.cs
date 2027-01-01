@@ -382,7 +382,7 @@ public partial class LyraMailTemplateEditor
     /// removes the editor by code awaits it first. The subject holds nothing back.
     /// </summary>
     /// <returns>A task that completes once the text is taken in.</returns>
-    public Task CommitDomAsync() => _editor?.CommitDomAsync() ?? Task.CompletedTask;
+    public Task CommitDomAsync() => _editor is { } editor ? editor.CommitDomAsync() : Task.CompletedTask;
 
     /// <summary>Stops marking the body's tokens and releases the script module.</summary>
     public async ValueTask DisposeAsync()

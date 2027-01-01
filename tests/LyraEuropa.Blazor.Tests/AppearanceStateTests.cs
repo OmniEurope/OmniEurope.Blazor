@@ -500,6 +500,23 @@ public sealed class AppearanceStateTests : LyraBunitContext
         Assert.Empty(logger.Entries);
     }
 
+    /// <summary>A component that renders as the page closes: the preferences of the scope are already disposed.</summary>
+    [Fact]
+    public async Task Once_the_page_closed_the_read_and_the_boot_copy_end_without_a_warning()
+    {
+        var logger = new RecordingLogger<LyraAppearanceState>();
+        var preferences = Services.GetRequiredService<LyraPreferences>();
+        var state = new LyraAppearanceState(preferences, JSInterop.JSRuntime, logger);
+        await preferences.DisposeAsync();
+
+        await state.LoadAsync(Xunit.TestContext.Current.CancellationToken);
+        await state.KeepBootCopyAsync("{}");
+
+        Assert.Equal(LyraAppearance.System, state.Appearance);
+        logger.AssertDebugOnly("while the appearance preference was read");
+        logger.AssertDebugOnly("while the boot copy of the appearance was kept");
+    }
+
     [Theory]
     [MemberData(nameof(BootCopyRefusals))]
     public async Task A_boot_copy_the_browser_refuses_is_logged_and_never_fails_the_caller(Exception refusal)

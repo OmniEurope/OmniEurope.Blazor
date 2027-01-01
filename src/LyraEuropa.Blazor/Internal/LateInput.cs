@@ -303,7 +303,7 @@ internal sealed class LateInput(bool markup = false)
         _value = value;
         if (owner is not null && IsRecord(owner))
         {
-            Bound.GetValue(owner, _ => new(StringComparer.Ordinal))[_field!.Member.Name] = _editor;
+            EditorsOf(owner)[_field!.Member.Name] = _editor;
         }
     }
 
@@ -331,10 +331,11 @@ internal sealed class LateInput(bool markup = false)
             return "was changed since by something else";
         }
 
-        return Bound.TryGetValue(owner, out var editors) && editors.TryGetValue(_field!.Member.Name, out var editor) && ReferenceEquals(editor, _editor)
-            ? null
-            : "is now bound to another editor";
+        // Noted when the record was (Belongs): the member is there.
+        return ReferenceEquals(EditorsOf(_owner)[_field!.Member.Name], _editor) ? null : "is now bound to another editor";
     }
+
+    private static ConcurrentDictionary<string, object> EditorsOf(object record) => Bound.GetValue(record, _ => new(StringComparer.Ordinal));
 
     // Not a component, nor the class the compiler writes for the captured variables of a lambda.
     private static bool IsRecord(object owner) => owner is not IComponent && !owner.GetType().Name.StartsWith('<');

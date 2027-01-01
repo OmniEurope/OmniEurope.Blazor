@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using LyraEuropa.Blazor.Components;
 using LyraEuropa.Blazor.Resources;
 using Microsoft.AspNetCore.Components;
@@ -45,6 +46,37 @@ public sealed class ComponentLogTests : LyraBunitContext
         await renderer.Dispatcher.InvokeAsync(() => renderer.RenderComponentAsync<LogProbe>(parameters));
 
         Assert.Same(NullLogger.Instance, seen);
+    }
+
+    [Fact]
+    public async Task TheLogOfAnInputControl_WithoutHostLogging_IsTheNullLogger()
+    {
+        await using var services = new ServiceCollection()
+            .AddSingleton<IStringLocalizer<AppStrings>, KeyLocalizer>()
+            .BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(services, NullLoggerFactory.Instance);
+        ILogger? seen = null;
+        var bound = "";
+        var parameters = ParameterView.FromDictionary(new Dictionary<string, object?>
+        {
+            [nameof(InputLogProbe.Report)] = (Action<ILogger>)(logger => seen = logger),
+            [nameof(InputLogProbe.ValueExpression)] = (Expression<Func<string>>)(() => bound),
+        });
+
+        await renderer.Dispatcher.InvokeAsync(() => renderer.RenderComponentAsync<InputLogProbe>(parameters));
+
+        Assert.Same(NullLogger.Instance, seen);
+    }
+
+    private sealed class InputLogProbe : LyraInputBase<string>
+    {
+        [Parameter]
+        public Action<ILogger>? Report { get; set; }
+
+        protected override void OnInitialized() => Report?.Invoke(Log);
+
+        protected override bool TryParseValueFromString(string? value, out string result, out string validationErrorMessage) =>
+            throw new NotSupportedException("The probe only reads the logger; it parses nothing.");
     }
 
     private sealed class LogProbe : LyraComponentBase

@@ -152,7 +152,8 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
 
     /// <summary>What was typed in the mounted editor and not reported yet, by the script's <paramref name="takeMethod"/>; null when nothing was, or no editor is mounted.</summary>
     internal async Task<string?> TakePendingAsync(string takeMethod, ElementReference host) =>
-        Mounted && Module is not null ? await AskTextAsync(Module, takeMethod, host) : null;
+        // Mounted only through the module, which is never dropped afterwards.
+        Mounted ? await AskTextAsync(Module!, takeMethod, host) : null;
 
     // At a disposal, the key follows the host: the id Blazor gave the element at its render, which still names it once it
     // left the page. The answer is read as any JSON: the module of a host (InteropModulePath) may return nothing, or

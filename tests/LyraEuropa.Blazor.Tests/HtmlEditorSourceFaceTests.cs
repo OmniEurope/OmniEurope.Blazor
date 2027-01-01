@@ -38,6 +38,46 @@ public sealed class HtmlEditorSourceFaceTests : LyraBunitContext
         return calls.Count == 0 ? null : ((string)calls[^1].Arguments[1]!, (string)calls[^1].Arguments[2]!);
     }
 
+    /// <summary>
+    /// A save answers what the reader typed with the text it stored. The text area keeps what is typed, the script writing
+    /// the answer in it; when the page locks the editor with that answer, the text area is drawn with it at once.
+    /// </summary>
+    [Theory]
+    [InlineData(false, "<p>typed</p>")]
+    [InlineData(true, "<p>Typed</p>")]
+    public void AnAnswerGivenWithALock_IsDrawnInTheTextArea(bool locks, string drawn)
+    {
+        var value = "<p>a</p>";
+        var editor = this.RenderHtmlEditor(value, parameters => parameters.Add(component => component.Mode, LyraHtmlEditorMode.Source),
+            changed => value = changed);
+        editor.Find("textarea").Input("<p>typed</p>");
+
+        editor.Render(parameters => parameters
+            .Add(component => component.Value, "<p>Typed</p>")
+            .Add(component => component.ReadOnly, locks));
+
+        Assert.Equal(drawn, editor.Find("textarea").GetAttribute("value"));
+    }
+
+    /// <summary>
+    /// A store that keeps no value for a text of blank lines answers the save with null: the script is told to show an empty
+    /// text in the place of those lines.
+    /// </summary>
+    [Fact]
+    public void BlankLines_AnsweredByNoValue_AreShownAsAnEmptyText()
+    {
+        var value = "<p>a</p>";
+        var editor = this.RenderHtmlEditor(value, parameters => parameters.Add(component => component.Mode, LyraHtmlEditorMode.Source),
+            changed => value = changed);
+        editor.Find("textarea").Input("\n\n");
+
+        editor.Render(parameters => parameters.Add(component => component.Value, null));
+
+        var answer = Assert.Single(_module.Invocations["answerInput"]);
+        Assert.Equal(string.Empty, answer.Arguments[1]);
+        Assert.Equal("\n\n", answer.Arguments[2]);
+    }
+
     [Theory]
     [InlineData(LyraHtmlEditorAction.Bold, "<strong>", "</strong>")]
     [InlineData(LyraHtmlEditorAction.Italic, "<em>", "</em>")]
