@@ -319,7 +319,7 @@ public partial class LyraAutocomplete<TValue>
         {
             var (completed, results) = await CancellableOperation.RunAsync(async cancel =>
             {
-                await Task.Delay(delay < TimeSpan.Zero ? TimeSpan.Zero : delay, cancel);
+                await Task.Delay(delay < TimeSpan.Zero ? TimeSpan.Zero : delay, Clock, cancel);
                 // A search that answers with nothing at all lists nothing, as one that answers with an empty list.
                 return await Search!(text, cancel) ?? Array.Empty<LyraOption<TValue>>();
             }, token);
