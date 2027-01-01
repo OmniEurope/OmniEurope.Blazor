@@ -4,7 +4,6 @@ Notable changes to this project are documented here, following the Keep a Change
 
 ## [Unreleased]
 
-## [1.3.0] - 2027-01-01
 ### Added
 
 - `CommitDomAsync()` on `LyraCodeEditor`, `LyraDiffViewer` and `LyraMailTemplateEditor`, as on `LyraHtmlEditor`: takes in
@@ -39,6 +38,28 @@ Notable changes to this project are documented here, following the Keep a Change
 - Ctrl+Z in an editor kept for the next record no longer brings the text of the former one, in `LyraHtmlEditor`,
   `LyraMailTemplateEditor` and the Monaco of `LyraCodeEditor` bound to a member of the record (`@bind-Value="current.Text"`), when the
   two texts differ. Bound to a member of the page, the editor cannot tell: give it a `@key` of the record.
+
+### Upgrading
+
+No change is needed for the last words to survive a navigation, a press, a shortcut or a lock. Check four things:
+
+- A page that shows several records one after the other in the same editor sets `@key` to the record (`@key="record.Id"`).
+  Without it, two records with the same text, empty ones included, are one record for the editor: the last words typed in
+  the first go to the second.
+- A page that shows another record, changes the `@key` or removes the editor by code, on a timer or a message of the
+  server, awaits `CommitDomAsync()` of the editor first. Otherwise the last words are kept only when the editor is bound to a member
+  of the record, through a variable that still names it (`var edited = current;` in the markup, then
+  `@bind-Value="edited.Text"`, or `ModifiedExpression="() => edited.Text"` beside a `ModifiedChanged` written by hand).
+  They are dropped as before in the other cases, now with a warning in the log.
+- In that last case `ValueChanged` and `ModifiedChanged` are raised just after the removal. A callback that uses what the
+  page already released or set to null then throws: the text is not taken, and the exception is logged as an error.
+- A module of the host (`InteropModulePath`) returns the pending text from `dispose` and `disposeDiff`, exports
+  `takePending` and `takePendingDiff` for `CommitDomAsync()`, follows the last two arguments of
+  `setValue(host, value, anotherRecord, answered)` and the last one of `setDiff(host, original, modified, answered)`
+  (`docs/editor-components.md`, "When typed text reaches the host"), and reports the text of its own frame on a navigation. Without it,
+  the text is lost at the removal and at a navigation, as before.
+
+## [1.3.0] - 2027-01-01
 
 ### Changed
 
@@ -75,26 +96,6 @@ What an application sees after the version change alone, with its grids written 
 - A test or a style sheet that looks for the export buttons under `.lyra-data-grid__bar--header` now finds them
   under `.lyra-data-grid__bar--footer`.
 - A project that pins `HtmlSanitizer` itself below 11.0.113 must raise it, or its restore fails with NU1605.
-
-### Upgrading
-
-No change is needed for the last words to survive a navigation, a press, a shortcut or a lock. Check four things:
-
-- A page that shows several records one after the other in the same editor sets `@key` to the record (`@key="record.Id"`).
-  Without it, two records with the same text, empty ones included, are one record for the editor: the last words typed in
-  the first go to the second.
-- A page that shows another record, changes the `@key` or removes the editor by code, on a timer or a message of the
-  server, awaits `CommitDomAsync()` of the editor first. Otherwise the last words are kept only when the editor is bound to a member
-  of the record, through a variable that still names it (`var edited = current;` in the markup, then
-  `@bind-Value="edited.Text"`, or `ModifiedExpression="() => edited.Text"` beside a `ModifiedChanged` written by hand).
-  They are dropped as before in the other cases, now with a warning in the log.
-- In that last case `ValueChanged` and `ModifiedChanged` are raised just after the removal. A callback that uses what the
-  page already released or set to null then throws: the text is not taken, and the exception is logged as an error.
-- A module of the host (`InteropModulePath`) returns the pending text from `dispose` and `disposeDiff`, exports
-  `takePending` and `takePendingDiff` for `CommitDomAsync()`, follows the last two arguments of
-  `setValue(host, value, anotherRecord, answered)` and the last one of `setDiff(host, original, modified, answered)`
-  (`docs/editor-components.md`, "When typed text reaches the host"), and reports the text of its own frame on a navigation. Without it,
-  the text is lost at the removal and at a navigation, as before.
 
 ## [1.2.0] - 2026-12-25
 
