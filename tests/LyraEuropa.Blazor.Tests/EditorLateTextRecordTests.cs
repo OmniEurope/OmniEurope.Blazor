@@ -692,6 +692,23 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         Assert.Equal("<p>twoa</p>", _runtime.Module.ArgumentsOf(AnswerCall(kind))[kind == Editor.Source ? 2 : 3]);
     }
 
+    /// <summary>The same when the older text came from a command of the editor (bold, a table), not from the keyboard.</summary>
+    [Fact]
+    public async Task TheAnswerToTheTextOfACommand_LosesNothingTypedSince()
+    {
+        var page = await OpenAsync(Editor.Source, Binding.Current, new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        await page.InvokeAsync(() => page.FindComponent<LyraHtmlEditor>().Instance.CommitAsync("<p><strong>two</strong></p>"));
+        await ReportAsync(page, Editor.Source, "<p><strong>two</strong>a</p>");
+
+        var answer = new Entry(2, Loaded("<p><strong>two</strong></p>"));
+        page.Render(parameters => parameters.Add(component => component.Records, [answer]));
+        await InTimeAsync(_runtime.Module.Called("answerInput"));
+        await ReportAsync(page, Editor.Source, "<p><strong>two</strong>ab</p>");
+
+        Assert.Equal("<p><strong>two</strong>ab</p>", answer.Text);
+        Assert.Empty(_log);
+    }
+
     /// <summary>
     /// The text the page showed first, which an undo brought back for a moment, is not one of those: the page puts it back to
     /// cancel, or shows another record that holds it. It takes the place of what is on screen, whatever was typed since.

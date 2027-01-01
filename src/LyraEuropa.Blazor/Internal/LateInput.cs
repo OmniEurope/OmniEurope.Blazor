@@ -247,19 +247,14 @@ internal sealed class LateInput(bool markup = false)
     /// <param name="text">The text, as the host gets it.</param>
     /// <param name="raise">What gives it.</param>
     /// <param name="sent">The text as the script sent it, when it is not the same.</param>
-    /// <param name="typed">Whether the reader typed it; false for an undo or a command, which may bring the text of a former record back.</param>
-    internal Task GiveAsync(string text, Func<Task> raise, string? sent = null, bool typed = true)
+    internal Task GiveAsync(string text, Func<Task> raise, string? sent = null)
     {
         _written = text;
         // What the page answered before is older than this text.
         _answered = null;
         _last = sent ?? text;
         _lastMark = TextMark.Of(text, markup);
-        if (typed)
-        {
-            _taken.Add((Clock.GetTimestamp(), _lastMark));
-        }
-
+        _taken.Add((Clock.GetTimestamp(), _lastMark));
         var change = raise();
         var (owner, value, _) = Read(_field);
         if (text.Length > 0 && ReferenceEquals(value, text))
@@ -271,15 +266,14 @@ internal sealed class LateInput(bool markup = false)
     }
 
     /// <summary>The same for a value the editor sets itself, whose handler it does not wait for.</summary>
-    internal void Give(string text, Action set, string? sent = null, bool typed = true) => _ = GiveAsync(
+    internal void Give(string text, Action set, string? sent = null) => _ = GiveAsync(
         text,
         () =>
         {
             set();
             return Task.CompletedTask;
         },
-        sent,
-        typed);
+        sent);
 
     /// <summary>
     /// Hands <paramref name="text"/> to the host once the editor is removed, and waits for its handler: <paramref name="raise"/>
