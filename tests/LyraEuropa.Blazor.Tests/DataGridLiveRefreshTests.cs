@@ -1,5 +1,6 @@
 using Bunit;
 using LyraEuropa.Blazor.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LyraEuropa.Blazor.Tests;
 
@@ -59,14 +60,19 @@ public sealed class DataGridLiveRefreshTests : LyraBunitContext
     [Fact]
     public async Task NewRowMark_WearsOffAfterTheHighlightDuration()
     {
+        var clock = new ManualTimeProvider();
+        Services.AddSingleton<TimeProvider>(clock);
         var rows = new List<Row> { new(1, "alpha") };
         var grid = RenderLoadingFrom(rows, TimeSpan.FromMilliseconds(80), keyed: true);
 
         rows.Add(new Row(2, "beta"));
         await grid.InvokeAsync(() => grid.Instance.RefreshAsync());
+        clock.Advance(TimeSpan.FromMilliseconds(79));
+        grid.Render();
         Assert.Single(grid.FindAll($"tbody tr.{NewRow}"));
 
-        grid.WaitForAssertion(() => Assert.Empty(grid.FindAll($"tbody tr.{NewRow}")), TimeSpan.FromSeconds(2));
+        clock.Advance(TimeSpan.FromMilliseconds(1));
+        grid.WaitForAssertion(() => Assert.Empty(grid.FindAll($"tbody tr.{NewRow}")));
     }
 
     [Fact]

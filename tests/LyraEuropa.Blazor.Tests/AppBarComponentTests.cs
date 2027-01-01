@@ -1,6 +1,7 @@
 using Bunit;
 using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LyraEuropa.Blazor.Tests;
 
@@ -137,18 +138,25 @@ public sealed class AppBarComponentTests : LyraBunitContext
 
     // ---- LyraTextBox.Debounce ----
 
-    [Fact(Skip = "Intermittent: the 150 ms debounce runs on the system clock and a loaded suite let the first keystroke raise; see docs/tests/disabled-tests.md")]
+    [Fact]
     public async Task TextBoxDebounce_RaisesOnlyTheLastValue_AfterThePause()
     {
+        var clock = new ManualTimeProvider();
+        Services.AddSingleton<TimeProvider>(clock);
         var raised = new List<string>();
         var box = RenderRaisingTextBox(raised, TimeSpan.FromMilliseconds(150));
 
         var input = box.Find("input");
         var first = input.InputAsync(new ChangeEventArgs { Value = "a" });
+        clock.Advance(TimeSpan.FromMilliseconds(149));
         var second = input.InputAsync(new ChangeEventArgs { Value = "ab" });
+        clock.Advance(TimeSpan.FromMilliseconds(149));
         var third = input.InputAsync(new ChangeEventArgs { Value = "abc" });
+        clock.Advance(TimeSpan.FromMilliseconds(149));
 
+        Assert.Equal(1, clock.Pending);
         Assert.Empty(raised);
+        clock.Advance(TimeSpan.FromMilliseconds(1));
         await Task.WhenAll(first, second, third);
         Assert.Equal(["abc"], raised);
     }

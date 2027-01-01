@@ -154,7 +154,7 @@ public partial class LyraTextBox
         var pending = _debounce = new CancellationTokenSource();
         try
         {
-            await Task.Delay(Debounce, pending.Token);
+            await Task.Delay(Debounce, Clock, pending.Token);
         }
         catch (TaskCanceledException)
         {

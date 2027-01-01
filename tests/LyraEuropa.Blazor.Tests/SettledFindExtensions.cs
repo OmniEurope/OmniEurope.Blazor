@@ -1,6 +1,8 @@
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using System.Runtime.CompilerServices;
 
 namespace LyraEuropa.Blazor.Tests;
 
@@ -17,12 +19,29 @@ namespace LyraEuropa.Blazor.Tests;
 /// </remarks>
 internal static class SettledFindExtensions
 {
+    private static readonly ConditionalWeakTable<IElement, BunitContext> Contexts = [];
+
     public static IElement Find<TComponent>(this IRenderedComponent<TComponent> component, string cssSelector)
         where TComponent : IComponent =>
-        component.InvokeAsync(() => RenderedComponentExtensions.Find(component, cssSelector)).GetAwaiter().GetResult();
+        Remember(component, component.InvokeAsync(() => RenderedComponentExtensions.Find(component, cssSelector)).GetAwaiter().GetResult());
 
     public static TElement Find<TComponent, TElement>(this IRenderedComponent<TComponent> component, string cssSelector)
         where TComponent : IComponent
         where TElement : class, IElement =>
-        component.InvokeAsync(() => RenderedComponentExtensions.Find<TComponent, TElement>(component, cssSelector)).GetAwaiter().GetResult();
+        Remember(component, component.InvokeAsync(() => RenderedComponentExtensions.Find<TComponent, TElement>(component, cssSelector)).GetAwaiter().GetResult());
+
+    /// <summary>
+    /// The context an element was rendered in. It is never read from an element <c>Find</c> gave: reading anything of it
+    /// searches it again after a render, and off the dispatcher another render can then escape it, as described above.
+    /// </summary>
+    internal static BunitContext? ContextOf(IElement element) =>
+        Contexts.TryGetValue(element, out var context) ? context : element.Owner?.Context.GetService<BunitContext>();
+
+    private static TElement Remember<TComponent, TElement>(IRenderedComponent<TComponent> component, TElement element)
+        where TComponent : IComponent
+        where TElement : class, IElement
+    {
+        Contexts.AddOrUpdate(element, component.Services.GetRequiredService<BunitContext>());
+        return element;
+    }
 }

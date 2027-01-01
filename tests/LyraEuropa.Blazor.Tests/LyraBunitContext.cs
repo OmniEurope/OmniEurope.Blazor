@@ -13,6 +13,10 @@ public abstract class LyraBunitContext : BunitContext
 {
     private bool _rendererInfoSet;
 
+    // How long WaitForAssertion and WaitForElement wait before they call it a hang. They return as soon as the condition
+    // holds; the second bUnit allows by default is less than a loaded two-processor machine may take to give a thread its turn.
+    static LyraBunitContext() => DefaultWaitTimeout = TimeSpan.FromSeconds(10);
+
     protected LyraBunitContext()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;

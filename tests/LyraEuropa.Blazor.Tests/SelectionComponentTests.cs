@@ -2,6 +2,7 @@ using Bunit;
 using LyraEuropa.Blazor.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LyraEuropa.Blazor.Tests;
 
@@ -317,23 +318,26 @@ public sealed class SelectionComponentTests : LyraBunitContext
     }
 
     [Fact]
-    // The three inputs must land inside one debounce window: 100 ms was crossed on a loaded machine (two
-    // searches counted), so the window is wide enough for any scheduler and the wait longer than it.
     public async Task Autocomplete_DebouncesRapidInputsAndSearchesOnlyTheLatestTerm()
     {
+        var clock = new ManualTimeProvider();
+        Services.AddSingleton<TimeProvider>(clock);
         var form = Render<SelectionTestHost>(parameters => parameters.Add(component => component.Debounce, TimeSpan.FromMilliseconds(500)));
 
         var input = form.Find("#autocomplete");
         var first = input.InputAsync(new ChangeEventArgs { Value = "a" });
+        clock.Advance(TimeSpan.FromMilliseconds(499));
         var second = input.InputAsync(new ChangeEventArgs { Value = "al" });
+        clock.Advance(TimeSpan.FromMilliseconds(499));
         var third = input.InputAsync(new ChangeEventArgs { Value = "alp" });
+        clock.Advance(TimeSpan.FromMilliseconds(499));
+        Assert.Equal(0, form.Instance.SearchCount);
+
+        clock.Advance(TimeSpan.FromMilliseconds(1));
         await Task.WhenAll(first, second, third);
 
-        form.WaitForAssertion(() =>
-        {
-            Assert.Equal(1, form.Instance.SearchCount);
-            Assert.Equal("alp", form.Instance.LastSearch);
-        }, TimeSpan.FromSeconds(3));
+        Assert.Equal(1, form.Instance.SearchCount);
+        Assert.Equal("alp", form.Instance.LastSearch);
     }
 
     [Fact]
