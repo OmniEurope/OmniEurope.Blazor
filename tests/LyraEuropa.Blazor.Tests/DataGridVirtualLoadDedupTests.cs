@@ -129,5 +129,43 @@ public sealed class DataGridVirtualLoadDedupTests : LyraBunitContext
         Assert.Equal(2, calls);
     }
 
+    /// <summary>
+    /// The reader clicks Retry while the failed load is not over: the host is still taking in the failure, and the grid has
+    /// more to do after it. The click counts at once, and the end of the failed load leaves the new one alone.
+    /// </summary>
+    [Theory]
+    [InlineData(LyraDataGridScrollMode.Virtual)]
+    [InlineData(LyraDataGridScrollMode.Paged)]
+    public async Task A_retry_while_the_failure_is_still_being_reported_asks_again(LyraDataGridScrollMode mode)
+    {
+        var answers = new List<TaskCompletionSource<LyraDataGridResult<Row>>>();
+        var reported = new TaskCompletionSource();
+        var grid = Render<LyraDataGrid<Row>>(parameters => parameters
+            .Add(component => component.ScrollMode, mode)
+            .Add(component => component.Columns, (RenderFragment)(builder => DataGridTestSetup.PropertyColumn<Row>(builder, 0, nameof(Row.Name), "Nom")))
+            .Add(component => component.OnLoadError, _ => reported.Task)
+            .Add(component => component.Load, _ =>
+            {
+                var answer = new TaskCompletionSource<LyraDataGridResult<Row>>();
+                answers.Add(answer);
+                return answer.Task;
+            }));
+        grid.WaitForAssertion(() => Assert.Single(answers));
+        await grid.InvokeAsync(() => answers[0].SetException(new InvalidOperationException("down")));
+        grid.WaitForAssertion(() =>
+        {
+            grid.Render();
+            Assert.Single(grid.FindAll(".lyra-data-grid__state button"));
+        });
+
+        grid.Find(".lyra-data-grid__state button").Click();
+        Assert.Equal(2, answers.Count);
+
+        await grid.InvokeAsync(reported.SetResult);
+        await grid.InvokeAsync(() => answers[1].SetResult(new LyraDataGridResult<Row>([new Row("Alice")], 1)));
+        grid.WaitForAssertion(() => Assert.Contains("Alice", grid.Find("tbody").TextContent, StringComparison.Ordinal));
+        Assert.Equal(2, answers.Count);
+    }
+
     private sealed record Row(string Name);
 }
