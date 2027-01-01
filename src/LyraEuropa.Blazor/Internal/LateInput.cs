@@ -40,9 +40,11 @@ internal sealed class LateInput(bool markup = false)
     private static readonly TimeSpan AnswerDelay = TimeSpan.FromSeconds(30);
     // The texts the reader typed, as the host was given them, since the page last showed another one.
     private readonly List<(long At, TextMark Mark)> _taken = [];
-    // The text the page last showed by itself.
-    private TextMark? _own;
-    // The last of them, or the last one seen since, as the script sent it.
+    // The last texts the page showed by itself, the first one included.
+    private const int OwnTexts = 8;
+    private readonly List<TextMark> _own = [];
+    // The last text the editor gave the host, and the same, or the one seen since, as the script sent it.
+    private TextMark _lastMark;
     private string? _last;
     // The answer of the page still to be given to the script: the text it answers.
     private string? _answered;
@@ -74,7 +76,11 @@ internal sealed class LateInput(bool markup = false)
     /// <param name="current">The value of the editor.</param>
     internal bool Follow(LambdaExpression? field, string? current)
     {
-        _own ??= TextMark.Of(current, markup);
+        if (_own.Count == 0)
+        {
+            _own.Add(TextMark.Of(current, markup));
+        }
+
         _field = field is null ? null : WithoutConversion(field.Body) as MemberExpression;
         var (owner, value, _) = Read(_field);
         var another = _owner is not null && IsRecord(_owner) && !ReferenceEquals(owner, _owner)
@@ -107,7 +113,12 @@ internal sealed class LateInput(bool markup = false)
         _asked++;
         _warned = false;
         _taken.Clear();
-        _own = TextMark.Of(value, markup);
+        if (_own.Count == OwnTexts)
+        {
+            _own.RemoveAt(0);
+        }
+
+        _own.Add(TextMark.Of(value, markup));
         _last = null;
         return false;
     }
@@ -156,28 +167,27 @@ internal sealed class LateInput(bool markup = false)
     {
         var since = Clock.GetTimestamp();
         _taken.RemoveAll(text => Clock.GetElapsedTime(text.At, since) > AnswerDelay);
-        if (_taken.Count == 0)
+        if (_last is null)
         {
             return null;
         }
 
         var mark = TextMark.Of(value, markup);
-        var last = _taken[^1].Mark;
-        // An empty text answers the last one only: it is also that of any new record. So does the text the page showed first, typed
-        // again by an undo: the page puts it back to cancel, and the next record may hold it too.
-        var older = !mark.Blank && mark.Loose != _own?.Loose;
-        if (older && mark.Exact != last.Exact && _taken.Exists(text => text.Mark.Exact == mark.Exact))
+        // An empty text answers the last one only: it is also that of any new record. So does a text the page showed by
+        // itself, typed again by an undo: the page puts it back to cancel, and the next record may hold it too.
+        var older = !mark.Blank && !_own.Exists(own => own.Loose == mark.Loose);
+        if (older && mark.Exact != _lastMark.Exact && _taken.Exists(text => text.Mark.Exact == mark.Exact))
         {
             return value;
         }
 
-        return mark.Loose == last.Loose ? _last : older && _taken.Exists(text => text.Mark.Loose == mark.Loose) ? value : null;
+        return mark.Loose == _lastMark.Loose ? _last : older && _taken.Exists(text => text.Mark.Loose == mark.Loose) ? value : null;
     }
 
     /// <summary>Notes the text on screen, as the script sent it, when it is what the host already has.</summary>
     internal void Seen(string text)
     {
-        if (!Replacing && _taken.Count > 0)
+        if (!Replacing && _last is not null)
         {
             _last = text;
         }
@@ -237,13 +247,19 @@ internal sealed class LateInput(bool markup = false)
     /// <param name="text">The text, as the host gets it.</param>
     /// <param name="raise">What gives it.</param>
     /// <param name="sent">The text as the script sent it, when it is not the same.</param>
-    internal Task GiveAsync(string text, Func<Task> raise, string? sent = null)
+    /// <param name="typed">Whether the reader typed it; false for an undo or a command, which may bring the text of a former record back.</param>
+    internal Task GiveAsync(string text, Func<Task> raise, string? sent = null, bool typed = true)
     {
         _written = text;
         // What the page answered before is older than this text.
         _answered = null;
         _last = sent ?? text;
-        _taken.Add((Clock.GetTimestamp(), TextMark.Of(text, markup)));
+        _lastMark = TextMark.Of(text, markup);
+        if (typed)
+        {
+            _taken.Add((Clock.GetTimestamp(), _lastMark));
+        }
+
         var change = raise();
         var (owner, value, _) = Read(_field);
         if (text.Length > 0 && ReferenceEquals(value, text))
@@ -255,14 +271,15 @@ internal sealed class LateInput(bool markup = false)
     }
 
     /// <summary>The same for a value the editor sets itself, whose handler it does not wait for.</summary>
-    internal void Give(string text, Action set, string? sent = null) => _ = GiveAsync(
+    internal void Give(string text, Action set, string? sent = null, bool typed = true) => _ = GiveAsync(
         text,
         () =>
         {
             set();
             return Task.CompletedTask;
         },
-        sent);
+        sent,
+        typed);
 
     /// <summary>
     /// Hands <paramref name="text"/> to the host once the editor is removed, and waits for its handler: <paramref name="raise"/>

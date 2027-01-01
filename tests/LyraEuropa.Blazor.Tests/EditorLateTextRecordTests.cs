@@ -395,9 +395,9 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
     /// The same, for a text typed before the page showed another one. In the source face, Blazor draws the next text and the
     /// event names the render whose text area it was typed in; in the others, whatever comes before the script answered is one.
     /// </summary>
-    private Task ReportOverTheFormerAsync(IRenderedComponent<RecordPage> page, Editor kind, string text) =>
+    private Task ReportOverTheFormerAsync(IRenderedComponent<RecordPage> page, Editor kind, string text, int former = 0) =>
         kind == Editor.Source
-            ? page.InvokeAsync(() => page.FindComponent<LyraHtmlEditor>().Instance.HandleSourceInputAsync(0, text))
+            ? page.InvokeAsync(() => page.FindComponent<LyraHtmlEditor>().Instance.HandleSourceInputAsync(former, text))
             : ReportAsync(page, kind, text);
 
     public static TheoryData<Editor, Binding, string> KeptEditors
@@ -723,6 +723,36 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         {
             Assert.Equal(true, arguments[2]);
         }
+    }
+
+    /// <summary>
+    /// The same for the first text once the page showed another one since: with a member of the page, Monaco keeps the undo
+    /// steps of the former record, whose text a Ctrl+Z then types in the next one.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Editors))]
+    public async Task AFormerTextOfThePage_BroughtBackByAnUndo_IsAnotherText(Editor kind)
+    {
+        var (first, second) = (new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        var page = await OpenAsync(kind, Binding.PageField, first, second);
+        page.Instance.KeepsTheEditor = true;
+        page.Render();
+        ShowRecordOne(page);
+        await InTimeAsync(_runtime.Module.Called(ShowCall(kind)));
+
+        foreach (var text in new[] { "<p>two</p>", "<p>onex</p>" })
+        {
+            await ReportAsync(page, kind, text);
+        }
+
+        var shown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _runtime.Module.Gates[ShowCall(kind)] = shown;
+        page.Render(parameters => parameters.Add(component => component.Id, 2));
+        await ReportOverTheFormerAsync(page, kind, "<p>oney</p>", former: 1);
+        shown.SetResult();
+
+        Assert.Equal("<p>two</p>", second.Text);
+        Assert.Equal("<p>onex</p>", first.Text);
     }
 
     /// <summary>

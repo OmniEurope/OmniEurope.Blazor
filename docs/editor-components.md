@@ -192,7 +192,7 @@ not send each key: the text goes up once the typing paused (250 ms in the visual
   Blazor's `InputBase` does not wait for it.
 - **A value the page gives to the same editor** is one of two things, told by its text alone: a new object proves nothing,
   since a save often answers with one.
-  - **An answer** is a text the reader typed in the last 30 seconds, or the same text with other white space or other letter case (what
+  - **An answer** is the last text exchanged, or one the reader typed in the last 30 seconds, or the same text with other white space or other letter case (what
     a server does when it trims a text, adds a final new line or puts an upper case letter). The record is the same one,
     whatever the binding, and nothing typed is dropped. The editor shows the answer when the reader typed nothing since, with the
     caret between the same letters and Ctrl+Z still working. Otherwise **the letters stay where they are and the correction is not
@@ -205,7 +205,7 @@ not send each key: the text goes up once the typing paused (250 ms in the visual
   has lost the last letters while the screen shows them: the editor sends them again at the next pause, a shortcut or a
   press. `ValueChanged` may then receive a text it already received, because the page replaced it meanwhile. Two cases
   show the older text instead, since the page may be cancelling: the reader has left the editor (a press on a Cancel
-  button), or it is the text the page showed first. **A Cancel by a shortcut, that keeps the focus in the editor and
+  button), or the page showed it by itself before (the text of the record as it was loaded). **A Cancel by a shortcut, that keeps the focus in the editor and
   puts back a text typed less than 30 seconds ago**, is taken for a slow answer: change the `@key` of the editor there.
 - **Limit: a correction that changes more than white space and letter case** (a word replaced, a bad tag removed by the server) is
   another text: it is shown, and the letters typed after the text it corrects are dropped with a warning. The package cannot tell

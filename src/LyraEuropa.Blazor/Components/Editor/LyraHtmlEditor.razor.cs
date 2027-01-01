@@ -614,7 +614,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         else
         {
             _knownValue = value;
-            Late.Give(value, () => CurrentValue = value, sent);
+            Late.Give(value, () => CurrentValue = value, sent, typed: sent is not null);
         }
     }
 
