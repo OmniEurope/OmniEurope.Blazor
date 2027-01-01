@@ -270,7 +270,7 @@ public sealed class ChartLayoutTests : LyraBunitContext
             var xs = chart.FindAll(".lyra-chart__axis--category text").Select(label => Number(label, "x")).ToList();
             Assert.Equal(10, xs.Count);
             Assert.All(xs.Zip(xs.Skip(1)), pair => Assert.True(
-                pair.Second - pair.First >= (5 * LyraChartContext.CharacterWidth * LyraChartContext.WideAxisFontSize / LyraChartContext.FontSize) + 1.5));
+                pair.Second - pair.First >= (5 * ChartTextWidth.CharacterWidth * LyraChartContext.WideAxisFontSize / ChartSizes.FontSize) + 1.5));
         });
 
         var css = StylesheetSource.Read();
@@ -294,7 +294,7 @@ public sealed class ChartLayoutTests : LyraBunitContext
             Assert.Equal("30/09", labels[^1].TextContent);
             // Five characters of 1.7 units each, plus a gap: no two drawn labels can touch.
             var xs = labels.Select(label => Number(label, "x")).ToList();
-            Assert.All(xs.Zip(xs.Skip(1)), pair => Assert.True(pair.Second - pair.First >= (5 * LyraChartContext.CharacterWidth) + 1.5));
+            Assert.All(xs.Zip(xs.Skip(1)), pair => Assert.True(pair.Second - pair.First >= (5 * ChartTextWidth.CharacterWidth) + 1.5));
         });
     }
 

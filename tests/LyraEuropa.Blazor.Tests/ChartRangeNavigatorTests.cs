@@ -300,7 +300,7 @@ public sealed class ChartRangeNavigatorTests : LyraBunitContext
         var boxes = chart.FindAll(".lyra-range-navigator__ticks text").Select(text =>
         {
             var x = Number(text, "x");
-            var length = text.TextContent.Length * LyraChartContext.CharacterWidth;
+            var length = text.TextContent.Length * ChartTextWidth.CharacterWidth;
             var left = text.GetAttribute("text-anchor") switch { "middle" => x - (length / 2), "end" => x - length, _ => x };
             return (Text: text.TextContent, Left: left, Right: left + length);
         }).ToArray();

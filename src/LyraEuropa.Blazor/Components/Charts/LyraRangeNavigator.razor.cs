@@ -195,7 +195,7 @@ public partial class LyraRangeNavigator : IDisposable, IAsyncDisposable
     // The size of the graduations in their drawing: the chart's, or larger once the navigator is measured and
     // shown so small that they would not be read.
     private double TickTextSize => ChartDrawingSize.TextSize(
-        LyraChartContext.FontSize, LyraChartContext.MinimumTextPixels, _ticksPixels / TicksWidth, 20);
+        ChartSizes.FontSize, ChartSizes.MinimumTextPixels, _ticksPixels / TicksWidth, 20);
 
     // The graduations are drawn in the units of the chart's drawing, as wide as it (100 for a square
     // chart, more for a wide one), so their text matches the axis text of the chart. Only read while the

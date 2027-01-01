@@ -123,7 +123,7 @@ public partial class LyraSeriesDataLabels
     }
 
     // The size of the chart's text, and the estimated width of a label written at it.
-    private double TextSize => ChartContext?.TextSize ?? LyraChartContext.FontSize;
+    private double TextSize => ChartContext?.TextSize ?? ChartSizes.FontSize;
 
     private double Width(string text) => ChartTextWidth.Of(text, TextSize);
 

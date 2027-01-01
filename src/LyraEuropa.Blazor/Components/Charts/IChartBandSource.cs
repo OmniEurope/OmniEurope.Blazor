@@ -7,7 +7,7 @@ namespace LyraEuropa.Blazor.Components;
 internal interface IChartBandSource
 {
     /// <summary>The series shown in the plot, in registration order.</summary>
-    IEnumerable<LyraChartContext.SeriesRegistration> DrawnSeries { get; }
+    IEnumerable<ChartSeriesRegistration> DrawnSeries { get; }
 
     /// <summary>The index of the first shown category.</summary>
     int FirstCategory { get; }
@@ -28,7 +28,7 @@ internal interface IChartBandSource
     double PlotBottom { get; }
 
     /// <summary>The registration of the series drawn by <paramref name="owner"/>.</summary>
-    LyraChartContext.SeriesRegistration GetSeries(object owner);
+    ChartSeriesRegistration GetSeries(object owner);
 
     /// <summary>Whether category <paramref name="index"/> is shown.</summary>
     bool InRange(int index);

@@ -78,7 +78,7 @@ internal sealed class ChartBandLayout(IChartBandSource chart)
     /// own place, and all the series of the shared kind (the stacked ones) take a single place, where
     /// the first of them appears.
     /// </summary>
-    private (int Slot, int Slots) SlotOf(LyraChartContext.SeriesRegistration series, LyraChartSeriesKind separate, LyraChartSeriesKind shared)
+    private (int Slot, int Slots) SlotOf(ChartSeriesRegistration series, LyraChartSeriesKind separate, LyraChartSeriesKind shared)
     {
         var slot = 0;
         var slots = 0;
@@ -125,7 +125,7 @@ internal sealed class ChartBandLayout(IChartBandSource chart)
         return (start + (size * 0.05), size * 0.9);
     }
 
-    private double StackBaseline(LyraChartContext.SeriesRegistration current, int index, double value)
+    private double StackBaseline(ChartSeriesRegistration current, int index, double value)
     {
         var baseline = 0d;
         foreach (var series in chart.DrawnSeries)

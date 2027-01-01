@@ -17,9 +17,6 @@ internal sealed class LyraChartContext : IChartBandSource
 
     internal const double TimeSeriesAspectRatio = 2;
 
-    /// <summary>Font size of every chart text, in view-box units (the stylesheet's 3px).</summary>
-    internal const double FontSize = 3;
-
     /// <summary>The name under which a chart hands its layout to the HTML parts of its <c>FooterContent</c>.</summary>
     internal const string FooterName = "LyraChartFooter";
 
@@ -29,15 +26,6 @@ internal sealed class LyraChartContext : IChartBandSource
     /// thinned for that size.
     /// </summary>
     internal const double WideAxisFontSize = 4.5;
-
-    /// <summary>The smallest size a chart text is drawn at on screen, in CSS pixels, once the drawing is measured.</summary>
-    internal const double MinimumTextPixels = 12;
-
-    /// <summary>
-    /// The height, in CSS pixels, a measured drawing keeps: a wide chart in a narrow card is drawn less wide than
-    /// asked rather than lower than this, so that its text leaves room to its plot.
-    /// </summary>
-    internal const double MinimumDrawingPixels = 176;
 
     private readonly ChartDrawingSize _drawing = new();
     private readonly ChartAnnotations _annotations = new();
@@ -49,22 +37,19 @@ internal sealed class LyraChartContext : IChartBandSource
     internal bool IsMeasured => _drawing.IsMeasured;
 
     /// <summary>
-    /// The size of the chart text in view box units: <see cref="FontSize"/>, or more when the drawing is shown so
-    /// small that it would render under <see cref="MinimumTextPixels"/>.
+    /// The size of the chart text in view box units: <see cref="ChartSizes.FontSize"/>, or more when the drawing is shown so
+    /// small that it would render under <see cref="ChartSizes.MinimumTextPixels"/>.
     /// </summary>
-    internal double TextSize => IsMeasured ? _drawing.TextSize(ViewWidth) : FontSize;
+    internal double TextSize => IsMeasured ? _drawing.TextSize(ViewWidth) : ChartSizes.FontSize;
 
     /// <summary>The size of the axis text: not measured, the larger one the stylesheet gives a wide chart on a phone.</summary>
-    internal double AxisFontSize => IsMeasured ? TextSize : IsWide ? WideAxisFontSize : FontSize;
+    internal double AxisFontSize => IsMeasured ? TextSize : IsWide ? WideAxisFontSize : ChartSizes.FontSize;
 
     /// <summary>The room kept between two names written in a row, in view box units.</summary>
     internal const double LabelGap = 1.5;
 
     /// <summary>The room a category name of horizontal bars has left of the plot.</summary>
     internal double BarNameRoom => PlotLeft - ViewLeft - VerticalTitleRoom - 1.5;
-
-    /// <summary>Estimated advance of one character of a text of <paramref name="size"/> view box units.</summary>
-    internal static double CharacterWidthAt(double size) => CharacterWidth * size / FontSize;
 
     /// <summary>
     /// Takes the width the page shows the drawing at, and the height ceiling of its stylesheet (0 for none), both in
@@ -78,13 +63,6 @@ internal sealed class LyraChartContext : IChartBandSource
             Changed?.Invoke();
         }
     }
-
-    /// <summary>
-    /// Estimated advance of one character at <see cref="FontSize"/>: 0.57 em, a little above the
-    /// average glyph of a sans-serif face, so an estimate errs towards more room. A text of wide letters takes more
-    /// (<see cref="ChartTextWidth"/>).
-    /// </summary>
-    internal const double CharacterWidth = 1.7;
 
     /// <summary>The legend column right of the plot, from the plot's edge to the view box's edge.</summary>
     private const double DefaultLegendColumn = 24;
@@ -102,7 +80,7 @@ internal sealed class LyraChartContext : IChartBandSource
 
     /// <summary>
     /// Width over height of the drawing: the one asked for, less wide when a measured drawing would otherwise be
-    /// lower than <see cref="MinimumDrawingPixels"/> (its ceiling, when that is lower still).
+    /// lower than <see cref="ChartSizes.MinimumDrawingPixels"/> (its ceiling, when that is lower still).
     /// </summary>
     internal double AspectRatio => _drawing.AspectRatio(RequestedAspectRatio);
 
@@ -236,7 +214,7 @@ internal sealed class LyraChartContext : IChartBandSource
         }
     }
 
-    private readonly List<SeriesRegistration> _series = [];
+    private readonly List<ChartSeriesRegistration> _series = [];
     private readonly Dictionary<object, (double Minimum, double Maximum)> _valueAxes = [];
     private readonly Dictionary<object, int> _automaticValueAxes = [];
     private readonly Dictionary<object, Func<double, string>> _valueFormats = [];
@@ -425,11 +403,11 @@ internal sealed class LyraChartContext : IChartBandSource
     internal const double OutOfRangeY = -1000;
 
     /// <summary>A series the plot draws: not hidden, or a decoration of a series that is not hidden.</summary>
-    private bool IsDrawn(SeriesRegistration series) =>
+    private bool IsDrawn(ChartSeriesRegistration series) =>
         _hiddenColors.Count == 0
         || (series.Kind == LyraChartSeriesKind.Auxiliary ? !IsDataHidden(series.Data) : !IsHidden(series.ColorIndex));
 
-    internal IEnumerable<SeriesRegistration> DrawnSeries => _series.Where(IsDrawn);
+    internal IEnumerable<ChartSeriesRegistration> DrawnSeries => _series.Where(IsDrawn);
 
     /// <summary>Whether any series is registered, markers and data labels included: those carry tips too.</summary>
     internal bool HasSeries => _series.Count > 0;
@@ -540,7 +518,7 @@ internal sealed class LyraChartContext : IChartBandSource
             return;
         }
 
-        var registration = new SeriesRegistration(owner, kind, snapshot, title, colorIndex, colorByPoint) { IsTotal = isTotal };
+        var registration = new ChartSeriesRegistration(owner, kind, snapshot, title, colorIndex, colorByPoint) { IsTotal = isTotal };
         if (index >= 0)
         {
             _series[index] = registration;
@@ -717,7 +695,7 @@ internal sealed class LyraChartContext : IChartBandSource
 
     double IChartBandSource.PlotBottom => Bottom;
 
-    IEnumerable<SeriesRegistration> IChartBandSource.DrawnSeries => DrawnSeries;
+    IEnumerable<ChartSeriesRegistration> IChartBandSource.DrawnSeries => DrawnSeries;
 
     int IChartBandSource.FirstCategory => FirstCategory;
 
@@ -727,7 +705,7 @@ internal sealed class LyraChartContext : IChartBandSource
 
     double IChartBandSource.PlotRight => PlotRight;
 
-    SeriesRegistration IChartBandSource.GetSeries(object owner) => GetSeries(owner);
+    ChartSeriesRegistration IChartBandSource.GetSeries(object owner) => GetSeries(owner);
 
     bool IChartBandSource.InRange(int index) => InRange(index);
 
@@ -893,7 +871,7 @@ internal sealed class LyraChartContext : IChartBandSource
         _domainsDirty = false;
     }
 
-    internal SeriesRegistration GetSeries(object owner) =>
+    internal ChartSeriesRegistration GetSeries(object owner) =>
         _series.First(item => ReferenceEquals(item.Owner, owner));
 
     private static double Ratio(double value, (double Minimum, double Maximum) domain) =>
@@ -967,16 +945,5 @@ internal sealed class LyraChartContext : IChartBandSource
         public object Owner { get; } = owner;
         public string? Title { get; } = title;
         public IReadOnlyList<LyraChartSlice> Slices { get; } = slices;
-    }
-
-    internal sealed class SeriesRegistration(object owner, LyraChartSeriesKind kind, IReadOnlyList<LyraChartPoint> data, string? title, int colorIndex, bool colorByPoint = false)
-    {
-        public object Owner { get; } = owner;
-        public LyraChartSeriesKind Kind { get; } = kind;
-        public IReadOnlyList<LyraChartPoint> Data { get; } = data;
-        public string? Title { get; } = title;
-        public int ColorIndex { get; } = colorIndex;
-        public bool ColorByPoint { get; } = colorByPoint;
-        public bool IsTotal { get; init; }
     }
 }
