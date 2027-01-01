@@ -121,6 +121,12 @@ internal sealed class RecordingModule : IJSObjectReference
     /// <summary>Calls held until released, by function name, as a call still running in the browser.</summary>
     public Dictionary<string, TaskCompletionSource> Gates { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Calls answered by the task of the test itself, by function name. Unlike <see cref="Gates"/>, nothing stands between
+    /// that task and the caller: completed on the caller's dispatcher, the caller has gone on once the completion returns.
+    /// </summary>
+    public Dictionary<string, Task> Pending { get; } = new(StringComparer.Ordinal);
+
     /// <summary>Holds the first release until it is released itself, as a release still on its way to the browser.</summary>
     public TaskCompletionSource? FirstDisposalGate { get; set; }
 
@@ -177,6 +183,11 @@ internal sealed class RecordingModule : IJSObjectReference
         if (CallFailures.TryGetValue(identifier, out var failure))
         {
             return ValueTask.FromException<TValue>(failure);
+        }
+
+        if (Pending.TryGetValue(identifier, out var pending))
+        {
+            return new ValueTask<TValue>((Task<TValue>)pending);
         }
 
         var result = Answers.TryGetValue(identifier, out var answer) ? (TValue)answer! : default(TValue)!;
