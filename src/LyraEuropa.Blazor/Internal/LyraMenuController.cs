@@ -322,6 +322,12 @@ internal sealed class LyraMenuController : IAsyncDisposable
     /// <summary>Detaches the script from a menu still open and releases the module.</summary>
     public async ValueTask DisposeAsync()
     {
+        // Several releases in turn: the limit is that of the whole disposal, not of each of them.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         _portal?.Coordinator?.Unregister(_portal.Owner);
         _disposed = true;
         if (_module is { } module)

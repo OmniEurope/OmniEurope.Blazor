@@ -185,7 +185,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
 
     /// <summary>
     /// At the removal of the editor: commits the text the script still held, then releases the script. A lost circuit
-    /// is ignored: the text went with the page.
+    /// is ignored: the text went with the page. The disposal of the editor sets the limit: a text given later is still taken.
     /// </summary>
     internal async Task ReleaseAsync()
     {
@@ -199,7 +199,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
             string? text = null;
             if (owner.CurrentMode == LyraHtmlEditorMode.Source && owner.TakesInput)
             {
-                _ = await ScriptCall.ReleaseAsync(async () => text = await TakeHeldAsync(_module));
+                _ = await ScriptCall.ReleaseToEndAsync(async () => text = await TakeHeldAsync(_module));
             }
 
             if (text is not null)
@@ -209,7 +209,7 @@ internal sealed class HtmlEditorSourceFace(IHtmlEditorHost owner, IJSRuntime jav
         }
         finally
         {
-            _ = await ScriptCall.ReleaseAsync(() => _module.DisposeAsync().AsTask());
+            _ = await ScriptCall.ReleaseToEndAsync(() => _module.DisposeAsync().AsTask());
         }
     }
 

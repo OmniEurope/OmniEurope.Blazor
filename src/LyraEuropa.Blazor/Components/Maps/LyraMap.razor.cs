@@ -319,6 +319,13 @@ public partial class LyraMap : IMapBridgeHost
     /// <returns>A task that completes when the script is released.</returns>
     public async ValueTask DisposeAsync()
     {
+        // Several releases in turn: the limit is that of the whole disposal, not of each of them.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         _disposed = true;
         await LyraScriptModule.DetachAndReleaseAsync(_moduleTask, _root);
 
@@ -328,7 +335,6 @@ public partial class LyraMap : IMapBridgeHost
         }
 
         _bridge?.Dispose();
-        GC.SuppressFinalize(this);
     }
 
     // The view the script moved to, whoever moved it: kept, then told to the host when it changed.

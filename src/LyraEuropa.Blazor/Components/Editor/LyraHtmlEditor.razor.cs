@@ -958,6 +958,13 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     /// <returns>A task that completes once everything is released.</returns>
     public async ValueTask DisposeAsync()
     {
+        // One limit for the whole disposal, not for each release: the text a slow page gives after it still reaches the host.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         _disposed = true;
         // Blazor calls only DisposeAsync on a component that has both: the form subscription of
         // InputBase is released through its own Dispose.
@@ -974,30 +981,20 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
             _released = true;
             await ReleaseToolsAsync();
         }
-
-        GC.SuppressFinalize(this);
     }
 
     // What stands around the faces, released whatever their own release came to.
     private async Task ReleaseToolsAsync()
     {
-        if (_menu is not null)
-        {
-            // Detaches the script from a menu still open and releases its module; a lost circuit is ignored there.
-            await _menu.DisposeAsync();
-        }
-
         _proofreading?.Dispose();
-
-        if (_toolbarFit is not null)
+        // A menu still open, the row limit of the toolbar with this editor's share of the tooltips, and the download script;
+        // a lost circuit is ignored by each of them.
+        foreach (var tool in new IAsyncDisposable?[] { _menu, _toolbarFit, _download })
         {
-            // Stops the row limit and releases this editor's share of the tooltips; a lost circuit is ignored there.
-            await _toolbarFit.DisposeAsync();
-        }
-
-        if (_download is not null)
-        {
-            await _download.DisposeAsync();
+            if (tool is not null)
+            {
+                await tool.DisposeAsync();
+            }
         }
     }
 }

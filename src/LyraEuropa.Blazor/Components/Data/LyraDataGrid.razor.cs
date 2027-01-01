@@ -1398,6 +1398,13 @@ public partial class LyraDataGrid<TItem> : IGridHost<TItem>
         // this cancellation ends, and a loader that ignores its token is no longer awaited once cancelled.
         View.CancelLoads();
         await Script.CancelPreparationAsync();
+        // The gate may be held by a render whose script call the page will never answer (a WebView page that was reloaded):
+        // the disposal does not wait for it without limit.
+        _ = await ScriptCall.WithinLimitAsync(ReleaseCollaboratorsAsync);
+    }
+
+    private async Task ReleaseCollaboratorsAsync()
+    {
         await _lifecycleGate.WaitAsync();
         try
         {

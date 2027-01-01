@@ -364,7 +364,8 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
 
     /// <summary>
     /// Disposes the surface, hands what was typed in it and not reported yet to the editor, then releases the
-    /// module and the script's reference to the editor. A lost circuit is ignored: the text went with the page.
+    /// module and the script's reference to the editor. A lost circuit is ignored: the text went with the page. The
+    /// disposal of the editor sets the limit: a text given later is still taken.
     /// </summary>
     public async ValueTask DisposeAsync()
     {
@@ -374,7 +375,7 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
             if (Ready)
             {
                 // A lost circuit ends the call here: the circuit is already gone, and the listeners with it.
-                _ = await ScriptCall.ReleaseAsync(async () => pending = await ReleaseSurfaceAsync());
+                _ = await ScriptCall.ReleaseToEndAsync(async () => pending = await ReleaseSurfaceAsync());
             }
 
             // Outside the release, which ignores the end of the page: a failure of the host's own callback is not one.
@@ -387,7 +388,7 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
         {
             if (_module is not null)
             {
-                _ = await ScriptCall.ReleaseAsync(() => _module.DisposeAsync().AsTask());
+                _ = await ScriptCall.ReleaseToEndAsync(() => _module.DisposeAsync().AsTask());
             }
 
             _bridge?.Dispose();

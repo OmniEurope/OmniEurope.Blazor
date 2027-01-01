@@ -359,6 +359,12 @@ public partial class LyraChart
     /// <returns>The task of the release.</returns>
     public async ValueTask DisposeAsync()
     {
+        // Several releases in turn: the limit is that of the whole disposal, not of each of them.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         _disposed = true;
         Dispose();
         if (_tooltips is not null)

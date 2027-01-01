@@ -275,3 +275,17 @@ test('without a reconnection display (WebAssembly, Hybrid) every report goes out
     dom.dispatch('visibilitychange');
     assert.deepEqual(dotnet.calls, [['OnVisible']]);
 });
+
+test('set tells .NET when the value is kept only in the page memory', async () => {
+    const { storage, module } = await fixture();
+    assert.equal(module.set('pref:value', 'SAVED'), false);
+    storage.refuseWrites = true;
+    assert.equal(module.set('pref:value', 'PENDING'), true);
+});
+
+test('set says the value is only in the page memory when the browser blocks its storage', async () => {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new DOMException('Blocked', 'SecurityError'); } });
+    const url = pathToFileURL(path.resolve(import.meta.dirname, '../../src/LyraEuropa.Blazor/wwwroot/lyra-preferences.js'));
+    const module = await import(`${url.href}?test=${++sequence}`);
+    assert.equal(module.set('pref:value', 'PENDING'), true);
+});

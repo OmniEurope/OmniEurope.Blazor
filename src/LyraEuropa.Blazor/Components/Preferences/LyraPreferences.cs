@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
@@ -81,6 +82,9 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
     // Every key read or written in this circuit: announced again when the signed-in user changes.
     private readonly HashSet<string> _known = new(StringComparer.Ordinal);
     private readonly SignedOutPreferences _signedOut = new();
+
+    // The storage keys the browser refused to keep, which this page alone holds: shared by its openings.
+    private readonly ConcurrentDictionary<string, bool> _pageOnly = new(StringComparer.Ordinal);
     private readonly PreferenceReads _reads;
     private Task<PreferenceSession?>? _opening;
     private bool _disposed;
@@ -107,7 +111,7 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
 
         _javaScript = javaScript;
         _store = store;
-        _storeAccess = store is null ? null : new PreferenceStoreAccess(store, logger);
+        _storeAccess = store is null ? null : new PreferenceStoreAccess(store, logger, _disposal.Token);
         _sync = store is null ? null : new PreferenceSynchronizer(store, _storeAccess!, _cacheGate, time, logger);
         _logger = logger;
         _time = time;
@@ -118,6 +122,9 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
         _stopping = _disposal.Token;
         _reads = new PreferenceReads(this, _storeAccess, _sync, _signedOut, _stopping);
     }
+
+    /// <summary>Whether the scope ended (the page closed): a call still under way then fails with <see cref="ObjectDisposedException"/>.</summary>
+    internal bool Ended => _disposed;
 
     /// <summary>Whether every data grid keeps its state, a <c>StateKey</c> or not (<see cref="LyraPreferencesOptions.PersistGridState"/>).</summary>
     internal bool PersistGridState { get; }
@@ -285,7 +292,8 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
             _opening = null;
         }
 
-        await PreferenceSession.ReleaseAsync(opening);
+        // An opening may wait for a page or a store that no longer answers: it does not hold the end of the scope.
+        _ = await ScriptCall.WithinLimitAsync(() => PreferenceSession.ReleaseAsync(opening));
         _disposal.Dispose();
     }
 
@@ -485,7 +493,7 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
                 {
                     ran = await _sync!.SyncAsync(cache, changes, token);
                 }
-            });
+            }, cache);
         }
         finally
         {
@@ -496,18 +504,28 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
         if (!ran)
         {
             // Another user signed in meanwhile: take them now, with the gate free.
-            await RunInBackgroundAsync(token => OpenAsync(token));
+            await RunInBackgroundAsync(token => OpenAsync(token), null);
         }
     }
 
-    internal async Task RunInBackgroundAsync(Func<CancellationToken, Task> work)
+    /// <summary>
+    /// Runs <paramref name="work"/> on the opening <paramref name="cache"/> (null when it belongs to none) and logs its failure.
+    /// The end of that opening under the work is no failure: the page closed, or another user signed in.
+    /// </summary>
+    internal async Task RunInBackgroundAsync(Func<CancellationToken, Task> work, PreferenceCache? cache)
     {
         try
         {
-            // The circuit ending while the work ran (its token, or the browser gone under a script call) ends the work:
-            // there is no page left to synchronize.
-            var (ran, outcome) = await CancellableOperation.RunAsync(token => ScriptCall.RunAsync(() => work(token)), _stopping);
-            if (!ran || outcome == ScriptCallOutcome.PageGone)
+            // The circuit ending while the work ran (its token, the browser gone under a script call, the script released
+            // under it) ends the work: there is no page left to synchronize.
+            var (ran, outcome) = await CancellableOperation.RunAsync(
+                token => ScriptCall.RunAsync(() => work(token), () => _disposed || cache is { Released: true }), _stopping);
+            if (ran && outcome == ScriptCallOutcome.Disposed && !_disposed)
+            {
+                // The change of user reads every preference again, on its own opening.
+                _logger.LogDebug("A background synchronization of the preferences stopped: another user signed in meanwhile.");
+            }
+            else if (!ran || outcome != ScriptCallOutcome.Completed)
             {
                 _logger.LogDebug("A background synchronization of the preferences stopped with the circuit.");
             }
@@ -623,7 +641,7 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
             {
                 await _sync!.MergeVisitorAsync(session.Cache, changes, token);
                 done = true;
-            });
+            }, session.Cache);
             return done;
         }, cancellationToken);
         await RaiseAllAsync(changes);
@@ -659,7 +677,7 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
             return null;
         }
 
-        var session = new PreferenceSession(module, scope, visitor, mirrorToVisitor: _store is not null && _signedOutMode == LyraSignedOutPreferences.Browser);
+        var session = new PreferenceSession(module, scope, visitor, mirrorToVisitor: _store is not null && _signedOutMode == LyraSignedOutPreferences.Browser, pageOnly: _pageOnly);
         try
         {
             await WatchAsync(session);
@@ -794,7 +812,7 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
             {
                 _syncGate.Release();
             }
-        });
+        }, cache);
         await RaiseAllAsync(changes);
     }
 
@@ -809,7 +827,7 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
         {
             var entry = await cache.ReadAsync(key, token);
             await RaiseAsync(new(key, entry?.Value, LyraPreferenceChangeOrigin.OtherTab));
-        });
+        }, cache);
     }
 
     private void Know(string key)
@@ -824,7 +842,7 @@ public sealed class LyraPreferences : IAsyncDisposable, IPreferenceReadsHost
 
     void IPreferenceReadsHost.Track(Task work) => Track(work);
 
-    Task IPreferenceReadsHost.RunInBackgroundAsync(Func<CancellationToken, Task> work) => RunInBackgroundAsync(work);
+    Task IPreferenceReadsHost.RunInBackgroundAsync(Func<CancellationToken, Task> work, PreferenceCache cache) => RunInBackgroundAsync(work, cache);
 
     Task IPreferenceReadsHost.RaiseAsync(LyraPreferenceChangedEventArgs change) => RaiseAsync(change);
 

@@ -49,6 +49,15 @@ Notable changes to this project are documented here, following the Keep a Change
 - `LyraTextBox`, `LyraTextArea` and `LyraPassword` no longer lose characters typed faster than a slow connection
   answers: the render answering one keystroke wrote its older text back over the field. As a consequence, a host that
   refuses a typed value now sees the field show the value it kept.
+- An application in a WebView host (MAUI, WPF, Windows Forms) no longer stays blank after quick reloads of a page with a
+  `LyraDataGrid`: the grid waited without end for an answer of the page that was gone, and Blazor attaches the new page
+  only once the former one is disposed. The disposal of every component, and of `LyraPreferences`, now waits for its
+  scripts for two seconds at most in all; a page that was only slow is still cleaned up when it answers, the text it held in
+  an editor included, and a script that fails after that delay is written as a warning to `System.Diagnostics.Trace`.
+- `LyraPreferences` and `LyraAppearanceState` no longer log an `ObjectDisposedException` warning when a page closes, or
+  another user signs in, during a save or a background read. A value the closed page had not sent stays in the browser,
+  and the next page sends it. A value that was nowhere but in that page (no browser cache, or a browser that refuses its
+  storage) is lost, and a warning says so; the warning of a write the store refuses says where the value is kept.
 
 ### Upgrading
 

@@ -232,6 +232,36 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         Assert.Empty(_log);
     }
 
+    /// <summary>
+    /// The disposal stops waiting for the page after its limit, since a page that is gone never answers; a page that was only
+    /// slow answers later, and its text is neither lost nor dropped.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Editors))]
+    public async Task ASlowPage_ThatGivesTheTextAfterTheLimitOfTheDisposal_StillBringsItToItsRecord(Editor kind)
+    {
+        var (first, second) = (new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        var page = await OpenAsync(kind, Binding.Edited, first, second);
+        var answer = _runtime.Module.Gates[ReleaseCall(kind)] = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        IAsyncDisposable editor = kind switch
+        {
+            Editor.Code => page.FindComponent<LyraCodeEditor>().Instance,
+            Editor.Diff => page.FindComponent<LyraDiffViewer>().Instance,
+            _ => page.FindComponent<LyraHtmlEditor>().Instance
+        };
+
+        await InTimeAsync(page.InvokeAsync(async () => await editor.DisposeAsync()));
+        Assert.Equal(0, page.Instance.Changes);
+        answer.SetResult();
+
+        await InTimeAsync(page.Instance.Changed.Task);
+        Assert.Equal(Typed, second.Text);
+        Assert.Equal("<p>one</p>", first.Text);
+        Assert.Equal(1, page.Instance.Changes);
+        Assert.Empty(_log);
+        await InTimeAsync(_runtime.Module.Disposal.Task);
+    }
+
     [Theory]
     [InlineData(Editor.Diff)]
     [InlineData(Editor.Mail)]

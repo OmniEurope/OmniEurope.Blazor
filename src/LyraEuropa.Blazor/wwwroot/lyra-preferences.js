@@ -113,6 +113,7 @@ export function get(key) {
     return null;
 }
 
+// Returns true when the browser refused its storage and the value is kept only in the memory of this page.
 export function set(key, value) {
     const area = local();
     if (area) {
@@ -122,7 +123,7 @@ export function set(key, value) {
             try {
                 area.setItem(key, withBoot(value, boot));
                 memory.delete(key);
-                return;
+                return false;
             } catch (error) {
                 // The copy made the entry too large for the quota: the entry is written without it below.
                 console.debug('[LyraEuropa] preference written without its boot copy:', error);
@@ -132,7 +133,7 @@ export function set(key, value) {
         try {
             area.setItem(key, value);
             memory.delete(key);
-            return;
+            return false;
         } catch (error) {
             // Quota reached or storage refused: the entry is kept in memory instead.
             console.debug('[LyraEuropa] preference kept in memory, storage refused:', error);
@@ -140,6 +141,7 @@ export function set(key, value) {
     }
 
     memory.set(key, value);
+    return true;
 }
 
 // Attaches the boot copy of the look the outermost theme scope painted (a JSON object written by

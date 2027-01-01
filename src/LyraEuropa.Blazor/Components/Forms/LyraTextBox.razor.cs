@@ -194,6 +194,13 @@ public partial class LyraTextBox
     /// <summary>Releases the clipboard module of <see cref="ShowCopy"/> and the <see cref="SelectOnFocus"/> script, and disposes the input.</summary>
     public async ValueTask DisposeAsync()
     {
+        // Several releases in turn: the limit is that of the whole disposal, not of each of them.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         // Blazor calls only DisposeAsync on a component that has both: the debounce flush and the form
         // subscription are released through Dispose.
         ((IDisposable)this).Dispose();
@@ -206,8 +213,6 @@ public partial class LyraTextBox
         {
             await _selectOnFocus.DisposeAsync();
         }
-
-        GC.SuppressFinalize(this);
     }
 
     // Takes the text still waiting for the end of the delay, now; nothing when none is waiting.

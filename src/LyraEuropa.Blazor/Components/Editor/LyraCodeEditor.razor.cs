@@ -400,6 +400,13 @@ public partial class LyraCodeEditor
     /// <returns>A task that completes once the editor is released.</returns>
     public async ValueTask DisposeAsync()
     {
+        // The text a slow page gives after the limit still reaches the host.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         _disposed = true;
         // Blazor calls only DisposeAsync on a component that has both: the form subscription of
         // InputBase is released through its own Dispose.
@@ -413,8 +420,6 @@ public partial class LyraCodeEditor
             _released = true;
             _bridge?.Dispose();
         }
-
-        GC.SuppressFinalize(this);
     }
 
     private enum CodePhase

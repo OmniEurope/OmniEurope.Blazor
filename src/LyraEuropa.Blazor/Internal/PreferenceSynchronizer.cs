@@ -260,10 +260,8 @@ internal sealed class PreferenceSynchronizer(ILyraPreferenceStore store, Prefere
     {
         // Checked under the store gate: an entry another write replaced is not saved over (its own push saves
         // it). An entry gone from the cache (cleared, or a browser that keeps nothing) is still saved.
-        var acknowledged = await access.TrySaveAsync(preference, async () =>
-                (cache is null || await store.GetScopeAsync(cancellationToken) == cache.Scope)
-                && (cache is null || await cache.ReadAsync(preference.Key, cancellationToken) is not { } cached || IsCached(cached, preference)),
-                cancellationToken);
+        var kept = cache?.Kept(preference.Key) ?? PreferenceKept.Nowhere;
+        var acknowledged = await access.TrySaveAsync(preference, kept, () => IsStillToSaveAsync(cache, preference, cancellationToken), cancellationToken);
         if (acknowledged is null || cache is null)
         {
             return null;
@@ -288,6 +286,32 @@ internal sealed class PreferenceSynchronizer(ILyraPreferenceStore store, Prefere
         }
     }
 
+    /// <summary>
+    /// Whether <paramref name="preference"/> is still the one to save. Not once the opening was released (the page closed, or
+    /// another user signed in): its entry stays unconfirmed where it is kept, for the user's next opening to send; a value
+    /// only the closed page held is reported lost.
+    /// </summary>
+    private async Task<bool> IsStillToSaveAsync(PreferenceCache? cache, LyraPreference preference, CancellationToken cancellationToken)
+    {
+        if (cache is null)
+        {
+            return true;
+        }
+
+        if (await store.GetScopeAsync(cancellationToken) != cache.Scope)
+        {
+            return false;
+        }
+
+        var (held, cached) = await cache.ReadWhileHeldAsync(preference.Key, cancellationToken);
+        if (!held && access.Stopped)
+        {
+            access.LogUnsentAtClose(preference.Key, cache.Kept(preference.Key), null);
+        }
+
+        return held && (cached is null || IsCached(cached, preference));
+    }
+
     /// <summary>Whether the cached entry is exactly the preference being written.</summary>
     private static bool IsCached(PreferenceCacheEntry? entry, LyraPreference preference) =>
         entry is not null && entry.UpdatedAt == preference.UpdatedAt && entry.Value == preference.Value;
@@ -304,6 +328,11 @@ internal sealed class PreferenceSynchronizer(ILyraPreferenceStore store, Prefere
             Func<ILyraPreferenceStore, Task<string?>> ask = async current => await current.GetScopeAsync(cancellationToken);
             var scope = wait ? await access.CallAsync(ask, cancellationToken) : await access.CallIfIdleAsync(ask, cancellationToken);
             return scope is not null && scope != cache.StoreScope;
+        }
+        catch (ObjectDisposedException exception) when (access.Stopped)
+        {
+            logger.LogDebug(exception, "The page closed while the preference store gave the scope of the browser cache.");
+            return null;
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {

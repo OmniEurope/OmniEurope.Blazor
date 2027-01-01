@@ -82,7 +82,8 @@ the page, without error.
 - **Writing: the cache, then the database.** `SetAsync` and `RemoveAsync` write to the cache, marked as not
   confirmed, raise `Changed` (`Local`), then write to the database. Once the database agrees, the entry
   is confirmed. A database failure (an exception) is logged; the value stays in the browser,
-  unconfirmed.
+  unconfirmed. When the browser refuses its storage, the value stays in the page only: closing the page before the
+  database took it loses it, and a warning says so (likewise when there is no browser cache).
 - **Replay of unconfirmed values.** At each synchronization, each unconfirmed entry is
   rewritten to the database, unless the database holds for that key a value as recent or newer:
   it is then the database value that replaces the entry (at equal date, the database wins).

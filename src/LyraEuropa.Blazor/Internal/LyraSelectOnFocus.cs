@@ -100,13 +100,21 @@ internal sealed class LyraSelectOnFocus(IJSRuntime javaScript) : IAsyncDisposabl
         }
     }
 
-    /// <summary>Detaches the script and releases the module; a lost circuit is ignored.</summary>
+    /// <summary>
+    /// Detaches the script and releases the module; a lost circuit is ignored, and a page that no longer answers (the gate
+    /// may be held by a call made to it) does not hold the field's disposal.
+    /// </summary>
     public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        _ = await ScriptCall.WithinLimitAsync(ReleaseScriptAsync);
+    }
+
+    private async Task ReleaseScriptAsync()
     {
         await _gate.WaitAsync();
         try
         {
-            _disposed = true;
             if (_module is null)
             {
                 return;

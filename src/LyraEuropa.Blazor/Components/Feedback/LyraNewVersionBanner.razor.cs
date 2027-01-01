@@ -426,6 +426,13 @@ public partial class LyraNewVersionBanner : IAsyncDisposable
     /// <returns>A task that completes once the script is released; a lost circuit is ignored.</returns>
     public async ValueTask DisposeAsync()
     {
+        // Several releases in turn: the limit is that of the whole disposal, not of each of them.
+        _ = await ScriptCall.WithinLimitAsync(DisposeScriptsAsync);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task DisposeScriptsAsync()
+    {
         _disposed = true;
         if (_listening)
         {
@@ -440,6 +447,5 @@ public partial class LyraNewVersionBanner : IAsyncDisposable
         }
 
         _bridge?.Dispose();
-        GC.SuppressFinalize(this);
     }
 }

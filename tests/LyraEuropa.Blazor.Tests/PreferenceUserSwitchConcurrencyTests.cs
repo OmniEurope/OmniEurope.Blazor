@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using LyraEuropa.Blazor.Components;
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using Microsoft.JSInterop.Infrastructure;
 
@@ -24,9 +24,11 @@ public sealed class PreferenceUserSwitchConcurrencyTests
 
     private static CancellationToken Token => Xunit.TestContext.Current.CancellationToken;
 
+    private readonly RecordingLogger _logger = new();
+
     private LyraPreferences Open() =>
         new(_browser, _store, new LyraPreferencesOptions { SignedOut = LyraSignedOutPreferences.Browser, SyncInterval = Timeout.InfiniteTimeSpan },
-            NullLogger<LyraPreferences>.Instance, TimeProvider.System);
+            _logger, TimeProvider.System);
 
     [Fact]
     public async Task TwoResets_TheSecondEndingWhileTheFirstStillReads_FailNeither()
@@ -198,6 +200,196 @@ public sealed class PreferenceUserSwitchConcurrencyTests
         Assert.Equal(0, _browser.LiveModules);
     }
 
+    private void AssertNothingLoggedAboveDebug() => Assert.DoesNotContain(_logger.Entries, entry => entry.Level > LogLevel.Debug);
+
+    [Fact]
+    public async Task AWrite_WhosePageClosesWhileTheStoreNamesItsUser_LogsNoWarning_AndTheNextPageSendsIt()
+    {
+        var preferences = Open();
+        Assert.Null(await SignInAnneAndReadTheThemeAsync(preferences));
+
+        // The value is cached; the store is naming its user, last check before the save, when the page closes.
+        var naming = _store.PauseScopeOnce(() => _browser.Holds("omni:pref:anne:size"));
+        var writing = preferences.SetAsync("size", "grand", Token);
+        await naming.WhenReached.WaitAsync(Patience, Token);
+        await preferences.DisposeAsync();
+        naming.Release();
+
+        // Cached, so not lost: the write ends, nothing is saved from a page already closed.
+        await writing.WaitAsync(Patience, Token);
+        Assert.Empty(_store.Of("anne").Saved);
+        AssertNothingLoggedAboveDebug();
+
+        await using var next = Open();
+        Assert.Equal("grand", await next.GetAsync<string>("size", Token));
+        await next.WhenIdleAsync();
+        Assert.Equal("\"grand\"", _store.Of("anne")["size"]?.Value);
+        AssertNothingLoggedAboveDebug();
+    }
+
+    [Fact]
+    public async Task AWrite_WhoseStoreIsDisposedWithThePage_LogsNoWarning()
+    {
+        var preferences = Open();
+        Assert.Null(await SignInAnneAndReadTheThemeAsync(preferences));
+        var (writing, saving) = await StartAWriteTheStoreHoldsAsync(preferences);
+
+        await preferences.DisposeAsync();
+        _store.SaveFailure = new ObjectDisposedException("DbContext");
+        saving.Release();
+
+        await writing.WaitAsync(Patience, Token);
+        AssertNothingLoggedAboveDebug();
+    }
+
+    [Fact]
+    public async Task AWrite_WhoseStoreIsDisposedWhileThePageLives_IsStillWarned()
+    {
+        await using var preferences = Open();
+        Assert.Null(await SignInAnneAndReadTheThemeAsync(preferences));
+
+        _store.SaveFailure = new ObjectDisposedException("DbContext");
+        await preferences.SetAsync("size", "grand", Token);
+
+        Assert.Contains(_logger.Entries, entry => entry.Level == LogLevel.Warning && entry.Exception is ObjectDisposedException);
+    }
+
+    [Fact]
+    public async Task ABackgroundRefresh_WhoseOpeningAChangeOfUserReleases_LogsNoWarning()
+    {
+        // A former page left anne's theme in the browser; the store holds a later one.
+        await using (var former = Open())
+        {
+            await SignInAnneAndReadTheThemeAsync(former);
+            await former.SetAsync("theme", "aplat", Token);
+        }
+
+        _store.Of("anne").Put("theme", "\"givre\"", DateTimeOffset.UtcNow.AddMinutes(1));
+        await using var preferences = Open();
+        var reading = _store.PauseNextGet();
+        Assert.Equal("aplat", await preferences.GetAsync<string>("theme", Token));
+        await reading.WhenReached.WaitAsync(Patience, Token);
+
+        // The host signals the sign-in: the opening the refresh runs on is released under it.
+        var released = _browser.NextDisposal();
+        var resetting = preferences.ResetUserAsync(Token);
+        await released.WaitAsync(Patience, Token);
+        reading.Release();
+        await resetting.WaitAsync(Patience, Token);
+        await preferences.WhenIdleAsync();
+
+        Assert.Equal("givre", await preferences.GetAsync<string>("theme", Token));
+        AssertNothingLoggedAboveDebug();
+    }
+
+    [Fact]
+    public async Task AnAppearanceChange_WhosePageClosesWhileTheStoreSavesIt_LogsNoWarning()
+    {
+        var preferences = Open();
+        Assert.Null(await SignInAnneAndReadTheThemeAsync(preferences));
+        var logger = new RecordingLogger<LyraAppearanceState>();
+        using var appearance = new LyraAppearanceState(preferences, _browser, logger);
+        var saving = _store.PauseNextSave();
+        var changing = appearance.SetAppearanceAsync(LyraAppearance.Dark);
+        await saving.WhenReached.WaitAsync(Patience, Token);
+
+        await preferences.DisposeAsync();
+        saving.Release();
+        await changing.WaitAsync(Patience, Token);
+
+        Assert.DoesNotContain(logger.Entries, entry => entry.Level > LogLevel.Debug);
+        AssertNothingLoggedAboveDebug();
+    }
+
+    /// <summary>Anne signed in, the store unable to say so: no browser cache opens and the store is used alone.</summary>
+    private LyraPreferences OpenOnTheStoreAlone()
+    {
+        _store.ScopeFailure = new InvalidOperationException("no scope");
+        return Open();
+    }
+
+    private string SingleWarningWith<TException>() =>
+        Assert.Single(_logger.Entries, entry => entry.Level == LogLevel.Warning && entry.Exception is TException).Message;
+
+    [Fact]
+    public async Task AWrite_WithNoBrowserCache_WhoseStoreIsDisposedWithThePage_IsWarnedAsLost()
+    {
+        var preferences = OpenOnTheStoreAlone();
+        var saving = _store.PauseNextSave();
+        var writing = preferences.SetAsync("size", "grand", Token);
+        await saving.WhenReached.WaitAsync(Patience, Token);
+
+        await preferences.DisposeAsync();
+        _store.SaveFailure = new ObjectDisposedException("DbContext");
+        saving.Release();
+        await writing.WaitAsync(Patience, Token);
+
+        var warning = SingleWarningWith<ObjectDisposedException>();
+        Assert.Contains("with no browser cache, the value is lost", warning, StringComparison.Ordinal);
+        Assert.DoesNotContain(_logger.Entries, entry => entry.Message.Contains("stays in the browser", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task AWrite_WithNoBrowserCache_ThatTheStoreRefuses_IsWarnedAsNotKept()
+    {
+        await using var preferences = OpenOnTheStoreAlone();
+        _store.SaveFailure = new TimeoutException("database down");
+
+        await preferences.SetAsync("size", "grand", Token);
+
+        Assert.Contains("with no browser cache, the value is not kept", SingleWarningWith<TimeoutException>(), StringComparison.Ordinal);
+        Assert.DoesNotContain(_logger.Entries, entry => entry.Message.Contains("stays in the browser", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task AWrite_KeptOnlyInThePage_WhoseStoreIsDisposedWithThePage_IsWarnedAsLost()
+    {
+        _browser.RefusesStorage = true;
+        var preferences = Open();
+        Assert.Null(await SignInAnneAndReadTheThemeAsync(preferences));
+        var (writing, saving) = await StartAWriteTheStoreHoldsAsync(preferences);
+
+        await preferences.DisposeAsync();
+        _store.SaveFailure = new ObjectDisposedException("DbContext");
+        saving.Release();
+        await writing.WaitAsync(Patience, Token);
+
+        Assert.Contains("the browser refuses its storage, so the value was only in that page and is lost",
+            SingleWarningWith<ObjectDisposedException>(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AWrite_KeptOnlyInThePage_WhosePageClosesBeforeTheSave_IsWarnedAsLost()
+    {
+        _browser.RefusesStorage = true;
+        var preferences = Open();
+        Assert.Null(await SignInAnneAndReadTheThemeAsync(preferences));
+        var naming = _store.PauseScopeOnce(() => _browser.Holds("omni:pref:anne:size"));
+        var writing = preferences.SetAsync("size", "grand", Token);
+        await naming.WhenReached.WaitAsync(Patience, Token);
+
+        await preferences.DisposeAsync();
+        naming.Release();
+        await writing.WaitAsync(Patience, Token);
+
+        Assert.Empty(_store.Of("anne").Saved);
+        var warning = Assert.Single(_logger.Entries, entry => entry.Level > LogLevel.Debug);
+        Assert.Contains("the browser refuses its storage, so the value was only in that page and is lost", warning.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AWrite_KeptOnlyInThePage_ThatTheStoreRefuses_SaysSo()
+    {
+        _browser.RefusesStorage = true;
+        await using var preferences = Open();
+        Assert.Null(await SignInAnneAndReadTheThemeAsync(preferences));
+        _store.SaveFailure = new InvalidOperationException("database down");
+
+        await preferences.SetAsync("size", "grand", Token);
+
+        Assert.Contains("it stays only in this page", SingleWarningWith<InvalidOperationException>(), StringComparison.Ordinal);
+    }
+
     /// <summary>
     /// <c>lyra-preferences.js</c> over the real <see cref="JSRuntime"/>: the framework makes the module a
     /// <c>JSObjectReference</c> and refuses a call on it once disposed. Every answer comes from another thread, as a
@@ -243,6 +435,18 @@ public sealed class PreferenceUserSwitchConcurrencyTests
             lock (_gate)
             {
                 return _storage[key];
+            }
+        }
+
+        /// <summary>When set, the browser refuses its storage: the script keeps each entry in the page's memory and says so.</summary>
+        public bool RefusesStorage { get; set; }
+
+        /// <summary>Whether the browser holds a storage entry.</summary>
+        public bool Holds(string key)
+        {
+            lock (_gate)
+            {
+                return _storage.ContainsKey(key);
             }
         }
 
@@ -301,7 +505,9 @@ public sealed class PreferenceUserSwitchConcurrencyTests
                     await held.Released;
                 }
 
-                DotNetDispatcher.EndInvokeJS(this, $"[{taskId},true,{Answer(identifier, arguments, first)}]");
+                // A void call drops what the script returns, as the real interop does.
+                var answer = Answer(identifier, arguments, first);
+                DotNetDispatcher.EndInvokeJS(this, $"[{taskId},true,{(resultType == JSCallResultType.JSVoidResult ? "null" : answer)}]");
             });
         }
 
@@ -322,7 +528,7 @@ public sealed class PreferenceUserSwitchConcurrencyTests
                         return _storage.TryGetValue(first!, out var value) ? JsonSerializer.Serialize(value) : "null";
                     case "set":
                         _storage[first!] = arguments[1].GetString()!;
-                        return "null";
+                        return RefusesStorage ? "true" : "false";
                     case "attach":
                         _attached.Add((first!, arguments[1].GetString()!));
                         return "null";
@@ -379,7 +585,47 @@ public sealed class PreferenceUserSwitchConcurrencyTests
                 await pause.WaitAsync();
             }
 
-            return await base.SaveAsync(preference, cancellationToken);
+            return SaveFailure is null ? await base.SaveAsync(preference, cancellationToken) : throw SaveFailure;
+        }
+
+        /// <summary>When set, the store cannot name its user.</summary>
+        public Exception? ScopeFailure { get; set; }
+
+        /// <summary>When set, every save fails with it.</summary>
+        public Exception? SaveFailure { get; set; }
+
+        private Pause? _getPause;
+        private Pause? _scopePause;
+        private Func<bool>? _scopePauseWhen;
+
+        /// <summary>The next read waits, inside the store, until the test releases it.</summary>
+        public Pause PauseNextGet() => _getPause = new Pause();
+
+        /// <summary>The first question for the scope asked while <paramref name="when"/> is true waits until the test releases it.</summary>
+        public Pause PauseScopeOnce(Func<bool> when)
+        {
+            _scopePauseWhen = when;
+            return _scopePause = new Pause();
+        }
+
+        public override async Task<LyraPreference?> GetAsync(string key, CancellationToken cancellationToken = default)
+        {
+            if (Interlocked.Exchange(ref _getPause, null) is { } pause)
+            {
+                await pause.WaitAsync();
+            }
+
+            return await base.GetAsync(key, cancellationToken);
+        }
+
+        public override async ValueTask<string> GetScopeAsync(CancellationToken cancellationToken = default)
+        {
+            if (_scopePauseWhen?.Invoke() == true && Interlocked.Exchange(ref _scopePause, null) is { } pause)
+            {
+                await pause.WaitAsync();
+            }
+
+            return ScopeFailure is null ? await base.GetScopeAsync(cancellationToken) : throw ScopeFailure;
         }
     }
 
