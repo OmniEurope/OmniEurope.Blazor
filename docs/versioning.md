@@ -6,6 +6,8 @@ The owner chooses the number of every published version. SemVer is a reference p
 - A removed or renamed API may be so without an `[Obsolete]` alias when the owner decides it; otherwise it receives `[Obsolete]` and a documented alternative.
 - The complete baseline of the public API (`docs/public-api.txt`, canonical dump of every public or protected type and member of the compiled assembly) and the package content are compared in CI. The limits of the API extraction are documented in [public-api-conventions.md](public-api-conventions.md).
 
+The `<Version>` of `src/LyraEuropa.Blazor/LyraEuropa.Blazor.csproj` is the only source of the number. That project declares it with `TreatAsLocalProperty="Version"`: a build of the solution that passes `-p:Version` (a delivery pipeline that numbers its own releases) numbers the other projects, never the package nor its assembly.
+
 No promise of binary compatibility with another component library is made.
 
 ## Numbers before the rename

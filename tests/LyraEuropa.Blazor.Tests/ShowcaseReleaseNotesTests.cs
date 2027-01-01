@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using Bunit;
 using LyraEuropa.Blazor.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +25,16 @@ public sealed class ShowcaseReleaseNotesTests : LyraBunitContext
         Assert.Equal(entries.Count, entries.Select(entry => entry.Version).Distinct(StringComparer.Ordinal).Count());
         var dates = entries.Where(entry => entry.Date is not null).Select(entry => entry.Date!.Value).ToArray();
         Assert.Equal(dates.OrderDescending(), dates);
+    }
+
+    /// <summary>A delivery pipeline builds the solution with <c>-p:Version</c> set to the number of its own release: the library keeps the one of its project.</summary>
+    [Fact]
+    public void TheVersionOfTheLibrary_IsTheOneOfItsProject_WhateverTheBuildPasses()
+    {
+        var project = XDocument.Load(Path.Combine(RepositoryRootLocator.Find(), "src", "LyraEuropa.Blazor", "LyraEuropa.Blazor.csproj")).Root!;
+
+        Assert.Equal("Version", project.Attribute("TreatAsLocalProperty")?.Value);
+        Assert.Equal(Assert.Single(project.Descendants("Version")).Value, typeof(LyraButton).Assembly.GetName().Version?.ToString(3));
     }
 
     [Fact]
