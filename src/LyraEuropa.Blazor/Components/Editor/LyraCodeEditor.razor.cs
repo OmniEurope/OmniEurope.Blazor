@@ -31,6 +31,13 @@ public partial class LyraCodeEditor
     private int _line = 1;
     private int _column = 1;
     private bool _disposed;
+    // Set once the script is released: until then, what was typed before the removal still reaches the value.
+    private bool _released;
+    // Set while the editor is open and, once it locks, until the script handed over what was typed before the lock.
+    private bool _takesInput;
+    private readonly LateInput _late = new();
+    // Set when the value comes from another record, until Monaco shows it: its undo steps belong to the former one.
+    private bool _anotherRecord;
 
     [Inject]
     private IJSRuntime JSRuntime { get; set; } = default!;
@@ -69,7 +76,15 @@ public partial class LyraCodeEditor
     /// </summary>
     [Parameter] public string MonacoPath { get; set; } = MonacoHost.DefaultPath;
 
-    /// <summary>Same-origin JavaScript module implementing editor interop. The default uses Monaco in this document.</summary>
+    /// <summary>
+    /// Same-origin JavaScript module implementing editor interop. The default uses Monaco in this document. A module of the
+    /// host returns from <c>dispose(host, key)</c> and <c>takePending(host)</c> the text typed and not reported yet, or null;
+    /// in <c>dispose</c>, <c>host</c> is null once the element left the page, and the key given to <c>mount</c> names it. In
+    /// <c>setValue(host, value, anotherRecord, answered)</c>, <c>anotherRecord</c> is true when the undo history has to go with the
+    /// former value, and <c>answered</c> is null or the text the value answers: when the editor holds neither that text nor the last
+    /// value it was given, the reader typed since, and the module leaves it alone. When <c>answered</c> is <c>value</c>, it does so
+    /// only while the editor has the focus, and reports again what the editor holds.
+    /// </summary>
     [Parameter] public string InteropModulePath { get; set; } = LyraModules.CodeEditor;
 
     /// <summary>
@@ -126,6 +141,12 @@ public partial class LyraCodeEditor
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+        _anotherRecord |= _late.Follow(ValueExpression, CurrentValue);
+        if (Monaco.Mounted && !LateInput.SameText(CurrentValue, _editorValue))
+        {
+            _ = _late.Replace(CurrentValue);
+        }
+
         MonacoHost.RequireParameters(nameof(LyraCodeEditor), Height, MonacoPath);
         MonacoHost.RequireInteropModulePath(InteropModulePath);
 
@@ -153,8 +174,8 @@ public partial class LyraCodeEditor
             return;
         }
 
-        // A lost circuit ends the call here: the circuit is gone, and the editor with it.
-        _ = await ScriptCall.RunAsync(SyncAsync);
+        // A lost circuit, or a removal meanwhile, ends the call here: the editor is gone.
+        _ = await ScriptCall.RunAsync(SyncAsync, () => _disposed);
     }
 
     private async Task SyncAsync()
@@ -198,10 +219,14 @@ public partial class LyraCodeEditor
     {
         // Claimed before the await, so a render arriving meanwhile does not mount a second editor.
         Monaco.Mounted = true;
+        _takesInput = !IsLocked;
         _bridge ??= DotNetObjectReference.Create(CreateInteropBridge());
         _editorValue = CurrentValue ?? string.Empty;
+        _anotherRecord = false;
         _appliedOptions = OptionsSignature();
-        if (!await module.InvokeAsync<bool>("mount", _host, _bridge, Options(_editorValue)))
+        var mounted = false;
+        await _late.ShowAsync(async _ => mounted = await module.InvokeAsync<bool>("mount", _host, _bridge, Options(_editorValue), _host.Id));
+        if (!mounted)
         {
             Monaco.Mounted = false;
             _phase = CodePhase.Failed;
@@ -213,17 +238,24 @@ public partial class LyraCodeEditor
     private async Task PushChangesAsync(IJSObjectReference module)
     {
         var value = CurrentValue ?? string.Empty;
-        if (!string.Equals(value, _editorValue, StringComparison.Ordinal))
+        // A value that changed and came back is shown again too: Monaco may hold what was typed over it meanwhile.
+        if (_late.ToShow || !string.Equals(value, _editorValue, StringComparison.Ordinal))
         {
             _editorValue = value;
-            await module.InvokeVoidAsync("setValue", _host, _editorValue);
+            var anotherRecord = _anotherRecord;
+            _anotherRecord = false;
+            await _late.ShowAsync(async answered => await module.InvokeVoidAsync("setValue", _host, value, anotherRecord, answered));
         }
 
         var signature = OptionsSignature();
         if (!string.Equals(signature, _appliedOptions, StringComparison.Ordinal))
         {
             _appliedOptions = signature;
+            // Read before the call: a lock set while it runs has a call of its own, which takes in what was typed until then.
+            var open = !IsLocked;
             await module.InvokeVoidAsync("configure", _host, Options(null));
+            // The script sent what was typed before a lock ahead of this answer.
+            _takesInput = open;
         }
     }
 
@@ -240,11 +272,31 @@ public partial class LyraCodeEditor
         StateHasChanged();
     }
 
-    private Task UnmountAsync() => Monaco.UnmountAsync("dispose", _host);
+    /// <summary>
+    /// Takes in at once what the reader typed in Monaco and the editor has not reported yet, raised through <c>ValueChanged</c>: a host
+    /// that saves, changes the record or removes the editor by code awaits it first. Text typed before a lock not complete yet
+    /// is taken in too. Does nothing when nothing is waiting, when Monaco is not mounted (the plain text area holds nothing
+    /// back) or once the editor is removed. Safe to call from any thread: the work runs on the renderer's dispatcher.
+    /// </summary>
+    /// <remarks>A module of the host (<see cref="InteropModulePath"/>) answers it with <c>takePending(host)</c>: the text, or null.</remarks>
+    /// <returns>A task that completes once the text is taken in.</returns>
+    public Task CommitDomAsync() => InvokeAsync(async () =>
+    {
+        if (!_disposed && await Monaco.TakePendingAsync("takePending", _host) is { } text)
+        {
+            await TakeCodeAsync(text);
+        }
+    });
+
+    private Task UnmountAsync() => Monaco.UnmountAsync("dispose", _host, TakeCodeAsync);
+
+    // What the script reports or hands over, also while the editor is being removed.
+    private Task TakeCodeAsync(string value) =>
+        LyraGuardedDispatch.RunAsync(InvokeAsync, () => _released, StateHasChanged, () => HandleCodeChangedAsync(value));
 
     // The bridge receives only the handlers it forwards to, so it does not depend on this component.
     internal CodeEditorInteropBridge CreateInteropBridge() => new(
-        value => DispatchAsync(() => HandleCodeChangedAsync(value)),
+        TakeCodeAsync,
         (line, column) => DispatchAsync(() => HandleCursorChanged(line, column)),
         (name, target, line) => DispatchAsync(() => HandleLinkActivationAsync(new LyraCodeEditorLinkEventArgs(name, target, line))));
 
@@ -252,16 +304,30 @@ public partial class LyraCodeEditor
 
     internal Task DispatchAsync(Action work) => DispatchAsync(LyraGuardedDispatch.Synchronous(work));
 
-    internal Task HandleCodeChangedAsync(string value)
+    internal async Task HandleCodeChangedAsync(string value)
     {
-        if (IsLocked)
+        if (IsLocked && !_takesInput)
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        _editorValue = value;
-        CurrentValue = value;
-        return Task.CompletedTask;
+        if (string.Equals(CurrentValue, value, StringComparison.Ordinal))
+        {
+            _late.Seen(value);
+            _editorValue = value;
+        }
+        else if (_late.Takes(_disposed, FieldIdentifier.FieldName, Log))
+        {
+            _editorValue = value;
+            if (_disposed)
+            {
+                await _late.HandOverAsync(Log, value, () => SetCurrentValueAsync(value));
+            }
+            else
+            {
+                _late.Give(value, () => CurrentValue = value);
+            }
+        }
     }
 
     internal void HandleCursorChanged(int line, int column)
@@ -320,9 +386,17 @@ public partial class LyraCodeEditor
     }
 
     /// <summary>
-    /// Releases the form subscription, disposes the Monaco editor and its module, and the script's
-    /// reference to the component; a lost circuit is ignored.
+    /// Hands what was typed and not reported yet to the bound value, then releases the form subscription, the
+    /// Monaco editor and its module, and the script's reference to the component; a lost circuit is ignored.
     /// </summary>
+    /// <remarks>
+    /// The text comes from the page, so <c>ValueChanged</c> is raised after the removal, and never when nothing was pending. A parent
+    /// removed as well still gets it: its callback runs and its render request is ignored. A failure of the host never ends
+    /// the page: an exception of <c>ValueChanged</c> or of an <see cref="EditContext.OnFieldChanged"/> handler is then
+    /// logged as an error. The text is handed over only when the bound
+    /// field still belongs to the record it was typed in; it is dropped with a warning when the field is a member of a
+    /// component, is read from another object by then, was changed since, or has another editor.
+    /// </remarks>
     /// <returns>A task that completes once the editor is released.</returns>
     public async ValueTask DisposeAsync()
     {
@@ -330,9 +404,16 @@ public partial class LyraCodeEditor
         // Blazor calls only DisposeAsync on a component that has both: the form subscription of
         // InputBase is released through its own Dispose.
         ((IDisposable)this).Dispose();
-        await Monaco.ReleaseAsync("dispose", _host);
+        try
+        {
+            await Monaco.ReleaseAsync("dispose", _host, TakeCodeAsync);
+        }
+        finally
+        {
+            _released = true;
+            _bridge?.Dispose();
+        }
 
-        _bridge?.Dispose();
         GC.SuppressFinalize(this);
     }
 

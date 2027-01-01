@@ -116,26 +116,27 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
             _tracking = owner.TracksSelection;
             _set = owner.ExtensionSet;
             _locked = owner.IsLocked;
-            await _module.InvokeVoidAsync("mount", owner.SurfaceElement, _bridge, owner.Clean(owner.EditorValue), Options, !owner.IsLocked);
+            await owner.Late.ShowAsync(async _ =>
+                await _module.InvokeVoidAsync("mount", owner.SurfaceElement, _bridge, owner.Clean(owner.EditorValue), Options, !owner.IsLocked, owner.SurfaceElement.Id));
             // The script opened the surface and set data-lyra-ready at the end of its mount; the next render
             // writes the same attributes, so Blazor and the script agree without a render of its own.
             SurfaceReady = Mounted;
         }
         else if (_module is not null)
         {
-            if (!string.Equals(owner.EditorValue, _value, StringComparison.Ordinal))
+            // A value that changed and came back is shown again too: the surface may hold what was typed over it meanwhile.
+            if (owner.Late.ToShow || !LateInput.SameText(owner.EditorValue, _value))
             {
                 _value = owner.EditorValue;
                 var clean = owner.Clean(owner.EditorValue);
-                if (_readerEdit)
-                {
-                    _readerEdit = false;
-                    await _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean, true);
-                }
-                else
-                {
-                    await _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean);
-                }
+                var readerEdit = _readerEdit;
+                _readerEdit = false;
+                await owner.Late.ShowAsync(async answered => await (answered is not null
+                    // An older text is told by being the value itself: sanitised as it is.
+                    ? _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean, readerEdit, LateInput.SameText(answered, _value) ? clean : answered)
+                    : readerEdit
+                        ? _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean, true)
+                        : _module.InvokeVoidAsync("setHtml", owner.SurfaceElement, clean)));
             }
 
             // The policy belongs to the extension set: the same set is the same policy.
@@ -160,10 +161,10 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
         }
     }
 
-    /// <summary>What the surface reported was typed, pasted or dropped; ignored while locked or in the source face.</summary>
+    /// <summary>What the surface reported was typed, pasted or dropped; ignored in the source face, and once a lock is complete.</summary>
     internal Task TakeInputAsync(string html)
     {
-        if (owner.IsLocked || !Visual)
+        if (!owner.TakesInput || !Visual)
         {
             return Task.CompletedTask;
         }
@@ -213,7 +214,7 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
     /// </summary>
     internal async Task CommitSurfaceAsync()
     {
-        if (!Editable)
+        if (!owner.TakesInput || !Visual || !Ready)
         {
             return;
         }
@@ -226,8 +227,12 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
 
         var clean = owner.Clean(html);
         // A surface that differs from its sanitised value is redrawn after the next render.
-        _value = html;
-        await owner.CommitAsync(clean);
+        if (!owner.Late.Replacing)
+        {
+            _value = html;
+        }
+
+        await owner.CommitAsync(clean, html);
         if (!string.Equals(clean, html, StringComparison.Ordinal))
         {
             owner.Rerender();
@@ -341,13 +346,16 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
         }
     }
 
-    /// <summary>Releases the surface when the editor leaves the visual face.</summary>
+    /// <summary>Releases the surface when the editor leaves the visual face, and takes in what was typed since the last report.</summary>
     internal async Task UnmountAsync()
     {
         if (Ready)
         {
             Mounted = false;
-            await _module!.InvokeVoidAsync("dispose", owner.SurfaceElement);
+            if (await ReleaseSurfaceAsync() is { } pending)
+            {
+                await TakeInputAsync(pending);
+            }
         }
 
         SurfaceReady = false;
@@ -355,32 +363,50 @@ internal sealed class HtmlEditorVisualSurface(IHtmlEditorHost owner, IJSRuntime 
     }
 
     /// <summary>
-    /// Disposes the surface and releases the module, a lost circuit ignored, then the script's
-    /// reference to the editor.
+    /// Disposes the surface, hands what was typed in it and not reported yet to the editor, then releases the
+    /// module and the script's reference to the editor. A lost circuit is ignored: the text went with the page.
     /// </summary>
     public async ValueTask DisposeAsync()
     {
-        if (_module is not null)
+        try
         {
-            // A lost circuit ends the call here: the circuit is already gone, and the listeners with it.
-            _ = await ScriptCall.ReleaseAsync(async () =>
+            string? pending = null;
+            if (Ready)
             {
-                if (Mounted)
-                {
-                    await _module.InvokeVoidAsync("dispose", owner.SurfaceElement);
-                }
+                // A lost circuit ends the call here: the circuit is already gone, and the listeners with it.
+                _ = await ScriptCall.ReleaseAsync(async () => pending = await ReleaseSurfaceAsync());
+            }
 
-                await _module.DisposeAsync();
-            });
+            // Outside the release, which ignores the end of the page: a failure of the host's own callback is not one.
+            if (pending is not null)
+            {
+                await LateInput.GuardAsync(owner.Logger, () => owner.HandleVisualInputAsync(pending));
+            }
         }
+        finally
+        {
+            if (_module is not null)
+            {
+                _ = await ScriptCall.ReleaseAsync(() => _module.DisposeAsync().AsTask());
+            }
 
-        _bridge?.Dispose();
+            _bridge?.Dispose();
+        }
     }
+
+    // The key is the id Blazor gave the element at its render: it still names the surface once it left the page.
+    private async Task<string?> ReleaseSurfaceAsync() =>
+        await _module!.InvokeAsync<string?>("dispose", owner.SurfaceElement, owner.SurfaceElement.Id);
 
     private Task CommitResultAsync(string html)
     {
         var clean = owner.Clean(html);
-        _value = clean;
-        return owner.CommitAsync(clean);
+        // A text typed over a value the page changed since is not taken: the surface shows the new one.
+        if (!owner.Late.Replacing)
+        {
+            _value = clean;
+        }
+
+        return owner.CommitAsync(clean, html);
     }
 }

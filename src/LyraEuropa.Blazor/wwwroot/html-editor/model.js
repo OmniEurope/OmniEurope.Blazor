@@ -490,7 +490,7 @@ export function openSurface(surface, editable) {
 // the shortcuts and inline elements of its extensions, the suggestion and proofreading in flight.
 export function editorState(surface, dotnet) {
     return {
-        surface, dotnet, timer: 0, range: null, key: '', sent: null, listeners: [], classes: allowedClasses, policy: false,
+        surface, dotnet, timer: 0, range: null, key: '', sent: null, drawn: null, listeners: [], classes: allowedClasses, policy: false,
         selection: false, selectionTimer: 0, selectionKey: '', shortcuts: new Map(), inline: [], menu: false, activated: null,
         drag: null, suggest: false, suggestion: null, suggestTimer: 0, suggestTicket: 0,
         proofread: false, proofreadTimer: 0, proofreadTicket: 0, proofreadCache: new Map(), proofreadIgnored: new Set(), proofreadIssues: [], menuIssue: null

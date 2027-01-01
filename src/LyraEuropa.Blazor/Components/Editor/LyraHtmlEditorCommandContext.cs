@@ -35,7 +35,7 @@ public sealed class LyraHtmlEditorCommandContext
     /// <summary>
     /// Reads the visual surface after a host script changed it, sanitises it with the editor's
     /// allow-list and policy, and commits it: one undo step, and <c>ValueChanged</c> when it differs.
-    /// What the sanitiser removed is also removed from the surface. Does nothing in the source face.
+    /// What the sanitiser removed is also removed from the surface. In the source face, only takes in the text still held.
     /// </summary>
     public Task CommitDomAsync() => _editor.CommitSurfaceAsync();
 

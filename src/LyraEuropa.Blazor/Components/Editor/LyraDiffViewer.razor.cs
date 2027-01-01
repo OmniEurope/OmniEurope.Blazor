@@ -31,6 +31,11 @@ public partial class LyraDiffViewer
     private string? _appliedOptions;
     private string? _appliedHeight;
     private bool _disposed;
+    // Set once the script is released: until then, what was typed before the removal still reaches ModifiedChanged.
+    private bool _released;
+    // Set while the editor is open and, once it locks, until the script handed over what was typed before the lock.
+    private bool _takesInput;
+    private readonly LateInput _late = new();
 
     /// <summary>The text before the change, on the left or struck through.</summary>
     [Parameter] public string Original { get; set; } = string.Empty;
@@ -40,6 +45,13 @@ public partial class LyraDiffViewer
 
     /// <summary>Raised with the new modified text when the reader edits it (<see cref="ReadOnly"/> off).</summary>
     [Parameter] public EventCallback<string> ModifiedChanged { get; set; }
+
+    /// <summary>
+    /// The field bound to <see cref="Modified"/>; <c>@bind-Modified</c> gives it. It tells which record a text typed just
+    /// before the removal of the viewer belongs to: without it, or when it is a member of a component, that text is dropped
+    /// and a warning is logged.
+    /// </summary>
+    [Parameter] public Expression<Func<string>>? ModifiedExpression { get; set; }
 
     /// <summary>
     /// The language identifier of both texts (<c>yaml</c>, <c>json</c>, <c>csharp</c>...), with the same meaning as on
@@ -85,10 +97,12 @@ public partial class LyraDiffViewer
     /// The default mounts Monaco in this document. A host with a strict style policy hands a module of its own that
     /// mounts Monaco in a frame with a policy of its own; that module exports <c>setHeight(root, height)</c>,
     /// <c>load(basePath, culture, timeout)</c> (a promise of whether Monaco is available), <c>mountDiff(host, dotnet,
-    /// options)</c> (whether it mounted), <c>setDiff(host, original, modified)</c>, <c>configureDiff(host, options)</c>,
-    /// <c>goToDiff(host, direction)</c> and <c>disposeDiff(host)</c>, and reports the edits of the modified text through
-    /// <c>dotnet.invokeMethodAsync('OnModifiedChanged', value)</c>. The rule of <see cref="MonacoPath"/> applies: a path
-    /// leaving the origin of the page is refused.
+    /// options)</c> (whether it mounted), <c>setDiff(host, original, modified, answered)</c>, <c>configureDiff(host, options)</c>,
+    /// <c>goToDiff(host, direction)</c>, <c>takePendingDiff(host)</c> and <c>disposeDiff(host)</c>, and reports the edits of the
+    /// modified text through <c>dotnet.invokeMethodAsync('OnModifiedChanged', value)</c>. The last two return the text typed
+    /// and not reported yet, or null. <c>answered</c> is the one of <c>setValue</c> there, for the modified text. <c>mountDiff</c> and <c>disposeDiff</c> also receive a key as their last argument: in
+    /// <c>disposeDiff</c>, <c>host</c> is null once the element left the page. The rule of
+    /// <see cref="MonacoPath"/> applies: a path leaving the origin of the page is refused.
     /// </summary>
     [Parameter] public string InteropModulePath { get; set; } = LyraModules.CodeEditor;
 
@@ -182,6 +196,13 @@ public partial class LyraDiffViewer
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+        // Another record or not, Monaco forgets its undo steps with each text it is given.
+        _ = _late.Follow(ModifiedExpression, Modified);
+        if (Monaco.Mounted && !LateInput.SameText(Modified, _shownModified))
+        {
+            _ = _late.Replace(Modified);
+        }
+
         MonacoHost.RequireParameters(nameof(LyraDiffViewer), Height, MonacoPath);
         MonacoHost.RequireInteropModulePath(InteropModulePath);
 
@@ -209,8 +230,8 @@ public partial class LyraDiffViewer
             return;
         }
 
-        // A lost circuit ends the call here: the circuit is gone, and the editor with it.
-        _ = await ScriptCall.RunAsync(SyncAsync);
+        // A lost circuit, or a removal meanwhile, ends the call here: the editor is gone.
+        _ = await ScriptCall.RunAsync(SyncAsync, () => _disposed);
     }
 
     private async Task SyncAsync()
@@ -262,10 +283,13 @@ public partial class LyraDiffViewer
     {
         // Claimed before the await, so a render arriving meanwhile does not mount a second editor.
         Monaco.Mounted = true;
+        _takesInput = !IsLocked;
         _bridge ??= DotNetObjectReference.Create(new DiffViewerInteropBridge(HandleModifiedChangedAsync));
         (_shownOriginal, _shownModified) = (Original ?? string.Empty, Modified ?? string.Empty);
         _appliedOptions = OptionsSignature();
-        if (!await module.InvokeAsync<bool>("mountDiff", _host, _bridge, Options(_shownOriginal, _shownModified)))
+        var mounted = false;
+        await _late.ShowAsync(async _ => mounted = await module.InvokeAsync<bool>("mountDiff", _host, _bridge, Options(_shownOriginal, _shownModified), _host.Id));
+        if (!mounted)
         {
             Monaco.Mounted = false;
             _phase = DiffPhase.Failed;
@@ -282,17 +306,28 @@ public partial class LyraDiffViewer
     private async Task PushChangesAsync(IJSObjectReference module)
     {
         var (original, modified) = (Original ?? string.Empty, Modified ?? string.Empty);
-        if (!string.Equals(original, _shownOriginal, StringComparison.Ordinal) || !string.Equals(modified, _shownModified, StringComparison.Ordinal))
+        // A value that changed and came back is shown again too: Monaco may hold what was typed over it meanwhile.
+        if (_late.ToShow)
         {
             (_shownOriginal, _shownModified) = (original, modified);
-            await module.InvokeVoidAsync("setDiff", _host, _shownOriginal, _shownModified);
+            await _late.ShowAsync(async answered => await module.InvokeVoidAsync("setDiff", _host, original, modified, answered));
+        }
+        else if (!string.Equals(original, _shownOriginal, StringComparison.Ordinal))
+        {
+            // The original alone: what is being typed in the modified text goes on.
+            _shownOriginal = original;
+            await module.InvokeVoidAsync("setDiff", _host, original, modified, modified);
         }
 
         var signature = OptionsSignature();
         if (!string.Equals(signature, _appliedOptions, StringComparison.Ordinal))
         {
             _appliedOptions = signature;
+            // Read before the call: a lock set while it runs has a call of its own, which takes in what was typed until then.
+            var open = !IsLocked;
             await module.InvokeVoidAsync("configureDiff", _host, Options(null, null));
+            // The script sent what was typed before a lock ahead of this answer.
+            _takesInput = open;
         }
     }
 
@@ -309,17 +344,51 @@ public partial class LyraDiffViewer
         StateHasChanged();
     }
 
-    private Task UnmountAsync() => Monaco.UnmountAsync("disposeDiff", _host);
+    /// <summary>
+    /// Takes in at once what the reader typed in Monaco and the viewer has not reported yet, raised through <c>ModifiedChanged</c>: a host
+    /// that saves, changes the record or removes the viewer by code awaits it first. Text typed before a lock not complete yet
+    /// is taken in too. Does nothing when nothing is waiting, when Monaco is not mounted (the plain text area holds nothing
+    /// back) or once the viewer is removed. Safe to call from any thread: the work runs on the renderer's dispatcher.
+    /// </summary>
+    /// <remarks>A module of the host (<see cref="InteropModulePath"/>) answers it with <c>takePendingDiff(host)</c>: the text, or null.</remarks>
+    /// <returns>A task that completes once the text is taken in.</returns>
+    public Task CommitDomAsync() => InvokeAsync(async () =>
+    {
+        if (!_disposed && await Monaco.TakePendingAsync("takePendingDiff", _host) is { } text)
+        {
+            await HandleModifiedChangedAsync(text);
+        }
+    });
+
+    private Task UnmountAsync() => Monaco.UnmountAsync("disposeDiff", _host, HandleModifiedChangedAsync);
 
     private Task HandleModifiedChangedAsync(string value) => InvokeAsync(async () =>
     {
-        if (_disposed || IsLocked)
+        if (_released || (IsLocked && !_takesInput))
+        {
+            return;
+        }
+
+        if (string.Equals(value, _shownModified, StringComparison.Ordinal))
+        {
+            _late.Seen(value);
+            return;
+        }
+
+        if (!_late.Takes(_disposed, nameof(Modified), Log))
         {
             return;
         }
 
         _shownModified = value;
-        await ModifiedChanged.InvokeAsync(value);
+        if (_disposed)
+        {
+            await _late.HandOverAsync(Log, value, () => ModifiedChanged.InvokeAsync(value));
+        }
+        else
+        {
+            await _late.GiveAsync(value, () => ModifiedChanged.InvokeAsync(value));
+        }
     });
 
     private Task HandleFallbackInputAsync(ChangeEventArgs args) =>
@@ -340,14 +409,32 @@ public partial class LyraDiffViewer
         '\u001F',
         EffectiveLanguage, IsLocked.ToString(), Unified.ToString(), EffectiveOriginalLabel, EffectiveModifiedLabel);
 
-    /// <summary>Disposes the Monaco diff editor and its module, and the script's reference to the component; a lost circuit is ignored.</summary>
+    /// <summary>
+    /// Hands what was typed and not reported yet to <see cref="ModifiedChanged"/>, then releases the Monaco diff editor
+    /// and its module, and the script's reference to the component; a lost circuit is ignored.
+    /// </summary>
+    /// <remarks>
+    /// The text comes from the page, so <see cref="ModifiedChanged"/> is raised after the removal, and never when nothing was pending. A parent
+    /// removed as well still gets it: its callback runs and its render request is ignored. An exception thrown by the
+    /// host's own callback is logged as an error and does not propagate: the page goes on. The text is handed over
+    /// only when the field of <see cref="ModifiedExpression"/> still belongs to the record it was typed in; it is dropped with
+    /// a warning when there is no expression, when the field is a member of a component, is read from another object by
+    /// then, was changed since, or has another editor.
+    /// </remarks>
     /// <returns>A task that completes once the editor is released.</returns>
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
-        await Monaco.ReleaseAsync("disposeDiff", _host);
+        try
+        {
+            await Monaco.ReleaseAsync("disposeDiff", _host, HandleModifiedChangedAsync);
+        }
+        finally
+        {
+            _released = true;
+            _bridge?.Dispose();
+        }
 
-        _bridge?.Dispose();
         GC.SuppressFinalize(this);
     }
 

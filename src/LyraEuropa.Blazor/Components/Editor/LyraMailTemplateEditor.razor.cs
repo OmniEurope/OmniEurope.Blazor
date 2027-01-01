@@ -31,6 +31,7 @@ public partial class LyraMailTemplateEditor
     private LyraHtmlEditorMode _mode;
     private ElementReference? _tokenSurface;
     private bool _sending;
+    private readonly LateInput _late = new(markup: true);
 
     [Inject]
     private IJSRuntime JavaScript { get; set; } = default!;
@@ -42,6 +43,14 @@ public partial class LyraMailTemplateEditor
     /// <summary>Raised with the body template each time it changes.</summary>
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
+
+    /// <summary>
+    /// The field bound to <see cref="Value"/>; <c>@bind-Value</c> gives it. It tells which record a text typed just before
+    /// the removal of the editor belongs to: without it, or when it is a member of a component, that text is dropped and a
+    /// warning is logged.
+    /// </summary>
+    [Parameter]
+    public Expression<Func<string?>>? ValueExpression { get; set; }
 
     /// <summary>The subject template, plain text with <c>{{variables}}</c>; bind it with <c>@bind-Subject</c>.</summary>
     [Parameter]
@@ -172,6 +181,11 @@ public partial class LyraMailTemplateEditor
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+        if (_late.Follow(ValueExpression, Value))
+        {
+            _editor?.ForgetHistory();
+        }
+
         foreach (var variable in Variables ?? [])
         {
             if (!ValidName.IsMatch(variable.Name))
@@ -361,6 +375,14 @@ public partial class LyraMailTemplateEditor
             await _editor.InsertHtmlAsync("<p>" + System.Net.WebUtility.HtmlEncode(text) + "</p>");
         }
     }
+
+    /// <summary>
+    /// Takes in at once what the reader typed in the body and the editor has not reported yet, raised through
+    /// <see cref="ValueChanged"/> (<see cref="LyraHtmlEditor.CommitDomAsync"/>): a host that saves, changes the record or
+    /// removes the editor by code awaits it first. The subject holds nothing back.
+    /// </summary>
+    /// <returns>A task that completes once the text is taken in.</returns>
+    public Task CommitDomAsync() => _editor?.CommitDomAsync() ?? Task.CompletedTask;
 
     /// <summary>Stops marking the body's tokens and releases the script module.</summary>
     public async ValueTask DisposeAsync()

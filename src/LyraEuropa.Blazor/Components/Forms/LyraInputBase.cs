@@ -1,5 +1,6 @@
 using LyraEuropa.Blazor.Localization;
 using LyraEuropa.Blazor.Resources;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace LyraEuropa.Blazor.Components;
 
@@ -19,6 +20,32 @@ public abstract class LyraInputBase<TValue> : InputBase<TValue>, ILyraPresetTarg
 
     /// <inheritdoc cref="LyraComponentBase.Clock"/>
     private protected TimeProvider Clock => PackageServices.Clock(PresetServices);
+
+    /// <inheritdoc cref="LyraComponentBase.Log"/>
+    private protected ILogger Log => PresetServices.GetService(typeof(ILoggerFactory)) is ILoggerFactory factory
+        ? factory.CreateLogger(GetType())
+        : NullLogger.Instance;
+
+    /// <summary>
+    /// Sets <see cref="InputBase{TValue}.CurrentValue"/> and returns the task of the host's <c>ValueChanged</c> handler,
+    /// which <see cref="InputBase{TValue}"/> neither waits for nor reads: an exception of that handler is otherwise lost.
+    /// </summary>
+    private protected Task SetCurrentValueAsync(TValue value)
+    {
+        var handled = Task.CompletedTask;
+        var host = ValueChanged;
+        ValueChanged = new EventCallback<TValue>(null, (Func<TValue, Task>)(next => handled = host.InvokeAsync(next)));
+        try
+        {
+            CurrentValue = value;
+        }
+        finally
+        {
+            ValueChanged = host;
+        }
+
+        return handled;
+    }
 
     /// <inheritdoc cref="LyraComponentBase.PresetName"/>
     [Parameter]

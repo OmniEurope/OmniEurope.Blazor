@@ -17,8 +17,6 @@ namespace LyraEuropa.Blazor.Components;
 /// </remarks>
 public partial class LyraHtmlEditor : IHtmlEditorHost
 {
-    private const string DownloadModulePath = LyraModules.DocumentEditor;
-
     private readonly HtmlEditorHistory _undo = new();
     private readonly HtmlEditorHistory _redo = new();
     private readonly string _generatedId = $"lyra-html-editor-{Guid.NewGuid():N}";
@@ -41,11 +39,28 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     private int _selectGeneration;
     private bool _showBlocks;
     private bool _disposed;
-    private IJSObjectReference? _downloadModule;
+    // Set once the scripts are released: until then, what was typed before the removal still reaches the value.
+    private bool _released;
+    // Set while the editor is open and, once it locks, until the script handed over what was typed before the lock.
+    private bool _takesInput;
+    private readonly LateInput _late = new(markup: true);
+    private HtmlEditorDownload? _download;
     private HtmlEditorToolbarFit? _toolbarFit;
     private ElementReference _toolbar;
     private readonly HtmlEditorCounts _counts = new();
     private string? _cleanValue;
+
+    /// <summary>
+    /// The check of <see cref="LyraMailTemplateEditor"/>, which follows the field its host bound: this editor is bound to that
+    /// component alone, which tells nothing of the record. Null outside of it.
+    /// </summary>
+    [CascadingParameter]
+    private LateInput? EnclosingLate { get; set; }
+
+    private LateInput Late => EnclosingLate ?? _late;
+
+    // The value last given by the host or to it: another one at the next parameters is a change made by the host.
+    private string? _knownValue;
 
     [Inject]
     private IJSRuntime JSRuntime { get; set; } = default!;
@@ -146,6 +161,8 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
 
     /// <summary>Whether the value is closed to editing, read-only or disabled.</summary>
     internal bool IsLocked => ReadOnly || Disabled;
+
+    internal bool TakesInput => !IsLocked || _takesInput;
 
     /// <summary>Whether the script has mounted the visual surface (<c>data-lyra-ready</c>); editable only from then on.</summary>
     internal bool SurfaceReady => _visual is { SurfaceReady: true };
@@ -261,6 +278,8 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     /// <summary>The source face, created on first use once the script runtime is injected.</summary>
     internal HtmlEditorSourceFace SourceFace => _sourceFace ??= new(this, JSRuntime);
 
+    private HtmlEditorDownload Download => _download ??= new(JSRuntime, () => _disposed);
+
     private HtmlEditorExtensionDispatch ExtensionDispatch => _extensionDispatch ??= new(this);
 
     private HtmlEditorPanelActions PanelActions => _panelActions ??= new(this, _panels, () => Visual, () => SourceFace);
@@ -296,6 +315,18 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+        if (EnclosingLate is null && _late.Follow(ValueExpression, CurrentValue))
+        {
+            ForgetHistory();
+        }
+
+        if (_modeInitialized && !LateInput.SameText(CurrentValue, _knownValue))
+        {
+            SourceFace.Follow(Late.Replace(CurrentValue));
+        }
+
+        _knownValue = CurrentValue;
+
         if (!_extensionSet.Matches(Extensions))
         {
             var extensionSet = HtmlEditorExtensionSet.For(Extensions);
@@ -309,19 +340,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         }
 
         LyraHtmlSanitizer.Validate(EffectivePolicy);
-        var toolbar = ArrangedCommands;
-        var incomplete = toolbar.Concat(_extensionSet.ContextMenu)
-            .FirstOrDefault(command => command.Action == LyraHtmlEditorAction.Custom && command.Execute is null);
-        if (incomplete is not null)
-        {
-            throw new InvalidOperationException($"The custom command '{incomplete.Name}' of {nameof(LyraHtmlEditor)} has no {nameof(LyraHtmlEditorCommand.Execute)} handler.");
-        }
-
-        var unknown = _extensionSet.Shortcuts.FirstOrDefault(shortcut => _extensionSet.Find(shortcut.Command, toolbar) is null);
-        if (unknown is not null)
-        {
-            throw new InvalidOperationException($"The shortcut '{unknown.Keys}' of {nameof(LyraHtmlEditor)} names the command '{unknown.Command}', which none of its toolbar, extensions or context menu holds.");
-        }
+        _extensionSet.RequireComplete(ArrangedCommands);
     }
 
     /// <summary>
@@ -360,21 +379,19 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
             return;
         }
 
-        // A lost circuit ends the call here: the circuit is gone, and the surface with it.
-        _ = await ScriptCall.RunAsync(async () =>
-        {
-            await SyncScriptsAsync();
-        });
+        // A lost circuit, or a removal meanwhile, ends the call here: the surface is gone.
+        _ = await ScriptCall.RunAsync(SyncScriptsAsync, () => _disposed);
     }
 
     private async Task SyncScriptsAsync()
     {
-        await (_mode == LyraHtmlEditorMode.Visual ? Visual.SyncAsync() : SourceFace.WatchInputAsync());
+        await (_mode == LyraHtmlEditorMode.Visual ? Visual.SyncAsync() : SourceFace.SyncAsync());
         if (_disposed)
         {
             return;
         }
 
+        await CompleteLockAsync();
         await ToolbarFit.SyncAsync(_toolbar, ToolbarRows);
 
         if (_panels.FocusLink)
@@ -389,6 +406,22 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         }
     }
 
+    // The page is locked by this render: what was typed before is taken in, then nothing more until the editor opens again.
+    private async Task CompleteLockAsync()
+    {
+        if (IsLocked && _takesInput)
+        {
+            var before = CurrentValue;
+            await CaptureVisualAsync();
+            if (!string.Equals(before, CurrentValue, StringComparison.Ordinal))
+            {
+                StateHasChanged();
+            }
+        }
+
+        _takesInput = !IsLocked;
+    }
+
     internal Task DispatchAsync(Func<Task> work) => LyraGuardedDispatch.RunAsync(InvokeAsync, () => _disposed, StateHasChanged, work);
 
     internal Task DispatchAsync(Action work) => DispatchAsync(LyraGuardedDispatch.Synchronous(work));
@@ -399,7 +432,8 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     /// <summary>Renders the editor again, already on the dispatcher.</summary>
     internal void Rerender() => StateHasChanged();
 
-    internal Task HandleVisualInputAsync(string html) => Visual.TakeInputAsync(html);
+    internal Task HandleVisualInputAsync(string html) =>
+        LyraGuardedDispatch.RunAsync(InvokeAsync, () => _released, StateHasChanged, () => Visual.TakeInputAsync(html));
 
     internal void HandleVisualState(string state) => _selection = HtmlEditorFormatState.Parse(state);
 
@@ -415,9 +449,8 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         await _extensionSet.NotifySelectionAsync(_caret);
     }
 
-    private Task HandleInputAsync(ChangeEventArgs args) => IsLocked
-        ? Task.CompletedTask
-        : CommitAsync(Clean(args.Value?.ToString()));
+    // shown: the text the page showed in the text area as this was typed (HtmlEditorSourceFace.Shown).
+    internal Task HandleSourceInputAsync(int shown, string? text) => SourceFace.TakeInputAsync(shown, text);
 
     internal async Task RunAsync(LyraHtmlEditorCommand command)
     {
@@ -529,7 +562,8 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
             return;
         }
 
-        await ReaderEditAsync(() => CommitAsync(clean));
+        // The whole value, given by the host: it owes nothing to what is on screen.
+        await ReaderEditAsync(() => TakeAsync(clean));
     }
 
     // A value written here but the reader's doing: the script of the face shown announces it as unsaved input, the
@@ -549,17 +583,46 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         }
     }
 
-    /// <summary>Takes a sanitised value as the new one, recorded as one undo step when it differs.</summary>
-    internal Task CommitAsync(string value)
+    /// <summary>
+    /// Takes a sanitised value as the new one, recorded as one undo step when it differs. Once the editor is removed, it is
+    /// taken only with the proof that the bound field still belongs to the record it was typed in.
+    /// </summary>
+    /// <param name="value">The sanitised value.</param>
+    /// <param name="sent">The same as the script sent it; null when it comes from no script.</param>
+    internal async Task CommitAsync(string value, string? sent = null)
     {
         _cleanValue = value;
-        if (!string.Equals(CurrentValue, value, StringComparison.Ordinal))
+        if (string.Equals(CurrentValue, value, StringComparison.Ordinal))
         {
-            _undo.Push(CurrentValue ?? string.Empty);
-            _redo.Clear();
-            CurrentValue = value;
+            Late.Seen(sent ?? value);
         }
-        return Task.CompletedTask;
+        else if (Late.Takes(_disposed, FieldIdentifier.FieldName, Logger))
+        {
+            await TakeAsync(value, sent);
+        }
+    }
+
+    private async Task TakeAsync(string value, string? sent = null)
+    {
+        _cleanValue = value;
+        _undo.Push(CurrentValue ?? string.Empty);
+        _redo.Clear();
+        if (_disposed)
+        {
+            await Late.HandOverAsync(Logger, value, () => SetCurrentValueAsync(value));
+        }
+        else
+        {
+            _knownValue = value;
+            Late.Give(value, () => CurrentValue = value, sent);
+        }
+    }
+
+    /// <summary>The value comes from another record: undoing would write the text of the former one in it.</summary>
+    internal void ForgetHistory()
+    {
+        _undo.Clear();
+        _redo.Clear();
     }
 
     internal async Task UndoAsync()
@@ -575,7 +638,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
             await ReaderEditAsync(() =>
             {
                 _redo.Push(CurrentValue ?? string.Empty);
-                CurrentValue = previous;
+                Late.Give(previous, () => CurrentValue = previous);
                 return Task.CompletedTask;
             });
         }
@@ -594,7 +657,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
             await ReaderEditAsync(() =>
             {
                 _undo.Push(CurrentValue ?? string.Empty);
-                CurrentValue = next;
+                Late.Give(next, () => CurrentValue = next);
                 return Task.CompletedTask;
             });
         }
@@ -611,7 +674,10 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     /// an inline note, an accepted suggestion): the document is read, sanitised with the allow-list
     /// and the extensions' policies, committed as one undo step and raised through
     /// <c>ValueChanged</c> when it differs. What the sanitiser removed is also removed from the
-    /// surface. Does nothing in the source face, while disabled, or before the surface is mounted.
+    /// surface. It also takes in at once what the reader typed and the editor has not reported yet, in
+    /// both faces: a host that saves or navigates by code awaits it first. What was typed before
+    /// the editor was disabled or made read-only is taken in too. Does nothing once such a lock is complete (the
+    /// value then holds everything typed), before the surface is mounted, or once the editor is removed.
     /// Safe to call from any thread: the work runs on the renderer's dispatcher.
     /// </summary>
     public Task CommitDomAsync() => InvokeAsync(async () =>
@@ -626,7 +692,14 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     });
 
     /// <summary>The body of <see cref="CommitDomAsync"/>, already on the dispatcher (a command's context calls it).</summary>
-    internal Task CommitSurfaceAsync() => _visual is null ? Task.CompletedTask : _visual.CommitSurfaceAsync();
+    internal async Task CommitSurfaceAsync()
+    {
+        await SourceFace.FlushInputAsync();
+        if (_visual is not null && !_disposed)
+        {
+            await _visual.CommitSurfaceAsync();
+        }
+    }
 
     /// <summary>The surface element of the visual face, or null in the source face.</summary>
     internal ElementReference? SurfaceReference => _mode == LyraHtmlEditorMode.Visual && _visual is { Mounted: true } ? _surface : null;
@@ -663,22 +736,10 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     private bool IsKnownClean(string? html) => html is not null && string.Equals(html, _cleanValue, StringComparison.Ordinal);
 
     private async Task DownloadHtmlAsync() =>
-        await DownloadAsync(".html", "text/html;charset=utf-8", await ExportHtmlAsync());
+        await Download.RunAsync(FileName, ".html", "text/html;charset=utf-8", await ExportHtmlAsync());
 
     private async Task DownloadTextAsync() =>
-        await DownloadAsync(".txt", "text/plain;charset=utf-8", await ExportTextAsync());
-
-    private async Task DownloadAsync(string extension, string mimeType, string content)
-    {
-        _downloadModule ??= await LyraScriptModule.ImportAsync(JSRuntime, DownloadModulePath, () => _disposed);
-        if (_downloadModule is null)
-        {
-            return;
-        }
-
-        var name = string.IsNullOrWhiteSpace(FileName) ? "document" : FileName.Trim();
-        await _downloadModule.InvokeVoidAsync("download", name + extension, mimeType, content);
-    }
+        await Download.RunAsync(FileName, ".txt", "text/plain;charset=utf-8", await ExportTextAsync());
 
     internal Task<bool> ReplaceClosestAsync(string selector, string html) => Visual.ReplaceClosestAsync(selector, html);
 
@@ -718,6 +779,7 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     Task IHtmlEditorDocument.ReplaceActivatedAsync(string html) => ReplaceActivatedAsync(html);
     Task IHtmlEditorDocument.SetActivatedTextAsync(string text) => SetActivatedTextAsync(text);
     bool IHtmlEditorHost.IsLocked => IsLocked;
+    bool IHtmlEditorHost.TakesInput => TakesInput;
     bool IHtmlEditorHost.IsDisposed => IsDisposed;
     bool IHtmlEditorHost.TracksSelection => TracksSelection;
     string? IHtmlEditorHost.EditorValue => EditorValue;
@@ -725,11 +787,12 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     ElementReference IHtmlEditorHost.SurfaceElement => SurfaceElement;
     ElementReference IHtmlEditorHost.SourceElement => SourceElement;
     string IHtmlEditorHost.SurfaceId => SurfaceId;
+    LateInput IHtmlEditorHost.Late => Late;
     ILogger IHtmlEditorHost.Logger => Logger;
     IReadOnlyList<LyraHtmlEditorCommand> IHtmlEditorHost.ArrangedCommands => ArrangedCommands;
     string IHtmlEditorHost.Clean(string? html) => Clean(html);
     string IHtmlEditorHost.CleanPaste(string? html, string? text) => CleanPaste(html, text);
-    Task IHtmlEditorHost.CommitAsync(string value) => CommitAsync(value);
+    Task IHtmlEditorHost.CommitAsync(string value, string? sent) => CommitAsync(value, sent);
     void IHtmlEditorHost.Rerender() => Rerender();
     Task IHtmlEditorHost.RenderAsync() => RenderAsync();
     Task IHtmlEditorHost.DispatchAsync(Func<Task> work) => DispatchAsync(work);
@@ -880,10 +943,18 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
     }
 
     /// <summary>
-    /// Releases the form subscription, disposes the visual surface, detaches the script from a context
-    /// menu still open, and releases the script modules and the script's reference to the component; a
-    /// lost circuit is ignored.
+    /// Hands what was typed and not reported yet to the bound value, then releases the form subscription,
+    /// the visual surface, a context menu still open, the script modules and the script's reference to the
+    /// component; a lost circuit is ignored.
     /// </summary>
+    /// <remarks>
+    /// The text comes from the page, so <c>ValueChanged</c> is raised after the removal, and never when nothing was
+    /// pending. A parent removed as well still gets it: its callback runs and its render request is ignored. A failure of
+    /// the host never ends the page nor stops the releases: an exception of <c>ValueChanged</c> or of an
+    /// <see cref="EditContext.OnFieldChanged"/> handler is then logged as an error. The text is handed
+    /// over only when the bound field still belongs to the record it was typed in; it is dropped with a warning when the
+    /// field is a member of a component, is read from another object by then, was changed since, or has another editor.
+    /// </remarks>
     /// <returns>A task that completes once everything is released.</returns>
     public async ValueTask DisposeAsync()
     {
@@ -891,12 +962,25 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
         // Blazor calls only DisposeAsync on a component that has both: the form subscription of
         // InputBase is released through its own Dispose.
         ((IDisposable)this).Dispose();
-        if (_visual is not null)
+        try
         {
-            // Disposes the surface and its module (a lost circuit ignored), then the script's reference.
-            await _visual.DisposeAsync();
+            // Both at once, so neither face waits for the other to ask the page for what it still holds.
+            await Task.WhenAll(
+                _sourceFace is null ? Task.CompletedTask : InvokeAsync(_sourceFace.ReleaseAsync),
+                _visual is null ? Task.CompletedTask : _visual.DisposeAsync().AsTask());
+        }
+        finally
+        {
+            _released = true;
+            await ReleaseToolsAsync();
         }
 
+        GC.SuppressFinalize(this);
+    }
+
+    // What stands around the faces, released whatever their own release came to.
+    private async Task ReleaseToolsAsync()
+    {
         if (_menu is not null)
         {
             // Detaches the script from a menu still open and releases its module; a lost circuit is ignored there.
@@ -911,15 +995,9 @@ public partial class LyraHtmlEditor : IHtmlEditorHost
             await _toolbarFit.DisposeAsync();
         }
 
-        if (_downloadModule is not null)
+        if (_download is not null)
         {
-            // A lost circuit ends the call here: the circuit is already gone, and the module with it.
-            _ = await ScriptCall.ReleaseAsync(async () =>
-            {
-                await _downloadModule.DisposeAsync();
-            });
+            await _download.DisposeAsync();
         }
-
-        GC.SuppressFinalize(this);
     }
 }

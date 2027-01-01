@@ -11,8 +11,12 @@
 // released component rejects is dropped, nothing is left unhandled.
 import { notify } from './shared/notify.js';
 import { announceEdit } from './shared/unsaved-input.js';
+import { changeBetween, heldBack, onReaderActs, sendText, stopWaiting, typedSince, waitsForCircuit } from './shared/pending-input.js';
 
 const editors = new WeakMap();
+// The hosts of the mounted editors by the key .NET gave at the mount: once Blazor took a host out of the page, the
+// reference .NET passes reads null here, and the key still finds what was typed in it.
+const hosts = new Map();
 const statesByModel = new WeakMap();
 const linkTargets = new Map();
 const languagesWithLinks = new Set();
@@ -106,7 +110,7 @@ function editableOptions(options) {
     };
 }
 
-export function mount(host, dotnet, options) {
+export function mount(host, dotnet, options, key = null) {
     const monaco = window.monaco;
     if (!monaco?.editor || !host || editors.has(host)) {
         return false;
@@ -119,6 +123,8 @@ export function mount(host, dotnet, options) {
         timer: 0,
         cursorTimer: 0,
         applying: false,
+        // The text last written by .NET, as Monaco keeps it, until the reader's own is sent.
+        drawn: null,
         links: [],
         tokens: [],
         disposables: [],
@@ -126,6 +132,7 @@ export function mount(host, dotnet, options) {
         media: null
     };
     editors.set(host, state);
+    remember(host, key);
     applyTheme(state);
     state.editor = monaco.editor.create(host, {
         value: options?.value ?? '',
@@ -139,6 +146,7 @@ export function mount(host, dotnet, options) {
         theme: themeName(state)
     });
     statesByModel.set(state.editor.getModel(), state);
+    state.drawn = state.editor.getValue();
     // A change the reader makes (not one .NET pushed through setValue) is also announced from the host: Monaco's hidden
     // text area has its content reset after each key, so the update banner would otherwise see nothing typed.
     state.disposables.push(state.editor.onDidChangeModelContent(() => {
@@ -148,6 +156,7 @@ export function mount(host, dotnet, options) {
         }
     }));
     state.disposables.push(state.editor.onDidBlurEditorText(() => flush(state)));
+    state.disposables.push({ dispose: onReaderActs(() => flush(state)) });
     state.disposables.push(state.editor.onDidChangeCursorPosition(() => scheduleCursor(state)));
     setLinks(state, options?.links);
     watchTheme(state);
@@ -155,29 +164,75 @@ export function mount(host, dotnet, options) {
     return true;
 }
 
-export function setValue(host, value) {
+// anotherRecord: the value is the text of another record, in which Ctrl+Z must not bring back the former one.
+// answered: the text the value answers (a save, a correction), the value itself for an older one; null for another text.
+export function setValue(host, value, anotherRecord = false, answered = null) {
     const state = editors.get(host);
-    if (!state) {
-        return;
+    if (state && makesRoom(state, state.editor, value ?? '', answered, inside(state), flush, schedule)) {
+        write(state, state.editor, value ?? '', !anotherRecord);
+    }
+}
+
+function inside(state) {
+    return state.host.contains(document.activeElement);
+}
+
+// Whether a value of the page may take the place of what is on screen. What the reader typed since the text it answers
+// stays, on its way to .NET already. An older text put back in the record took the last ones away: what is on screen is
+// sent again, once the typing pauses.
+function makesRoom(state, editor, text, answered, inside, send, wait) {
+    const shown = editor.getValue();
+    if (answered !== null && typedSince(state, shown, text, answered, inside)) {
+        if (answered === text) {
+            wait(state);
+        }
+
+        return false;
     }
 
-    const model = state.editor.getModel();
-    const text = value ?? '';
-    if (model.getValue() === text) {
-        return;
+    // What was typed over the former value goes up ahead of this answer: .NET drops it, with a warning in its log. A
+    // text typed and taken back, for an answer, waits for its pause: .NET then hears what is on screen.
+    if (answered === null && shown !== text) {
+        send(state);
     }
 
-    // pushEditOperations rather than setValue: the change becomes one step of the undo stack
-    // instead of wiping it, and it goes through a read-only editor too.
-    state.applying = true;
-    try {
-        state.editor.pushUndoStop();
-        model.pushEditOperations([], [{ range: model.getFullModelRange(), text }], () => null);
-        state.editor.pushUndoStop();
+    return true;
+}
+
+// pushEditOperations rather than setValue, except for another record: the change becomes one step of the undo stack
+// instead of wiping it, and it goes through a read-only editor too. Only what differs is written, and the caret stays
+// between the same letters: a correction of the server comes while the reader types.
+function write(state, editor, value, keepsHistory) {
+    const model = editor.getModel();
+    const shown = model.getValue();
+    const text = value.replace(/\r\n|\r|\n/g, model.getEOL());
+    if (shown !== text || !keepsHistory) {
+        const change = changeBetween(shown, text);
+        const selection = editor.getSelection();
+        const anchor = change.move(model.getOffsetAt({ lineNumber: selection.selectionStartLineNumber, column: selection.selectionStartColumn }));
+        const caret = change.move(model.getOffsetAt({ lineNumber: selection.positionLineNumber, column: selection.positionColumn }));
+        state.applying = true;
+        try {
+            if (keepsHistory) {
+                const [from, to] = [model.getPositionAt(change.start), model.getPositionAt(change.end)];
+                const range = { startLineNumber: from.lineNumber, startColumn: from.column, endLineNumber: to.lineNumber, endColumn: to.column };
+                editor.pushUndoStop();
+                model.pushEditOperations([selection], [{ range, text: change.text }], () => null);
+                editor.pushUndoStop();
+            }
+            else {
+                model.setValue(text);
+            }
+
+            const [start, end] = [model.getPositionAt(anchor), model.getPositionAt(caret)];
+            editor.setSelection({ selectionStartLineNumber: start.lineNumber, selectionStartColumn: start.column, positionLineNumber: end.lineNumber, positionColumn: end.column });
+        }
+        finally {
+            state.applying = false;
+        }
     }
-    finally {
-        state.applying = false;
-    }
+
+    state.drawn = model.getValue();
 }
 
 export function configure(host, options) {
@@ -191,6 +246,11 @@ export function configure(host, options) {
     const language = options?.language || 'plaintext';
     if (model.getLanguageId() !== language) {
         monaco.editor.setModelLanguage(model, language);
+    }
+
+    // A lock takes in what was typed before it: .NET takes nothing more once this call answers.
+    if (options?.readOnly) {
+        flush(state);
     }
 
     state.editor.updateOptions(editableOptions(options));
@@ -212,13 +272,15 @@ export function focus(host) {
     editors.get(host)?.editor.focus();
 }
 
-export function dispose(host) {
-    const state = editors.get(host);
+// Returns what was typed and not sent yet, or null: the component hands it to the bound value as it leaves.
+export function dispose(host, key = null) {
+    const element = forget(host, key);
+    const state = editors.get(element);
     if (!state) {
-        return;
+        return null;
     }
 
-    window.clearTimeout(state.timer);
+    const pending = takeText(state, state.editor);
     window.clearTimeout(state.cursorTimer);
     state.observer?.disconnect();
     state.media?.removeEventListener('change', state.repaint);
@@ -230,22 +292,60 @@ export function dispose(host) {
     const model = state.editor.getModel();
     state.editor.dispose();
     model?.dispose();
-    editors.delete(host);
+    editors.delete(element);
+    return pending;
+}
+
+// What was typed and not sent yet, or null: .NET takes it in at once, before the host saves or moves on by code.
+export function takePending(host) {
+    const state = editors.get(host);
+    return state ? takeText(state, state.editor) : null;
+}
+
+export function takePendingDiff(host) {
+    const state = diffs.get(host);
+    return state ? takeText(state, state.editor.getModifiedEditor()) : null;
+}
+
+function takeText(state, editor) {
+    const pending = state.timer ? editor.getValue() : null;
+    if (pending !== null) {
+        state.drawn = null;
+    }
+
+    window.clearTimeout(state.timer);
+    state.timer = 0;
+    stopWaiting(state);
+    return pending;
+}
+
+function remember(host, key) {
+    if (key) {
+        hosts.set(key, host);
+    }
+}
+
+// The host .NET names, by its reference or else by its key, which is forgotten.
+function forget(host, key) {
+    const element = host ?? hosts.get(key);
+    hosts.delete(key);
+    return element;
 }
 
 // Diff side, for LyraDiffViewer: Monaco's diff editor over two models, the original never editable,
 // the modified one editable unless read-only, its edits reported like the code editor's.
 const diffs = new WeakMap();
 
-export function mountDiff(host, dotnet, options) {
+export function mountDiff(host, dotnet, options, key = null) {
     const monaco = window.monaco;
     if (!monaco?.editor?.createDiffEditor || !host || diffs.has(host)) {
         return false;
     }
 
     const language = options?.language || 'plaintext';
-    const state = { host, dotnet, editor: null, timer: 0, applying: false, disposables: [], observer: null, media: null };
+    const state = { host, dotnet, editor: null, timer: 0, applying: false, drawn: null, disposables: [], observer: null, media: null };
     diffs.set(host, state);
+    remember(host, key);
     applyTheme(state);
     state.editor = monaco.editor.createDiffEditor(host, {
         readOnly: Boolean(options?.readOnly),
@@ -265,41 +365,35 @@ export function mountDiff(host, dotnet, options) {
         modified: monaco.editor.createModel(options?.modified ?? '', language)
     });
     const modified = state.editor.getModifiedEditor();
+    state.drawn = modified.getValue();
     state.disposables.push(modified.onDidChangeModelContent(() => {
         if (!state.applying) {
-            window.clearTimeout(state.timer);
-            state.timer = window.setTimeout(() => sendDiff(state), changeDelay);
+            scheduleDiff(state);
         }
     }));
-    state.disposables.push(modified.onDidBlurEditorText(() => {
-        if (state.timer) {
-            window.clearTimeout(state.timer);
-            sendDiff(state);
-        }
-    }));
+    state.disposables.push(modified.onDidBlurEditorText(() => flushDiff(state)));
+    state.disposables.push({ dispose: onReaderActs(() => flushDiff(state)) });
     watchTheme(state);
     return true;
 }
 
-export function setDiff(host, original, modified) {
+// answered: as in setValue, for the modified text. Another text takes the undo steps of the former one away.
+export function setDiff(host, original, modified, answered = null) {
     const state = diffs.get(host);
     if (!state) {
         return;
     }
 
     const models = state.editor.getModel();
-    state.applying = true;
-    try {
-        if (models.original.getValue() !== (original ?? '')) {
-            models.original.setValue(original ?? '');
-        }
-
-        if (models.modified.getValue() !== (modified ?? '')) {
-            models.modified.setValue(modified ?? '');
-        }
+    const compared = models.original.getValue() !== (original ?? '');
+    if (compared) {
+        models.original.setValue(original ?? '');
     }
-    finally {
-        state.applying = false;
+
+    const editor = state.editor.getModifiedEditor();
+    // Compared with another original, the modified text may be the one .NET had before the last letters reached it.
+    if (makesRoom(state, editor, modified ?? '', answered, compared || inside(state), flushDiff, scheduleDiff) && editor.getValue() !== (modified ?? '')) {
+        write(state, editor, modified ?? '', answered !== null);
     }
 }
 
@@ -316,6 +410,11 @@ export function configureDiff(host, options) {
         if (model.getLanguageId() !== language) {
             monaco.editor.setModelLanguage(model, language);
         }
+    }
+
+    // As in configure: a lock takes in what was typed before it.
+    if (options?.readOnly) {
+        flushDiff(state);
     }
 
     state.editor.updateOptions({
@@ -338,13 +437,15 @@ export function goToDiff(host, direction) {
     state.editor.goToDiff(direction);
 }
 
-export function disposeDiff(host) {
-    const state = diffs.get(host);
+// Returns what was typed and not sent yet, or null, as dispose does.
+export function disposeDiff(host, key = null) {
+    const element = forget(host, key);
+    const state = diffs.get(element);
     if (!state) {
-        return;
+        return null;
     }
 
-    window.clearTimeout(state.timer);
+    const pending = takeText(state, state.editor.getModifiedEditor());
     state.observer?.disconnect();
     state.media?.removeEventListener('change', state.repaint);
     for (const disposable of state.disposables) {
@@ -355,12 +456,33 @@ export function disposeDiff(host) {
     state.editor.dispose();
     models?.original?.dispose();
     models?.modified?.dispose();
-    diffs.delete(host);
+    diffs.delete(element);
+    return pending;
+}
+
+function flushDiff(state) {
+    if (state.timer) {
+        window.clearTimeout(state.timer);
+        sendDiff(state);
+    }
+}
+
+function scheduleDiff(state) {
+    window.clearTimeout(state.timer);
+    state.timer = window.setTimeout(() => sendDiff(state), changeDelay);
 }
 
 function sendDiff(state) {
+    if (waitsForCircuit(state, () => flushDiff(state))) {
+        return;
+    }
+
     state.timer = 0;
-    notify(state.dotnet, 'OnModifiedChanged', state.editor.getModifiedEditor().getValue());
+    state.drawn = null;
+    sendText(state, 'OnModifiedChanged', state.editor.getModifiedEditor().getValue(), () => {
+        state.timer ||= heldBack;
+        sendDiff(state);
+    });
 }
 
 function schedule(state) {
@@ -368,9 +490,18 @@ function schedule(state) {
     state.timer = window.setTimeout(() => send(state), changeDelay);
 }
 
+// The timer stays set, even once it ran, as long as the text is pending: a lost connection keeps it so.
 function send(state) {
+    if (waitsForCircuit(state, () => flush(state))) {
+        return;
+    }
+
     state.timer = 0;
-    notify(state.dotnet, 'OnCodeChanged', state.editor.getValue());
+    state.drawn = null;
+    sendText(state, 'OnCodeChanged', state.editor.getValue(), () => {
+        state.timer ||= heldBack;
+        send(state);
+    });
 }
 
 function flush(state) {

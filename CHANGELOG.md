@@ -5,6 +5,40 @@ Notable changes to this project are documented here, following the Keep a Change
 ## [Unreleased]
 
 ## [1.3.0] - 2027-01-01
+### Added
+
+- `CommitDomAsync()` on `LyraCodeEditor`, `LyraDiffViewer` and `LyraMailTemplateEditor`, as on `LyraHtmlEditor`: takes in
+  what was typed since the last pause, for a page that saves, shows another record or removes the editor by code.
+- `LyraDiffViewer.ModifiedExpression` and `LyraMailTemplateEditor.ValueExpression`, which `@bind-Modified` and
+  `@bind-Value` give by themselves: they tell which record the text belongs to when the editor is removed by code (below).
+
+### Fixed
+
+- `LyraHtmlEditor` (both faces), `LyraCodeEditor`, `LyraDiffViewer` and `LyraMailTemplateEditor` no longer lose what was
+  typed since the last pause (`docs/editor-components.md`, "When typed text reaches the host"):
+  - It is sent at once on a navigation (the browser's back, a link, `NavigateTo`), a press anywhere, Escape and a
+    shortcut, whatever the binding: the page left and a host's Ctrl+S find the last words. A
+    browser without the Navigation API (before Chrome and Edge 102, Safari 26.2, Firefox 147) does not tell the navigation.
+  - Text typed just before `Disabled` or `ReadOnly` is set is no longer dropped.
+  - An editor removed by code (a condition, another `@key`) hands it to `ValueChanged` or `ModifiedChanged` after the
+    removal when it is bound to a member of the record (`@bind-Value="edited.Text"`). When it is not proved to belong to the
+    record it was typed in, it is dropped and a warning is logged, never written in another record. An exception of the
+    host's callback is then logged as an error, and the page goes on.
+  - An editor kept for the next record, without a `@key`, no longer writes in it what was typed in the former one and
+    was still on its way: that text is dropped with a warning. Limit, as before: when both records hold the same text (two
+    empty ones), the editor takes them for one record, and the last words go to the second. Such a page needs a `@key` of
+    the record.
+  - The source face of `LyraHtmlEditor` no longer erases, under Blazor Server, the letters typed while .NET takes in the ones before.
+  - A save answered with the text received, or with the same text but for its white space and letter case (a final new line,
+    an upper case letter), no longer erases the letters typed meanwhile, over a slow connection either. They stay and the correction
+    comes with the next save. A correction that changes more than that is another text, and replaces them with a warning.
+  - In Monaco, a value given by the page leaves the caret between the same letters: it went to the start, and so did the next letters.
+  - `LyraHtmlEditor.CommitDomAsync()` takes in the text of the source face too.
+- Under Blazor Server, what is typed in these editors during a cut connection is sent once the connection is back, also when
+  it was sent before the page noticed the cut. It waited for the next key, and was lost without one.
+- Ctrl+Z in an editor kept for the next record no longer brings the text of the former one, in `LyraHtmlEditor`,
+  `LyraMailTemplateEditor` and the Monaco of `LyraCodeEditor` bound to a member of the record (`@bind-Value="current.Text"`), when the
+  two texts differ. Bound to a member of the page, the editor cannot tell: give it a `@key` of the record.
 
 ### Changed
 
@@ -41,6 +75,26 @@ What an application sees after the version change alone, with its grids written 
 - A test or a style sheet that looks for the export buttons under `.lyra-data-grid__bar--header` now finds them
   under `.lyra-data-grid__bar--footer`.
 - A project that pins `HtmlSanitizer` itself below 11.0.113 must raise it, or its restore fails with NU1605.
+
+### Upgrading
+
+No change is needed for the last words to survive a navigation, a press, a shortcut or a lock. Check four things:
+
+- A page that shows several records one after the other in the same editor sets `@key` to the record (`@key="record.Id"`).
+  Without it, two records with the same text, empty ones included, are one record for the editor: the last words typed in
+  the first go to the second.
+- A page that shows another record, changes the `@key` or removes the editor by code, on a timer or a message of the
+  server, awaits `CommitDomAsync()` of the editor first. Otherwise the last words are kept only when the editor is bound to a member
+  of the record, through a variable that still names it (`var edited = current;` in the markup, then
+  `@bind-Value="edited.Text"`, or `ModifiedExpression="() => edited.Text"` beside a `ModifiedChanged` written by hand).
+  They are dropped as before in the other cases, now with a warning in the log.
+- In that last case `ValueChanged` and `ModifiedChanged` are raised just after the removal. A callback that uses what the
+  page already released or set to null then throws: the text is not taken, and the exception is logged as an error.
+- A module of the host (`InteropModulePath`) returns the pending text from `dispose` and `disposeDiff`, exports
+  `takePending` and `takePendingDiff` for `CommitDomAsync()`, follows the last two arguments of
+  `setValue(host, value, anotherRecord, answered)` and the last one of `setDiff(host, original, modified, answered)`
+  (`docs/editor-components.md`, "When typed text reaches the host"), and reports the text of its own frame on a navigation. Without it,
+  the text is lost at the removal and at a navigation, as before.
 
 ## [1.2.0] - 2026-12-25
 

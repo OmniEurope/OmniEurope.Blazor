@@ -303,7 +303,7 @@ public sealed class DiffViewerComponentTests : LyraBunitContext
         module.Setup<bool>("mountDiff", _ => true).SetResult(true);
         module.SetupVoid("setDiff", _ => true).SetVoidResult();
         module.SetupVoid("configureDiff", _ => true).SetVoidResult();
-        module.SetupVoid("disposeDiff", _ => true).SetVoidResult();
+        module.Setup<System.Text.Json.JsonElement>("disposeDiff", _ => true).SetResult(default);
         return module;
     }
 }

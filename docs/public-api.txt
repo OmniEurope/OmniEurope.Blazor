@@ -1706,6 +1706,7 @@ method public LyraEuropa.Blazor.Components.LyraChartSlice.Deconstruct(out System
 method public LyraEuropa.Blazor.Components.LyraChartSlice.Equals(LyraEuropa.Blazor.Components.LyraChartSlice? other) : System.Boolean
 method public LyraEuropa.Blazor.Components.LyraCodeBlock.CopyAsync() : System.Threading.Tasks.Task<System.Boolean>
 method public LyraEuropa.Blazor.Components.LyraCodeBlock.DisposeAsync() : System.Threading.Tasks.ValueTask
+method public LyraEuropa.Blazor.Components.LyraCodeEditor.CommitDomAsync() : System.Threading.Tasks.Task
 method public LyraEuropa.Blazor.Components.LyraCodeEditor.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public LyraEuropa.Blazor.Components.LyraCodeEditorLink.<Clone>$() : LyraEuropa.Blazor.Components.LyraCodeEditorLink
 method public LyraEuropa.Blazor.Components.LyraCodeEditorLink.Deconstruct(out System.String Name, out System.String Pattern) : System.Void
@@ -1778,6 +1779,7 @@ method public LyraEuropa.Blazor.Components.LyraDiffHunk.Equals(LyraEuropa.Blazor
 method public LyraEuropa.Blazor.Components.LyraDiffLine.<Clone>$() : LyraEuropa.Blazor.Components.LyraDiffLine
 method public LyraEuropa.Blazor.Components.LyraDiffLine.Deconstruct(out LyraEuropa.Blazor.Components.LyraDiffLineKind Kind, out System.String Text, out System.Int32? OldNumber, out System.Int32? NewNumber) : System.Void
 method public LyraEuropa.Blazor.Components.LyraDiffLine.Equals(LyraEuropa.Blazor.Components.LyraDiffLine? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.LyraDiffViewer.CommitDomAsync() : System.Threading.Tasks.Task
 method public LyraEuropa.Blazor.Components.LyraDiffViewer.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public LyraEuropa.Blazor.Components.LyraDiffViewer.GoToNextChangeAsync() : System.Threading.Tasks.Task
 method public LyraEuropa.Blazor.Components.LyraDiffViewer.GoToPreviousChangeAsync() : System.Threading.Tasks.Task
@@ -1918,6 +1920,7 @@ method public LyraEuropa.Blazor.Components.LyraMailRenderOptions.Equals(LyraEuro
 method public LyraEuropa.Blazor.Components.LyraMailRenderResult.<Clone>$() : LyraEuropa.Blazor.Components.LyraMailRenderResult
 method public LyraEuropa.Blazor.Components.LyraMailRenderResult.Deconstruct(out System.String Html, out System.String Text, out System.String Subject, out System.Collections.Generic.IReadOnlyList<System.String> MissingVariables) : System.Void
 method public LyraEuropa.Blazor.Components.LyraMailRenderResult.Equals(LyraEuropa.Blazor.Components.LyraMailRenderResult? other) : System.Boolean
+method public LyraEuropa.Blazor.Components.LyraMailTemplateEditor.CommitDomAsync() : System.Threading.Tasks.Task
 method public LyraEuropa.Blazor.Components.LyraMailTemplateEditor.DisposeAsync() : System.Threading.Tasks.ValueTask
 method public LyraEuropa.Blazor.Components.LyraMailTheme.<Clone>$() : LyraEuropa.Blazor.Components.LyraMailTheme
 method public LyraEuropa.Blazor.Components.LyraMailTheme.Equals(LyraEuropa.Blazor.Components.LyraMailTheme? other) : System.Boolean
@@ -3706,6 +3709,7 @@ property public LyraEuropa.Blazor.Components.LyraDiffViewer.Label : System.Strin
 property public LyraEuropa.Blazor.Components.LyraDiffViewer.Language : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraDiffViewer.Modified : System.String {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraDiffViewer.ModifiedChanged : Microsoft.AspNetCore.Components.EventCallback<System.String> {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraDiffViewer.ModifiedExpression : System.Linq.Expressions.Expression<System.Func<System.String>>? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraDiffViewer.ModifiedLabel : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraDiffViewer.MonacoPath : System.String {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraDiffViewer.Original : System.String {get(public);set(public)} [Parameter]
@@ -4108,6 +4112,7 @@ property public LyraEuropa.Blazor.Components.LyraMailTemplateEditor.SubjectChang
 property public LyraEuropa.Blazor.Components.LyraMailTemplateEditor.Theme : LyraEuropa.Blazor.Components.LyraMailTheme? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraMailTemplateEditor.Value : System.String? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraMailTemplateEditor.ValueChanged : Microsoft.AspNetCore.Components.EventCallback<System.String?> {get(public);set(public)} [Parameter]
+property public LyraEuropa.Blazor.Components.LyraMailTemplateEditor.ValueExpression : System.Linq.Expressions.Expression<System.Func<System.String?>>? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraMailTemplateEditor.Variables : System.Collections.Generic.IReadOnlyList<LyraEuropa.Blazor.Components.LyraMailVariable>? {get(public);set(public)} [Parameter]
 property public LyraEuropa.Blazor.Components.LyraMailTheme.Accent : System.String {get(public);init(public)}
 property public LyraEuropa.Blazor.Components.LyraMailTheme.BlockBorder : System.String? {get(public);init(public)}

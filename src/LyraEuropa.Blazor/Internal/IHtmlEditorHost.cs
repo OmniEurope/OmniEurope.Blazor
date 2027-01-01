@@ -12,6 +12,12 @@ internal interface IHtmlEditorHost : IHtmlEditorDocument
     /// <summary>Whether the value is closed to editing, read-only or disabled.</summary>
     bool IsLocked { get; }
 
+    /// <summary>
+    /// Whether text the reader typed is taken: while the editor is open and, once it locks, until the script handed over
+    /// what was typed before the lock. Nothing else changes the value of a locked editor.
+    /// </summary>
+    bool TakesInput { get; }
+
     /// <summary>Whether the editor is disabled.</summary>
     bool Disabled { get; }
 
@@ -39,6 +45,9 @@ internal interface IHtmlEditorHost : IHtmlEditorDocument
     /// <summary>The identifier of the editing surface.</summary>
     string SurfaceId { get; }
 
+    /// <summary>The check of what was typed before the page changed the value or removed the editor.</summary>
+    LateInput Late { get; }
+
     /// <summary>The logger of the editor.</summary>
     ILogger Logger { get; }
 
@@ -52,7 +61,9 @@ internal interface IHtmlEditorHost : IHtmlEditorDocument
     string CleanPaste(string? html, string? text);
 
     /// <summary>Takes a sanitised value as the new one, recorded as one undo step when it differs.</summary>
-    Task CommitAsync(string value);
+    /// <param name="value">The sanitised value.</param>
+    /// <param name="sent">The same as the script sent it; null when it comes from no script.</param>
+    Task CommitAsync(string value, string? sent = null);
 
     /// <summary>Renders the editor again, already on the dispatcher.</summary>
     void Rerender();

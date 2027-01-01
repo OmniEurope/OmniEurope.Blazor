@@ -23,6 +23,13 @@
       "assertions": ["prerender marker", "hydrated counter changes to 1", "zero browser console errors"]
     },
     {
+      "id": "editor-late-text",
+      "host": "Interactive Auto sample, once under Server and once under WebAssembly (run by eng/Test-AutoHost.ps1, with a stand-in for Monaco; -MonacoPath takes a real one)",
+      "script": "eng/Test-LateTextProbe.mjs",
+      "components": ["LyraHtmlEditor", "LyraCodeEditor", "LyraDiffViewer", "LyraMailTemplateEditor"],
+      "assertions": ["browser Back and NavigateTo right after trusted keys give them to the record they were typed in, once, whatever the binding", "Ctrl+S saves them", "ReadOnly or Disabled set by code right after them keeps them", "another record shown by code, without navigation, never receives them: they reach their record when a variable still names it, and are dropped with exactly one warning otherwise", "an editor kept for the next record, without @key, shows it and never gives it what was typed in the former one, also through a relay that delays 300 ms each way, so that the text leaves the page before the next record is shown", "with the same text and no @key, the next record is taken for the same one: what is being typed goes to it, once, without a warning", "typing on while the page shows the answer to a Ctrl+S (the same record in a new object) after 80 or 200 ms, a copy of an immutable record or a structure, empty or not, loses no letter, nor does typing on through that relay", "a Ctrl+S answered with the text corrected (an upper case letter, a final new line) leaves the letters typed meanwhile where they are, and the next ones go on after the correction once it is shown; neither loses a letter at 200 ms per letter through a relay that delays 300 ms or 1000 ms each way", "Ctrl+Z after another record in the same editor, bound to a member of the record, leaves the text of that record", "another @key on the same record drops them with one warning, and keeps them after CommitDomAsync", "an editor removed by code, locked first or not, hands them to its record", "a callback that throws at the removal is logged once as an error and the page still answers", "under Server, a connection really cut by a relay: keys typed before or after the page notices it reach the record once it is back, once, without another key", "zero CSP violations besides the style of the default reconnection display of Blazor during the cut", "zero browser console errors besides the connection attempts of the cut and the logged failure"]
+    },
+    {
       "id": "hybrid-counter",
       "host": "MAUI Blazor Hybrid",
       "script": "eng/Test-HybridHost.ps1",

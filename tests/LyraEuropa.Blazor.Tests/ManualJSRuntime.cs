@@ -77,6 +77,7 @@ internal sealed class RecordingModule : IJSObjectReference
 {
     private readonly Lock _callsLock = new();
     private readonly List<string> _calls = [];
+    private readonly Dictionary<string, object?[]> _arguments = new(StringComparer.Ordinal);
     private readonly Dictionary<string, TaskCompletionSource> _called = new(StringComparer.Ordinal);
     private int _disposals;
 
@@ -92,6 +93,15 @@ internal sealed class RecordingModule : IJSObjectReference
             {
                 return [.. _calls];
             }
+        }
+    }
+
+    /// <summary>The arguments of the last call of <paramref name="identifier"/>.</summary>
+    public IReadOnlyList<object?> ArgumentsOf(string identifier)
+    {
+        lock (_callsLock)
+        {
+            return _arguments[identifier];
         }
     }
 
@@ -111,10 +121,18 @@ internal sealed class RecordingModule : IJSObjectReference
     /// <summary>Calls held until released, by function name, as a call still running in the browser.</summary>
     public Dictionary<string, TaskCompletionSource> Gates { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Holds the first release until it is released itself, as a release still on its way to the browser.</summary>
+    public TaskCompletionSource? FirstDisposalGate { get; set; }
+
     public ValueTask DisposeAsync()
     {
-        Interlocked.Increment(ref _disposals);
+        var first = Interlocked.Increment(ref _disposals) == 1;
         Disposal.TrySetResult();
+        if (first && FirstDisposalGate is { } gate)
+        {
+            return new ValueTask(gate.Task);
+        }
+
         return DisposeFailure is null ? ValueTask.CompletedTask : ValueTask.FromException(DisposeFailure);
     }
 
@@ -152,6 +170,7 @@ internal sealed class RecordingModule : IJSObjectReference
         lock (_callsLock)
         {
             _calls.Add(identifier);
+            _arguments[identifier] = args ?? [];
             SignalOf(identifier).TrySetResult();
         }
 

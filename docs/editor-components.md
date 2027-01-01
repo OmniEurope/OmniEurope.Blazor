@@ -88,7 +88,7 @@ A host that modifies the document itself with its own script (structure, numberi
 calls `context.CommitDomAsync()`: the editor rereads the surface, sanitises it with the allow list and
 the policy of the extensions, makes it a history step and raises `ValueChanged` if the value changes. What
 sanitisation removed also disappears from the surface, redrawn from the value. In the source face,
-`CommitDomAsync` does nothing. Outside a command (click on an inline note, accepted suggestion),
+`CommitDomAsync` only takes in the text still held (see "When typed text reaches the host"). Outside a command (click on an inline note, accepted suggestion),
 the host calls `LyraHtmlEditor.CommitDomAsync()` on the reference of the component (`@ref`), with the same
 effect; the method itself goes through the renderer dispatcher and can therefore be called from a JS callback.
 The script of the host then finds the surface by the `Id` of the editor.
@@ -146,6 +146,102 @@ LyraHtmlEditorCommand.Create("note", "Note", InsertNoteAsync) with
     Pressed = selection => selection?.ClosestWithClass("akn-authorial-note") is not null
 };
 ```
+
+### When typed text reaches the host
+
+`LyraHtmlEditor` (the body of `LyraMailTemplateEditor` included), `LyraCodeEditor` and an editable `LyraDiffViewer` do
+not send each key: the text goes up once the typing paused (250 ms in the visual face, 150 ms in the source face and in Monaco). A host may rely on this:
+
+- **Sent at once, before the page handles the act**: leaving the editor, a press anywhere on the page, Escape, a
+  shortcut (Ctrl, Cmd or Alt with a key, so Ctrl+S) and a navigation inside the application (the browser's back and
+  forward, a link, `NavigateTo`). A save button, a Ctrl+S handler or the page being left find the last
+  words, whatever the binding, while the page still shows the record they were typed in. So does a `NavigationLock`, except
+  for a `NavigateTo` called by code without an act of the reader (a timer): Blazor runs its handler before the browser is
+  told, so it awaits `CommitDomAsync()` first. The navigation is told by the
+  Navigation API of the browser (Chrome and Edge 102, Safari 26.2, Firefox 147); an older browser leaves the text to the
+  removal, below.
+- **On demand**: `await editor.CommitDomAsync()` takes in what was typed at once (`LyraHtmlEditor` in both faces, also
+  right after a lock, `LyraMailTemplateEditor`, `LyraCodeEditor` and `LyraDiffViewer`). **A page that shows another record, changes the
+  `@key` or removes the editor by code, without a navigation or an act of the reader (a timer, a message of the server), awaits
+  it first**: it is the only way that keeps the last words with every binding. Saving in the host's own `Dispose` is too late to
+  call it.
+- **Never lost at a lock**: text typed before `Disabled` or `ReadOnly` was set (a save in progress) still reaches
+  `ValueChanged`, just after the render that locks the editor. Nothing else changes the value of a locked editor.
+- **At a removal by code that did not ask for it**, the text still waiting is asked from the page once the editor is gone, and handed to
+  `ValueChanged` (`ModifiedChanged` for the diff), sanitised as usual, only when the bound member (`ValueExpression`,
+  `ModifiedExpression` for the diff) proves that it belongs to the record it was typed in: it is read from the same
+  object, that object is not a component, it holds the same string as before, and no other editor is bound to it.
+  Otherwise the text is dropped and one warning is logged, without the text: losing the last words is accepted, writing
+  them in another record is not. Another `Engine` or another face removes no editor: the text is always handed over.
+
+  | Binding | Text still waiting at a removal by code |
+  | --- | --- |
+  | `var edited = current;` in the markup, then `@bind-Value="edited.Text"` | Handed over to its record |
+  | `@bind-Value="current.Text"` | Handed over, or dropped once `current` names another record, or none |
+  | Either of them, when another `@key` shows the same record in a new editor | Dropped: the package cannot tell it from a form object reused for the next record |
+  | `@bind-Value="_text"`, a member of the page or of any component | Dropped: the field stays the same when the record changes |
+  | A callback without expression (`ModifiedChanged="Save"`, `ValueChanged="Save"` of the mail template) | Dropped: nothing names the record |
+
+  An immutable record replaced by the host as it removes the editor is another object. An object reused for one record
+  after the other (one form model, loaded again each time) is no better than a member of the page: the package tells the
+  change only by the text or by the next editor, so give each record its own object.
+- **After such a removal**, the event comes once the editor, and perhaps its parent, are gone. The callback of a removed
+  parent runs and its render request is ignored: it must not use what the parent already disposed. An exception thrown
+  then, by `ValueChanged`, `ModifiedChanged` or an `EditContext.OnFieldChanged` handler, at once or later, is logged as an
+  error and never ends the page. While the editor is there, a failure of `ValueChanged` goes unseen, as in any field:
+  Blazor's `InputBase` does not wait for it.
+- **A value the page gives to the same editor** is one of two things, told by its text alone: a new object proves nothing,
+  since a save often answers with one.
+  - **An answer** is the last text exchanged, or one the reader typed in the last 30 seconds, or the same text with other white space or other letter case (what
+    a server does when it trims a text, adds a final new line or puts an upper case letter). The record is the same one,
+    whatever the binding, and nothing typed is dropped. The editor shows the answer when the reader typed nothing since, with the
+    caret between the same letters and Ctrl+Z still working. Otherwise **the letters stay where they are and the correction is not
+    shown**: they go up after their pause, the record holds them without the correction, and the next save brings it. A
+    value equal to the last text exchanged, an empty one included, changes nothing on screen.
+  - **Another text** replaces what is on screen. What was typed over the former value and not taken yet, on its way to .NET
+    included, is dropped with one warning. What the reader types in the new text, once it is on screen, is kept.
+  - In `LyraDiffViewer`, changing `Original` alone leaves the modified text and what is being typed there.
+- **After an answer to an older text** (a slow connection: the page puts back what it received two exchanges ago), the record
+  has lost the last letters while the screen shows them: the editor sends them again at the next pause, a shortcut or a
+  press. `ValueChanged` may then receive a text it already received, because the page replaced it meanwhile. Two cases
+  show the older text instead, since the page may be cancelling: the reader has left the editor (a press on a Cancel
+  button), or the page showed it by itself before (the text of the record as it was loaded). **A Cancel by a shortcut, that keeps the focus in the editor and
+  puts back a text typed less than 30 seconds ago**, is taken for a slow answer: change the `@key` of the editor there.
+- **Limit: a correction that changes more than white space and letter case** (a word replaced, a bad tag removed by the server) is
+  another text: it is shown, and the letters typed after the text it corrects are dropped with a warning. The package cannot tell
+  it from the next record. A page that corrects this much awaits `CommitDomAsync()`, then locks the editor (`ReadOnly`) while it saves.
+- **Limit: two different records with the same text need a `@key`.** A page that goes from one to the other in one editor
+  without a `@key` of the record gives the last words typed in the first to the second, without a warning: the package
+  sees the same text and cannot tell. Two new records, both still empty, are the usual case. So is, more rarely, a next record
+  whose text is one the reader typed in the former one within the last 30 seconds, white space and letter case aside. Write `@key="record.Id"` on
+  the editor of every page that shows several records, or await `CommitDomAsync()` before the change.
+- **Ctrl+Z after another record in the same editor**: the undo history goes with the former record when the editor
+  is bound to a member of the record (`current.Text`) and the text is another one. It stays, and Ctrl+Z may bring the text
+  of the former record into the next one, in `LyraHtmlEditor`, `LyraMailTemplateEditor` and the Monaco of `LyraCodeEditor` bound to a member
+  of the page or, for the mail template, by a callback alone, and wherever both texts are the same: a `@key` of the record gives each its
+  own history. `LyraDiffViewer` forgets its history with another text, and keeps it with an answer (above). An immutable record or a structure in
+  which the page writes another text, not an answer, counts as another record: the history goes too.
+- **During a cut connection** (Blazor Server): what is typed stays in the editor and goes up once the connection is back,
+  without another key. That includes a text sent into a connection already dead before the page noticed it: it is sent
+  again unless .NET answered. The source face, whose events .NET does not answer, sends again what it raised in the
+  35 seconds before the cut showed, which covers the 30 seconds after which Blazor gives a silent connection up by default.
+- **Not covered**: closing or reloading the tab, a circuit lost for good, and an editor removed by the server while the
+  connection was cut: the text may be lost, without a warning.
+- **A module of the host** (`InteropModulePath` of `LyraCodeEditor` and `LyraDiffViewer`, for example one that mounts Monaco in a
+  frame) has the same duties:
+  - `mount(host, dotnet, options, key)` and `mountDiff(host, dotnet, options, key)` keep the key; `dispose(host, key)` and
+    `disposeDiff(host, key)` find the editor by it when `host` is null (the element left the page) and return the text typed and not
+    reported yet, or null;
+  - `takePending(host)` and `takePendingDiff(host)` return the same without removing the editor;
+  - `setValue(host, value, anotherRecord, answered)`: `anotherRecord` empties the undo history. `answered` is null for another text:
+    show it. Otherwise it is the text the value answers: when the editor holds neither `answered` nor the last value it
+    was given, the reader typed since, so the module leaves the editor alone and, when `answered` equals `value`, reports
+    what it holds again after its usual pause. In that last case it shows the value all the same when the editor no longer has the focus;
+  - `setDiff(host, original, modified, answered)`: the same for the modified text; the original is always shown;
+  - a text shown by the module keeps the caret between the same letters. `model.setValue` of Monaco sends it to the start.
+
+  A module that ignores `answered` shows every value, as it did before: letters typed during a save can then be erased by the
+  answer.
 
 ### Keyboard
 
@@ -501,6 +597,9 @@ var mail = LyraMailRenderer.Render(template.Body,
 await sender.SendAsync(recipient, mail.Subject, mail.Html, mail.Text);
 ```
 
+`ValueExpression` names the field bound to `Value`; `@bind-Value` gives it. It tells which record the last words belong to
+when the editor is removed by code: see [When typed text reaches the host](#when-typed-text-reaches-the-host).
+
 ```razor
 <LyraMailTemplateEditor @bind-Value="body" @bind-Subject="subject" Variables="variables" Theme="theme" />
 
@@ -561,7 +660,16 @@ as a modified field, forgotten by a navigation to another path that removes it f
 - `Height`: CSS length (`20rem`, `320px`, `50vh`, `%`), set through the CSSOM; any other value throws.
 - `ShowStatusBar`: line, column and language under the editor.
 - `InteropModulePath`: same-origin JavaScript module that carries the interop of the editor. By default it is that of the package, which uses Monaco in the document of the host; a host can put its own module there, served from the same origin.
-- Two-way bound value: typing goes up every quarter of a second (and on loss of focus), a
+  Its `mount(host, dotnet, options, key)` and `dispose(host, key)` receive a key as their last argument: `host` is null
+  in `dispose` when the element already left the page, and the key still names it, so the module keeps its hosts by key.
+  The value returned by `dispose` is the text typed and not reported yet, or null: the editor hands it to
+  `ValueChanged`. A module that returns nothing loses that text at removal, as before. `takePending(host)` returns the same
+  text for `CommitDomAsync()`, which throws a `JSException` without it. A module that mounts Monaco in a frame
+  hears neither the navigations nor the connection of the page there: on the `navigate` event of `window.navigation`, it
+  reports the text of its frame (`takePending`, then `OnCodeChanged`) itself. What it sends during a cut connection is
+  not sent again.
+- Two-way bound value: typing goes up once it paused for 150 ms, and at once on loss of focus and in the cases of
+  [When typed text reaches the host](#when-typed-text-reaches-the-host), removal included; a
   value changed by the application enters the undo history of Monaco instead of erasing it,
   without echo.
 - Theme: follows the `data-lyra-theme` of the enclosing `LyraThemeScope` (light, dark, or system) and takes
@@ -618,6 +726,8 @@ while Monaco is loading and, with a status message, if it does not load.
   false (it is true by default: a comparison is first of all a view, an editing screen sets it to false); the original never is. `Disabled` also locks the modified text,
   `ReadOnly` false included (Monaco read-only, fallback pane disabled), and dims the comparison. A modification goes up as in
   `LyraCodeEditor`, without echo.
+- `ModifiedExpression`: the field bound to `Modified`; `@bind-Modified` gives it. It tells which record the last words
+  belong to when the viewer is removed by code: see [When typed text reaches the host](#when-typed-text-reaches-the-host).
 - `Language` (`string?`, `plaintext` when null), `Unified`, `Height` (CSS length set through the CSSOM, any other value throws), `Label`
   ("Comparison"), `OriginalLabel` ("Before") and `ModifiedLabel` ("After"); texts and options
   change on the fly.
@@ -647,8 +757,10 @@ while Monaco is loading and, with a status message, if it does not load.
   (promise: Monaco available or not), `mountDiff(host, dotnet, options)` (mounted or not; `options` carries
   `original`, `modified`, `language`, `readOnly`, `inline`, `originalLabel`, `modifiedLabel`),
   `setDiff(host, original, modified)`, `configureDiff(host, options)` (same keys, texts null),
-  `goToDiff(host, 'next' | 'previous')` and `disposeDiff(host)`, and sends the modifications back through
-  `dotnet.invokeMethodAsync('OnModifiedChanged', value)`. A path that leaves the origin of the page throws,
+  `goToDiff(host, 'next' | 'previous')`, `takePendingDiff(host)` (for `CommitDomAsync()`) and `disposeDiff(host)`, which
+  both return the modified text typed and not reported yet, or null, `configureDiff` sends such a text back before it answers when it sets `readOnly`, and the module sends the modifications back through
+  `dotnet.invokeMethodAsync('OnModifiedChanged', value)`. `mountDiff` and `disposeDiff` also receive a last argument, a
+  key: `host` is null in `disposeDiff` when the element already left the page, and the key still names it. A path that leaves the origin of the page throws,
   with the rule of `MonacoPath`.
 - The component is a named `group`; each fallback pane is a named `section` whose text takes
   focus to be scrolled with the keyboard. The theme follows the enclosing `LyraThemeScope`.

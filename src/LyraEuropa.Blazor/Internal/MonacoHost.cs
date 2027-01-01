@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace LyraEuropa.Blazor.Components;
 
 /// <summary>
@@ -71,7 +73,8 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
             await module.DisposeAsync();
         }
 
-        return true;
+        // Removed during that release, the component released the script itself.
+        return !isDisposed();
     }
 
     /// <summary>Applies the height to the root element; false when the component went while the script loaded.</summary>
@@ -100,35 +103,62 @@ internal sealed class MonacoHost(IJSRuntime javaScript, Func<string> modulePath,
         return await Module!.InvokeAsync<bool>("load", monacoPath, CultureInfo.CurrentUICulture.Name, LoadTimeoutMilliseconds);
     }
 
-    /// <summary>Disposes the mounted editor, if any, through the script's <paramref name="disposeMethod"/>.</summary>
-    internal async Task UnmountAsync(string disposeMethod, ElementReference host)
+    /// <summary>
+    /// Disposes the mounted editor, if any, through the script's <paramref name="disposeMethod"/>, and gives what was
+    /// typed in it and not reported yet to <paramref name="handOver"/>.
+    /// </summary>
+    internal async Task UnmountAsync(string disposeMethod, ElementReference host, Func<string, Task> handOver)
     {
-        if (Mounted && Module is not null)
-        {
-            Mounted = false;
-            await Module.InvokeVoidAsync(disposeMethod, host);
-        }
-
+        var mounted = Mounted;
         Mounted = false;
+        if (mounted && Module is not null && await AskTextAsync(Module, disposeMethod, host, host.Id) is { } pending)
+        {
+            await handOver(pending);
+        }
     }
 
-    /// <summary>Disposes the mounted editor and the module; a lost circuit is ignored.</summary>
-    internal async Task ReleaseAsync(string disposeMethod, ElementReference host)
+    /// <summary>
+    /// Disposes the mounted editor, gives what was typed in it and not reported yet to <paramref name="handOver"/>,
+    /// then releases the module. A lost circuit is ignored: the text went with the page. A failure of the host's own
+    /// callback is for that delegate to handle (<see cref="LateInput"/>); the module is released all the same.
+    /// </summary>
+    internal async Task ReleaseAsync(string disposeMethod, ElementReference host, Func<string, Task> handOver)
     {
         if (Module is null)
         {
             return;
         }
 
-        // A lost circuit ends the call here: the circuit is already gone, and the editor with it.
-        _ = await ScriptCall.ReleaseAsync(async () =>
+        try
         {
+            string? pending = null;
             if (Mounted)
             {
-                await Module.InvokeVoidAsync(disposeMethod, host);
+                _ = await ScriptCall.ReleaseAsync(async () => pending = await AskTextAsync(Module, disposeMethod, host, host.Id));
             }
 
-            await Module.DisposeAsync();
-        });
+            // Outside the release, which ignores the end of the page: a failure of the host's own callback is not one.
+            if (pending is not null)
+            {
+                await handOver(pending);
+            }
+        }
+        finally
+        {
+            _ = await ScriptCall.ReleaseAsync(() => Module.DisposeAsync().AsTask());
+        }
+    }
+
+    /// <summary>What was typed in the mounted editor and not reported yet, by the script's <paramref name="takeMethod"/>; null when nothing was, or no editor is mounted.</summary>
+    internal async Task<string?> TakePendingAsync(string takeMethod, ElementReference host) =>
+        Mounted && Module is not null ? await AskTextAsync(Module, takeMethod, host) : null;
+
+    // At a disposal, the key follows the host: the id Blazor gave the element at its render, which still names it once it
+    // left the page. The answer is read as any JSON: the module of a host (InteropModulePath) may return nothing, or
+    // something else.
+    private static async Task<string?> AskTextAsync(IJSObjectReference module, string method, params object?[] arguments)
+    {
+        var answer = await module.InvokeAsync<JsonElement>(method, arguments);
+        return answer.ValueKind == JsonValueKind.String ? answer.GetString() : null;
     }
 }

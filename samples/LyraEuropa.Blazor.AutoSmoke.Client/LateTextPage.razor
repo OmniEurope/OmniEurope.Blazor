@@ -1,0 +1,19 @@
+@page "/late-text/{Host}/{Editor}/{Binding}/{Id:int}"
+
+<LyraMain>
+    <output id="text-1">@_first.Text</output>
+    <output id="text-2">@SecondText</output>
+    <output id="shown">@Shown</output>
+    <output id="saved">@_saved</output>
+    <output id="writes">@_writes</output>
+    <output id="repeats">@_repeats</output>
+    <output id="beats">@_beats</output>
+    <input id="act" aria-label="act" @oninput="ActAsync" />
+    <div @onkeydown="SaveOnShortcut">
+        @if (ShowsEditor)
+        {
+            var edited = Current;
+            <DynamicComponent @ref="_editor" @key="(Kept ? 0 : _shownId, _mounts)" Type="EditorType" Parameters="ParametersFor(edited)" />
+        }
+    </div>
+</LyraMain>

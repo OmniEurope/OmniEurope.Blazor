@@ -16,7 +16,7 @@ public sealed class HtmlEditorSelectionTests : LyraBunitContext
     private BunitJSModuleInterop SetupDisposableSurface()
     {
         var module = JSInterop.SetupHtmlEditorSurface();
-        module.SetupVoid("dispose", _ => true).SetVoidResult();
+        module.Setup<string?>("dispose", _ => true).SetResult(null);
         return module;
     }
 
