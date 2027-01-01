@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using System.Text.Json;
 using Bunit;
@@ -68,6 +69,7 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
     private const string Typed = "<p>two last words</p>";
 
     private readonly List<(LogLevel Level, string Message, Exception? Exception)> _log = [];
+    private readonly ConcurrentQueue<string> _aboveDebug = new();
     private readonly TaskCompletionSource _logged = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly ManualJSRuntime _runtime = new();
 
@@ -75,6 +77,11 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
     {
         Services.AddSingleton<ILoggerProvider>(new PackageLog((level, message, exception) =>
         {
+            if (level > LogLevel.Debug)
+            {
+                _aboveDebug.Enqueue(message);
+            }
+
             if (level < LogLevel.Warning)
             {
                 return;
@@ -862,6 +869,39 @@ public sealed class EditorLateTextRecordTests : LyraBunitContext
         await AssertDroppedAsync(page);
         Assert.Equal("<p>one</p>", first.Text);
         Assert.Equal("<p>two</p>", second.Text);
+    }
+
+    /// <summary>
+    /// The page removes the editor while the script has not yet said whether it dropped what was typed over the former
+    /// record. The removal hands over what was typed since and releases the script, which the late answer must not use again.
+    /// </summary>
+    [Fact]
+    public async Task TheSourceFace_RemovedWhileTheScriptDropsFormerText_AsksItNothingMore()
+    {
+        var (first, second) = (new Entry(1, "<p>one</p>"), new Entry(2, "<p>two</p>"));
+        var page = await OpenAsync(Editor.Source, Binding.Current, first, second);
+        page.Instance.KeepsTheEditor = true;
+        page.Render();
+        // No option to run the continuations asynchronously: completed on the dispatcher, the editor goes on within the call.
+        var dropping = new TaskCompletionSource<bool>();
+        _runtime.Module.Pending["dropFormerInput"] = dropping.Task;
+        ShowRecordOne(page);
+        await InTimeAsync(_runtime.Module.Called("dropFormerInput"));
+
+        page.Instance.Hidden = true;
+        page.Render();
+        await InTimeAsync(page.Instance.Changed.Task);
+        await InTimeAsync(_runtime.Module.Disposal.Task);
+        var atRemoval = _runtime.Module.Calls;
+
+        await InTimeAsync(page.InvokeAsync(() => dropping.SetResult(false)));
+
+        Assert.Equal(atRemoval, _runtime.Module.Calls);
+        Assert.Equal(Typed, first.Text);
+        Assert.Equal("<p>two</p>", second.Text);
+        Assert.Equal(1, page.Instance.Changes);
+        Assert.Empty(_aboveDebug);
+        Assert.False(Renderer.UnhandledException.IsCompleted);
     }
 
     public static TheoryData<Editor, FailingHandler> Failures
